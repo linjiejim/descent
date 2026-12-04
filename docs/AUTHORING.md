@@ -170,10 +170,11 @@ import { SomethingLab } from "@/widgets/<章 id>/SomethingLab"
 | `<Warn title="…">` | 常见错误 |
 | `<Figure caption="…">` | 静态插图 |
 | `<Quiz question options answer hints explain />` | 单选题，`answer` 是正确选项的下标（从 0 起）；答错可以重试，答对才显示解释 |
-| `<Recall from question options answer explain />` | 开头的回想题，`from` 是出处那一课，答错时给出回去看的链接 |
+| `<Recall from question options answer explain />` | 开头的回想题，`from` 是出处那一课（`章 id/课 slug`），答错时给出回去看的链接；不算进小测数 |
 | `<Guess question min max step? log? unit? format? initial? answer explain />` | 先猜一个数：拖滑块、点「揭晓答案」，再显示答案、差距和解释 |
 | `<Predict question options answer explain />` | 先猜一个选项：选了就揭晓，不论对错都给解释 |
-| `<Dated id="…" />` | 引用一条会过期的数字 |
+| `<Dated id="…" />` | 引用一条会过期的数字，带出「截至某年某月」 |
+| `<Source kind detail? />` | 数值来源，四选一；通常放在组件里 `<Lab actions>`，见「舞台组件」 |
 
 公式用 KaTeX：行内 `$L = -\log p$`，独立成行用 `$$ … $$`（`$$` 各占一行）。表格用 GFM 语法。
 
@@ -204,7 +205,145 @@ MDX 的坑：
 
 ### 舞台组件
 
-（由舞台组件完成后补：`src/lab/` 里这门课自己的零件，包括 `<Source>`、单步推演框、闯关框、记录回放框、损失地形、计算图、token 条、注意力矩阵、概率柱、训练监视器。）
+这门课自己的外框和零件在 `src/lab/`，和 kit 的 `Lab`、`Plot`、`Quiz` 一起从 `@/lab` 导入。开发服务器上的 `/dev/lab`（只在开发环境挂载，源码 `src/dev/LabDemo.tsx`）把每个组件用一个真实的小例子摆了出来，写组件前先去看一眼、照着抄。损失地形、注意力矩阵、计算图这类具体画面不在这里，在各章的 `widgets` 里做。
+
+三个外框都放在 `<Lab>` 里面用：`<Lab>` 给标题栏，`<Source>` 放进它的 `actions`，外框自己分成几块，由 `<Lab>` 的分隔线隔开。
+
+#### `<Source>`：数值来源
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `kind` | `"live" \| "precomputed" \| "recorded" \| "illustrative"` | 页面上显示「现场算 / 预计算 / 真实记录 / 示意」，规则见上文「数值来源」 |
+| `detail` | `ReactNode` | 可选。点开后显示：哪个模型、哪份记录、哪些是编的 |
+
+```tsx
+<Lab title="学习率太大会怎样" actions={<Source kind="live" />}>…</Lab>
+```
+
+课程测试要求每个 `<Lab>` 里**恰好一个** `<Source>`（`src/tests/lab-rules.ts`）。示意的数字在标题栏里是警示色。
+
+#### `<StepThrough>`：单步推演
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `steps` | `{ title, note?, focus? }[]` | 每步一个短标题和一句说明；`focus` 是这一步默认高亮的量 |
+| `quantities` | `Record<id, { label, color? }>` | 所有会被标记的量：图例上的名字和颜色（主题分类色的名字，如 `"blue"`，默认灰） |
+| `views` | `{ picture?, numbers?, formula?, code? }` | 每栏一个函数 `(step) => ReactNode`，至少两栏，少于两栏直接报错 |
+| `step` / `onStepChange` | `number` / `(n) => void` | 可选，由外部控制当前步（从 0 起）；不传就自己管 |
+| `defaultStep` | `number` | 自管时从哪一步开始，默认 0 |
+| `label` | `string` | 整个框的读屏名称，默认「单步推演」 |
+
+上一步 / 下一步 / 回到开头，键盘 `←` `→` `Home` `End`（焦点在框内时）；进度条每一段可以直接点。窄于 36rem 的容器（手机）一次显示一栏、上面切换；宽的时候「图」和「数字」并排，「公式」「代码」各占一整行。代码行会折行，不横向滚动；公式请用 `aligned` 拆成几行，别让一行超过手机宽度。
+
+**联动高亮**：任何一栏里的元素都可以声明自己是哪个量——
+
+| 在哪 | 怎么标 |
+| --- | --- |
+| HTML 文字 | `<Q q="grad">−14.467</Q>` |
+| SVG | 元素上写 `data-q="grad"`（线、点、文字、`<g>` 都行，高亮时换成量的颜色）；要自己画高亮就用 `useLit("grad")` |
+| 公式 | `<MarkedTex>` 里写 `\q{grad}{g}` |
+| 代码 | `<CodeExcerpt marks={[{ q: "grad", text: "grad" }]}>`：`text` 标出每一行里的这个词（标识符按整词匹配），给 `line` 不给 `text` 标整行 |
+
+鼠标悬停在任何一处，所有栏里同一个量一起亮；点一下固定，再点取消，换一步时取消。图例上的量是按钮，键盘和读屏从这里进。
+
+`<CodeExcerpt>` 的 props：`source`（整个文件，`import src from "@/engine/xxx.ts?raw"`）、`region`（源码里 `// #region <名字>` … `// #endregion` 之间那段，可嵌套，内层标记不显示）、`file`（显示在上方的路径）、`highlight`（这一步讲的行，从摘录的第 1 行数起）、`marks`。区域找不到、重名、没闭合都会直接报错。纯函数 `extractRegion(source, name)` 也导出了。
+
+```tsx
+import src from "@/engine/linear.ts?raw"
+
+<Lab title="一步梯度下降" actions={<Source kind="live" />}>
+  <StepThrough
+    steps={[
+      { title: "算梯度", note: "w 增大一点，损失怎么变。", focus: ["grad"] },
+      { title: "走一步", note: "新的 w 等于旧的 w 减学习率乘梯度。", focus: ["next"] },
+    ]}
+    quantities={{ grad: { label: "梯度 g", color: "amber" }, next: { label: "新的 w", color: "green" } }}
+    views={{
+      numbers: (s) => <p>g = <Q q="grad">{fmt(r.grad)}</Q></p>,
+      formula: (s) => <MarkedTex block>{String.raw`\q{next}{w'} = w - \eta\,\q{grad}{g}`}</MarkedTex>,
+      code: (s) => <CodeExcerpt source={src} region="step" file="src/engine/linear.ts" highlight={[[6], [7]][s]} marks={[{ q: "grad", text: "grad" }]} />,
+    }}
+  />
+</Lab>
+```
+
+四栏的数字必须出自同一次计算，用同一个格式化函数，代码栏放的是真正跑的那段（`?raw` 导入，按 region 截取），不另写一份。
+
+#### `<Challenge>`：闯关
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | `string` | 全课唯一，建议 `"<章 id>/<课 slug>:<名字>"`；是存储键的一部分，改了就忘了记录 |
+| `goals` | `Goal[]` | 见下表 |
+| `onRestart` | `() => void` | 可选。「重来」先清掉这个闯关的记录，再调用它把实验恢复到初始状态 |
+| `title` | `string` | 默认「目标」 |
+
+| `Goal` 字段 | 说明 |
+| --- | --- |
+| `id` | 稳定的 id |
+| `text` | 目标，带数字：「30 步以内把损失降到 0.1 以下」 |
+| `met` | 现在是否达成，由组件用引擎的真实数值算好传进来（写在一处） |
+| `status` | 可选，现在的情况：「现在 0.360，10 步」 |
+| `hint` | 可选，卡住时点「提示」展开 |
+
+达成一次就记下（`localStorage` 的 `descent:goals`，形状和 kit 的 `descent:done` 一样），之后数值再变也算达成，刷新后还在。达成时只是圆圈变成对勾、读屏念一句，不放彩带。
+
+```tsx
+<Challenge
+  id="learning/gradient-descent:lr"
+  onRestart={reset}
+  goals={[{ id: "under-30", text: "30 步以内把损失降到 0.1 以下", met: steps <= 30 && loss < 0.1, status: `现在 ${fmt(loss)}`, hint: "学习率再大一点。" }]}
+/>
+```
+
+#### `<Replay>`：记录回放
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `recordings` | `ReplayRecording[]` | 同一个任务的几份真实记录，每份是一个变体，按给的顺序排 |
+| `label` | `string` | 读屏名称，默认「记录回放」 |
+
+左边是事件时间线，一步步推进、能回退（键盘同上）；右边是当前这次调用**模型看到的全部内容**：系统提示、工具定义、每条消息，各标 token 数，和上一次调用相比新加的标「新加」，上方是相对上下文窗口的用量条。每一行都能展开原始 JSON。模型的输出（实线、底色、「模型输出」）和程序做的事（虚线、「程序」）在每一行上都分开标。
+
+记录格式在 `src/lab/replay-format.ts`（`descent.replay/1`，和厂商无关）：一份文件一份记录，`meta` 写模型、录制日期、录制脚本、上下文窗口；`events` 是 `request`（程序发给模型的一切）、`response`（模型的输出和用量）、`tool_run`（程序执行工具）、`tool_result`（程序把结果放回）。厂商的原始 JSON 放进 `raw`，可以裁剪，不可以改写。各条 token 数由录制脚本数（API 只给每次调用的总数），数法写在 `meta.tokenCounting`；合计和计费数之差显示为「消息格式本身」。
+
+记录放 `public/data/<章 id>/`，录制脚本放 `scripts/data/<章 id>/`。组件里这样读：
+
+```tsx
+const state = useRecordings(["/data/agents/weather-tools.json", "/data/agents/weather-none.json"])
+<Lab title="查天气的 Agent" actions={<Source kind="recorded" detail="模型 …，录制于 …" />}>
+  {state.status === "ready" ? <Replay recordings={state.recordings} /> : state.status === "error" ? <LabNote tone="bad">{state.error}</LabNote> : <LabNote>载入中…</LabNote>}
+</Lab>
+```
+
+`useRecordings` 会用 `parseRecording` 校验，不合格式的记录报出哪一条哪个字段错了。`src/tests/fixtures/replay.fixture.ts` 是手写的测试夹具，`meta.fixture: true`，界面上会标「不是真实记录」，不能拿来上课。
+
+#### `<Recall>`：回想题
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `from` | `string` | 出处那一课，`"<章 id>/<课 slug>"`；标题从课程目录读，不在目录里测试会报错 |
+| `question` / `options` / `answer` | | 同 `<Quiz>`，`answer` 从 0 起 |
+| `explain` | `ReactNode` | 答对时显示 |
+
+比 `<Quiz>` 轻：左侧一条线、标着「回想」和出处标题；答错给出「回去看《…》」的链接，可以重选。**不算进**每课至少两道 `<Quiz>`。
+
+```mdx
+<Recall from="learning/gradient-descent" question="学习率太大时 loss 会怎样？" options={["降得更快", "来回震荡甚至变大"]} answer={1} explain="每一步都越过谷底。" />
+```
+
+#### `<Dated>`：会过期的数字
+
+`src/site/dated-facts.ts` 的 `DATED_FACTS` 是登记表：
+
+| 字段 | 说明 |
+| --- | --- |
+| `value` | 页面上怎么写，带单位：「12.8 万 tokens」 |
+| `asOf` | `YYYY-MM`，最后一次对着来源核对的月份 |
+| `source` | `https://` 一手来源 |
+| `note` | 可选，这个数到底指什么 |
+
+正文写 `<Dated id="…" />`，显示数值和「（截至 2026 年 3 月）」，点开看说明和来源。测试检查每条都有来源和日期、MDX 里引用的 id 都登记了；没登记的 id 在页面上显示成红字。`npm run facts:stale`（默认 6 个月，`npm run facts:stale -- 3` 指定月数）列出太久没复查的条目。
 
 ## 设计守则（有自动检查）
 
