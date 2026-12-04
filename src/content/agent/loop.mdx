@@ -80,7 +80,7 @@ import { LoopCallsTable, LoopStat, LoopTokenTable } from "@/widgets/agent/loop-d
 
 ## 代价和失效方式
 
-- **没有工具，就查不了东西。** 切到「没有工具」：同一个问题只调用了 1 次，输入 <LoopStat id="noneInput" /> 个 token，模型回答「<LoopStat id="noneAnswer" />」。模型能做的只有输出文字。
+- **没有工具，就查不了东西。** 切到「没有工具」：同一个问题只调用了 1 次，输入 <LoopStat id="noneInput" /> 个 token，模型的回答是：「<LoopStat id="noneAnswer" />」模型能做的只有输出文字。
 - **程序叫停，任务就停在半路。** 步数上限防止循环停不下来，代价是可能交不出结果。上限设多少、停下来之后告诉用户什么，是程序要想清楚的事。
 - **工具定义本身也占输入。** 同样的系统提示和问题，不带工具时第 1 次调用的输入是 <LoopStat id="noneInput" /> 个 token，带上三个工具是 <LoopStat id="firstInput" /> 个。三个定义逐个去掉，各少 <LoopStat id="defTokens" /> 个，合计 <LoopStat id="defSum" />；其余 <LoopStat id="extraAll" /> 个没法归到任何一个定义上。另外量了只带其中一个工具的情况：每次多出来的，也都比这个定义本身多 <LoopStat id="extraOne" /> 个。这家的文档只说工具定义会放进开头的一段系统提示，没给这段有多长。回放里第 1 次调用最底下那行「没法归到上面任何一项的部分」比这个数略大一点：它还包含不带工具时也有的几个 token。
 - **对话越长，每一轮越贵。** 每轮重发整段对话，长任务的输入会越积越多，窗口也会被填满。怎么压缩、怎么取舍，在后面「上下文是稀缺资源」一课讲。
