@@ -1,4 +1,4 @@
-import { Play } from "lucide-react"
+import { Blocks, Bot, Eye, Gamepad2, Gauge, Image, Layers, Library, Microscope, Network, Play, Rocket, Ruler, Search, Shapes, ShieldCheck, Sigma, Sparkles, Telescope, TrendingDown, Trees, Type, Users, Wrench, Zap } from "lucide-react"
 import { defineCurriculum, type Stage } from "jim-learn/kit/config"
 
 export type { Chapter, Level, LessonMeta, LessonRef, Stage } from "jim-learn/kit/config"
@@ -9,7 +9,7 @@ export type { Chapter, Level, LessonMeta, LessonRef, Stage } from "jim-learn/kit
  * everything the site needs to list, link and search it lives here.
  * A lesson listed here without its .mdx yet shows as「编写中」.
  *
- * Placeholder outline: replaced by the real one.
+ * Source of truth for slugs and titles: docs/OUTLINE.md.
  * The lookups and paths (LESSONS, findLesson, lessonPath…) are jim-learn/kit's defineCurriculum.
  * vite.config.ts and the kit's scripts load this file in plain Node.
  */
@@ -18,16 +18,381 @@ export const STAGES: Stage[] = [
   {
     id: "prologue",
     title: "序章",
-    summary: "先动手玩五分钟，再看整门课的地图。",
+    summary: "先动手玩五分钟，再看整门课的地图，然后决定要不要补数学。",
     chapters: [
       {
         id: "start",
         title: "从这里开始",
-        summary: "先玩一个小实验，再看全课怎么走。",
+        summary: "先玩一个只会接下一个字的小模型，再看全课怎么走。",
         icon: Play,
         lessons: [
-          { slug: "play", title: "先玩五分钟", summary: "不讲原理，先上手玩一个小实验，建立第一印象。", level: "入门", minutes: 5, keywords: ["play", "入门", "体验"] },
-          { slug: "map", title: "全课地图", summary: "从梯度下降到 Agent：这门课走哪条路，每一站为什么在那里。", level: "入门", minutes: 5, keywords: ["map", "地图", "大纲"] },
+          { slug: "play", title: "先玩五分钟", summary: "不讲原理，先玩一个只会接下一个字的小模型，建立第一印象。", level: "入门", minutes: 5, keywords: ["体验", "next token", "下一个字", "语言模型", "language model"] },
+          { slug: "map", title: "全课地图", summary: "从一条直线到 Agent，全课要过哪几站，每一站为什么排在那里。", level: "入门", minutes: 5, keywords: ["地图", "大纲", "roadmap", "学习路线", "outline"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "prereq",
+    title: "预备 · 数学补给",
+    summary: "可以跳过，哪里不会补哪里：入口有 8 道自测题，一题对应一节。",
+    chapters: [
+      {
+        id: "math",
+        title: "数学补给",
+        summary: "向量、矩阵、导数、概率、对数、统计和高维空间：后面用到的数学，在这里一节补一个。",
+        icon: Sigma,
+        lessons: [
+          { slug: "vectors", title: "向量与点积", summary: "两个向量有多像，怎么用点积把相似程度算成一个数。", level: "入门", minutes: 8, keywords: ["向量", "vector", "点积", "dot product", "余弦相似度", "cosine similarity"] },
+          { slug: "matrices", title: "矩阵", summary: "矩阵怎么一次变换一整批向量，矩阵相乘又对应什么操作。", level: "入门", minutes: 8, keywords: ["矩阵", "matrix", "矩阵乘法", "matrix multiplication", "线性变换", "linear transformation"] },
+          { slug: "derivatives", title: "导数", summary: "站在一点上，导数告诉你往哪边走函数值会变小。", level: "入门", minutes: 8, keywords: ["导数", "derivative", "斜率", "slope", "极值", "minimum"] },
+          { slug: "chain-rule", title: "偏导、梯度与链式法则", summary: "旋钮有很多个、函数套了很多层时，怎么逐层求出每个旋钮的斜率。", level: "入门", minutes: 8, keywords: ["偏导", "partial derivative", "梯度", "gradient", "链式法则", "chain rule"] },
+          { slug: "probability", title: "概率与分布", summary: "怎么把「不确定」写成数字，分布又是怎样描述一堆可能性的。", level: "入门", minutes: 8, keywords: ["概率", "probability", "分布", "distribution", "期望", "expectation"] },
+          { slug: "logs-entropy", title: "对数、信息量与交叉熵", summary: "用对数量出一件事有多意外，再给「猜得准不准」打分。", level: "入门", minutes: 8, keywords: ["对数", "logarithm", "信息量", "information", "熵", "entropy"] },
+          { slug: "statistics", title: "抽样与估计", summary: "从一把样本推断整体，误差有多大、结论能信几分。", level: "入门", minutes: 8, keywords: ["抽样", "sampling", "估计", "estimation", "方差", "variance"] },
+          { slug: "high-dimensions", title: "高维空间的直觉", summary: "几百维的向量和纸上的二维箭头有哪些不一样。", level: "入门", minutes: 8, keywords: ["高维", "high dimensions", "维度灾难", "curse of dimensionality", "正交", "orthogonal"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "learn",
+    title: "一 · 机器怎么学",
+    summary: "从一条直线开始：学习就是拧旋钮，让错误变小。学完能看懂训练、过拟合和评估这几件事。",
+    chapters: [
+      {
+        id: "fit",
+        title: "模型、损失与梯度下降",
+        summary: "把「学习」拆成三样东西：带旋钮的函数、衡量错误的数、往错误变小的方向拧旋钮。",
+        icon: TrendingDown,
+        lessons: [
+          { slug: "model", title: "模型就是带旋钮的函数", summary: "模型是一个带参数的函数，学习就是在改这些参数。", level: "入门", minutes: 10, keywords: ["模型", "model", "参数", "parameter", "线性回归", "linear regression"] },
+          { slug: "loss", title: "损失", summary: "把「错了多少」变成一个数，训练才有一个可以追的目标。", level: "入门", minutes: 10, keywords: ["损失", "loss", "均方误差", "MSE", "损失函数", "loss function"] },
+          { slug: "gradient-descent", title: "梯度下降", summary: "沿着损失下降最快的方向一步步修改参数，步子大小由学习率决定。", level: "基础", minutes: 10, keywords: ["梯度下降", "gradient descent", "学习率", "learning rate", "收敛", "convergence"] },
+          { slug: "sgd", title: "小批量与随机性", summary: "每步只用一小批数据估计梯度，噪声换来速度，也照样能学会。", level: "基础", minutes: 10, keywords: ["小批量", "mini-batch", "随机梯度下降", "SGD", "batch size", "epoch"] },
+        ],
+      },
+      {
+        id: "generalize",
+        title: "分类与泛化",
+        summary: "从输出数字到输出类别，再到分清「背下来」和「学会了」。",
+        icon: ShieldCheck,
+        lessons: [
+          { slug: "classification", title: "从数字到类别", summary: "用 softmax 把分数变成概率，再用交叉熵衡量分类得准不准。", level: "基础", minutes: 10, keywords: ["分类", "classification", "softmax", "交叉熵", "cross-entropy", "逻辑回归"] },
+          { slug: "decision-boundary", title: "决策边界与特征", summary: "一条直线分不开时，换一种特征表示就可能分开。", level: "基础", minutes: 10, keywords: ["决策边界", "decision boundary", "特征", "feature", "线性可分", "linearly separable"] },
+          { slug: "overfitting", title: "过拟合", summary: "模型把训练数据背了下来，换一批新数据就错得很多。", level: "基础", minutes: 10, keywords: ["过拟合", "overfitting", "欠拟合", "underfitting", "泛化", "generalization"] },
+          { slug: "regularization", title: "正则化与容量", summary: "模型容量该多大：偏差、方差的取舍，以及双下降现象。", level: "进阶", minutes: 10, keywords: ["正则化", "regularization", "偏差", "bias", "方差", "variance"] },
+          { slug: "train-val-test", title: "怎么算学会了", summary: "数据怎么分成三份，指标怎么看，数据泄漏又怎么发现。", level: "基础", minutes: 10, keywords: ["训练集", "验证集", "测试集", "validation", "数据泄漏", "data leakage"] },
+        ],
+      },
+      {
+        id: "classic",
+        title: "不一定要神经网络",
+        summary: "树、聚类和降维：认识神经网络之外的几类方法，知道什么时候该用哪一类。",
+        icon: Trees,
+        lessons: [
+          { slug: "trees", title: "决策树与集成", summary: "表格数据上树模型为什么常常更好，集成又怎么让它更稳。", level: "基础", minutes: 10, keywords: ["决策树", "decision tree", "随机森林", "random forest", "梯度提升", "gradient boosting"] },
+          { slug: "unsupervised", title: "没有标签也能学", summary: "聚类和降维在没有标签的数据里，分别想找出什么结构。", level: "基础", minutes: 10, keywords: ["无监督", "unsupervised", "聚类", "clustering", "k-means", "降维"] },
+          { slug: "which-model", title: "什么时候不需要深度学习", summary: "按数据类型和数据量，判断手上的问题该用哪一类方法。", level: "基础", minutes: 10, keywords: ["模型选择", "model selection", "基线", "baseline", "深度学习", "deep learning"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "nn",
+    title: "二 · 神经网络",
+    summary: "从一个神经元搭到深层网络，再看它怎么被训练、学到了什么。学完能读懂一次训练的曲线。",
+    chapters: [
+      {
+        id: "neurons",
+        title: "从神经元到网络",
+        summary: "一个神经元算什么，为什么必须有非线性，宽度和深度各带来什么。",
+        icon: Network,
+        lessons: [
+          { slug: "neuron", title: "一个神经元在算什么", summary: "神经元做加权求和，再过一道激活函数，能表达的东西很有限。", level: "入门", minutes: 10, keywords: ["神经元", "neuron", "激活函数", "activation function", "感知机", "perceptron"] },
+          { slug: "nonlinearity", title: "为什么要非线性", summary: "没有非线性，多层线性变换叠起来仍然只等于一层。", level: "基础", minutes: 10, keywords: ["非线性", "nonlinearity", "ReLU", "sigmoid", "tanh", "线性变换"] },
+          { slug: "depth", title: "宽度与深度", summary: "网络靠一层层折叠空间来分开数据，宽和深各折出不同的形状。", level: "基础", minutes: 10, keywords: ["宽度", "width", "深度", "depth", "表达能力", "expressivity"] },
+        ],
+      },
+      {
+        id: "training",
+        title: "把网络训练起来",
+        summary: "自动求导、反向传播、优化器，以及深层网络难训的原因和排查办法。",
+        icon: Gauge,
+        lessons: [
+          { slug: "autograd", title: "计算图", summary: "把计算写成一张图，程序就能自动算出每个参数的导数。", level: "基础", minutes: 10, keywords: ["计算图", "computational graph", "自动求导", "autograd", "automatic differentiation"] },
+          { slug: "backprop", title: "反向传播", summary: "输出错了，沿计算图倒着走一遍，算出每个参数该负多大责任。", level: "进阶", minutes: 10, keywords: ["反向传播", "backpropagation", "backprop", "链式法则", "chain rule", "梯度"] },
+          { slug: "optimizers", title: "优化器", summary: "动量、Adam 和 AdamW 各自在朴素的梯度下降上补了什么改进。", level: "进阶", minutes: 10, keywords: ["优化器", "optimizer", "动量", "momentum", "Adam", "AdamW"] },
+          { slug: "deep-nets", title: "深了为什么难训", summary: "梯度消失和爆炸怎么出现，初始化、归一化和残差连接各解决什么。", level: "进阶", minutes: 10, keywords: ["梯度消失", "vanishing gradient", "初始化", "initialization", "归一化", "normalization"] },
+          { slug: "debugging", title: "训练诊断", summary: "从 loss 曲线的形状判断训练哪里出了问题，再逐项排查。", level: "进阶", minutes: 10, keywords: ["训练诊断", "debugging", "loss 曲线", "loss curve", "学习率", "learning rate"] },
+        ],
+      },
+      {
+        id: "representations",
+        title: "学到的表示",
+        summary: "网络内部的数字是什么意思：词向量、卷积、循环网络，以及注意力的由来。",
+        icon: Shapes,
+        lessons: [
+          { slug: "embeddings", title: "把意思变成坐标", summary: "词向量是怎么从上下文里学出来的，向量的加减为什么有意义。", level: "基础", minutes: 10, keywords: ["词向量", "word embedding", "word2vec", "嵌入", "embedding", "语义空间"] },
+          { slug: "cnn", title: "卷积", summary: "图像用共享的小窗口扫描，参数少，还能认出平移后的同一个图案。", level: "基础", minutes: 10, keywords: ["卷积", "convolution", "CNN", "卷积核", "kernel", "池化"] },
+          { slug: "rnn", title: "循环网络", summary: "一边读一边更新状态，读得越长，早先的信息越容易丢。", level: "基础", minutes: 10, keywords: ["循环网络", "RNN", "隐状态", "hidden state", "LSTM", "梯度消失"] },
+          { slug: "seq2seq", title: "瓶颈与注意力的由来", summary: "一个固定长度的向量装不下一整句话，注意力就是为此提出的。", level: "基础", minutes: 10, keywords: ["seq2seq", "编码器-解码器", "encoder-decoder", "信息瓶颈", "bottleneck", "注意力"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "transformer-stage",
+    title: "三 · Transformer",
+    summary: "把文字变成数字，用注意力让位置之间交换信息，再拼成一个完整的 GPT。学完能数清它的参数和计算量。",
+    chapters: [
+      {
+        id: "tokens",
+        title: "把文字变成数字",
+        summary: "分词、向量表和位置信息：一段文字进入模型之前要经过的三步。",
+        icon: Type,
+        lessons: [
+          { slug: "tokenization", title: "分词", summary: "token 不等于字或词，词表是从语料里按频率合并出来的。", level: "入门", minutes: 10, keywords: ["分词", "tokenization", "token", "BPE", "词表", "vocabulary"] },
+          { slug: "embedding-table", title: "向量表", summary: "每个 token 对应向量表里的一行数字，这些数字也是训练出来的。", level: "基础", minutes: 10, keywords: ["向量表", "embedding table", "嵌入矩阵", "embedding matrix", "查表", "lookup"] },
+          { slug: "position", title: "位置", summary: "注意力本身不分先后，位置信息要另外加进去，加法也不止一种。", level: "基础", minutes: 10, keywords: ["位置编码", "positional encoding", "正弦位置编码", "sinusoidal", "RoPE", "绝对位置"] },
+        ],
+      },
+      {
+        id: "attention",
+        title: "注意力",
+        summary: "每个位置按内容去别处取信息：查询、键、值怎么算，多头和掩码做什么，代价在哪。",
+        icon: Eye,
+        lessons: [
+          { slug: "attention-idea", title: "按内容取信息", summary: "每个位置按与自己的相关程度，从其他位置取加权的信息。", level: "基础", minutes: 10, keywords: ["注意力", "attention", "注意力权重", "attention weights", "加权平均", "softmax"] },
+          { slug: "qkv", title: "查询、键、值", summary: "查询、键、值三套矩阵各自算什么，一步步算出注意力的输出。", level: "进阶", minutes: 10, keywords: ["查询", "query", "键", "key", "值", "value"] },
+          { slug: "heads-mask", title: "多头与因果掩码", summary: "多个头从不同角度看同一段文字，因果掩码禁止看到后面的 token。", level: "进阶", minutes: 10, keywords: ["多头注意力", "multi-head attention", "因果掩码", "causal mask", "自回归", "autoregressive"] },
+          { slug: "attention-cost", title: "注意力的代价", summary: "注意力的计算量和显存随长度平方增长，所以上下文越长越贵。", level: "进阶", minutes: 10, keywords: ["平方复杂度", "quadratic complexity", "上下文长度", "context length", "FlashAttention", "显存"] },
+        ],
+      },
+      {
+        id: "transformer",
+        title: "拼成 Transformer",
+        summary: "把注意力和前馈网络拼成 block，叠成 GPT，再数一数参数和计算量。",
+        icon: Blocks,
+        lessons: [
+          { slug: "block", title: "一个 block", summary: "拆开一个 block：残差流、注意力、MLP 和归一化各管什么，怎样配合。", level: "进阶", minutes: 10, keywords: ["Transformer block", "残差流", "residual stream", "MLP", "前馈网络", "layer norm"] },
+          { slug: "three-shapes", title: "三种形态", summary: "只编码、只解码、编码加解码三种结构，各适合哪类任务。", level: "基础", minutes: 10, keywords: ["编码器", "encoder", "解码器", "decoder", "BERT", "GPT"] },
+          { slug: "count-params", title: "数一数一个 GPT", summary: "按层数和宽度数出参数分布，并估算一次前向计算的计算量。", level: "进阶", minutes: 10, keywords: ["参数量", "parameter count", "FLOPs", "计算量", "层数", "隐藏维度"] },
+          { slug: "modern-llm", title: "现代大模型改了什么", summary: "现代大模型在归一化、激活、位置编码、注意力和专家混合上做了哪些改动。", level: "进阶", minutes: 10, keywords: ["RMSNorm", "SwiGLU", "RoPE", "GQA", "分组查询注意力", "专家混合"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "llm",
+    title: "四 · 炼成大模型",
+    summary: "预训练、生成、强化学习和后训练：一个大模型从一堆文本变成能对话的助手，中间的每一步。",
+    chapters: [
+      {
+        id: "pretraining",
+        title: "预训练",
+        summary: "目标、数据、规模：只靠预测下一个 token，模型为什么能学到这么多。",
+        icon: Library,
+        lessons: [
+          { slug: "next-token", title: "训练目标", summary: "只靠预测下一个 token 训练，为什么能学到语法、知识和推理的片段。", level: "基础", minutes: 10, keywords: ["下一个 token", "next-token prediction", "语言建模", "language modeling", "自监督", "self-supervised"] },
+          { slug: "train-gpt", title: "亲手训练一个小 GPT", summary: "亲手训练一个小 GPT，看输出怎样从乱码一步步变成像样的诗。", level: "进阶", minutes: 10, keywords: ["训练", "training", "小 GPT", "nanoGPT", "五言诗", "loss 曲线"] },
+          { slug: "data", title: "数据", summary: "模型读了什么：数据的来源、清洗、去重和各类数据的配比。", level: "基础", minutes: 10, keywords: ["训练数据", "training data", "数据清洗", "data cleaning", "去重", "deduplication"] },
+          { slug: "scale", title: "规模", summary: "参数、数据和算力三者怎么相互换算，规模定律说了什么。", level: "进阶", minutes: 10, keywords: ["规模定律", "scaling law", "Chinchilla", "算力", "compute", "参数量"] },
+          { slug: "in-context", title: "训练出来了什么", summary: "上下文学习靠的是已训练好的权重，对话里模型的参数并没有更新。", level: "基础", minutes: 10, keywords: ["上下文学习", "in-context learning", "少样本", "few-shot", "涌现", "emergence"] },
+        ],
+      },
+      {
+        id: "inference",
+        title: "生成与推理",
+        summary: "模型怎么一个 token 一个 token 地输出，为什么会编造，又为什么部署起来很贵。",
+        icon: Zap,
+        lessons: [
+          { slug: "sampling", title: "采样", summary: "温度、top-k 和 top-p 各自改动的是下一个 token 概率分布的哪个部分。", level: "基础", minutes: 10, keywords: ["采样", "sampling", "温度", "temperature", "top-k", "top-p"] },
+          { slug: "hallucination", title: "幻觉从哪来", summary: "模型按概率续写，没有查证这一步，所以会流畅地编出不存在的内容。", level: "基础", minutes: 10, keywords: ["幻觉", "hallucination", "编造", "校准", "calibration", "事实性"] },
+          { slug: "kv-cache", title: "推理为什么贵", summary: "逐 token 生成要反复读权重，KV 缓存省掉重复计算，却要占显存。", level: "进阶", minutes: 10, keywords: ["KV 缓存", "KV cache", "推理", "inference", "显存带宽", "memory bandwidth"] },
+          { slug: "quantization", title: "量化", summary: "用更少的比特存权重，模型变小变快，精度会掉多少。", level: "进阶", minutes: 10, keywords: ["量化", "quantization", "INT8", "INT4", "精度", "precision"] },
+          { slug: "serving", title: "从权重到服务", summary: "批处理、吞吐和延迟之间怎么取舍，才能把权重变成可用的服务。", level: "进阶", minutes: 10, keywords: ["推理服务", "serving", "批处理", "batching", "吞吐", "throughput"] },
+        ],
+      },
+      {
+        id: "rl",
+        title: "强化学习",
+        summary: "没有标准答案、只有奖励时怎么学：从查表的 Q 学习到直接调策略。",
+        icon: Gamepad2,
+        lessons: [
+          { slug: "reward", title: "没有标准答案怎么学", summary: "智能体靠试错和奖励学习，奖励、策略和价值是三个基本概念。", level: "基础", minutes: 10, keywords: ["强化学习", "reinforcement learning", "奖励", "reward", "策略", "policy"] },
+          { slug: "q-learning", title: "Q 学习", summary: "用一张表记下每个状态下每个动作的价值，反复更新直到会走迷宫。", level: "基础", minutes: 10, keywords: ["Q 学习", "Q-learning", "Q 表", "状态", "state", "动作"] },
+          { slug: "policy-gradient", title: "策略梯度", summary: "不记价值表，直接用梯度把带来更高奖励的动作调得更常出现。", level: "进阶", minutes: 10, keywords: ["策略梯度", "policy gradient", "REINFORCE", "基线", "baseline", "PPO"] },
+          { slug: "rl-landmarks", title: "从下棋到大模型", summary: "强化学习从下棋到训练大模型做成了什么，难点又在哪里。", level: "基础", minutes: 10, keywords: ["AlphaGo", "AlphaZero", "自我对弈", "self-play", "奖励黑客", "reward hacking"] },
+        ],
+      },
+      {
+        id: "post-training",
+        title: "后训练",
+        summary: "从续写机到助手：指令微调、偏好对齐、高效微调、蒸馏、推理模型和行为规范。",
+        icon: Wrench,
+        lessons: [
+          { slug: "sft", title: "指令微调", summary: "用聊天模板和有监督微调，把只会续写的模型变成会回答的助手。", level: "基础", minutes: 10, keywords: ["指令微调", "instruction tuning", "有监督微调", "SFT", "聊天模板", "chat template"] },
+          { slug: "preference", title: "偏好对齐", summary: "只知道哪个回答更好时，RLHF 和 DPO 各自怎么把偏好训进模型。", level: "进阶", minutes: 10, keywords: ["偏好", "preference", "RLHF", "DPO", "奖励模型", "reward model"] },
+          { slug: "lora", title: "高效微调", summary: "只训练一小组附加参数，为什么就足够让模型适应新任务。", level: "进阶", minutes: 10, keywords: ["LoRA", "低秩适配", "low-rank adaptation", "参数高效微调", "PEFT", "微调"] },
+          { slug: "distillation", title: "蒸馏与合成数据", summary: "大模型生成的答案和分布，怎样用来训练一个更小的模型。", level: "进阶", minutes: 10, keywords: ["蒸馏", "distillation", "合成数据", "synthetic data", "教师模型", "teacher"] },
+          { slug: "reasoning", title: "推理模型", summary: "推理模型先输出一段思考过程再作答，靠强化学习训练，多算一会儿通常更准。", level: "进阶", minutes: 10, keywords: ["推理模型", "reasoning model", "思维链", "chain of thought", "测试时计算", "test-time compute"] },
+          { slug: "character", title: "模型的性格与规矩", summary: "系统提示、行为规范和拒答的做法，是怎样在训练和部署中形成的。", level: "基础", minutes: 10, keywords: ["系统提示", "system prompt", "行为规范", "model spec", "拒答", "refusal"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "beyond-language",
+    title: "五 · 语言之外",
+    summary: "同样的思路用到图像、声音和视频上：怎么生成图，怎么让模型同时看懂图和字。",
+    chapters: [
+      {
+        id: "diffusion",
+        title: "扩散与生成模型",
+        summary: "从噪声一步步去噪得到图像：去噪的训练、提示引导、文生图系统和少步采样。",
+        icon: Sparkles,
+        lessons: [
+          { slug: "generative", title: "生成是什么", summary: "学出数据的分布再从中取样，这件事有几条不同的路线。", level: "基础", minutes: 10, keywords: ["生成模型", "generative model", "分布", "distribution", "GAN", "VAE"] },
+          { slug: "denoising", title: "学会去噪", summary: "训练网络预测并去掉噪声，反复去噪就能把一团噪声变成图。", level: "进阶", minutes: 10, keywords: ["扩散模型", "diffusion model", "去噪", "denoising", "前向过程", "反向过程"] },
+          { slug: "guidance", title: "条件与引导", summary: "用文字条件和引导强度，让生成的图更贴近提示。", level: "进阶", minutes: 10, keywords: ["条件生成", "conditional generation", "引导", "guidance", "classifier-free guidance", "CFG"] },
+          { slug: "latent-diffusion", title: "文生图系统", summary: "潜空间、文本编码器和去噪网络，怎样拼成一个文生图系统。", level: "进阶", minutes: 10, keywords: ["潜空间", "latent space", "潜在扩散", "latent diffusion", "Stable Diffusion", "文生图"] },
+          { slug: "flow-matching", title: "流匹配与少步采样", summary: "流匹配把去噪路径拉直，所以只需要很少几步就能出图。", level: "进阶", minutes: 10, keywords: ["流匹配", "flow matching", "少步采样", "few-step sampling", "一致性模型", "consistency model"] },
+        ],
+      },
+      {
+        id: "multimodal",
+        title: "多模态",
+        summary: "图像和语音怎么变成 token，图文怎么放进同一个空间，视频生成又学到了什么。",
+        icon: Image,
+        lessons: [
+          { slug: "vit", title: "图像变成 token", summary: "把图像切成小块，每一块当作一个 token，就能交给 Transformer 处理。", level: "基础", minutes: 10, keywords: ["ViT", "Vision Transformer", "图像块", "patch", "图像 token", "视觉编码器"] },
+          { slug: "clip", title: "对齐图文", summary: "对比学习让匹配的图和文字在同一个空间里靠得更近。", level: "基础", minutes: 10, keywords: ["CLIP", "对比学习", "contrastive learning", "图文对齐", "共享空间", "零样本分类"] },
+          { slug: "vlm", title: "多模态大模型", summary: "图像和语音经过编码器和投影，接进语言模型一起处理。", level: "进阶", minutes: 10, keywords: ["多模态大模型", "vision-language model", "VLM", "投影层", "projector", "语音"] },
+          { slug: "video-world", title: "视频生成与世界模型", summary: "视频生成靠什么做到画面连贯，它离真正理解物理还有多远。", level: "进阶", minutes: 10, keywords: ["视频生成", "video generation", "世界模型", "world model", "时空一致", "物理规律"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "understand",
+    title: "六 · 看懂与衡量",
+    summary: "打开模型内部看它怎么算，再用靠得住的方法衡量它好不好。",
+    chapters: [
+      {
+        id: "interpretability",
+        title: "可解释性",
+        summary: "探针、叠加、稀疏自编码器和回路：模型内部能读出什么，解释到什么程度为止。",
+        icon: Microscope,
+        lessons: [
+          { slug: "probing", title: "模型里存了什么", summary: "探针和 logit lens 能从中间层读出哪些信息，又读不出哪些。", level: "进阶", minutes: 10, keywords: ["探针", "probing", "logit lens", "中间层", "激活", "activation"] },
+          { slug: "superposition", title: "特征与叠加", summary: "神经元数量有限，模型把多个特征叠在同一组神经元上。", level: "进阶", minutes: 10, keywords: ["叠加", "superposition", "特征", "feature", "多义神经元", "polysemantic neuron"] },
+          { slug: "sae", title: "稀疏自编码器", summary: "用稀疏自编码器把叠在一起的特征拆开，得到更好读的单元。", level: "进阶", minutes: 10, keywords: ["稀疏自编码器", "sparse autoencoder", "SAE", "字典学习", "dictionary learning", "单义特征"] },
+          { slug: "circuits", title: "回路与归因图", summary: "追踪一个回答在模型里一步步怎么算出来，并看清这种解释能到哪一步。", level: "进阶", minutes: 10, keywords: ["回路", "circuit", "归因图", "attribution graph", "激活修补", "activation patching"] },
+        ],
+      },
+      {
+        id: "evals",
+        title: "评测",
+        summary: "榜单分数的误差有多大，基准怎么失效，生成质量怎么评，自己的应用怎么搭评测。",
+        icon: Ruler,
+        lessons: [
+          { slug: "noise", title: "榜单差 1 分是不是噪声", summary: "一个分数带着多大的误差，差 1 分算不算真的差距。", level: "基础", minutes: 10, keywords: ["噪声", "noise", "置信区间", "confidence interval", "标准误", "standard error"] },
+          { slug: "benchmarks", title: "基准怎么坏掉", summary: "数据污染、分数饱和和被针对性优化，都会让基准失去意义。", level: "基础", minutes: 10, keywords: ["基准", "benchmark", "数据污染", "contamination", "饱和", "saturation"] },
+          { slug: "judging", title: "评生成质量", summary: "人评、成对比较和模型当裁判三种办法，各有各的偏差。", level: "进阶", minutes: 10, keywords: ["人工评测", "human evaluation", "成对比较", "pairwise comparison", "LLM-as-a-judge", "Elo"] },
+          { slug: "your-evals", title: "给自己的应用做评测", summary: "从十个真实例子起步，搭出一套能反复跑的应用评测。", level: "基础", minutes: 10, keywords: ["评测集", "eval set", "应用评测", "测试用例", "test case", "评分标准"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "apply",
+    title: "七 · 把模型用起来",
+    summary: "上下文、检索、Agent 和上线：怎么给模型搭上下文、接工具、做评测，把它放进真实的应用。",
+    chapters: [
+      {
+        id: "context",
+        title: "提示与上下文",
+        summary: "模型每次能看到什么，提示为什么有效，缓存怎么省钱，上下文该放什么。",
+        icon: Layers,
+        lessons: [
+          { slug: "window", title: "上下文窗口", summary: "模型每次调用能看到的全部内容，都得装进这个有长度上限的窗口。", level: "入门", minutes: 10, keywords: ["上下文窗口", "context window", "token 上限", "输入", "输出", "无状态"] },
+          { slug: "prompting", title: "提示怎么起作用", summary: "示例、角色和结构化输出为什么能改变模型的输出。", level: "基础", minutes: 10, keywords: ["提示词", "prompt", "提示工程", "prompt engineering", "少样本", "few-shot"] },
+          { slug: "prompt-caching", title: "提示缓存", summary: "缓存要求前缀完全一致，所以改动一个字，之后的内容就得重新计费。", level: "基础", minutes: 10, keywords: ["提示缓存", "prompt caching", "前缀", "prefix", "缓存命中", "cache hit"] },
+          { slug: "context-engineering", title: "上下文工程", summary: "放什么、放在哪、放多少，决定了模型这一次能做得多好。", level: "进阶", minutes: 10, keywords: ["上下文工程", "context engineering", "信息排布", "上下文腐烂", "context rot", "长上下文"] },
+        ],
+      },
+      {
+        id: "retrieval",
+        title: "检索与记忆",
+        summary: "按意思找东西，查完再答，出错时分清是没查到还是没用上，再决定微调、检索还是长上下文。",
+        icon: Search,
+        lessons: [
+          { slug: "vector-search", title: "向量检索", summary: "把文本变成向量，再按向量的距离找出意思最近的内容。", level: "基础", minutes: 10, keywords: ["向量检索", "vector search", "最近邻", "nearest neighbor", "ANN", "向量数据库"] },
+          { slug: "rag", title: "先查再答", summary: "RAG 先检索相关内容，再放进提示里让模型作答，每一步各做什么。", level: "基础", minutes: 10, keywords: ["RAG", "检索增强生成", "retrieval-augmented generation", "切块", "chunking", "重排序"] },
+          { slug: "rag-failures", title: "RAG 怎么坏、怎么评", summary: "没查对和查对了没用上是两种错，评测要把它们分开看。", level: "进阶", minutes: 10, keywords: ["召回率", "recall", "精确率", "precision", "忠实度", "faithfulness"] },
+          { slug: "rag-or-finetune", title: "微调、RAG 还是长上下文", summary: "按知识的变化频率、数据量和成本，选择适合的那条路。", level: "进阶", minutes: 10, keywords: ["微调", "fine-tuning", "RAG", "长上下文", "long context", "技术选型"] },
+        ],
+      },
+      {
+        id: "agent",
+        title: "Agent 的解剖",
+        summary: "循环里的模型加上工具、规划、记忆和驾驭层：一个 Agent 由哪些部分组成。",
+        icon: Bot,
+        lessons: [
+          { slug: "loop", title: "Agent 是循环里的模型", summary: "模型在循环里反复调用工具并读取结果，聊天就变成了行动。", level: "基础", minutes: 10, keywords: ["Agent", "智能体", "Agent 循环", "agent loop", "工具调用", "tool use"] },
+          { slug: "tools", title: "工具", summary: "函数调用具体怎么工作，MCP 这类协议又解决了工具接入的哪些问题。", level: "基础", minutes: 10, keywords: ["工具", "tool", "函数调用", "function calling", "MCP", "Model Context Protocol"] },
+          { slug: "workflows", title: "工作流还是 Agent", summary: "几种常见的编排模式各适合什么，以及哪些场景其实不该用 Agent。", level: "基础", minutes: 10, keywords: ["工作流", "workflow", "编排", "orchestration", "提示链", "prompt chaining"] },
+          { slug: "planning", title: "规划与反思", summary: "先计划、边做边调整、做完检查，三种做法各自的用处。", level: "进阶", minutes: 10, keywords: ["规划", "planning", "反思", "reflection", "自我检查", "plan-and-execute"] },
+          { slug: "agent-context", title: "上下文是稀缺资源", summary: "压缩、笔记和隔离三种办法，各自丢掉什么、留下什么。", level: "进阶", minutes: 10, keywords: ["上下文压缩", "compaction", "笔记", "note-taking", "上下文隔离", "context isolation"] },
+          { slug: "memory-skills", title: "记忆与技能", summary: "让 Agent 记住事情，并在需要时才加载某项做事的方法。", level: "进阶", minutes: 10, keywords: ["记忆", "memory", "技能", "skills", "长期记忆", "按需加载"] },
+          { slug: "harness", title: "驾驭层", summary: "模型之外的那一半：权限、沙箱、检查点和钩子怎样约束 Agent。", level: "进阶", minutes: 10, keywords: ["驾驭层", "harness", "权限", "permission", "沙箱", "sandbox"] },
+        ],
+      },
+      {
+        id: "agent-systems",
+        title: "Agent 系统",
+        summary: "多个 Agent 分工、会用电脑的 Agent、长时间自主运行，以及怎么评它们、它们怎么出事。",
+        icon: Users,
+        lessons: [
+          { slug: "multi-agent", title: "多 Agent", summary: "编排者把任务分给多个子代理，多花的 token 换来了什么。", level: "进阶", minutes: 10, keywords: ["多 Agent", "multi-agent", "编排者", "orchestrator", "子代理", "subagent"] },
+          { slug: "computer-use", title: "会用电脑的 Agent", summary: "模型看屏幕截图并输出点击和输入，操作一台电脑。", level: "进阶", minutes: 10, keywords: ["电脑操作", "computer use", "截图", "screenshot", "浏览器自动化", "browser automation"] },
+          { slug: "long-running", title: "长时间自主", summary: "几小时的任务靠检查点、进度记录和验证来避免跑偏。", level: "进阶", minutes: 10, keywords: ["长时间任务", "long-running", "自主", "autonomy", "检查点", "checkpoint"] },
+          { slug: "super-agent", title: "「超级智能体」拆解", summary: "把一个通用 Agent 产品拆开，逐个看里面有哪些组件，各自负责什么。", level: "进阶", minutes: 10, keywords: ["通用 Agent", "general agent", "超级智能体", "产品架构", "组件", "沙箱"] },
+          { slug: "agent-evals", title: "评 Agent", summary: "成功率、任务时间跨度和成本这三个指标，分别要怎么测量才可靠。", level: "进阶", minutes: 10, keywords: ["Agent 评测", "agent evaluation", "成功率", "success rate", "时间跨度", "time horizon"] },
+          { slug: "agent-failures", title: "Agent 怎么出事", summary: "单步的小错如何累积成大事故，权限又该怎么给。", level: "进阶", minutes: 10, keywords: ["Agent 失败", "agent failure", "错误累积", "compounding errors", "最小权限", "least privilege"] },
+        ],
+      },
+      {
+        id: "ship",
+        title: "安全、成本与上线",
+        summary: "提示注入、成本和延迟的账、AI 安全，以及拿到 AI 的产出后先查什么。",
+        icon: Rocket,
+        lessons: [
+          { slug: "prompt-injection", title: "提示注入与越狱", summary: "模型分不清指令和数据，所以要靠权限和隔离来防，而不是靠提示。", level: "进阶", minutes: 10, keywords: ["提示注入", "prompt injection", "越狱", "jailbreak", "间接注入", "indirect injection"] },
+          { slug: "cost-latency", title: "成本与延迟", summary: "选模型、做路由和用缓存，三件事怎么算清成本和延迟的账。", level: "基础", minutes: 10, keywords: ["成本", "cost", "延迟", "latency", "模型路由", "model routing"] },
+          { slug: "alignment", title: "AI 安全", summary: "对齐问题具体指什么，前沿模型的风险又是怎么被评估出来的。", level: "进阶", minutes: 10, keywords: ["AI 安全", "AI safety", "对齐", "alignment", "风险评估", "红队"] },
+          { slug: "review-ai", title: "审 AI 的产出", summary: "拿到 AI 给的结果，先查哪几样，才不会把错的当成对的。", level: "基础", minutes: 10, keywords: ["审查", "review", "核实", "verification", "AI 产出", "引用核对"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "frontier-stage",
+    title: "八 · 前沿（持续更新）",
+    summary: "还在变化的方向，每节带截至日期，定期增删。",
+    chapters: [
+      {
+        id: "frontier",
+        title: "前沿",
+        summary: "AGI 与 ASI、AI 做科研、持续学习、具身智能和 Transformer 之外的架构。",
+        icon: Telescope,
+        lessons: [
+          { slug: "agi-asi", title: "从 AGI 到 ASI", summary: "AGI 和 ASI 这两个词各指什么，怎么衡量，争论的焦点在哪里。", level: "基础", minutes: 10, keywords: ["AGI", "ASI", "通用人工智能", "超级智能", "superintelligence", "能力衡量"] },
+          { slug: "ai-for-research", title: "AI 做科研", summary: "模型现在能独立完成哪些研究工作，还差哪些环节。", level: "进阶", minutes: 10, keywords: ["AI 科研", "AI for science", "自动化研究", "AI scientist", "文献综述", "实验设计"] },
+          { slug: "continual-learning", title: "持续学习与记忆", summary: "模型能不能在使用中不断学习，又不忘掉已经学会的东西。", level: "进阶", minutes: 10, keywords: ["持续学习", "continual learning", "灾难性遗忘", "catastrophic forgetting", "测试时训练", "记忆"] },
+          { slug: "embodied", title: "具身智能", summary: "语言模型接上相机和机械臂，怎样学会在现实中行动。", level: "进阶", minutes: 10, keywords: ["具身智能", "embodied AI", "机器人", "robotics", "视觉-语言-动作模型", "VLA"] },
+          { slug: "beyond-transformer", title: "Transformer 之外", summary: "状态空间模型等几类新架构，在哪些方面和 Transformer 竞争。", level: "进阶", minutes: 10, keywords: ["状态空间模型", "state space model", "Mamba", "线性注意力", "linear attention", "混合架构"] },
         ],
       },
     ],
