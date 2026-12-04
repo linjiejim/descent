@@ -277,7 +277,7 @@ t.state // status、step、losses（每一步的 loss）、valLosses、samples�
 - 对照数据在 `src/engine/__fixtures__/`，由 `scripts/reference/make_fixtures.py` 生成。改了模型结构或这些选择后重新生成：`.venv/bin/python scripts/reference/make_fixtures.py`（需要 PyTorch 和 numpy）。测试只读 JSON，不需要 Python。
 - 速度：`node scripts/bench/node.ts`、`node scripts/bench/browser.ts`、`node scripts/bench/progress.ts`，结果写在 `scripts/bench/results/`。
 
-**代码视图的 region**：引擎里用 `// #region <名字>` / `// #endregion` 标出「刚才跑的就是这几行」。现有：`value-ops`、`value-backward`、`neuron-forward`、`scalar-sgd-step`、`backward`、`linear-forward`、`linear-backward`、`embedding`、`layer-norm`、`gelu`、`softmax`、`cross-entropy`、`attention-scores`、`attention-softmax`、`attention-mix`、`mlp-forward`、`gpt-forward`、`block-forward`、`generate-step`、`get-batch`、`train-step`、`sgd-step`、`adamw-step`、`sample-temperature`、`sample-top-k`、`sample-top-p`、`sample-next`。名字全引擎唯一，不嵌套，每段不超过 40 行（有测试守着）。改这些行时，课里显示的代码会跟着变。
+**代码视图的 region**：引擎里用 `// #region <名字>` / `// #endregion` 标出「刚才跑的就是这几行」。现有：`value-ops`、`value-backward`、`neuron-forward`、`scalar-sgd-step`、`backward`、`linear-forward`、`linear-backward`、`embedding`、`layer-norm`、`gelu`、`softmax`、`cross-entropy`、`mse`、`mse-backward`、`attention-head`（向量级、读得懂的单头注意力，讲解用）、`attention-scores`、`attention-softmax`、`attention-mix`、`mlp-forward`、`gpt-forward`、`block-forward`、`generate-step`、`get-batch`、`train-step`、`sgd-step`、`adamw-step`、`sample-temperature`、`sample-top-k`、`sample-top-p`、`sample-next`。名字全引擎唯一，不嵌套，每段不超过 40 行（有测试守着）。改这些行时，课里显示的代码会跟着变。
 
 ### 舞台组件
 
