@@ -25,7 +25,8 @@ import {
   type Run,
   type StartId,
 } from "@/widgets/fit/descent"
-import { judge } from "@/widgets/fit/DescentLab"
+import { judge, note } from "@/widgets/fit/DescentLab"
+import { fastestFromA } from "@/widgets/fit/GdNumbers"
 import { oneStep } from "@/widgets/fit/OneStepLab"
 import { f3 } from "@/widgets/fit/format"
 
@@ -172,6 +173,12 @@ describe("the challenge's goals", () => {
     expect(Math.abs(steps(LANDSCAPE.bestLr) - GOALS.fast.steps)).toBeLessThanOrEqual(1)
     // … and no fixed rate on the slider is much faster than that bound
     expect(Math.min(...lrs.map(steps))).toBeGreaterThanOrEqual(0.9 * GOALS.fast.steps)
+    // the text's 「略小一点可能少走一两步」: the search the page runs finds the fastest rate on the whole slider
+    const fastest = fastestFromA()
+    expect(fastest.steps).toBe(Math.min(...lrs.map(steps)))
+    expect(fastest.lr).toBeLessThan(LANDSCAPE.bestLr)
+    expect(GOALS.fast.steps - fastest.steps).toBeGreaterThanOrEqual(1)
+    expect(GOALS.fast.steps - fastest.steps).toBeLessThanOrEqual(3)
   }, 60_000)
   it("goal 3 does not count a run whose learning rate changed", () => {
     const ok = lrs.find((lr) => stepsToReach(A.w, A.b, lr, GOALS.fast.loss, 300) <= GOALS.fast.steps)!
@@ -191,5 +198,27 @@ describe("the step-through's four panes agree", () => {
     expect(f3((2 / n) * r.err.reduce((s, e) => s + e, 0))).toBe(f3(r.gb))
     expect(f3(r.err.reduce((s, e) => s + e * e, 0) / n)).toBe(f3(r.loss))
     expect(after.loss).toBeLessThan(r.loss)
+  })
+})
+
+describe("the note under the experiment", () => {
+  it("just over the threshold, while the loss still falls, it says the run will diverge, not that the jumps shrink", () => {
+    for (const lr of [0.264, 0.27]) {
+      const r = advance(startRun(A.w, A.b), lr, 3)
+      const p = r.points
+      expect(p[p.length - 1].loss).toBeLessThan(p[p.length - 2].loss) // still falling …
+      const n = note(r, lr)
+      expect(n.tone).toBe("bad")
+      expect(n.text).toContain("迟早发散")
+      expect(n.text).not.toContain("幅度在缩小")
+    }
+  })
+  it("below the threshold, a zigzag is called shrinking", () => {
+    const r = advance(startRun(A.w, A.b), 0.24, 6)
+    expect(note(r, 0.24).text).toContain("幅度在缩小")
+  })
+  it("after the rate changed, it says which rate the warning is about", () => {
+    const r = advance(startRun(A.w, A.b), 0.3, 3)
+    expect(note(r, 0.1).text).toContain("现在滑条上是 0.1")
   })
 })

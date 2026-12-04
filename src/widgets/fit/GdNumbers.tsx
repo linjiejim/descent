@@ -1,4 +1,4 @@
-import { DEFAULT_LR, DEMO_LR, GOALS, LANDSCAPE, PREDICT_FACTOR, STARTS, stepsToReach } from "./descent"
+import { DEFAULT_LR, DEMO_LR, GOALS, LANDSCAPE, PREDICT_FACTOR, STARTS, sliderValues, stepsToReach } from "./descent"
 import { f3, fLoss, fLr } from "./format"
 import { oneStep } from "./OneStepLab"
 
@@ -16,6 +16,7 @@ function values(): Record<string, string> {
   const big = DEFAULT_LR * PREDICT_FACTOR
   const half = DEFAULT_LR * (PREDICT_FACTOR / 2)
   const a = STARTS.A
+  const fastest = fastestFromA()
   cache = {
     // the step-through
     demoLr: fLr(DEMO_LR),
@@ -51,12 +52,28 @@ function values(): Record<string, string> {
     quickSteps: String(GOALS.quick.steps),
     fastSteps: String(GOALS.fast.steps),
     fastLoss: fLoss(GOALS.fast.loss),
+    fastestLr: fLr(fastest.lr),
+    fastestSteps: String(fastest.steps),
   }
   return cache
 }
 
 /** A short number as typed, with a real minus sign: −1, 3.5. */
 const plain = (v: number) => String(v).replace("-", "−")
+
+/**
+ * The fixed learning rate on the slider that reaches goal 3's bar from A in the fewest steps. Only the band between
+ * 0.85 × the best rate and the threshold is searched (about 25 slider positions, a few ms): the tests check over the
+ * whole slider that nothing outside it is faster.
+ */
+export function fastestFromA(): { lr: number; steps: number } {
+  let best = { lr: LANDSCAPE.bestLr, steps: Infinity }
+  for (const lr of sliderValues().filter((v) => v >= 0.85 * LANDSCAPE.bestLr && v < LANDSCAPE.threshold)) {
+    const steps = stepsToReach(STARTS.A.w, STARTS.A.b, lr, GOALS.fast.loss, 200)
+    if (steps < best.steps) best = { lr, steps }
+  }
+  return best
+}
 
 const sig3 = (v: number) => (v >= 1 ? v.toFixed(2) : v.toPrecision(3))
 

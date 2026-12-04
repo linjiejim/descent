@@ -174,8 +174,8 @@ export function DataPlot({
 
 // ---------- the loss surface ----------
 
-/** w from −2 to 5 and b from −3.5 to 4.5: one unit is the same length on both axes. */
-export const MAP_FRAME: Frame = { W: 280, H: 314, m: [26, 8, 8, 26], x: [-2, 5], y: [-3.5, 4.5] }
+/** w from −2 to 5 and b from −3.5 to 4.5, 35 px per unit on both axes (245 × 280 inside the margins), exactly. */
+export const MAP_FRAME: Frame = { W: 279, H: 314, m: [26, 8, 8, 26], x: [-2, 5], y: [-3.5, 4.5] }
 
 /** The plotting area of the loss map. */
 export function mapBox(): Rect {

@@ -6,6 +6,7 @@ import {
   GOALS,
   LANDSCAPE,
   LR_RANGE,
+  N,
   STARTS,
   advance,
   risingSteps,
@@ -42,6 +43,12 @@ function risingAtLr(run: Run, lr: number, n: number): boolean {
   return p.slice(-n).every((pt) => pt.lr === lr)
 }
 
+/** How far the last step moved (w, b): learning rate × the size of the gradient where it started. */
+function stepLength(run: Run): number {
+  const [a, b] = run.points.slice(-2)
+  return Math.hypot(b.w - a.w, b.b - a.b)
+}
+
 /** Each goal from the run, one place. Exported for the tests. */
 export function judge(run: Run, start: StartId, lr: number) {
   const steps = stepsOf(run)
@@ -58,23 +65,33 @@ export function judge(run: Run, start: StartId, lr: number) {
   }
 }
 
-function note(run: Run, lr: number): { tone: "neutral" | "good" | "warn" | "bad"; text: string } {
+/** The plain-words state of the run under the experiment. Exported for the tests. */
+export function note(run: Run, lr: number): { tone: "neutral" | "good" | "warn" | "bad"; text: string } {
   const p = run.points
   const last = p[p.length - 1]
-  const lrText = `学习率 ${fLr(lr)}`
-  if (run.diverged) return { tone: "bad", text: `发散了：每一步都跳到谷底另一边更高的地方，损失超过 ${formatCount(DIVERGED_LOSS)}后不再往下算。点「回到起点」，把学习率调小。` }
-  if (p.length === 1) return { tone: "neutral", text: `${lrText}。点「走一步」看它往哪走，「走 10 步」快进。` }
+  const T = LANDSCAPE.threshold
+  if (run.diverged)
+    return { tone: "bad", text: `发散了：在最陡的方向上每一步都越过谷底，而且越跳越远，损失超过 ${formatCount(DIVERGED_LOSS)}后不再往下算。点「回到起点」，把学习率调小。` }
+  if (p.length === 1) return { tone: "neutral", text: `学习率 ${fLr(lr)}。点「走一步」看它往哪走，「走 10 步」快进。` }
   const prev = p[p.length - 2]
+  const stepLr = last.lr ?? lr
+  // what the slider says now, when it is not the rate the last step used
+  const now = stepLr === lr ? "" : `现在滑条上是 ${fLr(lr)}，${lr > T ? `也超过了 ${fLr(T)}，照它走下去同样会发散。` : `低于 ${fLr(T)}，照它走下去损失会重新下降。`}`
   if (rose(prev.loss, last.loss))
     return {
       tone: "bad",
-      text: `损失在变大（${fLoss(prev.loss)} → ${fLoss(last.loss)}）：${prev.lr === lr ? lrText : `上一步的学习率 ${fLr(prev.lr ?? lr)}`} 太大，在最陡的方向上每一步都越过谷底，落点比出发点还高。照这样走下去会发散。`,
+      text: `损失在变大（${fLoss(prev.loss)} → ${fLoss(last.loss)}）：上一步的学习率 ${fLr(stepLr)} 超过了这组数据的发散阈值 ${fLr(T)}，在最陡的方向上越过谷底，落点比出发点还高。${now || "照这个学习率走下去会发散。"}`,
+    }
+  if (stepLr > T)
+    return {
+      tone: "bad",
+      text: `损失暂时还在降（${fLoss(prev.loss)} → ${fLoss(last.loss)}），但学习率 ${fLr(stepLr)} 超过了发散阈值 ${fLr(T)}：最陡方向的偏差每步都在变大，迟早发散。${now}`,
     }
   const gap = last.loss - LANDSCAPE.minLoss
   if (gap < 1e-4) return { tone: "good", text: `到谷底了：损失 ${fLoss(last.loss)}，这组数据上直线能做到的最低就是 ${fLoss(LANDSCAPE.minLoss)}。` }
   const shrink = gap / (prev.loss - LANDSCAPE.minLoss)
-  if (zigzagging(run)) return { tone: "warn", text: `在来回跳：每一步都越过谷底，落到对面，但幅度在缩小，损失还在降（这一步 ${fLoss(prev.loss)} → ${fLoss(last.loss)}）。` }
-  if (shrink > 0.97) return { tone: "warn", text: `走得太慢：这一步离最低点的差距只缩小了 ${((1 - shrink) * 100).toFixed(1)}%。${lrText} 的步子太小。` }
+  if (zigzagging(run)) return { tone: "warn", text: `在来回跳：在最陡的方向上每一步都越过谷底，落到对面，但幅度在缩小，损失还在降（这一步 ${fLoss(prev.loss)} → ${fLoss(last.loss)}）。` }
+  if (shrink > 0.97) return { tone: "warn", text: `走得太慢：这一步离最低点的差距只缩小了 ${((1 - shrink) * 100).toFixed(1)}%。学习率 ${fLr(stepLr)} 太小。` }
   return { tone: "neutral", text: `在下降：这一步损失 ${fLoss(prev.loss)} → ${fLoss(last.loss)}，离最低点的差距缩小了 ${Math.round((1 - shrink) * 100)}%。` }
 }
 
@@ -133,7 +150,7 @@ export function DescentLab() {
       text: `找一个会发散的学习率：用它连走 ${GOALS.diverge.rising} 步，每一步损失都在变大`,
       met: j.diverge,
       status: risingSteps(run) ? `损失已经连续 ${risingSteps(run)} 步变大` : "最近一步损失没有变大",
-      hint: "学习率超过某个值以后，每一步都会越过谷底，落到对面更高的地方。往大处试，每试一个先点「回到起点」。",
+      hint: "学习率超过某个值以后，在最陡的方向上每一步都越过谷底，而且越跳越远，损失迟早越来越大。往大处试，每试一个先点「回到起点」；刚过那个值时，前十几步损失可能还在降，多走几步。",
     },
     {
       id: "fast",
@@ -147,12 +164,12 @@ export function DescentLab() {
             : j.fastAt !== null
               ? `第 ${j.fastAt} 步降到了 ${fLoss(GOALS.fast.loss)} 以下`
               : (run.diverged ? `已经发散，${j.steps} 步` : `现在 ${lossText}，${j.steps} 步`),
-      hint: "学习率要尽量大，但不能大到发散。每试一个都点「回到起点」从 A 重新走；差几步的时候，把滑条一格一格地挪（键盘方向键）。",
+      hint: "学习率要接近发散的那条线，但别贴得太近：贴太近，最陡的方向来回跳得太久。每试一个都点「回到起点」从 A 重新走；差几步的时候，把滑条一格一格地挪（键盘方向键）。",
     },
   ]
 
   return (
-    <Lab title="自己把损失降下来" hint="选一个学习率，一步一步走；右边是 (w, b) 平面上的损失等高线和走过的路。" onReset={resetAll} actions={<Source kind="live" detail="每一步都由课程引擎当场算：Linear 做预测，mse 算损失，backward 求梯度，sgdStep 更新 w 和 b。数据是 12 个用固定随机种子生成的点；等高线和最低点由同一组数据的公式算出。" />}>
+    <Lab title="自己把损失降下来" hint="选一个学习率，一步一步走；右边是 (w, b) 平面上的损失等高线和走过的路。" onReset={resetAll} actions={<Source kind="live" detail={`每一步都由课程引擎当场算：Linear 做预测，mse 算损失，backward 求梯度，sgdStep 更新 w 和 b。数据是 ${N} 个用固定随机种子生成的点；等高线和最低点由同一组数据的公式算出。`} />}>
       <LabStage>
         <div className="@container">
           <div className="grid gap-4 @[34rem]:grid-cols-2">
@@ -207,6 +224,7 @@ export function DescentLab() {
       </LabControls>
       <LabReadouts>
         <Readout label="步数" value={j.steps} />
+        <Readout label="上一步走了" value={run.diverged || run.points.length < 2 ? "—" : f3(stepLength(run))} sub="(w, b) 平面上的距离" />
         <Readout label="损失" value={lossText} color={trace.loss} />
         <Readout label="∂L/∂w" value={run.diverged ? "—" : f3(last.gw)} />
         <Readout label="∂L/∂b" value={run.diverged ? "—" : f3(last.gb)} />
