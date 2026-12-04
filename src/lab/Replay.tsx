@@ -164,7 +164,7 @@ function TokenNote({ text }: { text: string }) {
   const id = React.useId()
   return (
     <p className="mt-0.5 text-caption text-muted-foreground">
-      总数是接口报的，逐项是估算。
+      总数是接口报的；逐项的数怎么来的，
       <button
         type="button"
         aria-expanded={open}
@@ -172,7 +172,7 @@ function TokenNote({ text }: { text: string }) {
         onClick={() => setOpen(!open)}
         className="rounded-xs underline decoration-input underline-offset-4 hover:text-foreground hover:decoration-foreground"
       >
-        {open ? "收起" : "怎么估的"}
+        {open ? "收起" : "看说明"}
       </button>
       {open && (
         <span id={id} className="mt-1 block">

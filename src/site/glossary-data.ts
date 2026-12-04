@@ -27,6 +27,6 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "工具定义", en: "Tool definition", text: "随请求发给模型的一段说明：工具的名字、用途、参数格式。它和其他内容一样占输入 token。", lesson: "agent/loop" },
   { term: "工具调用", en: "Tool call, function calling", text: "模型输出的一段结构化文字，写明要调用哪个工具、参数是什么。由程序执行，结果作为新消息放回对话。", lesson: "agent/loop" },
   { term: "Agent", en: "Agent", text: "把模型放进循环的程序：调模型、执行模型要的工具、把结果放回、再调模型，直到模型不再要工具或程序叫停。", lesson: "agent/loop" },
-  { term: "Agent 循环", en: "Agent loop", text: "Agent 的骨架：每一轮都把整段对话发给模型，按它输出的工具调用执行工具，再把结果放回对话。", lesson: "agent/loop" },
-  { term: "停止条件", en: "Stopping condition", text: "Agent 循环什么时候结束：模型不再要工具，或者程序自己设的上限（比如最多调用几次）到了。", lesson: "agent/loop" },
+  { term: "Agent 循环", en: "Agent loop", text: "Agent 的骨架：调用模型，按它输出的工具调用执行工具，把结果放回对话，再调用模型，如此反复。", lesson: "agent/loop" },
+  { term: "停止条件", en: "Stopping condition", text: "Agent 循环什么时候结束：模型不再要工具（通常是给出了回答，也可能是输出被截断等其他原因），或者程序自己设的上限（比如最多调用几次）到了。", lesson: "agent/loop" },
 ]
