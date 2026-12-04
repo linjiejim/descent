@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Route, Routes } from "react-router"
 import { ChapterPage, GlossaryPage, LessonPage, NotFoundPage } from "jim-learn/kit"
 import { HomePage } from "@/site/HomePage"
@@ -15,12 +16,25 @@ function pages() {
   ]
 }
 
+/** /dev/lab: the course's lab frames on one page. Development only; the import is dropped from the build. */
+const LabDemo = import.meta.env.DEV ? React.lazy(() => import("@/dev/LabDemo")) : null
+
 export function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
         {/* not published yet: on the live site /en/… falls through to the Chinese 404 instead of a half-English page */}
         {(import.meta.env.DEV || SITE.published.en) && <Route path="en">{pages()}</Route>}
+        {LabDemo && (
+          <Route
+            path="dev/lab"
+            element={
+              <React.Suspense>
+                <LabDemo />
+              </React.Suspense>
+            }
+          />
+        )}
         {pages()}
       </Route>
     </Routes>
