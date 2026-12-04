@@ -28,3 +28,17 @@
 - 「模型自己不执行」是这节课最要紧的一点，也是最常见的误解（以为模型「上网了」「跑了代码」）。回放界面必须把「模型输出的」和「程序做的」分清。
 - 不写任何型号的窗口大小、价格。要用就登记进 `src/site/dated-facts.ts`。
 - 样板课的回放必须是真实记录：录制脚本和原始记录入库，展示可以裁剪，不可以改写内容。几个变体（有工具、没工具、限制步数）各是一份真实记录。
+
+## `loop` 的回放记录所用的接口（DeepSeek，主笔补，2026-12-05）
+
+回放录的是 DeepSeek 的 OpenAI 兼容接口、模型 `deepseek-flash`。下面几条只对这家接口成立；第 11 条是 Anthropic 文档的说法，不套到这家头上。第 D5、D6 条是从我们这份记录里观察到的数，不是文档的说法。
+
+| # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
+| --- | --- | --- | --- | --- | --- |
+| D1 | 这家接口的工具调用：模型的回复里带 `tool_calls`（每项有 `id`、`type: "function"`、`function.name`、`function.arguments`，`arguments` 是 JSON 字符串），`finish_reason` 为 `tool_calls`；程序把结果放回时发一条 `role: "tool"`、带 `tool_call_id` 的消息 | 定论（这家接口的文档） | DeepSeek, Create Chat Completion，<https://api-docs.deepseek.com/api/create-chat-completion/>（2026-12-05 读取）；文档还提醒「the model does not always generate valid JSON」 | 开 | `loop`（回放里出现的字段名） |
+| D2 | 这家接口报的 `prompt_tokens` 等于缓存命中和未命中的 token 之和（`prompt_cache_hit_tokens` + `prompt_cache_miss_tokens`），也就是说缓存命中的部分也算在输入里 | 定论 | 同上，usage 一节：「It equals prompt_cache_hit_tokens + prompt_cache_miss_tokens」 | 开 | `loop`（回放用量条上「其中 … 来自缓存」） |
+| D3 | `deepseek-flash` 默认开着「思考模式」，响应里多一个 `reasoning_content` 字段；带工具时这段内容必须在之后的请求里原样传回；思考模式下温度不起作用。可以用请求体里的 `thinking: {"type": "disabled"}` 关掉 | 定论 | DeepSeek, Thinking Mode，<https://api-docs.deepseek.com/guides/thinking_mode/>（2026-12-05 读取）；`thinking` 字段也见 D1 的参考页 | 开 | `loop`（交代录制时关掉了思考模式） |
+| D4 | `deepseek-flash` 的上下文窗口，定价页写「1M」 | 会过期（录制当天的值） | DeepSeek, Models & Pricing，<https://api-docs.deepseek.com/quick_start/pricing/>（2026-12-05 读取） | 开 | 只用在记录的 `meta.contextWindow`（画用量条），正文不写 |
+| D5 | 这份记录里：同样的系统提示和问题，不带工具时第 1 次调用的输入是 47 个 token，带三个工具时是 514 个。每个工具定义单独去掉时少掉的量是 91、79、86，加起来 256；剩下 211 个（514 − 47 − 256）只要带了工具就会出现，不属于任何一个工具定义。这部分是什么，这家的文档（D1、D3 的页面）里没读到 | 观察（一份记录） | `public/data/agent/refund-tools.raw.json` 的 `tokenCounts.measurements` 和第 1 次调用的 `usage`；`refund-none.raw.json` | 开（数是接口报的） | `loop`（「哪里会错」里讲工具定义也占输入） |
+| D6 | 这份记录里：有工具的变体 4 次调用的输入是 514、675、789、866 个 token，每次都比上一次多，多出的正好是上一次的模型输出和放回去的工具结果 | 观察（一份记录） | `public/data/agent/refund-tools.raw.json` 各次调用的 `usage.prompt_tokens`；请求体逐条比对见 `scripts/data/agent/pipeline.test.ts` 的同类断言 | 开（数是接口报的） | `loop` |
+| D7 | 温度设成 0 也不保证每次输出一样：这份记录里「有工具」和「最多 2 次调用」两个变体的第 1 次调用请求体完全相同，模型输出的工具调用相同，但一个带了一句「我先查一下订单和优惠券信息。」，一个没有文字 | 观察（一份记录） | `refund-tools.raw.json` 和 `refund-limit.raw.json` 的第 1 次调用 | 开 | `loop`（只在 README 和来源说明里提） |

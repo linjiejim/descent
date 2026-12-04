@@ -52,27 +52,27 @@ export async function runAgent({ wire, settings, callModel, system, task, tools,
   const now = () => Math.round(performance.now() - t0)
   const log: RunLog = { calls: [], toolRuns: [], stoppedBy: "model" }
   // #region loop
-  const messages = [wire.userMessage(task)] // the conversation so far
+  const messages = [wire.userMessage(task)] // 到目前为止的对话
   for (let call = 1; ; call++) {
-    // 1. send the model everything: system prompt, tool definitions, the whole conversation
+    // 1. 把全部内容发给模型：系统提示、工具定义、到目前为止的整段对话
     const request = structuredClone(wire.requestBody(system, messages, tools, settings))
     const sentAt = now()
     const response = await callModel(request)
     log.calls.push({ call, sentAt, receivedAt: now(), request, response })
 
-    // 2. the model's output goes back into the conversation as it is
+    // 2. 模型的输出原样放回对话
     const reply = wire.readReply(response)
     messages.push(reply.message)
 
-    // 3. no tool asked for: the model has answered, the loop is over
+    // 3. 模型没要工具：它给出了回答，循环结束
     if (reply.toolCalls.length === 0) break
-    // ...or the program says enough
+    //    或者程序自己叫停：调用次数到了上限
     if (call >= maxCalls) {
       log.stoppedBy = "limit"
       break
     }
 
-    // 4. the program (not the model) runs each tool and puts the results back
+    // 4. 由程序（不是模型）执行每个工具，把结果放回对话
     const results = reply.toolCalls.map((tc) => {
       const startedAt = now()
       const { output, isError } = runTool(tc.name, tc.input)

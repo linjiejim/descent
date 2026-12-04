@@ -33,7 +33,8 @@ function describe(e: ReplayEvent): { what: string; detail?: string } {
       const calls = e.content.filter((c) => c.type === "tool_call")
       const text = e.content.filter((c) => c.type === "text").map((c) => c.text).join(" ")
       const what = calls.length ? `要求调用 ${calls.map((c) => c.name).join("、")}` : "输出回答"
-      return { what, detail: text ? short(text) : calls.map((c) => `${c.name}(${short(c.input, 48)})`).join("；") }
+      const asked = calls.map((c) => `${c.name}(${short(c.input, 48)})`).join("；")
+      return { what, detail: [text && short(text, 48), asked].filter(Boolean).join(" · ") }
     }
     case "tool_run":
       return { what: `执行工具 ${e.name}`, detail: short(e.input) }
@@ -120,7 +121,7 @@ function ContextItem({ item }: { item: Item }) {
   )
 }
 
-function ContextView({ events, at, contextWindow }: { events: ReplayEvent[]; at: number; contextWindow: number }) {
+function ContextView({ events, at, contextWindow, tokenCounting }: { events: ReplayEvent[]; at: number; contextWindow: number; tokenCounting?: string }) {
   const reqIndex = events.slice(0, at + 1).findLastIndex((e) => e.kind === "request")
   if (reqIndex < 0) return <p className="text-small text-muted-foreground">还没有调用模型。</p>
   const req = events[reqIndex] as RequestEvent
@@ -133,13 +134,14 @@ function ContextView({ events, at, contextWindow }: { events: ReplayEvent[]; at:
   const share = input / contextWindow
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <h3 className="text-small font-medium">第 {req.call} 次调用：模型看到的全部内容</h3>
+      <h3 className="text-small font-medium">第 {req.call} 次调用：程序发出去的全部内容</h3>
       <div>
         <Progress value={Math.min(input, contextWindow)} max={contextWindow} aria-label="上下文用量" />
         <p className="tabular mt-1 text-caption text-muted-foreground">
           {tokens(input)} / {formatCount(contextWindow)}（{share < 0.001 ? "不到 0.1" : (share * 100).toFixed(1)}%）
           {res?.usage.cachedInput ? `，其中 ${formatCount(res.usage.cachedInput)} 来自缓存` : ""}
         </p>
+        {tokenCounting && <TokenNote text={tokenCounting} />}
       </div>
       <ol className="divide-y">
         {items.map((it) => (
@@ -147,11 +149,55 @@ function ContextView({ events, at, contextWindow }: { events: ReplayEvent[]; at:
         ))}
         {res && overhead > 0 && (
           <li className="flex items-baseline gap-2 py-2 text-caption text-muted-foreground">
-            <span className="min-w-0 flex-1">消息格式本身（角色标记、分隔符）</span>
+            <span className="min-w-0 flex-1">没法归到上面任何一项的部分</span>
             <span className="tabular shrink-0">{tokens(overhead)}</span>
           </li>
         )}
       </ol>
+    </div>
+  )
+}
+
+/** How the per-item counts were made, one click away: the total is the API's, the items are not. */
+function TokenNote({ text }: { text: string }) {
+  const [open, setOpen] = React.useState(false)
+  const id = React.useId()
+  return (
+    <p className="mt-0.5 text-caption text-muted-foreground">
+      总数是接口报的，逐项是估算。
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className="rounded-xs underline decoration-input underline-offset-4 hover:text-foreground hover:decoration-foreground"
+      >
+        {open ? "收起" : "怎么估的"}
+      </button>
+      {open && (
+        <span id={id} className="mt-1 block">
+          {text}
+        </span>
+      )}
+    </p>
+  )
+}
+
+/** The current response in full: its text and every tool call with its input, as the model output them. */
+function FullOutput({ e }: { e: ResponseEvent }) {
+  return (
+    <div className="mt-1 flex flex-col gap-1">
+      {e.content.map((c, i) =>
+        c.type === "text" ? (
+          <p key={i} className="text-small whitespace-pre-wrap [overflow-wrap:anywhere]">
+            {c.text}
+          </p>
+        ) : c.type === "tool_call" ? (
+          <p key={i} className="font-mono text-caption [overflow-wrap:anywhere]">
+            {c.name}({JSON.stringify(c.input)})
+          </p>
+        ) : null,
+      )}
     </div>
   )
 }
@@ -177,7 +223,13 @@ function EventRow({ e, current, index }: { e: ReplayEvent; current: boolean; ind
         <span className="tabular ml-auto shrink-0 text-faint-foreground">#{index + 1}</span>
       </div>
       <p className={cn("text-small", current && "font-medium")}>{what}</p>
-      {detail && <p className="text-caption text-muted-foreground [overflow-wrap:anywhere]">{detail}</p>}
+      {current && e.kind === "response" ? (
+        <FullOutput e={e} />
+      ) : current && e.kind === "tool_result" ? (
+        <p className="text-caption text-muted-foreground whitespace-pre-wrap [overflow-wrap:anywhere]">{e.output}</p>
+      ) : (
+        detail && <p className="text-caption text-muted-foreground [overflow-wrap:anywhere]">{detail}</p>
+      )}
       {e.kind === "response" && (
         <p className="tabular text-caption text-faint-foreground">
           输入 {formatCount(e.usage.input)} · 输出 {formatCount(e.usage.output)} tokens · 停在 {e.stopReason}
@@ -185,6 +237,17 @@ function EventRow({ e, current, index }: { e: ReplayEvent; current: boolean; ind
       )}
       {current && <RawJson value={e.raw ?? e} label={what} />}
     </li>
+  )
+}
+
+/** What the end of the recording means, read off its last event. */
+function EndNote({ e }: { e: ReplayEvent }) {
+  if (e.kind !== "response") return null
+  const asked = e.content.some((c) => c.type === "tool_call")
+  return (
+    <p className="text-caption text-muted-foreground">
+      {asked ? "记录到这里结束：模型最后要的工具调用，程序没有执行。" : "模型这次没要工具，循环到这里结束。"}
+    </p>
   )
 }
 
@@ -292,9 +355,10 @@ export function Replay({ recordings, label = "记录回放" }: { recordings: Rep
                 <EventRow key={e.id} e={e} index={i} current={i === at} />
               ))}
             </ol>
+            {at === last && <EndNote e={events[last]} />}
           </div>
           <div className="min-w-0 border-t px-4 py-3 @xl:border-t-0 @xl:border-l">
-            <ContextView events={events} at={at} contextWindow={m.contextWindow} />
+            <ContextView events={events} at={at} contextWindow={m.contextWindow} tokenCounting={m.tokenCounting} />
           </div>
         </div>
       </div>

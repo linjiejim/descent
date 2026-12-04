@@ -226,6 +226,15 @@
     "约 90 分钟"
    ]
   },
+  "/learn/agent/loop": {
+   "kicker": "Agent 的解剖 · 第 1 课",
+   "title": "Agent 是循环里的模型",
+   "summary": "模型在循环里反复调用工具并读取结果，聊天就变成了行动。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
   "/learn/agent-systems": {
    "kicker": "七 · 把模型用起来",
    "title": "Agent 系统",
