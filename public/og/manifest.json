@@ -37,6 +37,15 @@
     "约 40 分钟"
    ]
   },
+  "/learn/fit/gradient-descent": {
+   "kicker": "模型、损失与梯度下降 · 第 3 课",
+   "title": "梯度下降",
+   "summary": "沿着损失下降最快的方向一步步修改参数，步子大小由学习率决定。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
   "/learn/generalize": {
    "kicker": "一 · 机器怎么学",
    "title": "分类与泛化",

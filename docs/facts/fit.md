@@ -16,6 +16,8 @@
 | 7 | 固定学习率的最优值是 $2/(\lambda_{\min}+\lambda_{\max})$，此时每步误差缩小到 $(\kappa-1)/(\kappa+1)$，其中条件数 $\kappa = \lambda_{\max}/\lambda_{\min}$。山谷越狭长（$\kappa$ 越大）越慢 | 定论 | Goh 2017（同上） | 开 | `gradient-descent` |
 | 8 | 神经网络的损失函数高度非凸，训练靠的是找到「好的」极小点 | 定论 | Li 等, "Visualizing the Loss Landscape of Neural Nets", arXiv 1712.09913（2017-12-28，NeurIPS 2018 论文的扩展版）, <https://arxiv.org/abs/1712.09913> | 开 | `gradient-descent`（只在「哪里会错」里点到，详讲在 `training`） |
 | 9 | 梯度法由 Cauchy 在 1847 年的一篇短文中提出（*Comptes Rendus* 第 25 卷 536–538 页） | 定论 | Lemaréchal, "Cauchy and the gradient method", *Documenta Mathematica* 专辑, 2012, 251–254 页, doi:10.4171/DMS/6/27 | 摘 | 暂不可用：只打开了条目页，没读到正文。要用先读到正文 |
+| 10 | 狭长山谷（Goh 称「病态曲率」）里，梯度下降要么在谷壁之间来回跳、要么小步慢挪；动量是针对这种情况的改进，在很多函数上最多带来平方级的加速 | 定论 | Goh 2017（同上），「Pathological curvature is, simply put, regions of f which aren't scaled properly」「The iterates either jump between valleys, or approach the optimum in small, timid steps」「momentum gives up to a quadratic speedup on many functions」 | 开（主笔 2026-12-05 打开原文读到这三句） | `gradient-descent`（只说「动量是针对这种地形的改进」，不讲加速倍数） |
+| 11 | 二次函数上：(a) $L - L_{\min} = \tfrac12\sum_i \lambda_i c_i^2$（$c_i$ 是离最低点的偏差沿第 i 个特征方向的分量），所以离谷底同样远，λ 越大损失涨得越多；(b) $0 \lt \eta \lt 1/\lambda$ 时乘数 $1-\eta\lambda$ 在 $(0,1)$，这个方向不越过最低点；(c) 学习率取最优值时两个方向的乘数绝对值都是 $(\kappa-1)/(\kappa+1)$，损失离最低点的差距每步乘以它的平方；(d) $\eta \lt 2/\lambda_{\max}$ 时每一步都让损失严格下降（梯度不为零时）；(e) 梯度和过当前点的等高线垂直；(f) 数据点不全在一条直线上时，最低的损失大于 0 | 定论 | 见推导 C | 推导（主笔推导，待主理人复核） | `gradient-descent` |
 
 ### 推导 A：为什么沿负梯度走会下降
 
@@ -31,3 +33,34 @@ $L(w,b) = \frac{1}{n}\sum_i (w x_i + b - y_i)^2$。
 - 第 4–7 条里的 $\lambda_i$ 就是 $H$ 的两个特征值。实验里的阈值 $2/\lambda_{\max}$ 由数据当场算出，课文里出现的具体数字要和实验显示的一致。
 
 注意：把损失写成 $\frac{1}{2n}\sum$ 的教材，梯度和 $H$ 都少一个因子 2，学习率阈值相应是两倍。课文和引擎用同一种写法（不带 $\frac12$），正文里只出现一种。
+
+### 推导 C：课文用到的几个推论（主笔补，待主理人复核）
+
+记 $\theta = (w, b)$，$\theta^*$ 是最低点，$H$ 的特征值 $\lambda_i$、单位特征向量 $v_i$，$c_i = (\theta - \theta^*)\cdot v_i$。
+
+- (a) $L$ 是二次函数且在 $\theta^*$ 处梯度为零，泰勒展开到二阶是精确的：$L(\theta) = L_{\min} + \tfrac12(\theta-\theta^*)^\top H(\theta-\theta^*) = L_{\min} + \tfrac12\sum_i\lambda_i c_i^2$。
+- (b) 由第 4 条，$c_i$ 每步乘 $1-\eta\lambda_i$；$0 \lt \eta\lambda_i \lt 1$ 时乘数在 $(0,1)$，符号不变、绝对值变小，即不越过最低点、单调靠近。
+- (c) $\eta^* = 2/(\lambda_{\min}+\lambda_{\max})$ 时 $1-\eta^*\lambda_{\min} = (\kappa-1)/(\kappa+1)$，$1-\eta^*\lambda_{\max} = -(\kappa-1)/(\kappa+1)$。两个分量的绝对值每步都乘 $r = (\kappa-1)/(\kappa+1)$，由 (a)，$L-L_{\min}$ 每步恰好乘 $r^2$。所以从 $L_0$ 降到 $L_{\min}+\varepsilon$ 要 $\lceil \ln\frac{L_0-L_{\min}}{\varepsilon} / (2\ln\frac1r) \rceil$ 步；实验目标三的步数就是这个式子从数据算出来的。别的固定学习率对特定起点可能少一两步（起点在两个方向上的分量不一样大），测试检查滑条上没有快过它 10% 以上的。
+- (d) 记 $g = \nabla L(\theta)$。二次函数上 $L(\theta-\eta g) - L(\theta) = -\eta\lVert g\rVert^2 + \tfrac12\eta^2 g^\top H g \le -\eta\lVert g\rVert^2(1 - \tfrac12\eta\lambda_{\max})$，$\eta \lt 2/\lambda_{\max}$ 且 $g \ne 0$ 时小于 0。反过来说，这个碗上损失某一步变大了，学习率一定超过了 $2/\lambda_{\max}$（逆否命题；超过阈值不一定每一步都变大）。
+- (e) 沿等高线移动 $L$ 不变，所以等高线的切向 $t$ 满足 $\nabla L\cdot t = 0$。实验的等高线图横纵轴用同一比例，图上看到的垂直就是真的垂直。
+- (f) $L_{\min} = 0$ 要求每个 $w x_i + b - y_i = 0$，即所有点在一条直线上。
+
+## 课文对照（`gradient-descent`）
+
+| 课文里的说法 | 底稿 |
+| --- | --- |
+| 偏导和梯度的式子（直线 + 均方误差） | 3、推导 B |
+| 梯度指向上升最快的方向，步子足够小时反着走损失下降 | 2、推导 A |
+| 一步：参数 ← 参数 − 学习率 × 梯度 | 1 |
+| 箭头和等高线垂直 | 11(e) |
+| 偏差每步乘 $1-\eta\lambda$；λ 越大损失涨得越多 | 4、11(a) |
+| 学习率分三段的表（不越过 / 来回跳但收敛 / 发散） | 5、6、11(b) |
+| 学习率低于阈值时每一步损失都降；损失变大说明学习率超过阈值 | 11(d) |
+| 最优固定学习率、每步缩到 $(\kappa-1)/(\kappa+1)$、目标三的步数 | 7、11(c) |
+| 动量是针对狭长山谷的改进 | 10 |
+| 直线配均方误差只有一个最低点 | 3 |
+| 神经网络的损失地形高度非凸，训练靠找到「好的」低处 | 8 |
+| 回想题：最低的损失大于 0 | 11(f) |
+| Hessian、特征值、条件数、$\frac{1}{2n}$ 写法的阈值差两倍（`Note` 里） | 推导 B、5、7 |
+
+第 9 条（Cauchy 1847）没有用。

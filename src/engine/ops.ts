@@ -269,12 +269,17 @@ function stableRowLoss(L: Float32Array, off: number, V: number, target: number):
 /** Mean squared error against fixed targets. */
 export function mse(pred: Tensor, target: ArrayLike<number>): Tensor {
   const N = pred.size
+  // #region mse
   let total = 0
-  for (let i = 0; i < N; i++) total += (pred.data[i] - target[i]) ** 2
-  return result(new Float32Array([total / N]), [1], [pred], (out) => {
+  for (let i = 0; i < N; i++) total += (pred.data[i] - target[i]) ** 2 // squared error of each prediction
+  const loss = total / N // their mean
+  // #endregion
+  return result(new Float32Array([loss]), [1], [pred], (out) => {
     const g = out.grad![0]
     const dp = pred.g()
-    for (let i = 0; i < N; i++) dp[i] += (g * 2 * (pred.data[i] - target[i])) / N
+    // #region mse-backward
+    for (let i = 0; i < N; i++) dp[i] += (g * 2 * (pred.data[i] - target[i])) / N // ∂L/∂ŷᵢ = 2(ŷᵢ − yᵢ)/N
+    // #endregion
   })
 }
 

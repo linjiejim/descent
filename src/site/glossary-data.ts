@@ -6,6 +6,14 @@ import type { GlossaryEntry } from "jim-learn/kit/config"
  * each group under a comment naming its chapter, so lessons written in parallel add to their own group.
  */
 export const GLOSSARY: GlossaryEntry[] = [
+  // ---- 1.1 模型、损失与梯度下降（fit）· gradient-descent ----
+  { term: "梯度", en: "Gradient", text: "损失对每个参数的偏导排在一起组成的向量，指向损失上升最快的方向。", lesson: "fit/gradient-descent" },
+  { term: "梯度下降", en: "Gradient descent", text: "反复沿梯度的反方向走一小步来降低损失：参数 ← 参数 − 学习率 × 梯度。", lesson: "fit/gradient-descent" },
+  { term: "学习率", en: "Learning rate, η", text: "梯度下降每一步迈多大。是步子的长度，不是学得多快：太小走得慢，太大会越过谷底甚至发散。", lesson: "fit/gradient-descent" },
+  { term: "收敛", en: "Convergence", text: "一步步走下来，参数稳定地靠近最低点，损失不再明显下降。", lesson: "fit/gradient-descent" },
+  { term: "发散", en: "Divergence", text: "学习率太大时，每一步都越过谷底落到更高的地方，参数和损失越走越大。", lesson: "fit/gradient-descent" },
+  { term: "条件数", en: "Condition number, κ", text: "损失地形最陡方向和最平方向弯曲程度之比，衡量山谷有多狭长。越大，固定学习率的梯度下降越慢。", lesson: "fit/gradient-descent" },
+  // ---- end fit/gradient-descent ----
   // ---- 3.2 注意力（attention）----
   { term: "查询", en: "Query, q", text: "一个位置的向量乘上查询矩阵 W^Q 得到的向量，说的是「这个位置在找什么」。它和每个位置的键做点积，算出该从哪里取。", lesson: "attention/qkv" },
   { term: "键", en: "Key, k", text: "一个位置的向量乘上键矩阵 W^K 得到的向量，说的是「这个位置是什么」。别的位置的查询和它做点积，决定它分到多少权重。", lesson: "attention/qkv" },
