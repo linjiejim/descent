@@ -34,12 +34,16 @@ export interface TokenCounts {
   tools?: Record<string, number>
   /** By position among the conversation messages (the system prompt is not one of them). */
   messages: (number | null)[]
+  /** Input of system prompt + first message with only this one tool (measured). */
+  oneToolInput?: Record<string, number>
+  /** Input of system prompt + first message, no tools (measured). */
+  noToolInput?: number
   /** The extra requests made to measure the first call's items. */
   measurements: Measurement[]
 }
 
 export const COUNT_METHOD =
-  "每次调用的输入总数是接口报的真实值。之后每次调用比上一次多出的输入 token，是接口报的两个真实数之差，正好是中间新加的模型输出和工具结果；两者之间按「模型输出 ≈ 接口报的那次输出 token 数」分开，这一步是估算。第一次调用里的系统提示、每个工具定义、第一条消息，是用只差一项的额外请求量出来的差值。总数减去各项之和，是没法归到任何一项上的部分。"
+  "每次调用的输入总数是接口报的真实值。之后每次调用比上一次多出的输入 token，是接口报的两个真实数之差，正好是中间新加的模型输出和工具结果；两者之间怎么拆是估算：模型输出按接口报的那次输出 token 数算，其余归工具结果。第一次调用里的系统提示、每个工具定义、第一条消息，是只差一项的额外请求各自报的真实输入数之差（真实数之差，不是估算；但共用的格式开销会落进剩下的部分。第一条消息还扣掉了一条只有「。」的消息的数再加 1，这个加 1 是估算）。总数减去各项之和，是没法归到任何一项上的部分。"
 
 /** Build a measurement body: the same request shape, without one item or another. */
 export type BodyFor = (p: { system?: string; tools?: ToolDef[]; messages: unknown[] }) => Record<string, unknown>
@@ -86,6 +90,10 @@ export async function countItems(
       const without = await m(`去掉工具 ${t.name}`, { system, ...(rest.length && { tools: rest }), messages: [firstMessage] })
       out.tools[t.name] = Math.max(0, all - without)
     }
+    // and each tool alone: does the part no single definition accounts for appear with any one tool?
+    out.oneToolInput = {}
+    for (const t of tools) out.oneToolInput[t.name] = await m(`只带工具 ${t.name}`, { system, tools: [t], messages: [firstMessage] })
+    out.noToolInput = withSystem
   }
 
   // what each later call added, from the reported inputs of two real calls

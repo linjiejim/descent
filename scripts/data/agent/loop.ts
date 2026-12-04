@@ -6,7 +6,7 @@
  * Everything sent and received is appended to `log`, unedited.
  */
 import { runTool, type ToolDef } from "./toy-tools.ts"
-import type { Settings, Wire } from "./wires.ts"
+import type { Settings, ToolCall, ToolResult, Wire } from "./wires.ts"
 
 export interface CallLog {
   call: number
@@ -51,20 +51,34 @@ export async function runAgent({ wire, settings, callModel, system, task, tools,
   const t0 = performance.now()
   const now = () => Math.round(performance.now() - t0)
   const log: RunLog = { calls: [], toolRuns: [], stoppedBy: "model" }
+
+  /** One call to the model, logged as sent (a copy: the conversation keeps growing afterwards) and as received. */
+  const send = async (call: number, body: Record<string, unknown>) => {
+    const request = structuredClone(body)
+    const sentAt = now()
+    const response = await callModel(request)
+    log.calls.push({ call, sentAt, receivedAt: now(), request, response })
+    return response
+  }
+  /** Run one tool the model asked for, logged. */
+  const execute = (call: number, tc: ToolCall): ToolResult => {
+    const startedAt = now()
+    const { output, isError } = runTool(tc.name, tc.input)
+    log.toolRuns.push({ afterCall: call, ...tc, output, isError, startedAt, durationMs: now() - startedAt })
+    return { id: tc.id, output, isError }
+  }
+
   // #region loop
   const messages = [wire.userMessage(task)] // 到目前为止的对话
   for (let call = 1; ; call++) {
     // 1. 把全部内容发给模型：系统提示、工具定义、到目前为止的整段对话
-    const request = structuredClone(wire.requestBody(system, messages, tools, settings))
-    const sentAt = now()
-    const response = await callModel(request)
-    log.calls.push({ call, sentAt, receivedAt: now(), request, response })
+    const response = await send(call, wire.requestBody(system, messages, tools, settings))
 
     // 2. 模型的输出原样放回对话
     const reply = wire.readReply(response)
     messages.push(reply.message)
 
-    // 3. 模型没要工具：它给出了回答，循环结束
+    // 3. 模型没要工具（通常是给出了回答），循环结束
     if (reply.toolCalls.length === 0) break
     //    或者程序自己叫停：调用次数到了上限
     if (call >= maxCalls) {
@@ -72,13 +86,8 @@ export async function runAgent({ wire, settings, callModel, system, task, tools,
       break
     }
 
-    // 4. 由程序（不是模型）执行每个工具，把结果放回对话
-    const results = reply.toolCalls.map((tc) => {
-      const startedAt = now()
-      const { output, isError } = runTool(tc.name, tc.input)
-      log.toolRuns.push({ afterCall: call, ...tc, output, isError, startedAt, durationMs: now() - startedAt })
-      return { id: tc.id, output, isError }
-    })
+    // 4. 由程序（不是模型）执行模型要的每个工具，把结果放回对话
+    const results = reply.toolCalls.map((tc) => execute(call, tc))
     messages.push(...wire.toolResults(results))
   }
   // #endregion

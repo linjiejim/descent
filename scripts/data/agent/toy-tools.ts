@@ -3,7 +3,8 @@
  * returns the same text, so only the model's output differs between recordings.
  *
  * The names and descriptions are what the model is sent (they are part of every request body). The data is invented
- * for the lesson: no real shop, order or customer.
+ * for the lesson: no real shop, order or customer. The examples in the descriptions are deliberately unlike the real
+ * order and coupon, so a recording shows where the model got the coupon code from: the tool result, not the definition.
  */
 
 export interface ToolDef {
@@ -19,7 +20,7 @@ export const TOOLS: ToolDef[] = [
     description: "按订单号查询订单：商品明细（SKU、名称、数量、单价）、商品总额、用了哪张优惠券、实付金额和订单状态。",
     inputSchema: {
       type: "object",
-      properties: { order_id: { type: "string", description: "订单号，形如 DD-20481" } },
+      properties: { order_id: { type: "string", description: "订单号，例如 DD-10001" } },
       required: ["order_id"],
     },
   },
@@ -28,7 +29,7 @@ export const TOOLS: ToolDef[] = [
     description: "按优惠券码查询优惠规则，包括满减条件，以及部分退货时优惠怎么分摊。",
     inputSchema: {
       type: "object",
-      properties: { code: { type: "string", description: "优惠券码，形如 MAN300-40" } },
+      properties: { code: { type: "string", description: "优惠券码，例如 NEWUSER-5" } },
       required: ["code"],
     },
   },
@@ -37,7 +38,7 @@ export const TOOLS: ToolDef[] = [
     description: "计算一个算术表达式，支持 + - * / 和括号。涉及金额的计算都用它算，不要心算。",
     inputSchema: {
       type: "object",
-      properties: { expression: { type: "string", description: "算术表达式，例如 (128 * 3 + 66) / 2" } },
+      properties: { expression: { type: "string", description: "算术表达式，例如 (7 + 5) * 2 / 3" } },
       required: ["expression"],
     },
   },

@@ -152,7 +152,7 @@ describe("token counts", () => {
       outputOf: (res: any) => res.usage.completion_tokens,
     })
     expect(tc.messages).toHaveLength(7)
-    expect(tc.measurements.map((m) => m.what)).toEqual(["只有第一条消息", "只有一条「。」", "系统提示 + 第一条消息", "去掉工具 get_order", "去掉工具 get_coupon", "去掉工具 calculate"])
+    expect(tc.measurements.map((m) => m.what)).toEqual(["只有第一条消息", "只有一条「。」", "系统提示 + 第一条消息", "去掉工具 get_order", "去掉工具 get_coupon", "去掉工具 calculate", "只带工具 get_order", "只带工具 get_coupon", "只带工具 calculate"])
     expect(Object.keys(tc.tools!)).toEqual(["get_order", "get_coupon", "calculate"])
     // what calls 2…4 added is exactly the sum of the items between them
     const input = (k: number) => (log.calls[k].response as any).usage.prompt_tokens
