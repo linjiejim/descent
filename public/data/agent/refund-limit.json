@@ -12,7 +12,7 @@
     "recordedAt": "2026-12-05",
     "script": "scripts/data/agent/record.ts",
     "contextWindow": 1000000,
-    "tokenCounting": "每次调用的输入总数是接口报的真实值。之后每次调用比上一次多出的输入 token，是接口报的两个真实数之差，正好是中间新加的模型输出和工具结果；两者之间按「模型输出 ≈ 接口报的那次输出 token 数」分开，这一步是估算。第一次调用里的系统提示、每个工具定义、第一条消息，是用只差一项的额外请求量出来的差值。总数减去各项之和，是没法归到任何一项上的部分。"
+    "tokenCounting": "每次调用的输入总数是接口报的真实值。之后每次调用比上一次多出的输入 token，是接口报的两个真实数之差，正好是中间新加的模型输出和工具结果；两者之间怎么拆是估算：模型输出按接口报的那次输出 token 数算，其余归工具结果。第一次调用里的系统提示、每个工具定义、第一条消息，是只差一项的额外请求各自报的真实输入数之差（真实数之差，不是估算；但共用的格式开销会落进剩下的部分。第一条消息还扣掉了一条只有「。」的消息的数再加 1，这个加 1 是估算）。总数减去各项之和，是没法归到任何一项上的部分。"
   },
   "events": [
     {
@@ -33,14 +33,14 @@
             "properties": {
               "order_id": {
                 "type": "string",
-                "description": "订单号，形如 DD-20481"
+                "description": "订单号，例如 DD-10001"
               }
             },
             "required": [
               "order_id"
             ]
           },
-          "tokens": 91
+          "tokens": 90
         },
         {
           "name": "get_coupon",
@@ -50,14 +50,14 @@
             "properties": {
               "code": {
                 "type": "string",
-                "description": "优惠券码，形如 MAN300-40"
+                "description": "优惠券码，例如 NEWUSER-5"
               }
             },
             "required": [
               "code"
             ]
           },
-          "tokens": 79
+          "tokens": 78
         },
         {
           "name": "calculate",
@@ -67,7 +67,7 @@
             "properties": {
               "expression": {
                 "type": "string",
-                "description": "算术表达式，例如 (128 * 3 + 66) / 2"
+                "description": "算术表达式，例如 (7 + 5) * 2 / 3"
               }
             },
             "required": [
@@ -124,7 +124,7 @@
                 "properties": {
                   "order_id": {
                     "type": "string",
-                    "description": "订单号，形如 DD-20481"
+                    "description": "订单号，例如 DD-10001"
                   }
                 },
                 "required": [
@@ -143,7 +143,7 @@
                 "properties": {
                   "code": {
                     "type": "string",
-                    "description": "优惠券码，形如 MAN300-40"
+                    "description": "优惠券码，例如 NEWUSER-5"
                   }
                 },
                 "required": [
@@ -162,7 +162,7 @@
                 "properties": {
                   "expression": {
                     "type": "string",
-                    "description": "算术表达式，例如 (128 * 3 + 66) / 2"
+                    "description": "算术表达式，例如 (7 + 5) * 2 / 3"
                   }
                 },
                 "required": [
@@ -178,11 +178,15 @@
       "kind": "response",
       "id": "call1-response",
       "call": 1,
-      "at": 637,
+      "at": 409,
       "content": [
         {
+          "type": "text",
+          "text": "我先查一下这个订单的信息。"
+        },
+        {
           "type": "tool_call",
-          "id": "call_00_FmJnHwX4jGGyrCIG4kgn1266",
+          "id": "call_00_gsC5mvYRWrVzsR62Fp4Z5010",
           "name": "get_order",
           "input": {
             "order_id": "DD-20481"
@@ -191,25 +195,25 @@
       ],
       "stopReason": "tool_calls",
       "usage": {
-        "input": 514,
-        "output": 41,
-        "cachedInput": 380
+        "input": 512,
+        "output": 47,
+        "cachedInput": 256
       },
       "raw": {
-        "id": "01b789bc-0c87-4ccb-b2af-6351cba4ce52",
+        "id": "0b498a47-006f-4693-bd6d-ac1e2836fbbd",
         "object": "chat.completion",
-        "created": 1796408881,
+        "created": 1796410130,
         "model": "deepseek-flash",
         "choices": [
           {
             "index": 0,
             "message": {
               "role": "assistant",
-              "content": "",
+              "content": "我先查一下这个订单的信息。",
               "tool_calls": [
                 {
                   "index": 0,
-                  "id": "call_00_FmJnHwX4jGGyrCIG4kgn1266",
+                  "id": "call_00_gsC5mvYRWrVzsR62Fp4Z5010",
                   "type": "function",
                   "function": {
                     "name": "get_order",
@@ -223,41 +227,41 @@
           }
         ],
         "usage": {
-          "prompt_tokens": 514,
-          "completion_tokens": 41,
-          "total_tokens": 555,
+          "prompt_tokens": 512,
+          "completion_tokens": 47,
+          "total_tokens": 559,
           "prompt_tokens_details": {
-            "cached_tokens": 380
+            "cached_tokens": 256
           },
-          "prompt_cache_hit_tokens": 380,
-          "prompt_cache_miss_tokens": 134
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 256
         },
         "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
       }
     },
     {
       "kind": "tool_run",
-      "id": "run-call_00_FmJnHwX4jGGyrCIG4kgn1266",
-      "at": 637,
-      "callId": "call_00_FmJnHwX4jGGyrCIG4kgn1266",
+      "id": "run-call_00_gsC5mvYRWrVzsR62Fp4Z5010",
+      "at": 409,
+      "callId": "call_00_gsC5mvYRWrVzsR62Fp4Z5010",
       "name": "get_order",
       "input": {
         "order_id": "DD-20481"
       },
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "kind": "tool_result",
-      "id": "result-call_00_FmJnHwX4jGGyrCIG4kgn1266",
-      "at": 637,
-      "callId": "call_00_FmJnHwX4jGGyrCIG4kgn1266",
+      "id": "result-call_00_gsC5mvYRWrVzsR62Fp4Z5010",
+      "at": 410,
+      "callId": "call_00_gsC5mvYRWrVzsR62Fp4Z5010",
       "output": "{\"order_id\":\"DD-20481\",\"status\":\"已签收\",\"items\":[{\"sku\":\"TEA-DC-250\",\"name\":\"凤凰单丛 250g 罐装\",\"qty\":3,\"unit_price\":128},{\"sku\":\"CUP-GW-01\",\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"shipping_fee\":0,\"paid\":410}"
     },
     {
       "kind": "request",
       "id": "call2-request",
       "call": 2,
-      "at": 637,
+      "at": 410,
       "system": {
         "text": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。",
         "tokens": 24
@@ -271,14 +275,14 @@
             "properties": {
               "order_id": {
                 "type": "string",
-                "description": "订单号，形如 DD-20481"
+                "description": "订单号，例如 DD-10001"
               }
             },
             "required": [
               "order_id"
             ]
           },
-          "tokens": 91
+          "tokens": 90
         },
         {
           "name": "get_coupon",
@@ -288,14 +292,14 @@
             "properties": {
               "code": {
                 "type": "string",
-                "description": "优惠券码，形如 MAN300-40"
+                "description": "优惠券码，例如 NEWUSER-5"
               }
             },
             "required": [
               "code"
             ]
           },
-          "tokens": 79
+          "tokens": 78
         },
         {
           "name": "calculate",
@@ -305,7 +309,7 @@
             "properties": {
               "expression": {
                 "type": "string",
-                "description": "算术表达式，例如 (128 * 3 + 66) / 2"
+                "description": "算术表达式，例如 (7 + 5) * 2 / 3"
               }
             },
             "required": [
@@ -330,22 +334,26 @@
           "role": "assistant",
           "content": [
             {
+              "type": "text",
+              "text": "我先查一下这个订单的信息。"
+            },
+            {
               "type": "tool_call",
-              "id": "call_00_FmJnHwX4jGGyrCIG4kgn1266",
+              "id": "call_00_gsC5mvYRWrVzsR62Fp4Z5010",
               "name": "get_order",
               "input": {
                 "order_id": "DD-20481"
               }
             }
           ],
-          "tokens": 41
+          "tokens": 47
         },
         {
           "role": "tool",
           "content": [
             {
               "type": "tool_result",
-              "callId": "call_00_FmJnHwX4jGGyrCIG4kgn1266",
+              "callId": "call_00_gsC5mvYRWrVzsR62Fp4Z5010",
               "output": "{\"order_id\":\"DD-20481\",\"status\":\"已签收\",\"items\":[{\"sku\":\"TEA-DC-250\",\"name\":\"凤凰单丛 250g 罐装\",\"qty\":3,\"unit_price\":128},{\"sku\":\"CUP-GW-01\",\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"shipping_fee\":0,\"paid\":410}"
             }
           ],
@@ -377,11 +385,11 @@
           },
           {
             "role": "assistant",
-            "content": "",
+            "content": "我先查一下这个订单的信息。",
             "tool_calls": [
               {
                 "index": 0,
-                "id": "call_00_FmJnHwX4jGGyrCIG4kgn1266",
+                "id": "call_00_gsC5mvYRWrVzsR62Fp4Z5010",
                 "type": "function",
                 "function": {
                   "name": "get_order",
@@ -392,7 +400,7 @@
           },
           {
             "role": "tool",
-            "tool_call_id": "call_00_FmJnHwX4jGGyrCIG4kgn1266",
+            "tool_call_id": "call_00_gsC5mvYRWrVzsR62Fp4Z5010",
             "content": "{\"order_id\":\"DD-20481\",\"status\":\"已签收\",\"items\":[{\"sku\":\"TEA-DC-250\",\"name\":\"凤凰单丛 250g 罐装\",\"qty\":3,\"unit_price\":128},{\"sku\":\"CUP-GW-01\",\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"shipping_fee\":0,\"paid\":410}"
           }
         ],
@@ -407,7 +415,7 @@
                 "properties": {
                   "order_id": {
                     "type": "string",
-                    "description": "订单号，形如 DD-20481"
+                    "description": "订单号，例如 DD-10001"
                   }
                 },
                 "required": [
@@ -426,7 +434,7 @@
                 "properties": {
                   "code": {
                     "type": "string",
-                    "description": "优惠券码，形如 MAN300-40"
+                    "description": "优惠券码，例如 NEWUSER-5"
                   }
                 },
                 "required": [
@@ -445,7 +453,7 @@
                 "properties": {
                   "expression": {
                     "type": "string",
-                    "description": "算术表达式，例如 (128 * 3 + 66) / 2"
+                    "description": "算术表达式，例如 (7 + 5) * 2 / 3"
                   }
                 },
                 "required": [
@@ -461,11 +469,15 @@
       "kind": "response",
       "id": "call2-response",
       "call": 2,
-      "at": 1150,
+      "at": 907,
       "content": [
         {
+          "type": "text",
+          "text": "订单用了优惠券，我查一下分摊规则。"
+        },
+        {
           "type": "tool_call",
-          "id": "call_00_ki8KctBqtYqAxB97q8Af9981",
+          "id": "call_00_AJceDCcnenKk66m7OGOV1830",
           "name": "get_coupon",
           "input": {
             "code": "MAN300-40"
@@ -474,25 +486,25 @@
       ],
       "stopReason": "tool_calls",
       "usage": {
-        "input": 667,
-        "output": 42,
-        "cachedInput": 512
+        "input": 671,
+        "output": 52,
+        "cachedInput": 384
       },
       "raw": {
-        "id": "24a4d472-b9af-448c-8b96-aa1c90033fb2",
+        "id": "b4516ade-95bf-4f0e-b824-b4dd5aac329c",
         "object": "chat.completion",
-        "created": 1796408881,
+        "created": 1796410130,
         "model": "deepseek-flash",
         "choices": [
           {
             "index": 0,
             "message": {
               "role": "assistant",
-              "content": "",
+              "content": "订单用了优惠券，我查一下分摊规则。",
               "tool_calls": [
                 {
                   "index": 0,
-                  "id": "call_00_ki8KctBqtYqAxB97q8Af9981",
+                  "id": "call_00_AJceDCcnenKk66m7OGOV1830",
                   "type": "function",
                   "function": {
                     "name": "get_coupon",
@@ -506,14 +518,14 @@
           }
         ],
         "usage": {
-          "prompt_tokens": 667,
-          "completion_tokens": 42,
-          "total_tokens": 709,
+          "prompt_tokens": 671,
+          "completion_tokens": 52,
+          "total_tokens": 723,
           "prompt_tokens_details": {
-            "cached_tokens": 512
+            "cached_tokens": 384
           },
-          "prompt_cache_hit_tokens": 512,
-          "prompt_cache_miss_tokens": 155
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 287
         },
         "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
       }
