@@ -1,0 +1,28 @@
+import { Route, Routes } from "react-router"
+import { ChapterPage, GlossaryPage, LessonPage, NotFoundPage } from "jim-learn/kit"
+import { HomePage } from "@/site/HomePage"
+import { SITE } from "@/site/site.config"
+import { Shell } from "@/site/Shell"
+
+/** The site's pages: at the root in Chinese, and under /en in English once English is published (in development already). */
+function pages() {
+  return [
+    <Route key="home" index element={<HomePage />} />,
+    <Route key="chapter" path="learn/:chapterId" element={<ChapterPage />} />,
+    <Route key="lesson" path="learn/:chapterId/:lessonSlug" element={<LessonPage />} />,
+    <Route key="glossary" path="glossary" element={<GlossaryPage />} />,
+    <Route key="missing" path="*" element={<NotFoundPage />} />,
+  ]
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        {/* not published yet: on the live site /en/… falls through to the Chinese 404 instead of a half-English page */}
+        {(import.meta.env.DEV || SITE.published.en) && <Route path="en">{pages()}</Route>}
+        {pages()}
+      </Route>
+    </Routes>
+  )
+}

@@ -1,0 +1,324 @@
+/**
+ * Descent's sign-in and progress sync against the real account service (jim-learn/testing, in-memory SQLite):
+ * login button and lesson prompt, the round trip to the account center, guest progress merge, sync,
+ * refusing return codes this tab did not ask for, sign-out.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { MemoryRouter, Route, Routes } from "react-router"
+import { createTestAccountService, type TestAccountService } from "jim-learn/testing"
+import { CourseProvider, LessonPage } from "jim-learn/kit"
+import { Toaster, TooltipProvider } from "jim-learn/kit/ui"
+import { course } from "@/course"
+import { Shell } from "@/site/Shell"
+
+// the sign-in and progress stores are the course's (src/course.ts), from jim-learn/kit
+const { setAccountBaseForTest, resetAuthForTest, setExternalNavigatorForTest } = course.account
+const { setLessonDone } = course.progress
+
+const ACCOUNT = "https://account.test"
+const services: TestAccountService[] = []
+/** Requests to the account service still running; teardown waits for them (see afterEach). */
+let inFlight = 0
+
+function installAccountService(opts: { patchDelayMs?: number } = {}) {
+  const svc = createTestAccountService({
+    base: ACCOUNT,
+    apps: { descent: { name: "Descent", origins: [window.location.origin] } },
+  })
+  services.push(svc)
+
+  // paths listed in svc.offline fail like a dropped connection; PATCH can be slowed down so requests would overlap
+  const patches = { inFlight: 0, maxInFlight: 0 }
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    inFlight++
+    try {
+      if (init?.method !== "PATCH") return await svc.fetch(input, init)
+      patches.inFlight++
+      patches.maxInFlight = Math.max(patches.maxInFlight, patches.inFlight)
+      try {
+        if (opts.patchDelayMs) await new Promise((r) => setTimeout(r, opts.patchDelayMs))
+        return await svc.fetch(input, init)
+      } finally {
+        patches.inFlight--
+      }
+    } finally {
+      inFlight--
+    }
+  })
+  vi.stubGlobal("fetch", fetchMock)
+  setAccountBaseForTest(ACCOUNT)
+
+  // full-page navigations to the account center are captured instead of performed
+  const navigations: string[] = []
+  setExternalNavigatorForTest((url) => navigations.push(url))
+
+  return {
+    env: svc.env,
+    offline: svc.offline,
+    patches,
+    navigations,
+    /** What the visitor does on the account center page for this sign-in request; returns where it sends them. */
+    accountCenter: (authorizeUrl: string, form: Record<string, string>) => svc.submitAuthorize(authorizeUrl, form),
+    /** A token for this site without going through the UI (for tests about what happens after sign-in). */
+    issueToken: (username: string) => svc.issueToken("descent", username),
+    serverDone: (username: string) => svc.serverDone("descent", username),
+    handle: (req: Request) => svc.handle(req),
+  }
+}
+
+function renderApp(initialUrl = "/learn/start/play") {
+  return render(
+    <TooltipProvider>
+      <CourseProvider course={course}>
+        <MemoryRouter initialEntries={[initialUrl]}>
+          <Routes>
+            <Route element={<Shell />}>
+              <Route index element={<div>home</div>} />
+              <Route path="learn/:chapterId/:lessonSlug" element={<LessonPage />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </CourseProvider>
+      <Toaster />
+    </TooltipProvider>,
+  )
+}
+
+/** The browser coming back to a URL (same localStorage and sessionStorage, fresh app state). */
+function loadPage(url: URL | string, route = "/learn/start/play") {
+  const u = new URL(url, window.location.origin)
+  window.history.replaceState(null, "", `${u.pathname}${u.search}${u.hash}`)
+  cleanup()
+  resetAuthForTest()
+  return renderApp(route)
+}
+
+const localDone = () => Object.keys(JSON.parse(localStorage.getItem("descent:done") ?? "{}")).sort()
+
+function signInBrowserAs(acc: { token: string; user: unknown }) {
+  localStorage.setItem("descent:token", acc.token)
+  localStorage.setItem("descent:user", JSON.stringify(acc.user))
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+  window.history.replaceState(null, "", "/")
+  setAccountBaseForTest(null)
+  setExternalNavigatorForTest(null)
+  resetAuthForTest()
+})
+
+afterEach(async () => {
+  // A test may end while a request it started is still running (e.g. /v1/me after the cached user already
+  // shows). Let it finish against this test's service: torn down first, it would fail and its late result
+  // would land in the next test's freshly reset store.
+  await waitFor(() => expect(inFlight).toBe(0))
+  await new Promise((r) => setTimeout(r, 0))
+  cleanup()
+  vi.unstubAllGlobals()
+  setAccountBaseForTest(null)
+  setExternalNavigatorForTest(null)
+  resetAuthForTest()
+  while (services.length > 0) services.pop()?.close()
+})
+
+describe("optional sign-in & cloud sync", () => {
+  it("stays completely hidden when the account service is unconfigured", async () => {
+    const fetchSpy = vi.fn()
+    vi.stubGlobal("fetch", fetchSpy)
+    renderApp("/learn/start/play")
+    expect(screen.queryByRole("button", { name: "登录同步进度" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "登录" })).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "完成本课" }))
+    expect(screen.queryByRole("button", { name: "登录" })).toBeNull()
+    // purely local: the lesson is done here, and nothing went over the network
+    expect(localDone()).toEqual(["start/play"])
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it("keeps working when the account center can't be reached, and uploads once it can", async () => {
+    const svc = installAccountService()
+    signInBrowserAs(await svc.issueToken("commuter"))
+    svc.offline.add("*")
+    renderApp("/learn/start/play")
+
+    // still signed in from this device's copy, marked offline
+    await waitFor(() => expect(screen.getByLabelText("离线")).toBeTruthy())
+    expect(screen.getByRole("button", { name: /commuter/ })).toBeTruthy()
+
+    // learning goes on; the lesson waits in the queue
+    fireEvent.click(screen.getByRole("button", { name: "完成本课" }))
+    expect(localDone()).toEqual(["start/play"])
+    await waitFor(() => expect(localStorage.getItem("descent:progress-pending")).toContain("start/play"))
+    expect(await svc.serverDone("commuter")).toEqual([])
+
+    // back online
+    svc.offline.clear()
+    act(() => {
+      window.dispatchEvent(new Event("online"))
+    })
+    await waitFor(async () => expect(await svc.serverDone("commuter")).toEqual(["start/play"]))
+    await waitFor(() => expect(localStorage.getItem("descent:progress-pending")).toBeNull())
+  })
+
+  it("ends each lesson with one quiet 登录 for guests, and nothing pops up on completion", async () => {
+    const svc = installAccountService()
+    renderApp("/learn/start/play")
+
+    // in the footer from the start, the same before and after 完成本课; no dialog, nothing to dismiss
+    const footer = (await screen.findByRole("button", { name: "完成本课" })).closest("footer")!
+    expect(within(footer).getByRole("button", { name: "登录" })).toBeTruthy()
+    fireEvent.click(within(footer).getByRole("button", { name: "完成本课" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.queryByRole("button", { name: "不再提示" })).toBeNull()
+    expect(within(footer).getByRole("button", { name: "已学完" })).toBeTruthy()
+
+    // its 登录 goes to the account center
+    fireEvent.click(within(footer).getByRole("button", { name: "登录" }))
+    await waitFor(() => expect(svc.navigations).toHaveLength(1))
+    expect(svc.navigations[0]).toContain(`${ACCOUNT}/authorize?`)
+
+    // signed in, the button is gone
+    signInBrowserAs(await svc.issueToken("reader"))
+    loadPage("/learn/start/play")
+    await waitFor(() => expect(screen.getByRole("button", { name: "reader" })).toBeTruthy())
+    expect(screen.queryByRole("button", { name: "登录" })).toBeNull()
+  })
+
+  it("signs in through the account center, merges this device's guest progress, and syncs toggles", async () => {
+    const svc = installAccountService()
+    setLessonDone("start/map", true)
+    renderApp("/learn/start/play")
+
+    // the site never shows a password field: it hands over to the account center
+    fireEvent.click(await screen.findByRole("button", { name: "登录同步进度" }))
+    await waitFor(() => expect(svc.navigations).toHaveLength(1))
+    const authorize = new URL(svc.navigations[0])
+    expect(`${authorize.origin}${authorize.pathname}`).toBe(`${ACCOUNT}/authorize`)
+    expect(authorize.searchParams.get("app")).toBe("descent")
+    expect(authorize.searchParams.get("redirect_uri")).toBe(`${window.location.origin}/`)
+    expect(authorize.searchParams.get("code_challenge_method")).toBe("S256")
+    expect(document.querySelector('input[type="password"]')).toBeNull()
+
+    const back = await svc.accountCenter(svc.navigations[0], {
+      action: "register",
+      username: "alice_ee",
+      password: "pass123456",
+      confirm: "pass123456",
+    })
+    loadPage(back)
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "alice_ee" })).toBeTruthy())
+    expect(window.location.hash).toBe("")
+    await waitFor(async () => expect(await svc.serverDone("alice_ee")).toEqual(["start/map"]))
+
+    fireEvent.click(screen.getByRole("button", { name: "完成本课" }))
+    await waitFor(async () => expect(await svc.serverDone("alice_ee")).toContain("start/play"))
+    fireEvent.click(screen.getByRole("button", { name: "已学完" }))
+    await waitFor(async () => expect(await svc.serverDone("alice_ee")).not.toContain("start/play"))
+  })
+
+  it("drops a return code this tab did not ask for, so nobody can sign this browser into their account", async () => {
+    const svc = installAccountService()
+    // someone else's valid code, e.g. sent in a link
+    const { back } = await svc.issueToken("attacker")
+    const exchanges = () => vi.mocked(fetch).mock.calls.filter(([u]) => String(u).endsWith("/v1/token")).length
+
+    loadPage(back)
+    await screen.findByText("这个登录链接已失效，请重新登录")
+    expect(window.location.hash).toBe("")
+    expect(screen.getByRole("button", { name: "登录同步进度" })).toBeTruthy()
+    expect(exchanges()).toBe(0)
+
+    // same with a sign-in pending in this tab but a different state
+    fireEvent.click(screen.getByRole("button", { name: "登录同步进度" }))
+    await waitFor(() => expect(svc.navigations).toHaveLength(1))
+    loadPage(back)
+    await waitFor(() => expect(screen.getAllByText("这个登录链接已失效，请重新登录").length).toBeGreaterThan(0))
+    // refused in the browser, before the server's PKCE check would also refuse it
+    expect(exchanges()).toBe(0)
+    expect(localStorage.getItem("descent:token")).toBeNull()
+  })
+
+  it("keeps guest progress when the first merge fails, and uploads it on the next load", async () => {
+    const svc = installAccountService()
+    setLessonDone("start/map", true)
+    setLessonDone("start/play", true)
+    renderApp("/learn/start/play")
+
+    fireEvent.click(await screen.findByRole("button", { name: "登录同步进度" }))
+    await waitFor(() => expect(svc.navigations).toHaveLength(1))
+    const back = await svc.accountCenter(svc.navigations[0], {
+      action: "register",
+      username: "flaky_net",
+      password: "pass123456",
+      confirm: "pass123456",
+    })
+
+    // back from the account center, the connection drops before the local progress is merged
+    svc.offline.add("/v1/progress/merge")
+    loadPage(back)
+    await waitFor(() => expect(screen.getByRole("button", { name: /flaky_net/ })).toBeTruthy())
+    await screen.findByText("已登录，本地进度稍后自动上传")
+    expect(await svc.serverDone("flaky_net")).toEqual([])
+    expect(localDone()).toEqual(["start/map", "start/play"])
+
+    // next visit, connection back: the queued lessons go up instead of being overwritten by the empty server copy
+    svc.offline.clear()
+    loadPage("/learn/start/play")
+    await waitFor(async () =>
+      expect(await svc.serverDone("flaky_net")).toEqual(["start/map", "start/play"]),
+    )
+    expect(localDone()).toEqual(["start/map", "start/play"])
+    expect(localStorage.getItem("descent:progress-pending")).toBeNull()
+  })
+
+  it("sends one progress update at a time and ends with the server matching the last click", async () => {
+    const svc = installAccountService({ patchDelayMs: 40 })
+    signInBrowserAs(await svc.issueToken("fast_clicker"))
+    renderApp("/learn/start/play")
+    await waitFor(() => expect(screen.getByRole("button", { name: "fast_clicker" })).toBeTruthy())
+
+    // done, undone, done, undone, done: each click lands while the previous update is still on the wire
+    for (let i = 0; i < 5; i++) {
+      act(() => setLessonDone("start/play", i % 2 === 0))
+      await new Promise((r) => setTimeout(r, 15))
+    }
+    await waitFor(() => expect(localStorage.getItem("descent:progress-pending")).toBeNull(), { timeout: 2000 })
+    expect(svc.patches.maxInFlight).toBe(1)
+    expect(await svc.serverDone("fast_clicker")).toEqual(["start/play"])
+    expect(localDone()).toEqual(["start/play"])
+  })
+
+  it("signs out here and passes through the account center to sign out there too", async () => {
+    const svc = installAccountService()
+    const acc = await svc.issueToken("leaving")
+    signInBrowserAs(acc)
+    renderApp("/learn/start/play")
+
+    fireEvent.click(await screen.findByRole("button", { name: "leaving" }))
+    const dialog = await screen.findByRole("dialog")
+    expect(within(dialog).getByRole("link", { name: /账号中心/ }).getAttribute("href")).toBe(`${ACCOUNT}/`)
+    fireEvent.click(within(dialog).getByRole("button", { name: "退出登录" }))
+
+    await waitFor(() => expect(svc.navigations).toHaveLength(1))
+    const out = new URL(svc.navigations[0])
+    expect(`${out.origin}${out.pathname}`).toBe(`${ACCOUNT}/logout`)
+    expect(out.searchParams.get("app")).toBe("descent")
+    expect(out.searchParams.get("return_to")).toBe(window.location.href)
+    expect(localStorage.getItem("descent:token")).toBeNull()
+    // the site token is revoked on the server
+    const me = await svc.handle(new Request(`${ACCOUNT}/v1/me`, { headers: { Authorization: `Bearer ${acc.token}` } }))
+    expect(me.status).toBe(401)
+  })
+
+  it("leaves normal section anchors alone", async () => {
+    installAccountService()
+    window.history.replaceState(null, "", "/#section-ohm")
+    renderApp("/")
+    await waitFor(() => expect(screen.getByRole("button", { name: "登录同步进度" })).toBeTruthy())
+    expect(window.location.hash).toBe("#section-ohm")
+  })
+})

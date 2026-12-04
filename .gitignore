@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.cache/
+.claude/worktrees/
+.DS_Store
+.env
+.env.*
+!.env.example
+# npm run dev:account (jim-learn's local account center)
+.account.sqlite*
+*.tsbuildinfo
+*.local
+
+# Python env for the reference fixtures (scripts/reference)
+.venv/
+__pycache__/
