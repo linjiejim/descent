@@ -1,0 +1,61 @@
+/*
+ * Numbers that go out of date: parameter counts, context windows, prices, leaderboard scores, version numbers.
+ * The text never types one in; it cites an entry here with <Dated id="…" />, and the page shows 「截至 YYYY 年 M 月」
+ * beside it. Every entry has a source and the month it was last checked against that source.
+ *
+ * `npm run facts:stale [months]` lists the entries not checked for more than `months` (default 6).
+ * src/tests/dated-facts.test.ts checks every entry and every <Dated id> in the lessons.
+ *
+ * Plain TypeScript with no imports: the stale-check script loads it in Node.
+ */
+
+export interface DatedFact {
+  /** As the page shows it, with its unit: 「128K tokens」. */
+  value: string
+  /** YYYY-MM: the month the value was last checked against `source`. */
+  asOf: string
+  /** Where it was checked, https://… (first-hand: model card, official docs, paper). */
+  source: string
+  /** What exactly it is, when the value alone could be misread. Shown with the source. */
+  note?: string
+}
+
+/** The registry, by id. An id stays the same when the value is updated. */
+export const DATED_FACTS: Record<string, DatedFact> = {
+  // e.g. "example-context-window": { value: "…", asOf: "2026-12", source: "https://…", note: "…" },
+}
+
+const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/
+
+/** Problems with one entry; empty when it is fine. */
+export function checkFact(id: string, f: DatedFact, today = new Date()): string[] {
+  const out: string[] = []
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) out.push(`${id}: ids are lowercase words joined by -`)
+  if (!f.value?.trim()) out.push(`${id}: no value`)
+  if (!/^https:\/\/\S+$/.test(f.source ?? "")) out.push(`${id}: the source must be an https:// link`)
+  const m = (f.asOf ?? "").match(MONTH)
+  if (!m) out.push(`${id}: asOf must be YYYY-MM`)
+  else if (Number(m[1]) * 12 + Number(m[2]) > today.getFullYear() * 12 + today.getMonth() + 1) out.push(`${id}: asOf ${f.asOf} is in the future`)
+  return out
+}
+
+/** How many whole months ago `asOf` was. */
+export function monthsSince(asOf: string, today = new Date()): number {
+  const m = asOf.match(MONTH)
+  if (!m) return Infinity
+  return today.getFullYear() * 12 + today.getMonth() + 1 - (Number(m[1]) * 12 + Number(m[2]))
+}
+
+/** Entries last checked more than `months` ago, oldest first. */
+export function staleFacts(facts: Record<string, DatedFact>, months: number, today = new Date()): { id: string; fact: DatedFact; age: number }[] {
+  return Object.entries(facts)
+    .map(([id, fact]) => ({ id, fact, age: monthsSince(fact.asOf, today) }))
+    .filter((f) => f.age > months)
+    .sort((a, b) => b.age - a.age)
+}
+
+/** 「2026 年 3 月」 */
+export function formatAsOf(asOf: string): string {
+  const m = asOf.match(MONTH)
+  return m ? `${m[1]} 年 ${Number(m[2])} 月` : asOf
+}

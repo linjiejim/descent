@@ -1,6 +1,8 @@
 /**
  * Every lesson must render, contain at least one live widget and two quizzes, end with a summary, and
- * survive having each of its controls pushed to both ends (jim-learn/kit/testing checkLesson). Run one chapter with
+ * survive having each of its controls pushed to both ends (jim-learn/kit/testing checkLesson). On top of that,
+ * this course's rules (lab-rules.ts): every experiment carries exactly one <Source>, every <Recall from> and
+ * <Dated id> resolves. <Recall> is not a quiz and does not count towards the two. Run one chapter with
  *   npx vitest run src/tests/lessons.test.tsx -t "start/"
  *
  * PLACEHOLDERS are lessons whose text is only there to prove the MDX pipeline: they are held to "renders, no
@@ -12,6 +14,7 @@ import { cleanup } from "@testing-library/react"
 import { checkLesson, renderLesson } from "jim-learn/kit/testing"
 import { LESSONS } from "@/curriculum/curriculum"
 import { course } from "@/course"
+import { checkLabSources, checkReferences } from "./lab-rules"
 
 const modules = import.meta.glob<{ default: React.ComponentType }>("/src/content/*/*.mdx")
 
@@ -30,6 +33,9 @@ describe("lessons", () => {
       } else {
         expect(checkLesson(container, { minQuizzes: 2, lastHeading: "小结" })).toEqual([])
       }
+      // checked on every lesson, placeholders too: a placeholder without experiments passes vacuously
+      expect(checkLabSources(container), "each experiment has exactly one <Source>").toEqual([])
+      expect(checkReferences(container)).toEqual([])
       cleanup()
     })
   }

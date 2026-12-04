@@ -2,7 +2,10 @@ import type * as React from "react"
 import { defineCourse } from "jim-learn/kit"
 import { curriculum } from "@/curriculum/curriculum"
 import { DEFAULT_SIGNAL, SERIES_COLORS } from "@/lab/colors"
+import { Dated } from "@/lab/Dated"
 import { Guess, Predict } from "@/lab/Guess"
+import { Recall } from "@/lab/Recall"
+import { Source } from "@/lab/Source"
 import { GLOSSARY } from "@/site/glossary-data"
 import { seo } from "@/site/seo"
 import { SITE } from "@/site/site.config"
@@ -12,7 +15,7 @@ type Modules = Record<string, () => Promise<{ default: React.ComponentType }>>
 
 /*
  * Descent as jim-learn/kit sees it: config, curriculum, where the lessons are, words, colours, and the
- * MDX components this course adds (<Guess>, <Predict>). main.tsx mounts it with <CourseProvider>.
+ * MDX components this course adds (<Guess>, <Predict>, <Recall>, <Dated>, <Source>). main.tsx mounts it with <CourseProvider>.
  */
 export const course = defineCourse({
   site: SITE,
@@ -25,7 +28,7 @@ export const course = defineCourse({
   accountBase: import.meta.env.VITE_ACCOUNT_BASE,
   accountApp: import.meta.env.VITE_ACCOUNT_APP,
   colors: { series: SERIES_COLORS, signal: DEFAULT_SIGNAL },
-  mdx: { Guess, Predict },
+  mdx: { Guess, Predict, Recall, Dated, Source },
   // English isn't published yet: its pages show only in development
   preview: import.meta.env.DEV,
 })

@@ -1,0 +1,47 @@
+/*
+ * Linked highlighting (src/lab/linked.tsx). A marked element carries data-q; the scope sets data-lit and the
+ * quantity's colour pair (--q-c, --q-fill: a theme categorical colour and its subtle fill) on it.
+ * HTML pieces get a tinted fill and a hairline in the colour; SVG pieces take the colour on their stroke or text.
+ * Only colour changes, so it is the same with reduced motion (the theme keeps fades and drops movement).
+ */
+.q-scope [data-q] {
+  border-radius: var(--radius-xs);
+  outline: 1px solid transparent;
+  outline-offset: 1px;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    outline-color var(--duration-fast) var(--ease-out);
+}
+.q-scope [data-q][data-lit] {
+  background-color: var(--q-fill);
+  outline-color: var(--q-c);
+}
+.q-scope svg [data-q] {
+  outline: none;
+  transition: stroke var(--duration-fast) var(--ease-out), fill var(--duration-fast) var(--ease-out);
+}
+.q-scope svg [data-q][data-lit]:is(line, path, polyline, circle, rect, ellipse) {
+  stroke: var(--q-c);
+  stroke-width: 2.5;
+}
+.q-scope svg text[data-q][data-lit] {
+  fill: var(--q-c);
+  font-weight: 600;
+}
+.q-scope svg g[data-q][data-lit] :is(line, path, polyline, circle, rect, ellipse) {
+  stroke: var(--q-c);
+}
+.q-scope svg g[data-q][data-lit] text {
+  fill: var(--q-c);
+}
+
+/* code lines marked as a quantity: the whole line tints, the gutter keeps its colour */
+.q-scope [data-code-line][data-q] {
+  border-radius: 0;
+  outline: none;
+}
+.q-scope [data-code-line][data-q][data-lit] {
+  background-color: var(--q-fill);
+  border-left-color: var(--q-c);
+}

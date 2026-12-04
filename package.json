@@ -10,7 +10,8 @@
     "test": "vitest run",
     "dev:account": "jim-learn-account vite",
     "audit": "jim-learn-audit",
-    "og": "jim-learn-og cards"
+    "og": "jim-learn-og cards",
+    "facts:stale": "node scripts/facts-stale.ts"
   },
   "private": true,
   "type": "module",
