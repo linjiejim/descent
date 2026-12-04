@@ -15,6 +15,8 @@
 | 7 | 把注意力用到神经机器翻译上的是 Bahdanau、Cho、Bengio 的论文（arXiv 2014-09-01，ICLR 2015）。动机：把整句话压进一个定长向量是瓶颈，让模型在生成每个词时自己去源句里找相关的部分 | 定论 | Bahdanau 等, "Neural Machine Translation by Jointly Learning to Align and Translate", arXiv 1409.0473, <https://arxiv.org/abs/1409.0473> | 开 | `seq2seq`、`attention-idea`；`qkv` 里只需一句 |
 | 8 | 2017 年那篇论文的贡献是去掉循环、只用注意力搭出整个模型，不是发明注意力 | 定论 | 第 1、7 条的两篇论文 | 开 | `attention-idea`、`qkv` |
 | 9 | 注意力权重能不能当成「模型依据了哪个词」的解释，有争议。一方：注意力权重常常和基于梯度的重要性度量不相关，不同的注意力分布可以给出相同的预测（Jain 和 Wallace，NAACL 2019）。另一方：这取决于「解释」怎么定义，并给出四种检验，认为前者没有否定注意力对解释的用处（Wiegreffe 和 Pinter，EMNLP 2019） | 有争议 | <https://arxiv.org/abs/1902.10186>（2019-02-26）；<https://arxiv.org/abs/1908.04626>（2019-08-13） | 开 | `qkv` 的「一个常见的误解」 |
+| 10 | 除以 $\sqrt{d_k}$ 以后，点积的方差回到 1（在第 5 条的假设下） | 定论（在第 5 条的假设下） | 推导：$\mathrm{Var}(X/c) = \mathrm{Var}(X)/c^2$，取 $c=\sqrt{d_k}$、$\mathrm{Var}(X)=d_k$（第 6 条）得 1 | 推导 | `qkv`（主笔补，2026-12-05） |
+| 11 | softmax 的输出每一项都是正的，加起来等于 1，所以注意力的输出是各个值的加权平均（权重非负、和为 1） | 定论 | 推导：$\mathrm{softmax}(s)_j = e^{s_j}/\sum_m e^{s_m}$，分子分母都为正，各项之和为 1；结合第 1、2 条 | 推导 | `qkv`（主笔补，2026-12-05） |
 
 写法提醒：
 

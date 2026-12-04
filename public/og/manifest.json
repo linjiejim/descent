@@ -100,6 +100,15 @@
     "约 40 分钟"
    ]
   },
+  "/learn/attention/qkv": {
+   "kicker": "注意力 · 第 2 课",
+   "title": "查询、键、值",
+   "summary": "查询、键、值三套矩阵各自算什么，一步步算出注意力的输出。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
   "/learn/transformer": {
    "kicker": "三 · Transformer",
    "title": "拼成 Transformer",

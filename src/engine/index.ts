@@ -25,6 +25,8 @@ export {
   causalSelfAttention,
 } from "./ops.ts"
 export type { Attention } from "./ops.ts"
+export { attentionHead, dot, matVec, softmaxVec } from "./attention-head.ts"
+export type { HeadResult, Vec, Mat } from "./attention-head.ts"
 export { Linear, MLP } from "./nn.ts"
 export type { Activation } from "./nn.ts"
 export { SGD, AdamW, sgdStep, clipGradNorm } from "./optim.ts"
