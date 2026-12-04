@@ -17,8 +17,11 @@
 | 8 | 工具定义、模型发出的工具调用、放回去的工具结果，都算输入 token | 定论（Anthropic 的计费说明） | Anthropic 文档 "Tool use with Claude" 的 Pricing 一节，<https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview>（2026-12-05 读取） | 开 | `loop` |
 | 9 | 让语言模型交替输出「推理」和「行动」的做法，出自 ReAct 论文（Yao 等，arXiv 2022-10-06，ICLR 会议论文） | 定论 | <https://arxiv.org/abs/2210.03629> | 开 | `loop`（一句历史），详讲在 `planning` |
 | 10 | 上下文装满之后，一种做法是把对话替换成一份更短的、能代表它的内容（压缩） | 定论（作为一种公开的做法） | OpenAI 同一篇文章 | 开 | `loop`（只提一句），详讲在 `agent-context` |
+| 11 | 带着工具发请求时，服务方还会自动加上一段让模型能用工具的系统提示，它也算输入 token。所以接口报的输入 token 数，比我们发出去的系统提示、工具定义和消息加起来要多 | 定论（Anthropic 的文档；别家是否这样做要另查） | 第 8 条的同一页，Pricing 一节：「the API also automatically includes a special system prompt for the model that enables tool use」，并列了各型号这段提示的 token 数 | 开 | `loop`（解释回放里「我们发出去的」和计费数之间的差） |
 
 写法提醒：
+
+- 回放里「模型看到的全部内容」展示的是**我们发出去的请求体原文**。服务方在这之外还会做格式转换、加上第 11 条说的那段提示，这部分我们看不到，只能从 token 数的差里看出它存在。课文要把这一点说清楚，不要把请求体说成「模型实际收到的全部字符」。
 
 - 各家接口的字段名不一样（有的叫函数调用，有的叫工具使用；停止原因的取值也不同）。课文讲机制，不绑定某一家的字段名；回放里出现的字段名是那份真实记录所用接口的，旁边注明。
 - 第 1、2 条是一家公司的工程文章里的说法，已经成了行业通用词汇，但不是学术定义。课文写「一个常用的说法是……」。
