@@ -17,7 +17,7 @@
 | 8 | 神经网络的损失函数高度非凸，训练靠的是找到「好的」极小点 | 定论 | Li 等, "Visualizing the Loss Landscape of Neural Nets", arXiv 1712.09913（2017-12-28，NeurIPS 2018 论文的扩展版）, <https://arxiv.org/abs/1712.09913> | 开 | `gradient-descent`（只在「哪里会错」里点到，详讲在 `training`） |
 | 9 | 梯度法由 Cauchy 在 1847 年的一篇短文中提出（*Comptes Rendus* 第 25 卷 536–538 页） | 定论 | Lemaréchal, "Cauchy and the gradient method", *Documenta Mathematica* 专辑, 2012, 251–254 页, doi:10.4171/DMS/6/27 | 摘 | 暂不可用：只打开了条目页，没读到正文。要用先读到正文 |
 | 10 | 狭长山谷（Goh 称「病态曲率」）里，梯度下降要么在谷壁之间来回跳、要么小步慢挪；动量是针对这种情况的改进，在很多函数上最多带来平方级的加速 | 定论 | Goh 2017（同上），「Pathological curvature is, simply put, regions of f which aren't scaled properly」「The iterates either jump between valleys, or approach the optimum in small, timid steps」「momentum gives up to a quadratic speedup on many functions」 | 开（主笔 2026-12-05 打开原文读到这三句） | `gradient-descent`（只说「动量是针对这种地形的改进」，不讲加速倍数） |
-| 11 | 二次函数上：(a) $L - L_{\min} = \tfrac12\sum_i \lambda_i c_i^2$（$c_i$ 是离最低点的偏差沿第 i 个特征方向的分量），所以离谷底同样远，λ 越大损失涨得越多；(b) $0 \lt \eta \lt 1/\lambda$ 时乘数 $1-\eta\lambda$ 在 $(0,1)$，这个方向不越过最低点；(c) 学习率取最优值时两个方向的乘数绝对值都是 $(\kappa-1)/(\kappa+1)$，损失离最低点的差距每步乘以它的平方；(d) $\eta \lt 2/\lambda_{\max}$ 时每一步都让损失严格下降（梯度不为零时）；(e) 梯度和过当前点的等高线垂直；(f) 数据点不全在一条直线上时，最低的损失大于 0；(g) 一步实际走的距离是 $\eta\lVert\nabla L\rVert$，梯度在最低点为零，所以固定学习率越靠近谷底步子越小 | 定论 | 见推导 C | 推导（主理人 2026-12-05 复核 (a)–(f)；(g) 为复核后主笔补，待复核） | `gradient-descent` |
+| 11 | 二次函数上：(a) $L - L_{\min} = \tfrac12\sum_i \lambda_i c_i^2$（$c_i$ 是离最低点的偏差沿第 i 个特征方向的分量），所以离谷底同样远，λ 越大损失涨得越多；(b) $0 \lt \eta \lt 1/\lambda$ 时乘数 $1-\eta\lambda$ 在 $(0,1)$，这个方向不越过最低点；(c) 学习率取最优值时两个方向的乘数绝对值都是 $(\kappa-1)/(\kappa+1)$，损失离最低点的差距每步乘以它的平方；(d) $\eta \lt 2/\lambda_{\max}$ 时每一步都让损失严格下降（梯度不为零时）；(e) 梯度和过当前点的等高线垂直；(f) 数据点不全在一条直线上时，最低的损失大于 0；(g) 一步实际走的距离是 $\eta\lVert\nabla L\rVert$，梯度在最低点为零，所以固定学习率越靠近谷底步子越小 | 定论 | 见推导 C | 推导（主理人 2026-12-05 复核 (a)–(g)；(g) 的措辞经主理人改过） | `gradient-descent` |
 
 ### 推导 A：为什么沿负梯度走会下降
 
@@ -44,7 +44,7 @@ $L(w,b) = \frac{1}{n}\sum_i (w x_i + b - y_i)^2$。
 - (d) 记 $g = \nabla L(\theta)$。二次函数上 $L(\theta-\eta g) - L(\theta) = -\eta\lVert g\rVert^2 + \tfrac12\eta^2 g^\top H g \le -\eta\lVert g\rVert^2(1 - \tfrac12\eta\lambda_{\max})$，$\eta \lt 2/\lambda_{\max}$ 且 $g \ne 0$ 时小于 0。反过来说，这个碗上损失某一步变大了，学习率一定超过了 $2/\lambda_{\max}$（逆否命题；超过阈值不一定每一步都变大）。
 - (e) 沿等高线移动 $L$ 不变，所以等高线的切向 $t$ 满足 $\nabla L\cdot t = 0$。实验的等高线图横纵轴用同一比例，图上看到的垂直就是真的垂直。
 - (f) $L_{\min} = 0$ 要求每个 $w x_i + b - y_i = 0$，即所有点在一条直线上。
-- (g) 由第 1 条，$\Delta\theta = -\eta\nabla L$，长度 $\eta\lVert\nabla L\rVert$。二次函数上 $\nabla L = H(\theta-\theta^*)$，离最低点越近越小、在最低点为零。
+- (g) 由第 1 条，$\Delta\theta = -\eta\nabla L$，长度 $\eta\lVert\nabla L\rVert$。二次函数上 $\nabla L = H(\theta-\theta^*)$，所以 $\lVert\nabla L\rVert \le \lambda_{\max}\lVert\theta-\theta^*\rVert$，趋近最低点时趋于零、在最低点为零。注意不是严格的「越近越小」：同样的距离，沿最陡方向的梯度比沿最平方向的大。课文只说「梯度越小的地方步子越小」。
 
 ## 课文对照（`gradient-descent`）
 
