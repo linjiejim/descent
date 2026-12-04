@@ -75,7 +75,7 @@ async function recordVariant(v: Variant, wire: Wire, settings: Settings, base: s
       "原始记录：scripts/data/agent/record.ts 发出的每一个请求体和收到的每一个响应体，原样保存（请求头不保存）。tokenCounts.measurements 是为了逐项量 token 额外发的请求，不属于这次运行。",
     format: wire.format,
     endpoint: wire.path,
-    recordedAt: new Date().toISOString().slice(0, 10),
+    recordedAt: new Date().toLocaleDateString("en-CA"), // local date, YYYY-MM-DD
     variant: { id: v.id, label: v.label, description: v.description, maxCalls: v.maxCalls },
     settings,
     contextWindow,

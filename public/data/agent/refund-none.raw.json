@@ -1,0 +1,147 @@
+{
+  "about": "原始记录：scripts/data/agent/record.ts 发出的每一个请求体和收到的每一个响应体，原样保存（请求头不保存）。tokenCounts.measurements 是为了逐项量 token 额外发的请求，不属于这次运行。",
+  "format": "openai",
+  "endpoint": "/chat/completions",
+  "recordedAt": "2026-12-05",
+  "variant": {
+    "id": "none",
+    "label": "没有工具",
+    "description": "同一个问题，程序不给任何工具。",
+    "maxCalls": 10
+  },
+  "settings": {
+    "model": "deepseek-flash",
+    "maxTokens": 1024,
+    "temperature": 0,
+    "extra": {
+      "thinking": {
+        "type": "disabled"
+      }
+    }
+  },
+  "contextWindow": 1000000,
+  "run": {
+    "calls": [
+      {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 451,
+        "request": {
+          "model": "deepseek-flash",
+          "max_tokens": 1024,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。"
+            },
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            }
+          ]
+        },
+        "response": {
+          "id": "d7575046-66bd-4eb5-a07e-f252d7b44aa4",
+          "object": "chat.completion",
+          "created": 1796408879,
+          "model": "deepseek-flash",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "请提供订单 DD-20481 的详情，我这边看不到订单信息，无法计算退款金额。"
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 47,
+            "completion_tokens": 22,
+            "total_tokens": 69,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 47
+          },
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+        }
+      }
+    ],
+    "toolRuns": [],
+    "stoppedBy": "model"
+  },
+  "tokenCounts": {
+    "method": "每次调用的输入总数是接口报的真实值。之后每次调用比上一次多出的输入 token，是接口报的两个真实数之差，正好是中间新加的模型输出和工具结果；两者之间按「模型输出 ≈ 接口报的那次输出 token 数」分开，这一步是估算。第一次调用里的系统提示、每个工具定义、第一条消息，是用只差一项的额外请求量出来的差值。总数减去各项之和，是没法归到任何一项上的部分。",
+    "system": 24,
+    "messages": [
+      19
+    ],
+    "measurements": [
+      {
+        "what": "只有第一条消息",
+        "body": {
+          "model": "deepseek-flash",
+          "max_tokens": 1,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            }
+          ]
+        },
+        "inputTokens": 23
+      },
+      {
+        "what": "只有一条「。」",
+        "body": {
+          "model": "deepseek-flash",
+          "max_tokens": 1,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "。"
+            }
+          ]
+        },
+        "inputTokens": 5
+      },
+      {
+        "what": "系统提示 + 第一条消息",
+        "body": {
+          "model": "deepseek-flash",
+          "max_tokens": 1,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。"
+            },
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            }
+          ]
+        },
+        "inputTokens": 47
+      }
+    ]
+  }
+}

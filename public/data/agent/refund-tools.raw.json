@@ -1,0 +1,920 @@
+{
+  "about": "原始记录：scripts/data/agent/record.ts 发出的每一个请求体和收到的每一个响应体，原样保存（请求头不保存）。tokenCounts.measurements 是为了逐项量 token 额外发的请求，不属于这次运行。",
+  "format": "openai",
+  "endpoint": "/chat/completions",
+  "recordedAt": "2026-12-05",
+  "variant": {
+    "id": "tools",
+    "label": "有工具",
+    "description": "程序给模型三个工具：查订单、查优惠券、计算器。最多调用模型 10 次。",
+    "maxCalls": 10
+  },
+  "settings": {
+    "model": "deepseek-flash",
+    "maxTokens": 1024,
+    "temperature": 0,
+    "extra": {
+      "thinking": {
+        "type": "disabled"
+      }
+    }
+  },
+  "contextWindow": 1000000,
+  "run": {
+    "calls": [
+      {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 408,
+        "request": {
+          "model": "deepseek-flash",
+          "max_tokens": 1024,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。"
+            },
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_order",
+                "description": "按订单号查询订单：商品明细（SKU、名称、数量、单价）、商品总额、用了哪张优惠券、实付金额和订单状态。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "description": "订单号，形如 DD-20481"
+                    }
+                  },
+                  "required": [
+                    "order_id"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "get_coupon",
+                "description": "按优惠券码查询优惠规则，包括满减条件，以及部分退货时优惠怎么分摊。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "优惠券码，形如 MAN300-40"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "calculate",
+                "description": "计算一个算术表达式，支持 + - * / 和括号。涉及金额的计算都用它算，不要心算。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "type": "string",
+                      "description": "算术表达式，例如 (128 * 3 + 66) / 2"
+                    }
+                  },
+                  "required": [
+                    "expression"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "response": {
+          "id": "c52c68c3-e786-4c01-8180-327c6c0c218d",
+          "object": "chat.completion",
+          "created": 1796408860,
+          "model": "deepseek-flash",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我先查一下订单和优惠券信息。",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_00_OCX3rfAl6q6vlQfmaVRo1842",
+                    "type": "function",
+                    "function": {
+                      "name": "get_order",
+                      "arguments": "{\"order_id\": \"DD-20481\"}"
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 514,
+            "completion_tokens": 49,
+            "total_tokens": 563,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 514
+          },
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+        }
+      },
+      {
+        "call": 2,
+        "sentAt": 408,
+        "receivedAt": 769,
+        "request": {
+          "model": "deepseek-flash",
+          "max_tokens": 1024,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。"
+            },
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            },
+            {
+              "role": "assistant",
+              "content": "我先查一下订单和优惠券信息。",
+              "tool_calls": [
+                {
+                  "index": 0,
+                  "id": "call_00_OCX3rfAl6q6vlQfmaVRo1842",
+                  "type": "function",
+                  "function": {
+                    "name": "get_order",
+                    "arguments": "{\"order_id\": \"DD-20481\"}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "tool_call_id": "call_00_OCX3rfAl6q6vlQfmaVRo1842",
+              "content": "{\"order_id\":\"DD-20481\",\"status\":\"已签收\",\"items\":[{\"sku\":\"TEA-DC-250\",\"name\":\"凤凰单丛 250g 罐装\",\"qty\":3,\"unit_price\":128},{\"sku\":\"CUP-GW-01\",\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"shipping_fee\":0,\"paid\":410}"
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_order",
+                "description": "按订单号查询订单：商品明细（SKU、名称、数量、单价）、商品总额、用了哪张优惠券、实付金额和订单状态。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "description": "订单号，形如 DD-20481"
+                    }
+                  },
+                  "required": [
+                    "order_id"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "get_coupon",
+                "description": "按优惠券码查询优惠规则，包括满减条件，以及部分退货时优惠怎么分摊。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "优惠券码，形如 MAN300-40"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "calculate",
+                "description": "计算一个算术表达式，支持 + - * / 和括号。涉及金额的计算都用它算，不要心算。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "type": "string",
+                      "description": "算术表达式，例如 (128 * 3 + 66) / 2"
+                    }
+                  },
+                  "required": [
+                    "expression"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "response": {
+          "id": "929539fa-0514-4831-b9b9-4c6e129ee984",
+          "object": "chat.completion",
+          "created": 1796408860,
+          "model": "deepseek-flash",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_00_22iJ78DtYKHTQQMs7etJ7483",
+                    "type": "function",
+                    "function": {
+                      "name": "get_coupon",
+                      "arguments": "{\"code\": \"MAN300-40\"}"
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 675,
+            "completion_tokens": 42,
+            "total_tokens": 717,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 163
+          },
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+        }
+      },
+      {
+        "call": 3,
+        "sentAt": 769,
+        "receivedAt": 1420,
+        "request": {
+          "model": "deepseek-flash",
+          "max_tokens": 1024,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。"
+            },
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            },
+            {
+              "role": "assistant",
+              "content": "我先查一下订单和优惠券信息。",
+              "tool_calls": [
+                {
+                  "index": 0,
+                  "id": "call_00_OCX3rfAl6q6vlQfmaVRo1842",
+                  "type": "function",
+                  "function": {
+                    "name": "get_order",
+                    "arguments": "{\"order_id\": \"DD-20481\"}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "tool_call_id": "call_00_OCX3rfAl6q6vlQfmaVRo1842",
+              "content": "{\"order_id\":\"DD-20481\",\"status\":\"已签收\",\"items\":[{\"sku\":\"TEA-DC-250\",\"name\":\"凤凰单丛 250g 罐装\",\"qty\":3,\"unit_price\":128},{\"sku\":\"CUP-GW-01\",\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"shipping_fee\":0,\"paid\":410}"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "index": 0,
+                  "id": "call_00_22iJ78DtYKHTQQMs7etJ7483",
+                  "type": "function",
+                  "function": {
+                    "name": "get_coupon",
+                    "arguments": "{\"code\": \"MAN300-40\"}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "tool_call_id": "call_00_22iJ78DtYKHTQQMs7etJ7483",
+              "content": "{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时，优惠按每件商品金额占订单商品总额的比例分摊。退款 = 退回商品的金额 − 分摊到这些商品上的优惠。\"}"
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_order",
+                "description": "按订单号查询订单：商品明细（SKU、名称、数量、单价）、商品总额、用了哪张优惠券、实付金额和订单状态。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "description": "订单号，形如 DD-20481"
+                    }
+                  },
+                  "required": [
+                    "order_id"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "get_coupon",
+                "description": "按优惠券码查询优惠规则，包括满减条件，以及部分退货时优惠怎么分摊。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "优惠券码，形如 MAN300-40"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "calculate",
+                "description": "计算一个算术表达式，支持 + - * / 和括号。涉及金额的计算都用它算，不要心算。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "type": "string",
+                      "description": "算术表达式，例如 (128 * 3 + 66) / 2"
+                    }
+                  },
+                  "required": [
+                    "expression"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "response": {
+          "id": "414b7572-2b37-43d4-b20c-574cd607ed66",
+          "object": "chat.completion",
+          "created": 1796408861,
+          "model": "deepseek-flash",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_00_sAr6Q3P6e3VNMA9pjnNY9381",
+                    "type": "function",
+                    "function": {
+                      "name": "calculate",
+                      "arguments": "{\"expression\": \"128 - 40 * 128 / 450\"}"
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 789,
+            "completion_tokens": 45,
+            "total_tokens": 834,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 149
+          },
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+        }
+      },
+      {
+        "call": 4,
+        "sentAt": 1420,
+        "receivedAt": 1930,
+        "request": {
+          "model": "deepseek-flash",
+          "max_tokens": 1024,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。"
+            },
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            },
+            {
+              "role": "assistant",
+              "content": "我先查一下订单和优惠券信息。",
+              "tool_calls": [
+                {
+                  "index": 0,
+                  "id": "call_00_OCX3rfAl6q6vlQfmaVRo1842",
+                  "type": "function",
+                  "function": {
+                    "name": "get_order",
+                    "arguments": "{\"order_id\": \"DD-20481\"}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "tool_call_id": "call_00_OCX3rfAl6q6vlQfmaVRo1842",
+              "content": "{\"order_id\":\"DD-20481\",\"status\":\"已签收\",\"items\":[{\"sku\":\"TEA-DC-250\",\"name\":\"凤凰单丛 250g 罐装\",\"qty\":3,\"unit_price\":128},{\"sku\":\"CUP-GW-01\",\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"shipping_fee\":0,\"paid\":410}"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "index": 0,
+                  "id": "call_00_22iJ78DtYKHTQQMs7etJ7483",
+                  "type": "function",
+                  "function": {
+                    "name": "get_coupon",
+                    "arguments": "{\"code\": \"MAN300-40\"}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "tool_call_id": "call_00_22iJ78DtYKHTQQMs7etJ7483",
+              "content": "{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时，优惠按每件商品金额占订单商品总额的比例分摊。退款 = 退回商品的金额 − 分摊到这些商品上的优惠。\"}"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "index": 0,
+                  "id": "call_00_sAr6Q3P6e3VNMA9pjnNY9381",
+                  "type": "function",
+                  "function": {
+                    "name": "calculate",
+                    "arguments": "{\"expression\": \"128 - 40 * 128 / 450\"}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "tool_call_id": "call_00_sAr6Q3P6e3VNMA9pjnNY9381",
+              "content": "{\"expression\":\"128 - 40 * 128 / 450\",\"result\":116.622222}"
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_order",
+                "description": "按订单号查询订单：商品明细（SKU、名称、数量、单价）、商品总额、用了哪张优惠券、实付金额和订单状态。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "description": "订单号，形如 DD-20481"
+                    }
+                  },
+                  "required": [
+                    "order_id"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "get_coupon",
+                "description": "按优惠券码查询优惠规则，包括满减条件，以及部分退货时优惠怎么分摊。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "优惠券码，形如 MAN300-40"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "calculate",
+                "description": "计算一个算术表达式，支持 + - * / 和括号。涉及金额的计算都用它算，不要心算。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "type": "string",
+                      "description": "算术表达式，例如 (128 * 3 + 66) / 2"
+                    }
+                  },
+                  "required": [
+                    "expression"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "response": {
+          "id": "3d30fcae-c3b5-45bd-8578-c0b57eec60db",
+          "object": "chat.completion",
+          "created": 1796408861,
+          "model": "deepseek-flash",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "退一罐凤凰单丛（250g，128元），应退 **116.62 元**。\n\n计算方式：128 − 40×128/450 ≈ 116.62（优惠按商品金额比例分摊，运费为0）。"
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 866,
+            "completion_tokens": 51,
+            "total_tokens": 917,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 226
+          },
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+        }
+      }
+    ],
+    "toolRuns": [
+      {
+        "afterCall": 1,
+        "id": "call_00_OCX3rfAl6q6vlQfmaVRo1842",
+        "name": "get_order",
+        "input": {
+          "order_id": "DD-20481"
+        },
+        "output": "{\"order_id\":\"DD-20481\",\"status\":\"已签收\",\"items\":[{\"sku\":\"TEA-DC-250\",\"name\":\"凤凰单丛 250g 罐装\",\"qty\":3,\"unit_price\":128},{\"sku\":\"CUP-GW-01\",\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"shipping_fee\":0,\"paid\":410}",
+        "startedAt": 408,
+        "durationMs": 0
+      },
+      {
+        "afterCall": 2,
+        "id": "call_00_22iJ78DtYKHTQQMs7etJ7483",
+        "name": "get_coupon",
+        "input": {
+          "code": "MAN300-40"
+        },
+        "output": "{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时，优惠按每件商品金额占订单商品总额的比例分摊。退款 = 退回商品的金额 − 分摊到这些商品上的优惠。\"}",
+        "startedAt": 769,
+        "durationMs": 0
+      },
+      {
+        "afterCall": 3,
+        "id": "call_00_sAr6Q3P6e3VNMA9pjnNY9381",
+        "name": "calculate",
+        "input": {
+          "expression": "128 - 40 * 128 / 450"
+        },
+        "output": "{\"expression\":\"128 - 40 * 128 / 450\",\"result\":116.622222}",
+        "startedAt": 1420,
+        "durationMs": 0
+      }
+    ],
+    "stoppedBy": "model"
+  },
+  "tokenCounts": {
+    "method": "每次调用的输入总数是接口报的真实值。之后每次调用比上一次多出的输入 token，是接口报的两个真实数之差，正好是中间新加的模型输出和工具结果；两者之间按「模型输出 ≈ 接口报的那次输出 token 数」分开，这一步是估算。第一次调用里的系统提示、每个工具定义、第一条消息，是用只差一项的额外请求量出来的差值。总数减去各项之和，是没法归到任何一项上的部分。",
+    "system": 24,
+    "messages": [
+      19,
+      49,
+      112,
+      42,
+      72,
+      45,
+      32
+    ],
+    "measurements": [
+      {
+        "what": "只有第一条消息",
+        "body": {
+          "model": "deepseek-flash",
+          "max_tokens": 1,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            }
+          ]
+        },
+        "inputTokens": 23
+      },
+      {
+        "what": "只有一条「。」",
+        "body": {
+          "model": "deepseek-flash",
+          "max_tokens": 1,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "。"
+            }
+          ]
+        },
+        "inputTokens": 5
+      },
+      {
+        "what": "系统提示 + 第一条消息",
+        "body": {
+          "model": "deepseek-flash",
+          "max_tokens": 1,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。"
+            },
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            }
+          ]
+        },
+        "inputTokens": 47
+      },
+      {
+        "what": "去掉工具 get_order",
+        "body": {
+          "model": "deepseek-flash",
+          "max_tokens": 1,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。"
+            },
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_coupon",
+                "description": "按优惠券码查询优惠规则，包括满减条件，以及部分退货时优惠怎么分摊。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "优惠券码，形如 MAN300-40"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "calculate",
+                "description": "计算一个算术表达式，支持 + - * / 和括号。涉及金额的计算都用它算，不要心算。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "type": "string",
+                      "description": "算术表达式，例如 (128 * 3 + 66) / 2"
+                    }
+                  },
+                  "required": [
+                    "expression"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "inputTokens": 423
+      },
+      {
+        "what": "去掉工具 get_coupon",
+        "body": {
+          "model": "deepseek-flash",
+          "max_tokens": 1,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。"
+            },
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_order",
+                "description": "按订单号查询订单：商品明细（SKU、名称、数量、单价）、商品总额、用了哪张优惠券、实付金额和订单状态。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "description": "订单号，形如 DD-20481"
+                    }
+                  },
+                  "required": [
+                    "order_id"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "calculate",
+                "description": "计算一个算术表达式，支持 + - * / 和括号。涉及金额的计算都用它算，不要心算。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "type": "string",
+                      "description": "算术表达式，例如 (128 * 3 + 66) / 2"
+                    }
+                  },
+                  "required": [
+                    "expression"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "inputTokens": 435
+      },
+      {
+        "what": "去掉工具 calculate",
+        "body": {
+          "model": "deepseek-flash",
+          "max_tokens": 1,
+          "temperature": 0,
+          "thinking": {
+            "type": "disabled"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一家茶叶网店的客服助手，帮客服同事处理售后问题。回答简短，金额保留两位小数。"
+            },
+            {
+              "role": "user",
+              "content": "顾客要退订单 DD-20481 里的一罐茶，应该退给他多少钱？"
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_order",
+                "description": "按订单号查询订单：商品明细（SKU、名称、数量、单价）、商品总额、用了哪张优惠券、实付金额和订单状态。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "description": "订单号，形如 DD-20481"
+                    }
+                  },
+                  "required": [
+                    "order_id"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "get_coupon",
+                "description": "按优惠券码查询优惠规则，包括满减条件，以及部分退货时优惠怎么分摊。",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "优惠券码，形如 MAN300-40"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "inputTokens": 428
+      }
+    ],
+    "tools": {
+      "get_order": 91,
+      "get_coupon": 79,
+      "calculate": 86
+    }
+  }
+}
