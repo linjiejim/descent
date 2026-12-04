@@ -44,7 +44,7 @@ export function FewerMatricesLab() {
           kind="live"
           detail={
             <>
-              三个模型都用本课引擎离线训练（scripts/data/attention/train-qkv.ts，种子 {TRAINING.seed}，{TRAINING.steps} 步，d_model = {TRAINING.dModel}，d_k = {TRAINING.dk}），权重入库；这里的前向计算和正确率都在你的浏览器里现场算。
+              三个模型都用本课程的引擎离线训练（scripts/data/attention/train-qkv.ts，种子 {TRAINING.seed}，{TRAINING.steps} 步，d_model = {TRAINING.dModel}，d_k = {TRAINING.dk}），权重入库；这里的前向计算和正确率都在你的浏览器里现场算。
             </>
           }
         />

@@ -81,9 +81,9 @@ export interface QkvWeights {
   Wq: Mat
   Wk: Mat
   Wv: Mat
-  /** 10 × d_v and 10: the digit scores from the head's output */
-  Wo: Mat
-  bo: Vec
+  /** the readout layer, 10 × d_v and 10: the digit scores from the head's output (not the paper's W^O) */
+  Wr: Mat
+  br: Vec
 }
 
 /** Each position's vector: name vector + digit vector (entries) or name vector + 「问」 vector (the question). */
@@ -107,7 +107,7 @@ export function runModel(w: QkvWeights, ex: Example, swap: Partial<Pick<QkvWeigh
   const xs = inputsOf(w, ex)
   const head = attentionHead(xs, swap.Wq ?? w.Wq, swap.Wk ?? w.Wk, swap.Wv ?? w.Wv)
   // #region qkv-readout
-  const logits = matVec(w.Wo, head.out).map((s, i) => s + w.bo[i]) // one score per digit
+  const logits = matVec(w.Wr, head.out).map((s, i) => s + w.br[i]) // one score per digit
   const probs = softmaxVec(logits)
   const pred = probs.indexOf(Math.max(...probs)) // the digit the model gives
   // #endregion

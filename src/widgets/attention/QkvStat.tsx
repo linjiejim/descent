@@ -1,5 +1,5 @@
 import { shifts } from "./qkv-task"
-import { STATS, THREE, TRAINING, WIDE_STATS, WIDE_TRAINING } from "./qkv-weights"
+import { SEED_SPREAD, STATS, THREE, TRAINING, WIDE_STATS, WIDE_TRAINING } from "./qkv-weights"
 import { percent } from "./AttentionBars"
 import { fmt } from "./qkv-shared"
 
@@ -25,6 +25,10 @@ const VALUES = {
   tiedKvAccuracy: percent(STATS.tiedKv.unseen.accuracy),
   tiedQkvAccuracy: percent(STATS.tiedQkv.unseen.accuracy),
   wideDk: String(WIDE_TRAINING.dk),
+  wideDModel: String(WIDE_TRAINING.dModel),
+  otherSeeds: `${SEED_SPREAD.seeds[0]}–${SEED_SPREAD.seeds[SEED_SPREAD.seeds.length - 1]}`,
+  seedsTiedKv: `${percent(SEED_SPREAD.tiedKv.min)}–${percent(SEED_SPREAD.tiedKv.max)}`,
+  seedsThree: `${percent(SEED_SPREAD.three.min)}–${percent(SEED_SPREAD.three.max)}`,
   wideTiedKvAccuracy: percent(WIDE_STATS.tiedKv.unseen.accuracy),
   wideTiedQkvAccuracy: percent(WIDE_STATS.tiedQkv.unseen.accuracy),
   keyDigitShift: fmt(KEY.digit),

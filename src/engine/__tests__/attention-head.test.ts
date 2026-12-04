@@ -26,6 +26,7 @@ describe("attentionHead", () => {
         const h = attentionHead(xs, Wq, Wk, Wv, t)
         expect(h.scores).toHaveLength(t + 1)
         h.scores.forEach((s, j) => expect(s).toBeCloseTo(fast.scores![t * T + j], 4))
+        h.dots.forEach((s, j) => expect(s / Math.sqrt(dk)).toBeCloseTo(h.scores[j], 12))
         h.weights.forEach((w, j) => expect(w).toBeCloseTo(fast.att[t * T + j], 5))
         h.out.forEach((o, i) => expect(o).toBeCloseTo(fast.y.data[t * dk + i], 4))
         h.q[t].forEach((q, i) => expect(q).toBeCloseTo(qkv.data[t * 3 * dk + i], 4))

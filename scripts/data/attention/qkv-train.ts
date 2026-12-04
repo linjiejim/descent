@@ -56,7 +56,7 @@ function forward(p: Params, batch: Example[], s: TrainSettings): Tensor {
   }
   const att = causalSelfAttention(qkv, B, T, 1)
   const last = takeRows(att.y, Array.from({ length: B }, (_, b) => b * T + T - 1))
-  return linear(last, p.Wo, p.bo)
+  return linear(last, p.Wr, p.br)
 }
 
 /** [N, C] three times → [N, 3C], with backward (only the tied variants need it). */
@@ -86,8 +86,8 @@ interface Params {
   /** fused q|k|v [3dk, d] (untied), the query [dk, d] ("kv") or the one shared matrix [dk, d] ("qkv") */
   W: Tensor
   Wkv: Tensor | null
-  Wo: Tensor
-  bo: Tensor
+  Wr: Tensor
+  br: Tensor
 }
 
 function init(s: TrainSettings, r: Rng): Params {
@@ -98,8 +98,8 @@ function init(s: TrainSettings, r: Rng): Params {
     seconds: param(normal(r, (DIGITS + 1) * d, 1), [DIGITS + 1, d], "seconds"),
     W: param(normal(r, rows * d, 1 / Math.sqrt(d)), [rows, d], "W"),
     Wkv: s.tie === "kv" ? param(normal(r, dk * d, 1 / Math.sqrt(d)), [dk, d], "Wkv") : null,
-    Wo: param(normal(r, DIGITS * dk, 1 / Math.sqrt(dk)), [DIGITS, dk], "Wo"),
-    bo: param(new Float32Array(DIGITS), [DIGITS], "bo"),
+    Wr: param(normal(r, DIGITS * dk, 1 / Math.sqrt(dk)), [DIGITS, dk], "Wr"),
+    br: param(new Float32Array(DIGITS), [DIGITS], "br"),
   }
 }
 
@@ -117,8 +117,8 @@ function toWeights(p: Params, s: TrainSettings): QkvWeights {
     Wq: W(0),
     Wk: s.tie === "qkv" ? W(0) : s.tie === "kv" ? kv! : W(1),
     Wv: s.tie === "qkv" ? W(0) : s.tie === "kv" ? kv! : W(2),
-    Wo: rowsOf(p.Wo),
-    bo: Array.from(p.bo.data),
+    Wr: rowsOf(p.Wr),
+    br: Array.from(p.br.data),
   }
 }
 
@@ -135,7 +135,7 @@ export function train(s: TrainSettings = SETTINGS, onProgress?: (step: number, l
   const r = rng(s.seed)
   const p = init(s, r.fork())
   const data = r.fork()
-  const all = [p.names, p.seconds, p.W, ...(p.Wkv ? [p.Wkv] : []), p.Wo, p.bo]
+  const all = [p.names, p.seconds, p.W, ...(p.Wkv ? [p.Wkv] : []), p.Wr, p.br]
   const opt = new AdamW(all, { lr: s.lr, weightDecay: 0 })
   const seen = new Set<string>()
   let recent = 0
@@ -165,8 +165,8 @@ export function engineLogits(w: QkvWeights, batch: Example[]): number[][] {
     seconds: param(flat(w.seconds), [w.seconds.length, d]),
     W: param(flat([...w.Wq, ...w.Wk, ...w.Wv]), [3 * dk, d]),
     Wkv: null,
-    Wo: param(flat(w.Wo), [DIGITS, dk]),
-    bo: param(Float32Array.from(w.bo), [DIGITS]),
+    Wr: param(flat(w.Wr), [DIGITS, dk]),
+    br: param(Float32Array.from(w.br), [DIGITS]),
   }
   const logits = noGrad(() => forward(p, batch, { ...SETTINGS, dModel: d, dk, tie: undefined }))
   return rowsOf(logits)

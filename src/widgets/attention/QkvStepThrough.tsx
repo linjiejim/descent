@@ -1,7 +1,6 @@
 import * as React from "react"
 import { cn } from "jim-learn/kit/lib"
 import { CodeExcerpt, Lab, LabControls, MarkedTex, Q, Source, StepThrough, trace, type Quantities, type Step } from "@/lab"
-import { dot } from "@/engine"
 import headSource from "@/engine/attention-head.ts?raw"
 import taskSource from "./qkv-task.ts?raw"
 import { NAMES, answerOf, runModel, tokensOf, type Example, type Run } from "./qkv-task"
@@ -30,18 +29,19 @@ const STEPS: Step[] = [
   { title: "提问的 q 和每个 k 做点积", note: "点积大，说明这个位置的键和提问的查询对得上。", focus: ["score"] },
   { title: "除以 √dₖ，过 softmax", note: `打分除以 √${TRAINING.dk}（这个模型的 dₖ = ${TRAINING.dk}），再过 softmax，变成一组加起来等于 1 的权重。`, focus: ["weight"] },
   { title: "按权重把 v 加起来", note: "输出是各位置的值的加权平均。权重几乎都在一个位置上，输出就几乎等于它的值。", focus: ["out"] },
-  { title: "从输出得出预测", note: "一层线性层把输出变成十个数字各自的分数，过 softmax，取最大的那个。", focus: ["pred"] },
+  { title: "从输出得出预测", note: "读出层（一层线性层）把输出变成十个数字各自的分数，过 softmax，取最大的那个。", focus: ["pred"] },
 ]
 
 /** Lines of the attention-head region each step is about (1-based within the excerpt). */
-const HEAD_LINES = [[1, 2, 3], [4, 5], [5, 6], [7, 8]]
+// 1–3 q k v, 4 d_k, 5 the dot products, 6 ÷ √d_k, 7 softmax, 8–9 the weighted sum
+const HEAD_LINES = [[1, 2, 3], [5], [6, 7], [8, 9]]
 const HEAD_MARKS = [
   { q: "q", line: 1 },
   { q: "k", line: 2 },
   { q: "v", line: 3 },
   { q: "score", line: 5 },
-  { q: "weight", line: 6 },
-  { q: "out", line: 8 },
+  { q: "weight", line: 7 },
+  { q: "out", line: 9 },
 ]
 const READOUT_MARKS = [{ q: "out", text: "out" }, { q: "pred", line: 3 }]
 
@@ -55,10 +55,9 @@ interface Shown {
 
 function compute(ex: Example): Shown {
   const run = runModel(THREE, ex)
-  const t = run.xs.length - 1
   return {
     run,
-    dots: run.head.k.map((k) => dot(run.head.q[t], k)),
+    dots: run.head.dots,
     tokens: tokensOf(ex),
     target: ex.entries.findIndex((e) => e.name === ex.ask),
     answer: answerOf(ex),
@@ -364,7 +363,7 @@ function formula(step: number, s: Shown, ask: string): string {
     }
     default:
       lines.push(
-        String.raw`\begin{aligned} p &= \mathrm{softmax}(W_O\,\q{out}{o} + b) \\ \q{pred}{p_{${pred}}} &= ${tex(probs[pred])} \;\Rightarrow\; \text{预测 } ${pred} \end{aligned}`,
+        String.raw`\begin{aligned} p &= \mathrm{softmax}\big(\text{读出层}(\q{out}{o})\big) \\ \q{pred}{p_{${pred}}} &= ${tex(probs[pred])} \;\Rightarrow\; \text{预测 } ${pred} \end{aligned}`,
       )
   }
   return lines.join(String.raw` \\[6pt] `)
@@ -395,7 +394,7 @@ export function QkvStepThrough() {
           kind="live"
           detail={
             <>
-              模型是为这节课训练的单头注意力，{STATS.three.params} 个参数，用本课引擎离线训练（scripts/data/attention/train-qkv.ts，种子 {TRAINING.seed}，{TRAINING.steps} 步）。前向计算在你的浏览器里现场算：四栏的数字都出自同一次 runModel 调用，代码栏就是它跑的那几行。向量显示到两位小数，计算用的是完整精度，所以拿显示的数手算会差一点。
+              模型是为这节课训练的单头注意力，{STATS.three.params} 个参数，用本课程的引擎离线训练（scripts/data/attention/train-qkv.ts，种子 {TRAINING.seed}，{TRAINING.steps} 步）。前向计算在你的浏览器里现场算：四栏的数字都出自同一次 runModel 调用，代码栏就是它跑的那几行。向量显示到两位小数，计算用的是完整精度，所以拿显示的数手算会差一点。
             </>
           }
         />

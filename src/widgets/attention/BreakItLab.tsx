@@ -4,7 +4,8 @@ import { rng } from "@/engine"
 import { answerOf, runModel, targetIndex, tokensOf, type QkvWeights } from "./qkv-task"
 import { STATS, THREE, TRAINING } from "./qkv-weights"
 import { AttentionBars, percent, scoreOnTests } from "./AttentionBars"
-import { ExamplePicker, fmt, useExample } from "./qkv-shared"
+import { ExamplePicker, FIRST, fmt, useExample } from "./qkv-shared"
+import { qkvStat } from "./QkvStat"
 
 /*
  * Experiment 2 of attention/qkv: take the trained model's division of labour apart. Swap one of the three matrices
@@ -41,9 +42,11 @@ function swapsFor(change: Change, c: number): Partial<Pick<QkvWeights, "Wq" | "W
 }
 
 const SQRT_DK = Math.sqrt(TRAINING.dk)
+const OPENING = { ...FIRST, ask: 2 }
 
 export function BreakItLab() {
-  const state = useExample()
+  // the row the lab opens on: 问丙, which the 「值借键」 change gets wrong, as it does about nine rows in ten
+  const state = useExample(OPENING)
   const [change, setChange] = React.useState<Change>("none")
   const [c, setC] = React.useState(1)
   const settings = React.useDeferredValue({ change, c })
@@ -59,7 +62,7 @@ export function BreakItLab() {
   }
 
   const note = (() => {
-    if (change === "v-is-k") return `值也用键的矩阵算，取回来的就是名字的信息，不是数字。权重照样落在对的条目上（${fmt(run.head.weights[targetIndex(state.ex)])}），答案却错得多：「找谁」还在，「拿什么」丢了。${run.pred === answerOf(state.ex) ? `眼前这一行碰巧对了（概率只有 ${fmt(run.probs[run.pred])}），换几个提问看看。` : ""}`
+    if (change === "v-is-k") return `值换成了键矩阵算出的向量：它主要随名字变，几乎不随数字变（改数字平均只动 ${qkvStat("keyDigitShift")}，换名字动 ${qkvStat("keyNameShift")}），读出层也没见过这种向量。权重照样落在对的条目上（${fmt(run.head.weights[targetIndex(state.ex)])}），没见过的行却只对 ${percent(scores.unseen.accuracy)}。${run.pred === answerOf(state.ex) ? "眼前这一行碰巧对了，换几个提问看看。" : ""}`
     if (change === "random-q") return `查询换成随机矩阵：打分和要问的名字对不上了，在没见过的行上，对的条目平均只拿到 ${fmt(scores.unseen.weightOnTarget)} 的权重。键和值都没动。`
     if (change === "one") return "只留一套：三个都用键的矩阵，查询、键、值成了同一个东西。没重新训练，这个模型当然不行；下一个实验看重新训练能不能救回来。"
     if (c < 0.3) return `打分缩小到 ${fmt(c)} 倍，softmax 的输入差别变小，权重摊平到各个位置（最大的只有 ${fmt(maxW)}），输出成了几个值的平均。`

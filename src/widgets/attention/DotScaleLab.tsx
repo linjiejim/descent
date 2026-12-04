@@ -10,39 +10,42 @@ import { fmt } from "./qkv-shared"
  * variance 1, which meets it and is cheap to draw). Their dot products have variance d_k; unscaled, softmax over a
  * handful of keys piles nearly all the weight on one as d_k grows.
  *
- * One seeded pool of vectors at the largest dimension, drawn once (four numbers per random draw); a smaller d_k uses
- * the first d_k numbers of each. A slider move is then only dot products: about 1.3 million multiply-adds at 1024.
+ * One seeded pool of vectors at the largest dimension, drawn once (four numbers per random draw, one byte each); a
+ * smaller d_k uses the first d_k numbers of each. 3000 independent pairs for the variance (at d_k = 1 its estimate is
+ * within a few percent; 500 pairs could miss by more than a tenth), 100 queries with 8 keys each for the softmax.
+ * Pool: 6900 vectors × 512 bytes = 3.5 MB; a slider move at 512 is about 2 million multiply-adds.
  */
 
-const PAIRS = 500
+const PAIRS = 3000
 const TRIALS = 100
 const KEYS = 8
-export const MAX_D = 1024
+export const MAX_D = 512
 const VECTORS = 2 * PAIRS + TRIALS * (1 + KEYS)
 
-/** Levels 0…255 centred and divided by their standard deviation √((256² − 1) / 12): mean 0, variance 1. */
-const LEVEL_SD = Math.sqrt((256 * 256 - 1) / 12)
+/** Bytes 0…255 centred and divided by their standard deviation √((256² − 1) / 12): mean 0, variance 1. */
+const LEVEL_VAR = (256 * 256 - 1) / 12
 
-let pool: Float32Array | null = null
-function numbers(): Float32Array {
+let pool: Uint8Array | null = null
+function levels(): Uint8Array {
   if (pool) return pool
   const r = rng(1706)
-  pool = new Float32Array(VECTORS * MAX_D)
+  pool = new Uint8Array(VECTORS * MAX_D)
   for (let i = 0; i < pool.length; i += 4) {
     const bits = Math.floor(r.next() * 4294967296)
-    for (let b = 0; b < 4 && i + b < pool.length; b++) pool[i + b] = (((bits >>> (8 * b)) & 255) - 127.5) / LEVEL_SD
+    for (let b = 0; b < 4 && i + b < pool.length; b++) pool[i + b] = (bits >>> (8 * b)) & 255
   }
   return pool
 }
 
-function dotPrefix(P: Float32Array, a: number, b: number, d: number): number {
+/** The dot product of vectors a and b, first d numbers, each number (level − 127.5) / √LEVEL_VAR. */
+function dotPrefix(P: Uint8Array, a: number, b: number, d: number): number {
   let s = 0
-  for (let i = 0; i < d; i++) s += P[a * MAX_D + i] * P[b * MAX_D + i]
-  return s
+  for (let i = 0; i < d; i++) s += (P[a * MAX_D + i] - 127.5) * (P[b * MAX_D + i] - 127.5)
+  return s / LEVEL_VAR
 }
 
 export function measure(d: number) {
-  const P = numbers()
+  const P = levels()
   let sum = 0
   let sq = 0
   for (let i = 0; i < PAIRS; i++) {

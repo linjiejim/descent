@@ -13,7 +13,7 @@ import { answerOf, heldOut, inputsOf, runModel, sampleExample, shifts, targetInd
 import { TEST, scoreOnTests } from "./AttentionBars"
 import { FIRST, fmt } from "./qkv-shared"
 import { QkvStepThrough } from "./QkvStepThrough"
-import { measure } from "./DotScaleLab"
+import { MAX_D, measure } from "./DotScaleLab"
 
 afterEach(cleanup)
 
@@ -81,6 +81,13 @@ describe("the readable forward pass", () => {
     expect(answerOf(FIRST)).toBe(7)
   })
 
+  it("the 「把分工拆坏」 lab opens on a row the 「值借键」 change gets wrong, as most rows are", () => {
+    const ex = { ...FIRST, ask: 2 }
+    expect(runModel(THREE, ex).pred).toBe(answerOf(ex))
+    expect(runModel(THREE, ex, { Wv: THREE.Wk }).pred).not.toBe(answerOf(ex))
+    expect(scoreOnTests(THREE, { Wv: THREE.Wk }).unseen.accuracy).toBeLessThan(0.2)
+  })
+
   it("changing the question changes no entry's key or value", () => {
     const a = runModel(THREE, FIRST).head
     const b = runModel(THREE, { ...FIRST, ask: 2 }).head
@@ -103,14 +110,20 @@ describe("<QkvStepThrough>", () => {
     const run = runModel(THREE, FIRST)
     const t = run.xs.length - 1
     const j = targetIndex(FIRST)
-    const dotJ = run.head.q[t].reduce((s, x, i) => s + x * run.head.k[j][i], 0)
+    const dotJ = run.head.dots[j]
+    // the page shows the engine's own dot product, not one recomputed beside it
+    expect(dotJ).toBeCloseTo(run.head.q[t].reduce((s, x, i) => s + x * run.head.k[j][i], 0), 10)
     next() // scores
     const svg = pane("图").querySelector("svg")!
     expect(marked(svg, "score")).toContain(fmt(dotJ))
     expect(marked(pane("数字"), "score")).toContain(fmt(dotJ))
     expect(pane("公式").textContent).toContain(dotJ.toFixed(2))
-    // the code pane marks the scores line
-    expect(marked(pane("代码"), "score").join("")).toContain("dot(q[t], kj)")
+    // the code pane marks the line that computes exactly that number (before the division) and highlights only it
+    const code = pane("代码")
+    expect(marked(code, "score").join("")).toContain("dot(q[t], kj)")
+    expect(marked(code, "score").join("")).not.toContain("Math.sqrt")
+    expect([...code.querySelectorAll("[data-current]")].map((e) => e.textContent).join("")).toContain("dot(q[t], kj)")
+    expect(code.querySelectorAll("[data-current]")).toHaveLength(1)
     next() // weights
     const w = fmt(run.head.weights[j])
     expect(marked(pane("图").querySelector("svg")!, "weight")).toContain(w)
@@ -142,12 +155,12 @@ describe("<QkvStepThrough>", () => {
 
 describe("the scale demo", () => {
   it("measures a dot-product variance near d_k and a softmax that sharpens without scaling", () => {
-    for (const d of [4, 64, 1024]) {
+    for (const d of [1, 4, 64, MAX_D]) {
       const m = measure(d)
-      expect(m.variance / d).toBeGreaterThan(0.8)
-      expect(m.variance / d).toBeLessThan(1.2)
+      expect(m.variance / d).toBeGreaterThan(0.93)
+      expect(m.variance / d).toBeLessThan(1.07)
     }
-    expect(measure(1024).maxRaw).toBeGreaterThan(0.95)
-    expect(measure(1024).maxScaled).toBeLessThan(0.5)
+    expect(measure(MAX_D).maxRaw).toBeGreaterThan(0.95)
+    expect(measure(MAX_D).maxScaled).toBeLessThan(0.5)
   })
 })

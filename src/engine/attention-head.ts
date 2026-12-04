@@ -40,7 +40,9 @@ export interface HeadResult {
   q: Vec[]
   k: Vec[]
   v: Vec[]
-  /** position t's score against positions 0…t: q_t·k_j / √d_k */
+  /** position t's dot product with positions 0…t: q_t·k_j */
+  dots: Vec
+  /** the same divided by √d_k */
   scores: Vec
   /** softmax of the scores */
   weights: Vec
@@ -58,10 +60,11 @@ export function attentionHead(xs: Vec[], Wq: Mat, Wk: Mat, Wv: Mat, t = xs.lengt
   const k = xs.map((x) => matVec(Wk, x)) // key: what this position is
   const v = xs.map((x) => matVec(Wv, x)) // value: what this position hands over
   const dk = q[t].length
-  const scores = k.slice(0, t + 1).map((kj) => dot(q[t], kj) / Math.sqrt(dk)) // q·k / √d_k
+  const dots = k.slice(0, t + 1).map((kj) => dot(q[t], kj)) // q·k
+  const scores = dots.map((s) => s / Math.sqrt(dk)) // ÷ √d_k
   const weights = softmaxVec(scores) // positive, add up to 1
   let out = v[0].map(() => 0)
   weights.forEach((w, j) => (out = addScaled(out, w, v[j]))) // out = Σ_j w_j · v_j
   // #endregion
-  return { q, k, v, scores, weights, out }
+  return { q, k, v, dots, scores, weights, out }
 }
