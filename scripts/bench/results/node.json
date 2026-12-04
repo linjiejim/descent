@@ -1,0 +1,79 @@
+{
+  "node": "v22.23.2",
+  "cpu": "Apple M1 Pro",
+  "date": "2026-12-04T17:42:08.715Z",
+  "results": [
+    {
+      "name": "S",
+      "params": 50204,
+      "vocabSize": 25,
+      "steps": 40,
+      "msPerStep": 51.368903124999996,
+      "stepsPerSec": 19.46703042435267,
+      "trainTokensPerSec": 9967.119577268568,
+      "genTokensPerSec": 953.9448541173919,
+      "lossStart": 3.2425007820129395,
+      "lossEnd": 1.7806248664855957
+    },
+    {
+      "name": "M",
+      "params": 205760,
+      "vocabSize": 25,
+      "steps": 21,
+      "msPerStep": 394.19733133333335,
+      "stepsPerSec": 2.5368005324074603,
+      "trainTokensPerSec": 2597.6837451852393,
+      "genTokensPerSec": 209.60149538614976,
+      "lossStart": 3.2616372108459473,
+      "lossEnd": 1.970802903175354
+    },
+    {
+      "name": "L",
+      "params": 804736,
+      "vocabSize": 25,
+      "steps": 7,
+      "msPerStep": 1271.9563334285715,
+      "stepsPerSec": 0.7861905111982026,
+      "trainTokensPerSec": 805.0590834669595,
+      "genTokensPerSec": 67.6930806301275,
+      "lossStart": 3.2493531703948975,
+      "lossEnd": 2.675841808319092
+    },
+    {
+      "name": "M·3000字",
+      "params": 396160,
+      "vocabSize": 3000,
+      "steps": 12,
+      "msPerStep": 708.0181562500002,
+      "stepsPerSec": 1.412393158526434,
+      "trainTokensPerSec": 1446.2905943310684,
+      "genTokensPerSec": 200.6972926386767,
+      "lossStart": 8.0270414352417,
+      "lossEnd": 8.017477035522461
+    },
+    {
+      "name": "XS",
+      "params": 27296,
+      "vocabSize": 25,
+      "steps": 40,
+      "msPerStep": 14.720464600000014,
+      "stepsPerSec": 67.93263848479342,
+      "trainTokensPerSec": 17390.755452107114,
+      "genTokensPerSec": 2557.0507998897456,
+      "lossStart": 3.237583875656128,
+      "lossEnd": 2.009110450744629
+    },
+    {
+      "name": "XS·3000字",
+      "params": 122496,
+      "vocabSize": 3000,
+      "steps": 40,
+      "msPerStep": 54.53191772499995,
+      "stepsPerSec": 18.337884338543148,
+      "trainTokensPerSec": 4694.498390667046,
+      "genTokensPerSec": 1750.7905092713402,
+      "lossStart": 8.012020111083984,
+      "lossEnd": 8.019865036010742
+    }
+  ]
+}

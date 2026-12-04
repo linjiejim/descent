@@ -201,7 +201,69 @@ MDX 的坑：
 
 ### 引擎
 
-（由引擎完成后补：`src/engine/` 的接口、后台线程用法、能训多大、对照测试怎么跑。）
+`src/engine/` 是纯 TypeScript，没有运行时依赖，浏览器（主线程或 Worker）和 Node 都能跑。组件一律 `import { … } from "@/engine"`。
+
+**接口**
+
+| 要做的事 | 用什么 |
+| --- | --- |
+| 随机数 | `rng(seed)`：`next()`、`uniform(lo, hi)`、`int(n)`、`normal(mean, std)`、`shuffle(arr)`、`choice(arr)`、`sample(n, k)`、`categorical(weights)`、`fork()` |
+| 单步推演计算图、反向传播 | `new Value(x, "名字")`，运算 `add mul pow exp log tanh relu sigmoid sub div neg`；`out.backward()`；`traceGraph(out)` 交出节点（值、梯度）、边（局部导数）和拓扑顺序；`backwardSteps(out)` 交出反向的每一步 |
+| 二维点分类 | `ScalarMLP([2, 8, 8, 1], rng)`（标量版，能看图）或 `MLP([2, 16, 2], rng, "relu")`（张量版，快）；数据 `moons`、`circles`、`spirals` |
+| 线性 / 逻辑回归 | `new Linear(nIn, 1, rng)` 配 `mse` 或 `bceWithLogits` |
+| 张量算子 | `linear add embedding takeRows layerNorm gelu relu tanh sigmoid softmax crossEntropy mse bceWithLogits causalSelfAttention`，每个都有反向；`loss.backward()`；不要梯度时包在 `noGrad(() => …)` 里 |
+| 优化器 | `new SGD(params, { lr, momentum, weightDecay })`、`new AdamW(params 或分组, { lr, beta1, beta2, eps, weightDecay })`、`clipGradNorm` |
+| 小 GPT | `new GPT({ vocabSize, blockSize, nLayer, nHead, nEmbd }, rng)`；`forward(ids, B, T, { targets, trace, lastOnly })`；`generate(prompt, n, rng, { temperature, topK, topP })`；`nextTokenProbs(context, 采样设置)` 给概率柱用 |
+| 采样 | `nextTokenDistribution(logits, { temperature, topK, topP })`（顺序：温度 → top-k → top-p）、`sampleNext` |
+| 分词 | `CharTokenizer.fromText(text)`：按 Unicode 字符，一个汉字一个 token |
+| 训练循环 | `new GPTTrainer({ text, seed, model, train })`：`trainStep()`、`evaluate()`、`sample()` |
+| 后台训练 | `useTrainer()`，见下 |
+| 存取权重 | `saveWeights(model, { tokenizer, meta })` → `ArrayBuffer`；`loadWeights(buf)` → `{ model, tokenizer, header }` |
+
+`forward(…, { trace: true })` 交出的 `trace`：每层的 `residIn`、`q`、`k`、`v`（形状 `[B·T, C]`，第 h 个头是第 `h·headSize` 到 `(h+1)·headSize` 列）、`scores`（softmax 前，`[B, nHead, T, T]`，看不到的位置是 `-Infinity`）、`att`（softmax 后，看不到的位置是 0）、`attnOut`、`residMid`、`mlpOut`、`residOut`，外加 `tokEmb`、`posEmb`、`final`。只在演示几个位置时开，训练时别开。
+
+**和 PyTorch 是同一种选择**：LayerNorm eps 1e-5、带 bias、有偏方差；GELU 用 tanh 近似（`nn.GELU(approximate="tanh")`）；线性层带 bias；输入输出共享向量表；没有 dropout；初始化按 nanoGPT（权重和向量表 N(0, 0.02)，两处残差投影 N(0, 0.02/√(2·nLayer))，bias 0，LayerNorm 1 和 0）；AdamW 和 `torch.optim.AdamW` 同一个式子（解耦的权重衰减），训练器默认只对二维参数衰减 0.1，betas (0.9, 0.99)；loss 是全部位置的平均交叉熵。参数名和 nanoGPT 的 state_dict 一样。
+
+**后台训练**
+
+```tsx
+const t = useTrainer()
+t.init(
+  { text, seed: 1, model: { nLayer: 2, nHead: 4, nEmbd: 48, blockSize: 32 }, train: { batchSize: 16 } },
+  { reportEvery: 10, sampleEvery: 100, sampleLength: 60, maxSteps: 600 },
+)
+t.start() // 还有 pause、resume、reset(seed?)、step(n)、exportWeights()、loadWeights(buf)、sample(prompt, n, 采样设置)
+t.state // status、step、losses（每一步的 loss）、valLosses、samples、stepsPerSec、paramCount、initialLoss、error
+```
+
+- 消息协议在 `src/engine/worker/protocol.ts`（`TrainerRequest` / `TrainerEvent`）。逻辑在 `worker/host.ts`，Node 里也能直接测。
+- 训练按约 40 ms 一片跑，片与片之间让出线程，所以暂停、导出、采样最多晚一步生效。一步很慢的大模型，暂停也会跟着慢。
+- 同一个种子、同一套设置，loss 曲线逐位相同；要不要采样、多久采一次，不改变曲线（采样用单独的随机流）。
+- `loadWeights` 只接受同一形状、同一词表的权重，优化器状态从零开始。
+- 权重格式（`serialize.ts` 文件头有逐字节说明）：`"DSNT"`、版本号、JSON 头（config、词表、meta、各张量的名字形状偏移）、补齐到 4 字节、float32 小端数据。
+
+**能训多大**（`node scripts/bench/browser.ts` 实测，M1 Pro，Chromium 156；4× 降速近似中档手机）
+
+| 档 | 参数 | 层 × 宽 · 上下文 · 批 | 浏览器 步/秒 | 4× 降速 步/秒 | 4× 降速 生成 字/秒 |
+| --- | --- | --- | --- | --- | --- |
+| XS | 2.7 万 | 2 × 32 · 32 · 8 | 78 | 18 | 605 |
+| S | 5.0 万 | 2 × 44 · 32 · 16 | 24 | 5.7 | 391 |
+| M | 20.6 万 | 4 × 64 · 64 · 16 | 3.0 | 0.70 | 57 |
+| L | 80.5 万 | 4 × 128 · 64 · 16 | 0.92 | 0.22 | 19 |
+| XS，3000 字词表 | 12.2 万 | 2 × 32 · 32 · 8 | 21 | 4.9 | 450 |
+
+- 「亲手训练」默认用 S 一档或更小：中档手机上一分钟约 300 步，合成语料的 loss 能从 3.2 降到 0.5 左右。M 一分钟只有约 40 步。
+- 中文词表大（几千个字），输出层要算 `词表 × 宽度` 次乘加，字表越大越慢：同样 2 × 32，词表从 25 变成 3000，速度掉到四分之一。
+- 主线程和 Worker 一样快，但训练必须放 Worker：主线程上 S 一档每步 177 ms（4× 降速），页面会卡。
+- 交互里的单次计算（一次前向、一次采样）要控制在 20 ms 内：4× 降速时 S 生成一个字约 3 ms，M 约 18 ms。
+
+**对照测试**
+
+- `npx vitest run src/engine`：数值梯度检查（每个算子、MLP、整个 GPT）、和 PyTorch 对照、确定性、能学会、协议、region 标记。
+- 对照数据在 `src/engine/__fixtures__/`，由 `scripts/reference/make_fixtures.py` 生成。改了模型结构或这些选择后重新生成：`.venv/bin/python scripts/reference/make_fixtures.py`（需要 PyTorch 和 numpy）。测试只读 JSON，不需要 Python。
+- 速度：`node scripts/bench/node.ts`、`node scripts/bench/browser.ts`、`node scripts/bench/progress.ts`，结果写在 `scripts/bench/results/`。
+
+**代码视图的 region**：引擎里用 `// #region <名字>` / `// #endregion` 标出「刚才跑的就是这几行」。现有：`value-ops`、`value-backward`、`neuron-forward`、`scalar-sgd-step`、`backward`、`linear-forward`、`linear-backward`、`embedding`、`layer-norm`、`gelu`、`softmax`、`cross-entropy`、`attention-scores`、`attention-softmax`、`attention-mix`、`mlp-forward`、`gpt-forward`、`block-forward`、`generate-step`、`get-batch`、`train-step`、`sgd-step`、`adamw-step`、`sample-temperature`、`sample-top-k`、`sample-top-p`、`sample-next`。名字全引擎唯一，不嵌套，每段不超过 40 行（有测试守着）。改这些行时，课里显示的代码会跟着变。
 
 ### 舞台组件
 
