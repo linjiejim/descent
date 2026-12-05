@@ -196,7 +196,7 @@ const LIFT = -8
 /** where the question card sits when chapter 1 hands it over */
 const C1_ASK: Pt = [c1x(ASKER), C1.y + LIFT]
 
-function ChapterOne({ t, b, mv }: Ctx) {
+function ChapterOne({ t, b, mv, still }: Ctx) {
   if (t > b.vec + 1) return null
   const out = fade(t, b.vec)
   const up = LIFT * mv(b.three - 0.1, 0.9)
@@ -206,7 +206,8 @@ function ChapterOne({ t, b, mv }: Ctx) {
   const arcPts = reach > 0 ? Array.from({ length: 41 }, (_, i) => bez(ARC_TO, ARC_CTRL, ARC_FROM, (i / 40) * reach)) : []
   const arcD = arcPts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)} ${(p[1] + up).toFixed(2)}`).join("")
   // the 7, carried back: along the arc, then round the card into the slot
-  const fly = clamp01((t - b.take - 0.15) / 1.15)
+  // with reduced motion the 7 doesn't travel: it appears in the slot when it would have landed
+  const fly = still ? (t >= b.take + 1.3 ? 1 : 0) : clamp01((t - b.take - 0.15) / 1.15)
   const flyE = easeInOut(fly)
   const seven: Pt = flyE < 0.7 ? bez(ARC_FROM, ARC_CTRL, ARC_TO, flyE / 0.7) : bez(ARC_TO, [ARC_TO[0] + 14, 27], SLOT, (flyE - 0.7) / 0.3)
   const landed = fly >= 1
