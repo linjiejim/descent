@@ -68,7 +68,6 @@ const BG = "var(--background)"
 const DATA = trace.data
 const BAD = trace.error
 const GOOD = trace.good
-const CODE = trace.fourth
 const DASH = "0.9 0.6"
 const MONO = "font-mono"
 
@@ -206,10 +205,10 @@ function rowsAt(t: number, b: B, still: boolean): Row[] {
     const at = b.attach + 0.1 + i * 0.3
     const lines: Line[] = []
     if (i === 0) {
-      lines.push(tag("工具定义"), { dy: 1.7, x: 15.5, node: tool.name, size: 2.4, mono: true, weight: 600, o: 1 - fold }, { dy: 1.7, x: 15.5, node: `共 ${REC.tools.length} 段`, size: 2.4, o: fold })
-      const label = (text: string, at2: number, dy: number): Line => ({ dy, x: COL.x + COL.w - 1.2, node: text, size: 2.4, weight: 500, anchor: "end", color: pulse(t, at2, 1.2) > 0.05 ? DATA : FG, o: enter(t, at2 - 0.1) * open })
+      lines.push(tag("工具定义"), { dy: 1.7, x: 15.5, node: tool.name, size: 2.4, mono: true, weight: 600, o: clamp01(1 - fold * 2) }, { dy: 1.7, x: 15.5, node: `共 ${REC.tools.length} 段`, size: 2.4, o: clamp01(fold * 2 - 1) })
+      const label = (text: string, at2: number, dy: number): Line => ({ dy, x: COL.x + COL.w - 1.2, node: text, size: 2.4, weight: 500, anchor: "end", color: pulse(t, at2, 1.2) > 0.05 ? DATA : FG, o: enter(t, at2 - 0.1) * clamp01((open - 0.6) / 0.4) })
       lines.push(label("叫什么", b.defName, 1.7))
-      lines.push({ dy: 5.0, x: COL.x + 1.5, node: `${tool.use}…`, size: 2.4, o: enter(t, b.defUse - 0.2) * open ** 3 }, label("做什么用", b.defUse, 5.0))
+      lines.push({ dy: 5.0, x: COL.x + 1.5, node: `${tool.use}…`, size: 2.4, o: enter(t, b.defUse - 0.2) * clamp01((open - 0.6) / 0.4) }, label("做什么用", b.defUse, 5.0))
       lines.push(
         {
           dy: 8.2,
@@ -220,12 +219,12 @@ function rowsAt(t: number, b: B, still: boolean): Row[] {
             </>
           ),
           size: 2.4,
-          o: enter(t, b.defArgs - 0.2) * open ** 3,
+          o: enter(t, b.defArgs - 0.2) * clamp01((open - 0.6) / 0.4),
         },
         label("要填什么", b.defArgs, 8.2),
       )
     } else lines.push(tag("工具定义"), { dy: 1.7, x: 15.5, node: tool.name, size: 2.4, mono: true })
-    rows.push({ key: `def${i}`, kind: "program", h: i === 0 ? lerp(3.4, 10, open) : 3.4 * (1 - fold), grow: g(at), o: enter(t, at + 0.15) * (i === 0 ? 1 : 1 - fold), lines })
+    rows.push({ key: `def${i}`, kind: "program", h: i === 0 ? lerp(3.4, 10, open) : 3.4 * (1 - fold), grow: g(at), o: enter(t, at + 0.15) * (i === 0 ? 1 : clamp01(1 - fold * 2.5)), lines })
   })
 
   // the question: the chat bubble of chapter 1, a row from chapter 2 on
@@ -254,25 +253,12 @@ function rowsAt(t: number, b: B, still: boolean): Row[] {
       h: lerp(3.4, 6.4, opened),
       grow: g(at),
       o: enter(t, at + 0.2),
-      lines: [tag("工具结果"), { dy: 1.7, x: 15.5, node: tool, size: 2.4, mono: true, color: MUTED }, { dy: 4.9, x: COL.x + 1.5, node: text, size: 2.4, mono, o: opened ** 3 }],
+      lines: [tag("工具结果"), { dy: 1.7, x: 15.5, node: tool, size: 2.4, mono: true, color: MUTED }, { dy: 4.9, x: COL.x + 1.5, node: text, size: 2.4, mono, o: clamp01((opened - 0.6) / 0.4) }],
     })
   }
-  const code = c2.value
-  const [pre, post] = c1.result.split(code)
-  const lit = pulse(t, b.coupon - 0.1, 2.2)
+  // shown as recorded, never pointed at: where call 2's coupon code came from is the lesson's prediction
   out(1, b.result + 0.3, c1.tool)
-  res(
-    1,
-    b.putBack - 0.9,
-    b.tool2 + 0.6,
-    c1.tool,
-    <>
-      {pre}
-      <span style={{ color: lit > 0.05 ? CODE : undefined, fontWeight: lit > 0.05 ? 600 : undefined }}>{code}</span>
-      {post}
-    </>,
-    true,
-  )
+  res(1, b.putBack - 0.9, b.tool2 + 0.6, c1.tool, c1.result, true)
   out(2, b.back2, c2.tool)
   res(2, b.back2 + 0.7, b.calculator, c2.tool, c2.result, false)
   out(3, b.fourth, c3.tool)
@@ -872,7 +858,7 @@ function Resend({ t, b, still }: StageProps) {
         {[0, 1].map((i) => (
           <ProgRect key={i} r={{ x: BX[i] - BW / 2, y: BASE - 10, w: BW, h: 10 }} o={ghosts} stroke={unusable > 0.5 ? BAD : FAINT} rx={0.5} />
         ))}
-        <g opacity={span(t, b.thisInput - 0.2, b.record + 0.1) * sketch}>
+        <g opacity={span(t, b.once + 0.9, b.record + 0.1) * sketch}>
           <path d={`M${BX[3] + BW / 2 + 0.8} ${BASE - h1 / 2} L${MX} ${MY}`} stroke={FAINT} strokeWidth={0.25} strokeDasharray={DASH} />
           <Head x={MX} y={MY} dx={MX - BX[3] - BW / 2} dy={MY - BASE + h1 / 2} />
         </g>
@@ -919,8 +905,11 @@ function Resend({ t, b, still }: StageProps) {
         <path d={`M5 ${9} H60`} stroke={FAINT} strokeWidth={0.3} strokeDasharray="1.4 0.9" opacity={ceilO} />
       </Svg>
 
-      {/* the schematic */}
-      <T x={BX[3]} y={BASE - h1 - 2.6} size={2.4} weight={500} o={span(t, b.thisInput - 0.1, b.record + 0.1) * sketch}>
+      {/* the schematic: the ring's 对话 node, label and all, becomes this call's input */}
+      <T x={cx(block0)} y={cy(block0)} size={2.4} weight={500} o={t < b.once + 1.2 ? 1 - move(t, b.once + 0.2, 0.6, still) : 0}>
+        对话
+      </T>
+      <T x={BX[3]} y={BASE - h1 - 2.6} size={2.4} weight={500} o={span(t, b.once + 0.5, b.record + 0.1) * sketch}>
         这一次输入里的内容
       </T>
       <T x={(BX[0] + BX[1]) / 2} y={BASE - 12.6} size={2.4} color={MUTED} o={ghosts}>
@@ -991,9 +980,9 @@ function MiniReplay({ t, b, still }: StageProps) {
   const o = enter(t, b.real - 0.1, 0.6)
   if (o <= 0.001) return null
   const z = still ? 1 : lerp(1.12, 1, easeInOut((t - b.real + 0.1) / 0.9))
-  const v = t < b.noTools - 0.1 ? 0 : t < b.capped - 0.1 ? 1 : 2
+  const v = t < b.variants + 0.1 ? 0 : t < b.capped - 0.1 ? 1 : 2
   const variant = (["tools", "none", "limit"] as const)[v]
-  const switched = [0, b.noTools - 0.1, b.capped - 0.1][v]
+  const switched = [0, b.variants + 0.1, b.capped - 0.1][v]
   const rows = ROWS[variant]
   const stepAt = (i: number) => (v === 0 ? b.realRecord + 0.3 + i * 0.4 : switched + 0.15 + i * 0.12)
   const solidLit = span(t, b.solid - 0.1, b.dashed - 0.2)

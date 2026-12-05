@@ -292,7 +292,7 @@ export function Replay({ recordings, label = "记录回放" }: { recordings: Rep
           {rec.task}
         </p>
         {recordings.length > 1 && (
-          <div role="group" aria-label="变体" className="flex flex-wrap gap-1">
+          <div role="group" aria-label="切换运行" className="flex flex-wrap gap-1">
             {recordings.map((r, i) => (
               <button
                 key={r.variant.id}

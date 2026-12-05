@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { Replay, parseRecording, type ReplayRecording, type ResponseEvent, type ToolResultEvent } from "@/lab"
 import { REC, ROWS } from "./data"
+import { film } from "./Film"
 import script from "./film.json"
 
 afterEach(cleanup)
@@ -112,6 +113,31 @@ describe("what the film quotes from the recordings (data.ts)", () => {
       })
       if (v !== "tools") expect(rows).toHaveLength(ROWS[v].length)
     })
+  })
+})
+
+describe("the stage shows the recordings' text character for character", () => {
+  it("the expression on card 3 is the recorded string: ASCII hyphen-minus and asterisk, no typographic substitutes", () => {
+    const b = film.timing.beats
+    const { container } = render(createElement(film.Stage, { t: b.expr + 1, b, still: false }))
+    const expr = String((toolCalls(responses(tools)[2])[0].input as { expression: string }).expression)
+    expect(expr).toBe("128 - 40 * 128 / 450")
+    expect(container.textContent).toContain(expr)
+    expect(container.textContent).not.toMatch(/[−∗×]/)
+  })
+
+  it("the first tool result is shown as recorded, and never highlighted while call 2 is narrated", () => {
+    const b = film.timing.beats
+    const { container } = render(createElement(film.Stage, { t: b.second + 1, b, still: false }))
+    const row = [...container.querySelectorAll<HTMLElement>("[data-film-text]")].find((e) => e.textContent === REC.calls[0].result)
+    expect(row, "the first tool result is on stage, as recorded").toBeTruthy()
+    cleanup()
+    for (let t = b.again; t <= b.calc; t += 0.25) {
+      const { container: c } = render(createElement(film.Stage, { t, b, still: false }))
+      const res = [...c.querySelectorAll<HTMLElement>("[data-film-text]")].filter((e) => e.textContent?.includes('"coupon_code"'))
+      for (const e of res) expect(e.querySelector("span"), `t = ${t}`).toBeNull()
+      cleanup()
+    }
   })
 })
 

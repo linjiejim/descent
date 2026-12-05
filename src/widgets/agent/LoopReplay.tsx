@@ -18,7 +18,7 @@ const DETAIL = (
 export function LoopReplay() {
   const state = useLoopData()
   return (
-    <Lab title="查退款金额：一次真实的运行" hint="按「下一步」或方向键往下走，换一个变体再走一遍。" actions={<Source kind="recorded" detail={DETAIL} />}>
+    <Lab title="查退款金额：一次真实的运行" hint="按「下一步」或方向键往下走，换一次运行再走一遍。" actions={<Source kind="recorded" detail={DETAIL} />}>
       {state.status === "ready" ? (
         <Replay recordings={[state.data.tools, state.data.none, state.data.limit]} label="退款任务的记录回放" />
       ) : state.status === "error" ? (
