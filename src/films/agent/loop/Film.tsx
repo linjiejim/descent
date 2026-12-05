@@ -933,7 +933,7 @@ function Resend({ t, b, still }: StageProps) {
       <T x={5} y={12.8} size={2.4} anchor="start" color={MUTED} o={enter(t, b.record + 0.2) * real}>
         这份记录：每次调用的输入 token（接口报的）
       </T>
-      <T x={RCOL} y={27} size={2.4} weight={600} o={enter(t, b.stateless - 0.1) * leave(t, b.tokens - 0.3, 0.4)}>
+      <T x={RCOL - 2.5} y={27} size={2.4} weight={600} o={enter(t, b.stateless - 0.1) * leave(t, b.tokens - 0.3, 0.4)}>
         这份记录的接口不替程序存对话
       </T>
       {ins.map((v, i) => (
@@ -948,7 +948,7 @@ function Resend({ t, b, still }: StageProps) {
       ))}
       {/* what each round adds: the legend, in the right column */}
       <T x={RCOL - 9} y={33.2} size={2.4} anchor="start" color={MUTED} o={enter(t, b.plusNew - 1.8)}>
-        每一次新加的（两部分的分界是估算）：
+        每一次新加的：
       </T>
       <T x={RCOL - 6} y={36.6} size={2.4} anchor="start" o={enter(t, b.plusNew - 1.6)}>
         模型上一次的输出
@@ -956,10 +956,14 @@ function Resend({ t, b, still }: StageProps) {
       <T x={RCOL - 6} y={40} size={2.4} anchor="start" o={enter(t, b.plusNew - 0.2)}>
         新的工具结果
       </T>
-      <T x={RCOL} y={44.6} size={2.8} weight={600} o={enter(t, b.longer - 0.1)}>
+      {/* how the added part splits between the two is the replay's estimate, not a measurement: say so */}
+      <T x={RCOL - 9} y={43.2} size={2.4} anchor="start" color={MUTED} o={enter(t, b.plusNew)}>
+        两部分的分界是估算
+      </T>
+      <T x={RCOL} y={47.2} size={2.8} weight={600} o={enter(t, b.longer - 0.1)}>
         一轮比一轮长
       </T>
-      <T x={RCOL} y={48.4} size={2.4} color={MUTED} o={enter(t, b.more - 0.2)}>
+      <T x={RCOL} y={50.8} size={2.4} color={MUTED} o={enter(t, b.more - 0.2)}>
         每一轮要处理的输入越多
       </T>
       <T x={5} y={16.4} size={2.4} anchor="start" o={cacheO}>

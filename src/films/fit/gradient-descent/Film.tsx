@@ -333,6 +333,7 @@ function Frame({ view, o, ticks }: { view: View3; o: number; ticks: number }) {
   if (o <= 0.002) return null
   const c = [world(W0, B0, LMIN), world(W1, B0, LMIN), world(W1, B1, LMIN), world(W0, B1, LMIN)].map((p) => xy(view, [p[0], p[1], 0]))
   const at = (w: number, b: number) => xy(view, [w - BEST.w, b - BEST.b, 0])
+  const named = Math.min(1, Math.max(0, (ticks - 0.75) / 0.25))
   return (
     <>
       <Svg>
@@ -354,10 +355,11 @@ function Frame({ view, o, ticks }: { view: View3; o: number; ticks: number }) {
           </T>
         )
       })}
-      <T x={at(W1 - 0.35, B0 + 0.45)[0]} y={at(W1 - 0.35, B0 + 0.45)[1]} size={2.6} font="var" color={MUTED} o={o}>
+      {/* the axes' names come last, once the view has all but landed: mid-swing they drift off the stage and under "A" */}
+      <T x={at(W1 - 0.35, B0 + 0.45)[0]} y={at(W1 - 0.35, B0 + 0.45)[1]} size={2.6} font="var" color={MUTED} o={o * named}>
         w
       </T>
-      <T x={at(W0 + 0.35, B1 - 0.45)[0]} y={at(W0 + 0.35, B1 - 0.45)[1]} size={2.6} font="var" color={MUTED} o={o}>
+      <T x={at(W0 + 0.35, B1 - 0.45)[0]} y={at(W0 + 0.35, B1 - 0.45)[1]} size={2.6} font="var" color={MUTED} o={o * named}>
         b
       </T>
     </>

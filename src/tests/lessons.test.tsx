@@ -22,8 +22,6 @@ import { PLACEHOLDERS, checkLabSources, checkReferences, proseLength } from "./l
 const modules = import.meta.glob<{ default: React.ComponentType }>("/src/content/*/*.mdx")
 
 const MAX_PROSE = 700
-/** Written before the films, still to be cut down. Take a lesson off the list when its text is trimmed. */
-const OVER_LENGTH = new Set<string>()
 
 describe("lessons", () => {
   for (const { key } of LESSONS) {
@@ -38,8 +36,7 @@ describe("lessons", () => {
       } else {
         expect(checkLesson(container, { minQuizzes: 2, lastHeading: "小结" })).toEqual([])
         const n = proseLength(container)
-        if (OVER_LENGTH.has(key)) expect(n, `${key} is short enough now: take it off OVER_LENGTH`).toBeGreaterThan(MAX_PROSE)
-        else expect(n, `${n} characters of prose, the limit is ${MAX_PROSE}: move what a first read can do without into <Deeper>`).toBeLessThanOrEqual(MAX_PROSE)
+        expect(n, `${n} characters of prose, the limit is ${MAX_PROSE}: move what a first read can do without into <Deeper>`).toBeLessThanOrEqual(MAX_PROSE)
       }
       // checked on every lesson, placeholders too: a placeholder without experiments passes vacuously
       expect(checkLabSources(container), "each experiment has exactly one <Source>").toEqual([])
