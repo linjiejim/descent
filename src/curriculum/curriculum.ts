@@ -345,7 +345,7 @@ export const STAGES: Stage[] = [
         summary: "循环里的模型加上工具、协议、规划、记忆、驾驭层和权限：一个 Agent 由哪些部分组成。",
         icon: Bot,
         lessons: [
-          { slug: "loop", title: "Agent 是循环里的模型", summary: "模型在循环里反复调用工具并读取结果，聊天就变成了行动。", level: "基础", minutes: 10, keywords: ["Agent", "智能体", "Agent 循环", "agent loop", "工具调用", "tool use"] },
+          { slug: "loop", title: "Agent 是循环里的模型", summary: "把模型放进循环：它输出工具调用，程序执行并把结果放回，聊天就变成了行动。", level: "基础", minutes: 10, keywords: ["Agent", "智能体", "Agent 循环", "agent loop", "工具调用", "tool use"] },
           { slug: "tool-design", title: "工具设计", summary: "工具的名字、描述和返回值都会进入上下文，本身就是写给模型的提示。", level: "进阶", minutes: 10, keywords: ["工具设计", "tool design", "工具描述", "tool description", "函数调用", "function calling"] },
           { slug: "protocols", title: "协议", summary: "函数调用、MCP 和 Agent 之间的协议，各自解决接入的哪一层问题。", level: "进阶", minutes: 10, keywords: ["协议", "protocol", "MCP", "Model Context Protocol", "A2A", "函数调用"] },
           { slug: "workflows", title: "工作流还是 Agent", summary: "几种常见的编排模式各适合什么，以及哪些场景其实不该用 Agent。", level: "基础", minutes: 10, keywords: ["工作流", "workflow", "编排", "orchestration", "提示链", "prompt chaining"] },

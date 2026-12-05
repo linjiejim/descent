@@ -39,7 +39,7 @@ function describe(e: ReplayEvent): { what: string; detail?: string } {
     case "tool_run":
       return { what: `执行工具 ${e.name}`, detail: short(e.input) }
     case "tool_result":
-      return { what: e.isError ? "把出错信息放回上下文" : "把工具结果放回上下文", detail: short(e.output) }
+      return { what: e.isError ? "把出错信息放回对话" : "把工具结果放回对话", detail: short(e.output) }
   }
 }
 
@@ -134,7 +134,7 @@ function ContextView({ events, at, contextWindow, tokenCounting }: { events: Rep
   const share = input / contextWindow
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <h3 className="text-small font-medium">第 {req.call} 次调用：程序发出去的全部内容</h3>
+      <h3 className="text-small font-medium">第 {req.call} 次调用：程序发出去的内容</h3>
       <div>
         <Progress value={Math.min(input, contextWindow)} max={contextWindow} aria-label="上下文用量" />
         <p className="tabular mt-1 text-caption text-muted-foreground">

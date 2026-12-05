@@ -52,7 +52,7 @@ describe("<Replay>", () => {
     render(<Replay recordings={FIXTURE_RECORDINGS} />)
     const events = screen.getByRole("list", { name: "事件" })
     expect(within(events).getAllByRole("listitem")).toHaveLength(1)
-    expect(screen.getByText("第 1 次调用：程序发出去的全部内容")).toBeTruthy()
+    expect(screen.getByText("第 1 次调用：程序发出去的内容")).toBeTruthy()
     expect(screen.getByText("手写的测试夹具，不是真实记录。")).toBeTruthy()
     // call 1: system 24 + tool 86 + user 12 = 122 counted, 131 billed
     expect(screen.getByText("131 tokens / 20 万（不到 0.1%）")).toBeTruthy()
@@ -69,7 +69,7 @@ describe("<Replay>", () => {
     fireEvent.click(next)
     fireEvent.click(next)
     // the second call: the earlier output and the tool result are back in the context, marked new
-    expect(screen.getByText("第 2 次调用：程序发出去的全部内容")).toBeTruthy()
+    expect(screen.getByText("第 2 次调用：程序发出去的内容")).toBeTruthy()
     expect(screen.getAllByText("新加")).toHaveLength(2)
     expect(screen.getByText("模型上一轮的输出（程序原样放回）")).toBeTruthy()
 

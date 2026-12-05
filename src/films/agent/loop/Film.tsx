@@ -528,7 +528,8 @@ function ChatAnswer({ t, b, still }: StageProps) {
     <>
       <Svg>
         <ModelRect r={box} o={o} />
-        <ProgRect r={{ x: cx(MODEL) - (MODEL.w * gs) / 2, y: cy(MODEL) - (MODEL.h * gs) / 2, w: MODEL.w * gs, h: MODEL.h * gs }} o={ghost} stroke={MUTED} rx={1.2} />
+        {/* a model, so a solid outline like every model on this stage (dashed is what the program does) */}
+        <ModelRect r={{ x: cx(MODEL) - (MODEL.w * gs) / 2, y: cy(MODEL) - (MODEL.h * gs) / 2, w: MODEL.w * gs, h: MODEL.h * gs }} o={ghost * 0.45} stroke={MUTED} sw={0.22} rx={1.2} />
       </Svg>
       <T x={box.x + 1.6} y={box.y + 2.2} size={2.4} anchor="start" color={MUTED} o={o * grow}>
         模型输出
@@ -551,10 +552,10 @@ function ChatAnswer({ t, b, still }: StageProps) {
         更厉害的模型？
       </T>
       <T x={65} y={31} size={3.2} weight={600} o={span(t, b.no - 0.05, b.unchanged - 0.2)}>
-        不用换
+        不一定要换
       </T>
       <T x={65} y={31} size={3} weight={600} o={span(t, b.unchanged - 0.1, b.defs - 0.1)}>
-        同一个模型就行
+        这节课：同一个模型
       </T>
     </>
   )
@@ -755,7 +756,7 @@ function Ring({ t, b, still }: StageProps) {
         不再要工具
       </T>
       <T x={89} y={18.4} size={2.4} color={MUTED} o={enter(t, b.modelStops + 0.6)}>
-        给出回答
+        通常是给出回答
       </T>
       <T x={89} y={32.6} size={2.4} weight={600} color={BAD} o={enter(t, b.programStops)}>
         程序叫停
@@ -913,10 +914,10 @@ function Resend({ t, b, still }: StageProps) {
         这一次输入里的内容
       </T>
       <T x={(BX[0] + BX[1]) / 2} y={BASE - 12.6} size={2.4} color={MUTED} o={ghosts}>
-        前面几轮说过的话
+        前面几轮说过的话，
       </T>
       <T x={(BX[0] + BX[1]) / 2} y={BASE - 16} size={2.6} weight={600} color={BAD} o={ghosts * unusable}>
-        它就用不上
+        没放进这一次输入，就用不上
       </T>
       <T x={3} y={52} size={2.4} anchor="start" color={MUTED} o={ghosts}>
         示意
@@ -933,7 +934,7 @@ function Resend({ t, b, still }: StageProps) {
         这份记录：每次调用的输入 token（接口报的）
       </T>
       <T x={RCOL} y={27} size={2.4} weight={600} o={enter(t, b.stateless - 0.1) * leave(t, b.tokens - 0.3, 0.4)}>
-        接口不替程序存对话
+        这份记录的接口不替程序存对话
       </T>
       {ins.map((v, i) => (
         <React.Fragment key={i}>
@@ -947,7 +948,7 @@ function Resend({ t, b, still }: StageProps) {
       ))}
       {/* what each round adds: the legend, in the right column */}
       <T x={RCOL - 9} y={33.2} size={2.4} anchor="start" color={MUTED} o={enter(t, b.plusNew - 1.8)}>
-        每一次新加的：
+        每一次新加的（两部分的分界是估算）：
       </T>
       <T x={RCOL - 6} y={36.6} size={2.4} anchor="start" o={enter(t, b.plusNew - 1.6)}>
         模型上一次的输出

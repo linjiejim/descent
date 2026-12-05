@@ -26,7 +26,7 @@ export const REC = {
    * the API reported for the call, and how many of its input tokens the API reported as cache hits.
    */
   calls: [
-    { input: 512, output: 49, cached: 128, tool: "get_order", arg: "order_id", value: "DD-20481", result: '"coupon_code":"MAN300-40"' },
+    { input: 512, output: 49, cached: 128, tool: "get_order", arg: "order_id", value: "DD-20481", result: '"goods_total":450' },
     { input: 673, output: 42, cached: 384, tool: "get_coupon", arg: "code", value: "MAN300-40", result: "商品金额满 300 元减 40 元" },
     { input: 787, output: 45, cached: 640, tool: "calculate", arg: "expression", value: "128 - 40 * 128 / 450", result: '"result":116.622222' },
     { input: 864, output: 47, cached: 640 },
@@ -49,7 +49,7 @@ export const ROWS = {
     { actor: "program", what: "发出第 1 次调用" },
     { actor: "model", what: "要求调用 get_order" },
     { actor: "program", what: "执行工具 get_order" },
-    { actor: "program", what: "把工具结果放回上下文" },
+    { actor: "program", what: "把工具结果放回对话" },
     { actor: "program", what: "发出第 2 次调用" },
     { actor: "model", what: "要求调用 get_coupon" },
     { actor: "program", what: "执行工具 get_coupon" },
@@ -62,7 +62,7 @@ export const ROWS = {
     { actor: "program", what: "发出第 1 次调用" },
     { actor: "model", what: "要求调用 get_order" },
     { actor: "program", what: "执行工具 get_order" },
-    { actor: "program", what: "把工具结果放回上下文" },
+    { actor: "program", what: "把工具结果放回对话" },
     { actor: "program", what: "发出第 2 次调用" },
     { actor: "model", what: "要求调用 get_coupon" },
   ],

@@ -126,16 +126,17 @@ describe("the stage shows the recordings' text character for character", () => {
     expect(container.textContent).not.toMatch(/[−∗×]/)
   })
 
-  it("the first tool result is shown as recorded, and never highlighted while call 2 is narrated", () => {
+  it("the first tool result on stage is a recorded excerpt without the coupon code: where the code came from is the lesson's prediction question", () => {
     const b = film.timing.beats
+    expect(REC.calls[0].result).not.toContain(REC.calls[1].value)
     const { container } = render(createElement(film.Stage, { t: b.second + 1, b, still: false }))
     const row = [...container.querySelectorAll<HTMLElement>("[data-film-text]")].find((e) => e.textContent === REC.calls[0].result)
     expect(row, "the first tool result is on stage, as recorded").toBeTruthy()
     cleanup()
-    for (let t = b.again; t <= b.calc; t += 0.25) {
+    // until the model's second tool call is on stage, the code is nowhere in the picture
+    for (let t = b.putBack - 1; t <= b.tool2 - 0.3; t += 0.25) {
       const { container: c } = render(createElement(film.Stage, { t, b, still: false }))
-      const res = [...c.querySelectorAll<HTMLElement>("[data-film-text]")].filter((e) => e.textContent?.includes('"coupon_code"'))
-      for (const e of res) expect(e.querySelector("span"), `t = ${t}`).toBeNull()
+      expect(c.textContent, `t = ${t}`).not.toContain(REC.calls[1].value)
       cleanup()
     }
   })
