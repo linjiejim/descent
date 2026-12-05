@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Button, Challenge, formatCount, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Segmented, SliderField, Source, trace, type Goal } from "@/lab"
+import { Button, Challenge, formatCount, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, Segmented, SliderField, Source, trace, type Goal } from "@/lab"
 import {
   DEFAULT_LR,
   DIVERGED_LOSS,
@@ -71,7 +71,7 @@ export function note(run: Run, lr: number): { tone: "neutral" | "good" | "warn" 
   const last = p[p.length - 1]
   const T = LANDSCAPE.threshold
   if (run.diverged)
-    return { tone: "bad", text: `发散了：在最陡的方向上每一步都越过谷底，而且越跳越远，损失超过 ${formatCount(DIVERGED_LOSS)}后不再往下算。点「回到起点」，把学习率调小。` }
+    return { tone: "bad", text: `发散了：在弯得最急的方向上每一步都越过谷底，而且越跳越远，损失超过 ${formatCount(DIVERGED_LOSS)}后不再往下算。点「回到起点」，把学习率调小。` }
   if (p.length === 1) return { tone: "neutral", text: `学习率 ${fLr(lr)}。点「走一步」看它往哪走，「走 10 步」快进。` }
   const prev = p[p.length - 2]
   const stepLr = last.lr ?? lr
@@ -80,17 +80,17 @@ export function note(run: Run, lr: number): { tone: "neutral" | "good" | "warn" 
   if (rose(prev.loss, last.loss))
     return {
       tone: "bad",
-      text: `损失在变大（${fLoss(prev.loss)} → ${fLoss(last.loss)}）：上一步的学习率 ${fLr(stepLr)} 超过了这组数据的发散阈值 ${fLr(T)}，在最陡的方向上越过谷底，落点比出发点还高。${now || "照这个学习率走下去会发散。"}`,
+      text: `损失在变大（${fLoss(prev.loss)} → ${fLoss(last.loss)}）：上一步的学习率 ${fLr(stepLr)} 超过了这组数据的发散阈值 ${fLr(T)}，在弯得最急的方向上越过谷底，落点比出发点还高。${now || "照这个学习率走下去会发散。"}`,
     }
   if (stepLr > T)
     return {
       tone: "bad",
-      text: `损失暂时还在降（${fLoss(prev.loss)} → ${fLoss(last.loss)}），但学习率 ${fLr(stepLr)} 超过了发散阈值 ${fLr(T)}：最陡方向的偏差每步都在变大，迟早发散。${now}`,
+      text: `损失暂时还在降（${fLoss(prev.loss)} → ${fLoss(last.loss)}），但学习率 ${fLr(stepLr)} 超过了发散阈值 ${fLr(T)}：弯得最急的方向上，偏差每步都在变大，迟早发散。${now}`,
     }
   const gap = last.loss - LANDSCAPE.minLoss
   if (gap < 1e-4) return { tone: "good", text: `到谷底了：损失 ${fLoss(last.loss)}，这组数据上直线能做到的最低就是 ${fLoss(LANDSCAPE.minLoss)}。` }
   const shrink = gap / (prev.loss - LANDSCAPE.minLoss)
-  if (zigzagging(run)) return { tone: "warn", text: `在来回跳：在最陡的方向上每一步都越过谷底，落到对面，但幅度在缩小，损失还在降（这一步 ${fLoss(prev.loss)} → ${fLoss(last.loss)}）。` }
+  if (zigzagging(run)) return { tone: "warn", text: `在来回跳：在弯得最急的方向上每一步都越过谷底，落到对面，但幅度在缩小，损失还在降（这一步 ${fLoss(prev.loss)} → ${fLoss(last.loss)}）。` }
   if (shrink > 0.97) return { tone: "warn", text: `走得太慢：这一步离最低点的差距只缩小了 ${((1 - shrink) * 100).toFixed(1)}%。学习率 ${fLr(stepLr)} 太小。` }
   return { tone: "neutral", text: `在下降：这一步损失 ${fLoss(prev.loss)} → ${fLoss(last.loss)}，离最低点的差距缩小了 ${Math.round((1 - shrink) * 100)}%。` }
 }
@@ -108,6 +108,27 @@ function Path({ run }: { run: Run }) {
       {inside(pts[0]) && <circle cx={pts[0][0]} cy={pts[0][1]} r={4} fill="var(--background)" stroke={trace.weights} strokeWidth={1.5} />}
       {inside(last) && <circle cx={last[0]} cy={last[1]} r={4.5} fill={trace.weights} stroke="var(--background)" strokeWidth={1} />}
     </>
+  )
+}
+
+/** The loss at every step of the run so far, on a log scale: the same picture as chapter 4 of the film. */
+const CURVE_Y = { min: 0.05, max: 20 }
+function LossCurve({ run }: { run: Run }) {
+  const steps = stepsOf(run)
+  const xMax = Math.max(GOALS.quick.steps, Math.ceil(steps / 50) * 50)
+  const points = run.points.map((p, i) => [i, p.loss] as const)
+  const last = run.points[run.points.length - 1]
+  return (
+    <Plot
+      height={112}
+      hover={false}
+      ariaLabel={`损失曲线：${steps} 步，现在 ${run.diverged ? "发散" : fLoss(last.loss)}`}
+      x={{ min: 0, max: xMax }}
+      y={{ min: CURVE_Y.min, max: CURVE_Y.max, log: true, ticks: [0.1, 1, 10], format: (v) => fLoss(v) }}
+      series={[{ points, color: trace.loss }]}
+      markers={!run.diverged && last.loss <= CURVE_Y.max ? [{ x: steps, y: last.loss, color: trace.loss }] : []}
+      lines={[{ y: GOALS.quick.loss, label: fLoss(GOALS.quick.loss) }]}
+    />
   )
 }
 
@@ -150,7 +171,7 @@ export function DescentLab() {
       text: `找一个会发散的学习率：用它连走 ${GOALS.diverge.rising} 步，每一步损失都在变大`,
       met: j.diverge,
       status: risingSteps(run) ? `损失已经连续 ${risingSteps(run)} 步变大` : "最近一步损失没有变大",
-      hint: "学习率超过某个值以后，在最陡的方向上每一步都越过谷底，而且越跳越远，损失迟早越来越大。往大处试，每试一个先点「回到起点」；刚过那个值时，前十几步损失可能还在降，多走几步。",
+      hint: "学习率超过某个值以后，在弯得最急的方向上每一步都越过谷底，而且越跳越远，损失迟早越来越大。看损失曲线：发散时它会往上冲出图去。往大处试，每试一个先点「回到起点」；刚过那个值时，前十几步损失可能还在降，多走几步。",
     },
     {
       id: "fast",
@@ -164,18 +185,22 @@ export function DescentLab() {
             : j.fastAt !== null
               ? `第 ${j.fastAt} 步降到了 ${fLoss(GOALS.fast.loss)} 以下`
               : (run.diverged ? `已经发散，${j.steps} 步` : `现在 ${lossText}，${j.steps} 步`),
-      hint: "学习率要接近发散的那条线，但别贴得太近：贴太近，最陡的方向来回跳得太久。每试一个都点「回到起点」从 A 重新走；差几步的时候，把滑条一格一格地挪（键盘方向键）。",
+      hint: "学习率要接近发散的那条线，但别贴得太近：贴太近，弯得最急的方向来回跳得太久。每试一个都点「回到起点」从 A 重新走；差几步的时候，把滑条一格一格地挪（键盘方向键）。",
     },
   ]
 
   return (
-    <Lab title="自己把损失降下来" hint="选一个学习率，一步一步走；右边是 (w, b) 平面上的损失等高线和走过的路。" onReset={resetAll} actions={<Source kind="live" detail={`每一步都由课程引擎当场算：Linear 做预测，mse 算损失，backward 求梯度，sgdStep 更新 w 和 b。数据是 ${N} 个用固定随机种子生成的点；等高线和最低点由同一组数据的公式算出。`} />}>
+    <Lab title="自己把损失降下来" hint="选一个学习率，一步一步走。盯住两样：损失曲线，和等高线上的路径有没有来回跳。" onReset={resetAll} actions={<Source kind="live" detail={`每一步都由课程引擎当场算：Linear 做预测，mse 算损失，backward 求梯度，sgdStep 更新 w 和 b。数据是 ${N} 个用固定随机种子生成的点；等高线和最低点由同一组数据的公式算出。`} />}>
       <LabStage>
         <div className="@container">
           <div className="grid gap-4 @[34rem]:grid-cols-2">
             <figure className="m-0 min-w-0">
               <DataPlot label={`数据点和当前直线 y = ${f3(last.w)}x + ${f3(last.b)}`} lines={[{ w: last.w, b: last.b, color: trace.weights }]} />
               <figcaption className="mt-1 text-caption text-muted-foreground">{run.diverged ? "数据和直线：发散后直线已经跑出画面" : "数据和现在这条直线"}</figcaption>
+              <div className="mt-2">
+                <LossCurve run={run} />
+              </div>
+              <p className="m-0 text-caption text-muted-foreground">损失曲线（纵轴是对数刻度），虚线是第一关的 {fLoss(GOALS.quick.loss)}</p>
             </figure>
             <figure className="m-0 min-w-0">
               <LossMap label={`损失等高线，走了 ${j.steps} 步`}>

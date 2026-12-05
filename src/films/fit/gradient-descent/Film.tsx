@@ -1,3 +1,4 @@
+import * as React from "react"
 import { rng } from "@/engine"
 import { trace } from "@/lab/colors"
 import { BEST, DEFAULT_LR, DEMO_LR, GOALS, LANDSCAPE, STARTS, advance, engineStep, gradAt, lossAt, startRun, stepsToReach, type Point } from "@/widgets/fit/descent"
@@ -151,7 +152,9 @@ function aim(v: Omit<View3, "cx" | "cy">, p: Vec3, x: number, y: number): View3 
   return { ...v, cx: x - sx, cy: y - sy }
 }
 const V3_LEFT = aim({ ...TILT, scale: 4.6 }, [0, 0, 0], 27, 37)
-const V3_BALL = aim({ ...TILT, scale: 8.5 }, world(A.w, A.b), 47, 31)
+const V3_BALL = aim({ ...TILT, scale: 13 }, world(A.w + 0.35, A.b - 0.1), 50, 32)
+/** The closing card's map: the lesson's contour map again, on the right half. */
+const MAP_END: View3 = { ...MAP, cx: MAP.cx + 53 }
 const V3_NEAR = aim({ ...TILT, scale: 9 }, world(A.w, A.b), 27, 30)
 
 const smooth = (x: number) => {
@@ -247,7 +250,7 @@ function Arrow2({ x1, y1, x2, y2, color, o = 1, width = 0.4, h = 1.5, dashed }: 
 }
 
 /** An arrow lying on the surface from (w, b), `len` units of (w, b) along `dir`. */
-function SurfaceArrow({ view, w, b, dir, len, color, o = 1 }: { view: View3; w: number; b: number; dir: [number, number]; len: number; color: string; o?: number }) {
+function SurfaceArrow({ view, w, b, dir, len, color, o = 1, width = 0.5 }: { view: View3; w: number; b: number; dir: [number, number]; len: number; color: string; o?: number; width?: number }) {
   if (o <= 0.002) return null
   const pts = Array.from({ length: 9 }, (_, i) => {
     const s = (i / 8) * len
@@ -262,8 +265,8 @@ function SurfaceArrow({ view, w, b, dir, len, color, o = 1 }: { view: View3; w: 
     .join("")
   return (
     <g opacity={o}>
-      <path d={shaft} stroke={color} strokeWidth={0.5} />
-      <path d={head(px, py, ex, ey, 1.6)} fill={color} stroke={color} strokeWidth={0.15} />
+      <path d={shaft} stroke={color} strokeWidth={width} />
+      <path d={head(px, py, ex, ey, 1.6 * (width / 0.5))} fill={color} stroke={color} strokeWidth={0.15} />
     </g>
   )
 }
@@ -394,6 +397,8 @@ function landscape(t: number, b: Beats, still: boolean) {
   if (toMap > 0) view = lerpView(view, MAP, toMap)
   const toBowl = move(t, b.bowl + 0.3, 2, still)
   if (toBowl > 0) view = lerpView(MAP, V3_LEFT, toBowl)
+  const toEnd = move(t, b.todo1 + 0.1, 1.8, still)
+  if (toEnd > 0) view = lerpView(view, MAP_END, toEnd)
   const top = clamp01((view.pitch - 1.25) / (Math.PI / 2 - 1.25))
 
   // the ball walks the lr 0.1 run in chapter 1, rolls back to A, and walks it again round to the bottom
@@ -409,9 +414,11 @@ function landscape(t: number, b: Beats, still: boolean) {
   const ball = runAt(DEMO, at)
 
   const fogOn = enter(t, b.blind + 0.2, 1.2) * (1 - move(t, b.local + 0.3, 1.6, still))
-  const fogR = lerp(1.9, 2.4, move(t, b.ask + 0.2, 1.2, still))
+  const fogR = lerp(2.1, 2.4, move(t, b.ask + 0.2, 1.2, still))
   const fog: Fog = { x: ball.w - BEST.w, y: ball.b - BEST.b, r: fogR, amount: fogOn }
-  return { view, top, ball, at, fog, toBowl }
+  // the ball is bigger while the camera is close on it (chapter 1's fog)
+  const ballR = 1.1 + 0.7 * toBall * (1 - toNear)
+  return { view, top, ball, at, fog, toBowl, ballR }
 }
 
 // ── the stage ────────────────────────────────────────────────────────────────
@@ -438,7 +445,7 @@ interface SceneProps extends StageProps {
 /** The surface, its contours, the frame and the bottom: on from the first frame to the closing card. */
 function Landscape({ t, b, L }: Omit<SceneProps, "still">) {
   const { view, top, fog } = L
-  const shown = enter(t, 0.2, 0.6) * (1 - enter(t, b.todo1 - 0.3, 0.6))
+  const shown = enter(t, 0.2, 0.6)
   // 画不出图: the surface goes; 不看全局: it comes back only round the ball
   const gone = enter(t, b.nomap, 0.7) * (1 - enter(t, b.blind + 0.2, 0.8))
   const surface = shown * (1 - 0.92 * gone)
@@ -451,7 +458,7 @@ function Landscape({ t, b, L }: Omit<SceneProps, "still">) {
         <Mesh view={view} lines={GRID} color={MUTED} o={surface * (1 - top) * 0.75} fog={fog} />
         <Mesh view={view} lines={RINGS} color={LOSS} width={0.2} fade={0.3} o={surface * lerp(0.75, 0.6, top)} fog={fog} />
         <Cross x={bx} y={by} o={bottom} />
-        <Dot x={ballXY[0]} y={ballXY[1] - 0.5 * (1 - top)} r={1.1} color={PARAM} o={enter(t, b.blind + 0.9, 0.5) * (1 - enter(t, b.myth, 0.6))} />
+        <Dot x={ballXY[0]} y={ballXY[1] - 0.5 * (1 - top)} r={L.ballR} color={PARAM} o={enter(t, b.blind + 0.9, 0.5) * (1 - enter(t, b.myth, 0.6))} />
       </Svg>
       <Frame view={view} o={surface * (1 - fog.amount) * lerp(0.5, 1, top)} ticks={top} />
     </>
@@ -515,7 +522,7 @@ function ChapterOne({ t, b, still, L }: SceneProps) {
         ))}
         <path d={DUST} stroke={PARAM} strokeWidth={0.42} opacity={0.55 * enter(t, b.millions + 2.2, 1) * knobsOut} />
         {/* the ball and the arrow at its foot */}
-        <SurfaceArrow view={view} w={ball.w} b={ball.b} dir={[-g.gw / gl, -g.gb / gl]} len={0.9} color={GRAD} o={arrowO * ballO} />
+        <SurfaceArrow view={view} w={ball.w} b={ball.b} dir={[-g.gw / gl, -g.gb / gl]} len={0.62} color={GRAD} o={arrowO * ballO} width={0.8} />
       </Svg>
       {KNOBS.map((k) => (
         <T key={k.label} x={k.x} y={k.y + 9} size={3} font="var" color={MUTED} o={big * (1 - enter(t, b.millions - 0.1, 0.4))}>
@@ -1095,6 +1102,9 @@ function ChapterSix({ t, b, L }: Omit<SceneProps, "still">) {
   const draw = move(t, b.notBowl - 0.2, 1.2, false)
   const card = enter(t, b.todo1 + 0.3, 0.6)
   const ballO = enter(t, b.notBowl + 1.4, 0.4) * curves
+  const endPath = enter(t, b.todo1 + 1.6, 0.5)
+  const [ex0, ey0] = xy(view, world(A.w, A.b))
+  const [ex1, ey1] = xy(view, world(DEMO[DEMO.length - 1].w, DEMO[DEMO.length - 1].b))
   const goals = [
     { at: b.g1, head: "让损失快点降下来", text: `从 A 出发，${GOALS.quick.steps} 步以内降到 ${fLoss(GOALS.quick.loss)} 以下` },
     { at: b.g2, head: "让它发散", text: `连走 ${GOALS.diverge.rising} 步，每一步损失都在变大` },
@@ -1131,29 +1141,41 @@ function ChapterSix({ t, b, L }: Omit<SceneProps, "still">) {
       <T x={76} y={49} size={2.4} o={during(t, b.elsewhere + 0.5, b.todo1 - 0.3)}>
         别处有没有更低，从梯度里看不出来
       </T>
-      {/* the closing card */}
-      <T x={24} y={15.5} size={2.6} anchor="start" o={card * enter(t, b.oneStep + 0.6, 0.4)}>
-        <span style={{ color: NEXT, fontWeight: 600 }}>新参数</span> = <span style={{ color: PARAM, fontWeight: 600 }}>旧参数</span> − <span style={{ color: LR, fontWeight: 600 }}>学习率</span> × <span style={{ color: GRAD, fontWeight: 600 }}>梯度</span>
+      {/* the closing card: the steps on the left, the lesson's map with a walk to the bottom on the right */}
+      <Svg>
+        <path d={runPath(view, DEMO, DEMO.length - 1)} stroke={PARAM} strokeWidth={0.4 + 0.35 * pulse(t, b.watchPath, 1.2)} opacity={endPath} />
+        <Dot x={ex0} y={ey0} r={1} color={PARAM} hollow o={endPath} />
+        <Dot x={ex1} y={ey1} r={1.1} color={PARAM} o={endPath} />
+      </Svg>
+      <T x={ex0 - 1.6} y={ey0 + 2.8} size={2.6} anchor="end" weight={600} color={PARAM} o={endPath}>
+        A
       </T>
-      <T x={20} y={10} size={3} anchor="start" weight={600} o={card * enter(t, b.oneStep - 0.2, 0.4)}>
+      <T x={5} y={9} size={2.8} anchor="start" weight={600} o={card * enter(t, b.oneStep - 0.2, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           1
         </span>
         一步一步看：一步是怎么算出来的
       </T>
-      <T x={20} y={23} size={3} anchor="start" weight={600} o={card * enter(t, b.goals - 0.3, 0.4)}>
+      <T x={8.6} y={13.6} size={2.4} anchor="start" o={card * enter(t, b.oneStep + 0.6, 0.4)}>
+        <span style={{ color: NEXT, fontWeight: 600 }}>新参数</span> = <span style={{ color: PARAM, fontWeight: 600 }}>旧参数</span> − <span style={{ color: LR, fontWeight: 600 }}>学习率</span> × <span style={{ color: GRAD, fontWeight: 600 }}>梯度</span>
+      </T>
+      <T x={5} y={20.5} size={2.8} anchor="start" weight={600} o={card * enter(t, b.goals - 0.3, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           2
         </span>
         你来选学习率，闯三关
       </T>
       {goals.map((g, i) => (
-        <T key={i} x={24} y={28.5 + i * 4.6} size={2.5} anchor="start" o={card * enter(t, g.at - 0.1, 0.4)} className="tabular">
-          <span style={{ fontWeight: 600, color: [NEXT, BIG_C, LR][i] }}>{g.head}</span>
-          <span style={{ color: MUTED }}>：{g.text}</span>
-        </T>
+        <React.Fragment key={i}>
+          <T x={8.6} y={25.4 + i * 7.6} size={2.6} anchor="start" weight={600} color={[NEXT, BIG_C, LR][i]} o={card * enter(t, g.at - 0.1, 0.4)}>
+            {g.head}
+          </T>
+          <T x={8.6} y={28.9 + i * 7.6} size={2.4} anchor="start" color={MUTED} o={card * enter(t, g.at + 0.1, 0.4)} className="tabular">
+            {g.text}
+          </T>
+        </React.Fragment>
       ))}
-      <T x={20} y={46} size={3} anchor="start" weight={600} o={card * enter(t, b.watchCurve - 0.2, 0.4)}>
+      <T x={5} y={50.5} size={2.8} anchor="start" weight={600} o={card * enter(t, b.watchCurve - 0.2, 0.4)}>
         盯住：<span style={{ color: LOSS }}>损失曲线</span>
         <span style={{ opacity: enter(t, b.watchPath - 0.1, 0.4) }}>
           ，<span style={{ color: PARAM }}>路径有没有来回跳</span>
