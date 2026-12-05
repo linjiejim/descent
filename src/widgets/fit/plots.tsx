@@ -184,7 +184,7 @@ export function mapBox(): Rect {
 }
 
 /** Loss levels drawn, as the gap above the lowest loss. */
-const LEVELS = [0.05, 0.2, 0.5, 1, 2, 4, 8, 16, 32, 64]
+export const LEVELS = [0.05, 0.2, 0.5, 1, 2, 4, 8, 16, 32, 64]
 
 export function LossMap({ className, label, children }: { className?: string; label: string; children?: React.ReactNode }) {
   const f = MAP_FRAME
