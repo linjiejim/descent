@@ -33,7 +33,7 @@ export function FewerMatricesLab() {
   const good = s.unseen.accuracy > 0.95
   return (
     <Lab
-      title="少一套矩阵，从头训练"
+      title="少给一两套矩阵，从头训练"
       hint="三个模型的宽度、数据、步数和种子都一样，只差矩阵的套数。"
       onReset={() => {
         state.reset()

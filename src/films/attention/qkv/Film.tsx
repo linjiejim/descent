@@ -515,7 +515,7 @@ function ChapterThree({ t, b, mv }: Ctx) {
       </Svg>
       {HEAD.weights.map((w, j) => (
         <T key={j} x={lerp(VALX, SX - 3, slide)} y={RY(j)} size={2.6} anchor="start" color={j === TARGET ? FG : MUTED} weight={j === TARGET ? 600 : 400} o={enter(t, b.weights + 0.4 + 0.05 * j) * o} scale={1 + 0.2 * (j === TARGET ? pulse(t, b.higher, 1.0) : 0)} className="tabular">
-          {fmt(w)}
+          {w > 0 && w < 0.005 ? "<0.01" : fmt(w)}
         </T>
       ))}
       <T x={VALX + 2.5} y={48.8} size={2.4} color={MUTED} o={span(t, b.sumOne, b.average, 0.3, 0.4) * o}>
@@ -935,7 +935,7 @@ function ChapterFive({ t, b, mv }: Ctx) {
         论文的猜测（Vaswani 等，2017）
       </T>
       <T x={80} y={10.9} size={2.4} color={MUTED} o={span(t, b.tiny, b.divNow + 0.4, 0.4, 0.4) * o * plots}>
-        不缩放时，梯度会变得极小
+        维度大又不缩放时，梯度会变得极小
       </T>
       {/* scaled dot-product attention */}
       <Term x={50} y={20} size={4.4} word="缩放点积注意力" o={enter(t, b.sdpaWord) * o} scale={lerp(1.15, 1, spring(t, b.sdpaWord))} />
@@ -969,8 +969,8 @@ function Frac2({ top, bottom }: { top: React.ReactNode; bottom: React.ReactNode 
 const LABS = [
   { title: "一次注意力是怎么算的", sub: "换一换提问，看哪些数会变", at: "stepThrough" },
   { title: "把分工拆坏", sub: "看权重和答案怎么变", at: "breakIt" },
-  { title: "少一套矩阵，从头训练", sub: "看还能不能学会", at: "fewer" },
-  { title: "维度越大，点积越大", sub: "拖动维度，看不缩放会怎样", at: "dims" },
+  { title: "少给一两套矩阵，从头训练", sub: "看还能不能学会", at: "fewer" },
+  { title: "维度越大，点积的波动越大", sub: "拖动维度，看不缩放会怎样", at: "dims" },
 ] as const
 const LAB_AT = (i: number): Pt => [100 + (i % 2 === 0 ? 28 : 72), i < 2 ? 21 : 38.5]
 const DIAG = { tx: 9, ty: (j: number) => 14 + 7 * j, q: [38, 24.5] as Pt }

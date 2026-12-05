@@ -79,7 +79,7 @@ export function DotScaleLab() {
   const top = divide ? m.maxScaled : m.maxRaw
   return (
     <Lab
-      title="维度越大，点积越大"
+      title="维度越大，点积的波动越大"
       hint={`随机的 q 和 k：每个分量独立、均值 0、方差 1。拖维度，看 ${PAIRS} 个点积的方差，和一个查询在 ${KEYS} 个键上的 softmax。`}
       onReset={() => {
         setD(64)
