@@ -11,6 +11,7 @@
     "dev:account": "jim-learn-account vite",
     "audit": "jim-learn-audit",
     "og": "jim-learn-og cards",
+    "films": "jim-learn-films",
     "facts:stale": "node scripts/facts-stale.ts"
   },
   "private": true,

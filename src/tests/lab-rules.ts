@@ -18,3 +18,27 @@ export function checkReferences(container: HTMLElement): string[] {
     ...[...container.querySelectorAll("[data-dated][data-missing]")].map((e) => `<Dated id="${e.getAttribute("data-dated")}"> is not in src/site/dated-facts.ts`),
   ]
 }
+
+/**
+ * Lessons whose text is only there to prove the MDX pipeline. They are held to "renders, no broken text, has its
+ * quiz", and need no film. Remove a lesson from the list when its real text lands.
+ */
+export const PLACEHOLDERS = new Set(["start/play"])
+
+/**
+ * How much a lesson asks to be read: the Chinese characters of its paragraphs, lists and notes. Experiments,
+ * quizzes, tables, formulas, headings and <Deeper> (closed until asked for) are not in it: the film tells the
+ * lesson, the page is for doing.
+ */
+export function proseLength(container: HTMLElement): number {
+  const root = container.querySelector("article.lesson")
+  if (!root) return 0
+  let n = 0
+  for (const el of root.children) {
+    if (!(["P", "UL", "OL", "BLOCKQUOTE"].includes(el.tagName) || el.getAttribute("data-slot") === "callout")) continue
+    const copy = el.cloneNode(true) as HTMLElement
+    copy.querySelectorAll(".katex").forEach((k) => k.remove())
+    n += (copy.textContent ?? "").match(/\p{Script=Han}/gu)?.length ?? 0
+  }
+  return n
+}

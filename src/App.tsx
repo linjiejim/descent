@@ -18,6 +18,8 @@ function pages() {
 
 /** /dev/lab: the course's lab frames on one page. Development only; the import is dropped from the build. */
 const LabDemo = import.meta.env.DEV ? React.lazy(() => import("@/dev/LabDemo")) : null
+/** /dev/film/<chapter>/<lesson>: a film's frames side by side, for `npm run films frames`. Development only. */
+const FilmSheet = import.meta.env.DEV ? React.lazy(() => import("@/dev/FilmSheet")) : null
 
 export function App() {
   return (
@@ -31,6 +33,16 @@ export function App() {
             element={
               <React.Suspense>
                 <LabDemo />
+              </React.Suspense>
+            }
+          />
+        )}
+        {FilmSheet && (
+          <Route
+            path="dev/film/:chapter/:slug"
+            element={
+              <React.Suspense>
+                <FilmSheet />
               </React.Suspense>
             }
           />
