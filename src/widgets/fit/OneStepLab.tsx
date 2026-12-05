@@ -28,7 +28,7 @@ const QUANTITIES: Quantities = {
 const STEPS: Step[] = [
   { title: "用现在的 w、b 做预测", note: "每个点的预测是 w × x + b。起点 A 的直线往下斜，和数据的走向正好相反。", focus: ["params", "yhat"] },
   { title: "算误差和损失", note: `误差是预测减真值；损失是 ${N} 个误差平方的平均。`, focus: ["err", "loss"] },
-  { title: "算梯度", note: "两个偏导：w 或 b 增大一点点，损失变多快。两个都是负的，说明 w 和 b 都该变大。", focus: ["grad"] },
+  { title: "算梯度", note: "两个偏导：w 或 b 增大一点点，损失变多快。两个都是负的，所以这一步 w 和 b 都往大挪。", focus: ["grad"] },
   { title: "沿梯度的反方向走一步", note: "新参数 = 旧参数 − 学习率 × 梯度。注意箭头没有指向谷底，它和等高线垂直。", focus: ["next", "lr"] },
   { title: "在新的位置算损失", note: "同样的两行代码在新的 w、b 上再跑一遍：损失变小了。", focus: ["next", "loss"] },
 ]

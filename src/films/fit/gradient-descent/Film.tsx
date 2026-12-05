@@ -1108,7 +1108,7 @@ function ChapterSix({ t, b, L }: Omit<SceneProps, "still">) {
   const goals = [
     { at: b.g1, head: "让损失快点降下来", text: `从 A 出发，${GOALS.quick.steps} 步以内降到 ${fLoss(GOALS.quick.loss)} 以下` },
     { at: b.g2, head: "让它发散", text: `连走 ${GOALS.diverge.rising} 步，每一步损失都在变大` },
-    { at: b.g3, head: "把步数压到最少", text: `同一个学习率，${GOALS.fast.steps} 步以内降到 ${fLoss(GOALS.fast.loss)} 以下` },
+    { at: b.g3, head: "把步数压到最少", text: `从 A 出发，同一个学习率，${GOALS.fast.steps} 步以内降到 ${fLoss(GOALS.fast.loss)} 以下` },
   ]
   return (
     <>

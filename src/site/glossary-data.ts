@@ -11,7 +11,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "梯度下降", en: "Gradient descent", text: "反复沿梯度的反方向走一小步来降低损失：参数 ← 参数 − 学习率 × 梯度。", lesson: "fit/gradient-descent" },
   { term: "学习率", en: "Learning rate, η", text: "决定梯度下降每一步迈多大的系数：步长 = 学习率 × 梯度的大小。不是越大学得越快：太小走得慢，太大会在弯得最急的方向上越过谷底，甚至发散。", lesson: "fit/gradient-descent" },
   { term: "收敛", en: "Convergence", text: "一步步走下来，参数稳定地靠近最低点，损失不再明显下降。", lesson: "fit/gradient-descent" },
-  { term: "发散", en: "Divergence", text: "学习率太大时，在弯得最急的方向上每一步都越过谷底，而且越跳越远，损失迟早越来越大。", lesson: "fit/gradient-descent" },
+  { term: "发散", en: "Divergence", text: "学习率超过一条界线（由弯得最急的方向决定）时，在这个方向上每一步都越过谷底，而且越跳越远，损失迟早越来越大。", lesson: "fit/gradient-descent" },
   { term: "条件数", en: "Condition number, κ", text: "损失地形上弯得最急和弯得最缓的两个方向，弯曲程度之比。山谷越狭长，这个比值越大，固定学习率的梯度下降越慢。", lesson: "fit/gradient-descent" },
   // ---- end fit/gradient-descent ----
   // ---- 3.2 注意力（attention）----

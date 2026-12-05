@@ -241,7 +241,7 @@ export function zigzagging(run: Run): boolean {
 /** Starting points. A is the default and the one the goals count from. */
 export const STARTS = {
   A: { w: -1, b: 3.5, label: "A", what: "山坡上" },
-  B: { w: 3.5, b: 2.5, label: "B", what: "陡的一侧" },
+  B: { w: 3.5, b: 2.5, label: "B", what: "谷壁上" },
   C: { w: 3.5, b: -2.5, label: "C", what: "谷底远端" },
 } as const
 export type StartId = keyof typeof STARTS
