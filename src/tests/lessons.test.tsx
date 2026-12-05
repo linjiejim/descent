@@ -23,7 +23,7 @@ const modules = import.meta.glob<{ default: React.ComponentType }>("/src/content
 
 const MAX_PROSE = 700
 /** Written before the films, still to be cut down. Take a lesson off the list when its text is trimmed. */
-const OVER_LENGTH = new Set(["attention/qkv", "agent/loop"])
+const OVER_LENGTH = new Set(["agent/loop"])
 
 describe("lessons", () => {
   for (const { key } of LESSONS) {
