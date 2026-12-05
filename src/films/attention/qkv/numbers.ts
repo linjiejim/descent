@@ -82,6 +82,7 @@ export const STAT = {
   otherSeedCount: SEED_SPREAD.seeds.length,
   /** the same, wider: 「也能学会」 */
   wideTiedAccuracy: WIDE_STATS.tiedKv.unseen.accuracy,
+  dModel: TRAINING.dModel,
   wideDModel: WIDE_TRAINING.dModel,
   wideDk: WIDE_TRAINING.dk,
   steps: TRAINING.steps,

@@ -2,13 +2,19 @@
  * attention/qkv's film: the numbers it puts on screen are the lesson's model and statistics, and what the narration
  * says about them is true of that model. Recomputed here from the weights, not read back from the film.
  */
-import { describe, expect, it } from "vitest"
+import { createElement } from "react"
+import { afterEach, describe, expect, it } from "vitest"
+import { cleanup, render } from "@testing-library/react"
 import { runModel } from "@/widgets/attention/qkv-task"
 import { SEED_SPREAD, STATS, THREE, TIED_KV, TRAINING, WIDE_STATS, WIDE_TRAINING } from "@/widgets/attention/qkv-weights"
 import { matVec } from "@/engine/attention-head"
 import { SETTINGS, train } from "../../../../scripts/data/attention/qkv-train"
 import script from "./film.json"
 import * as N from "./numbers"
+import { film } from "./Film"
+import timing from "./timing.json"
+
+afterEach(cleanup)
 
 const ROW = {
   entries: [
@@ -124,4 +130,31 @@ describe("chapter 5: dot products of random vectors", () => {
     expect(Math.max(...wide.raw)).toBeGreaterThan(0.9)
     expect(Math.max(...wide.scaled)).toBeLessThan(Math.max(...wide.raw))
   })
+})
+
+describe("chapter 4 on screen: the card and the vectors beside it", () => {
+  it("are always the same entry (乙7 or 乙4), frame by frame", () => {
+    const b = timing.beats
+    const edited = { ...ROW, entries: ROW.entries.map((e, i) => (i === 1 ? { ...e, digit: 4 } : e)) }
+    const of = { 7: runModel(THREE, ROW).head, 4: runModel(THREE, edited).head }
+    const shown = (texts: string[], v: number[]) => v.every((x) => texts.includes(N.fmt(x)))
+    let checked = 0
+    for (let t = b.why3 + 0.6; t < b.scale - 0.5; t += 0.1) {
+      const { container } = render(createElement(film.Stage, { t, b, still: false }))
+      const texts = [...container.querySelectorAll("[data-film-text]")].map((e) => (e.textContent ?? "").trim())
+      const cards = texts.filter((x) => /^乙\d$/.test(x))
+      expect(cards.length, `t = ${t.toFixed(1)}: one card`).toBe(1)
+      const d = Number(cards[0][1]) as 7 | 4
+      const other = d === 7 ? 4 : 7
+      expect(shown(texts, of[other].k[1]), `t = ${t.toFixed(1)}: card 乙${d}, key of 乙${other} beside it`).toBe(false)
+      expect(shown(texts, of[other].v[1]), `t = ${t.toFixed(1)}: card 乙${d}, value of 乙${other} beside it`).toBe(false)
+      if (t > b.why3 + 1 && t < b.both - 0.2) {
+        expect(shown(texts, of[d].k[1]), `t = ${t.toFixed(1)}: 乙${d}'s key`).toBe(true)
+        expect(shown(texts, of[d].v[1]), `t = ${t.toFixed(1)}: 乙${d}'s value`).toBe(true)
+        checked++
+      }
+      cleanup()
+    }
+    expect(checked).toBeGreaterThan(100)
+  }, 60_000)
 })

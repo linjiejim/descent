@@ -80,7 +80,8 @@ const CHAPTERS = chaptersOf(script, timing)
  * 4 为什么键和值要分开 (chapter cut, a fade): 乙7 with its key and value; they split apart; their jobs. 乙7 → 乙4: the
  *   key's arrow in 3D barely moves (0.36), the value's swings (10.36). The two matrices slide together into one; key
  *   and value merge into one vector (the tied model's real numbers); the accuracy panel: 100% vs 54.8%, other seeds
- *   56.8%–70.4%; the vector grows a cell (schematic) and the third bar fills to 100%.
+ *   56.8%–70.4%; the vector grows a cell (the wider run's real sizes: keys and values 3 → 4, input 6 → 8) and the
+ *   third bar, that one retraining, fills to 100%. The card and the numbers beside it are always the same entry.
  * 5 为什么除以 √dₖ (fade): 「打分 ÷ √dₖ」; dₖ is the key's count of numbers, shown on 乙's real key. The formula moves up;
  *   three distributions of q·k (d_k = 4, 32, 256) widen one under the other; beside them softmax over eight keys, one
  *   bar taking nearly everything at 256. The paper's guess, attributed. Divided by √d_k, the three curves shrink to one
@@ -405,7 +406,7 @@ function ChapterThree({ t, b, mv }: Ctx) {
   if (t < b.dot || t > b.why3 + 0.6) return null
   const carryIn = mv(b.dot, 1.0)
   const rowsOut = 1 - enter(t, b.avg + 0.1, 0.6)
-  const end = fade(t, b.why3 - 0.75)
+  const end = fade(t, b.why3 - 0.45)
   const mixing = mv(b.average + 0.2, 0.6) // keys become values
   const scaled = mv(b.divide + 0.2, 0.8)
   const slide = mv(b.average + 0.4, 0.7) // the weights move into the score column
@@ -590,24 +591,25 @@ const V7 = HEAD.v[TARGET]
 const V4 = RUN_EDIT.head.v[TARGET]
 const C4: Pt = [8, 28]
 const C4X = (i: number) => 25 + 7.8 * i
-const view3 = (cx: number, yaw: number): View3 => ({ yaw, pitch: 0.38, scale: 1.15, cx, cy: 28 })
+const view3 = (cx: number, yaw: number): View3 => ({ yaw, pitch: 0.38, scale: 1.85, cx, cy: 29.5 })
+const SPACE_X = [59, 84]
 const AXES: Vec3[][] = [
   [
-    [-6.5, 0, 0],
-    [6.5, 0, 0],
+    [-5.5, 0, 0],
+    [5.5, 0, 0],
   ],
   [
-    [0, -6.5, 0],
-    [0, 6.5, 0],
+    [0, -5.5, 0],
+    [0, 5.5, 0],
   ],
   [
-    [0, 0, -6.5],
-    [0, 0, 6.5],
+    [0, 0, -5.5],
+    [0, 0, 5.5],
   ],
 ]
 const ACC = { x: 67, w: 21 }
 
-function Space({ cx, yaw, old, now, color, o, moved }: { cx: number; yaw: number; old: number[]; now: number[]; color: string; o: number; moved: number }) {
+function Space({ cx, yaw, old, now, color, o, moved, hl = 0 }: { cx: number; yaw: number; old: number[]; now: number[]; color: string; o: number; moved: number; hl?: number }) {
   if (o <= 0.001) return null
   const v = view3(cx, yaw)
   const pt = (p: number[]) => project(v, [p[0], p[1], p[2]])
@@ -622,9 +624,9 @@ function Space({ cx, yaw, old, now, color, o, moved }: { cx: number; yaw: number
           const p1 = project(v, ax[1])
           return <path key={i} d={`M${p0[0]} ${p0[1]}L${p1[0]} ${p1[1]}`} stroke={FAINT} strokeWidth={0.15} />
         })}
-        {moved > 0.01 && <path d={`M${origin[0]} ${origin[1]}L${a[0]} ${a[1]}`} stroke={color} strokeWidth={0.35} strokeDasharray="0.7 0.6" opacity={0.5} />}
-        <path d={`M${origin[0]} ${origin[1]}L${z[0]} ${z[1]}`} stroke={color} strokeWidth={0.5} />
-        <circle cx={z[0]} cy={z[1]} r={0.75} fill={color} stroke="none" />
+        {moved > 0.01 && <path d={`M${origin[0]} ${origin[1]}L${a[0]} ${a[1]}`} stroke={color} strokeWidth={0.5} strokeDasharray="0.8 0.7" opacity={0.55} />}
+        <path d={`M${origin[0]} ${origin[1]}L${z[0]} ${z[1]}`} stroke={color} strokeWidth={0.75 + 0.4 * hl} />
+        <circle cx={z[0]} cy={z[1]} r={1 + 0.3 * hl} fill={color} stroke="none" />
       </g>
     </Svg>
   )
@@ -633,7 +635,7 @@ function Space({ cx, yaw, old, now, color, o, moved }: { cx: number; yaw: number
 function ChapterFour({ t, b, mv, still }: Ctx) {
   if (t < b.why3 - 0.2 || t > b.scale + 0.6) return null
   const inO = enter(t, b.why3, 0.5)
-  const out = fade(t, b.scale - 0.75)
+  const out = fade(t, b.scale - 0.45)
   const o = inO * out
   const split = mv(b.split - 0.2, 0.8)
   const partB = mv(b.tied, 0.8) // rows slide right, the matrices come in
@@ -642,21 +644,25 @@ function ChapterFour({ t, b, mv, still }: Ctx) {
   const ky = lerp(lerp(24.5, 17, split), 28, both)
   const vy = lerp(lerp(31.5, 39, split), 28, both)
   const shiftX = 14 * partB
-  const mk = mv(b.keyStill - 0.4, 0.9)
-  const mvv = mv(b.valMoves - 0.4, 0.9)
-  const kNow = K7.map((x, i) => lerp(x, K4[i], mk))
-  const vNow = V7.map((x, i) => lerp(x, V4[i], mvv))
-  const digit = t >= b.edit && t < b.tied ? EDIT_DIGIT : RUN.pred // the tied model is shown on 乙7
+  // the card and the numbers beside it change together, at the same frame: 乙4 from the edit until the tied
+  // model comes in (which is shown on 乙7). The arrows swing over the next second.
+  const edited = t >= b.edit && t < b.tied
+  const digit = edited ? EDIT_DIGIT : RUN.pred
+  const kNow = edited ? K4 : K7
+  const vNow = edited ? V4 : V7
+  const swing = mv(b.edit + 0.15, 0.9)
+  const kArrow = K7.map((x, i) => lerp(x, K4[i], swing))
+  const vArrow = V7.map((x, i) => lerp(x, V4[i], swing))
   const yaw = still ? 0.6 : 0.6 + 0.05 * (t - b.shift)
   const spaces = span(t, b.shift + 0.3, b.tied, 0.5, 0.5) * o
-  const jobsO = (at: number) => span(t, at, b.tied, 0.4, 0.4) * o
-  const blocksO = enter(t, b.tied + 0.4, 0.5) * o
+  const jobsO = (at: number) => span(t, at, b.shift + 0.2, 0.4, 0.4) * o
+  const blocksO = enter(t, b.tied + 0.8, 0.5) * o
   const blockTop = (k: number) => lerp(k === 0 ? 14 : 36, 25, merge)
   const widen = mv(b.wider, 0.9)
-  const acc = (row: number) => enter(t, row === 0 ? b.sameWidth + 0.6 : row === 1 ? b.half - 0.6 : b.wider + 0.2, 0.4) * o
+  const acc = (row: number) => enter(t, row === 0 ? b.sameWidth + 0.6 : row === 1 ? b.half - 0.6 : b.retrain - 0.2, 0.4) * o
   const fill = [spring(t, b.sameWidth + 0.8), spring(t, b.half), spring(t, b.canLearn)]
   const accVal = [STAT.threeAccuracy, STAT.tiedAccuracy, STAT.wideTiedAccuracy]
-  const accLabel = ["三套矩阵分开", `键值共用（种子 ${STAT.trainingSeed}）`, "键值共用，向量加长"]
+  const accLabel = ["三套矩阵分开", `键值共用（种子 ${STAT.trainingSeed}）`, "键值共用，加长后再训练一次"]
   const tiedRowO = both > 0.5 ? 1 : 0
   return (
     <>
@@ -710,8 +716,11 @@ function ChapterFour({ t, b, mv, still }: Ctx) {
       <T x={C4X(1) + shiftX} y={32.6} size={2.4} weight={500} o={enter(t, b.both + 0.4) * o}>
         同时带名字和数字
       </T>
-      <T x={C4X(1) + shiftX + 3} y={37} size={2.4} color={MUTED} o={widen * o}>
-        示意：<span className="tabular">{DK} → {STAT.wideDk}</span> 个数
+      <T x={C4X(1) + shiftX + 2} y={37} size={2.4} color={MUTED} o={widen * o} className="tabular">
+        键和值：{DK} → {STAT.wideDk} 个数
+      </T>
+      <T x={C4X(1) + shiftX + 2} y={40.6} size={2.4} color={MUTED} o={widen * o} className="tabular">
+        输入：{STAT.dModel} → {STAT.wideDModel} 个数
       </T>
       {/* the jobs */}
       <T x={21.3} y={21.6} size={2.4} anchor="start" color={MUTED} o={jobsO(b.keyJob)}>
@@ -727,18 +736,18 @@ function ChapterFour({ t, b, mv, still }: Ctx) {
         带上数字
       </T>
       {/* 乙7 → 乙4: where its key and value go */}
-      <Space cx={60} yaw={yaw} old={K7} now={kNow} color={KC} o={spaces} moved={mk} />
-      <Space cx={84} yaw={yaw} old={V7} now={vNow} color={VC} o={spaces} moved={mvv} />
-      <T x={60} y={13.4} size={2.6} color={KC} weight={600} o={spaces}>
+      <Space cx={SPACE_X[0]} yaw={yaw} old={K7} now={kArrow} color={KC} o={spaces} moved={swing} hl={pulse(t, b.keyStill, 1.2)} />
+      <Space cx={SPACE_X[1]} yaw={yaw} old={V7} now={vArrow} color={VC} o={spaces} moved={swing} hl={pulse(t, b.valMoves, 1.2)} />
+      <T x={SPACE_X[0]} y={11.4} size={2.6} color={KC} weight={600} o={spaces}>
         乙的键
       </T>
-      <T x={84} y={13.4} size={2.6} color={VC} weight={600} o={spaces}>
+      <T x={SPACE_X[1]} y={11.4} size={2.6} color={VC} weight={600} o={spaces}>
         乙的值
       </T>
-      <T x={60} y={45} size={2.6} o={enter(t, b.keyStill + 0.4) * spaces} className="tabular">
+      <T x={SPACE_X[0]} y={49.5} size={2.6} o={enter(t, b.keyStill + 0.4) * spaces} className="tabular">
         几乎不动：{fmt(KEY_MOVE)}
       </T>
-      <T x={84} y={45} size={2.6} weight={600} o={enter(t, b.valMoves + 0.4) * spaces} className="tabular">
+      <T x={SPACE_X[1]} y={49.5} size={2.6} weight={600} o={enter(t, b.valMoves + 0.4) * spaces} className="tabular">
         变了很多：{fmt(VALUE_MOVE)}
       </T>
       {/* accuracy on unseen rows */}
@@ -769,6 +778,9 @@ function ChapterFour({ t, b, mv, still }: Ctx) {
       <T x={ACC.x} y={27.6 + 10.5} size={2.4} anchor="start" color={MUTED} o={enter(t, b.half + 0.8) * o} className="tabular">
         另{STAT.otherSeedCount === 5 ? "五" : STAT.otherSeedCount}个种子 {percent(STAT.tiedOtherSeeds.min)}–{percent(STAT.tiedOtherSeeds.max)}
       </T>
+      <T x={ACC.x} y={48.4} size={2.4} anchor="start" color={MUTED} o={enter(t, b.canLearn + 0.6) * o} className="tabular">
+        只训练了这一次（种子 {STAT.trainingSeed}）
+      </T>
       {/* in this small model, apart is enough */}
       <T x={4} y={49.5} size={2.6} anchor="start" color={MUTED} o={enter(t, b.onSmall) * o}>
         这个小模型上：<span style={{ color: FG, fontWeight: 600, opacity: enter(t, b.enough - 0.6) }}>键和值分开，向量不用加长就够用</span>
@@ -785,7 +797,7 @@ const SOFT = { x0: 64, step: 3.2, w: 2.2, h: 8 }
 function ChapterFive({ t, b, mv }: Ctx) {
   if (t < b.scale - 0.2 || t > b.caveat + 0.6) return null
   const inO = enter(t, b.scale, 0.5)
-  const out = fade(t, b.caveat - 0.75)
+  const out = fade(t, b.caveat - 0.45)
   const o = inO * out
   const up = mv(b.spread - 0.2, 0.9) // the formula moves to the corner
   const shrink = mv(b.divNow + 0.2, 1.0)
@@ -918,11 +930,11 @@ function ChapterFive({ t, b, mv }: Ctx) {
           )
         })}
       {/* the paper's guess, said to be one */}
-      <T x={80} y={7.4} size={2.4} weight={600} o={enter(t, b.guess) * o * plots}>
+      <T x={80} y={7.4} size={2.4} weight={600} o={span(t, b.guess, b.divNow + 0.4, 0.4, 0.4) * o * plots}>
         论文的猜测（Vaswani 等，2017）
       </T>
-      <T x={80} y={10.9} size={2.4} color={MUTED} o={enter(t, b.tiny) * o * plots}>
-        这时梯度会变得极小
+      <T x={80} y={10.9} size={2.4} color={MUTED} o={span(t, b.tiny, b.divNow + 0.4, 0.4, 0.4) * o * plots}>
+        不缩放时，梯度会变得极小
       </T>
       {/* scaled dot-product attention */}
       <Term x={50} y={20} size={4.4} word="缩放点积注意力" o={enter(t, b.sdpaWord) * o} scale={lerp(1.15, 1, spring(t, b.sdpaWord))} />
@@ -962,6 +974,8 @@ const LABS = [
 const LAB_AT = (i: number): Pt => [100 + (i % 2 === 0 ? 28 : 72), i < 2 ? 21 : 38.5]
 const DIAG = { tx: 9, ty: (j: number) => 14 + 7 * j, q: [38, 24.5] as Pt }
 const W_YI = HEAD.weights[TARGET]
+/** part 1: the one weight, large and centred */
+const P1 = { x0: 22, w: 46, y: 20 }
 
 function ChapterSix({ t, b, mv, still }: Ctx) {
   if (t < b.caveat - 0.2) return null
@@ -970,31 +984,31 @@ function ChapterSix({ t, b, mv, still }: Ctx) {
   const statements = 1 - enter(t, b.toy, 0.5)
   const cam = camera(t, [{ t: 0, x: 50, y: 28.125, zoom: 1 }, { t: b.lab1 - 0.2, x: 150, y: 28.125, zoom: 1, dur: 1.1 }], still)
   // the bar: from (6, 21) to its length, then the line from 问乙 to 乙7
-  const barA: Pt = lerpPt([6, 21], [DIAG.q[0] - 3.4, DIAG.q[1]], toy)
-  const barZ: Pt = lerpPt([6 + 34 * W_YI, 21], [DIAG.tx + 5.5, DIAG.ty(TARGET)], toy)
+  const barA: Pt = lerpPt([P1.x0, P1.y], [DIAG.q[0] - 3.4, DIAG.q[1]], toy)
+  const barZ: Pt = lerpPt([P1.x0 + P1.w * W_YI, P1.y], [DIAG.tx + 5.5, DIAG.ty(TARGET)], toy)
   const entries = TOKENS.slice(0, ASKER)
   const here = 1 - enter(t, b.lab1 + 0.9, 0.3) // parts 1 and 2, gone once the camera has panned away
   return (
     <>
       <World cam={cam}>
         {/* part 1: one weight, and what it is not */}
-        <T x={6} y={14.6} size={2.6} anchor="start" color={MUTED} o={inO * statements}>
+        <T x={P1.x0} y={13} size={3} anchor="start" color={MUTED} o={inO * statements}>
           乙7 的注意力权重
         </T>
         <Svg>
-          <rect x={6} y={19.6} width={34} height={2.8} rx={0.7} fill={SUNK} stroke="none" opacity={inO * statements} />
-          <path d={`M${barA[0]} ${barA[1]}L${barZ[0]} ${barZ[1]}`} stroke={WC} strokeWidth={lerp(2.8, 0.15 + 2.2 * W_YI, toy)} strokeLinecap={toy > 0.5 ? "round" : "butt"} opacity={inO * enter(t, b.caveat + 0.3) * here} />
+          <rect x={P1.x0} y={P1.y - 2} width={P1.w} height={4} rx={1} fill={SUNK} stroke="none" opacity={inO * statements} />
+          <path d={`M${barA[0]} ${barA[1]}L${barZ[0]} ${barZ[1]}`} stroke={WC} strokeWidth={lerp(4, 0.15 + 2.2 * W_YI, toy)} strokeLinecap={toy > 0.5 ? "round" : "butt"} opacity={inO * enter(t, b.caveat + 0.3) * here} />
         </Svg>
-        <T x={42} y={21} size={3.2} anchor="start" weight={600} color={WC} o={inO * statements} scale={1 + 0.15 * pulse(t, b.high, 0.8)} className="tabular">
+        <T x={P1.x0 + P1.w + 2} y={P1.y} size={4.6} anchor="start" weight={600} color={WC} o={inO * statements} scale={1 + 0.15 * pulse(t, b.high, 0.8)} className="tabular">
           {fmt(W_YI)}
         </T>
-        <T x={52} y={21} size={3.4} anchor="start" weight={600} o={enter(t, b.notReason) * statements}>
+        <T x={50} y={32} size={4.6} weight={600} o={enter(t, b.notReason) * statements} scale={lerp(1.15, 1, spring(t, b.notReason))}>
           <span style={{ color: BAD }}>≠</span> 模型依据了它
         </T>
-        <T x={52} y={29.5} size={3} anchor="start" o={enter(t, b.coef) * statements}>
+        <T x={50} y={40} size={3.6} o={enter(t, b.coef) * statements}>
           = 加权平均里的系数
         </T>
-        <T x={52} y={37.5} size={2.6} anchor="start" color={MUTED} o={enter(t, b.debate) * statements}>
+        <T x={50} y={47.5} size={3} color={MUTED} o={enter(t, b.debate) * statements}>
           能不能当作解释：研究者有争论
         </T>
         {/* part 2: the clean picture of one head */}
