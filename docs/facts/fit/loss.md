@@ -8,7 +8,7 @@
 
 | # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 一个点上的误差 = 预测 − 真实值（ŷ − y），本课和引擎都这么算；直线比点高为正，比点低为负 | 定论（约定） | PyTorch `nn.MSELoss` 文档，<https://docs.pytorch.org/docs/2.15/generated/torch.nn.MSELoss.html>：逐项损失「ln=(xn−yn)2」，x 是模型输出、y 是目标；引擎 `src/engine/ops.ts` 的 `mse` 区段算 `pred.data[i] - target[i]` | 开 | 片子 `err`、`sign`；正文「误差」；术语 |
+| 1 | 一个点上的误差 = 预测 − 真实值（ŷ − y），本课和引擎都这么算；直线比点高为正，比点低为负 | 定论（约定） | PyTorch `nn.MSELoss` 文档，<https://docs.pytorch.org/docs/2.15/generated/torch.nn.MSELoss.html>：逐项损失「ln=(xn−yn)2」，x 是模型输出、y 是目标；引擎 `src/engine/ops.ts` 的 `mse` 区段算 `pred.data[i] - target[i]`。术语的英文只写 Error，不写 residual：残差的通行约定是观测值减拟合值（NIST e-Handbook §4.4.4，$e_i = y_i - f(\vec{x}_i;\hat{\vec\beta})$，核查 #18），和本课的符号相反 | 开 | 片子 `err`、`sign`；正文「误差」；术语 |
 | 2 | 损失把预测和真实值的差距变成一个不小于零的数，越小越好、完全对上时是 0；训练就是解「让损失最小」的优化问题 | 定论 | Zhang 等，*Dive into Deep Learning* §2.1.1.3 The Squared Loss，<https://d2l.ai/chapter_linear-regression/linear-regression.html>：「assigns a nonnegative penalty to the gap between prediction」「Training the model means solving the optimization problem」 | 开 | 片子 `one`、`train`；正文、小结；术语「损失」 |
 | 3 | 均方误差 = 各个误差平方的平均，$\frac1n\sum(\hat y_i-y_i)^2$ | 定论 | PyTorch `nn.MSELoss` 文档（同上）：「Creates a criterion that measures the mean squared error (squared L2 norm) between each element in the input」，默认 `reduction='mean'`：「The mean operation still operates over all the elements, and divides by N」 | 开 | 片子 `mse`；正文细究的式子；术语 |
 | 4 | 平均绝对误差 = 各个误差绝对值的平均，$\frac1n\sum\lvert\hat y_i-y_i\rvert$ | 定论 | PyTorch `nn.L1Loss` 文档，<https://docs.pytorch.org/docs/2.15/generated/torch.nn.L1Loss.html>：「Creates a criterion that measures the mean absolute error (MAE) between each element in the input x and target y」，逐项「ln=∣xn−yn∣」，默认 `'mean'` | 开 | 片子 `mae`；正文；术语 |
@@ -22,25 +22,27 @@
 | 12 | 均方误差的最低点可以直接解出：$w^*=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}$，$b^*=\bar y-w^*\bar x$；在那里误差加起来等于 0 | 定论 | 推导 D | 推导 | 正文细究 |
 | 13 | 让误差（偏差）的平方和最小来定参数，叫最小二乘法 | 定论 | NIST/SEMATECH *e-Handbook of Statistical Methods* §4.4.3.1 Least Squares，<https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm>：「finding numerical values for the parameters that minimize the sum of the squared deviations」 | 开 | 正文细究；术语 |
 | 14 | 均方误差是 (w, b) 的二次多项式，处处可导 | 定论 | 推导 D | 推导 | 正文细究 |
-| 15 | 误差来自相互独立、同方差的正态噪声时，让均方误差最小的参数就是最大似然估计，与噪声方差多大无关 | 定论 | d2l §2.1.3.2 Maximum Likelihood（同上页）：「minimizing the squared error loss produces the」…「under independent homoscedastic Gaussian noise, regardless of the value of」；推导 E | 开 | 正文细究 |
+| 15 | 数据由一条直线加上相互独立、同方差（方差相同）的正态噪声生成时，让均方误差最小的参数就是最大似然估计，与噪声方差多大无关。限定语「相互独立、方差相同」课文必须带上：噪声相关或大小不一时，最大似然是加权的最小二乘 | 定论 | d2l §2.1.3.2 Maximum Likelihood（同上页）：「minimizing the squared error loss produces the」…「under independent homoscedastic Gaussian noise, regardless of the value of」；推导 E | 开 | 正文细究（2026-12-08 按核查 #2 补上限定语，不再用「误差」指噪声） |
 | 16 | 有的教材每项多乘 ½，只为求导时约掉 2，最低点的位置不变 | 定论 | d2l §2.1.1.3：「is purely a cosmetic convenience」「leaving the location of the minimum unchanged」 | 开 | 正文细究 |
-| 17 | 这 12 个点按直线 y = 1.5x + 0.5 加标准差 0.35 的正态噪声生成（种子 7，x 在 0 到 3 之间） | 定论 | `src/widgets/fit/descent.ts` 的 `DATA_RECIPE` | 代码 | 正文细究；两个实验的 `Source` |
+| 17 | 这 12 个点按直线 y = 1.5x + 0.5 加标准差 0.35 的正态噪声生成（种子 7，x 在 0 到 3 之间）：每个点单独抽一次噪声（`r.normal(0, noise)`，同一个标准差），x、y 再取两位小数 | 定论 | `src/widgets/fit/descent.ts` 的 `DATA_RECIPE`、`makeData` | 代码 | 正文细究；两个实验的 `Source` |
 | 18 | 本课实验里的数：均方误差最低 0.05942，在 (1.473, 0.556)；起点 A (−1, 3.5) 是 5.023；离谷底那条直线最近的点差 0.027；只在穿过两个点的直线里挑，均方误差最低 0.0621；平均绝对误差最低 0.1871，在 (1.500, 0.565)；高度 2.78 的水平线均方误差 1.6；目标二的线 0.0644 | 定论 | `loss.ts`：`MIN_SQUARE`、`BEST`、`NEAREST`、`THROUGH_TWO`、`MIN_ABS`、`BEST_ABS`、`FLAT`、`LOSS_GOALS`；`LossNumbers.tsx` 渲染进正文 | 代码 | 正文、预测题一、实验 |
-| 19 | 平均绝对误差的地形由一块块平面拼成（凸、分段线性），等高线是折线；最低的地方里总有一处是两个误差同时为 0，也就是穿过某两个数据点的直线 | 定论 | 推导 F | 推导 | 正文细究；实验的 `LabNote` 和 `Source` |
+| 19 | 平均绝对误差的地形由一块块平面拼成（凸、分段线性），等高线是折线；最低的地方里总有一处是两个误差同时为 0，也就是穿过某两个数据点的直线 | 定论 | 推导 F | 推导 | 正文细究；预测题一的解释（「换成平均绝对误差，一定能找到一条穿过两个点的最好的直线」）；实验的 `LabNote` 和 `Source` |
 | 20 | 均方误差最好的直线的 $w^*$、$b^*$ 是各个 $y_i$ 的线性函数：一个点的 y 挪 d，$w^*$、$b^*$ 按固定比例挪，没有上限 | 定论 | 推导 G | 推导 | 正文、细究、小测二的提示 |
-| 21 | 平均绝对误差：一个点落到最好的那条直线下面以后，再往下挪多远，最好的直线都不变 | 定论 | 推导 H | 推导 | 预测题二、细究、正文 |
-| 22 | 本课实验二：最右边的点往下挪 5，均方误差最好的直线斜率从 1.473 降到 0.651；平均绝对误差最好的直线先跟着转，点挪到 0.44 时斜率从 1.500 降到 1.302，之后不变 | 定论 | `loss.ts`：`outlierFits`、`ABS_SETTLES`、`ABS_FINAL`、`SQUARE_FINAL`；测试逐个滑条值检查 | 代码 | 预测题二、实验、小测二 |
-| 23 | 越靠近谷底，均方误差的坡越平（梯度趋于 0）；平均绝对误差的坡在谷底附近不变平（梯度分段为常数），谷底是尖角 | 定论 | [fit.md](../fit.md) 第 11 条 (g)（均方误差）；推导 F（平均绝对误差） | 推导 | 正文细究、实验的 `LabNote` |
-| 24 | Huber 损失：误差小时按平方，误差大时按绝对值（线性）涨，对离群点没有均方误差敏感 | 定论 | PyTorch `nn.HuberLoss` 文档，<https://docs.pytorch.org/docs/2.15/generated/torch.nn.HuberLoss.html>：「Creates a criterion that uses a squared term if the absolute element-wise error falls below delta」「the delta-scaled L1 region makes the loss less sensitive to outliers than MSELoss」 | 开 | 正文细究 |
-| 25 | 最小二乘对离群点很敏感，一两个离群点就能把结果带偏 | 定论 | NIST e-Handbook §4.1.4.1 Linear Least Squares Regression，<https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm>：「it is very sensitive to the presence of unusual data points in the data used to fit a model.」「One or two outliers can sometimes seriously skew the results of a least squares analysis.」；d2l §2.1.3.3：「a mean follows one enormous value, and a median ignores it.」 | 开 | 片子 `outlier`、`pull`；正文「代价和失效方式」；小测二 |
-| 26 | 离群点：离同一批数据里别的值特别远的观测；离群点常常是坏数据（比如记错的） | 定论 | NIST e-Handbook §7.1.6 What are outliers in the data?，<https://www.itl.nist.gov/div898/handbook/prc/section1/prc16.htm>：「An _outlier_ is an observation that lies an abnormal distance from other values in a random sample from a population.」「Of course, outliers are often bad data points.」 | 开 | 片子 `outlier`；正文；术语 |
+| 21 | 平均绝对误差：一个点落到最好的那条直线下面以后，再往下挪多远，最好的直线都不变 | 定论 | 推导 H | 推导 | 预测题二、细究、正文；术语「平均绝对误差」 |
+| 22 | 本课实验二：最右边的点往下挪 5，均方误差最好的直线斜率从 1.473 降到 0.651；平均绝对误差最好的直线先跟着转，点挪过 0.44（0.4441，滑条一格 0.1，所以滑条上从 0.5 起）后斜率停在 1.302（从 1.500 降下来），之后不变。挪 0 时两条线的斜率 1.473 和 1.500，只是这一组数据上的结果 | 定论 | `loss.ts`：`outlierFits`、`ABS_SETTLES`、`ABS_FINAL`、`SQUARE_FINAL`、`DROPS`；测试逐个滑条值检查，并断言 `DROPS` 里第一个不小于 `ABS_SETTLES` 的值是 0.5 | 代码 | 预测题二、实验、小测二、正文 |
+| 23 | 越靠近谷底，均方误差的碗越平缓（梯度趋于 0）；平均绝对误差的地形由平面拼成，每一块上倾斜的方向和大小都不变（梯度分段为常数），一直到谷底都不变缓；走到折线上，倾斜会突然变（不可导），谷底是尖角 | 定论 | [fit.md](../fit.md) 第 11 条 (g)（均方误差）；推导 F（平均绝对误差）；d2l §2.1.3.3：「Because \|ŷ − y\| has a sharp corner at zero where its derivative jumps between −1 and +1,」 | 推导 | 正文细究、实验的 `LabNote` |
+| 24 | Huber 损失：误差小时按平方，误差大时按绝对值（线性）涨，对离群点没有均方误差敏感；平方的那一段让它在误差为 0 附近是光滑的；因为绝对值在 0 处有尖角，实际中常用它做折中 | 定论 | PyTorch `nn.HuberLoss` 文档，<https://docs.pytorch.org/docs/2.15/generated/torch.nn.HuberLoss.html>：「Creates a criterion that uses a squared term if the absolute element-wise error falls below delta」「the delta-scaled L1 region makes the loss less sensitive to outliers than MSELoss」「while the L2 region provides smoothness over L1Loss near 0.」（2026-12-08 修订时打开）；d2l §2.1.3.3：「Because \|ŷ − y\| has a sharp corner at zero where its derivative jumps between −1 and +1,」「practitioners often use the Huber loss, which splices a quadratic bowl for small residuals」 | 开 | 正文细究 |
+| 25 | 最小二乘对离群点很敏感，一两个离群点就能把结果带偏 | 定论 | NIST e-Handbook §4.1.4.1 Linear Least Squares Regression，<https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm>：「it is very sensitive to the presence of unusual data points in the data used to fit a model.」「One or two outliers can sometimes seriously skew the results of a least squares analysis.」；d2l §2.1.3.3：「a mean follows one enormous value, and a median ignores it.」 | 开 | 片子 `outlier`、`pull`；正文「代价和失效方式」（「就可能……拉走」）；术语「离群点」（「可能被它明显拉走」）；小测二 |
+| 26 | 离群点：离同一批数据里别的值特别远的观测；离群点常常是坏数据。「记错了的数据」是课文举的例子，不是 NIST 的话：NIST 只说「often bad data points」；「记错」对应 d2l 说的 corrupted label / corrupted measurements | 定论 | 定义和「坏数据」：NIST e-Handbook §7.1.6 What are outliers in the data?，<https://www.itl.nist.gov/div898/handbook/prc/section1/prc16.htm>：「An _outlier_ is an observation that lies an abnormal distance from other values in a random sample from a population.」「Of course, outliers are often bad data points.」。例子：d2l §2.1.1.3：「so a single corrupted label can dominate the fit.」；§2.1.3.3：「If occasional corrupted measurements produce wild outliers,」（2026-12-08 修订时打开） | 开 | 片子 `outlier`；正文；术语 |
 | 27 | 选哪种损失，就定了模型去预测 y 的哪个统计量（平方对应均值，绝对值对应中位数）；换了损失，最好的参数可能跟着变 | 定论 | d2l §2.1.3.3：「Choosing a loss therefore means choosing which statistic of y the model predicts, whatever the noise turns out to be.」；本课数据上两条最好的直线不同（第 18 条） | 开 | 片子 `choose`；小测二的解释；小结 |
 | 28 | y 换单位（乘 c），每个误差乘 c，均方误差乘 $c^2$（米换厘米，乘 10000） | 定论 | 推导 B | 推导 | 正文「代价和失效方式」 |
 | 29 | 训练数据上的损失低，不等于在新数据上准：把训练误差压到 0，可能让新数据上的预测更差 | 定论 | d2l §2.6.2 Underfitting and Overfitting，<https://d2l.ai/chapter_linear-regression/generalization.html>：「driving training error to zero can make predictions on new data _worse_」 | 开 | 正文「代价和失效方式」 |
 | 30 | 片子里的离群点（第 6 个点抬高 3）：对原来那条最好的直线，它的误差平方是另外 11 个点之和的 13.46 倍（「十三倍多」），绝对值是 1.33 倍（「一点三倍」）；按均方误差重新找谷底，直线整条往上（b 从 0.556 到 0.832） | 定论 | `loss.ts` 的 `filmOutlier`；`film.test.ts` | 代码 | 片子 `huge`、`pull`、`absless` |
 | 31 | 片子里的其他数：第 1–3 章那条直线 (0.9, 1.2) 的误差直接平均 −0.221、均方误差 0.3414；第 4 章拧过的四个位置的均方误差 5.023、0.8775、0.7869、0.3414；加粗的等高线 1.059；谷底 0.059（0.05942 取三位） | 定论 | `Film.tsx` 的 `FILM_NUMBERS`，由 `loss.ts`、`descent.ts` 的函数算 | 代码 | 片子画面 |
 | 32 | 小测一的算术：12 个 0.3 的误差，均方误差 0.09、平均绝对误差 0.3；11 个 0 加 1 个 2，均方误差 4/12 ≈ 0.333、平均绝对误差 2/12 ≈ 0.167 | 定论 | 推导 B；`loss.test.tsx` 最后一条 | 推导 | 小测一 |
-| 33 | 回想题：学习改的是参数（旋钮的值）；数据和函数的形式不变 | 定论 | 第 2 条（训练是对参数求最优）；OUTLINE `fit/model`「「学习」到底在改什么」 | 开 | 回想题（按大纲出，`fit/model` 合并后要对一遍） |
+| 33 | 回想题：学习改的是参数（旋钮的值）；数据和函数的式子（形式）不变 | 定论 | 第 2 条（训练是对参数求最优）；OUTLINE `fit/model`「「学习」到底在改什么」 | 开 | 回想题（按大纲出，`fit/model` 合并后要对一遍） |
+| 34 | 本课实验二，点挪过 0.44 以前：平均绝对误差最好的直线一直穿过被挪的点和从左数第 3 个点（x = 0.67），绕第 3 个点转，点每挪 1 斜率降 1/(2.91 − 0.67) = 0.446；均方误差的线每挪 1 斜率降 (x₁₂ − x̄)/Σ(x − x̄)² = 0.164（推导 G）。所以挪得不远时平均绝对误差的线转得更快（挪 0.1：−0.045 对 −0.016；挪 0.4：−0.179 对 −0.066）。转着的线在挪 0.44 时碰到第 8 个点，之后停在穿过第 3、第 8 个点的线上 | 定论 | `loss.ts`：`ABS_PIVOT`、`ABS_RATE`、`SQUARE_RATE`、`ABS_MEETS`；推导 I；`loss.test.tsx`「before it stops…」逐个滑条值检查 | 代码 | 正文、预测题二的解释、细究「为什么一个跟着走、一个停住」、`OutlierLab` 的 `LabNote`、小结 |
+| 35 | 梯度下降每一步按损失在当前位置的梯度走：梯度给出往哪边斜（上升最快的方向）、斜多少 | 定论 | [fit.md](../fit.md) 第 1、2 条 | 开 | 正文细究（「下一节的梯度下降，每一步就是看地形在脚下往哪边斜、斜多少来走的」） |
 
 ### 推导 A：误差直接平均
 
@@ -79,6 +81,10 @@ $\partial L/\partial b=\frac2n\sum(wx_i+b-y_i)=0 \Rightarrow b=\bar y-w\bar x$�
 
 设挪了 d 时最好的直线是 $\ell$，点 k 在它下面：$\hat y_k(\ell)\gt y_k-d$。再往下挪 $\delta\gt0$：对 $\ell$，第 k 项正好多出 $\delta$；对任何直线 $m$，$\lvert \hat y_k(m)-(y_k-d-\delta)\rvert\le \lvert\hat y_k(m)-(y_k-d)\rvert+\delta$（三角不等式），别的项不变。所以 $\ell$ 的总和多 $\delta/n$，任何别的直线最多多 $\delta/n$，$\ell$ 仍然最好。实验里点挪到 $d^*$ = 0.44（点落到最终那条线 (1.302, 0.698) 下面的距离，`ABS_SETTLES`）以前，最好的直线穿过第 3 个点和这个点本身、跟着转；之后停在 (1.302, 0.698)。
 
+### 推导 I：停住以前，平均绝对误差的线转得更快
+
+挪 0 时最好的直线穿过第 3 个点和第 12 个点（被挪的点，`BEST_ABS.through` = [2, 11]）。挪 d 以后，穿过这两个点的直线斜率是 $(y_{12}-d-y_3)/(x_{12}-x_3)$，对 d 的变化率是 $-1/(x_{12}-x_3) = -1/2.24 = -0.446$。测试逐个滑条值（0.1–0.4）检查：最好的直线一直是穿过这两个点的那条，斜率是 d 的一次函数，降得比均方误差的线（$-(x_{12}-\bar x)/S_{xx} = -0.164$，推导 G）快。被挪的点挪到 $d^*$ = 0.4441 时，它正好落在穿过第 3、第 8 个点的直线 (1.302, 0.698) 上，转着的线和这条线重合；再往下挪，点在这条线下面，由推导 H，线不再动。
+
 ## 课文对照
 
 | 课文、片子、画面里的说法 | 条目 |
@@ -94,11 +100,11 @@ $\partial L/\partial b=\frac2n\sum(wx_i+b-y_i)=0 \Rightarrow b=\bar y-w\bar x$�
 | 谷底的均方误差 0.059 不是零，最好的直线也有误差 | 11、18、31 |
 | 最小二乘、公式解、谷底误差加起来为 0、处处可导、正态噪声与最大似然、½ | 12–16 |
 | 数据是怎么生成的 | 17 |
-| 预测题一：一个点也没穿过，最近 0.027；两点直线最好 0.0621 | 18 |
-| 平均绝对误差的地形是折的、谷底尖、坡不变平；66 条两点直线里挑 | 19、23 |
-| 离群点、平方让它说了算、一个点的平方是另外 11 个之和的 13 倍多、绝对值 1.3 倍、直线被往上拉 | 8、25、26、30 |
-| 预测题二、实验二：均方误差的线一直跟着走，平均绝对误差的线 0.44 以后停住 | 20、21、22 |
-| Huber 损失 | 24 |
+| 预测题一：一个点也没穿过，最近 0.027；两点直线最好 0.0621；换成平均绝对误差，一定有一条穿过两个点的最好的直线 | 18、19 |
+| 平均绝对误差的地形是折的、谷底尖、到谷底都不变缓；66 条两点直线里挑；梯度下降看脚下往哪斜、斜多少 | 19、23、35 |
+| 离群点（记错的数据是举例）、平方让大的误差在损失里占大头、一个点的平方是另外 11 个之和的 13 倍多、绝对值 1.3 倍、直线被往上拉 | 8、25、26、30 |
+| 预测题二、实验二：均方误差的线一直跟着走；平均绝对误差的线挪得不远时转得更快，挪过 0.44（滑条上从 0.5 起）以后停住 | 20、21、22、34 |
+| Huber 损失：谷底附近光滑、对离群点不那么敏感，因尖角而常用 | 24 |
 | 选损失就是定什么样的错更要紧；换了损失最好的直线可能变 | 27、18 |
 | 单位换算，均方误差乘 10000 | 28 |
 | 损失只量这一批数据 | 29 |

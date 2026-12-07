@@ -11,6 +11,9 @@ import { f3, fLoss } from "./format"
 import { isolines, sampleGrid } from "./isolines"
 import {
   ABS_FINAL,
+  ABS_MEETS,
+  ABS_PIVOT,
+  ABS_RATE,
   ABS_SETTLES,
   BEST_ABS,
   BEST_MEAN_ERROR,
@@ -24,7 +27,9 @@ import {
   NEAREST,
   OUTLIER,
   SQUARE_FINAL,
+  SQUARE_RATE,
   START,
+  X_MEAN,
   THROUGH_TWO,
   W_RANGE,
   bestAbs,
@@ -217,6 +222,41 @@ describe("the second experiment: one point moved far", () => {
     expect(lossValue("absW0")).toBe(f3(BEST_ABS.w))
     expect(lossValue("absWStop")).toBe(f3(ABS_FINAL.w))
     expect(lossValue("squareWMax")).toBe(f3(SQUARE_FINAL.w))
+  })
+
+  it("before it stops, the absolute-error line passes through the moved point and turns faster than the squared-error one", () => {
+    const k = OUTLIER.index
+    const w0 = outlierFits(0)
+    expect(BEST_ABS.through).toContain(k)
+    // the rate the text gives for each line, per unit of drop
+    const sxx = XS.reduce((s, x) => s + (x - X_MEAN) ** 2, 0)
+    close(SQUARE_RATE, (XS[k] - X_MEAN) / sxx, 1e-12)
+    close(ABS_RATE, 1 / (XS[k] - XS[ABS_PIVOT]), 1e-12)
+    expect(ABS_RATE).toBeGreaterThan(2.5 * SQUARE_RATE)
+    let checked = 0
+    for (const d of DROPS) {
+      if (d <= 0 || d >= ABS_SETTLES) continue
+      const f = outlierFits(d)
+      expect([...f.abs.through].sort((a, b) => a - b)).toEqual([ABS_PIVOT, k].sort((a, b) => a - b))
+      close(f.abs.w, w0.abs.w - ABS_RATE * d, 1e-9)
+      close(f.square.w, w0.square.w - SQUARE_RATE * d, 1e-9)
+      expect(w0.abs.w - f.abs.w).toBeGreaterThan(w0.square.w - f.square.w)
+      expect(outlierNote(d)).toContain("转得比均方误差的线还快")
+      checked++
+    }
+    expect(checked).toBe(4)
+    // the turning line reaches the pivot's partner exactly at ABS_SETTLES: the final line goes through the pivot and it
+    expect(ABS_FINAL.through).toContain(ABS_PIVOT)
+    close(errorsAt(ABS_FINAL.w, ABS_FINAL.b, droppedYs(ABS_SETTLES))[k], 0, 1e-9)
+    // as the text renders them
+    expect(lossValue("absRate")).toBe("0.446")
+    expect(lossValue("squareRate")).toBe("0.164")
+    expect(lossValue("absPivotNo")).toBe("3")
+    expect(lossValue("absMeetsNo")).toBe(String(ABS_MEETS + 1))
+    expect(lossValue("absMeetsNo")).toBe("8")
+    // the slider's first value past the stop is 0.5, as the text says
+    expect(DROPS.find((d) => d >= ABS_SETTLES)).toBe(0.5)
+    expect(outlierNote(0.5)).toContain("停在")
   })
 
   it("on every slider value the absolute-error line is the best, by a fine grid, and the only best of the two-point lines", () => {

@@ -36,8 +36,9 @@ import timing from "./timing.json"
  *   one point rises far (离群点, Term) → its square against the other eleven's, as two bars (13 倍多) → the line is
  *   pulled up (the old one stays dashed) → back to the old line, the same with absolute values (1.3 倍) → 选哪种损失
  *   = 什么样的错更要紧.
- * 6 接下来动手做什么          the closing card (fade): the two experiments and their goals left, the map right
- *   with a dot turning its way, knob by knob, to the bottom, and its mean squared error under it.
+ * 6 接下来动手做什么          the closing card (fade): the two experiments by their titles on the page, each with
+ *   its goals and what to watch, left; the map right with the dot of your line turning its way, knob by knob, to
+ *   the bottom, and its mean squared error under it.
  *
  * Every number on screen comes from @/widgets/fit/loss and descent, the lesson's own data and experiments;
  * film.test.ts checks the ones the narration says. Times come only from beats (b.*).
@@ -865,7 +866,7 @@ function ChapterFive({ t, b, still, now }: SceneProps) {
         })}
       </Svg>
       <T x={75} y={9.5} size={2.8} weight={600} o={during(t, b.say, b.outWord - 0.2)}>
-        平方让大的误差说了算
+        平方让大的误差在损失里占大头
       </T>
       <T x={75} y={14} size={2.6} o={during(t, b.cost, b.outWord - 0.2)}>
         这也是它的代价
@@ -960,20 +961,26 @@ function ChapterSix({ t, b, still }: StageProps) {
           {g.text}
         </T>
       ))}
-      <T x={5} y={33} size={2.8} anchor="start" weight={600} o={card * enter(t, b.exp2 - 0.2, 0.4)}>
+      <T x={8.6} y={30.5} size={2.4} anchor="start" weight={600} o={card * enter(t, b.watchNum - 0.2, 0.4)}>
+        盯住：<span style={{ color: SQ }}>损失的读数</span>
+        <span style={{ opacity: enter(t, b.watchDot - 0.1, 0.4) }}>
+          ，<span style={{ color: LINE_C }}>你在地形图上的位置</span>
+        </span>
+      </T>
+      <T x={5} y={37} size={2.8} anchor="start" weight={600} o={card * enter(t, b.exp2 - 0.2, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           2
         </span>
-        把最右边的点往下挪远
+        一个离得很远的点
       </T>
-      <T x={8.6} y={38} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.howMove - 0.3, 0.4)}>
+      <T x={8.6} y={41.5} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.dragDown - 0.3, 0.4)}>
+        把最右边的点往下挪远，
+      </T>
+      <T x={8.6} y={45.5} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.howMove - 0.3, 0.4)}>
         看两种损失下，最好的直线各怎么动
       </T>
-      <T x={5} y={47} size={2.8} anchor="start" weight={600} o={card * enter(t, b.watchNum - 0.2, 0.4)}>
-        盯住：<span style={{ color: SQ }}>损失的读数</span>
-        <span style={{ opacity: enter(t, b.watchDot - 0.1, 0.4) }}>
-          ，<span style={{ color: LINE_C }}>地形图上那个点</span>
-        </span>
+      <T x={8.6} y={49.5} size={2.4} anchor="start" weight={600} o={card * enter(t, b.watchSlope - 0.2, 0.4)}>
+        盯住：两条直线的斜率
       </T>
     </>
   )

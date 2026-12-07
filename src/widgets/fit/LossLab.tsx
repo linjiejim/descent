@@ -194,7 +194,7 @@ export function noteFor(method: Method, w: number, b: number): { tone: "neutral"
   if (method === "signed") {
     const m = meanError(w, b)
     if (Math.abs(m) < LOSS_GOALS.zero)
-      return { tone: "warn", text: `误差直接平均是 ${f3(m)}：正的和负的抵消了。这条线的均方误差却是 ${fLoss(sq)}。地形图上粗线上的每一点，误差平均都是 0。` }
+      return { tone: "warn", text: `误差直接平均是 ${f3(m)}：正的和负的抵消了。这条线的均方误差却是 ${fLoss(sq)}。地形图上粗线上的每一处，误差平均都是 0。` }
     return {
       tone: "neutral",
       text: `误差直接平均是 ${f3(m)}。${m < 0 ? "负数：负的误差压过了正的。" : "正数：正的误差压过了负的。"}这张图没有谷底：等高线是一排平行的直线，往左下拧，这个数一直变小，小于 0 也不停。`,
@@ -250,23 +250,23 @@ export function LossLab() {
       text: `拧到谷底：均方误差低于 ${fLoss(LOSS_GOALS.bottom)}（最低是 ${fLoss(MIN_SQUARE)}）`,
       met: j.bottom,
       status: `现在 ${fLoss(j.sq)}`,
-      hint: "山谷是斜的：只拧一个旋钮，很快就停在谷壁上。两个旋钮轮流拧，每次一点点，看地形图上的点往叉那里挪。",
+      hint: "山谷是斜的：只拧一个旋钮，很快就停在谷壁上。两个旋钮轮流拧，每次一点点，看地形图上的紫色圆点往叉那里挪。",
     },
     {
       id: "zero",
       text: `换成「${METHODS.signed.label}」，找一条往下斜（w 小于 0）的直线，让误差直接平均落在 ±${LOSS_GOALS.zero} 以内`,
       met: j.zero,
       status: `现在 w ${f3(w)}，误差直接平均 ${f3(j.signed)}，均方误差 ${fLoss(j.sq)}`,
-      hint: "地形图上那条粗线，线上每一点的误差平均都是 0。先把 w 拧到 0 以下，再拧 b，让点落到粗线上。",
+      hint: "地形图上那条粗线，线上每一处的误差平均都是 0。先把 w 拧到 0 以下，再拧 b，让紫色圆点落到粗线上。",
     },
   ]
 
   return (
     <Lab
       title="拧两个旋钮，找谷底"
-      hint="拧 w 和 b，看直线、每个点的误差和地形图上的点一起动。换一种合成方法，看地形变成什么样。"
+      hint="拧 w 和 b，看直线、每个点的误差和地形图上的紫色圆点一起动。换一种合成方法，看地形变成什么样。"
       onReset={reset}
-      actions={<Source kind="live" detail={`三种合成方法都由你的浏览器按公式当场算：${N} 个误差，直接平均、取绝对值再平均、平方再平均。数据是梯度下降一节的同一组 ${N} 个点，用固定随机种子生成；等高线由同一组数据算出。`} />}
+      actions={<Source kind="live" detail={`三种合成方法都由你的浏览器按公式当场算：${N} 个误差，直接平均、取绝对值再平均、平方再平均。数据是用固定随机种子生成的 ${N} 个点（下一节梯度下降也用这一组）；等高线由同一组数据算出。`} />}
     >
       <LabStage>
         <div className="@container">
@@ -288,7 +288,7 @@ export function LossLab() {
                 <Trail trail={trail} />
               </LandscapeMap>
               <figcaption className="mt-1 text-caption text-muted-foreground">
-                {method === "signed" ? "误差直接平均的等高线：粗线上处处是 0，没有谷底" : `${METHODS[method].name}的等高线（叉是谷底），紫线是你拧过的路`}
+                {method === "signed" ? "误差直接平均的等高线：粗线上处处是 0，没有谷底" : `${METHODS[method].name}的等高线（叉是谷底）；紫色圆点是你现在的位置，紫线是你拧过的路`}
               </figcaption>
             </figure>
           </div>

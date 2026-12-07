@@ -81,6 +81,15 @@ describe("损失 film: the numbers on screen are the lesson's", () => {
     expect(line("todo2").text).toContain("最右边的点往下挪远")
   })
 
+  it("what to watch is named per experiment, and 点 means a data point throughout", () => {
+    const w = line("watch").text
+    expect(w).toContain("第一个盯住损失的读数")
+    expect(w).toContain("你在地形图上的位置")
+    expect(w).toContain("第二个盯住两条直线的斜率")
+    // the map's dot is never called 点 in the narration: only the data's points are
+    for (const l of script.lines) expect(l.text).not.toMatch(/地形图上(的|那个)?点/)
+  })
+
   it("the poster is the squares on the errors, before they fly off", () => {
     const b = film.timing.beats
     expect(film.poster).toBeGreaterThan(b.areaWord)

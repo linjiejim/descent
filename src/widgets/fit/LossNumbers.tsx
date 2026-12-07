@@ -1,6 +1,6 @@
 import { BEST, N } from "./descent"
 import { f3, fLoss } from "./format"
-import { ABS_FINAL, ABS_SETTLES, BEST_ABS, FLAT, LOSS_GOALS, MIN_ABS, MIN_SQUARE, NEAREST, OUTLIER, SQUARE_FINAL, START, THROUGH_TWO, Y_MEAN, filmOutlier, meanSqError, outlierFits } from "./loss"
+import { ABS_FINAL, ABS_MEETS, ABS_PIVOT, ABS_RATE, ABS_SETTLES, BEST_ABS, FLAT, LOSS_GOALS, MIN_ABS, MIN_SQUARE, NEAREST, OUTLIER, SQUARE_FINAL, SQUARE_RATE, START, THROUGH_TWO, Y_MEAN, filmOutlier, meanSqError, outlierFits } from "./loss"
 
 /*
  * Numbers the 「损失」 text quotes, rendered from the same data as its experiments, so the prose cannot drift from
@@ -39,6 +39,11 @@ function values(): Record<string, string> {
     absW0: f3(start.abs.w),
     absWStop: f3(ABS_FINAL.w),
     absSettles: ABS_SETTLES.toFixed(2),
+    /** before it stops: the slope change per unit of drop, and the points (counted from the left, from 1) */
+    absRate: f3(ABS_RATE),
+    squareRate: f3(SQUARE_RATE),
+    absPivotNo: String(ABS_PIVOT + 1),
+    absMeetsNo: String(ABS_MEETS + 1),
     // the film's far point
     filmSquareShare: String(Math.round(film.squareShare)),
     filmAbsShare: film.absShare.toFixed(1),

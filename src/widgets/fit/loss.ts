@@ -174,6 +174,18 @@ export const ABS_FINAL = outlierFits(OUTLIER.max).abs
 export const ABS_SETTLES = YS[OUTLIER.index] - (ABS_FINAL.w * XS[OUTLIER.index] + ABS_FINAL.b)
 export const SQUARE_FINAL = outlierFits(OUTLIER.max).square
 
+/**
+ * Before it stops, the absolute-error line turns faster than the squared-error one. At the start it passes through
+ * the moved point and one other (the pivot); until the drop reaches ABS_SETTLES it keeps passing through both, so
+ * it turns about the pivot: its slope falls by 1 / (x_moved − x_pivot) per unit of drop. The squared-error slope
+ * falls by (x_moved − x̄) / Σ(x − x̄)² per unit (推导 G). The tests check both against every slider value.
+ */
+export const ABS_PIVOT = BEST_ABS.through[0] === OUTLIER.index ? BEST_ABS.through[1] : BEST_ABS.through[0]
+export const ABS_RATE = 1 / (XS[OUTLIER.index] - XS[ABS_PIVOT])
+export const SQUARE_RATE = (XS[OUTLIER.index] - X_MEAN) / XS.reduce((s, x) => s + (x - X_MEAN) ** 2, 0)
+/** The point the turning line reaches at ABS_SETTLES, the other one the final line passes through. */
+export const ABS_MEETS = ABS_FINAL.through[0] === ABS_PIVOT ? ABS_FINAL.through[1] : ABS_FINAL.through[0]
+
 // ---------- the film's outlier: a different point, moved up ----------
 
 /**

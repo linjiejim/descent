@@ -8,7 +8,8 @@ import { DATA_FRAME, clampPx, clippedPath, scales } from "./plots"
 /*
  * 「一个离得很远的点」: drag the rightmost point down and refit. Two best lines on the same points: the one with the
  * smallest mean squared error (closed form) and the one with the smallest mean absolute error (through the best pair
- * of points). The first follows the point all the way; the second follows it a little, then stops.
+ * of points). The first follows the point all the way; the second, passing through the point, turns faster at
+ * first, then stops once the point is below it.
  */
 
 export const LINE_COLOR = { square: trace.loss, abs: trace.second } as const
@@ -87,9 +88,9 @@ function Slopes({ drop }: { drop: number }) {
 export function outlierNote(drop: number): string {
   const now = outlierFits(drop)
   const start = outlierFits(0)
-  if (drop === 0) return `两条线差不多重合：没有离得远的点时，两种损失挑出来的最好的直线很接近（斜率 ${f3(start.square.w)} 和 ${f3(start.abs.w)}）。把点往下挪。`
+  if (drop === 0) return `两条线差不多重合：这组数据没有离得远的点，两种损失挑出来的直线很接近（斜率 ${f3(start.square.w)} 和 ${f3(start.abs.w)}）。把点往下挪。`
   const sq = `均方误差的线斜率从 ${f3(start.square.w)} 变成 ${f3(now.square.w)}`
-  if (drop < ABS_SETTLES) return `挪了 ${fDrop(drop)}。${sq}；平均绝对误差的线也跟着转了一点，从 ${f3(start.abs.w)} 变成 ${f3(now.abs.w)}。再往下挪。`
+  if (drop < ABS_SETTLES) return `挪了 ${fDrop(drop)}。${sq}；平均绝对误差的线还穿过这个点，转得比均方误差的线还快，从 ${f3(start.abs.w)} 变成 ${f3(now.abs.w)}。再往下挪。`
   return `挪了 ${fDrop(drop)}。${sq}，还在跟着点走；平均绝对误差的线停在斜率 ${f3(now.abs.w)}，这个点再往下挪，它也不动了。`
 }
 
@@ -102,7 +103,7 @@ export function OutlierLab() {
       title="一个离得很远的点"
       hint="把最右边的点往下挪，看两种损失下最好的直线各怎么动。"
       onReset={() => setDrop(0)}
-      actions={<Source kind="live" detail="两条线都由你的浏览器当场算：均方误差最小的直线用公式直接解出；平均绝对误差最小的直线，在穿过某两个点的 66 条直线里挑（最好的一条一定在其中）。其余 11 个点是梯度下降一节的同一组数据。" />}
+      actions={<Source kind="live" detail="两条线都由你的浏览器当场算：均方误差最小的直线用公式直接解出；平均绝对误差最小的直线，在穿过某两个点的 66 条直线里挑（最好的一条一定在其中）。其余 11 个点和上一个实验的数据相同。" />}
     >
       <LabStage>
         <div className="@container">
