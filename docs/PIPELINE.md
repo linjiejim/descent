@@ -33,7 +33,10 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
 - `src/curriculum/curriculum.ts`：不改。标题、摘要、时长、关键词要改的，写进交付说明，主理人合并时改。
 - `public/og/`：不跑 `npm run og`，不提交这个目录。`src/tests/seo.test.ts` 里「share cards」那一条在分支上会失败，是预期的，主理人合并后统一重画。
 - `package.json`：不加依赖，不加脚本。缺什么先在交付说明里提。
-- 不下载数据集和文件。要真实数据集的实验，先用合成数据或当场算的数据做；非真实数据不可的，在交付说明里写明，主理人去问 Jim。查资料时打开网页读（WebSearch、WebFetch）不受限。
+- 不下载数据集和文件。已经有的两份（2026-12-07 Jim 批准下载，`scripts/data/corpus/fetch.sh` 记着来源和校验和）：
+  - **唐诗**：`public/data/corpus/tang-wujue.json`（五言绝句 3656 首）、`tang-wulv.json`（五言律诗 13934 首），简体，`poems` 是 `[作者, 题目, 正文]`，说明见 `scripts/data/corpus/tang_wuyan.py`。全课「我的模型」最后要会写五言诗，用的就是它。注意是《全唐诗》的版本（如《静夜思》是「床前看月光……举头望山月」），引用时按这个版本，不要按课本版本改。
+  - **MNIST**：原始文件在 `/Users/jim/Code/descent/.cache/datasets/mnist/`（不入库）。要用的课自己写处理脚本（`scripts/data/<章>/`），只把需要的一小份（几千张以内、可以缩小）写进 `public/data/<章>/`。
+  - 别的真实数据集，先用合成数据或当场算的数据做；非真实数据不可的，在交付说明里写明，主理人去问 Jim。查资料时打开网页读（WebSearch、WebFetch）不受限。
 - Python 用 `/Users/jim/Code/descent/.venv/bin/python`（有 PyTorch 2.15、numpy），离线算的数据脚本放 `scripts/data/<章>/`，带种子，能重跑出同样的文件。
 - 录真实大模型调用：密钥在 `~/jim-skills/.secrets/descent-llm.env`（DeepSeek 的 OpenAI 兼容接口），用时 `set -a; source …; set +a`，并用 `DESCENT_LLM_MODEL=deepseek-flash` 覆盖文件里拼错的模型名。密钥的值不进对话、日志、提交。录制脚本照 `scripts/data/agent/` 的写法，原始记录入库。
 - **先不配音**（2026-12-07 Jim 定的）：片子照写照画，时间轴用 `npm run films:draft` 估算，不跑 `npm run films build`，不碰 MiniMax。
