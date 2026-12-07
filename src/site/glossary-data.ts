@@ -147,4 +147,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "交叉熵", en: "Cross-entropy", text: "用预报的概率算信息量，再按实际分布加权平均。固定实际分布时，分数越低越好，最低是实际分布的熵，在预报和实际分布一致时取到。实际出现的结果被报成概率 0，交叉熵就是无穷大。", lesson: "math/logs-entropy" },
   { term: "KL 散度", en: "KL divergence", text: "固定实际分布 p，用猜测 q 算的交叉熵，比用 p 自己算的熵多多少。总是不小于 0，只有 q 等于 p 时是 0；p 和 q 对调，数一般不同。", lesson: "math/logs-entropy" },
   // ---- end math/logs-entropy ----
+  // ---- 预备 数学补给（math）· statistics ----
+  { term: "总体", en: "Population", text: "想知道的那一整类东西，多到测不完，比如某一类题的全部。总体上的那个数（比如模型在这类题上的正确率）叫真值。", lesson: "math/statistics" },
+  { term: "样本", en: "Sample", text: "从总体里抽出来、真正测了的那一部分，比如考了的 100 道题。", lesson: "math/statistics" },
+  { term: "估计", en: "Estimate", text: "在样本上算出来、用来推断总体的数，比如 100 道题上的正确率。换一批样本，估计多半会变。", lesson: "math/statistics" },
+  { term: "标准误", en: "Standard error, SE", text: "估计的标准差：同样的做法反复抽样，估计一般散开多少；没有抽样偏差时，也就是估计一般偏离真值多少。n 道题上的正确率，标准误是 √(p(1−p)/n)：题数变成 4 倍，它才减半。", lesson: "math/statistics" },
+  { term: "置信区间", en: "Confidence interval, CI", text: "给估计加的一个范围。常用的 95% 置信区间是估计 ± 1.96 个标准误；95% 说的是这种做法：反复随机抽样、每次都这样画，长远看约 95% 的区间盖住真值。手上这一个盖没盖住，从它自己看不出来。", lesson: "math/statistics" },
+  { term: "抽样偏差", en: "Sampling bias", text: "抽样时总体里有的部分更容易被抽到，估计整体偏向一边。加大样本消除不了它，只会让置信区间更窄、更稳地错过真值。", lesson: "math/statistics" },
+  { term: "中心极限定理", en: "Central limit theorem", text: "从同一个总体里独立地随机抽出许多数求平均，抽得越多，平均值的分布越接近正态分布（钟形）。95% 置信区间里的 1.96 就是从正态分布来的。", lesson: "math/statistics" },
+  // ---- end math/statistics ----
 ]
