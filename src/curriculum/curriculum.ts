@@ -67,7 +67,7 @@ export const STAGES: Stage[] = [
         icon: TrendingDown,
         lessons: [
           { slug: "model", title: "模型就是带旋钮的函数", summary: "模型是一个带参数的函数，学习就是在改这些参数。", level: "入门", minutes: 10, keywords: ["模型", "model", "参数", "parameter", "线性回归", "linear regression"] },
-          { slug: "loss", title: "损失", summary: "把「错了多少」变成一个数，训练才有一个可以追的目标。", level: "入门", minutes: 10, keywords: ["损失", "loss", "均方误差", "MSE", "损失函数", "loss function"] },
+          { slug: "loss", title: "损失", summary: "把「错了多少」变成一个数，训练才有一个可以追的目标。", level: "入门", minutes: 10, keywords: ["损失", "loss", "均方误差", "MSE", "损失函数", "loss function", "平均绝对误差", "MAE", "离群点", "outlier", "损失地形", "loss landscape", "最小二乘"] },
           { slug: "gradient-descent", title: "梯度下降", summary: "沿着损失下降最快的方向一步步修改参数，步子大小由学习率决定。", level: "基础", minutes: 10, keywords: ["梯度下降", "gradient descent", "学习率", "learning rate", "收敛", "convergence"] },
           { slug: "sgd", title: "小批量与随机性", summary: "每步只用一小批数据估计梯度，噪声换来速度，也照样能学会。", level: "基础", minutes: 10, keywords: ["小批量", "mini-batch", "随机梯度下降", "SGD", "batch size", "epoch"] },
         ],

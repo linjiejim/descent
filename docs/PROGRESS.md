@@ -13,7 +13,7 @@
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `math/vectors` | 向量与点积 | 在写 | 试点 |
+| `math/vectors` | 向量与点积 | 已合（片子未配音） | 试点；核查 19 条，无事实错误；回想题按大纲出，start/play 合并后对一遍 |
 | `math/matrices` | 矩阵 | 待写 |  |
 | `math/derivatives` | 导数 | 待写 |  |
 | `math/chain-rule` | 偏导、梯度与链式法则 | 待写 |  |
@@ -27,7 +27,7 @@
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
 | `fit/model` | 模型就是带旋钮的函数 | 待写 |  |
-| `fit/loss` | 损失 | 在写 | 试点 |
+| `fit/loss` | 损失 | 已合（片子未配音） | 试点；核查 20 条，无事实错误；回想题按大纲出，fit/model 合并后对一遍 |
 | `fit/gradient-descent` | 梯度下降 | 已合（已配音） | 样板课 |
 | `fit/sgd` | 小批量与随机性 | 待写 |  |
 | `generalize/classification` | 从数字到类别 | 待写 |  |
