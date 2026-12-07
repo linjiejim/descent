@@ -126,4 +126,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "矩阵乘法", en: "Matrix multiplication", text: "A 乘 B：结果第 i 行第 j 列，是 A 的第 i 行和 B 的第 j 列的点积，所以 A 的列数要等于 B 的行数。把一批向量并排成 B 的各列，就是一次乘一整批；向量竖着写时，接连两次变换合成一个矩阵，后做的写在左边（第一步出来几个数，第二步要进几个数）。一般不能交换顺序，也不是对应位置相乘。", lesson: "math/matrices" },
   { term: "转置", en: "Transpose", text: "把矩阵的行和列对调，记作 Wᵀ。向量竖着写时是 Wx（每一行和向量点积），横着写时是 xWᵀ（每一列和向量点积），算的是同一串数。", lesson: "math/matrices" },
   // ---- end math/matrices ----
+  // ---- 预备 数学补给（math）· derivatives ----
+  { term: "斜率", en: "Slope", text: "直线往右挪一段时升高了多少，除以挪的距离。为正时往右上斜，为负时往右下斜，为 0 时是水平的。", lesson: "math/derivatives" },
+  { term: "割线", en: "Secant line", text: "曲线上两点的连线。它的斜率是这两点之间函数值的变化 ÷ 横坐标的变化。", lesson: "math/derivatives" },
+  { term: "导数", en: "Derivative", text: "函数在一点的变化率：挪 h，函数值的变化 ÷ h，h 从两边趋于 0 时挤向的那个数，也就是切线的斜率。为负时往右挪一点点函数值变小，为正时往左挪一点点变小。", lesson: "math/derivatives" },
+  { term: "切线", en: "Tangent line", text: "过曲线上一点、斜率等于这一点导数的直线。挪得足够近时，那一小段曲线几乎和它重合；挪远了，曲线会离开它。", lesson: "math/derivatives" },
+  { term: "局部最低点", en: "Local minimum", text: "比附近都低、但不一定是整条曲线最低的点。光滑曲线在这里导数为 0；可导数为 0 的点也可能是山顶，或者只是平一下。", lesson: "math/derivatives" },
+  // ---- end math/derivatives ----
 ]
