@@ -225,4 +225,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "混淆矩阵", en: "Confusion matrix", text: "把预测按「真实是哪一类」和「判成哪一类」分格计数的表。两类时四格：抓到的 TP、冤枉的 FP、漏掉的 FN、判对的反例 TN。", lesson: "generalize/train-val-test" },
   { term: "数据污染", en: "Data contamination", text: "测试题或它的原文被收进了训练数据。有些大模型用网上的数据训练，基准的题目要是被收进了训练数据，测出来的分数可能因此偏高。", lesson: "generalize/train-val-test" },
   // ---- end generalize/train-val-test ----
+  // ---- 2.1 从神经元到网络（neurons）· depth ----
+  { term: "宽度", en: "Width", text: "一层里神经元的个数。只有一层时，每个 ReLU 神经元在输入平面上留下一道直的折痕，宽度就是折痕的条数。", lesson: "neurons/depth" },
+  { term: "深度", en: "Depth", text: "输入和输出之间有几层神经元（这门课数隐藏层；有的书把输出层也算进去）。后面的层在前面层折过的空间上再折，最多能切出的块数可以随层数按指数增长；2019 年的一篇论文发现，常见的初始化下平均块数远到不了这个上限，他们的实验里训练以后也一样。", lesson: "neurons/depth" },
+  { term: "折痕", en: "Bent hyperplane", text: "这门课的叫法：一个 ReLU 神经元的加权求和正好等于零的那些输入，两侧一边输出 0、一边原样输出。第一层的折痕是直线；后面各层的折痕画回输入平面上，只在碰到前面层的折痕时拐弯。", lesson: "neurons/depth" },
+  { term: "线性区域", en: "Linear region", text: "ReLU 网络的输出是一个平面（一次函数）的一块输入。折痕把输入空间切成很多这样的块，分界线在每一块里是一段直线。", lesson: "neurons/depth" },
+  { term: "万能近似定理", en: "Universal approximation theorem", text: "一层隐藏层只要神经元够多，就能在一块有界的范围里把任何连续函数逼近到任意精度；ReLU 也适用。它不保证要多少个神经元，也不保证训练找得到那组权重。", lesson: "neurons/depth" },
+  // ---- end neurons/depth ----
 ]
