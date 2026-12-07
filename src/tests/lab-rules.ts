@@ -23,7 +23,7 @@ export function checkReferences(container: HTMLElement): string[] {
  * Lessons whose text is only there to prove the MDX pipeline. They are held to "renders, no broken text, has its
  * quiz", and need no film. Remove a lesson from the list when its real text lands.
  */
-export const PLACEHOLDERS = new Set(["start/play"])
+export const PLACEHOLDERS = new Set<string>()
 
 /**
  * Written lessons that open without a film, on purpose. 「先玩五分钟」is the course's first page: the reader plays
