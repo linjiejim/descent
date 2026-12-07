@@ -1,0 +1,157 @@
+/*
+ * npm run films:draft src/films/<chapter>/<lesson> [more dirs…]
+ *
+ * A film without its voice yet: writes timing.json from film.json with every time *estimated* from the text,
+ * and an audio.mp3 of silence just as long, so the kit's player (whose clock is the audio element) plays the
+ * picture and the captions as they will run once the voice is recorded.
+ *
+ * The estimate is fitted on the three films that were voiced (Chinese (Mandarin)_Sincere_Adult, speed 1.0):
+ * a line lasts 0.171 s per spoken character, 0.518 s per comma-like pause and 0.587 s per sentence end, less
+ * 0.303 s; across their 79 lines the error is 0.57 s rms, 1.7 s at worst. A beat is placed inside its line the way
+ * `jim-learn-films build` places it when the voice's pauses aren't found: by character position, with the pauses
+ * at the commas. timing.json says `"draft": true`; the page tells the reader the voice is still to come.
+ *
+ * Recording the voice later is `npm run films build <dir>` (MiniMax, see docs/AUTHORING.md): it overwrites both
+ * files, every time moves a little, and the stage follows because it only reads beats. Look at the frames again.
+ *
+ * Needs ffmpeg for the silence. Same checks as the real build: ids and beat names unique, each beat's words found.
+ */
+import { execFileSync } from "node:child_process"
+import { readFileSync, writeFileSync } from "node:fs"
+import path from "node:path"
+
+const PER_CHAR = 0.171
+const PER_PAUSE = 0.518
+const PER_END = 0.587
+const CONST = -0.303
+const PAUSES = "，、：；,;:"
+const ENDS = "。！？!?"
+const PUNCT = PAUSES + ENDS + "."
+
+interface Line {
+  id: string
+  text: string
+  caption?: string
+  beats?: Record<string, string | number>
+  gapAfter?: number
+}
+interface Script {
+  lead?: number
+  gap?: number
+  tail?: number
+  lines: Line[]
+}
+
+/** Spoken weight of a piece of text: a Han character or a digit is one, a Latin word about a third of its letters. */
+function spoken(s: string): number {
+  let n = 0
+  for (const word of s.match(/[A-Za-z]+/g) ?? []) n += Math.max(1, word.length / 3)
+  for (const ch of s.replace(/[A-Za-z]+/g, "")) if (!PUNCT.includes(ch) && !/\s/.test(ch)) n += 1
+  return n
+}
+
+interface Clause {
+  a: number
+  b: number
+  t0: number
+  t1: number
+  n: number
+}
+
+/** The line cut at its punctuation, each clause timed by its characters with the pauses between them. */
+function clauses(text: string): { cl: Clause[]; dur: number } {
+  const parts: [number, number][] = []
+  let start = 0
+  for (let i = 0; i < text.length; i++) {
+    if (PUNCT.includes(text[i])) {
+      parts.push([start, i + 1])
+      start = i + 1
+    }
+  }
+  if (start < text.length) parts.push([start, text.length])
+  const cl: Clause[] = []
+  let t = 0
+  for (const [a, b] of parts) {
+    const n = spoken(text.slice(a, b))
+    const t1 = t + n * PER_CHAR
+    cl.push({ a, b, t0: t, t1, n })
+    const last = text[b - 1]
+    t = t1 + (PAUSES.includes(last) ? PER_PAUSE : ENDS.includes(last) ? PER_END : 0)
+  }
+  // the fitted length of the whole line; the clauses are stretched (or squeezed) to it
+  const fitted = Math.max(0.6, t + CONST)
+  const k = t > 0 ? fitted / t : 1
+  for (const c of cl) {
+    c.t0 *= k
+    c.t1 *= k
+  }
+  return { cl, dur: fitted }
+}
+
+/** When the character at `idx` is spoken: inside its clause, by the spoken weight before it. */
+function timeOf(cl: Clause[], text: string, idx: number): number {
+  for (const c of cl) {
+    if (c.a <= idx && idx < c.b) return c.t0 + (c.t1 - c.t0) * Math.min(1, spoken(text.slice(c.a, idx)) / Math.max(1, c.n))
+  }
+  return cl[cl.length - 1].t1
+}
+
+const r3 = (x: number) => Math.round(x * 1000) / 1000
+
+function draft(dir: string) {
+  const film = JSON.parse(readFileSync(path.join(dir, "film.json"), "utf8")) as Script
+  const gap = film.gap ?? 0.45
+  let t = film.lead ?? 0.8
+  const lines: { id: string; text: string; start: number; end: number }[] = []
+  const beats: Record<string, number> = {}
+  const captions: { start: number; end: number; text: string }[] = []
+  for (const line of film.lines) {
+    const { cl, dur } = clauses(line.text)
+    const start = t
+    if (line.id in beats) throw new Error(`'${line.id}' is used twice: line ids and beat names share one namespace`)
+    lines.push({ id: line.id, text: line.text, start: r3(start), end: r3(start + dur) })
+    beats[line.id] = r3(start)
+    let cursor = 0
+    for (const [name, at] of Object.entries(line.beats ?? {})) {
+      let bt: number
+      if (typeof at === "number") bt = at
+      else {
+        const idx = line.text.indexOf(at, cursor)
+        if (idx < 0) throw new Error(`beat ${name}: '${at}' not found in '${line.text}' after position ${cursor}`)
+        cursor = idx + at.length
+        bt = timeOf(cl, line.text, idx)
+      }
+      if (name in beats) throw new Error(`beat '${name}' is used twice: line ids and beat names share one namespace`)
+      beats[name] = r3(start + bt)
+    }
+    // one caption per sentence, as the real build does
+    const shown = (line.caption ?? line.text).match(/[^。！？!?]+[。！？!?]?/g) ?? []
+    const spans: [number, number][] = []
+    let sentStart = 0
+    for (const c of cl) {
+      if (ENDS.includes(line.text[c.b - 1]) || c === cl[cl.length - 1]) {
+        const first = cl.find((k) => k.a === sentStart)!
+        spans.push([start + first.t0, start + c.t1])
+        sentStart = c.b
+      }
+    }
+    if (shown.length === spans.length) spans.forEach(([a, b], i) => captions.push({ start: r3(a), end: r3(b), text: shown[i].trim() }))
+    else captions.push({ start: r3(spans[0][0]), end: r3(spans[spans.length - 1][1]), text: shown.join("").trim() })
+    t = start + dur + (line.gapAfter ?? gap)
+  }
+  const duration = film.lines.length ? t - gap + (film.tail ?? 1.5) : t
+  const timing = { draft: true, duration: r3(duration), lines, beats, captions }
+  writeFileSync(path.join(dir, "timing.json"), JSON.stringify(timing, null, 1) + "\n")
+  // silence as long as the film: 8 kHz mono at 8 kb/s, about 1 KB a second
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=8000:cl=mono", "-t", duration.toFixed(3), "-c:a", "libmp3lame", "-b:a", "8k", path.join(dir, "audio.mp3")])
+  const m = Math.floor(duration / 60)
+  const s = Math.round(duration % 60)
+  console.log(`${path.relative(process.cwd(), dir)}: draft ${m}:${String(s).padStart(2, "0")} (${duration.toFixed(1)} s), ${lines.length} lines, ${Object.keys(beats).length} beats, no voice`)
+}
+
+const dirs = process.argv.slice(2)
+if (!dirs.length) {
+  console.error("用法：npm run films:draft src/films/<章>/<课> [更多目录…]")
+  process.exit(2)
+}
+for (const d of dirs) draft(path.resolve(d))

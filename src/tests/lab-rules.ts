@@ -26,6 +26,12 @@ export function checkReferences(container: HTMLElement): string[] {
 export const PLACEHOLDERS = new Set(["start/play"])
 
 /**
+ * Written lessons that open without a film, on purpose. 「先玩五分钟」is the course's first page: the reader plays
+ * with a model before anything is explained, so a film telling it all first would undo the lesson.
+ */
+export const NO_FILM = new Set(["start/play"])
+
+/**
  * How much a lesson asks to be read: the Chinese characters of its paragraphs, lists and notes. Experiments,
  * quizzes, tables, formulas, headings and <Deeper> (closed until asked for) are not in it: the film tells the
  * lesson, the page is for doing.

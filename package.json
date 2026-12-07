@@ -12,7 +12,9 @@
     "audit": "jim-learn-audit",
     "og": "jim-learn-og cards",
     "films": "jim-learn-films",
-    "facts:stale": "node scripts/facts-stale.ts"
+    "facts:stale": "node scripts/facts-stale.ts",
+    "films:draft": "node scripts/films/draft.ts",
+    "films:sheets": "node scripts/films/sheets.ts"
   },
   "private": true,
   "type": "module",

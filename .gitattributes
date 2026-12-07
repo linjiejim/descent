@@ -1,0 +1,6 @@
+# Lessons are written in parallel branches, each adding its own lines to these lists. On a rebase both sides'
+# additions are kept (one entry per line in each of them; keep it that way). Look over the result before merging.
+src/site/glossary-data.ts merge=union
+src/site/dated-facts.ts merge=union
+src/engine/index.ts merge=union
+src/lab/index.ts merge=union

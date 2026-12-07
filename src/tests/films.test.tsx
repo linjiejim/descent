@@ -8,7 +8,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TooltipProvider } from "jim-learn/kit/ui"
 import { curriculum } from "@/curriculum/curriculum"
 import type { ChapterScript, LessonFilmDef } from "@/films/kit"
-import { PLACEHOLDERS } from "./lab-rules"
+import { NO_FILM, PLACEHOLDERS } from "./lab-rules"
 
 interface Script {
   lines: { id: string; text: string }[]
@@ -25,7 +25,7 @@ const MIN_SECONDS = 150
 const MAX_SECONDS = 270
 
 it("every written lesson opens with a film", () => {
-  const written = Object.keys(lessons).map((p) => p.replace("/src/content/", "").replace(/\.mdx$/, "")).filter((key) => !PLACEHOLDERS.has(key))
+  const written = Object.keys(lessons).map((p) => p.replace("/src/content/", "").replace(/\.mdx$/, "")).filter((key) => !PLACEHOLDERS.has(key) && !NO_FILM.has(key))
   expect(written.length).toBeGreaterThan(0)
   expect(written.filter((key) => !films[`/src/films/${key}/Film.tsx`])).toEqual([])
 })

@@ -46,10 +46,13 @@ export function LessonFilm({ film }: { film: LessonFilmDef }) {
   }
 
   const current = now === null ? -1 : chapterAt(film.chapters, now)
+  // timing estimated from the text, silence for sound (scripts/films/draft.ts): the voice is still to be recorded
+  const draft = (film.timing as { draft?: boolean }).draft === true
 
   return (
     <div ref={root} className="flex flex-col gap-3">
       <FilmPlayer film={film} />
+      {draft && <p className="px-1 text-caption text-muted-foreground">这段片子的配音还没录，先开着字幕看；节奏按念出来的速度排好了。</p>}
       <section aria-label="这节课的知识点" className="rounded-lg border px-2 py-2">
         <p className="px-2 pb-1 text-caption text-muted-foreground">这节课的知识点 · 点一行跳到片子里讲它的地方</p>
         <ol className="flex flex-col">
