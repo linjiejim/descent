@@ -1,0 +1,67 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    { "at": "hook", "title": "模型：给输入，算出预测", "why": "不管多大的模型，都是给一个输入、算出一个输出" },
+    { "at": "knobs", "title": "旋钮：参数", "why": "同一个式子，旋钮拧到不同位置，就是不同的直线" },
+    { "at": "learn", "title": "学习：改参数的值", "why": "点不动，式子不变，学习改的只有参数的值" },
+    { "at": "myth", "title": "学到的只是参数的值", "why": "学习不往模型里写规则，学到的全在参数里" },
+    { "at": "shape", "title": "式子定了能学成什么样", "why": "学习只在式子画得出的直线里挑，直线弯不了" },
+    { "at": "todo1", "title": "接下来动手做什么", "why": "先亲手拧两个旋钮，再看机器自己拧" }
+  ],
+  "lines": [
+    { "id": "hook", "text": "开头玩过的那个模型，进去的是前面的字，出来的是下一个字。", "beats": { "played": "玩过的那个模型", "inWord": "前面的字", "outWord": "下一个字" } },
+    { "id": "io", "text": "不管多大的模型，都是这个样子：给它一个输入，它算出一个输出。", "beats": { "anySize": "不管多大", "input": "一个输入", "output": "一个输出" } },
+    { "id": "points", "text": "这节课从最简单的讲起。这里有十二个点，每个点有一个 x，和一个 y。", "caption": "这节课从最简单的讲起。这里有 12 个点，每个点有一个 x，和一个 y。", "beats": { "simplest": "最简单的", "twelve": "十二个点", "xy": "一个 x" } },
+    { "id": "pred", "text": "模型要做的，是给一个 x，算出一个对 y 的猜测，叫预测。", "beats": { "giveX": "给一个 x", "guess": "对 y 的猜测", "predWord": "预测" } },
+    { "id": "line", "text": "最简单的模型，是一条直线：预测，等于 w 乘以 x，再加上 b。", "caption": "最简单的模型，是一条直线：预测 = w × x + b。", "beats": { "lineWord": "一条直线", "formula": "等于", "wx": "w 乘以 x", "plusB": "加上 b" } },
+    { "id": "func", "text": "比如 x 是二，按这个式子，就算出一个预测。像这样从输入算出输出的东西，数学里叫函数。", "caption": "比如 x 是 2，按这个式子，就算出一个预测。像这样从输入算出输出的东西，数学里叫函数。", "beats": { "xTwo": "x 是二", "compute": "算出一个预测", "funcTerm": "函数" }, "gapAfter": 0.9 },
+
+    { "id": "knobs", "text": "式子里的 w 和 b，是这个模型的两个旋钮。", "beats": { "wb": "w 和 b", "twoKnobs": "两个旋钮" } },
+    { "id": "turnw", "text": "拧 w，直线的倾斜跟着变：x 每大一，预测就大 w。w 是负的，直线就往下斜。", "caption": "拧 w，直线的倾斜跟着变：x 每大 1，预测就大 w。w 是负的，直线就往下斜。", "beats": { "turnW": "拧 w", "perOne": "x 每大一", "neg": "w 是负的", "slopesDown": "往下斜" } },
+    { "id": "turnb", "text": "拧 b，整条直线上下平移。b 就是 x 等于零时的预测。", "caption": "拧 b，整条直线上下平移。b 就是 x = 0 时的预测。", "beats": { "turnB": "拧 b", "slide": "上下平移", "atZero": "x 等于零" } },
+    { "id": "diff", "text": "旋钮拧到不同位置，就是不同的直线：同一个 x，给出不同的预测。", "beats": { "positions": "不同位置", "lines": "不同的直线", "sameX": "同一个 x", "diffPred": "不同的预测" } },
+    { "id": "param", "text": "这些旋钮，正式的名字叫参数。式子一直没变，变的是参数的值。", "beats": { "paramWord": "参数", "same": "一直没变", "paramVals": "参数的值" }, "gapAfter": 0.9 },
+
+    { "id": "learn", "text": "哪条直线好，要看这些点。用这些点，把旋钮一步步拧到直线贴近它们的位置，这叫学习，也叫训练。", "beats": { "which": "哪条直线好", "lookPts": "这些点", "close": "贴近", "learnWord": "学习", "trainWord": "训练" } },
+    { "id": "run", "text": "现在让机器来拧。旋钮从这里出发，一步一步地变。", "beats": { "machine": "让机器来拧", "fromHere": "从这里出发", "steps": "一步一步" } },
+    { "id": "values", "text": "w 从负一，变成了一点四七；b 从三点五，变成了零点五六。", "caption": "w 从 −1，变成了 1.47；b 从 3.5，变成了 0.56。", "beats": { "wFrom": "w 从负一", "wTo": "一点四七", "bFrom": "b 从三点五", "bTo": "零点五六" } },
+    { "id": "still", "text": "这一路上，点一个没动，式子一个字没改。学习改的，只有两个参数的值。", "beats": { "road": "这一路上", "ptsStill": "点一个没动", "formulaStill": "一个字没改", "onlyTwo": "只有两个参数的值" } },
+    { "id": "next", "text": "每一步往哪边拧、拧多少，后面两节讲：先把错了多少变成一个数，再让这个数一步步变小。", "beats": { "howTurn": "往哪边拧", "twoLessons": "后面两节", "oneNum": "变成一个数", "smaller": "一步步变小" }, "gapAfter": 0.9 },
+
+    { "id": "myth", "text": "说模型学会了，容易让人以为，它里面多了一条条写好的规则。", "beats": { "learned": "学会了", "think": "容易让人以为", "rules": "写好的规则" } },
+    { "id": "look", "text": "看看学完的这一个。式子是学之前就写好的，学习没有改它，也没有往里加一条。", "beats": { "thisOne": "学完的这一个", "before": "学之前就写好的", "notChanged": "没有改它", "noAdd": "没有往里加" } },
+    { "id": "two", "text": "这个模型学到的全部，就是两个数：一点四七，和零点五六。", "caption": "这个模型学到的全部，就是两个数：1.47，和 0.56。", "beats": { "all": "学到的全部", "twoNums": "两个数", "n1": "一点四七", "n2": "零点五六" } },
+    { "id": "down", "text": "换一批往下斜的点，从同一个起点再学一遍。式子还是那一个，学出来的是另外两个数，w 是负的。", "beats": { "downPts": "往下斜的点", "sameStart": "同一个起点", "again": "再学一遍", "stillFormula": "式子还是那一个", "otherNums": "另外两个数", "wNeg": "w 是负的" } },
+    { "id": "big", "text": "大模型也是这个样子：一个写好的计算，加上很多参数。", "beats": { "bigWord": "大模型", "calc": "写好的计算", "many": "很多参数" } },
+    { "id": "gpt", "text": "二〇二〇年的 GPT-3，有一千七百五十亿个参数。训练改的，也是这些参数的值。", "caption": "2020 年的 GPT-3，有 1750 亿个参数。训练改的，也是这些参数的值。", "beats": { "year": "二〇二〇年", "count": "一千七百五十亿", "trainVals": "训练改的" }, "gapAfter": 0.9 },
+
+    { "id": "shape", "text": "可式子也定下了，模型能学成什么样。换一批弯的点，机器照样一步步拧。", "beats": { "fixed": "定下了", "canBe": "学成什么样", "curvePts": "弯的点", "turnsAgain": "一步步拧" } },
+    { "id": "straight", "text": "可直线怎么拧，都还是直的，贴不上这些点。", "beats": { "however": "怎么拧", "stillStraight": "还是直的", "miss": "贴不上" } },
+    { "id": "gap", "text": "不管旋钮拧到哪，总有一个点，和直线上下相差一点五五以上。", "caption": "不管旋钮拧到哪，总有一个点，和直线上下相差 1.55 以上。", "beats": { "anywhere": "拧到哪", "always": "总有一个点", "gapNum": "一点五五" } },
+    { "id": "choose", "text": "学习只在这个式子画得出的直线里挑。要能弯，就要换一个式子，后面几章会换。", "beats": { "pick": "直线里挑", "bend": "要能弯", "change": "换一个式子", "later": "后面几章" }, "gapAfter": 0.9 },
+
+    { "id": "todo1", "text": "下面有两个实验。第一个，拧两个旋钮：你把直线拧到点中间，再拖动输入的 x，看预测怎么走。", "beats": { "twoExp": "两个实验", "exp1": "第一个", "toPts": "拧到点中间", "dragX": "拖动输入的 x", "predMove": "预测怎么走" } },
+    { "id": "todo2", "text": "第二个，让机器自己拧：按下开始学习，盯住哪些数在变，哪些不变。再换一批点，或者把点删掉试试。", "beats": { "exp2": "第二个", "press": "开始学习", "watchChange": "哪些数在变", "watchStill": "哪些不变", "swap": "换一批点", "del": "删掉试试" } }
+  ],
+  "sfx": [
+    { "at": "hook", "offset": -0.5, "kind": "thump", "send": 0.3 },
+    { "at": "predWord", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "funcTerm", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "paramWord", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "learnWord", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "wTo", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "rules", "kind": "knock", "f": 180 },
+    { "at": "twoNums", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "bigWord", "offset": 0.2, "kind": "air", "dur": 0.8, "f0": 300, "f1": 2000, "send": 0.5 },
+    { "at": "count", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "fixed", "offset": 0.2, "kind": "air", "dur": 0.8, "f0": 2000, "f1": 300, "send": 0.5 },
+    { "at": "miss", "kind": "knock", "f": 150 },
+    { "at": "gapNum", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "todo1", "offset": 0.3, "kind": "air", "dur": 0.8, "f0": 300, "f1": 2000, "send": 0.5 },
+    { "at": "watchChange", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "send": 0.6 }
+  ]
+}

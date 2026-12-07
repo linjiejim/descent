@@ -6,6 +6,14 @@ import type { GlossaryEntry } from "jim-learn/kit/config"
  * each group under a comment naming its chapter, so lessons written in parallel add to their own group.
  */
 export const GLOSSARY: GlossaryEntry[] = [
+  // ---- 1.1 模型、损失与梯度下降（fit）· model ----
+  { term: "模型", en: "Model", text: "一个带参数的函数：给一个输入，按写好的式子算出一个输出（预测）。式子里能调的数是参数，像旋钮；学习改的是参数的值，式子不变。", lesson: "fit/model" },
+  { term: "函数", en: "Function", text: "给每个输入对应一个输出。模型就是一个函数：比如直线 ŷ = wx + b，给一个 x，就算出一个 ŷ。", lesson: "fit/model" },
+  { term: "预测", en: "Prediction, ŷ", text: "模型对一个输入算出的输出，是它对真实值 y 的猜测，写作 ŷ。", lesson: "fit/model" },
+  { term: "参数", en: "Parameter", text: "模型的式子里能调的数，像旋钮。直线 ŷ = wx + b 有两个：w 是 x 每大 1 时预测大多少，b 是 x = 0 时的预测。学习改的就是参数的值。", lesson: "fit/model" },
+  { term: "学习", en: "Learning, training", text: "也叫训练：用数据把模型的参数一步步调到合适的值。数据不动，式子不变，改的只是参数的值；学完的模型里没有多出写好的规则。", lesson: "fit/model" },
+  { term: "线性回归", en: "Linear regression", text: "用输入乘上权重再加一个数（偏置）来预测一个数的模型。只有一个输入时就是一条直线 ŷ = wx + b。", lesson: "fit/model" },
+  // ---- end fit/model ----
   // ---- 1.1 模型、损失与梯度下降（fit）· loss ----
   { term: "误差", en: "Error", text: "一个数据点上，模型的预测减去真实值（ŷ − y）。直线比点高时是正的，比点低时是负的。", lesson: "fit/loss" },
   { term: "损失", en: "Loss", text: "把模型在一批数据上错了多少合成的一个数，越小越好。训练就是去找让它尽量小的参数。", lesson: "fit/loss" },
