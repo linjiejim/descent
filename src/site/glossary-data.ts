@@ -198,4 +198,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "特征", en: "Feature", text: "模型拿到的那几个数。可以是原样的输入，也可以从输入算出来，比如 x₁²、x₁x₂。本课的模型里，每类的分数对特征做加权求和；在特征里平的边界，回到原来的输入上可以是弯的。", lesson: "generalize/decision-boundary" },
   { term: "特征工程", en: "Feature engineering", text: "由人来想、来算给模型的特征。好特征没有通用的配方，往往要先了解数据；神经网络把这一步交给训练，前面几层的输出常被看成学出来的特征。", lesson: "generalize/decision-boundary" },
   // ---- end generalize/decision-boundary ----
+  // ---- 1.2 分类与泛化（generalize）· overfitting ----
+  { term: "泛化", en: "Generalization", text: "在训练时没见过的新数据上也做得好。看泛化得好不好，要用一份没参与训练的数据来打分。", lesson: "generalize/overfitting" },
+  { term: "过拟合", en: "Overfitting", text: "模型对训练数据贴得太紧，连其中的随机噪声也拟合了进去：训练损失很低，新数据上的损失却高得多。", lesson: "generalize/overfitting" },
+  { term: "欠拟合", en: "Underfitting", text: "模型太死板，连训练数据里的规律都跟不上：训练损失和新数据上的损失都高。", lesson: "generalize/overfitting" },
+  // ---- end generalize/overfitting ----
 ]
