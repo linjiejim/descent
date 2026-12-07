@@ -31,6 +31,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "发散", en: "Divergence", text: "学习率超过一条界线（由弯得最急的方向决定）时，在这个方向上每一步都越过谷底，而且越跳越远，损失迟早越来越大。", lesson: "fit/gradient-descent" },
   { term: "条件数", en: "Condition number, κ", text: "损失地形上弯得最急和弯得最缓的两个方向，弯曲程度之比。山谷越狭长，这个比值越大，固定学习率的梯度下降越慢。", lesson: "fit/gradient-descent" },
   // ---- end fit/gradient-descent ----
+  // ---- 1.1 模型、损失与梯度下降（fit）· sgd ----
+  { term: "小批量", en: "Mini-batch", text: "每一步只拿来算梯度的一小把数据，从全部数据里随机抽出。用它的梯度走一步，比把全部数据算一遍便宜得多。", lesson: "fit/sgd" },
+  { term: "批大小", en: "Batch size", text: "一个小批量里有几条数据。批越大，算出的梯度越准，但大致只按批大小的平方根变准，每一步的计算却按批大小增加。", lesson: "fit/sgd" },
+  { term: "随机梯度下降", en: "Stochastic gradient descent, SGD", text: "每一步随机抽一小批数据，用它的梯度代替全部数据的梯度走一步。单看一批会偏，所有抽法平均起来正好是全部数据的梯度。", lesson: "fit/sgd" },
+  { term: "轮", en: "Epoch", text: "把全部训练数据完整用过一遍。数据有 n 条、批大小是 B 时，一轮走 n/B 步；常见的做法是每一轮开始先把数据打乱。", lesson: "fit/sgd" },
+  { term: "学习率衰减", en: "Learning-rate decay", text: "随着训练让学习率逐步变小。小批量的梯度到了谷底一般也不为零，学习率不变参数就停不稳；前面大、后面小，既走得快又停得稳。", lesson: "fit/sgd" },
+  // ---- end fit/sgd ----
   // ---- 3.2 注意力（attention）----
   { term: "查询", en: "Query, q", text: "一个位置的向量乘上查询矩阵 W^Q 得到的向量，说的是「这个位置在找什么」。它和每个位置的键做点积，算出该从哪里取。", lesson: "attention/qkv" },
   { term: "键", en: "Key, k", text: "一个位置的向量乘上键矩阵 W^K 得到的向量，说的是「这个位置是什么」。别的位置的查询和它做点积，决定它分到多少权重。", lesson: "attention/qkv" },
