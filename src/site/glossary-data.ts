@@ -167,4 +167,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "基线", en: "Baseline", text: "先用简单的模型（比如线性模型）定下的成绩，给更复杂的模型一个对照。复杂模型的好处，要和它多出来的代价放在一起看。", lesson: "classic/which-model" },
   { term: "特征工程", en: "Feature engineering", text: "人来挑选或设计，从原始数据里算出有用的量（比如一段波形里相邻两点的差各自平方、再加起来），再交给模型。深度学习之前的一种常见做法；神经网络能直接从原始数据里学出特征，两种做法也可以并用。", lesson: "classic/which-model" },
   // ---- end classic/which-model ----
+  // ---- 2.1 从神经元到网络（neurons）· nonlinearity ----
+  { term: "线性层", en: "Linear layer", text: "乘一个矩阵、再加一串数（偏置）的一层，PyTorch 里叫 nn.Linear；严格的数学叫法是仿射变换。层与层之间不加激活函数时，几层线性层可以先把矩阵乘起来，合成一层。", lesson: "neurons/nonlinearity" },
+  { term: "非线性", en: "Nonlinearity", text: "画出来不是一条直线的函数；多个数进出时，指写不成「乘一个矩阵、再加一串数」的函数。层与层之间放一个非线性的激活函数，几层线性层就合不成一层了。", lesson: "neurons/nonlinearity" },
+  { term: "ReLU", en: "Rectified linear unit", text: "常用的激活函数 max(0, z)：负数变成 0，正数原样放过。两段都是直的，在 0 处拐了个弯，整体不是一条直线，所以是非线性的。", lesson: "neurons/nonlinearity" },
+  { term: "仿射变换", en: "Affine transformation", text: "先乘一个矩阵、再加一串数：x ↦ Wx + b。网格线照样不弯，原点却挪到了 b。两个仿射变换连着做，还是一个仿射变换。", lesson: "neurons/nonlinearity" },
+  { term: "万能近似定理", en: "Universal approximation theorem", text: "输出层是线性的、至少一层隐藏层用了 sigmoid 或 ReLU 这类激活函数的前馈网络，只要隐藏单元够多，就能把有限范围里的连续函数逼近到任意想要的精度。它只说这样一组权重存在，不说训练找得到，也不说要多少单元。", lesson: "neurons/nonlinearity" },
+  // ---- end neurons/nonlinearity ----
 ]
