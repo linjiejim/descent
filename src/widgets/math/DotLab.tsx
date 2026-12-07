@@ -152,7 +152,7 @@ function Workings({ yi }: { yi: Vec }) {
       <div>
         <p className="m-0 text-caption text-muted-foreground">算法二：甲的长度 × 投影</p>
         <p className="tabular m-0 mt-0.5">
-          {w.byGeometry} = <span style={{ color: DOT_C }}>{f2(w.geo)}</span>
+          {w.byGeometry} ≈ <span style={{ color: DOT_C }}>{f2(w.geo)}</span>
         </p>
       </div>
     </div>
@@ -173,7 +173,7 @@ export function DotLab() {
       actions={
         <Source
           kind="live"
-          detail={`甲固定为 ${vec(JIA)}，乙由你来定（每个数从 −${YI_RANGE} 到 ${YI_RANGE}，一格 ${YI_STEP}）。点积、长度、夹角和投影都在你的浏览器里当场算：算法一用课程引擎里注意力头用的同一个 dot 函数；算法二的投影由两个箭头的方向和乙的长度算出，不经过点积。`}
+          detail={`甲固定为 ${vec(JIA)}，乙由你来定（每个数从 −${YI_RANGE} 到 ${YI_RANGE}，一格 ${YI_STEP}）。点积、长度、夹角和投影都在你的浏览器里当场算：算法一用的 dot 函数，就是课程引擎里讲解用的单头注意力所用的那一个；算法二的投影由两个箭头的方向和乙的长度算出，不经过点积。`}
         />
       }
     >
@@ -197,7 +197,7 @@ export function DotLab() {
         <Readout label="夹角" value={ang === null ? "—" : deg(ang)} />
         <Readout label="甲的长度" value={f2(length(JIA))} color={JIA_C} />
         <Readout label="乙的长度" value={f2(length(yi))} color={YI_C} />
-        <Readout label="投影" value={f2(projection(JIA, yi) ?? 0)} color={PROJ_C} sub="负数：落在甲的反方向" />
+        <Readout label="投影" value={f2(projection(JIA, yi) ?? 0)} color={PROJ_C} sub="为负时：落在甲的反方向" />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>
     </Lab>

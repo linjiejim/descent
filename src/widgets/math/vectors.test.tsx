@@ -15,7 +15,10 @@ import {
   TARGET_VEC,
   TWO_LEN,
   TWO_OFF,
+  TWO_PROJ_SHARE,
+  TWO_TIE_LEN,
   YI_DOUBLE,
+  YI_OPPOSITE,
   YI_PAST,
   YI_RANGE,
   YI_SQUARE,
@@ -81,6 +84,16 @@ describe("甲 (3, 1) and 乙 (1, 2): the numbers the text and the film say", () 
     expect(angleBetween(JIA, YI_PAST)).toBeCloseTo(135, 9)
   })
 
+  it("pointing exactly the other way (quiz 1's hint): (−3, −1), on the grid, 180°, dot product −10", () => {
+    expect(YI_OPPOSITE).toEqual([-3, -1])
+    expect(GRID.some(([x, y]) => x === YI_OPPOSITE[0] && y === YI_OPPOSITE[1])).toBe(true)
+    expect(angleBetween(JIA, YI_OPPOSITE)).toBeCloseTo(180, 9)
+    expect(cosine(JIA, YI_OPPOSITE)).toBeCloseTo(-1, 12)
+    expect(dot(JIA, YI_OPPOSITE)).toBe(-10)
+    expect(vecValue("opp")).toBe("(−3, −1)")
+    expect(vecValue("oppDot")).toBe("−10")
+  })
+
   it("stretched to twice its length: (2, 4), dot product 10, cosine similarity still 0.71", () => {
     expect(YI_DOUBLE).toEqual([2, 4])
     expect(dot(JIA, YI_DOUBLE)).toBe(10)
@@ -103,7 +116,7 @@ describe("the two ways of getting the dot product agree", () => {
     }
   })
 
-  it("the second way, as the page writes it (three decimals each), rounds to the same two decimals as the first", () => {
+  it("the second way, as the page writes it (three decimals each, then ≈), rounds to the same two decimals as the first", () => {
     for (const yi of GRID) {
       const w = workings(yi)
       const [la, pr] = w.byGeometry.split(" × ").map((s) => Number(s.replace(/[()]/g, "").replace("−", "-")))
@@ -164,7 +177,7 @@ describe("谁和目标最像", () => {
     expect(byDot.map((s) => s.c.id)).toEqual([2, 3, 1, 4])
     expect(byCos.map((s) => s.c.id)).toEqual([1, 3, 2, 4])
     expect(length(TARGET_VEC)).toBeCloseTo(2, 12)
-    // the prediction's numbers: target 2 long; No. 1 same way, 1 long; No. 2 60° off, 3 long, projection 1.5
+    // the guess's explanation: target 2 long; No. 1 same way, 1 long; No. 2 60° off, 3 long, projection 1.5
     expect(at(byDot, 1).dot).toBeCloseTo(2, 12)
     expect(at(byDot, 2).proj).toBeCloseTo(1.5, 12)
     expect(at(byDot, 2).dot).toBeCloseTo(3, 12)
@@ -179,6 +192,18 @@ describe("谁和目标最像", () => {
     expect(vecValue("twoCos")).toBe("0.5")
     expect(vecValue("oneRankByDot")).toBe("3")
     expect([vecValue("targetLen"), vecValue("oneLen"), vecValue("twoLen"), vecValue("twoOff")]).toEqual(["2", "1", "3", "60°"])
+  })
+
+  it("the guess: at 60° No. 2 projects half its length, so it catches up with No. 1 at length 2", () => {
+    expect(TWO_PROJ_SHARE).toBe(0.5) // the question says 「一半」
+    expect(TWO_TIE_LEN).toBe(2)
+    expect(vecValue("tieLen")).toBe("2")
+    const rows = ranking(withTwo(TWO_TIE_LEN, 60), "dot")
+    expect(at(rows, 2).dot).toBeCloseTo(at(rows, 1).dot, 12)
+    expect(at(rows, 2).proj).toBeCloseTo(TWO_PROJ_SHARE * TWO_TIE_LEN, 12)
+    // the experiment's slider reaches it
+    expect(TWO_TIE_LEN).toBeGreaterThanOrEqual(TWO_LEN.min)
+    expect(TWO_TIE_LEN).toBeLessThanOrEqual(TWO_LEN.max)
   })
 
   it("No. 2 at 60° ties No. 1 on the dot product at length 2, passes it above 2, and leads above 2.45", () => {
@@ -218,6 +243,9 @@ describe("the experiments render and survive their controls", () => {
   it("拖动乙，看点积: both sliders to both ends", () => {
     const { container } = render(<DotLab />)
     expect(container.textContent).toContain("3 × 1 + 1 × 2 = 3 + 2 = 5")
+    // three decimals multiplied are not exactly 5 (4.999…), so the page says ≈
+    expect(container.textContent).toContain("3.162 × 1.581 ≈ 5.00")
+    expect(container.textContent).toContain("为负时：落在甲的反方向")
     for (const s of sliders()) {
       for (const v of [s.min, s.max, "0"]) {
         push(s, v)

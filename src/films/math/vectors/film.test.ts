@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest"
 import { LAB_TITLE as LAB2, MEASURE_LABEL } from "@/widgets/math/AlikeLab"
 import { LAB_TITLE as LAB1 } from "@/widgets/math/DotLab"
 import { f2 } from "@/widgets/math/format"
-import { JIA, YI_DOUBLE, YI_PAST, YI_START, angleBetween, cosine, dot, length, projection } from "@/widgets/math/vectors"
-import { FILM_NUMBERS, STRIP, film, yiAt } from "./Film"
+import { CANDIDATES, JIA, TARGET_VEC, TWO_LEN, YI_DOUBLE, YI_PAST, YI_START, angleBetween, cosine, dot, length, projection } from "@/widgets/math/vectors"
+import { FILM_NUMBERS, STRIP, film, twoAt, yiAt } from "./Film"
 import script from "./film.json"
 
 const b = film.timing.beats
@@ -115,12 +115,28 @@ describe("向量与点积 film: what it says is what it shows", () => {
     expect(LAB1).toBe("拖动乙，看点积")
     expect(LAB2).toBe("谁和目标最像")
     expect(line("todo1").text).toContain("拖动乙的箭头")
-    expect(line("todo3").caption).toContain("把 2 号拉长")
+    expect(line("todo3").text).toContain(LAB2)
+    expect(line("todo3").text).toContain("四个候选")
+    expect(CANDIDATES).toHaveLength(4)
+    expect(line("todo4").caption).toContain("把 2 号拉长、缩短")
     expect(MEASURE_LABEL.dot).toContain("点积")
     expect(MEASURE_LABEL.cos).toContain("余弦相似度")
-    // the prediction asks about a candidate 60° off and 3 long: the film shows no such case
+    // the guess asks how long No. 2 (60° off, projecting half its length) must be to catch up: the film says none of it
     const all = script.lines.map((l) => `${l.text}${"caption" in l ? l.caption : ""}`).join("")
-    expect(all).not.toMatch(/60°|六十度|(?<![\d.])1\.5(?!\d)|一点五(?!八)/)
+    expect(all).not.toMatch(/60°|六十度|(?<![\d.])1\.5(?!\d)|一点五(?!八)|一半/)
+  })
+
+  it("chapter 6: No. 2 starts where the experiment opens, is stretched, then shrunk, and stays on its slider's range", () => {
+    const two = CANDIDATES.find((c) => c.id === 2)!
+    const len = (t: number) => length(twoAt(t, b))
+    expect(len(b.four)).toBeCloseTo(two.len, 9)
+    expect(angleBetween(TARGET_VEC, twoAt(b.four, b))).toBeCloseTo(two.off, 6)
+    expect(len(b.shrinkTwo - 0.05)).toBeGreaterThan(two.len)
+    expect(len(b.ranks)).toBeLessThan(two.len)
+    for (let t = b.todo3; t <= film.timing.duration; t += 0.1) {
+      expect(len(t)).toBeGreaterThanOrEqual(TWO_LEN.min)
+      expect(len(t)).toBeLessThanOrEqual(TWO_LEN.max + 1e-9)
+    }
   })
 
   it("the poster is the projection with its formula, chapter 3", () => {

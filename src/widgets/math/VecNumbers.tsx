@@ -1,5 +1,5 @@
 import { deg, f2, num } from "./format"
-import { CANDIDATES, JIA, TARGET, YI_DOUBLE, YI_PAST, YI_START, angleBetween, cosine, dot, length, projection, ranking } from "./vectors"
+import { CANDIDATES, JIA, TARGET, TWO_TIE_LEN, YI_DOUBLE, YI_OPPOSITE, YI_PAST, YI_START, angleBetween, cosine, dot, length, projection, ranking } from "./vectors"
 
 /*
  * Numbers the math/vectors text quotes, computed from the same vectors as the experiments and the film, so the prose
@@ -24,6 +24,8 @@ function values(): Record<string, string> {
     selfDot: num(dot(JIA, JIA)),
     past: `(${YI_PAST.map((x) => num(Math.round(x * 1e9) / 1e9)).join(", ")})`,
     pastDot: num(Math.round(dot(JIA, YI_PAST) * 1e9) / 1e9),
+    opp: `(${YI_OPPOSITE.map(num).join(", ")})`,
+    oppDot: num(dot(JIA, YI_OPPOSITE)),
     lenJia: f2(length(JIA)),
     lenYi: f2(length(YI_START)),
     angle: deg(angleBetween(JIA, YI_START) ?? 0),
@@ -41,6 +43,8 @@ function values(): Record<string, string> {
     oneCos: num(Number(one.cos.toFixed(6))),
     twoCos: num(Number(two.cos.toFixed(6))),
     oneRankByDot: String(byDot.indexOf(one) + 1),
+    // the guess before it
+    tieLen: num(TWO_TIE_LEN),
   }
   return cache
 }

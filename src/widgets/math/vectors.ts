@@ -5,7 +5,8 @@ import { dot } from "@/engine"
  * all call these functions, so a number reads the same everywhere and a test can hold them to one another.
  *
  * Two ways to get the dot product, kept apart on purpose so the lesson can show they agree:
- *   - by components: `dot` (the engine's, the same function the attention head uses): multiply position by position, add;
+ *   - by components: `dot` (the engine's, the same function its explanatory single-head attention uses): multiply
+ *     position by position, add;
  *   - by geometry: `geometricDot` = length of a × the signed length of b's projection on a's direction, where the
  *     projection comes from the two arrows' directions (atan2) and b's length, never from the dot product itself.
  * They are equal by the law of cosines (docs/facts/math/vectors.md, 推导 A); the tests check it numerically.
@@ -146,3 +147,22 @@ export const YI_SQUARE: Vec = polar(length(YI_START), (Math.atan2(JIA[1], JIA[0]
 export const YI_PAST: Vec = polar(length(YI_START), (Math.atan2(JIA[1], JIA[0]) * 180) / Math.PI + 135)
 /** 乙 stretched to twice its length: (2, 4). */
 export const YI_DOUBLE: Vec = scale(YI_START, 2)
+/** 乙 pointing exactly the other way from 甲, on the experiment's grid: (−3, −1), and the dot product is −10. */
+export const YI_OPPOSITE: Vec = scale(JIA, -1)
+
+// ── the guess before the second experiment ───────────────────────────────────
+/**
+ * How long No. 2, at its starting angle, has to be for its dot product with the target to catch up with No. 1's:
+ * same target, so compare projections; No. 1 points the target's way, so its projection is its length; No. 2's is its
+ * length × cos(angle) (half its length at 60°). 1 ÷ cos 60° = 2 (rounded off the last bit of floating point).
+ */
+export const TWO_TIE_LEN = (() => {
+  const one = CANDIDATES.find((c) => c.id === 1)!
+  const two = CANDIDATES.find((c) => c.id === 2)!
+  return Math.round((one.len / Math.cos((two.off * Math.PI) / 180)) * 1e9) / 1e9
+})()
+/** The share of its length No. 2 projects onto the target at its starting angle: cos 60° = 0.5. */
+export const TWO_PROJ_SHARE = (() => {
+  const two = CANDIDATES.find((c) => c.id === 2)!
+  return Math.round(Math.cos((two.off * Math.PI) / 180) * 1e9) / 1e9
+})()

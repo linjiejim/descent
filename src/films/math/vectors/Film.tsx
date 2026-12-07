@@ -4,7 +4,7 @@ import { trace } from "@/lab/colors"
 import { LAB_TITLE as LAB2, MEASURE_LABEL } from "@/widgets/math/AlikeLab"
 import { LAB_TITLE as LAB1 } from "@/widgets/math/DotLab"
 import { f2, num } from "@/widgets/math/format"
-import { JIA, YI_DOUBLE, YI_PAST, YI_SQUARE, YI_START, angleBetween, cosine, dot, length, polar, products, projection, projectionPoint, type Vec } from "@/widgets/math/vectors"
+import { CANDIDATES, JIA, TARGET, TARGET_VEC, YI_DOUBLE, YI_PAST, YI_SQUARE, YI_START, angleBetween, candidateVec, cosine, dot, length, polar, products, projection, projectionPoint, type Vec } from "@/widgets/math/vectors"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, clamp01, easeInOut, enter, lerp, lerpView, project, pulse, spring, type LessonFilmDef, type StageProps, type View3 } from "../../kit"
 import audio from "./audio.mp3"
@@ -25,8 +25,9 @@ import timing from "./timing.json"
  * 2 点积：对应相乘再相加     carried by the list, which drops into two rows of boxes under 点积 (Term)
  *   the columns multiply (3, 2), the products add (5, lands) → the 乙 row turns into 甲 again: 9 + 1 = 10, √10 is
  *   the length on the plane (pulse) → the boxes give way to three rows of the 300-number vectors, summed to one number.
- * 3 正负看方向               carried by the plane, which stays; the right half clears
- *   甲's line, a perpendicular from 乙's tip, the projection (Term 投影, drawn along the line) → the formula, 3.16 ×
+ * 3 正负看方向               carried by the plane, which stays; the right half asks what 点积 = 5 says
+ *   乙's tip flashes (箭头尖), 甲's line comes in (甲所在的直线), the perpendicular is drawn from the tip to it (垂线),
+ *   the origin and the foot flash, the projection is drawn along the line (这一段, Term 投影) → the formula, 3.16 ×
  *   1.58 ≈ 5 → 乙 turns: live angle, projection and dot product on the right; 正 → at 90° a right-angle mark, the
  *   projection shrinks into the origin, 0 lands → on to 135°, (−2, 1): the projection on the far side, −5 lands.
  * 4 长度也算在里面           carried by 乙, which turns back to 45°
@@ -36,7 +37,10 @@ import timing from "./timing.json"
  *   (1, 0, −1) → back to 45°: 5 ÷ (3.16 × 2.24) ≈ 0.71 → stretched again, 10 ÷ (3.16 × 4.47) ≈ 0.71, the marker
  *   stays → the plane fades; three cards: a neuron, attention's score, a word-vector paper's nearest word.
  * 6 接下来动手做什么         the plane comes back (fade, a chapter change); 乙 sweeps round as if dragged
- *   the closing card: the two experiments by their titles on the page, and what to watch in each.
+ *   the closing card: the two experiments by their titles on the page, and what to watch in each. For the second one
+ *   the plane turns into its picture (carry: 甲 glides into the target, 乙 into No. 2, the experiments' own colours;
+ *   Nos. 1, 3, 4 come in beside them), and No. 2 is stretched, turned and shrunk as the narration says, with no
+ *   numbers on screen: the guess before that experiment asks how long No. 2 has to be.
  *
  * Every vector and number comes from @/widgets/math/vectors, the experiments' own functions; film.test.ts checks the
  * ones the narration says against where 乙 is at that beat. Times come only from beats (b.*).
@@ -67,6 +71,8 @@ export const STRIP = (() => {
   return { a, c, prod: products(a, c), sum: dot(a, c) }
 })()
 const SHOWN = 8
+/** The second experiment's candidates other than No. 2, for chapter 6. */
+const OTHERS = CANDIDATES.filter((c) => c.id !== 2)
 
 /** For the tests: what the picture shows next to what the narration says. */
 export const FILM_NUMBERS = {
@@ -262,7 +268,7 @@ function Stage({ t, b, still }: StageProps) {
   // the plane: in from 「平面上的箭头」, faint under the row of 300 numbers, out for the three cards, back for the end
   const plane =
     enter(t, b.plane, 0.7) * (1 - 0.85 * during(t, b.hundreds, b.fine - 0.2, 0.6, 0.6)) * (1 - enter(t, b.uses - 0.2, 0.6)) +
-    enter(t, b.todo1, 0.7) * (1 - 0.55 * enter(t, b.lab2 - 0.2, 0.6))
+    enter(t, b.todo1, 0.7)
   const s: Scene = { t, b, still, view, yi, plane: Math.min(1, plane) }
   return (
     <>
@@ -279,11 +285,45 @@ function Stage({ t, b, still }: StageProps) {
 }
 
 /** The plane with 甲 and 乙 on it, the projection and its perpendicular: on from 「平面上的箭头」 to the end. */
-function Plane({ t, b, view, yi, plane }: Scene) {
+/** No. 2 of the second experiment in chapter 6: its length and its angle from the target, as the narration drags them. */
+export function twoAt(t: number, b: Beats, still = false): Vec {
+  const two = CANDIDATES.find((c) => c.id === 2)!
+  const len = track(
+    t,
+    two.len,
+    [
+      { at: b.twoLen, dur: 0.5, to: two.len + 0.4 },
+      { at: b.twoLen + 0.6, dur: 0.6, to: two.len },
+      { at: b.stretchTwo - 0.1, dur: 0.7, to: 3.5 },
+      { at: b.shrinkTwo, dur: 0.9, to: 2.2 },
+      { at: b.ranks + 0.8, dur: 1.0, to: two.len },
+    ],
+    still,
+  )
+  const off = track(
+    t,
+    two.off,
+    [
+      { at: b.twoDir, dur: 0.5, to: two.off + 20 },
+      { at: b.twoDir + 0.6, dur: 0.6, to: two.off },
+    ],
+    still,
+  )
+  return polar(len, TARGET.deg + off)
+}
+
+const mix = (a: readonly number[], c: readonly number[], k: number): Vec => a.map((x, i) => lerp(x, c[i], k))
+
+function Plane({ t, b, still, view, yi, plane }: Scene) {
   if (plane <= 0.002) return null
+  // chapter 6: 甲 glides into the second experiment's target, 乙 into its No. 2
+  const toTarget = move(t, b.target - 0.2, 1.0, still)
+  const toTwo = move(t, b.four - 0.2, 1.0, still)
+  const jiaV = toTarget > 0 ? mix(JIA, TARGET_VEC, toTarget) : JIA
+  const yiV = toTwo > 0 ? mix(yi.v, twoAt(t, b, still), toTwo) : yi.v
   const O = P(view, [0, 0])
-  const J = P(view, JIA)
-  const Y = P(view, yi.v)
+  const J = P(view, jiaV)
+  const Y = P(view, yiV)
   // 甲: the two legs first (3 right, 1 up), then the arrow
   const legs = during(t, b.right - 0.1, b.dim, 0.3, 0.5)
   const right = move(t, b.right, 0.7, false)
@@ -293,10 +333,15 @@ function Plane({ t, b, view, yi, plane }: Scene) {
   const R3 = P(view, [3, 0])
   // the projection: chapter 3 on, gone for the three cards
   const foot = P(view, projectionPoint(JIA, yi.v))
-  const perp = move(t, b.perp, 0.8, false)
-  const projDraw = move(t, b.projWord - 0.3, 0.9, false)
-  const projO = enter(t, b.perp, 0.3) * (1 - enter(t, b.cos - 0.3, 0.5)) + enter(t, b.todo1 + 0.4, 0.5)
-  const lineO = during(t, b.shadow, b.cos - 0.3) + enter(t, b.todo1 + 0.4, 0.5)
+  // 箭头尖 → 甲所在的直线 → the perpendicular drawn from the tip, finished as 「垂线」 is said
+  const perpAt = b.line + 0.3
+  const perp = move(t, perpAt, Math.max(0.6, b.perp + 0.3 - perpAt), false)
+  const projDraw = move(t, b.segment - 0.1, 0.9, false)
+  const tipFlash = pulse(t, b.tip, 1.0)
+  const footFlash = pulse(t, b.landing, 1.0)
+  const leave6 = 1 - enter(t, b.target - 0.4, 0.4)
+  const projO = enter(t, b.line, 0.3) * (1 - enter(t, b.cos - 0.3, 0.5)) + enter(t, b.todo1 + 0.4, 0.5) * leave6
+  const lineO = during(t, b.line - 0.1, b.cos - 0.3) + enter(t, b.todo1 + 0.4, 0.5) * leave6
   // the line through 甲, cut to the frame
   const lineEnds = [P(view, [X0, (X0 * JIA[1]) / JIA[0]]), P(view, [X1, (X1 * JIA[1]) / JIA[0]])]
   // a right-angle mark where the perpendicular meets 甲's line
@@ -310,8 +355,11 @@ function Plane({ t, b, view, yi, plane }: Scene) {
   const backY = -uy * Math.sign((foot[0] - O[0]) * ux + (foot[1] - O[1]) * uy || 1)
   const sq = `M${fx(foot[0] + nx * m)} ${fx(foot[1] + ny * m)}L${fx(foot[0] + nx * m + backX * m)} ${fx(foot[1] + ny * m + backY * m)}L${fx(foot[0] + backX * m)} ${fx(foot[1] + backY * m)}`
   const footFar = Math.hypot(foot[0] - O[0], foot[1] - O[1]) > 1.4 && Math.hypot(Y[0] - foot[0], Y[1] - foot[1]) > 1.4
-  const [jlx, jly] = tipLabel(view, JIA)
-  const [ylx0, yly0] = tipLabel(view, yi.v)
+  const [jlx, jly] = tipLabel(view, jiaV)
+  const [ylx0, yly0] = tipLabel(view, yiV)
+  // chapter 6: the other candidates, and No. 2 named
+  const cands = enter(t, b.four, 0.5)
+  const twoPulse = pulse(t, b.no2, 1.0)
   // 乙 lying along 甲: lift its name off 甲's arrow
   const nudge = 2.6 * clamp01(1 - Math.abs(yi.rel) / 14)
   const ylx = ylx0 + uy * nudge
@@ -345,14 +393,17 @@ function Plane({ t, b, view, yi, plane }: Scene) {
       <Svg>
         <g opacity={plane}>
           <Grid view={view} o={1} />
-          <circle cx={O[0]} cy={O[1]} r={0.55 + 0.6 * pulse(t, b.origin, 0.9)} fill={FG} />
+          <circle cx={O[0]} cy={O[1]} r={0.55 + 0.6 * pulse(t, b.origin, 0.9) + 0.6 * pulse(t, b.proj, 0.9)} fill={FG} />
           {/* the line through 甲, the perpendicular from 乙's tip, the projection */}
           <Seg a={lineEnds[0]} b={lineEnds[1]} p={1} stroke={JIA_C} strokeWidth={0.2} strokeDasharray="0.8 0.7" opacity={Math.min(1, lineO) * 0.7} />
           <g opacity={Math.min(1, projO)}>
             <Seg a={Y} b={foot} p={perp} stroke={PROJ_C} strokeWidth={0.22} strokeDasharray="0.6 0.5" />
             {footFar && <path d={sq} fill="none" stroke={PROJ_C} strokeWidth={0.18} opacity={enter(t, b.perp + 0.7, 0.3)} />}
             <Seg a={O} b={foot} p={projDraw} stroke={PROJ_C} strokeWidth={2} strokeLinecap="round" opacity={0.6} />
+            <circle cx={foot[0]} cy={foot[1]} r={0.5 + 0.7 * footFlash} fill={PROJ_C} opacity={footFlash} />
           </g>
+          {/* 「箭头尖」: 乙's tip flashes */}
+          <circle cx={Y[0]} cy={Y[1]} r={0.6 + 1.4 * tipFlash} fill={YI_C} opacity={0.45 * tipFlash} />
           {/* 甲's legs: 3 right, 1 up */}
           <g opacity={legs}>
             <Seg a={O} b={R3} p={right} stroke={JIA_C} strokeWidth={0.25} strokeDasharray="0.7 0.5" />
@@ -360,8 +411,12 @@ function Plane({ t, b, view, yi, plane }: Scene) {
           </g>
           <path d={rightMark} fill="none" stroke={FG} strokeWidth={0.22} opacity={square} />
           <path d={arc} fill="none" stroke={MUTED} strokeWidth={0.25} opacity={arcO} />
+          {OTHERS.map((c) => {
+            const [x, y] = P(view, candidateVec(c))
+            return <Arrow key={c.id} x1={O[0]} y1={O[1]} x2={x} y2={y} color={MUTED} width={0.42} h={1.3} o={cands} />
+          })}
           <Arrow x1={O[0]} y1={O[1]} x2={J[0]} y2={J[1]} color={JIA_C} p={jia} width={0.6 + 0.35 * lenPulse} />
-          <Arrow x1={O[0]} y1={O[1]} x2={Y[0]} y2={Y[1]} color={YI_C} p={yiDraw} />
+          <Arrow x1={O[0]} y1={O[1]} x2={Y[0]} y2={Y[1]} color={YI_C} p={yiDraw} width={0.55 + 0.35 * twoPulse} />
           {/* (3, 1, 2): a third number lifts the tip off the floor */}
           <g opacity={lift}>
             <Seg a={L0} b={L3} p={1} stroke={MUTED} strokeWidth={0.2} strokeDasharray="0.5 0.4" />
@@ -378,12 +433,29 @@ function Plane({ t, b, view, yi, plane }: Scene) {
       <T x={R3[0] + 1.6} y={(R3[1] + J[1]) / 2 + 0.3} size={2.6} weight={600} color={JIA_C} o={plane * legs * enter(t, b.up + 0.2, 0.3)} className="tabular">
         1
       </T>
-      <T x={jlx} y={jly} size={2.8} weight={600} color={JIA_C} o={plane * enter(t, b.up + 0.8, 0.4)}>
+      <T x={jlx} y={jly} size={2.8} weight={600} color={JIA_C} o={plane * enter(t, b.up + 0.8, 0.4) * (1 - toTarget)}>
         甲
       </T>
-      <T x={ylx} y={yly} size={2.8} weight={600} color={YI_C} o={plane * enter(t, b.up + 1.7, 0.4)}>
+      <T x={ylx} y={yly} size={2.8} weight={600} color={YI_C} o={plane * enter(t, b.up + 1.7, 0.4) * (1 - toTwo)}>
         乙
       </T>
+      {/* chapter 6: the second experiment's names */}
+      <T x={jlx} y={jly} size={2.6} weight={600} color={JIA_C} o={plane * toTarget}>
+        目标
+      </T>
+      <T x={ylx0} y={yly0} size={2.8} weight={600} color={YI_C} o={plane * toTwo} className="tabular" scale={1 + 0.2 * twoPulse}>
+        2
+      </T>
+      {OTHERS.map((c) => {
+        const v = candidateVec(c)
+        // No. 1 lies along the target: its name goes above the line, beside its tip, instead of past it
+        const [lx, ly] = c.off === 0 ? (([x, y]) => [x - 0.9, y - 2.4])(P(view, v)) : tipLabel(view, v, 2.2)
+        return (
+          <T key={c.id} x={lx} y={ly} size={2.6} weight={600} color={MUTED} o={plane * cands} className="tabular">
+            {c.id}
+          </T>
+        )
+      })}
       <T x={(O[0] + J[0]) / 2 - 0.6} y={(O[1] + J[1]) / 2 - 2.4} size={2.6 + 0.6 * lenPulse} weight={600} color={JIA_C} o={plane * lenO} className="tabular">
         {FILM_NUMBERS.lenJia}
       </T>
@@ -596,8 +668,16 @@ function ChapterThree({ t, b, yi }: Scene) {
   const live = enter(t, b.turn + 0.25, 0.4) * out
   const formula = during(t, b.lenJia - 0.2, b.turn - 0.25, 0.45, 0.4) * out
   const sign = (at: number, z: number) => during(t, at, z, 0.3, 0.3) * out
+  // 「这个数说明了什么」: the dot product of 甲 and 乙 asks its question until the formula takes its place
+  const asks = during(t, b.shadow, b.lenJia - 0.3, 0.45, 0.4) * out
   return (
     <>
+      <T x={76} y={30} size={3.2} weight={600} o={asks} className="tabular">
+        <span style={{ color: DOT_C }}>点积</span> = {num(FILM_NUMBERS.dot)}
+      </T>
+      <T x={76} y={36} size={2.8} color={MUTED} o={asks * enter(t, b.meaning, 0.4)}>
+        说明了什么？
+      </T>
       <Term x={76} y={16} word="投影" gloss="像乙投下的影子" color={PROJ_C} size={3.8} o={enter(t, b.projWord, 0.4) * out} scale={lerp(1.15, 1, spring(t, b.projWord))} />
       <T x={76} y={30} size={2.8} o={formula}>
         点积 = <span style={{ color: JIA_C }}>甲的长度</span> × <span style={{ color: PROJ_C }}>投影</span>
@@ -698,10 +778,11 @@ function ChapterFive({ t, b, yi }: Scene) {
   const values = during(t, b.cos71 - 0.4, b.uses - 0.2)
   const [lenA, lenB, d] = [f2(LEN_JIA), f2(length(yi.v)), dot(JIA, yi.v)]
   // the three cards: where the dot product and the cosine come back later
+  // each line of a card comes in as it is said; the last line of each is the point, in colour
   const cards = [
-    { x: 18, at: b.uses + 0.5, head: "一个神经元", body: ["输入和它那一串权重", "先做点积"], c: DOT_C },
-    { x: 50, at: b.attn, head: "注意力", body: ["给每个位置打分", "第一步是点积"], c: DOT_C },
-    { x: 82, at: b.wordVec, head: "一篇词向量的论文", body: ["在向量里找最近的词", "量远近用余弦"], c: COS_C },
+    { x: 18, at: b.uses + 0.5, head: "一个神经元", body: [["输入和它那一串权重", b.uses + 0.8], ["先做点积", b.uses + 1.2]] as const, c: DOT_C },
+    { x: 50, at: b.attn, head: "注意力", body: [["给每个位置打分", b.attn + 0.3], ["用的也是点积", b.alsoDot - 0.1]] as const, c: DOT_C },
+    { x: 82, at: b.wordVec, head: "一篇词向量的论文", body: [["回答类比题时", b.analogy - 0.1], ["找离算出的向量最近的词", b.nearest - 0.8], ["比远近用余弦", b.byCos - 0.2]] as const, c: COS_C },
   ]
   const cardsO = during(t, b.uses, b.todo1 - 0.3)
   return (
@@ -758,14 +839,17 @@ function ChapterFive({ t, b, yi }: Scene) {
       </Svg>
       {cards.map((k) => (
         <React.Fragment key={k.x}>
-          <T x={k.x} y={27.5} size={3} weight={600} o={cardsO * enter(t, k.at - 0.1, 0.4)}>
+          <T x={k.x} y={26.8} size={3} weight={600} o={cardsO * enter(t, k.at - 0.1, 0.4)}>
             {k.head}
           </T>
-          {k.body.map((line, i) => (
-            <T key={i} x={k.x} y={33.5 + i * 4} size={2.6} color={i ? k.c : MUTED} weight={i ? 600 : 400} o={cardsO * enter(t, k.at + 0.3 + i * 0.4, 0.4)}>
-              {line}
-            </T>
-          ))}
+          {k.body.map(([line, at], i) => {
+            const last = i === k.body.length - 1
+            return (
+              <T key={i} x={k.x} y={32.6 + i * 3.9} size={line.length > 9 ? 2.4 : 2.6} color={last ? k.c : MUTED} weight={last ? 600 : 400} o={cardsO * enter(t, at, 0.4)}>
+                {line}
+              </T>
+            )
+          })}
         </React.Fragment>
       ))}
     </>
@@ -780,7 +864,7 @@ function ChapterSix({ t, b, yi }: Scene) {
   const sign = d > 1e-9 ? "正" : d < -1e-9 ? "负" : "0"
   return (
     <>
-      <T x={24} y={9} size={2.8} weight={600} color={DOT_C} o={card * enter(t, b.lab1, 0.4)} className="tabular">
+      <T x={24} y={9} size={2.8} weight={600} color={DOT_C} o={card * enter(t, b.lab1, 0.4) * (1 - enter(t, b.target - 0.4, 0.4))} className="tabular">
         点积 {f2(d)}（{sign}）
       </T>
       <T x={56} y={12} size={2.8} anchor="start" weight={600} o={card * enter(t, b.lab1 - 0.2, 0.4)}>
@@ -817,7 +901,7 @@ function ChapterSix({ t, b, yi }: Scene) {
         {MEASURE_LABEL.dot} ⇄ {MEASURE_LABEL.cos}
       </T>
       <T x={59.6} y={51} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.stretchTwo - 0.1, 0.4)}>
-        把 2 号拉长，看名次怎么变
+        把 2 号拉长、缩短，看名次变不变
       </T>
     </>
   )

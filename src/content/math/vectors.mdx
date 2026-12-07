@@ -1,6 +1,8 @@
 import { DotLab } from "@/widgets/math/DotLab"
 import { AlikeLab } from "@/widgets/math/AlikeLab"
 import { VecNum } from "@/widgets/math/VecNumbers"
+import { f2 } from "@/widgets/math/format"
+import { TWO_TIE_LEN } from "@/widgets/math/vectors"
 
 <Recall
   from="start/play"
@@ -22,7 +24,7 @@ import { VecNum } from "@/widgets/math/VecNumbers"
 | 甲的**长度** | 每个数平方、相加、开根号，也就是和自己的点积开根号 | <VecNum k="lenWork" /> |
 | **余弦相似度** | 点积 ÷ 两个长度 | <VecNum k="cos" />（夹角 <VecNum k="angle" />） |
 
-实验里甲不动，乙由你来拖。盯住两样：点积什么时候变成 0、什么时候变负；右边两种算法的得数是不是始终一样。
+实验里甲不动，乙由你来拖。盯住两样：点积什么时候变成 0、什么时候变负；两种算法的得数是不是始终一样。
 
 <DotLab />
 
@@ -44,22 +46,28 @@ $$
 
 <Quiz
   question="两个向量的点积是 0。下面哪种说法对？"
-  options={["两个向量一样长", "两个向量互相垂直，或者其中一个是零向量", "两个向量方向正好相反"]}
+  options={["两个向量一样长", "两个向量互相垂直，或者其中一个是零向量（每个数都是 0）", "两个向量方向正好相反"]}
   answer={1}
-  hints={[<>一样长不会让点积变成 0：甲和自己的点积是 <VecNum k="selfDot" />。点积为 0 看的是方向。</>, "", <>方向相反时投影落在反方向，点积是负的，不是 0：乙转到 <VecNum k="past" /> 时点积是 <VecNum k="pastDot" />。</>]}
-  explain="点积 = 甲的长度 × 乙在甲方向上的投影。两个都不是零向量时，只有垂直才让投影缩成一个点；有一个是零向量时，每个乘积都是 0。"
+  hints={[<>一样长不决定点积是不是 0：甲和自己一样长，点积是 <VecNum k="selfDot" />。点积为 0 看的是方向。</>, "", <>方向相反时投影落在反方向，点积是负的，不是 0：乙拖到 <VecNum k="opp" />，和甲正好相反，点积是 <VecNum k="oppDot" />。</>]}
+  explain="点积 = 甲的长度 × 乙在甲方向上的投影。两个都不是零向量时，只有垂直才让投影缩成一个点；有一个是零向量（每个数都是 0）时，每个乘积都是 0。"
 />
 
 ## 点积大，不等于方向近
 
-换个问法：给一个目标向量，几个候选里谁和它最像？先押一个。
+换个问法：给一个目标向量，几个候选里谁和它最像？先猜一个数。
 
-<Predict
-  question={<>目标长 <VecNum k="targetLen" />。1 号和目标方向完全相同，长 <VecNum k="oneLen" />；2 号和目标差 <VecNum k="twoOff" />，长 <VecNum k="twoLen" />，它在目标方向上的投影长 <VecNum k="twoProj" />。谁和目标的点积更大？</>}
-  options={["1 号：方向和目标完全一样", <>2 号：虽然偏了 <VecNum k="twoOff" />，可它更长</>, "一样大：两个都在目标那一侧"]}
-  answer={1}
-  explain={<>点积 = 目标的长度 × 投影：1 号是 <VecNum k="targetLen" /> × <VecNum k="oneLen" /> = <VecNum k="oneDot" />，2 号是 <VecNum k="targetLen" /> × <VecNum k="twoProj" /> = <VecNum k="twoDot" />。2 号方向差了 <VecNum k="twoOff" />，可它更长，点积反而更大。按余弦相似度比，1 号是 <VecNum k="oneCos" />，2 号只有 <VecNum k="twoCos" />。下面的实验一打开就是这两个候选。</>}
+<Guess
+  question={<>目标长 <VecNum k="targetLen" />。1 号和目标方向完全相同，长 <VecNum k="oneLen" />。2 号和目标差 <VecNum k="twoOff" />，它在目标方向上的投影只有自己长度的一半。2 号要拉到多长，它和目标的点积才追上 1 号？</>}
+  min={0.5}
+  max={6}
+  step={0.1}
+  initial={1}
+  format={f2}
+  answer={TWO_TIE_LEN}
+  explain={<>同一个目标，点积 = 目标的长度 × 投影，比点积就是比投影。1 号方向相同，投影就是它自己的长度 <VecNum k="oneLen" />；2 号的投影是长度的一半，长 <VecNum k="tieLen" /> 时投影才到 <VecNum k="oneLen" />，两个点积都是 <VecNum k="targetLen" /> × <VecNum k="oneLen" /> = <VecNum k="oneDot" />。再长一点就超过 1 号，可它的方向一点没变近。下面的实验一打开，2 号长 <VecNum k="twoLen" />：投影 <VecNum k="twoProj" />，点积 <VecNum k="twoDot" />，已经排在 1 号前面；按余弦相似度比，1 号是 <VecNum k="oneCos" />，2 号只有 <VecNum k="twoCos" />。</>}
 />
+
+揭晓以后，在下面拖 2 号的长度，对一对它和 1 号的点积。
 
 <AlikeLab />
 
@@ -68,8 +76,8 @@ $$
 <Deeper title="后面在哪里用到">
 
 - 一个神经元先把输入和自己的一串权重做点积，加上一个数，再过一个非线性函数（[一个神经元在算什么](/learn/neurons/neuron)）。
-- 注意力给每个位置打分，第一步是查询和每个键的点积，再除以 $\sqrt{d_k}$、过 softmax（[查询、键、值](/learn/attention/qkv)）。
-- 余弦相似度：Mikolov 等 2013 年的词向量论文回答类比题时，先用几个词的向量算出一个向量，再按余弦距离找离它最近的词。
+- 注意力给每个位置打分，用的是查询和这个位置的键的点积；打分再除以 $\sqrt{d_k}$、过 softmax，才变成权重（[查询、键、值](/learn/attention/qkv)）。
+- 余弦相似度：Mikolov 等 2013 年的词向量论文回答类比题时，先用几个词的向量算出一个向量，再在向量空间里按余弦距离找离它最近的词。
 
 两个向量都先缩成长度 1，它们的点积就等于余弦相似度：实验二切到余弦时，图上的虚线圆就是在做这件事。
 
@@ -87,7 +95,7 @@ $$
 
 - **点积掺着长度。** 点积大，可能只是向量长。只想比方向，用余弦相似度。
 - **余弦相似度扔掉了长度。** 方向一样、长度差十倍，余弦相似度都是 1。长度本身有意义时，只看余弦就把它丢了。
-- **每个位置要说同一种量，大小要差不多。** 点积拿第 1 个数和第 1 个数相乘、第 2 个和第 2 个相乘。要是一位按元记价格（几千），另一位是 1 到 5 的评分，点积和余弦几乎全由价格那一位决定，评分差多少都看不出来。
+- **每个位置要说同一种量，大小要差不多。** 点积拿第 1 个数和第 1 个数相乘、第 2 个和第 2 个相乘。要是一位按元记价格（几千），另一位是 1 到 5 的评分，点积几乎全由价格那一位决定；余弦相似度对任意两件商品都接近 1，评分差多少几乎看不出来。
 
 <Quiz
   question="把乙拉长到 3 倍，方向不变。下面哪个数不变？"
