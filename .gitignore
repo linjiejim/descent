@@ -14,3 +14,6 @@ dist/
 # Python env for the reference fixtures (scripts/reference)
 .venv/
 __pycache__/
+
+# a lesson worktree links node_modules to the main checkout: the link is not a directory, so name it too
+node_modules

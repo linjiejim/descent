@@ -143,7 +143,7 @@ npm run audit -- --url http://localhost:<端口> --prefix <章>/<课>
 然后提交（不含 `public/og/`）：
 
 ```bash
-git add -A -- . ':!public/og' && git commit -m "<章>/<课>：课文、实验和开篇片（片子未配音）"
+git add -A -- . ':!public/og' ':!node_modules' && git commit -m "<章>/<课>：课文、实验和开篇片（片子未配音）"
 ```
 
 杀掉自己的开发服务器。最后回复不超过 150 字：分支名、片子时长、实验个数、闸门结果、要主理人注意的一两件事。详细的都在交付说明里。

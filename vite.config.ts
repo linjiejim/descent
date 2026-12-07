@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs"
 import path from "node:path"
 import { configDefaults, defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
@@ -28,7 +29,8 @@ export default defineConfig({
   ],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   // strict: the film and share-card scripts expect this port, and a second course's dev server must not take it
-  server: { port: SITE.devPort, strictPort: true },
+  // fs.allow: a lesson worktree (.claude/worktrees/…) links node_modules to the main checkout's; let Vite read it there
+  server: { port: SITE.devPort, strictPort: true, fs: { allow: [import.meta.dirname, realpathSync(path.resolve(import.meta.dirname, "node_modules"))] } },
   test: {
     environment: "jsdom",
     setupFiles: ["jim-learn/kit/testing/setup"],
