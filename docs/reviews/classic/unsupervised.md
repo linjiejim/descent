@@ -63,3 +63,7 @@
 - `npm run build`：通过（chunk 大于 500 kB 的提示是主包的）。
 - `npm run audit -- --url http://localhost:5427 --prefix classic/unsupervised`：1280 px 和 390 px 都没有问题。
 - `npm run films:sheets classic/unsupervised`：浅色 8 张、深色 8 张，都打开看过；脚本报告的版面问题为 0。看的过程中改过的：画面太小（方框从 44 放大到 47 个单位）、右栏文字出框（损失图的注释、「依次找……」）、同一位置两行字交叉淡入淡出、空画面（第 4 章「784 维里的一个点」左半边只有一个点，改成把前三个主成分画大；第 5 章开头、收尾卡开头）、点团有一个点出框（改成按点团大小缩放）、clipPath 在页面上不生效（改成手算直线和方框的交点）、第 1 章箭头出框、「劈成两半」的红圈过大、三团里一个点出了方框（三团整体上移 0.6，k-means 只看相对位置，所有数不变）、「两类」例子看不出分开（改成真的推开）、数字选择器在手机上出框（改成滑条）。
+
+### 环境问题（给主理人）
+
+- PIPELINE 第 10 步的提交命令 `git add -A -- . ':!public/og' ':!node_modules'` 在这棵树里报错退出（`.gitignore` 已经写了 `node_modules`，再用排除路径点名一个被忽略的路径，`git add` 返回 1，什么也没加）。去掉 `':!node_modules'` 即可，链接已经被 `.gitignore` 挡住。
