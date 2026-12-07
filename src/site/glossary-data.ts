@@ -252,4 +252,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "自助样本", en: "Bootstrap sample", text: "从 n 个样本里有放回地抽 n 次得到的一份数据：抽一个，放回去，再抽。有的样本被抽到好几次，n 大时约三分之一（约 1/e ≈ 36.8%）一次也没抽到。", lesson: "classic/trees" },
   { term: "梯度提升", en: "Gradient boosting", text: "一棵接一棵加树的集成：每棵新树去拟合所选损失对当前分数的负梯度，乘一个学习率再加上去。本课用每点半平方误差，负梯度就是残差「还差多少」（整批均方误差只多一个正倍数 2/n），像在分数上做梯度下降；别的损失（如分类的对数损失）要拟合的数不一样。树太多也可能过拟合。", lesson: "classic/trees" },
   // ---- end classic/trees ----
+  // ---- 1.3 不一定要神经网络（classic）· unsupervised ----
+  { term: "无监督学习", en: "Unsupervised learning", text: "只有数据、没有标签（每个样本配着的正确答案）时的学习：找数据自己的结构，比如哪些点挤成一团（聚类），用更少的数描述每个点（降维）。", lesson: "classic/unsupervised" },
+  { term: "聚类", en: "Clustering", text: "不看标签，把离得近的数据点分到一组。分出来的组没有名字，是什么意思要人对着数据去看。", lesson: "classic/unsupervised" },
+  { term: "k-means", en: "k-means", text: "一种聚类算法：组数 k 事先定好，起点上放 k 个中心，然后两步轮流做：每个点跟最近的中心一组，每个中心挪到自己这组的平均位置，直到没有点换组。组内距离平方和只降不升，但停下的地方和起点有关，不一定最低。", lesson: "classic/unsupervised" },
+  { term: "聚类中心", en: "Centroid", text: "k-means 里一组的代表点，在这组点的平均位置。一般不是数据里的某个点，但和数据在同一个空间。", lesson: "classic/unsupervised" },
+  { term: "降维", en: "Dimensionality reduction", text: "用更少的数描述每个数据点，同时尽量少丢东西。主成分分析是其中一种。", lesson: "classic/unsupervised" },
+  { term: "主成分分析", en: "Principal component analysis, PCA", text: "依次找数据方差最大、又和前面的方向都垂直的方向（主成分）。每个点只留它在前 k 个方向上的投影，就从原来的维数降到 k 维；留下的方差最多，等价于还原误差最小。不用标签，也不自动缩放各个特征。", lesson: "classic/unsupervised" },
+  { term: "主成分", en: "Principal component", text: "主成分分析找出的方向：第一主成分是数据投影上去方差最大的方向，后面每一个都和前面的垂直、在剩下的方向里方差最大。也就是协方差矩阵的特征向量，按特征值从大到小排。", lesson: "classic/unsupervised" },
+  // ---- end classic/unsupervised ----
 ]
