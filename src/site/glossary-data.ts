@@ -162,4 +162,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "几乎正交", en: "Almost orthogonal", text: "两个非零向量的余弦相似度绝对值小于预先选定的小正数 ε。比如把偏差定为 10°，就看夹角是否离 90° 不到 10°。固定 ε，能放下的方向可以远多于维度。", lesson: "math/high-dimensions" },
   { term: "维度灾难", en: "Curse of dimensionality", text: "维度高了带来的各种麻烦的统称。比如点数固定、每个点和查询点的坐标都各自独立抽标准正态时，维度越高，最远距离除以最近距离越容易接近 1。", lesson: "math/high-dimensions" },
   // ---- end math/high-dimensions ----
+  // ---- 1.3 不一定要神经网络（classic）· which-model ----
+  { term: "表格数据", en: "Tabular data", text: "一张表：每行一个对象（一个会员、一笔订单），每列一个有含义的量（月费、登录天数）。和图像、声音这类原始数据不同，单独一列就有意思。2022 年的一项基准研究里，中等规模的表格数据上树模型集成仍然领先于神经网络，但结论在变。", lesson: "classic/which-model" },
+  { term: "基线", en: "Baseline", text: "先用简单的模型（比如线性模型）定下的成绩。更复杂的模型要在留出的数据上比它好，才值得用。", lesson: "classic/which-model" },
+  { term: "特征工程", en: "Feature engineering", text: "人来设计，从原始数据里算出有用的量（比如一段波形里相邻两点差值的平方和），再交给简单的模型。深度学习之前的常见做法；神经网络能直接从原始数据里学出特征。", lesson: "classic/which-model" },
+  // ---- end classic/which-model ----
 ]
