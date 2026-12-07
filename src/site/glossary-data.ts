@@ -262,4 +262,14 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "主成分", en: "Principal component", text: "主成分分析找出的方向：第一主成分是数据投影上去方差最大的方向，后面每一个都和前面的垂直、在剩下的方向里方差最大。也就是协方差矩阵的特征向量，按特征值从大到小排。", lesson: "classic/unsupervised" },
   { term: "保留占比", en: "Proportion of squared distance kept", text: "PCA 只留前 k 个方向时，这批图的投影平方和，占它们离训练平均图的距离平方和的比例。1 减它，约是还原的图和原图逐个像素之差的平方和占同一总量的比例。", lesson: "classic/unsupervised" },
   // ---- end classic/unsupervised ----
+  // ---- 2.1 从神经元到网络（neurons）· neuron ----
+  { term: "神经元", en: "Neuron", text: "神经网络里的一个计算：每个输入乘上自己的权重，加起来，再加偏置（加权求和），再过一道门（激活函数），输出一个数。神经网络由许多神经元连成。名字和最初的灵感来自大脑里的神经细胞，但它只是一个很粗的简化。", lesson: "neurons/neuron" },
+  { term: "权重", en: "Weight", text: "神经元给每个输入配的一个数：输入先乘上它，再和别的相加。两个输入时，两个权重排成的箭头和分界线垂直，箭头一转，分界线跟着转。", lesson: "neurons/neuron" },
+  { term: "偏置", en: "Bias, b", text: "神经元在加权求和里加上的一个和输入无关的数。只改它，分界线平移、方向不变；一个输入时，它和权重一起定门在哪里转弯（x = −偏置 ÷ 权重）。", lesson: "neurons/neuron" },
+  { term: "加权求和", en: "Weighted sum, z = w·x + b", text: "每个输入乘上自己的权重，加起来，再加偏置；也就是输入和权重的点积再加偏置。本课程把加上偏置之后的整个数叫加权求和。神经元的门只看这一个数。", lesson: "neurons/neuron" },
+  { term: "激活函数", en: "Activation function", text: "神经元在加权求和之后过的那道门：一个函数，只看加权求和这一个数，比如阶跃、sigmoid、ReLU。没有它，神经元接得再多，算出来的还是输入的一个加权求和。", lesson: "neurons/neuron" },
+  { term: "阶跃函数", en: "Step function", text: "一种激活函数：加权求和大于 0 输出 1，不然输出 0，像开关。它的斜率在 0 处没有定义，别处都是 0，所以没法配梯度下降。", lesson: "neurons/neuron" },
+  { term: "sigmoid", en: "Sigmoid, logistic function", text: "一种激活函数：σ(z) = 1/(1 + e^−z)，把任何数压到 0 和 1 之间，加权求和是 0 时正好 0.5，处处有不为 0 的斜率。", lesson: "neurons/neuron" },
+  { term: "ReLU", en: "Rectified linear unit", text: "一种激活函数：max(0, z)，负数变成 0，正数原样通过。加权求和大于 0 的一侧斜率是 1，小于 0 的一侧是 0。", lesson: "neurons/neuron" },
+  // ---- end neurons/neuron ----
 ]
