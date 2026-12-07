@@ -213,4 +213,16 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "插值阈值", en: "Interpolation threshold", text: "模型刚好大到能穿过每一个训练点的地方。本课用的两组训练点上，关掉正则化时，阈值在特征数等于训练点数处。", lesson: "generalize/regularization" },
   { term: "双下降", en: "Double descent", text: "模型从小加到很大时，测试误差随大小的曲线先降、再升、又降。本课的实验里，第二次下降从插值阈值开始；别的模型上不一定从阈值开始。线性模型和随机特征模型上有数学分析；深度网络上多次被实验看到，但为什么出现还没有定论，也不是每次都出现。", lesson: "generalize/regularization" },
   // ---- end generalize/regularization ----
+  // ---- 1.2 分类与泛化（generalize）· train-val-test ----
+  { term: "训练集", en: "Training set", text: "用来学参数的那一份数据：模型的参数在它上面拟合出来。训练集上的分数说明不了模型在新数据上怎样。", lesson: "generalize/train-val-test" },
+  { term: "验证集", en: "Validation set", text: "从手上的数据里留出来、不参与学参数的一份，用来比较不同的超参数（比如模型多大、学习率多少）并挑出一组。被拿来挑过，它给挑中的那个打的分往往偏高。", lesson: "generalize/train-val-test" },
+  { term: "测试集", en: "Test set", text: "一开始就留出来锁住的一份数据，等模型和超参数都定下以后只评一次，报告最后的成绩。拿它来挑过模型，它就成了又一个验证集，分数会偏乐观。", lesson: "generalize/train-val-test" },
+  { term: "超参数", en: "Hyperparameter", text: "训练前要人来定、训练本身不去学的设置，比如学习率、模型有多灵活。在验证集上比较几组，挑一组。", lesson: "generalize/train-val-test" },
+  { term: "数据泄漏", en: "Data leakage", text: "建模型时用上了预测时拿不到的信息，比如同一个样本的副本跨了训练集和测试集、用全部数据做预处理、把有先后的数据打乱了再分。评估出的分数会虚高，上线以后才露馅。", lesson: "generalize/train-val-test" },
+  { term: "准确率", en: "Accuracy", text: "判对的占全部的比例。一类很少时会骗人：次品只占 5%，全判合格的准确率也有 95%。", lesson: "generalize/train-val-test" },
+  { term: "召回率", en: "Recall", text: "真正属于某一类（比如次品）的里面，被模型找出来的占多少：TP ÷ (TP + FN)。漏掉的代价大时盯住它。", lesson: "generalize/train-val-test" },
+  { term: "精确率", en: "Precision", text: "被模型判成某一类（比如次品）的里面，真是这一类的占多少：TP ÷ (TP + FP)。冤枉的代价大时盯住它。", lesson: "generalize/train-val-test" },
+  { term: "混淆矩阵", en: "Confusion matrix", text: "把预测按「真实是哪一类」和「判成哪一类」分格计数的表。两类时四格：抓到的 TP、冤枉的 FP、漏掉的 FN、判对的反例 TN。", lesson: "generalize/train-val-test" },
+  { term: "数据污染", en: "Data contamination", text: "测试题或它的原文混进了训练数据。大模型的训练数据来自网络，基准的题目可能早就在里面，测出来的分数可能因此偏高。", lesson: "generalize/train-val-test" },
+  // ---- end generalize/train-val-test ----
 ]
