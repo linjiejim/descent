@@ -36,4 +36,12 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "Agent", en: "Agent", text: "把模型放进循环的程序：调模型、执行模型要的工具、把结果放回、再调模型，直到模型不再要工具或程序叫停。", lesson: "agent/loop" },
   { term: "Agent 循环", en: "Agent loop", text: "Agent 的骨架：调用模型，按它输出的工具调用执行工具，把结果放回对话，再调用模型，如此反复。", lesson: "agent/loop" },
   { term: "停止条件", en: "Stopping condition", text: "Agent 循环什么时候结束：模型不再要工具（通常是给出了回答，也可能是输出被截断等其他原因），或者程序自己设的上限（比如最多调用几次）到了。", lesson: "agent/loop" },
+  // ---- 预备 数学补给（math）· vectors ----
+  { term: "向量", en: "Vector", text: "一串有顺序的数。两个数的向量可以画成平面上从原点出发的箭头，这两个数就是箭头尖的坐标。", lesson: "math/vectors" },
+  { term: "维度", en: "Dimension", text: "一个向量里有几个数。三维以上画不出箭头，但点积、长度这些算法照样逐个位置算。", lesson: "math/vectors" },
+  { term: "点积", en: "Dot product", text: "两个向量同一个位置上的数相乘，再全部加起来，得到一个数。它也等于一个向量的长度乘另一个在它方向上的投影：夹角小于 90° 为正，垂直为 0，大于 90° 为负。", lesson: "math/vectors" },
+  { term: "向量的长度", en: "Length, norm", text: "每个数平方、相加、再开根号，也就是向量和自己的点积开根号。两个数时就是勾股定理。", lesson: "math/vectors" },
+  { term: "投影", en: "Projection", text: "一个向量在另一个向量方向上的投影：从它的箭头尖向另一个向量所在的直线作垂线，原点到垂线落点的那一段；落在反方向时记成负数。两个向量的点积 = 另一个向量的长度 × 这段投影。", lesson: "math/vectors" },
+  { term: "余弦相似度", en: "Cosine similarity", text: "点积除以两个向量的长度，等于两个向量夹角的余弦，总在 −1 到 1 之间。把向量拉长（乘一个正数）不改变它：只看方向，不看长度。", lesson: "math/vectors" },
+  // ---- end math/vectors ----
 ]
