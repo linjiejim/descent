@@ -52,4 +52,15 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "投影", en: "Projection", text: "一个向量在另一个向量方向上的投影：从它的箭头尖向另一个向量所在的直线作垂线，原点到垂线落点的那一段；落在反方向时记成负数。两个向量的点积 = 另一个向量的长度 × 这段投影。", lesson: "math/vectors" },
   { term: "余弦相似度", en: "Cosine similarity", text: "点积除以两个向量的长度，等于两个向量夹角的余弦，总在 −1 到 1 之间。把向量拉长（乘一个正数）不改变它：只看方向，不看长度。", lesson: "math/vectors" },
   // ---- end math/vectors ----
+  // ---- 预备 数学补给（math）· probability ----
+  { term: "概率", en: "Probability", text: "0 到 1 之间的一个数，说一件事有多可能：0 是不可能，1 是一定发生。一种读法是：同样的情况重复很多次，它发生的次数所占的比例。", lesson: "math/probability" },
+  { term: "分布", en: "Probability distribution", text: "列出每一种可能的结果和它的概率，所有概率加起来正好是 1。语言模型接下一个字时给出的就是一个分布：字表里每个字一个概率。", lesson: "math/probability" },
+  { term: "采样", en: "Sampling", text: "按一个分布随机抽出一个结果：概率越大的越容易抽到，但不是每次都抽到它。抽得越多，各个结果抽到的比例一般越接近它们的概率。", lesson: "math/probability" },
+  { term: "条件概率", en: "Conditional probability", text: "已知一件事发生了，另一件事的概率：P(B | A) = P(A, B) ÷ P(A)。条件反过来，概率一般就不一样。模型看了前文给出的下一个字的分布，就是条件概率。", lesson: "math/probability" },
+  { term: "独立", en: "Independence", text: "知道一件事，不改变另一件事的概率。互相独立的几件事一起发生，概率等于各自的概率相乘。", lesson: "math/probability" },
+  { term: "似然", en: "Likelihood", text: "手上的数据在模型下出现的概率（连续的数用概率密度），看成模型参数的函数；数据相互独立时，是各个数据点的概率相乘。它不是参数的概率：各个参数值的似然加起来一般不等于 1。", lesson: "math/probability" },
+  { term: "最大似然", en: "Maximum likelihood", text: "选让似然最大的参数。估一个分布时，答案是各个结果统计出来的比例；数据是直线加上相互独立、方差相同的正态噪声时，答案是均方误差最小的直线。", lesson: "math/probability" },
+  { term: "概率密度", en: "Probability density", text: "描述连续的数怎么分布：落在很短的一段 [x, x + δ] 里的概率约是 p(x)·δ，整条数轴上积分起来是 1。恰好等于某一个值的概率是 0。", lesson: "math/probability" },
+  { term: "正态分布", en: "Normal (Gaussian) distribution", text: "最常用的连续分布，钟形，中心在 μ，宽窄由标准差 σ 定，概率密度是 exp(−(x − μ)² / (2σ²)) ÷ (√(2π)·σ)。", lesson: "math/probability" },
+  // ---- end math/probability ----
 ]

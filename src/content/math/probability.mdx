@@ -1,0 +1,138 @@
+import { NeighborLab } from "@/widgets/math/NeighborLab"
+import { MaxLikelihoodLab } from "@/widgets/math/MaxLikelihoodLab"
+import { ProbNum } from "@/widgets/math/ProbNumbers"
+
+<Recall
+  from="math/chain-rule"
+  question="函数套了两层：先由 x 算出 u，再由 u 算出 y。在某一点，u 对 x 的变化率是 3，y 对 u 的变化率是 2。y 对 x 的变化率是多少？"
+  options={["6：两层的变化率相乘", "5：两层的变化率相加", "2：只看最外面一层"]}
+  answer={0}
+  explain="这就是链式法则：x 变一点点，u 变化大约是它的 3 倍，y 的变化又大约是 u 的 2 倍，合起来是 3 × 2 = 6 倍。"
+/>
+
+片子讲了**概率**、**分布**、**采样**、**条件概率**、**独立**、**似然**和**最大似然**。下面先挑字看分布、抽字，再拧旋钮找似然的最高点。
+
+## 挨着它的是什么字
+
+数据是《全唐诗》<ProbNum k="poems" /> 首五言绝句里，同一句中挨着的两个字。蓝条是统计出来的概率，加起来是 1；橙条是按分布抽字、抽到它的比例。先押一个。
+
+<Predict
+  question={<>「明」后面接「月」的概率约是 <ProbNum k="pYueMing" />。反过来：诗里一个前面有字的「月」，它前面那个字是「明」的概率是多少？</>}
+  options={[<>也约是 <ProbNum k="pYueMing" />：说的是同一对字「明月」</>, <>比 <ProbNum k="pYueMing" /> 小：「月」前面能出现的字很多，「明」只是其中之一</>, <>比 <ProbNum k="pYueMing" /> 大：「月」最常跟在「明」后面</>]}
+  answer={1}
+  explain={<>「明月」一共 <ProbNum k="mingYue" /> 处。「明」后面有字的地方有 <ProbNum k="mingTotal" /> 处，<ProbNum k="mingYue" /> ÷ <ProbNum k="mingTotal" /> ≈ <ProbNum k="pYueMing" />；「月」前面有字的地方有 <ProbNum k="yuePrevTotal" /> 处，<ProbNum k="mingYue" /> ÷ <ProbNum k="yuePrevTotal" /> ≈ <ProbNum k="pMingBeforeYue" />。分子一样，分母不一样：条件反过来，概率一般就不一样。「明」确实是「月」前面最常见的字，可也只占一成半。</>}
+/>
+
+<NeighborLab />
+
+挑「月」、看「前面的字」，对答案。再把「抽几次」从 1 拖到 2000，看橙条怎么靠近蓝条。
+
+<Deeper title="几条规矩，写成式子">
+
+记 $P(A)$ 为 A 发生的概率：$0 \le P(A) \le 1$，0 是不可能，1 是一定发生；一个分布里所有可能的概率加起来是 1，$\sum_x P(x) = 1$。
+
+**条件概率**：已知 A 发生了，B 的概率是
+
+$$
+P(B \mid A) = \frac{P(A,\,B)}{P(A)}
+$$
+
+$P(A, B)$ 是两件事一起发生的概率，要求 $P(A) \gt 0$。拿这批诗来说，在全部 <ProbNum k="pairs" /> 处前后两字里，「明」在前、「月」在后的有 <ProbNum k="mingYue" /> 处，前一个字是「明」的有 <ProbNum k="mingTotal" /> 处，后一个字是「月」的有 <ProbNum k="yuePrevTotal" /> 处。两个方向的条件概率是 <ProbNum k="mingYue" /> ÷ <ProbNum k="mingTotal" /> 和 <ProbNum k="mingYue" /> ÷ <ProbNum k="yuePrevTotal" />：分子是同一个 $P(A, B)$，分母不同。
+
+把上式移项，就是乘法规则 $P(A, B) = P(A)\,P(B \mid A)$。**独立**说的是 $P(B \mid A) = P(B)$：知道 A，不改变 B 的概率。这时 $P(A, B) = P(A)\,P(B)$，一起发生的概率是各自相乘。
+
+片子里「重复很多次」是概率的一种读法，叫频率的读法。对没法重复的事（医生说一位病人有四成可能得了流感），概率也可以读成相信的程度。两种读法用的是同一套规则（Goodfellow 等《Deep Learning》3.1 节）。
+
+</Deeper>
+
+<Quiz
+  question="一个模型给下一个字的分布是：「月」0.5，「日」0.3，其余的字一共 0.2。按这个分布抽 10 次，下面哪句对？"
+  options={["10 次都是「月」：它的概率最高", "平均约 5 次是「月」，但这 10 次里可能多些、也可能少些", "正好 5 次「月」、3 次「日」、2 次别的字"]}
+  answer={1}
+  hints={["那是每次都挑概率最高的字，不是采样。按分布抽，「日」和别的字也会被抽到：平均每 10 次里，「日」约有 3 次。", "", <>概率说的是抽很多次时的比例，不保证每 10 次都正好这样分。实验里「明」后面「月」的概率是 <ProbNum k="pYueMing" />，抽 10 次只抽到 <ProbNum k="tenDrawsYue" /> 次。</>]}
+  explain={<>采样每次都按分布、互相独立地抽一个。10 次里「月」平均 10 × 0.5 = 5 次；可正好 5 次的概率只有约 <ProbNum k="exactlyFive" />（10 次里哪 5 次是「月」，有 252 种排法，每一种的概率都是 0.5 的 10 次方）。</>}
+/>
+
+## 拧旋钮，找最大似然
+
+模型只管「明」后面是不是「月」：旋钮 q 是它给「月」的概率，不是「月」就是 1 − q。数据是按诗集顺序的前 n 处「明」，其中 k 处是「月」。假定这 n 处互相独立，似然就是 n 个概率相乘：
+
+$$
+L(q) = q^{k}\,(1-q)^{n-k}
+$$
+
+<Predict
+  question={<>前 <ProbNum k="filmN" /> 处「明」里有 <ProbNum k="filmK" /> 处接「月」，前 <ProbNum k="predictN" /> 处里有 <ProbNum k="predictK" /> 处，比例都是 <ProbNum k="filmBest" />，似然的最高点都在旋钮 <ProbNum k="filmBest" />。最高点的似然，<ProbNum k="predictN" /> 处时和 <ProbNum k="filmN" /> 处时比，会怎样？</>}
+  options={["大一些：数据多了，模型更有把握", "差不多：比例一样，最好的旋钮也一样", "小得多"]}
+  answer={2}
+  explain={<><ProbNum k="filmN" /> 处时最高点的似然约是 <ProbNum k="filmLmax" />，<ProbNum k="predictN" /> 处时约是 <ProbNum k="predictLmax" />，小数点后多了 <ProbNum k="predictZeros" /> 个零。似然是每一处的概率相乘，每多一处，就多乘一个不大于 1 的数，所以再多放数据进来，最高点不会变高。这不说明模型变差了：似然比的是同一批数据上的不同旋钮，数据多少不同，这个数不能直接比。</>}
+/>
+
+<MaxLikelihoodLab />
+
+最高点总落在统计出来的比例 k ÷ n 上；放进来的「明」越多，最高点越低，曲线一般也越窄。
+
+<Deeper title="为什么最高点正好是统计出来的比例">
+
+对 $L(q) = q^k (1-q)^{n-k}$ 求[导数](/learn/math/derivatives)：
+
+$$
+L'(q) = q^{k-1}(1-q)^{n-k-1}\,\big[\,k(1-q) - (n-k)\,q\,\big]
+$$
+
+$0 \lt q \lt 1$ 时前面两个因子都是正的，方括号等于 $k - nq$：q 小于 $k/n$ 时为正，往右拧似然变大；大于 $k/n$ 时为负。所以最高点在 $q = k/n$。$k = 0$ 或 $k = n$ 时，最高点在 0 或 1，也还是 $k/n$。
+
+可能的结果不止两种时（「明」后面有 <ProbNum k="mingKinds" /> 种字），让似然最大的分布也是各自统计出来的比例：每个字的次数 ÷ 总数。Jurafsky 和 Martin 的教材《Speech and Language Processing》第 3 章讲，「按前一个词统计、再除以总数」来估下一个词的概率，就是最大似然估计，实验里的蓝条就是这样来的。
+
+训练神经网络时，最大似然也是最常用的目标：《Deep Learning》6.2.1.1 节说，现代神经网络大多用最大似然训练，损失就是负的对数似然，也叫交叉熵（[对数、信息量与交叉熵](/learn/math/logs-entropy)）。Radford 等 2018 年的 GPT 论文写预训练目标，也是让训练文字在模型下的对数似然最大。
+
+</Deeper>
+
+<Deeper title="连续的数：概率密度，和均方误差的来历">
+
+身高、噪声这样连续的数，恰好等于某一个值的概率是 0，所以用**概率密度** $p(x)$ 描述：落在很短的一段 $[x, x+\delta]$ 里的概率约是 $p(x)\,\delta$，整条数轴上的密度积分起来是 1。最常用的是**正态分布**，钟形，中心在 μ，宽窄由标准差 σ 定：
+
+$$
+p(x) = \frac{1}{\sqrt{2\pi}\,\sigma}\exp\!\Big(-\frac{(x-\mu)^2}{2\sigma^2}\Big)
+$$
+
+[损失](/learn/fit/loss)一节说，均方误差最小的直线，也是让数据出现的可能性最大的直线。那里的假定是：每个点 $y_i = wx_i + b + \varepsilon_i$，噪声 $\varepsilon_i$ 相互独立，都服从均值 0、标准差 σ 的正态分布。这时数据的似然是各点的密度相乘：
+
+$$
+L(w, b) = \prod_i \frac{1}{\sqrt{2\pi}\,\sigma}\exp\!\Big(-\frac{(y_i - wx_i - b)^2}{2\sigma^2}\Big)
+$$
+
+w、b 只出现在指数里，乘起来的指数是 $-\frac{1}{2\sigma^2}\sum_i (y_i - wx_i - b)^2$。让 L 最大，就是让平方和最小，也就是均方误差最小，和 σ 是多少无关（《Deep Learning》5.5.1 节）。噪声不独立、或者各点的噪声大小不一时，两者一般就不再是同一回事。
+
+</Deeper>
+
+<Quiz
+  question={<>前 <ProbNum k="filmN" /> 处「明」里，<ProbNum k="filmK" /> 处接「月」。把旋钮拧到 1：模型说「明」后面一定是「月」。这 <ProbNum k="filmN" /> 处的似然是多少？</>}
+  options={[<>比旋钮在 <ProbNum k="filmBest" /> 时大：接「月」的 <ProbNum k="filmK" /> 处，每处都乘 1</>, <>0：没接「月」的 <ProbNum k="filmMiss" /> 处，每处的概率都是 0</>, "1：旋钮拧到头，模型最有把握"]}
+  answer={1}
+  hints={[<>接「月」的 <ProbNum k="filmK" /> 处确实每处乘 1，可没接「月」的 <ProbNum k="filmMiss" /> 处，每处要乘 1 − 1 = 0。</>, "", <>把握大不等于说得对。似然是这 <ProbNum k="filmN" /> 处在模型下的概率相乘，只要有一处是 0，整个乘积就是 0。</>]}
+  explain={<>1<sup><ProbNum k="filmK" /></sup> × 0<sup><ProbNum k="filmMiss" /></sup> = 0。只要数据里有一处是模型说不可能发生的，似然就是 0。这 <ProbNum k="filmN" /> 处的最高点在旋钮 <ProbNum k="filmBest" />，似然约 <ProbNum k="filmLmax" />。</>}
+/>
+
+## 哪里会错
+
+- **估出来的概率会偏。** 只看前 <ProbNum k="fewN" /> 处「明」，<ProbNum k="fewK" /> 处是「月」，最高点在 <ProbNum k="fewBest" />；用全部 <ProbNum k="allN" /> 处，在 <ProbNum k="allBest" />。数据少时，统计出来的比例可能差得很远，能信几分见[抽样与估计](/learn/math/statistics)。
+- **没见过的，就成了不可能。** 「明」后面只接过 <ProbNum k="mingKinds" /> 种字，按统计比例，语料里别的 <ProbNum k="unseenAfterMing" /> 种字接在「明」后面的概率都是 0；新的一句里只要有一处这种搭配，整句的似然就是 0。常见的补救是给没见过的也匀一点概率。
+- **连乘会小到存不下。** 用统计出来的概率给这 <ProbNum k="poems" /> 首诗的 <ProbNum k="pairs" /> 处前后两字打分，连乘约是 <ProbNum k="allPairsSci" />，电脑常用的双精度小数存不下，直接算成 0。常见的解法是取对数，把连乘变成连加（[下一节](/learn/math/logs-entropy)）。
+- **似然不是旋钮的概率。** 它是数据在某个旋钮下出现的概率，各个旋钮位置的似然加起来一般不等于 1。最高点说的是哪个旋钮让数据最可能出现，不是旋钮最可能是几。
+- **独立是假设。** 同一句里前后两个字就不独立；不独立的事当成独立来相乘，算出来的数就不对。
+
+<Quiz
+  question="从同一个分布里互相独立地抽两次，每次抽到「月」的概率都是 0.3。两次都抽到「月」的概率是多少？"
+  options={["0.6：两次机会，加起来", "0.09：两次互相独立，概率相乘", "0.3：每次都是 0.3，两次也是 0.3"]}
+  answer={1}
+  hints={["加起来会出错：抽 4 次就成了 1.2，可概率不会大于 1。何况这里要两次都是「月」，比只要一次是「月」难得多。", "", "0.3 是一次抽到「月」的概率。两次都要是「月」：第一次是「月」的那三成里，第二次又只有三成是「月」。"]}
+  explain="互相独立的两件事一起发生，概率相乘：0.3 × 0.3 = 0.09。片子里方块左上角那一块，就是这样算出来的。"
+/>
+
+## 小结
+
+- 概率是 0 到 1 之间的数，说一件事有多可能；常拿统计出来的比例来估。
+- 分布列出每一种可能和它的概率，加起来正好是 1；按分布随机抽一个叫采样，抽得越多，抽到的比例一般越接近概率。
+- 条件概率是已知一件事以后另一件事的概率，条件反过来，概率一般就变了；知道一件事不改变另一件的概率，就是独立，一起发生时概率相乘。
+- 似然是手上的数据在模型下出现的概率，随旋钮变；最大似然选让它最大的旋钮，统计比例就是这样得到的答案。
