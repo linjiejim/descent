@@ -1,0 +1,67 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    { "at": "hook", "title": "错了多少：一个数", "why": "比较直线、训练模型，都要先把错变成一个数" },
+    { "at": "naive", "title": "为什么不能直接平均", "why": "正负会抵消：明显不对的直线也能得零" },
+    { "at": "mse", "title": "均方误差", "why": "先平方再平均：没法抵消，大的误差更贵" },
+    { "at": "func", "title": "损失地形", "why": "每个旋钮位置一个损失，谷底是这个损失下最好的直线" },
+    { "at": "outlier", "title": "选损失，就是选什么算好", "why": "平方让离群点说了算：均方误差下最好的直线被它拉走" },
+    { "at": "todo1", "title": "接下来动手做什么", "why": "拧旋钮找谷底，再挪远一个点比两种损失" }
+  ],
+  "lines": [
+    { "id": "hook", "text": "上一节的模型，是一条直线，带着两个旋钮。旋钮拧到不同位置，就是不同的直线。", "beats": { "line": "一条直线", "knobs": "两个旋钮", "turn": "不同的直线" } },
+    { "id": "which", "text": "哪一条更好？要先说清，一条直线错了多少。", "beats": { "better": "哪一条更好", "howWrong": "错了多少" } },
+    { "id": "err", "text": "对每个数据点，模型给出一个预测。预测减去真实的值，就是这个点的误差。", "beats": { "pred": "一个预测", "minus": "减去真实的值", "errWord": "误差" } },
+    { "id": "sign", "text": "十二个点，就有十二个误差。直线比点高，误差是正的；比点低，就是负的。", "caption": "12 个点，就有 12 个误差。直线比点高，误差是正的；比点低，就是负的。", "beats": { "twelve": "十二个误差", "pos": "误差是正的", "neg": "负的" } },
+    { "id": "one", "text": "为了比较，把这十二个误差，合成一个数。这个数叫损失，越小越好。", "caption": "为了比较，把这 12 个误差，合成一个数。这个数叫损失，越小越好。", "beats": { "oneNum": "合成一个数", "lossWord": "损失", "smaller": "越小越好" } },
+    { "id": "train", "text": "训练模型，就是去找让损失尽量小的旋钮位置。所以，这个数怎么算，很要紧。", "beats": { "trainWord": "训练模型", "minPos": "尽量小", "matters": "很要紧" }, "gapAfter": 0.9 },
+
+    { "id": "naive", "text": "最直接的想法，是把误差直接平均。", "beats": { "avg": "直接平均" } },
+    { "id": "cancel", "text": "可正的和负的，会互相抵消。", "beats": { "cancelWord": "互相抵消" } },
+    { "id": "flat", "text": "比如一条平平的横线，放在这些点的平均高度上。它明显不对，误差的平均却正好是零。", "beats": { "flatLine": "平平的横线", "avgHeight": "平均高度", "wrong": "明显不对", "zero": "正好是零" } },
+    { "id": "dropsign", "text": "所以要先去掉正负号。两种常见的做法：取绝对值，或者取平方。", "beats": { "dropSign": "去掉正负号", "absWord": "取绝对值", "sqWord": "取平方" }, "gapAfter": 0.9 },
+
+    { "id": "mse", "text": "把每个误差平方，再求平均，就是均方误差。", "beats": { "square": "平方", "mean": "求平均", "mseWord": "均方误差" } },
+    { "id": "area", "text": "在图上，拿误差当边长画一个正方形，它的面积就是误差的平方。均方误差，就是这些面积的平均。", "beats": { "sideLen": "当边长", "areaWord": "面积就是误差的平方", "avgArea": "面积的平均" } },
+    { "id": "never", "text": "先看平方的两个效果。第一，平方不会小于零，没法互相抵消。", "beats": { "effects": "两个效果", "effect1": "不会小于零" } },
+    { "id": "big", "text": "第二，大的误差更贵：误差变成两倍，平方就变成四倍。", "beats": { "pricier": "更贵", "double": "两倍", "four": "四倍" } },
+    { "id": "onebig", "text": "误差是二的一个点，抵得上误差是一的四个点。", "caption": "误差是 2 的一个点，抵得上误差是 1 的四个点。", "beats": { "oneTwo": "误差是二", "fourOnes": "四个点" } },
+    { "id": "mae", "text": "取绝对值再平均，叫平均绝对误差。误差变成两倍，绝对值也只变成两倍。", "beats": { "maeWord": "平均绝对误差", "onlyTwo": "只变成两倍" }, "gapAfter": 0.9 },
+
+    { "id": "func", "text": "数据不动，只拧旋钮。旋钮每到一个位置，就算出一个均方误差。", "beats": { "dataStill": "数据不动", "turnK": "只拧旋钮", "each": "算出一个均方误差" } },
+    { "id": "map", "text": "把这些数画在一张图上：横着是一个旋钮，竖着是另一个。等高线把损失一样大的位置连起来。", "beats": { "axes": "横着是一个旋钮", "other": "竖着是另一个", "contour": "等高线", "same": "一样大" } },
+    { "id": "terrain", "text": "这就是损失地形。越往里，损失越小。最低的地方，叫谷底。", "beats": { "terrainWord": "损失地形", "inner": "越往里", "bottomWord": "谷底" } },
+    { "id": "best", "text": "把旋钮拧到谷底，就得到均方误差下最好的直线。", "beats": { "reach": "拧到谷底", "bestLine": "最好的直线" } },
+    { "id": "notzero", "text": "这些点不在一条直线上，所以最好的直线也有误差：谷底的均方误差是零点零五九，不是零。", "caption": "这些点不在一条直线上，所以最好的直线也有误差：谷底的均方误差是 0.059，不是零。", "beats": { "notOnLine": "不在一条直线上", "bottomVal": "零点零五九" }, "gapAfter": 0.9 },
+
+    { "id": "outlier", "text": "平方让大的误差说了算，这也是它的代价。假如有一个点离得特别远，比如记错了的数据，这叫离群点。", "beats": { "say": "说了算", "cost": "代价", "far": "离得特别远", "typo": "记错了", "outWord": "离群点" } },
+    { "id": "huge", "text": "对原来那条最好的直线，这一个点的误差平方，是另外十一个点加起来的十三倍多。", "caption": "对原来那条最好的直线，这一个点的误差平方，是另外 11 个点加起来的 13 倍多。", "beats": { "orig": "原来那条", "alone": "这一个点", "others": "另外十一个点", "thirteen": "十三倍多" } },
+    { "id": "pull", "text": "按均方误差重新找谷底，最好的直线就被它往上拉。", "beats": { "refit": "重新找谷底", "pulled": "往上拉" } },
+    { "id": "absless", "text": "还是原来那条直线，换成平均绝对误差来算，这个点只是另外十一个点加起来的一点三倍。", "caption": "还是原来那条直线，换成平均绝对误差来算，这个点只是另外 11 个点加起来的 1.3 倍。", "beats": { "switchAbs": "换成平均绝对误差", "onePoint3": "一点三倍" } },
+    { "id": "choose", "text": "所以选哪种损失，就是在定什么样的错更要紧。损失换了，最好的直线也可能跟着换。", "beats": { "chooseLoss": "选哪种损失", "matters2": "更要紧", "moves": "跟着换" }, "gapAfter": 0.9 },
+
+    { "id": "todo1", "text": "下面有两个实验。第一个，你拧两个旋钮，看着地形图，把均方误差拧到谷底；再换成直接平均，找一条往下斜、误差平均却接近零的直线。", "beats": { "exp1": "第一个", "findBottom": "拧到谷底", "switchSigned": "换成直接平均", "downZero": "往下斜" } },
+    { "id": "todo2", "text": "第二个，把最右边的点往下挪远，看两种损失下，最好的直线各怎么动。", "beats": { "exp2": "第二个", "dragDown": "往下挪远", "howMove": "各怎么动" } },
+    { "id": "watch", "text": "盯住两样：损失的读数，和地形图上那个点在哪。", "beats": { "watchNum": "损失的读数", "watchDot": "那个点" } }
+  ],
+  "sfx": [
+    { "at": "hook", "offset": -0.5, "kind": "thump", "send": 0.3 },
+    { "at": "errWord", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "lossWord", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "cancelWord", "kind": "knock", "f": 180 },
+    { "at": "zero", "kind": "knock", "f": 150 },
+    { "at": "mseWord", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "four", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "func", "offset": 0.3, "kind": "air", "dur": 0.8, "f0": 300, "f1": 2000, "send": 0.5 },
+    { "at": "terrainWord", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "bottomVal", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "outWord", "kind": "knock", "f": 180 },
+    { "at": "refit", "offset": 0.4, "kind": "air", "dur": 0.8, "f0": 2000, "f1": 300, "send": 0.5 },
+    { "at": "todo1", "offset": 0.3, "kind": "air", "dur": 0.8, "f0": 300, "f1": 2000, "send": 0.5 },
+    { "at": "watchNum", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "send": 0.6 }
+  ]
+}

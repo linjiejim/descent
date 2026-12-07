@@ -6,6 +6,15 @@ import type { GlossaryEntry } from "jim-learn/kit/config"
  * each group under a comment naming its chapter, so lessons written in parallel add to their own group.
  */
 export const GLOSSARY: GlossaryEntry[] = [
+  // ---- 1.1 模型、损失与梯度下降（fit）· loss ----
+  { term: "误差", en: "Error, residual", text: "一个数据点上，模型的预测减去真实值（ŷ − y）。直线比点高时是正的，比点低时是负的。", lesson: "fit/loss" },
+  { term: "损失", en: "Loss", text: "把模型在一批数据上错了多少合成的一个数，越小越好。训练就是去找让它尽量小的参数。", lesson: "fit/loss" },
+  { term: "均方误差", en: "Mean squared error, MSE", text: "每个误差先平方再求平均：(1/n)Σ(ŷᵢ − yᵢ)²。不会正负抵消；一个误差变成两倍，它这一项变成四倍，所以对离得远的点很敏感。", lesson: "fit/loss" },
+  { term: "平均绝对误差", en: "Mean absolute error, MAE", text: "每个误差先取绝对值再求平均：(1/n)Σ|ŷᵢ − yᵢ|。一个误差变成两倍，它这一项只变成两倍，受离群点的影响比均方误差小。", lesson: "fit/loss" },
+  { term: "损失地形", en: "Loss landscape", text: "把每一组参数的损失画出来得到的「地形」。两个参数时可以画成等高线图，最低处叫谷底，是这种损失下最好的参数。", lesson: "fit/loss" },
+  { term: "离群点", en: "Outlier", text: "离同一批数据里别的点特别远的点，常常是坏数据，比如记错了的数。均方误差最好的直线会被它明显拉动。", lesson: "fit/loss" },
+  { term: "最小二乘法", en: "Least squares", text: "让误差的平方和最小来定参数的做法。直线配均方误差时，最好的 w、b 可以用公式直接解出来。", lesson: "fit/loss" },
+  // ---- end fit/loss ----
   // ---- 1.1 模型、损失与梯度下降（fit）· gradient-descent ----
   { term: "梯度", en: "Gradient", text: "损失对每个参数的偏导排在一起组成的向量，指向损失上升最快的方向。", lesson: "fit/gradient-descent" },
   { term: "梯度下降", en: "Gradient descent", text: "反复沿梯度的反方向走一小步来降低损失：参数 ← 参数 − 学习率 × 梯度。", lesson: "fit/gradient-descent" },
