@@ -1,0 +1,109 @@
+import { DirectionLab } from "@/widgets/math/DirectionLab"
+import { ChainStepThrough } from "@/widgets/math/ChainStepThrough"
+import { ChainNum } from "@/widgets/math/ChainNumbers"
+
+<Recall
+  from="math/derivatives"
+  question="一个函数在某一点的导数是 −2。站在这一点，把输入往哪边挪一点点，函数值会变小？"
+  options={["往大的一边：把输入调大一点点", "往小的一边：把输入调小一点点", "哪边都一样：导数只说明有多陡，不说明往哪边"]}
+  answer={0}
+  explain="导数是负的：输入增大一点点，函数值就减小，减小的量约是输入增量的 2 倍。所以往大的一边挪，函数值变小。"
+/>
+
+片子讲了三样东西：偏导、梯度、链式法则。下面先在一片地形上转方向，找出最陡的那一个；再把两个偏导一层一层乘出来。
+
+## 站在一点上：偏导和梯度
+
+这节课的函数有两个旋钮：$f(\text{甲}, \text{乙}) = \sqrt{1 + \text{甲}^2 + 2\,\text{乙}^2}$。它是一个碗，谷底在 (0, 0)。下面的实验里，黑点是你站的地方，粉色箭头是你要走的方向。转一圈，盯住两样：「这个方向的斜率」和「梯度 · 方向」两个读数是不是一直相等；转到哪个方向，斜率最大。
+
+<DirectionLab />
+
+转到 0°，切出来的是只拧甲的那条曲线，它的斜率就是甲的**偏导** <ChainNum k="d甲" />；转到 90°，是乙的偏导 <ChainNum k="d乙" />。两个偏导排在一起，就是**梯度** <ChainNum k="grad" />。方向和梯度对齐时斜率最大，等于梯度的长度 <ChainNum k="gradLen" />；和梯度垂直时正好沿着等高线，斜率是 0。
+
+<Deeper title="为什么「梯度 · 方向」就是这个方向的斜率">
+
+偏导是只动一个旋钮时的[导数](/learn/math/derivatives)。把别的旋钮当成常数：
+
+$$
+\frac{\partial f}{\partial \text{甲}} = \lim_{h\to 0}\frac{f(\text{甲}+h,\ \text{乙}) - f(\text{甲},\ \text{乙})}{h}
+$$
+
+几何上，它是沿着甲的方向把曲面切开，切出来的曲线在这一点的切线斜率。梯度是各个偏导排成的向量 $\nabla f = (\partial f/\partial\text{甲},\ \partial f/\partial\text{乙})$。
+
+往单位方向 $u = (\cos\theta, \sin\theta)$ 走，斜率（方向导数）是
+
+$$
+D_u f = \frac{\partial f}{\partial \text{甲}}\cos\theta + \frac{\partial f}{\partial \text{乙}}\sin\theta = \nabla f\cdot u = \lVert\nabla f\rVert\cos\varphi ,
+$$
+
+$\varphi$ 是 $u$ 和梯度的夹角，后一步就是[点积](/learn/math/vectors)的几何算法。所以 $\varphi = 0$ 时斜率最大，是 $\lVert\nabla f\rVert$；$\varphi = 180^\circ$ 时最小，是 $-\lVert\nabla f\rVert$；$\varphi = 90^\circ$ 时是 0，这个方向就是等高线的切线方向，所以梯度和等高线垂直。这几条要求函数在这一点可微（本课的函数处处可微）。
+
+</Deeper>
+
+<Quiz
+  question={<>站在 <ChainNum k="start" />，梯度是 <ChainNum k="grad" />。往哪个方向走一小步，函数值降得最快？</>}
+  options={["梯度的反方向", "正对着谷底 (0, 0) 的方向", "沿着脚下的等高线"]}
+  answer={0}
+  hints={["", <>朝谷底走，斜率是 <ChainNum k="toBottom" />；反着梯度走是 <ChainNum k="steepDown" />，降得更快。这个碗不是正圆的，最陡的下坡不正对着谷底。</>, "沿着等高线走，函数值不变，斜率是 0。"]}
+  explain={<>一个方向的斜率 = 梯度的长度 × 这个方向和梯度夹角的余弦。夹角 180° 时余弦是 −1，斜率最小：<ChainNum k="steepDown" />。</>}
+/>
+
+## 一层一层乘
+
+这个函数是三层算出来的：平方；加起来（乙的那份乘二，再加一）；开根号。一层的输出是下一层的输入，这样的函数叫**复合函数**。**链式法则**说：它的斜率等于每一层的斜率相乘，每一层的斜率取在这一层收到的那个数上。
+
+<Predict
+  question={<>站在 <ChainNum k="start" />，甲的偏导是 <ChainNum k="d甲" />。甲不动，把乙从 <ChainNum k="yi" /> 拧到 <ChainNum k="yi2" />，再看甲的偏导，它会怎样？</>}
+  options={[<>不变，还是 <ChainNum k="d甲" />：甲的偏导只看甲</>, "变小", "变大"]}
+  answer={1}
+  explain={<>甲那条路的前两层只跟甲有关：平方收到的还是 <ChainNum k="ja" />，斜率 <ChainNum k="k甲" />；加起来对 s 的斜率还是 <ChainNum k="kS" />。变的是开根号这一层收到的数：q 从 <ChainNum k="q" /> 变成 <ChainNum k="q2" />，斜率从 <ChainNum k="kRoot" /> 降到 <ChainNum k="kRoot2" />。乘起来，甲的偏导从 <ChainNum k="d甲" /> 变成 <ChainNum k="d甲2" />。偏导是在某一点取的，别的旋钮挪了，它也会变。</>}
+/>
+
+<ChainStepThrough />
+
+盯住第二步：开根号这一层收到的是 q，斜率就取在 q 上。在推演里把乙拖到 <ChainNum k="yi2" />，看第三步哪些数加粗了。最后一步不用任何斜率，只把旋钮拧大 <ChainNum k="nudge" />，测出来的 <ChainNum k="量甲" /> 和乘出来的 <ChainNum k="d甲" /> 只差一点点。
+
+<Deeper title="链式法则的式子，和一个旋钮走两条路时">
+
+两层时，$h(x) = f(g(x))$ 的导数是 $h'(x) = f'(g(x))\,g'(x)$：外层的导数取在里层的值 $g(x)$ 上，再乘里层的导数。三层时是三个因子 $k'(x) = h'(f(g(x)))\,f'(g(x))\,g'(x)$，层数再多照样乘下去。
+
+本课的甲那条路就是三层：
+
+$$
+\frac{\partial f}{\partial \text{甲}} = \underbrace{2\,\text{甲}}_{\text{平方}}\cdot\underbrace{1}_{\text{加起来}}\cdot\underbrace{\frac{1}{2\sqrt{q}}}_{\text{开根号}} = \frac{\text{甲}}{\sqrt{1+\text{甲}^2+2\,\text{乙}^2}}
+$$
+
+本课的函数里，每个旋钮只有一条路通到输出。要是一个旋钮分成几条路（比如它同时进了两个中间的数），就每条路各乘一遍，再把几条路的结果加起来：$\dfrac{\partial z}{\partial t} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}$。
+
+「拧一点点」核对的是导数的定义本身：$f'(x) \approx \big(f(x+h) - f(x)\big)/h$，$h$ 取得小就接近。它每次只得到一个偏导：旋钮有成千上万个，就要把函数重算成千上万遍。机器怎么用链式法则把所有旋钮的偏导都求出来，是[计算图](/learn/training/autograd)和[反向传播](/learn/training/backprop)两节的事。
+
+</Deeper>
+
+<Quiz
+  question={<>一个复合函数套了 <ChainNum k="quizN" /> 层。在经过的那一点，每一层的斜率都是 <ChainNum k="quizK" />。整个函数在这一点的斜率是多少？</>}
+  options={["5：十个 0.5 加起来", "0.5：每一层都是 0.5，整体也是", "约 0.001：十个 0.5 乘起来"]}
+  answer={2}
+  hints={["链式法则是乘，不是加：输入的一点点变化，过一层缩到一半，再过一层又缩到一半。", "第一层把变化缩到一半，第二层再缩一半，就已经是四分之一了。", ""]}
+  explain={<>0.5 自乘 10 次是 1/<ChainNum k="quizDenominator" /> ≈ <ChainNum k="quizProduct" />。层数一多，每层都小于 1 的斜率乘起来会非常小；每层都大于 1，会非常大。</>}
+/>
+
+## 哪里会错
+
+- **外层的斜率取错了地方。** 每一层的斜率要取在它收到的数上。在 <ChainNum k="start" /> 拿甲自己的值 1 去算开根号那一层，会得到 <ChainNum k="wrongRoot" />，甲的偏导就成了 <ChainNum k="wrongD甲" />，大了一倍。
+- **偏导只管拧一点点。** 它是切线的斜率。拧多了，曲线会弯离切线。
+- **层数一多，乘积可能极小或极大。** <ChainNum k="longN" /> 层、每层 0.5，乘出来不到百万分之一。
+
+<Quiz
+  question={<>站在 <ChainNum k="start" />，甲的偏导是 <ChainNum k="d甲" />。乙不动，把甲从 1 一下拧到 <ChainNum k="farTo" />，函数值会增加多少？</>}
+  options={[<>正好 <ChainNum k="farLinear" />：斜率 0.5 乘拧的 1</>, <>不一定是 <ChainNum k="farLinear" />：偏导只管拧一点点，拧到 2，切出来的曲线已经弯了</>, "0：偏导只说明往哪边变，不说明变多少"]}
+  answer={1}
+  hints={[<>斜率是这一点切线的斜率。切出来的曲线是弯的，离这一点越远，曲线离切线越远。</>, "", "偏导说明拧一点点时函数值变多快：拧 0.001，函数值约变 0.5 × 0.001。"]}
+  explain={<>实际是 <ChainNum k="farF" /> − 2 ≈ <ChainNum k="farActual" />，比切线算的 <ChainNum k="farLinear" /> 多。偏导和梯度说的都是「拧一点点」时的变化。</>}
+/>
+
+## 小结
+
+- 偏导：别的旋钮都不动，只拧一个，函数值变得多快；它是沿这个旋钮的方向切出来的曲线的斜率。
+- 梯度是各个偏导排成的向量；往任何方向的斜率都是梯度和这个方向的点积，顺着梯度最陡，和它垂直就沿着等高线。
+- 复合函数一层套一层；链式法则：它的斜率等于每一层的斜率相乘，每一层的斜率取在它收到的那个数上。
+- 每个旋钮沿着自己那条路把斜率乘起来，就是它的偏导；层数一多，乘积可能极小或极大。

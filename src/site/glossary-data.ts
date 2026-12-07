@@ -133,4 +133,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "切线", en: "Tangent line", text: "过曲线上一点、斜率等于这一点导数的直线（这里只讲导数是一个有限数的点）。挪得足够近时，那一小段曲线几乎和它重合；挪远了，曲线可能离开它。", lesson: "math/derivatives" },
   { term: "局部最低点", en: "Local minimum", text: "不比附近的点高、但不一定是整条曲线最低的点。在区间内部、可导的地方，导数是 0；可导数为 0 的点也可能是山顶，或者只是平一下。", lesson: "math/derivatives" },
   // ---- end math/derivatives ----
+  // ---- 预备 数学补给（math）· chain-rule ----
+  { term: "偏导", en: "Partial derivative", text: "函数有好几个输入（旋钮）时，别的都不动，只让一个变，函数值变化的斜率。几何上是顺着这个旋钮的方向把地形切一刀，切出来的曲线在这一点的切线斜率。", lesson: "math/chain-rule" },
+  { term: "复合函数", en: "Composite function", text: "一层套一层的函数：一层的输出是下一层的输入，比如 f(g(x))。", lesson: "math/chain-rule" },
+  { term: "链式法则", en: "Chain rule", text: "复合函数的斜率等于每一层的斜率相乘，每一层的斜率取在这一层收到的那个数上：f(g(x)) 的导数是 f′(g(x))·g′(x)。一个输入经几条路影响输出时，每条路各乘一遍，再把几条路加起来。", lesson: "math/chain-rule" },
+  // ---- end math/chain-rule ----
 ]
