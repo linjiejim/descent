@@ -192,4 +192,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "准确率", en: "Accuracy", text: "分对的样本占全部样本的比例。它随参数一级一级地变，平的地方梯度是 0，给不出方向，所以本课用交叉熵训练，用准确率看成绩。", lesson: "generalize/classification" },
   { term: "校准", en: "Calibration", text: "模型给出的概率和实际的对错对不对得上：选中的那一类概率是 0.9 的那些预测，是不是真对了约九成。要拿没参与训练、和要用的场景相近的数据去量；概率高不等于校准得好。", lesson: "generalize/classification" },
   // ---- end generalize/classification ----
+  // ---- 1.2 分类与泛化（generalize）· decision-boundary ----
+  { term: "决策边界", en: "Decision boundary", text: "分类模型的答案从一类换成另一类的地方：两类分数一样高、概率各一半的那些点。分数是输入的加权和时，两类之间的决策边界是一条直线（输入多于两个时是一个平的面）。", lesson: "generalize/decision-boundary" },
+  { term: "线性可分", en: "Linearly separable", text: "一份数据能用一条直线（输入多于两个时是一个平的面）把两类完全分开。不是线性可分的数据，只画得出直线的模型训练再久也分不开。", lesson: "generalize/decision-boundary" },
+  { term: "特征", en: "Feature", text: "模型拿到的那几个数。可以是原样的输入，也可以从输入算出来，比如 x₁²、x₁x₂。模型对特征做加权求和；在特征里平的边界，回到原来的输入上可以是弯的。", lesson: "generalize/decision-boundary" },
+  { term: "特征工程", en: "Feature engineering", text: "由人来想、来算给模型的特征。好特征没有现成的配方，往往要先了解数据；神经网络把这一步交给训练，前面几层的输出常被看成学出来的特征。", lesson: "generalize/decision-boundary" },
+  // ---- end generalize/decision-boundary ----
 ]
