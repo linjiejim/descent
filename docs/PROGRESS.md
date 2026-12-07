@@ -6,55 +6,55 @@
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `start/play` | 先玩五分钟 | 待写 | 不放片子（NO_FILM） |
-| `start/map` | 全课地图 | 待写 |  |
+| `start/play` | 先玩五分钟 | 在写 | 不放片子（NO_FILM）；第一批 |
+| `start/map` | 全课地图 | 在写 | 第一批 |
 
 ## 预备 · 数学补给（`prereq`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
 | `math/vectors` | 向量与点积 | 已合（片子未配音） | 试点；核查 19 条，无事实错误；回想题按大纲出，start/play 合并后对一遍 |
-| `math/matrices` | 矩阵 | 待写 |  |
-| `math/derivatives` | 导数 | 待写 |  |
-| `math/chain-rule` | 偏导、梯度与链式法则 | 待写 |  |
-| `math/probability` | 概率与分布 | 待写 |  |
-| `math/logs-entropy` | 对数、信息量与交叉熵 | 待写 |  |
-| `math/statistics` | 抽样与估计 | 待写 |  |
-| `math/high-dimensions` | 高维空间的直觉 | 待写 |  |
+| `math/matrices` | 矩阵 | 在写 | 第一批 |
+| `math/derivatives` | 导数 | 在写 | 第一批 |
+| `math/chain-rule` | 偏导、梯度与链式法则 | 在写 | 第一批 |
+| `math/probability` | 概率与分布 | 在写 | 第一批 |
+| `math/logs-entropy` | 对数、信息量与交叉熵 | 在写 | 第一批 |
+| `math/statistics` | 抽样与估计 | 在写 | 第一批 |
+| `math/high-dimensions` | 高维空间的直觉 | 在写 | 第一批 |
 
 ## 一 · 机器怎么学（`learn`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `fit/model` | 模型就是带旋钮的函数 | 待写 |  |
+| `fit/model` | 模型就是带旋钮的函数 | 在写 | 第一批 |
 | `fit/loss` | 损失 | 已合（片子未配音） | 试点；核查 20 条，无事实错误；回想题按大纲出，fit/model 合并后对一遍 |
 | `fit/gradient-descent` | 梯度下降 | 已合（已配音） | 样板课 |
-| `fit/sgd` | 小批量与随机性 | 待写 |  |
-| `generalize/classification` | 从数字到类别 | 待写 |  |
-| `generalize/decision-boundary` | 决策边界与特征 | 待写 |  |
-| `generalize/overfitting` | 过拟合 | 待写 |  |
-| `generalize/regularization` | 正则化与容量 | 待写 |  |
-| `generalize/train-val-test` | 怎么算学会了 | 待写 |  |
-| `classic/trees` | 决策树与集成 | 待写 |  |
-| `classic/unsupervised` | 没有标签也能学 | 待写 |  |
-| `classic/which-model` | 什么时候不需要深度学习 | 待写 |  |
+| `fit/sgd` | 小批量与随机性 | 在写 | 第一批 |
+| `generalize/classification` | 从数字到类别 | 在写 | 第一批 |
+| `generalize/decision-boundary` | 决策边界与特征 | 在写 | 第一批 |
+| `generalize/overfitting` | 过拟合 | 在写 | 第一批 |
+| `generalize/regularization` | 正则化与容量 | 在写 | 第一批 |
+| `generalize/train-val-test` | 怎么算学会了 | 在写 | 第一批 |
+| `classic/trees` | 决策树与集成 | 在写 | 第一批 |
+| `classic/unsupervised` | 没有标签也能学 | 在写 | 第一批 |
+| `classic/which-model` | 什么时候不需要深度学习 | 在写 | 第一批 |
 
 ## 二 · 神经网络（`nn`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `neurons/neuron` | 一个神经元在算什么 | 待写 |  |
-| `neurons/nonlinearity` | 为什么要非线性 | 待写 |  |
-| `neurons/depth` | 宽度与深度 | 待写 |  |
-| `training/autograd` | 计算图 | 待写 |  |
-| `training/backprop` | 反向传播 | 待写 |  |
-| `training/optimizers` | 优化器 | 待写 |  |
-| `training/deep-nets` | 深了为什么难训 | 待写 |  |
-| `training/debugging` | 训练诊断 | 待写 |  |
-| `representations/embeddings` | 把意思变成坐标 | 待写 |  |
-| `representations/cnn` | 卷积 | 待写 |  |
-| `representations/rnn` | 循环网络 | 待写 |  |
-| `representations/seq2seq` | 瓶颈与注意力的由来 | 待写 |  |
+| `neurons/neuron` | 一个神经元在算什么 | 在写 | 第一批 |
+| `neurons/nonlinearity` | 为什么要非线性 | 在写 | 第一批 |
+| `neurons/depth` | 宽度与深度 | 在写 | 第一批 |
+| `training/autograd` | 计算图 | 在写 | 第一批 |
+| `training/backprop` | 反向传播 | 在写 | 第一批 |
+| `training/optimizers` | 优化器 | 在写 | 第一批 |
+| `training/deep-nets` | 深了为什么难训 | 在写 | 第一批 |
+| `training/debugging` | 训练诊断 | 在写 | 第一批 |
+| `representations/embeddings` | 把意思变成坐标 | 在写 | 第一批 |
+| `representations/cnn` | 卷积 | 在写 | 第一批 |
+| `representations/rnn` | 循环网络 | 在写 | 第一批 |
+| `representations/seq2seq` | 瓶颈与注意力的由来 | 在写 | 第一批 |
 
 ## 三 · Transformer（`transformer-stage`）
 
