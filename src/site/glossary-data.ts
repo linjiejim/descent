@@ -120,4 +120,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "瓶颈", en: "Bottleneck", text: "本课先看的做法里，解码器用得上的原文内容都得经过一个固定长度的向量，这个又窄又固定的交接处。Cho 等人猜，固定向量的容量可能解释他们的两个模型在较长句子的英法翻译测试上评分下降。", lesson: "representations/seq2seq" },
   { term: "注意力", en: "Attention", text: "按相关程度对一组向量加权汇总。本课看的是 Bahdanau 等人 2014 年用在翻译上的一种：解码器每输出一步，先给输入的每个位置打分，过 softmax 变成加起来等于 1 的权重，再对各位置的向量加权平均，作为这一步的输入之一。权重是系数，不等于模型依据了那个位置。", lesson: "representations/seq2seq" },
   // ---- end representations/seq2seq ----
+  // ---- 预备 数学补给（math）· matrices ----
+  { term: "矩阵", en: "Matrix", text: "排成行和列的一张数字表，m 行 n 列叫 m × n 的矩阵。矩阵乘一个向量，就是每一行和这个向量做一次点积，几行就出来几个数；向量的长度要等于列数。", lesson: "math/matrices" },
+  { term: "线性变换", en: "Linear transformation", text: "矩阵乘向量这种变换：满足 W(au + bv) = aWu + bWv。原点不动，直线变完还是直线（或缩成一个点）；两行两列的矩阵把 (1, 0) 送到第一列、(0, 1) 送到第二列。", lesson: "math/matrices" },
+  { term: "矩阵乘法", en: "Matrix multiplication", text: "A 乘 B：结果第 i 行第 j 列，是 A 的第 i 行和 B 的第 j 列的点积，所以 A 的列数要等于 B 的行数。把一批向量并排成 B 的各列，就是一次乘一整批；接连两次变换，后做的矩阵写在左边。一般不能交换顺序，也不是对应位置相乘。", lesson: "math/matrices" },
+  { term: "转置", en: "Transpose", text: "把矩阵的行和列对调，记作 Wᵀ。向量竖着写时是 Wx（每一行和向量点积），横着写时是 xWᵀ（每一列和向量点积），算的是同一串数。", lesson: "math/matrices" },
+  // ---- end math/matrices ----
 ]
