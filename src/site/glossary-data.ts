@@ -184,4 +184,12 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 序章（start）· play ----
   { term: "语言模型", en: "Language model, LM", text: "用概率描述文本的模型。本课的模型根据前文给下一个字符算概率，每个汉字、标点或换行各算一个 token，所有候选的概率加起来是 100%。GPT 这类模型也能逐个接 token 来生成文字。还有一种做法是结合左右文，预测被遮住的位置。", lesson: "start/play" },
   // ---- end start/play ----
+  // ---- 1.2 分类与泛化（generalize）· classification ----
+  { term: "分类", en: "Classification", text: "答案是几个类别中的一个的问题，比如一封邮件是不是垃圾邮件。类别只是名字，没有大小。分类模型给每一类一个分数，分数最高的那一类就是它判成的类。", lesson: "generalize/classification" },
+  { term: "分数", en: "Logit", text: "分类模型在 softmax 之前给每一类算出的数，可正可负，也没有上限，所以还不是概率。哪一类分数最高就判成哪一类；概率只取决于分数之间差多少。", lesson: "generalize/classification" },
+  { term: "softmax", en: "Softmax", text: "把一组分数变成概率：每个分数取 e 的指数，再除以它们的总和。结果都是正数，加起来等于 1，大小顺序不变；所有分数加同一个数，结果不变；一个分数比另一个高 1，概率就是它的 e ≈ 2.7 倍。", lesson: "generalize/classification" },
+  { term: "交叉熵损失", en: "Cross-entropy loss", text: "分类模型训练用的损失：一个样本只看正确那一类分到的概率 p，损失是 −ln p，再对所有样本取平均。p 为 1 时是 0，p 越接近 0 越大，没有上限：错得越有把握，罚得越重。", lesson: "generalize/classification" },
+  { term: "准确率", en: "Accuracy", text: "分对的样本占全部样本的比例。它随参数一级一级地变，平的地方梯度是 0，所以分类模型用交叉熵训练，用准确率看成绩。", lesson: "generalize/classification" },
+  { term: "校准", en: "Calibration", text: "模型给出的概率和实际的对错对不对得上：说 0.9 的那些，是不是真对了约九成。要拿没参与训练的数据去量；概率高不等于校准得好。", lesson: "generalize/classification" },
+  // ---- end generalize/classification ----
 ]
