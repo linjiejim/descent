@@ -40,7 +40,7 @@
     {"id": "down", "text": "换一批往下斜的点，从同一个起点再学一遍。式子没变，学出来的是另外两个数，w 是负的。", "beats": {"downPts": "往下斜的点", "sameStart": "同一个起点", "again": "再学一遍", "stillFormula": "式子没变", "otherNums": "另外两个数", "wNeg": "w 是负的"}},
     {"id": "big", "text": "拿 GPT-3 这样的大模型说：结构先写好，再加很多参数。", "beats": {"bigWord": "大模型", "calc": "结构先写好", "many": "很多参数"}},
     {"id": "gpt", "text": "二〇二〇年的论文说，它有一千七百五十亿个可训练的参数。", "caption": "2020 年的论文说，它有 1750 亿个可训练的参数。", "beats": {"year": "二〇二〇年", "count": "一千七百五十亿"}},
-    {"id": "gpt2", "text": "训练调的，就是这些参数的值。", "beats": {"trainVals": "训练调的"}, "gapAfter": 0.9},
+    {"id": "gpt2", "text": "训练改动的，就是这些参数的值。", "beats": {"trainVals": "训练改动的"}, "gapAfter": 0.9},
 
     {"id": "shape", "text": "可式子也定下了，模型能学成什么样。换一批弯的点，机器照样一步步拧。", "beats": {"fixed": "定下了", "canBe": "学成什么样", "curvePts": "弯的点", "turnsAgain": "一步步拧"}},
     {"id": "straight", "text": "可直线怎么拧，都还是直的，贴不上这些点。", "beats": {"however": "怎么拧", "stillStraight": "还是直的", "miss": "贴不上"}},

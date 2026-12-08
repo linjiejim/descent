@@ -700,7 +700,7 @@ function ChapterFour({ t, b, still, now }: SceneProps) {
         示意：这里只画了 {FIELD_COUNT} 个
       </T>
       <T x={9.5} y={47.6} size={2.6} anchor="start" color={LINE_C} weight={600} o={during(t, b.trainVals - 0.1, b.fixed - 0.4)}>
-        训练调的：这些参数的值
+        训练改动的：这些参数的值
       </T>
     </>
   )
