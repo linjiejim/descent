@@ -4,7 +4,7 @@
  * narration names. Also: the film doesn't answer the lesson's two predictions.
  */
 import { describe, expect, it } from "vitest"
-import { DATA_SEEDS, TARGET_FEATURES, curveOf, expectedAt, fitAt, getDesign, twentyDraws, weightsOf, yourData } from "@/widgets/generalize/regularization"
+import { DATA_SEEDS, GRID_X, TARGET_FEATURES, curveOf, expectedAt, fitAt, getDesign, twentyDraws, weightsOf, yourData } from "@/widgets/generalize/regularization"
 import { biasVarianceCurves, bottomOfU } from "@/widgets/generalize/BiasVarianceLab"
 import { TAME_LAMBDA, regValue } from "@/widgets/generalize/RegularizationNumbers"
 import { fErr, fNorm } from "@/widgets/generalize/regularizationPlots"
@@ -105,10 +105,10 @@ describe("正则化与容量 film: the numbers on screen are the model's", () =>
     const y = yourData(20)
     for (const m of [FILM_NUMBERS.curves.many.best, ...FILM_NUMBERS.curves.many.others]) {
       d.x.forEach((x, i) => {
-        const k = ((x + 1) / 2) * (m.curve.length - 1)
-        const j = Math.min(m.curve.length - 2, Math.floor(k))
-        // on the drawing grid, between two samples: close to the point, not exact
-        expect(Math.abs(m.curve[j] + (m.curve[j + 1] - m.curve[j]) * (k - j) - y[i])).toBeLessThan(0.15)
+        // the drawing grid holds every training x, so the curve is sampled exactly there
+        const j = GRID_X.indexOf(x)
+        expect(j).toBeGreaterThanOrEqual(0)
+        expect(Math.abs(m.curve[j] - y[i])).toBeLessThan(1e-6)
       })
     }
   })

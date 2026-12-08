@@ -251,9 +251,14 @@ function Dots({ f, y, o = 1, color = PTS, r = 0.6, hollow }: { f: Frame; y: read
 
 /** The value of a curve sampled on GRID_X at x. */
 function at(values: ArrayLike<number>, x: number): number {
-  const u = ((x + 1) / 2) * (GRID_X.length - 1)
-  const i = Math.max(0, Math.min(GRID_X.length - 2, Math.floor(u)))
-  return lerp(values[i], values[i + 1], u - i)
+  let lo = 0
+  let hi = GRID_X.length - 1
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1
+    if (GRID_X[mid] <= x) lo = mid
+    else hi = mid
+  }
+  return lerp(values[lo], values[hi], (x - GRID_X[lo]) / (GRID_X[hi] - GRID_X[lo]))
 }
 
 // ── the chart: error over the feature count ─────────────────────────────────
@@ -964,7 +969,7 @@ function ChapterFive({ t, b }: StageProps) {
         盯住：测试误差的峰
       </T>
       <T x={8.6} y={43.5} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.tuneReg - 0.3, 0.4)}>
-        再调正则化系数、换训练点数，
+        再改正则化系数、换训练点数，
       </T>
       <T x={8.6} y={47.5} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.howMoves - 0.3, 0.4)}>
         看峰怎么变

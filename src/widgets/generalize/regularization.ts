@@ -518,10 +518,18 @@ export function expectedCurve(d: Design, lambda: number): Expected[] {
 // ── drawing a fit ───────────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * Where curves are drawn: 1001 points across [−1, 1]. The step 0.002 keeps the fastest wave (200 half-periods,
- * period 0.01) at five samples a period and never on its zeros; a 401-point grid with step 0.005 sat exactly on them.
+ * Where curves are drawn: 1001 evenly spaced points across [−1, 1] (step 0.002, five samples a period for the
+ * fastest wave, 200 half-periods; a 401-point grid with step 0.005 sat on its zeros) plus the x of both
+ * designs' training points, so a curve is sampled exactly at every training point it should pass through.
+ * Sorted, so the spacing is not even: look values up with a search, not by index arithmetic.
  */
-export const GRID_X = Array.from({ length: 1001 }, (_, i) => -1 + i / 500)
+export const GRID_X = [
+  ...new Set([
+    ...Array.from({ length: 1001 }, (_, i) => -1 + i / 500),
+    ...designX(20, DESIGN_SEEDS[20]),
+    ...designX(40, DESIGN_SEEDS[40]),
+  ]),
+].sort((a, b) => a - b)
 
 let gridPhi: Float64Array | null = null
 function gridFeatures(): Float64Array {
