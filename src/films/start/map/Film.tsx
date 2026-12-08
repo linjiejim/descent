@@ -734,7 +734,7 @@ function ChapterThree({ t, b, still }: StageProps) {
         token：切下来的一小片。这里一个字一片（示意）
       </T>
       <T x={53} y={41.5} size={2.4} anchor="start" color={MUTED} o={arcs * out}>
-        示意：只画「光」一个位置
+        示意：只画「光」看前文
       </T>
       <Term x={62} y={24} word="注意力" gloss="按权重合并信息" size={3.4} color={USE_C} o={during(t, b.attnW - 0.1, b.four - 0.4)} />
       <Stack t={t} b={b} o={stack * out} />

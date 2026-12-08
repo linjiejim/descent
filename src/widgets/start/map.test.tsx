@@ -135,7 +135,7 @@ describe("the maths self-test", () => {
     expect(CHECK_NUMBERS.hMin).toBeGreaterThan(90 - 2 * H_BAND)
     expect(CHECK_NUMBERS.hMax).toBeLessThan(90 + 2 * H_BAND)
     const hd = MATH_CHECK.find((q) => q.slug === "high-dimensions")!
-    expect(hd.explain).toContain(`${Math.round(CHECK_NUMBERS.hShare * 100)}%`)
+    expect(hd.explain).toContain(`其中 ${Math.round(CHECK_NUMBERS.hShare * 1000)} 对`)
   })
 
   it("counts the first pick, and names the lessons missed", () => {

@@ -120,7 +120,6 @@ export const CHECK_NUMBERS = {
   hMax: H_MAX,
 }
 
-const pct = (v: number) => `${Math.round(v * 100)}%`
 const deg = (v: number) => `${Math.round(v)}°`
 
 /** Moves a question's right option (written first) to position `at`, its hint with it, so the answers don't all sit first. */
@@ -196,7 +195,7 @@ const QUESTIONS: MathQuestion[] = [
     options: ["接近 90°：几乎互相垂直", "什么角度都常见：0° 到 180° 差不多一样多", "接近 0°：维度越高，越容易方向一致"],
     answer: 0,
     hints: ["", `在纸上独立、均匀地抽两个方向，等宽的夹角区间一样常见。这里的 ${n(H_DIM)} 维向量，夹角大多靠近 90°。用种子 ${H_SEED} 抽 ${n(H_PAIRS)} 对，夹角最小 ${deg(H_MIN)}、最大 ${deg(H_MAX)}。`, `正好相反：每个位置上的乘积 +1 和 −1 大致一半一半，加起来互相抵消，点积接近 0，夹角接近 90°。`],
-    explain: `每个位置的乘积随机是 +1 或 −1，加起来大多互相抵消，点积比两个长度的乘积小得多。用种子 ${H_SEED} 抽 ${n(H_PAIRS)} 对，${pct(H_SHARE)} 的夹角在 ${90 - H_BAND}° 到 ${90 + H_BAND}° 之间。`,
+    explain: `每个位置的乘积随机是 +1 或 −1，加起来大多互相抵消，点积比两个长度的乘积小得多。用种子 ${H_SEED} 抽 ${n(H_PAIRS)} 对，其中 ${n(Math.round(H_SHARE * H_PAIRS))} 对的夹角在 ${90 - H_BAND}° 到 ${90 + H_BAND}° 之间。`,
   },
 ]
 

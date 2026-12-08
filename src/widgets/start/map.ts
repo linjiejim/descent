@@ -101,7 +101,7 @@ export const USES: Record<string, Uses> = {
   transformer: { uses: ["attention", "training", "neurons"], why: "注意力加上小网络，再用残差和归一化一层层叠起来，就是 Transformer。" },
   pretraining: { uses: ["transformer", "generalize", "training"], why: "先在大量文字上训练模型。这门课的小 GPT 学的是接下一个 token，损失是交叉熵，照样用梯度下降。" },
   inference: { uses: ["pretraining", "math"], why: "课里的模型怎么生成：每一步先算出下一个 token 的概率，再挑一个接上去。" },
-  rl: { uses: ["fit", "math"], why: "没有标准答案、只有奖励时怎么学。排在后训练前面，因为后训练里的偏好训练要用到它。" },
+  rl: { uses: ["fit", "math"], why: "没有标准答案、只有奖励时怎么学。排在后训练前面，因为后训练里的 RLHF 这类做法要用到它。" },
   "post-training": { uses: ["pretraining", "rl", "inference"], why: "一种做法：先用示范做指令微调，再按人的偏好，用强化学习接着训练，让回答更像人想要的助手。" },
   diffusion: { uses: ["training", "representations", "transformer"], why: "从一团噪声一步步去噪出图；例如这章的潜空间扩散，文字那一路的编码器用到了 Transformer。" },
   multimodal: { uses: ["transformer", "pretraining", "representations"], why: "把图像切成小块，当 token 交给 Transformer；再把图像和语音接进语言模型。" },

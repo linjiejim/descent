@@ -54,7 +54,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | 一条直线 $\hat y = wx + b$ 是一个有两个参数（课程叫「旋钮」）的函数；训练改的就是这两个数 | 定论 | 推导（定义）；叫法照 `fit/gradient-descent`（「你拧着两个旋钮」）和 `docs/facts/fit.md` | 推导 | 旁白 `one`，画面 |
 | 2 | 损失：把「错了多少」量成一个数，训练要把它降下来 | 定论 | DLB 4.3：「The function we want to minimize or maximize is called the objective function, or criterion. When we are minimizing it, we may also call it the cost function, loss function, or error function.」 | 开 | 旁白 `loss` |
-| 3 | 梯度下降：看当前位置的梯度（旋钮往哪边拧，函数会变大），反着走一小步，函数值一般会变小；所以梯度下降要用到导数。条件：当前斜率不为零、步子足够小；步子太大会越过去，例如 f(x) = x² 从 3 往同一侧挪到 −4，值从 9 变成 16 | 定论（带条件） | DLB 4.3：「We can thus reduce f(x) by moving x in small steps with the opposite sign of the derivative. This technique is called gradient descent」 | 开 | 旁白 `gdl`，自测 3，实验「模型、损失与梯度下降」的理由 |
+| 3 | 梯度下降：看当前位置的梯度（每个旋钮拧一点，函数变多快、往哪边变，合起来叫梯度；函数会变大的方向就是它指的方向），反着走一小步，函数值一般会变小；所以梯度下降要用到导数。条件：当前斜率不为零、步子足够小；步子太大会越过去，例如 f(x) = x² 从 3 往同一侧挪到 −4，值从 9 变成 16 | 定论（带条件） | DLB 4.3：「We can thus reduce f(x) by moving x in small steps with the opposite sign of the derivative. This technique is called gradient descent」 | 开 | 旁白 `gdl`，自测 3，实验「模型、损失与梯度下降」的理由 |
 | 4 | 反向传播只是算梯度的方法，用梯度去学的是另一个算法（如随机梯度下降）；反向传播按特定顺序算链式法则 | 定论 | DLB 6.5：「back-propagation refers only to the method for computing the gradient, while another algorithm, such as stochastic gradient descent, is used to perform learning using this gradient」；6.5.2：「Back-propagation is an algorithm that computes the chain rule, with a specific order of operations that is highly efficient」 | 开 | 旁白 `bp`，实验「把网络训练起来」的理由 |
 | 5 | 训练神经网络的循环：算损失 → 求梯度（反向传播）→ 按梯度改参数 → 再算 | 定论 | 第 3、4 条；DDPM 的 Algorithm 1（训练）第 5 步「Take gradient descent step on …」；引擎 `src/engine/train.ts` 的 `train-step`（前向算 loss、`loss.backward()`、优化器 `step()`）；引擎的优化器只有 `SGD` 和 `AdamW`（`src/engine/optim.ts`），都按梯度更新；GPT-1 §4.1 实际用 Adam | 开 | 旁白 `cycle`、`bp`、`sameLoop`、`grow`，小测 1 |
 | 6 | 课程引擎里 2 个输入、两层各 8 个神经元、1 个输出的小网络（`ScalarMLP([2, 8, 8, 1])`）有 105 个参数 | 定论 | 推导 A；`film.test.ts` 用引擎数出 105 | 推导 | 旁白 `nn`，画面 |
@@ -101,7 +101,7 @@
 | 4.1 `pretraining` | `transformer`、`generalize`、`training` | 训练 3.3 的 Transformer 猜下一个 token（B12）；损失是交叉熵（1.2，B14）；梯度下降和反向传播（2.2，B13） |
 | 4.2 `inference` | `pretraining`、`math` | 用 4.1 训练出的模型生成（B15）；按概率挑下一个（数学补给 `probability`） |
 | 4.3 `rl` | `fit`、`math` | `policy-gradient`「不记表，直接调策略」要用梯度（1.1）；策略、奖励和价值用概率和期望表述（数学补给 `probability`）；排在 4.4 前面，因为 4.4 的 `preference`「RLHF 与 DPO」、`rlvr` 要用它（B16） |
-| 4.4 `post-training` | `pretraining`、`rl`、`inference` | 接着 4.1 的模型训练（B16）；RLHF 用强化学习（4.3）；`reasoning`「多想为什么更准」要用 4.2 的生成 |
+| 4.4 `post-training` | `pretraining`、`rl`、`inference` | 接着 4.1 的模型训练（B16）；RLHF 这类做法用强化学习（4.3；DPO 直接用偏好数据训练，不用）；`reasoning`「多想为什么更准」要用 4.2 的生成 |
 | 5.1 `diffusion` | `training`、`representations`、`transformer` | 训练一个去噪网络（2.2，B18）；网络是卷积的 U-Net（2.3 的 `cnn`，B18）；`latent-diffusion`「文本编码器」用 Transformer（B19） |
 | 5.2 `multimodal` | `transformer`、`pretraining`、`representations` | `vit` 把图像块交给 Transformer（B20）；`vlm` 按 OUTLINE 规划接 4.1 的语言模型；`clip` 接 2.3 的 `embeddings`，[CLIP §2.2](https://arxiv.org/abs/2103.00020) 说明图和文字投到同一个向量空间 |
 | 6.1 `interpretability` | `transformer`、`pretraining` | `probing`「logit lens」、`circuits` 都在训练好的 Transformer 语言模型里看 |
