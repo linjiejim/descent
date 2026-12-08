@@ -44,7 +44,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 16 | PCA 找一个方向，让数据投影到这个方向上以后方差最大；这个方向是协方差矩阵最大特征值的特征向量，投影的方差就是那个特征值 | 定论 | CS229-pca 第 3 页：「finding the unit vector u so that when the data is projected onto the direction corresponding to u, the variance of the projected data is maximized」；第 5 页：「the maximizing this subject to ‖u‖2 = 1 gives the principal eigenvector of Σ」，脚注 1：「Σu = λu」。推导 G | 开、推导 | 旁白 `turn`、`pc1`，`<Deeper>`，课文 |
 | 17 | 降到 k 维时，依次取前 k 个特征向量；它们两两垂直，叫前 k 个主成分；每个点用它在这 k 个方向上的投影（k 个数）来代表 | 定论 | CS229-pca 第 5 页：「we should choose u1, . . . , uk to be the top k eigenvectors of Σ. The ui's now form a new, orthogonal basis for the data.」「The vectors u1, . . . , uk are called the first k principal components of the data.」SK-dec 2.5.1.1：「a set of successive orthogonal components that explain a maximum amount of the variance」 | 开 | 旁白 `pca`，课文，术语「主成分」「主成分分析」 |
-| 18 | 留下的方差最大，等价于把点投影再还原时的误差（距离平方和）最小 | 定论 | CS229-pca 第 6 页：「PCA can also be derived by picking the basis that minimizes the approximation error arising from projecting the data onto the k-dimensional subspace spanned by them.」推导 H | 开、推导 | 旁白 `lost`、`rebuild`，`<Deeper>`，实验二的提示，小结 |
+| 18 | 保留占比最大（总量固定），等价于把点投影再还原时的误差（距离平方和）最小 | 定论 | CS229-pca 第 6 页：「PCA can also be derived by picking the basis that minimizes the approximation error arising from projecting the data onto the k-dimensional subspace spanned by them.」推导 H | 开、推导 | 旁白 `lost`、`rebuild`，`<Deeper>`，实验二的提示，小结 |
 | 19 | PCA 只减去平均、不自动缩放各个特征；特征的尺度就是对方差的权重：如果差别只是单位造成的，可以先把每个特征缩放到可比的尺度（如减平均、除以标准差，标准差不为 0），想保留真实量纲差异时用原尺度；不缩放时方差大的特征主导结果。本课的像素统一除以 255，没有逐列标准化 | 定论 | SK-dec 2.5.1.1：「PCA centers but does not scale the input data for each feature before applying the SVD.」CS229-pca 第 2 页：「Dividing by the standard deviation σj rescales each coordinate to have unit variance, which ensures that different attributes are all treated on the same "scale." For instance, if x1 was cars' maximum speed in mph (taking values in the high tens or low hundreds) and x2 were the number of seats (taking values around 2-4), then this renormalization rescales the different attributes to make them more comparable.」推导 I | 开、推导 | 旁白 `units`，小测 2，「哪里会错」 |
 | 20 | PCA 不用标签，找的是方差最大的方向；用上标签找类与类之间差异的方法（如 LDA）是另一回事。方差最大的方向不一定能把你关心的类分开 | 定论 | SK-lda：「PCA … identifies the combination of attributes (principal components, or directions in the feature space) that account for the most variance in the data」「LDA, in contrast to PCA, is a supervised method, using known class labels.」后半句由推导 K 的构造例子说明（片子里明说是「假如」）。标签已知时可以用 LDA 一类监督方法专门找区分类别的方向（SK-lda）。本课里：PCA 的拟合、200 张图的坐标只用像素；挑这 200 张（每个数字前 20 张）和上色用了测试标签 | 开、推导 | 旁白 `colour`、`careful`，小测 3，「哪里会错」 |
 
@@ -61,7 +61,8 @@
 - 第 10 条：「一定会停」是本课实现的性质（一样近就留在原组）。旁白 `why` 把「点只会换到更近的中心」说出口，再说「分法只有有限多种」，推理完整；不要写成一般 k-means「保证收敛到最好」。
 - 第 11 条：起点 1 一开始也有两个中心落在同一团里（下面团的两个点），照样分出了三团；所以旁白讲起点 3 时只说结果（一团劈成两半、两团合成一组），不说「因为两个中心挤在一团里」。
 - 第 13 条：「中心越多，损失越低」说的是能降到的最低损失。单次运行不一定（某个起点可能停得更高），实验里比的是「十个起点里最低」。
-- 第 16、18 条：「方差」在片子里定义成「离平均多远，平方，再平均」（除以 n）。实验二的「保留的方差」按训练图的平均图算，见 N12。
+- 第 16、18 条：「方差」在片子里定义成「离平均多远，平方，再平均」（除以 n）。实验二的「保留占比」（名称和口径统一，见 N12）以训练图的平均图为中心；它不是方差，只是投影平方和占总平方和的比例。
+- 小测三（PCA 不看标签）：两列独立、第一列与类别无关（标准差 50，方差 2500）、第二列标准差 1 且 A 比 B 平均高 4（总方差约 1 + 4 = 5）。协方差矩阵是对角阵，第一主成分恰是第一列的轴；A、B 在它上面分布相同，故压成 1 个数后分不开。推导，无实测。
 - 第 20 条：「0 和 1 分在两头」只说数据里看到了什么，不说原因（不写「因为 0 是圈、1 是竖」）。
 - 第 21 条：只有镜像能打开，原页面连不上；数字和格式另由数据文件核过。不写 MNIST 的历史和来源细节。
 - 「标签」在课程里指训练样本配着的、要预测的值（回归的目标值、分类的类别都算）。第一批里 `generalize/classification` 等课可能有自己的叫法，合并后对一遍。
@@ -109,8 +110,8 @@ $\sum\lVert x-\mu\rVert^2=\sum\lVert (x-\bar x)+(\bar x-\mu)\rVert^2=\sum\lVert 
 | N8 | 6 万张训练图上：前 2 个方向 16.8%，过半 11 个，到九成 87 个 | `TRAIN_RATIO`（特征值之比）、`fewestForTrain` | 「on the training images …」 |
 | N9 | 片子的那团点：60 个点，第一主成分约 27°，留下约 94%；一个坐标 × 10 后夹角 2.7°、份额 99.9% | `pca2.ts`：`CLOUD`（`rng(1208)`，沿 28° 标准差 1.6、垂直 0.42），`pca2(stretched(CLOUD, 10))` | 「PCA on the plane …」、片子测试 |
 | N10 | 只看第一个数，每张 0 都在每张 1 的同一侧；其余 8 个数字的平均位置都在 0 和 1 的平均之间 | `DIGITS[*].coords[0]`、`digitMeans()` | 「on the first number alone …」 |
-| N11 | 还原误差的平方和 ÷ 总量 ≈ 1 − 保留的方差：正交方向下精确相等，浏览器里的方向存成 int16，方向点积矩阵偏离单位矩阵最大约 1.0e−5，两种比例最大差约 9.3e−7；课上写「约等于」，误差用显示处理前的还原值 | `error`、`kept`、`TOTAL` | 「the variance thrown away is exactly …」 |
-| N12 | 「保留的方差」的定义：这 200 张图在前 k 个方向上的坐标平方和 ÷ 它们离**训练图平均图**的距离平方和。若改用这 200 张自己的平均图：前 2、5、20、50 个是 15.89%、30.84%、62.94%、81.60%（课上是 15.7%、31.2%、63.2%、81.7%），过半仍是 12 个。课上全部用训练图平均图的口径，并在旁白、读数、猜数题、细究里说明 | `digits.ts` 的 `kept` | 同上 |
+| N11 | 还原误差的平方和 ÷ 总量 ≈ 1 − 保留占比：正交方向下精确相等，浏览器里的方向存成 int16，方向点积矩阵偏离单位矩阵最大约 1.0e−5，两种比例最大差约 9.3e−7；课上写「约等于」，误差用显示处理前的还原值 | `error`、`kept`、`TOTAL` | 「the variance thrown away is exactly …」 |
+| N12 | 「保留占比」的定义（全课唯一口径，旁白、上屏、读数、猜数题、细究、小结、测试都用这个名字）：这 200 张图在前 k 个方向上的坐标平方和 ÷ 它们离**训练图平均图**的距离平方和。若改用这 200 张自己的平均图：前 2、5、20、50 个是 15.89%、30.84%、62.94%、81.60%（课上是 15.7%、31.2%、63.2%、81.7%），过半仍是 12 个。课上全部用训练图平均图的口径；小结的「丢掉的 = 1 − 保留占比」只说它对应还原误差的平方和占同一总量的比例 | `digits.ts` 的 `kept` | 同上 |
 | N13 | 片子的 60 个点：第一主成分（27.331°）的垂距直接相加是 18.339，转到 28.9° 是 18.287（更小）；PCA 最小化的是垂距**平方**的平均，即屏幕上的「丢掉的」0.17 | 一次性复算，`lostAcross`（均方垂距） | 无（说法已改成「平方再平均」） |
 | N14 | 片中的 7（测试集索引 0）用 2、5、20、50 个方向还原，平方误差 33.56、28.27、14.24、6.60，单调下降 | `error(d, k)` | 无（一次性复算） |
 

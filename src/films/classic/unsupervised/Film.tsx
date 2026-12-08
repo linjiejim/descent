@@ -976,7 +976,7 @@ function ChapterFive({ t, b, still }: Scene) {
         图中是 {DIGITS.length} 张测试图
       </T>
       <T x={58} y={22} size={2.5} anchor="start" color={KEEP_C} o={panel(b.kept157 - 0.3)} className="tabular">
-        这 {DIGITS.length} 张图的方差，留下 <span style={{ fontWeight: 600 }}>{FILM_NUMBERS.kept2}</span>
+        这 {DIGITS.length} 张图的保留占比 <span style={{ fontWeight: 600 }}>{FILM_NUMBERS.kept2}</span>
       </T>
       <Svg>
         <ShareBar x={58} y={25.6} w={36} share={kept(2)} o={panel(b.kept157 - 0.4)} />
@@ -1103,7 +1103,7 @@ function ChapterSix({ t, b }: Scene) {
         换数据、换 k、换起点
       </T>
       <T x={9.6} y={49.6} size={2.4} anchor="start" o={card * enter(t, b.watchLoss - 0.1, 0.4)}>
-        盯住：损失；分出的组像不像那几团
+        盯住：损失
       </T>
       <T x={56} y={41} size={2.8} weight={600} anchor="start" o={card * enter(t, b.lab2 - 0.2, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
@@ -1115,7 +1115,7 @@ function ChapterSix({ t, b }: Scene) {
         拖动：保留几个方向
       </T>
       <T x={59.6} y={49.6} size={2.4} anchor="start" o={card * enter(t, b.watchVar - 0.1, 0.4)}>
-        盯住：保留的方差；还原出来的图
+        盯住：保留占比；还原出来的图
       </T>
     </>
   )

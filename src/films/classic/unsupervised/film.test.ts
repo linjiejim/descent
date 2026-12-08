@@ -104,7 +104,7 @@ describe("没有标签也能学 film: what it says is what it shows", () => {
   it("chapter 5: two numbers keep 15.7% of these 200 images' variance; one coordinate × 10 puts the component within 3° of it", () => {
     expect(FILM_NUMBERS.kept2).toBe(pct1(kept(2)))
     expect(FILM_NUMBERS.digits).toBe(DIGITS.length)
-    expect(line("two").caption).toContain(`留下了 ${FILM_NUMBERS.kept2} 的方差`)
+    expect(line("two").caption).toContain(`占总量的 ${FILM_NUMBERS.kept2}，叫保留占比`)
     expect(line("two").text).toContain("百分之十五点七")
     expect(Math.abs(FILM_NUMBERS.stretchedDeg)).toBeLessThan(3)
     expect(line("units").text).toContain("乘上十")
