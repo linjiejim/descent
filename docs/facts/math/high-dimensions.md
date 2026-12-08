@@ -7,8 +7,8 @@
 
 - **Ball**：Keith Ball, "An Elementary Introduction to Modern Convex Geometry", *Flavors of Geometry*, MSRI Publications Vol. 31, 1997，<https://library.slmath.org/books/Book31/files/ball.pdf>。Lecture 1 的式 (1.1)、Lecture 2 的 Lemma 2.2、p. 47（Lecture 8 末尾）。
 - **Elhage**：Nelson Elhage 等, "Toy Models of Superposition", Transformer Circuits Thread, 2022-09-14（arXiv 2209.10652，读的是 arXiv 的 PDF 全文），「Background & Motivation」下的「The Superposition Hypothesis」一段。
-- **Beyer**：Kevin Beyer, Jonathan Goldstein, Raghu Ramakrishnan, Uri Shaft, "When Is 'Nearest Neighbor' Meaningful?", ICDT'99, LNCS 1540, pp. 217–235，<https://members.loria.fr/moberger/Enseignement/Master2/Exposes/beyer.pdf>（会议论文的排版本，页眉是 LNCS 页码）。
-- **Ethayarajh**：Kawin Ethayarajh, "How Contextual are Contextualized Word Representations? Comparing the Geometry of BERT, ELMo, and GPT-2 Embeddings", EMNLP 2019（arXiv 1909.00512，读的是 PDF 全文），4.1 节。
+- **Beyer**：Kevin Beyer, Jonathan Goldstein, Raghu Ramakrishnan, Uri Shaft, "When Is 'Nearest Neighbor' Meaningful?", ICDT'99, LNCS 1540, pp. 217–235，[会议论文全文](https://faculty.ist.psu.edu/vhonavar/Courses/ai100/WhenIsNearestNeighborMeaningful.pdf)。
+- **Ethayarajh**：Kawin Ethayarajh, "How Contextual are Contextualized Word Representations? Comparing the Geometry of BERT, ELMo, and GPT-2 Embeddings", EMNLP 2019，[论文全文](https://aclanthology.org/D19-1006.pdf)，3.1–3.4、4.1 节。
 - **Vaswani**：Vaswani 等, "Attention Is All You Need", arXiv 1706.03762，读的是 v7 的 HTML 全文 <https://arxiv.org/html/1706.03762v7>。
 - **Strang**：Gilbert Strang, *Calculus*, 11.1 节（MIT OCW 公开 PDF，<https://ocw.mit.edu/ans7870/textbooks/Strang/Edited/Calculus/11.1-11.3.pdf>，扫描件，引文按 OCR 文字还原了符号）。
 - **Ximera**：Ohio State 的开放教材 *Linear Algebra*（Ximera），「Orthogonality and Projections」一页，<https://ximera.osu.edu/oerlinalg/LinearAlgebra/RTH-0010/main>（页面注明部分改编自 Kuttler, *A First Course in Linear Algebra*, Lyryx 2017 开放版 4.11.1 节）。
@@ -22,7 +22,7 @@
 | 2 | 每个数各自从标准正态分布（平均 0、方差 1）抽出来的向量，方向在所有方向里均匀分布（「随机方向」）。课里「随机向量」「随机方向」一律指这样抽出来的 | 定论 | Ball Lecture 1 式 (1.1) 前后：球面上的面积测度「The most important feature of this measure is its rotational invariance」；标准正态的密度 $\exp(-\tfrac12\sum x_i^2)$「is at once invariant under rotations and a product of functions depending upon separate coordinates」。推导 B | 开、推导 | 实验一、实验二、旁白 `one`、`<Source>` |
 | 3 | 二维里两个随机方向的夹角在 0° 到 180° 上均匀分布：每个角度的机会一样 | 定论 | 推导 A；也是推导 F 在 $d=2$ 时的特例（$\sin^0\theta = 1$） | 推导 | 旁白 `paper`，第 1 章的直方图 |
 | 4 | 维度 = 向量里数的个数；高维指数很多（几十、几百、几千个） | 定论 | `math/vectors` 底稿第 1 条（定义）；「高维」是本课程的叫法 | 开 | 旁白 `high`、术语「高维」 |
-| 5 | 后面课里的向量常有几百个数：例如 2017 年 Transformer 论文的基础模型里，各层和向量表输出的向量是 512 维；GPT-2 小版、BERT Base 的表示是 768 维，GPT-2 另有 1024、1280、1600 维的版本，BERT Large 是 1024（Radford 等 2019 表 2，Devlin 等 2019 §3，由核查给出，旁白不引） | 定论 | Vaswani 3.1：「all sub-layers in the model, as well as the embedding layers, produce outputs of dimension d_model = 512」。旁白只说「有些模型的一个向量就有几百个数」，只靠 512 这一条，不写具体模型 | 开 | 旁白 `high`（只说「几百个数」） |
+| 5 | 有些模型的向量有几百个数。2017 年 Transformer 论文的基础模型中，各子层和嵌入层的输出是 512 维。GPT-2 小版和 BERT Base 是 768 维，GPT-2 另有 1024、1280、1600 维的版本，BERT Large 是 1024 维 | 定论 | Vaswani §3.1 的模型宽度为 512。[Radford 等 2019 表 2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4)和 [Devlin 等 2019 §3](https://aclanthology.org/N19-1423.pdf#page=3)分别列出各版本的宽度 | 开 | 旁白 `high`（只说「几百个数」） |
 | 6 | 高维里，低维的直觉会出错：测度常常集中在低维直觉认为很小的地方 | 定论 | Ball Lecture 1 末：「In objects of high dimension, measure tends to concentrate in places that our low-dimensional intuition considers small.」 | 开 | 旁白 `swap`（「有好几条要换掉」） |
 | 7 | 随机向量的长度：每个数平方再相加，和的平均是 $d$；$d$ 大时长度大多在 $\sqrt d$ 附近，上下差不到几（$d$ 维标准正态向量集中在半径约 $\sqrt d$、厚度约 1 的薄壳里） | 定论 | Ball p. 47：「the Gaussian measure in Rⁿ is concentrated in a spherical shell of thickness approximately 1, and radius approximately √n」。推导 C | 开、推导 | 旁白 `len`，第 2 章的图 |
 | 8 | 两个独立的随机向量的点积：平均 0，方差 $d$，典型大小（标准差）$\sqrt d$ | 定论 | Vaswani 3.2.1 的脚注：假设「the components of q and k are independent random variables with mean 0 and variance 1」，「Then their dot product … has mean 0 and variance d_k」。推导 C | 开、推导 | 旁白 `dot`、`dotSize`，小测 3 |
@@ -30,28 +30,28 @@
 | 10 | 平均 $n$ 个独立、方差都是 $\sigma^2$ 的数，平均值的方差是 $\sigma^2/n$，波动（标准差）按 $\sqrt n$ 缩小。余弦差不多是 $d$ 个乘积的平均（每个乘积平均 0、方差 1），所以典型大小约 $1/\sqrt d$ | 定论 | 推导 E | 推导 | 旁白 `stats`，`<Recall>`，`<Deeper>` |
 | 11 | $d$ 维里两个随机方向的夹角 θ，概率密度和 $\sin^{d-2}\theta$ 成正比（$0\le\theta\le\pi$）；$d$ 越大，越挤向 90° | 定论 | 推导 F | 推导 | 实验一「按公式」的读数，旁白 `bars`、`thousand` |
 | 12 | 两个向量点积为 0，叫正交；在平面和空间里就是互相垂直 | 定论 | Ximera：「Recall that two non-zero vectors are orthogonal if their dot product is zero.」；Strang 11.1（垂直 ⇒ 点积 0，见第 1 条） | 开 | 旁白 `ortho`、术语「正交」 |
-| 13 | 「几乎正交」：两个非零向量的余弦相似度的绝对值小于一个小数 ε（夹角离 90° 不远；反向的两个向量余弦是 −1，不算）。论文的简写 `< ϵ cosine similarity` 省了绝对值，本课按推导 H 的双侧定义写 | 定论 | Elhage：「"almost orthogonal" (< ϵ cosine similarity) vectors」 | 开 | 旁白 `ortho`、术语「几乎正交」 |
+| 13 | 本课用双侧阈值衡量「几乎正交」。两个非零向量的余弦绝对值小于预先选定的小正数 ε 时，夹角接近 90° | 定论 | 推导 H 将 Ball 引理 2.2 用到两侧球帽 | 推导 | 旁白 `ortho`、术语「几乎正交」 |
 | 14 | $d$ 维里，两两正交的非零向量最多 $d$ 个 | 定论 | Elhage：「Although it's only possible to have n orthogonal vectors in an n-dimensional space」。推导 G | 开、推导 | 旁白 `room`，第 3 章画面，`<Deeper>` |
 | 15 | 允许一点偏差（两两的余弦绝对值都小于 ε），能放下的方向个数可以随维度指数增长，远多于维度。可以算出的一个保证：两两的余弦绝对值都小于 ε 的方向，至少能找到 $\lfloor e^{d\varepsilon^2/4}\rfloor$ 个；$d = 1000$、ε = 0.2 时是 22026 个 | 定论 | Elhage：「it's possible to have exp(n) many "almost orthogonal" (< ϵ cosine similarity) vectors in high-dimensional spaces. See the Johnson–Lindenstrauss lemma.」Ball Lemma 2.2：「For 0 ≤ ε < 1, the cap C(ε, u) on Sⁿ⁻¹ has measure at most e^(−nε²/2).」推导 H | 开、推导 | 旁白 `room`，第 3 章画面，`<Deeper>` |
-| 16 | 叠加假说：特征比神经元（维度）多时，把特征表示成几乎正交的方向。Elhage 等 2022 年用玩具模型研究了这个假说；更早的 Olah 等 2020「Zoom In」已经提出叠加：一个回路把一个特征分散到多个神经元，大概是为了在有限的神经元里装下更多特征（已打开 distill.pub 原文，脚注还提到 n 个维度里只有 n 个正交向量、却有指数多个几乎正交的）。不说成 2022 年论文提出 | 假说，特定玩具模型有证据（论文 Open Questions 自己列了待验证的问题） | Elhage：「One explanation for this is the superposition hypothesis. Roughly, the idea of superposition is that neural networks "want to represent more features than they have neurons", so they exploit a property of high-dimensional spaces to simulate a model with many more neurons.」「Concretely, in the superposition hypothesis, features are represented as almost-orthogonal directions in the vector space of neuron outputs.」 | 开 | 旁白 `sup`（「有一种假说认为」），`<Deeper>` |
+| 16 | 叠加假说把特征表示成神经元输出空间里几乎正交的方向，特征数可以超过表示维度。Olah 等 2020 年已用叠加描述把一个特征分散到多个神经元的回路，并把这种现象与表示容量联系起来。Elhage 等 2022 年用玩具模型研究了这一假说 | 假说，特定玩具模型有证据 | [Olah 等 2020，“Cars in Superposition”](https://distill.pub/2020/circuits/zoom-in/)及 [Elhage 等 2022，“The Superposition Hypothesis”及“Open Questions”](https://transformer-circuits.pub/2022/toy_model/index.html) | 开 | 旁白 `sup`（「有一种假说认为」），`<Deeper>` |
 | 17 | 方向只是几乎正交时，彼此有一点重叠：一个特征被激活，看起来像别的特征也被激活了一点；论文把这叫干扰（interference），容忍它是有代价的 | 定论（对论文模型的描述） | Elhage 同段：「Since the features are only almost-orthogonal, one feature activating looks like other features slightly activating. Tolerating this "noise" or "interference" comes at a cost.」 | 开 | 「哪里会错」第 3 条 |
-| 18 | 随机撒的点（每个数独立、同分布），查询点也这样抽：维度升高，查询点到最近的点和到最远的点的距离越来越接近（比值趋向 1） | 定论 | Beyer 摘要：「We show that under a broad set of conditions (much broader than independent and identically distributed dimensions), as dimensionality increases, the distance to the nearest data point approaches the distance to the farthest data point.」第 3 节 Theorem 1：条件满足时「lim P[DMAXₘ ≤ (1 + ε)DMINₘ] = 1」；Example 1「IID Dimensions with Query and Data Independence … The conditions of Theorem 1 are satisfied」。推导 I | 开、推导 | 旁白 `dist`、`far2`、`far1000`、`why`、`curse`，实验二，小测 2 |
-| 19 | 距离挤到一起，和长度有点像：各坐标独立同分布时，距离的平方是 $d$ 个独立的非负数相加，平均 $2d$、标准差 $\sqrt{8d}$，相对波动 $\sqrt{2/d}$；距离本身的相对波动约 $1/\sqrt{2d}$，绝对的标准差趋近约 1，所以比值趋向 1，绝对的差并不缩小（默认这一批最远减最近从 3.84 变成 4.99）。Beyer 的定理还要求点数固定 | 定论 | 推导 I；Beyer Example 1 括号里：「In this very special case we can prove Part 1 of Theorem 1 by using the weak law of large numbers.」 | 开、推导 | 旁白 `why` |
+| 18 | Beyer 定义 3 的抽样条件成立、点数固定且距离的幂经均值归一化后的方差趋零时，最远距离除以最近距离依概率趋向 1。实验二独立抽标准正态的情形满足这些条件 | 定论 | Beyer §3.3–3.5、推导 I | 开、推导 | 旁白 `dist`、`far2`、`far1000`、`why`、`curse`，实验二，小测 2 |
+| 19 | 查询点与数据点的每个坐标都独立抽标准正态时，平方距离的均值为 $2d$、标准差为 $\sqrt{8d}$，相对波动为 $\sqrt{2/d}$。距离本身的相对波动约 $1/\sqrt{2d}$，标准差趋近 1。固定点数时，最远除以最近依概率趋向 1。绝对差仍可能变大，例如默认种子下的最远减最近从二维的 3.84 变为 1000 维的 4.99 | 定论 | 推导 I，Beyer 定义 3、定理 1 | 开、推导 | 旁白 `why`、距离细究 |
 | 20 | 「维度灾难」是个笼统的说法，泛指维度高了在某些情况下带来的麻烦 | 定论 | Beyer 7.1「The Curse of Dimensionality」：「The term dimensionality curse is often used as a vague indication that high dimensionality causes problems in some situations.」（同段说这个词最早由 Bellman 1961 年使用；别的文献有说 1957 年的，课文不写出处和年份） | 开 | 旁白 `curse`、术语「维度灾难」，`<Deeper>` |
-| 21 | 数据成团、团和团分得够开（团内散布相对小）、查询点又落在其中一团时，这一团明显比别的团近；成团不足以保证（本课实验 2 维时同团最远约占 30.9%，别的团最近约占 4.5%，距离重叠）；别的团之间差不多远；团里哪个点最近，随着维度升高同样分不太开 | 定论 | Beyer 4.1：「the query is required to fall within one of the data clusters」「There is a cluster (the one into which the query point falls) that is closer than the others, which are all, more or less, indistinguishable in distance. Indeed, the proper response to such a query is to return all points within the closest cluster, not just the nearest point (which quickly becomes meaningless compared to other points in the cluster as dimensionality increases).」 | 开 | 旁白 `clumps`、`todo3`，实验二「成团」，「哪里会错」 |
+| 21 | 团之间分得够开、查询点落在其中一团时，同团点明显更近。本实验默认种子在 1000 维时，同团点的距离也集中。二维时，同团最远和别的团最近分别约占全场最远距离的 30.9% 和 4.5%，两组距离区间重叠 | 定论 | Beyer §4.1 的分簇场景、推导 I 和 N8 | 开、推导 | 旁白 `clumps`、`todo3`，实验二「成团」，「哪里会错」 |
 | 22 | Beyer 的结论不等于高维最近邻没用：论文自己说不该这样理解，并举了效果不会消失的情形 | 定论 | Beyer 摘要：「These results should not be interpreted to mean that high-dimensional indexing is never meaningful; we illustrate this point by identifying some high-dimensional workloads for which this effect does not occur.」 | 开 | 「哪里会错」第 2 条的口气 |
-| 23 | 训练出来的向量不一定是随机方向。一篇 2019 年的论文量了 GPT-2 等模型：各向同性（方向均匀）时随机挑两个词的平均余弦相似度应为 0，可 GPT-2 第 2 到第 8 层随便挑两个词，平均余弦相似度约 0.6；最后一层接近 1。论文的说法是这些表示挤在一个窄锥里（各向异性） | 定论（对论文测量的转述） | Ethayarajh 4.1：「If word representations from a particular layer were isotropic (i.e., directionally uniform), then the average cosine similarity between uniformly randomly sampled words would be 0」「for GPT-2, the average cosine similarity between uniformly randomly words is roughly 0.6 in layers 2 through 8 but increases exponentially from layers 8 through 12. In fact, word representations in GPT-2's last layer are so anisotropic that any two words have on average an almost perfect cosine similarity!」「the word representations all occupy a narrow cone in the vector space rather than being uniform in all directions」 | 开 | 「哪里会错」第 1 条、小测 1 的 explain |
+| 23 | 训练得到的表示可以有不同的余弦基线。Ethayarajh 用 SemEval 的句子，随机抽词出现的位置，按模型和层分别计算基线。这次测量中，12 层 GPT-2 的第 2 到第 8 层平均余弦约 0.6，最后一层接近 1。论文把这一现象解释为方向集中在窄锥里 | 定论（对论文测量及作者解释的转述） | Ethayarajh §3.1–3.4、§4.1 图 1 | 开 | 「哪里会错」第 1 条、GPT-2 细究 |
 | 24 | Transformer 论文解释为什么把打分除以 $\sqrt{d_k}$ 时，用的就是第 8 条：各分量独立、平均 0、方差 1 时，点积的方差是 $d_k$。论文自己说这是猜测（「We suspect」）：$d_k$ 大时点积变大，把 softmax 推到梯度极小的区域 | 定论（对论文的转述） | Vaswani 3.2.1：「We suspect that for large values of d_k, the dot products grow large in magnitude, pushing the softmax function into regions where it has extremely small gradients」，脚注见第 8 条 | 开 | 小测 3 的 explain（只点名，详讲在 `attention/qkv`） |
 | 25 | 抽样：样本量变成 4 倍，样本平均数的波动（标准差）变成一半 | 定论 | 推导 E | 推导 | `<Recall>`（`math/statistics` 合并后对一遍叫法） |
-| 26 | 读余弦相似度要考虑表示是否各向同性：如果任意两个词的余弦平均已经是 0.99，那么 0.95 反而说明更不像。论文的做法是拿「随机挑两个词的平均余弦」当基线去校正 | 定论（对论文方法的转述） | Ethayarajh 3.4「Adjusting for Anisotropy」：「It is important to consider isotropy (or the lack thereof) when discussing contextuality.」「consider the scenario where word vectors are so anisotropic that any two words have on average a cosine similarity of 0.99. Then SelfSim(w) = 0.95 would actually suggest the opposite」「the baseline is the average cosine similarity between the representations of uniformly randomly sampled words from different contexts」 | 开 | 「哪里会错」第 1 条（「要和同一个模型里的基线比」），小结第 5 条 |
+| 26 | Ethayarajh 用同一模型、同一层在同一语料中的实测基线校正。论文的示意例子里，同一个词跨不同语境的平均自相似度若是 0.95，而随机词出现位置的余弦基线是 0.99，则这个词的跨语境平均相似度低于基线 | 定论（对论文方法的转述） | Ethayarajh §3.3 自相似度定义、§3.4 式 (4) | 开 | 「哪里会错」第 1 条，小结第 5 条 |
 
 写法提醒：
 
 - 「随机方向」在课文、旁白、实验里只指第 2 条的抽法。旁白第一次说「每个数随机抽，有正有负，平均是零」；实验的 `<Source>` 写明标准正态分布和种子。课文不说「任意两个向量几乎正交」：只说随机的。
-- 「典型大小」= 均方根（平方、平均、开根号）。平均是 0 的量，它就是标准差。旁白、实验读数、课文都用这个词，第一次在 `<Deeper>` 里给定义。
+- 「典型大小」是均方根，图注和细究给算法。总体均值为 0 时，均方根等于标准差。样本均方根估计总体均方根。
 - 第 9 条的「约 $1/\sqrt d$」是均方根；单个一对可以比它大好几倍（实验一 1000 维时最大的一对约 0.13，是 1/√1000 的 4 倍）。课文说「典型大小」，不说「余弦就是 $1/\sqrt d$」。
 - 第 15 条只说「可以」放下、「至少」多少个（存在性的保证）。不说「随机抽 22026 个就都几乎正交」：随机抽只是证明里的手段，「有一对超标」的概率小于 1，不是等于 0。片子里写「例：1000 维」「至少」。
-- 第 16 条在旁白里带「有一种假说认为」，课文里带「论文提出的假说」；不说「神经网络就是这样存特征的」。
+- 第 16 条在旁白里说「有一种假说认为」。课文交代 Elhage 等用玩具模型研究这项假说。
 - 第 18–21 条只说「随机撒的点」「没有结构的点」，不说「高维里最近邻没有意义」。实验二的「成团」是人造的 8 团点，不代表任何真实数据；课文不说「真实数据都成团」。
 - 第 23 条只转述 GPT-2 的数，不推广成「所有嵌入都这样」；课文说「不一定」「一篇 2019 年的论文量了」。
 - 「维度灾难」不写「Bellman 提出」：Beyer 说 1961 年，别的书写 1957 年，课文不需要它。
@@ -64,7 +64,7 @@
 | # | 数 | 怎么算 | 测试 |
 | --- | --- | --- | --- |
 | N1 | 二维：两个随机方向的余弦超过 0.2 的比例，按公式 43.6%（= arccos 0.2 ÷ 180°）；实验一 80 个方向、3160 对里有 1378 对，43.6% | `cosAbove(2, 0.2)`；`angleSample(2).above` | 断言公式值 = arccos(0.2)/π，样本 1378 |
-| N2 | 300 维：余弦超过 0.2 的比例按公式约 0.024%；实验一的 3160 对里 0 对；样本的典型大小 0.058，1/√300 = 0.058 | `cosAbove(300, 0.2)`、`angleSample(300)` | 断言 < 0.001、样本 0 对、两个典型大小都显示 0.058 |
+| N2 | 300 维：余弦超过 0.2 的比例约 0.024%，每批 3160 对的期望约 0.8 对，默认样本 0 对。样本和理论的典型大小都约为 0.058 | `cosAbove(300, 0.2)`、`angleSample(300)` | 断言 < 0.001、期望显示 0.8、默认样本 0 对、两个典型大小都显示 0.058 |
 | N3 | 100 维：夹角在 80°–100° 之间的，按公式 91.8%，样本 92.4%（「九成以上」） | `angleShare(100, 80, 100)`、`angleSample(100).inBand` | 断言都 > 0.9 |
 | N4 | 1000 维：夹角在 80°–100° 之间的，样本 3160 对全在（片子「这一批的每一对」），公式 >99.9%；85°–95° 的样本 99.2%、公式 99.4%（片子已不用） | `angleShare(1000, 80, 100)`、`angleSample(1000)` 的 cos | 断言样本 3160、公式 > 0.999 |
 | N5 | 二维：夹角在 80°–100° 之间的按公式 11.1%（20/180） | `angleShare(2, 80, 100)` | 断言 = 1/9 |
@@ -72,8 +72,8 @@
 | N7 | 片子第 2 章：种子 20261210 的 61 对 300 维随机向量。第一对的第一个向量平方和 313.3、长度 17.7；122 个向量里 118 个的平方和在 300 ± 50 之内、113 个的长度在 15.5 到 18.5 之间（「大多在三百上下」「大多在十七上下」；最远的一个平方和 394.5）；61 对的点积均方根 17.1（「十七左右」，√300 ≈ 17.3），第一对的点积是 −9.4 | `walks()`、`walkTypical` | 断言 |
 | N8 | 实验二和片子第 4 章，种子 20261209，400 个点：随机撒，二维时最远是最近的 26.2 倍（「二十多倍」），1000 维时 1.12 倍（「一点一倍」）；成团（8 团，团内每个数的波动 0.3），1000 维时同团的点都在最远距离的 29% 以内，别的团都在 90% 以外，最远是最近的 3.7 倍 | `distanceSample(d, layout)` | 断言 |
 | N9 | 1000 维、ε = 0.2：保证能找到的几乎正交的方向 ⌊e¹⁰⌋ = 22026 个 | `almostSquareCount(1000, 0.2)` | 断言 22026 |
-| N10 | 小测 3：题设「两个向量的所有坐标各自独立抽取，平均 0、方差 1」时，64 维点积的典型大小 √64 = 8，256 维时 √256 = 16（只说「互不相关」不够：乘积的方差和乘积之间的协方差要独立才推得出） | 第 8 条的式子 | 断言 |
-| N11 | 片子第 3 章四张直方图：实验一同一个种子在 2、10、100、1000 维时的 每张 36 个 5° 区间（四张共 144 个，零计数的柱子看不见） | `angleSample(d).bins` | 断言片子用的就是这几组 |
+| N10 | 小测 3：两个向量的所有坐标各自独立抽取，均值为 0、方差为 1 时，64 维点积的标准差是 √64 = 8，256 维时是 √256 = 16。这里用独立性推出各乘积的方差及乘积之间的协方差 | 第 8 条的式子 | 断言 |
+| N11 | 片子第 3 章用实验一的种子画出 2、10、100、1000 维的直方图。每张 36 个 5° 区间，四张共 144 个区间，零计数的柱子看不见 | `angleSample(d).bins` | 断言片子用的就是这几组 |
 
 ## 推导
 

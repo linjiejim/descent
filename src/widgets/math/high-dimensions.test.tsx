@@ -209,10 +209,9 @@ describe("实验二「最近和最远」", () => {
     // the default 5 dimensions: the two groups' distances are apart, yet inside the clump the farthest is several times the nearest
     const s5 = distanceSample(5, "clusters")
     const g5 = groups(s5)
-    if (g5.sameMax < g5.otherMin) {
-      expect(g5.sameRatio).toBeGreaterThan(3)
-      expect(distNote(s5).text).toContain("团里还分得开")
-    }
+    expect(g5.sameMax).toBeLessThan(g5.otherMin)
+    expect(g5.sameRatio).toBeCloseTo(3.93, 2)
+    expect(distNote(s5).text).toContain("同团最远约是同团最近的 3.9 倍")
     expect(hdValue("second1000")).toBe("1.01")
     expect(hdValue("expect300")).toBe("0.8")
   })

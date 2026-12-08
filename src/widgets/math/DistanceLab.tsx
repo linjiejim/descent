@@ -50,7 +50,7 @@ export function note(s: DistanceSample): { tone: "neutral" | "warn" | "good"; te
     if (g.sameMax < g.otherMin)
       return {
         tone: "good",
-        text: `${s.d} 维，成团：${where}，两边的距离分开了。${g.sameRatio < 1.5 ? "可团里谁最近，照样挤在一起分不太开。" : `团里最远的是最近的 ${f1(g.sameRatio)} 倍，团里还分得开。`}`,
+        text: `${s.d} 维，成团：${where}，两边的距离分开了。${g.sameRatio < 1.5 ? "同团点的距离仍挤在一起。" : `同团最远约是同团最近的 ${f1(g.sameRatio)} 倍。`}`,
       }
     return { tone: "neutral", text: `${s.d} 维，成团：${where}，两组到查询点的距离有重叠，查询点那一团（彩色）和别的点混着。往高拖一拖。` }
   }
@@ -123,7 +123,7 @@ export function DistanceLab() {
       <LabStage>
         <Strip s={s} />
         <p className="mt-1 text-caption text-muted-foreground">
-          每个圆点是一个点，横着放在它到查询点的距离上，最远的当作 1（下面三项读数是原始距离）；上下错开只是为了看清。圈出来的是最近和最远的两个。{layout === "clusters" ? "彩色：和查询点同一团的。" : ""}
+          每个圆点的位置按到查询点的距离来排，最远记为 1。下方的最近和最远是原始距离。圆点上下错开只是为了看清，圈出的是最近和最远的两个。{layout === "clusters" ? "彩色圆点和查询点在同一团。" : ""}
         </p>
       </LabStage>
       <LabReadouts>
