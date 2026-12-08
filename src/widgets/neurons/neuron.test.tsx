@@ -18,6 +18,7 @@ import {
   START2,
   THREE_GATES,
   XOR_BEST,
+  cornerSum,
   bestOnSliders,
   boundary,
   dot,
@@ -35,6 +36,7 @@ import {
   zRange,
 } from "./neuron"
 import { f2, num, short, term } from "./neuron-format"
+import { curvePath, frameOf, oneInput, type Frame } from "./neuron-plots"
 
 afterEach(cleanup)
 
@@ -307,5 +309,35 @@ describe("edge cases the review found", () => {
       expect((z([0, 1]) + z([1, 0])) / 2).toBeCloseTo(z([0.5, 0.5]), 12)
       expect((z([0, 0]) + z([1, 1])) / 2).toBeCloseTo(z([0.5, 0.5]), 12)
     }
+  })
+
+  it("the general weighted sum is plain arithmetic: a tiny positive sum is not cut to 0; only the corners of the sliders are done in whole tenths", () => {
+    expect(weightedSum([1, 0], [5e-10, 0], 0)).toBe(5e-10)
+    expect(cornerSum([0.1, 0.2], [1, 1], -0.3)).toBe(0)
+    expect(cornerSum(AND_W, [1, 0], AND_B)).toBe(-0.5)
+    for (const { w, b } of sliderSettings()) for (const x of CORNERS) expect(cornerSum(w, x, b)).toBeCloseTo(dot(w, x) + b, 9)
+}, 60_000)
+
+  it("the step's curve lifts the pen at the jump, also when a sample sits exactly on the threshold", () => {
+    const F: Frame = { x: [-3, 3], y: [-1.5, 2.5], ux: 56, uy: 40, pad: { l: 26, r: 12, t: 14, b: 24 } }
+    const m = frameOf(F)
+    for (const [w, b] of [[2, -2], [-2, 2], [1, 0], [-1, 0], [3, -1], [0.5, -1]]) {
+      const x0 = threshold(w, b)!
+      const d = curvePath(F, m, oneInput("step", w, b), x0)
+      const runs = (d.match(/M/g) ?? []).length
+      expect(runs).toBe(2)
+    }
+    // a vertical stretch would show as an L whose x is the same as the previous point's x and whose y differs by the jump
+    const d = curvePath(F, m, oneInput("step", 2, -2), 1)
+    const pts = [...d.matchAll(/([ML])([\d.-]+) ([\d.-]+)/g)].map((p) => ({ c: p[1], x: Number(p[2]), y: Number(p[3]) }))
+    for (let i = 1; i < pts.length; i++) if (pts[i].c === "L") expect(Math.abs(pts[i].y - pts[i - 1].y)).toBeLessThan(m.sy(0) - m.sy(1) - 1)
+  })
+
+  it("the legend names only lines that are in the picture", () => {
+    expect(legend("step", 0, 4)).toContain("实线是门的输出")
+    expect(legend("step", 0, 4)).not.toContain("虚线是加权求和，")
+    expect(legend("step", 0, 4)).toContain("加权求和的虚线在画面的上方或下方")
+    expect(legend("none", 0, 4)).not.toContain("实线是加权求和，也是输出")
+    expect(legend("relu", 0, -4)).toContain("加权求和的虚线在画面的上方或下方")
   })
 })

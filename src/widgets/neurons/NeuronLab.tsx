@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Check, X } from "lucide-react"
 import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Segmented, SliderField, Source } from "@/lab"
-import { CORNERS, GATES, START2, TARGETS, W_RANGE, W_STEP, boundary, fire, footOfOrigin, gate, score, snap, weightedSum, zRange, type Box, type Gate, type Target, type Vec } from "./neuron"
+import { CORNERS, GATES, START2, TARGETS, W_RANGE, W_STEP, boundary, fire, footOfOrigin, gate, score, snap, cornerSum, zRange, type Box, type Gate, type Target, type Vec } from "./neuron"
 import { B_C, IN_C, OUT_C, RIGHT_C, W_C, WRONG_C, Z_C, num, pair, short, term } from "./neuron-format"
 import { frameOf, gateOptions, type Frame } from "./neuron-plots"
 
@@ -36,7 +36,7 @@ export function note(w: Vec, b: number, target: Target): { tone: "neutral" | "go
     const sy = fire(w, b, "step", x).says
     if (sy === want[i]) return
     if (sy === 1) wrongAs1.push(pair(x))
-    else (weightedSum(w, x, b) === 0 ? onLine : wrongAs0).push(pair(x))
+    else (cornerSum(w, x, b) === 0 ? onLine : wrongAs0).push(pair(x))
   })
   const parts = [
     wrongAs1.length ? `${wrongAs1.join("、")} 在判 1 的一边，目标是 0` : "",

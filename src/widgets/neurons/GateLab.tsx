@@ -57,17 +57,23 @@ export function note(g: Gate, w: number, b: number): { tone: "neutral" | "good" 
   }
 }
 
-/** The legend under the picture, for what is actually drawn (no dashed slant without a gate; no threshold line when it is out of frame or w is 0). */
+/** The legend under the picture: only the lines that are in the frame are named (a line wholly above or below the picture is not drawn). */
 export function legend(g: Gate, w: number, b: number): string {
   const x0 = threshold(w, b)
-  const lines = g === "none" ? "实线是加权求和，也是输出（不过门）" : "虚线是加权求和，实线是门的输出"
+  const outIn = visible(g, w, b)
+  const zIn = g !== "none" && visible("none", w, b)
+  let lines: string
+  if (g === "none") lines = outIn ? "实线是加权求和，也是输出（不过门）" : "加权求和就是输出（不过门），这时线在画面的上方或下方，超出了范围"
+  else if (outIn && zIn) lines = "虚线是加权求和，实线是门的输出"
+  else if (outIn) lines = "实线是门的输出；加权求和的虚线在画面的上方或下方，超出了范围"
+  else if (zIn) lines = "虚线是加权求和；门的输出的实线在画面的上方或下方，超出了范围"
+  else lines = "加权求和和门的输出都在画面的上方或下方，超出了范围"
   const inFrame = x0 !== null && x0 >= ONE.x[0] && x0 <= ONE.x[1]
   const mark = x0 === null ? "；权重是 0，没有唯一的门槛" : inFrame ? "；竖虚线是门槛，加权求和等于 0 的地方" : `；门槛在画面${x0 > 0 ? "右" : "左"}边之外`
-  const hidden = visible(g, w, b) ? "" : "；这时线在画面的上方或下方，超出了范围"
-  return lines + mark + hidden
+  return lines + mark
 }
 
-/** Whether any of the output curve falls inside the picture's vertical range. */
+/** Whether any of the gate's output curve falls inside the picture's vertical range. */
 function visible(g: Gate, w: number, b: number): boolean {
   const [lo, hi] = FRAME.y
   for (let i = 0; i <= 24; i++) {

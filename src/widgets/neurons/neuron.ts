@@ -43,15 +43,15 @@ export const THREE_GATES: Exclude<Gate, "none">[] = ["step", "sigmoid", "relu"]
 
 export const gate = (g: Gate, z: number) => GATES[g].f(z)
 
+/** The weighted sum: each input times its weight, added up, plus the bias (a dot product plus one number). Plain arithmetic, no rounding. */
+export const weightedSum = (w: Vec, x: Vec, b: number) => dot(w, x) + b
+
 /**
- * The weighted sum: each input times its weight, added up, plus the bias (a dot product plus one number). The
- * sliders move in tenths, so a sum that is 0 on paper can come out as 5.5e-17 in floating point; anything within
- * 1e-9 of 0 is 0 here, so the gate, the verdict and the table all agree on which points lie on the line.
+ * The weighted sum at a corner (each input 0 or 1) for slider settings (tenths): done in whole tenths, so a sum that
+ * is 0 on paper is exactly 0 (not 5.5e-17), and the gate, the verdict and the table agree on which corners lie on
+ * the line. Only for the sliders' four corners; any other point goes through `weightedSum`.
  */
-export const weightedSum = (w: Vec, x: Vec, b: number) => {
-  const z = dot(w, x) + b
-  return Math.abs(z) < 1e-9 ? 0 : z
-}
+export const cornerSum = (w: Vec, x: Vec, b: number) => (w.reduce((s, wi, i) => s + Math.round(wi * 10) * x[i], Math.round(b * 10))) / 10
 
 /** Each input times its weight, before they are added: the terms of the weighted sum. */
 export const products = (w: Vec, x: Vec) => w.map((wi, i) => wi * x[i])
@@ -65,8 +65,9 @@ export interface Fired {
   says: 0 | 1
 }
 
+/** A neuron on one of the sliders' corners (see `cornerSum`). */
 export function fire(w: Vec, b: number, g: Gate, x: Vec): Fired {
-  const z = weightedSum(w, x, b)
+  const z = cornerSum(w, x, b)
   return { z, out: gate(g, z), says: says(z) }
 }
 
@@ -91,7 +92,7 @@ export const TARGETS: Record<Target, { label: string; rule: string; want: (0 | 1
 /** How many of the four corners the neuron gets right on a target (by `says`, so the gate makes no difference). */
 export function score(w: Vec, b: number, target: Target): number {
   const want = TARGETS[target].want
-  return CORNERS.reduce((n, x, i) => n + (says(weightedSum(w, x, b)) === want[i] ? 1 : 0), 0)
+  return CORNERS.reduce((n, x, i) => n + (says(cornerSum(w, x, b)) === want[i] ? 1 : 0), 0)
 }
 
 /** The most corners of 异或 one neuron gets right: 3 (推导 in docs/facts/neurons/neuron.md; the tests try every slider setting). */

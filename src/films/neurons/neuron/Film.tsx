@@ -1,7 +1,7 @@
 import * as React from "react"
 import { LAB_TITLE as LAB1 } from "@/widgets/neurons/GateLab"
 import { LAB_TITLE as LAB2 } from "@/widgets/neurons/NeuronLab"
-import { AND_B, AND_W, CORNERS, EXAMPLE_X, ONE, OR_B, TARGETS, gate, says, score, threshold, weightedSum, type Gate, type Vec } from "@/widgets/neurons/neuron"
+import { AND_B, AND_W, CORNERS, EXAMPLE_X, ONE, OR_B, TARGETS, gate, says, score, threshold, weightedSum, cornerSum, type Gate, type Vec } from "@/widgets/neurons/neuron"
 import { B_C, IN_C, OUT_C, RIGHT_C, W_C, WRONG_C, Z_C, f2, num, short, term } from "@/widgets/neurons/neuron-format"
 import { oneInput } from "@/widgets/neurons/neuron-plots"
 import { LessonFilm } from "../../LessonFilm"
@@ -34,14 +34,14 @@ import timing from "./timing.json"
  * 3 分界线：一条直线            the chain's last sum becomes the formula on the right (carry); the plane fades in (a
  *   chapter change) → the four corners and their weighted sums → the line where it is 0 draws, the two sides tint
  *   → two points that really are 0 (the four corners are only the scoring points), the line through them → a dot walks
- *   along the line, one step along it (往左 1、往上 1) and the weights' arrow from the same point: (−1) × 1 + 1 × 1 = 0, a
+ *   along the line, one step along it (往左 0.5、往上 0.5) and the weights' arrow from the same point: (−0.5) × 1 + 0.5 × 1 = 0, a
  *   right angle → the weights turn (the line turns), then, weights back and held, the bias moves (the line slides) →
  *   the step gate's two sides (the line itself is 0).
  * 4 换门，线不弯                carried by the plane, which tilts into 3D (the camera): the output rises as height, a
  *   cliff → it bends into a slope → it folds into a ramp → the three gates again, quickly, their turn always over
  *   the same line; one line along the surface lights: its height does not change → the plane tilts back flat, the
  *   line unbent → 与: the corners get their targets, the line cuts the top-right one off, and that corner is read
- *   through a sigmoid (0.5 → 0.62 → 判成 1) → 或: the bias slides, the line moves down-left → 接起来: the line, the
+ *   through a sigmoid (0.5 → 0.62 → 判成 1) → the bias slides, the line moves down-left (no 或 and no targets on the corners: they would hand over the answer to the guess before experiment two) → 接起来: the line, the
  *   targets and the marks fade off the plane (what is solved is put away), a small network again (callback to the
  *   first shot).
  * 5 接下来动手做什么            carried by the plane, which shrinks to the right half (camera)
@@ -591,8 +591,8 @@ function gatePath(y: (z: number) => number, n = 160): string {
 }
 /** The gate that morphs: step → sigmoid → relu, each blend a straight mix of the two outputs. */
 function morphed(t: number, b: Beats, still: boolean) {
-  const toSig = move(t, b.sigWord - 0.1, 1.0, still)
-  const toRelu = move(t, b.reluWord - 0.1, 1.0, still)
+  const toSig = move(t, b.sigWord - 0.7, 0.8, still)
+  const toRelu = move(t, b.reluWord - 0.7, 0.8, still)
   return (z: number) => {
     const s = lerp(gate("step", z), gate("sigmoid", z), toSig)
     return lerp(s, gate("relu", z), toRelu)
@@ -617,7 +617,7 @@ function GatePlot({ t, b, still }: StageProps) {
   const boxO = enter(t, b.act + 1.2, 0.3) * (1 - enter(t, b.act + 2.4, 0.6)) * o
   const axes = enter(t, b.act + 2.2, 0.6) * o
   const drawStep = clamp01((t - b.stepWord) / 1.1)
-  const onlyStep = 1 - enter(t, b.sigWord - 0.1, 0.2)
+  const onlyStep = 1 - enter(t, b.sigWord - 0.6, 0.2)
   const f = morphed(t, b, still)
   const morphD = gatePath(f)
   // 「刚才的负零点五」: all three at once, the line at −0.5 and its three outputs
@@ -656,7 +656,7 @@ function GatePlot({ t, b, still }: StageProps) {
         <path d={`M${fx(gx(0))} ${fx(gy(1))}H${fx(gx(GP.z[1]))}`} stroke={OUT_C} strokeWidth={1.3} opacity={0.35 * pulse(t, b.above, 1.2) * axes} />
         <path d={`M${fx(gx(GP.z[0]))} ${fx(gy(0))}H${fx(gx(0))}`} stroke={OUT_C} strokeWidth={1.3} opacity={0.35 * pulse(t, b.else0, 1.2) * axes} />
         {/* sigmoid: 0.5 at 0 */}
-        <circle cx={gx(0)} cy={gy(0.5)} r={0.9} fill={OUT_C} opacity={during(t, b.half - 0.3, b.reluWord) * axes} />
+        <circle cx={gx(0)} cy={gy(0.5)} r={0.9} fill={OUT_C} opacity={during(t, b.half - 0.3, b.reluWord - 0.7) * axes} />
         {/* ReLU: the negative half pressed to 0, the positive half passing */}
         <path d={`M${fx(gx(GP.z[0]))} ${fx(gy(0))}H${fx(gx(0))}`} stroke={OUT_C} strokeWidth={1.3} opacity={0.35 * pulse(t, b.negZero, 1.2) * axes} />
         <path d={`M${fx(gx(0))} ${fx(gy(0))}L${fx(gx((GP.yZero - GP.top) / GP.perOne))} ${GP.top}`} stroke={OUT_C} strokeWidth={1.3} opacity={0.35 * pulse(t, b.pass, 1.2) * axes} />
@@ -689,12 +689,12 @@ function GatePlot({ t, b, still }: StageProps) {
       </T>
       <Term x={30} y={13} word="激活函数" size={4} color={OUT_C} gloss="这道门：一个函数" o={during(t, b.actWord, b.stepWord - 0.3)} />
       {/* each gate named as it is drawn */}
-      <Term x={30} y={13} word="阶跃" size={4} color={OUT_C} gloss="大于 0 输出 1，不然输出 0" o={during(t, b.stepWord, b.sigWord - 0.2) * o} />
-      <Term x={30} y={13} word="sigmoid" size={4} color={OUT_C} gloss="压到 0 和 1 之间" o={during(t, b.sigWord, b.reluWord - 0.2) * o} />
-      <T x={gx(0) + 2} y={gy(0.5) + 0.2} size={3} weight={600} anchor="start" color={OUT_C} o={during(t, b.half - 0.3, b.reluWord) * axes} className="tabular">
+      <Term x={30} y={13} word="阶跃" size={4} color={OUT_C} gloss="大于 0 输出 1，不然输出 0" o={during(t, b.stepWord, b.sigWord - 0.5) * o} />
+      <Term x={30} y={13} word="sigmoid" size={4} color={OUT_C} gloss="压到 0 和 1 之间" o={during(t, b.sigWord - 0.3, b.reluWord - 0.5) * o} />
+      <T x={gx(0) + 2} y={gy(0.5) + 0.2} size={3} weight={600} anchor="start" color={OUT_C} o={during(t, b.half - 0.3, b.reluWord - 0.7) * axes} className="tabular">
         0.5
       </T>
-      <Term x={30} y={13} word="ReLU" size={4} color={OUT_C} gloss="负数变成 0，正数原样通过" o={during(t, b.reluWord, b.again - 0.4) * o} />
+      <Term x={30} y={13} word="ReLU" size={4} color={OUT_C} gloss="负数变成 0，正数原样通过" o={during(t, b.reluWord - 0.3, b.again - 0.4) * o} />
       {/* the three outputs for −0.5, as a small table */}
       <T x={GP.x0 + 2} y={24} size={2.6} anchor="start" color={Z_C} o={zLine * legend} className="tabular">
         加权求和 {num(EX_Z)} 过门：
@@ -798,7 +798,10 @@ const ZERO_PTS: P2[] = [
 ]
 
 /** Where on the line the weights' arrow stands: the line's point nearest this one. */
-const ANCHOR: P2 = [0.3, 1.2]
+const ANCHOR: P2 = [0.55, 0.95]
+
+/** The step the narration takes along the line x₁ + x₂ = 1.5: 0.5 to the left, 0.5 up (the weights' arrow stands square to it at its foot). */
+const STEP_ALONG: P2 = [-0.5, 0.5]
 
 /** The neuron in chapters 3–4: the weights and bias as the narration turns them. The weights turn, are put back and held, and only then does the bias move (一次只动一样). */
 function neuronAt(t: number, b: Beats, still: boolean) {
@@ -815,7 +818,7 @@ function neuronAt(t: number, b: Beats, still: boolean) {
     t,
     AND_W[1],
     [
-      { at: b.turnW - 0.1, dur: 0.8, to: 0.45 },
+      { at: b.turnW - 0.1, dur: 0.8, to: 0.5 },
       { at: b.turnB - 1.2, dur: 0.7, to: AND_W[1] },
     ],
     still,
@@ -836,11 +839,11 @@ function neuronAt(t: number, b: Beats, still: boolean) {
 /** The gate of chapter 4 as a blend: step first; slope → sigmoid; fold → relu; then once round again (同一条线上). */
 function gateMixAt(t: number, b: Beats, still: boolean) {
   const keys: { at: number; to: Gate }[] = [
-    { at: b.slope - 0.1, to: "sigmoid" },
-    { at: b.fold - 0.1, to: "relu" },
-    { at: b.sameLine - 0.2, to: "step" },
-    { at: b.sameLine + 0.7, to: "sigmoid" },
-    { at: b.alongLine - 0.2, to: "relu" },
+    { at: b.sgT - 0.3, to: "sigmoid" },
+    { at: b.rlT - 0.3, to: "relu" },
+    { at: b.jumpW - 0.3, to: "step" },
+    { at: b.halfW - 0.3, to: "sigmoid" },
+    { at: b.bendW - 0.3, to: "relu" },
   ]
   let from: Gate = "step"
   let to: Gate = "step"
@@ -849,7 +852,7 @@ function gateMixAt(t: number, b: Beats, still: boolean) {
     if (t < k.at) break
     from = to
     to = k.to
-    p = move(t, k.at, 0.7, still)
+    p = move(t, k.at, 0.6, still)
   }
   return { from, to, p, name: p < 0.5 ? from : to }
 }
@@ -998,16 +1001,15 @@ function PlaneScene({ t, b, still }: StageProps) {
   const negPoly = halfPlane(nr.w, nr.b, -1)
   const proj = (pts: P2[]) => poly(pts.map((p) => P(view, p[0], p[1])))
 
-  // corners: weighted sums (chapter 3), then targets (与, 或); plain on the closing card
+  // corners: weighted sums (chapter 3), then targets (与 only); plain on the closing card
   const cornerO = enter(t, b.each - 0.2, 0.4) * o
   const zLabels = during(t, b.each, b.isZero - 0.2, 0.4, 0.3) * o
   // the two points that really are 0 (the four corners are only the scoring points)
   const zeroDots = during(t, b.isZero - 0.1, b.walk - 0.3, 0.4, 0.4) * o
   const andOn = during(t, b.andWord - 0.3, b.orWord - 0.1, 0.4, 0.3)
-  const orOn = during(t, b.orWord - 0.1, b.more - 0.1, 0.3, 0.5)
-  const targetOf = (i: number) => (orOn > 0.5 ? TARGETS.or.want[i] : TARGETS.and.want[i])
-  const showTargets = Math.max(andOn, orOn)
-  const right = (i: number) => says(weightedSum(nr.w, CORNERS[i], nr.b)) === targetOf(i)
+  const targetOf = (i: number) => TARGETS.and.want[i]
+  const showTargets = andOn // only 与 has targets on the corners: 或's would be the answer to the guess before experiment two
+  const right = (i: number) => says(cornerSum(nr.w, CORNERS[i], nr.b)) === targetOf(i)
 
   // 「沿着这条线走」: a dot along the line, a step along it, the weights' arrow, a right angle
   const walkP = move(t, b.walk, 2.2, still)
@@ -1096,7 +1098,7 @@ function PlaneScene({ t, b, still }: StageProps) {
             </g>
           )}
           <g opacity={during(t, b.stepDot - 0.2, b.turnW - 0.2) * o}>
-            <Arrow a={W0} b={P(view, wBase[0] - wu[1] * 0.4, wBase[1] + wu[0] * 0.4)} color={FG} width={0.35} h={1.3} />
+            <Arrow a={W0} b={P(view, wBase[0] + STEP_ALONG[0], wBase[1] + STEP_ALONG[1])} color={FG} width={0.35} h={1.3} />
           </g>
           <Arrow a={W0} b={W1} color={W_C} width={0.5} h={1.6} o={wArrowO} />
           <path d={sq} stroke={FG} strokeWidth={0.22} fill="none" opacity={during(t, b.perpWord - 0.2, b.turnW - 0.2) * o} />
@@ -1148,7 +1150,7 @@ function PlaneScene({ t, b, still }: StageProps) {
         </T>
       ))}
       {/* 正 / 负 */}
-      <T x={P(view, 1.32, 0.62)[0]} y={P(view, 1.32, 0.62)[1]} size={3} weight={600} color={Z_C} o={during(t, b.pos - 0.1, b.split) * o}>
+      <T x={P(view, 1.38, 1.4)[0]} y={P(view, 1.38, 1.4)[1]} size={3} weight={600} color={Z_C} o={during(t, b.pos - 0.1, b.split) * o}>
         正
       </T>
       <T x={P(view, -0.15, 0.25)[0]} y={P(view, -0.15, 0.25)[1]} size={3} weight={600} color={B_C} o={during(t, b.neg - 0.1, b.split) * o}>
@@ -1170,13 +1172,13 @@ function PlaneScene({ t, b, still }: StageProps) {
       <T x={P(view, 0, 0.5)[0]} y={P(view, 0, 0.5)[1]} size={2.8} weight={600} color={MUTED} o={during(t, b.side0 - 0.1, b.height - 0.3) * o}>
         输出 0
       </T>
-      <PlanePanel t={t} b={b} still={still} nr={nr} gm={gm} rise={rise} sameO={sameO} rightCount={[0, 1, 2, 3].filter(right).length} />
+      <PlanePanel t={t} b={b} still={still} nr={nr} gm={gm} rise={rise} sameO={sameO} />
     </>
   )
 }
 
 /** The right half beside the plane: the formula (chapter 3), the gate's name (chapter 4), 与 / 或, 接起来. */
-function PlanePanel({ t, b, nr, gm, rise, sameO, rightCount }: StageProps & { nr: { w: Vec; b: number }; gm: ReturnType<typeof gateMixAt>; rise: number; sameO: number; rightCount: number }) {
+function PlanePanel({ t, b, nr, gm, rise, sameO }: StageProps & { nr: { w: Vec; b: number }; gm: ReturnType<typeof gateMixAt>; rise: number; sameO: number }) {
   const X = 77
   const formula = during(t, b.plane + 0.4, b.height - 0.2)
   const live = (v: number) => num(Math.round(v * 10) / 10)
@@ -1189,7 +1191,7 @@ function PlanePanel({ t, b, nr, gm, rise, sameO, rightCount }: StageProps & { nr
   const g = gates[gm.name as Exclude<Gate, "none">]
   // the name waits until the new surface has taken shape (no "sigmoid" over a half-step cliff)
   const settled = clamp01((Math.abs(gm.p - 0.5) - 0.15) / 0.2)
-  const gateName = during(t, b.cliff - 0.3, b.unbent) * rise * settled
+  const gateName = during(t, b.stpT - 0.2, b.unbent) * rise * settled
   return (
     <>
       <T x={X} y={10.5} size={2.8} weight={600} color={Z_C} o={formula}>
@@ -1208,13 +1210,13 @@ function PlanePanel({ t, b, nr, gm, rise, sameO, rightCount }: StageProps & { nr
         加权求和为 0 的点：一条直线
       </T>
       <T x={X} y={32} size={2.8} weight={600} o={during(t, b.stepDot - 0.1, b.dotZero - 0.1)}>
-        沿线走一步：往左 1，往上 1
+        沿线走一步：往左 0.5，往上 0.5
       </T>
       <T x={X} y={32} size={2.6} weight={600} o={during(t, b.dotZero - 0.1, b.turnW - 0.3)}>
         这一步和<span style={{ color: W_C }}>权重</span> (1, 1) 的点积：
       </T>
       <T x={X} y={36.5} size={2.8} weight={600} o={during(t, b.dotZero - 0.1, b.turnW - 0.3)} className="tabular">
-        (−1) × 1 + 1 × 1 = 0
+        (−0.5) × 1 + 0.5 × 1 = 0
       </T>
       <T x={X} y={43} size={3.4} weight={600} o={during(t, b.perpWord - 0.1, b.turnW - 0.3)} scale={lerp(1.2, 1, spring(t, b.perpWord))}>
         线和权重垂直
@@ -1259,7 +1261,7 @@ function PlanePanel({ t, b, nr, gm, rise, sameO, rightCount }: StageProps & { nr
       <T x={X} y={31.5} size={2.8} o={during(t, b.oneCut - 0.2, b.andWord - 0.3)}>
         这里的分界仍是一条直线
       </T>
-      {/* 与, 或 */}
+      {/* 与, then the bias slide */}
       <T x={X} y={14} size={4} weight={600} o={during(t, b.andWord - 0.2, b.orWord - 0.2)}>
         与
       </T>
@@ -1276,17 +1278,8 @@ function PlanePanel({ t, b, nr, gm, rise, sameO, rightCount }: StageProps & { nr
       <T x={X} y={45} size={2.6} weight={600} color={RIGHT_C} o={during(t, b.j2 - 0.1, b.orWord - 0.2)}>
         判成 1，目标是 1
       </T>
-      <T x={X} y={14} size={4} weight={600} o={during(t, b.orWord - 0.2, b.more - 0.2)}>
-        或
-      </T>
-      <T x={X} y={19.5} size={2.6} color={MUTED} o={during(t, b.orWord - 0.2, b.more - 0.2)}>
-        至少一个是 1，就是 1
-      </T>
       <T x={X} y={26} size={2.8} weight={600} color={B_C} o={during(t, b.slide - 0.4, b.more - 0.2)} className="tabular">
         偏置 {num(AND_B)} → {num(OR_B)}
-      </T>
-      <T x={X} y={31} size={2.8} weight={600} color={rightCount === 4 ? RIGHT_C : WRONG_C} o={during(t, b.corner, b.more - 0.2)}>
-        {rightCount === 4 ? "四个角全对" : `判错 ${4 - rightCount} 个角`}
       </T>
       {/* 一条直线切不开的：接起来 */}
       <T x={X} y={12} size={2.8} weight={600} o={during(t, b.cannot - 0.2, b.todo1)}>

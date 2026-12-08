@@ -107,8 +107,8 @@ describe("一个神经元在算什么 film: the numbers on screen are the lesson
       expect(weightedSum(AND_W, q, AND_B)).toBe(0)
       expect(CORNERS.some((c) => c[0] === q[0] && c[1] === q[1])).toBe(false)
     }
-    expect(dot(AND_W, [-1, 1])).toBe(0)
-    expect(line("perp").text).toContain("往左一，往上一")
+    expect(dot(AND_W, [-0.5, 0.5])).toBe(0)
+    expect(line("perp").text).toContain("往左零点五，往上零点五")
   })
 
   it("the top-right corner through a sigmoid: 0.5 → 0.62 → judged 1, the target's 1", () => {
@@ -128,6 +128,11 @@ describe("一个神经元在算什么 film: the numbers on screen are the lesson
   it("the closing card names the experiments as the page does", () => {
     expect(LAB1).toBe("一个输入，过一道门")
     expect(LAB2).toBe("一个神经元能分开什么")
+  })
+
+  it("the bias slide does not name 或 or put its targets on the corners (they are the answer to the guess)", () => {
+    expect(line("or").text).not.toContain("或")
+    expect(line("or").text).toContain("往左下平移")
   })
 
   it("does not give away the guess before experiment two: nothing on how many of 异或's corners one neuron gets", () => {

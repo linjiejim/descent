@@ -44,12 +44,12 @@ export function curvePath(f: Frame, m: Mapped, y: (x: number) => number, jumpAt:
   let pen = false
   let prev: [number, number] | null = null
   for (const x of xs) {
-    if (jumpAt !== null && prev && prev[0] < jumpAt && x > jumpAt) {
-      // across the jump: lift the pen
+    const v = y(x)
+    // across the jump (the two samples straddle the threshold or one sits on it, and the output really jumps): lift the pen
+    if (jumpAt !== null && prev && prev[0] <= jumpAt && x >= jumpAt && prev[0] !== x && Math.abs(v - prev[1]) > 0.5) {
       pen = false
       prev = null
     }
-    const v = y(x)
     if (!Number.isFinite(v)) {
       pen = false
       prev = null
