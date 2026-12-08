@@ -175,7 +175,9 @@ export function relu(x: Tensor): Tensor {
   return result(y, x.shape, [x], (out) => {
     const dy = out.grad!
     const dx = x.g()
-    for (let i = 0; i < dy.length; i++) if (x.data[i] > 0) dx[i] += dy[i]
+    // #region relu-backward
+    for (let i = 0; i < dy.length; i++) if (x.data[i] > 0) dx[i] += dy[i] // slope 1 where the input was positive, 0 elsewhere
+    // #endregion
   })
 }
 
