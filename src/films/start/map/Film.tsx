@@ -691,13 +691,13 @@ function ChapterThree({ t, b, still }: StageProps) {
   const split = move(t, b.tok - 0.1, 0.8, still)
   const nums = during(t, b.nums - 0.1, b.four - 0.4)
   const arcs = during(t, b.pos - 0.1, b.four - 0.4)
-  const stack = during(t, b.stackW - 0.3, b.four - 0.4)
+  const stack = during(t, b.stack, b.four - 0.4)
   // ch. 4 of the story: the boxes close into one line with a 「？」 after them, then grow
   const line = during(t, b.four + 0.2, b.post - 0.3)
   const guess = enter(t, b.next - 0.2, 0.4)
   const filled = enter(t, b.next + 1.6, 0.4)
   const grown = t < b.oneTok ? 0 : Math.min(POEM_MORE.length, Math.floor(clamp01((t - b.oneTok) / (b.post - 0.6 - b.oneTok)) * (POEM_MORE.length + 0.999)))
-  const loopBack = during(t, b.loopAgain - 0.6, b.afterTrain - 0.2)
+  const loopBack = during(t, b.loopAgain - 0.6, b.afterTrain - 0.4)
   const loopSlide = 1 - move(t, b.loopAgain - 0.6, 0.9, still)
   const panels = during(t, b.post - 0.1, b.five - 0.6)
   return (
@@ -758,13 +758,13 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={12} y={25} size={2.4} anchor="start" color={MUTED} o={line * out * enter(t, b.next - 0.1, 0.4) * (1 - filled)}>
         前面这几个字之后，下一个是什么？
       </T>
-      <T x={12} y={25} size={2.4} anchor="start" color={GOOD_C} o={line * out * filled * (1 - enter(t, b.oneTok - 0.4, 0.4))}>
+      <T x={12} y={25} size={2.4} anchor="start" color={GOOD_C} o={line * out * filled * (1 - enter(t, b.afterTrain - 0.4, 0.4))}>
         训练用的正确答案：原诗里的「光」
       </T>
-      <T x={12} y={25} size={2.4} anchor="start" color={MUTED} o={line * out * enter(t, b.oneTok - 0.2, 0.4)}>
+      <T x={12} y={25} size={2.4} anchor="start" color={MUTED} o={line * out * enter(t, b.afterTrain, 0.4)}>
         生成时：一次一个，接上去，再出下一个（示意：接的是原诗）
       </T>
-      <Term x={30} y={36} word="预训练" gloss="先用大量文字训练；这门课里学接下一个 token" size={3.6} o={during(t, b.preW - 0.1, b.post - 0.3)} />
+      <Term x={30} y={36} word="预训练" gloss="这门课用文字训练模型接下一个 token" size={3.6} o={during(t, b.preW - 0.1, b.afterTrain - 0.4)} />
       <Pages t={t} b={b} o={out * during(t, b.lots - 0.2, b.loopAgain - 0.6)} />
       <Loop o={loopBack * out} lit={[1, 1, 1].map(() => 0.6 + 0.4 * pulse(t, b.loopAgain, 1.4))} cx={LOOP.cx + 4 * loopSlide} />
       <Panels t={t} b={b} o={panels * out} />
@@ -796,21 +796,22 @@ function Stack({ t, b, o }: { t: number; b: Beats; o: number }) {
   if (o <= 0.002) return null
   const blocks = [0, 1, 2, 3, 4, 5]
   const y = (i: number) => 38 - i * 4.6
+  const firstBlock = b.tf + 0.35
   return (
     <>
       <Svg>
         {blocks.map((i) => (
-          <Box key={i} x={84} y={y(i)} w={16} h={3.8} o={o * enter(t, b.stackW - 0.3 + i * 0.18, 0.3)} color={i % 2 ? MUTED : USE_C} fill={i % 2 ? "var(--background)" : "color-mix(in oklab, var(--cat-blue) 14%, transparent)"} />
+          <Box key={i} x={84} y={y(i)} w={16} h={3.8} o={o * enter(t, firstBlock + i * 0.18, 0.3)} color={i % 2 ? MUTED : USE_C} fill={i % 2 ? "var(--background)" : "color-mix(in oklab, var(--cat-blue) 14%, transparent)"} />
         ))}
       </Svg>
       {blocks.map((i) => (
-        <T key={i} x={84} y={y(i)} size={2.4} color={i % 2 ? FG : USE_C} o={o * enter(t, b.stackW - 0.2 + i * 0.18, 0.3)}>
+        <T key={i} x={84} y={y(i)} size={2.4} color={i % 2 ? FG : USE_C} o={o * enter(t, firstBlock + 0.1 + i * 0.18, 0.3)}>
           {i % 2 ? "小网络" : "注意力"}
         </T>
       ))}
       <Term x={84} y={10.2} word="Transformer" size={3.4} o={o * enter(t, b.tf - 0.1, 0.4)} />
-      <T x={84} y={45.2} size={2.4} color={MUTED} o={o * enter(t, b.stackW + 0.9, 0.4)}>
-        这门课的 Transformer（示意）
+      <T x={84} y={45.2} size={2.4} color={MUTED} o={o * enter(t, firstBlock, 0.3)}>
+        小 GPT 的积木示意
       </T>
     </>
   )
@@ -1060,7 +1061,10 @@ function ChapterSix({ t, b, still }: StageProps) {
         {CHECK_TITLE}：<span className="tabular">{MATH_CHECK.length}</span> 题，一题一节
       </T>
       <T x={56.4} y={14.2} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.wrong - 0.2, 0.4)}>
-        第一次选错的补那一节，其余的先跳过
+        第一次选错或不会的，补那一节
+      </T>
+      <T x={56.4} y={17} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.skip - 0.9, 0.4)}>
+        答对又能解释的，可以先跳过
       </T>
       {FILM_NUMBERS.mathTitles.map((title, i) => (
         <T key={title} x={56.4} y={19.6 + i * 3.6} size={2.4} anchor="start" o={card * enter(t, b.selfTest + 0.1 * i, 0.4)}>

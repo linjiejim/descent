@@ -149,3 +149,63 @@
 ### 闸门
 
 `tsc` 通过；`vitest run` 只剩 seo 的 share cards 一条（预期）；另有 `fit-gradient-descent` 的一条和 `attention/qkv` 的权重一条在机器忙时超时，前者单跑通过，后者是别的课的文件；`npm run build` 通过；`audit` 1280/390 px 无问题；联系表 8 张 × 浅深两色全部重看，layout 检查清零（中间两次出的表发现的压字：「示意」标记和保存点标题，已挪位）。
+
+## 复核
+
+以 `7f567b9d23da6028080d37543f465a1dad6e8f6a..HEAD` 为范围，逐条核了 36 条，并按 AUTHORING 对照改写的旁白、正文、屏幕文字和小测。打开了修订版六章的 16 张浅深色联系表，共 120 个时间点、240 帧。
+
+| # | 复核结果 |
+| --- | --- |
+| 1 | 通过。小测只说权重和 Q、K、V 投影可学习。构造器的偏置为 0，归一化缩放为 1，常规矩阵和向量表取标准差 0.02，两个残差投影用 `0.02 / √(2 × 层数)`。[Vaswani §3.2.2](https://arxiv.org/html/1706.03762v7#S3.SS2.SSS2) |
+| 2 | 结构说法通过。原论文编码器两子层，解码器多交叉注意力，原论文使用后置归一化；课程 `blockForward` 使用前置归一化。联系表 108 秒只见两格，110 秒已换场，示意标签入场太晚。复核把积木和「小 GPT 的积木示意」提前到 Transformer 亮起时。[Vaswani §3.1](https://arxiv.org/html/1706.03762v7#S3.SS1) |
+| 3 | 通过。小测和底稿区分按梯度更新与具体优化器，GPT-1 §4.1 明写 Adam。[GPT-1 §4.1](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=5) |
+| 4 | 通过。第 7 题问反复抽样时均值的波动，样本数从 100 到 400，按题意的大总体近似得 `√(100/400) = 1/2`。底稿把书的节号校到 §5.4.3，补出独立同分布条件。[Deep Learning §5.4.3](https://www.deeplearningbook.org/contents/ml.html) |
+| 5 | 不改理由成立。这三项归 `math/vectors`，两个自测题里的向量均非零。术语表仍需在对应课补上非零条件。[Strang §11.1–11.2](https://ocw.mit.edu/ans7870/textbooks/Strang/Edited/Calculus/11.1-11.3.pdf) |
+| 6 | 通过。正文、画面和小测都说明只画出主要依赖。独立遍历的 59 条边全朝前，无须再逐个解释地图省掉哪些边。 |
+| 7 | 部分通过。小测和自测的新句子保住了「附近」「一小步」；旁白 `gdl` 新定义仍把梯度只讲成方向，见遗留。[Deep Learning §4.3](https://www.deeplearningbook.org/contents/numerical.html) |
+| 8 | 部分通过。旁白和地图说明已改为对可见位置加权；画面有四种不同粗细的箭头，标记说明只画「光」作查询，但漏了它自己能看见自己，见遗留。[Vaswani §3.2.3](https://arxiv.org/html/1706.03762v7#S3.SS2.SSS3) |
+| 9 | 通过。接下一个 token 和交叉熵限定到了课内小 GPT。复核把第一次介绍预训练及其标签也限定在本课的续写模型上。[GPT-1 §3.1](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=3)、[BERT §3.1](https://arxiv.org/pdf/1810.04805#page=4) |
+| 10 | 通过。引擎 `generate` 先算概率再抽一个 token 接回去；底稿已区分概率分解和实际输出步数。复核把口播「课里的模型」收窄为「这个续写模型」。[GPT-2 §2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=2)、[LLaDA §2](https://arxiv.org/pdf/2502.09992#page=3) |
+| 11 | 部分通过。旁白与对照卡已讲一种做法，`map.ts` 的强化学习章理由仍把偏好训练说成需要强化学习，见遗留。[InstructGPT §3.5](https://arxiv.org/abs/2203.02155)、[DPO §4](https://arxiv.org/html/2305.18290) |
+| 12 | 通过。潜空间扩散例子已有限定，原论文文本编码器确实采用 Transformer。[LDM §3.3、§4.3.1](https://arxiv.org/html/2112.10752#S4.SS3.SSS1) |
+| 13 | 通过。底稿限定到全量注意力的两两比较项，原论文表 1 分列 `O(n²d)` 和 `O(rnd)`，界面也写明随实现而定。[Vaswani 表 1](https://arxiv.org/html/1706.03762v7#S4) |
+| 14 | 通过。只说本轮能直接读到的历史消息，服务端可代管历史。[Claude 工具循环](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works)、[OpenAI 会话状态](https://developers.openai.com/api/docs/guides/conversation-state) |
+| 15 | 通过。细究明确是一篇论文对当时翻译架构的猜测；底稿的用处栏原来仍引用旧句，现已同步。[Bahdanau 等摘要](https://arxiv.org/abs/1409.0473) |
+| 16 | 题干已明写独立和等概率。把平面提示具体写成独立均匀抽样下「等宽的夹角区间一样常见」。重算 998/1000 对在 80°–100°，原解析把 99.8% 四舍五入为 100%，见遗留。 |
+| 17 | 部分落地。原修订的数学段与汇总已加解释条件，片尾和小结仍说「其余的先跳过」。复核同步为首次答对且能解释才可以先跳过。 |
+| 18 | 通过。画面、实验、押注与旁白都区分模型选工具和程序执行；底稿 C 的旧称也已同步。[Anthropic 的 Agent 说明](https://www.anthropic.com/research/building-effective-agents)、[工具执行说明](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) |
+| 19 | 暂留理由成立。PIPELINE 明写前一节未合并时按 OUTLINE 出回想题。题目已改为当前那段前文，`start/play.mdx` 仍是占位，等合并再对题。 |
+| 20 | 通过。八个数学目的页目前只有向量一节有课文，组件对其余项标「编写中」，正文、题解和旁白都说先记下。 |
+| 21 | 部分落地。点积和向量已回链。小测里的《导数》目前是纯文字，实际链接在数学自测的错题反馈中；《导数》有路由但课文未写，等落地时核同页题后的回链。 |
+| 22 | 通过。六站全是计划中的记录，六个目的页都还没有课文。目录中位置依次为第一、第一、第二、第三、第四、第四阶段。 |
+| 23 | 通过。首次选择决定汇总，当前选择只变更单题反馈。复核把「不会」也同步进正文和片尾的补课规则。 |
+| 24 | 通过。218–226 秒两个主题都显示三个新增虚线框。独立遍历注意力从 4 章到 7 章，新亮的是 `fit`、`neurons`、`training`。片子没有先揭晓 Agent 的押注。 |
+| 25 | 通过。66 秒和 200 秒看到内圈进度点避开步骤文字，随后退场。 |
+| 26 | 部分落地。92 秒是无格的整行，94 秒分开；122 秒标出原诗训练答案，126 秒训练环已退，但 128–132 秒生成画面仍留着「预训练」。复核让词条、训练答案以及训练环在 `afterTrain` 前退清。 |
+| 27 | 通过。134 秒左栏刚出现时已有共享「示意」标记，142 秒两栏同框仍看得见。 |
+| 28 | 通过。第五阶段卡从 `five` 句首开始淡入，原拍点还有约 1.15 秒时卡片已入场，144 秒两色均有卡片。 |
+| 29 | 通过。旁白和 44 秒旋钮标注都讲斜率和高度，「过拟合」已从旁白去掉。梯度定义的缺项并入 #7。 |
+| 30 | 大部分落地。Agent、token、上下文、检索都有短释。片子确实去掉了 softmax，`list` 和 `grow` 仍说「小 GPT」，有「会续写」作解释。 |
+| 31 | 通过。最早到数学补给，直接 3 章、追溯 14 章；最早章的读数只念一次，图例有三种标记。复核删掉押注选项残余的判断，只留地图位置。 |
+| 32 | 通过。三道题的措辞都改了，「不会」有可点击的独立选项，实际计入待补，单题和汇总都给链接；定向测试覆盖。 |
+| 33 | 通过。课程先排 3.3 Transformer 再排 4.1 预训练。Bengio 等 2003 年已用前文预测下一词，早于 2017 年 Transformer。[Bengio 等 §1](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=2)、[GPT-2 §2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=2) |
+| 34 | 通过。GPT-2 用字节级 BPE；ViT 的图像分类和语音接入规划分开；DDPM 附录 B 的实验选 Adam；课内诗句取「看」「山」两处异文。复核给底稿补上这些原文入口及 C 节的 CLIP 原文。[GPT-2 §2.2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4)、[ViT](https://arxiv.org/pdf/2010.11929)、[DDPM 附录 B](https://arxiv.org/pdf/2006.11239#page=14)、[CLIP §2.2](https://arxiv.org/abs/2103.00020)、[《全唐诗》卷 165](https://zh.wikisource.org/wiki/全唐詩/卷165) |
+| 35 | 通过。小测题干从目录读 120 节；五处数字字幕与旁白一致。重新数得 25 章、8 个编号阶段、110 节标 10 分钟，数学 8 节。 |
+| 36 | 不改理由成立。目录归主理人统一改。原草稿 238.168 秒，复核后 240.391 秒，5 分钟只剩约 60 秒做实验和 13 道题，时长仍待核定。 |
+
+### 复核改动与验证
+
+- `src/content/start/map.mdx`：把押注选项收成地图位置，自测入口、小测题干、小结补齐先补和可跳过的条件。
+- `src/widgets/start/math-check.ts`：高维题的平面对照写清独立均匀抽样及等宽区间。
+- `src/films/start/map/film.json`、`Film.tsx`：限定续写模型，提前叠层示意，从生成画面清掉训练标签，把片尾规则与正文对齐。`npm run films:draft src/films/start/map` 重出 `timing.json` 和静音 `audio.mp3`，32 段旁白、46 条字幕、240.391 秒。
+- `docs/facts/start/map.md`：同步章节、引擎方法名、Agent 和早期注意力动机，校正标准误的引文位置和条件，补来源链接。`docs/reviews/start/map.md`：追加本节。
+- 从目录和依赖表重算，第二阶段起 20/20 章连回第一阶段的「模型、损失与梯度下降」。小网络按 88 个权重和 17 个偏置算出 105。用 12 个原始点和学习率 0.1 独立算出直线损失从 5.023017 降到 120 步后的 0.059706。八道自测依次得 5、(3, 1)、往小挪（导数 6，8.41 < 9 < 9.61）、12、0.2、3 比特、一半、接近 90°，高维样本的最小和最大夹角是 79.6302°、101.5370°。
+- 类型检查、MDX 编译、地图和片子定向测试 31/31、`git diff --check` 均通过。工作区的 16 张联系表是修订版；最后改动用静态渲染核了叠层、训练转生成、片尾共 4 个时间点的文字和显隐。沙箱的无头浏览器未能启动，最终画面待主理人重出联系表确认。
+
+### 遗留
+
+- #7、#29：`film.json` 的 `gdl` 说「往哪边拧，损失会变大，这叫梯度」，底稿 B3 也只解释方向。每个梯度分量还给出损失对该参数的局部变化率，分量为零时也无上升方向可判；例如梯度 `(1, 10)` 和 `(10, 1)` 的符号一样，实际更新方向不同。请一起修旁白和底稿。[Deep Learning §4.3](https://www.deeplearningbook.org/contents/numerical.html)
+- #8：`Film.tsx` 的注意力图从「床前看月」向「光」画四条箭头。新说明只限定了查询位置，观众仍会读成这四个就是「光」看得见的全部位置。因果掩码还允许当前位置，需补「光」到自己的箭头或明确标出只画前文的连线。[Vaswani §3.2.3](https://arxiv.org/html/1706.03762v7#S3.SS2.SSS3)
+- #11：`map.ts` 的 `rl.why` 把后训练的「偏好训练」统称为要用强化学习，底稿 C 的 `rl` 行也把并列的 RLHF 与 DPO 一起当依据。DPO 直接用偏好数据训练，范围应限到 RLHF 等做法。[DPO 原文](https://arxiv.org/html/2305.18290)
+- #16：`math-check.ts` 新提示与同题解析并读时，读者会同时看到角度超过 100° 和「100% 在 80°–100°」。精确读数是 998/1000（99.8%），应保留小数或直接报计数。
+- #5、#19、#21、#36：主理人需转交 `math/vectors` 补三个术语的非零条件，等 `start/play` 合并后核回想题，等导数课文落地后核小测回链，并试走整课确定目录时长。
