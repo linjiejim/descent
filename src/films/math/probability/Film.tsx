@@ -18,8 +18,8 @@ import timing from "./timing.json"
  * 1 概率：把说不准写成数
  *   「明」 and a box whose character keeps changing (月 年 镜 日: what does follow it) → 说不准 → the box goes up to
  *   the right as a heading; the 195 cells fill the left half, in order, each with its character → the 56 「月」 turn
- *   blue → 56 ÷ 195 ≈ 0.29 → 概率 (Term), a line from 0 (不可能) to 1 (一定会发生) with 0.29 on it → 29% of the
- *   times: the blue cells flash.
+ *   blue → 56 ÷ 195 ≈ 0.29 → 概率 (Term), a line from 0 (抽不到) to 1 (每次都抽到), for drawing characters at random,
+ *   with 0.29 on it: the blue cells flash.
  * 2 分布和采样             carried by the cells, which fly into rows, one row per character, the cell's width
  *   1/195 of the bar's full length: the rows are the counts and, read on a 0–1 axis, the probabilities → 86 种 →
  *   分布 (Term) → the rows slide end to end into one bar from 0 to 1 (加起来正好是 1) → 小模型 gives one like it →
@@ -79,6 +79,8 @@ const YUE_N = OBS.filter((c) => c === "月").length
 const TEN = drawPositions("明", "next", 10)
 const TEN_C = TEN.map((u) => MING.entries[entryAt("明", "next", u)].c)
 const SHARE_2000 = drawnShares("明", "next", 2000)
+/** How many characters the bars draw on their own; the rest is one lumped 「其他」. */
+const TOP_N = MING_SHOWN.top.length
 
 const LIK_BEST = best(FILM_N)
 const FILM_OBS = observed(FILM_N)
@@ -135,8 +137,11 @@ const BAR_Y = 22
 const BAR_H = 6
 const DRAW_Y = 42
 
-/** The first draw lands at `b.draw`; the ten draws one every 0.36 s from `b.ten`. */
-const drawAt = (b: Beats, i: number) => (i === 0 ? b.draw : b.ten + 0.36 * i)
+/** The first draw lands at `b.draw`; the ten draws follow from `b.ten`, spaced so the tenth lands before 「只有两个」. */
+const drawStep = (b: Beats) => Math.min(0.36, Math.max(0.12, (b.two - b.ten - 0.45) / 9))
+const drawAt = (b: Beats, i: number) => (i === 0 ? b.draw : b.ten + drawStep(b) * i)
+/** When the tenth draw has come out of its pointer: from here on 「2 / 10」 can be said. */
+const tenDone = (b: Beats) => drawAt(b, 9) + 0.5
 
 /** The knob through chapter 4: 0.5, a wiggle, a sweep that draws the curve, back to 0.5, down to the peak. */
 export function knobAt(t: number, b: Beats, still = false) {
@@ -149,7 +154,8 @@ export function knobAt(t: number, b: Beats, still = false) {
       { at: b.withKnob - 0.2, dur: 0.5, to: 0 },
       { at: b.withKnob + 0.35, dur: 1.6, to: 1 },
       { at: b.likWord + 0.2, dur: 0.7, to: FILM_Q0 },
-      { at: b.q03, dur: 0.9, to: Q_PEAK },
+      // reaches 0.3 as 「零点三」 is said
+      { at: b.q03 - 0.45, dur: 0.9, to: Q_PEAK },
       // the closing card: 「拧旋钮」, then 「先找到最高点」
       { at: b.lab2, dur: 0.8, to: 0.12 },
       { at: b.findPeak, dur: 1.0, to: Q_PEAK },
@@ -193,7 +199,7 @@ function StackLabels({ d, y, o, hit, x0 = BX0, len = BL, min = 2.8 }: { d: Dist;
         if (s.p * len < min) return null
         return (
           <T key={i} x={x} y={y} size={2.4} weight={s.c === hit ? 600 : 400} color={s.c === hit ? HIT_C : MUTED} o={o}>
-            {s.c}
+            {s.c === "其他" ? `其他（${segs.other.kinds} 种字合在一起）` : s.c}
           </T>
         )
       })}
@@ -248,14 +254,14 @@ function Cells({ t, b, still }: StageProps) {
           const h = lerp(lerp(G.size, ROW_H, k), BAR_H, toBar)
           const yue = c === "月"
           const lit = yue ? enter(t, b.yue + 0.01 * SLOT[i], 0.3) : 0
-          const flash = yue ? pulse(t, b.pct, 1.2) : 0
+          const flash = yue ? pulse(t, b.zeroOne + 0.6, 1.2) : 0
           const fill = lit > 0 ? HIT_C : r === ROWS.length - 1 ? FAINT : MUTED
           const fillO = lerp(0, r === ROWS.length - 1 ? 0.45 : 0.5, k) + lit * 0.85 * (1 - k) + (yue ? 0.85 * k : 0)
           return (
             <g key={i} opacity={appear}>
               <rect x={fx(x)} y={fx(y)} width={fx(w)} height={fx(h)} rx={lerp(0.45, 0.05, k)} fill={yue && lit > 0 ? HIT_C : fill} fillOpacity={Math.min(1, fillO + flash * 0.15)} stroke={yue && lit > 0 ? HIT_C : BORDER} strokeWidth={lerp(0.16, 0, k)} />
               {k < 0.6 && (
-                <text x={fx(x + w / 2)} y={fx(y + h / 2 + 0.85)} fontSize={2.4} textAnchor="middle" fill={lit > 0.5 ? "var(--background)" : MUTED} opacity={1 - k / 0.6} fontWeight={yue ? 600 : 400}>
+                <text x={fx(x + w / 2)} y={fx(y + h / 2 + 0.85)} fontSize={2.4} stroke="none" textAnchor="middle" fill={lit > 0.5 ? "var(--background)" : MUTED} opacity={1 - k / 0.6} fontWeight={yue ? 600 : 400}>
                   {c}
                 </text>
               )}
@@ -290,7 +296,7 @@ function ChapterOne({ t, b, still }: StageProps) {
           <line x1={64} x2={94} y1={33} y2={33} stroke={FG} strokeWidth={0.3} />
           <line x1={64} x2={64} y1={31.8} y2={34.2} stroke={FG} strokeWidth={0.3} />
           <line x1={94} x2={94} y1={31.8} y2={34.2} stroke={FG} strokeWidth={0.3} />
-          <circle cx={lerp(64, 94, YUE_N / MING.total)} cy={33} r={0.9 + 0.5 * pulse(t, b.pct, 1.2)} fill={HIT_C} opacity={enter(t, b.zeroOne + 0.6, 0.4)} />
+          <circle cx={lerp(64, 94, YUE_N / MING.total)} cy={33} r={0.9 + 0.5 * pulse(t, b.zeroOne + 0.6, 1.2)} fill={HIT_C} opacity={enter(t, b.zeroOne + 0.6, 0.4)} />
         </g>
       </Svg>
       <T x={50} y={12} size={2.6} color={MUTED} o={during(t, b.hook, b.asNum)}>
@@ -309,10 +315,13 @@ function ChapterOne({ t, b, still }: StageProps) {
       <T x={right} y={9.5} size={2.8} weight={600} o={enter(t, b.asNum + 0.6, 0.4)}>
         「明」后面的字
       </T>
-      <T x={right} y={14.5} size={2.4} color={MUTED} o={during(t, b.corpus, b.divide)}>
-        《全唐诗》{CORPUS.poems} 首五言绝句
+      <T x={right} y={14} size={2.4} color={MUTED} o={during(t, b.asNum + 0.8, b.divide)}>
+        《全唐诗》电子语料里，按句式选出
       </T>
-      <T x={right} y={18.5} size={2.4} color={MUTED} o={during(t, b.sameLine, b.divide)}>
+      <T x={right} y={17.5} size={2.4} color={MUTED} o={during(t, b.corpus, b.divide)} className="tabular">
+        {CORPUS.poems} 首五言绝句
+      </T>
+      <T x={right} y={21} size={2.4} color={MUTED} o={during(t, b.sameLine, b.divide)}>
         同一句里，紧跟在「明」后面
       </T>
       <T x={right} y={25} size={3.4} weight={600} o={during(t, b.total, b.prob - 0.1)} className="tabular" scale={lerp(1.2, 1, spring(t, b.total))}>
@@ -339,19 +348,16 @@ function ChapterOne({ t, b, still }: StageProps) {
         1
       </T>
       <T x={64} y={41} size={2.4} color={MUTED} o={during(t, b.zero, b.many - 0.2)}>
-        不可能
+        抽不到
       </T>
       <T x={94} y={41} size={2.4} color={MUTED} anchor="end" o={during(t, b.one, b.many - 0.2)}>
-        一定会发生
+        每次都抽到
+      </T>
+      <T x={79} y={46} size={2.4} color={MUTED} o={during(t, b.zeroOne, b.many - 0.2)}>
+        随机抽字时
       </T>
       <T x={lerp(64, 94, YUE_N / MING.total)} y={29.5} size={2.6} weight={600} color={HIT_C} className="tabular" o={during(t, b.zeroOne + 0.6, b.many - 0.2)}>
         {prob(YUE_N / MING.total)}
-      </T>
-      <T x={right} y={46} size={2.6} o={during(t, b.repeat, b.many - 0.2)}>
-        同样的情况重复很多次
-      </T>
-      <T x={right} y={50.5} size={2.6} o={during(t, b.pct - 0.2, b.many - 0.2)}>
-        约 <span style={{ color: HIT_C, fontWeight: 600 }}>29%</span> 的次数是「月」
       </T>
     </>
   )
@@ -370,12 +376,14 @@ function ChapterTwo({ t, b, still }: StageProps) {
   const out = 1 - enter(t, b.any - 0.3, 0.5)
   // the pointer: where the first draw lands, then the ten (the first of them is that same draw)
   const drops = TEN.map((u, i) => ({ u, c: TEN_C[i], at: drawAt(b, i) }))
-  const nDraws = t < b.many2000 ? 10 : Math.round(10 * Math.pow(200, still ? 1 : clamp01((t - b.many2000) / 2.2)))
+  // from 「抽到两千个」 the number of draws grows from 10 to 2000, there by 「零点二八」
+  const nDraws = t < b.many2000 ? 10 : Math.round(10 * Math.pow(200, still ? 1 : clamp01((t - b.many2000) / Math.max(0.6, b.p28 - b.many2000 - 0.25))))
   const shares = drawnShares("明", "next", Math.min(2000, nDraws))
-  const drawBar = during(t, b.ten + 4.1, b.any - 0.3)
+  const drawBar = during(t, b.many2000 - 0.4, b.any - 0.3)
   const yueShare = shares.top[0]
   const top = BAR_Y - BAR_H / 2
   const bottom = BAR_Y + BAR_H / 2
+  const first = { i: entryAt("明", "next", TEN[0]), from: MING.entries.slice(0, entryAt("明", "next", TEN[0])).reduce((a, e) => a + e.p, 0) }
   return (
     <>
       <Svg>
@@ -392,6 +400,10 @@ function ChapterTwo({ t, b, still }: StageProps) {
         <g opacity={during(t, b.isOne - 0.2, b.smallModel - 0.2)}>
           <path d={`M${bx(0)} ${bottom + 4.6} v1.2 H${bx(1)} v-1.2`} stroke={FG} strokeWidth={0.25} fill="none" />
         </g>
+        {/* the first pointer lands in the lumped rest: outline the stretch of the character it came out as */}
+        {first.i >= TOP_N && (
+          <rect x={fx(bx(first.from))} y={fx(top)} width={fx(MING.entries[first.i].p * BL)} height={BAR_H} fill="none" stroke={FG} strokeWidth={0.3} opacity={during(t, b.draw + 0.2, b.ten - 0.1, 0.2, 0.3) * out} />
+        )}
         {/* pointers */}
         {drops.map((d, i) => {
           if (t < d.at) return null
@@ -446,7 +458,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
       ))}
       <Term x={76} y={30} word="分布" gloss="每一种可能，和它的概率" o={during(t, b.distWord, b.addUp)} scale={lerp(1.15, 1, spring(t, b.distWord))} />
       {/* the bar, labels */}
-      <StackLabels d={MING} y={bottom + 2.2} o={barO * during(t, b.isOne, b.draw - 0.2)} hit="月" />
+      <StackLabels d={MING} y={bottom + 2.2} o={barO * during(t, b.isOne, b.ten - 0.2)} hit="月" />
       <T x={bx(0)} y={top - 2.4} size={2.4} color={MUTED} className="tabular" o={during(t, b.isOne, b.draw - 0.2)}>
         0
       </T>
@@ -457,7 +469,10 @@ function ChapterTwo({ t, b, still }: StageProps) {
         所有的概率加起来 = 1
       </T>
       <T x={50} y={bottom + 15.5} size={2.6} color={MUTED} o={during(t, b.always, b.smallModel - 0.2)}>
-        每一处总要接一个字，而且只接一个
+        这 {MING.total} 处，每处恰好接一个字
+      </T>
+      <T x={50} y={bottom + 20} size={2.4} color={FAINT} o={during(t, b.always + 0.4, b.smallModel - 0.2)} className="tabular">
+        条上的小数是四舍五入的；按次数算，{MING.total} ÷ {MING.total} = 1
       </T>
       <T x={50} y={10} size={2.8} o={during(t, b.smallModel, b.draw - 0.2)}>
         这门课的小模型接下一个字时，给的也是一个分布
@@ -468,13 +483,13 @@ function ChapterTwo({ t, b, still }: StageProps) {
       </T>
       <Term x={50} y={bottom + 18} word="采样" gloss="按分布随机抽一个" o={during(t, b.sampleWord, b.ten - 0.2)} size={4} scale={lerp(1.15, 1, spring(t, b.sampleWord))} />
       {/* what came out: the first draw under its pointer, then all ten in a row */}
-      <T x={bx(TEN[0])} y={bottom + 4} size={3.4} weight={600} color={TEN_C[0] === "月" ? HIT_C : FG} o={during(t, b.draw + 0.3, b.ten - 0.1, 0.4, 0.2)} scale={lerp(1.3, 1, spring(t, b.draw + 0.3))}>
+      <T x={bx(TEN[0])} y={bottom + 6.4} size={3.4} weight={600} color={TEN_C[0] === "月" ? HIT_C : FG} o={during(t, b.draw + 0.3, b.ten - 0.1, 0.4, 0.2)} scale={lerp(1.3, 1, spring(t, b.draw + 0.3))}>
         {TEN_C[0]}
       </T>
-      <T x={bx(MING.entries[0].p / 2)} y={top - 2.4} size={2.6} color={HIT_C} o={during(t, b.easier, b.ten - 0.2)}>
-        最宽：最容易抽到
+      <T x={bx(MING.entries[0].p / 2) + 3} y={top - 2.4} size={2.4} color={HIT_C} o={during(t, b.easier, b.ten - 0.2)}>
+        单个字里，「月」最宽：最容易抽到
       </T>
-      <T x={50} y={bottom + 9} size={2.6} color={MUTED} o={during(t, b.notAlways, b.ten - 0.2)}>
+      <T x={50} y={bottom + 11} size={2.6} color={MUTED} o={during(t, b.notAlways, b.ten - 0.2)}>
         这一次，第一下抽到的是「{TEN_C[0]}」
       </T>
       {TEN_C.map((c, i) => {
@@ -485,13 +500,13 @@ function ChapterTwo({ t, b, still }: StageProps) {
           </T>
         )
       })}
-      <T x={84} y={bottom + 6} size={2.8} weight={600} color={HIT_C} className="tabular" o={during(t, b.two - 0.1, b.any - 0.3)}>
+      <T x={84} y={bottom + 6} size={2.8} weight={600} color={HIT_C} className="tabular" o={during(t, Math.max(b.two - 0.1, tenDone(b)), b.any - 0.3)}>
         「月」{FILM_NUMBERS.tenYue} / {TEN.length}
       </T>
       <T x={bx(1)} y={DRAW_Y - 4.4} size={2.4} anchor="end" color={DRAW_C} className="tabular" o={drawBar}>
         抽 {Math.min(2000, nDraws)} 次，抽到各个字的比例
       </T>
-      <T x={BX0} y={top - 2.4} size={2.4} anchor="start" color={HIT_C} o={during(t, b.ten + 4.1, b.any - 0.3)}>
+      <T x={BX0} y={top - 2.4} size={2.4} anchor="start" color={HIT_C} o={during(t, b.many2000 - 0.4, b.any - 0.3)}>
         统计出来的概率
       </T>
       <T x={bx(yueShare) - 0.6} y={DRAW_Y + 4.6} size={2.8} weight={600} anchor="end" color={DRAW_C} className="tabular" o={during(t, b.p28 - 0.2, b.any - 0.3)}>
@@ -501,7 +516,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
         {prob(MING.entries[0].p)}
       </T>
       <T x={50} y={51} size={2.8} o={during(t, b.closer - 0.3, b.any - 0.3)}>
-        一般来说：抽得越多，比例越接近概率
+        一般来说，独立地抽，抽得越多，比例越接近概率
       </T>
     </>
   )
@@ -612,15 +627,15 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={BX0} y={SLOT3_Y[2] - 4.6} size={2.8} anchor="start" o={chunO}>
         前一个字是「春」：
         <span style={{ opacity: enter(t, b.feng - 0.2, 0.3) }}>
-          「{CHUN.entries[0].c}」 <span className="tabular" style={{ color: HIT_C, fontWeight: 600 }}>{prob(CHUN.entries[0].p)}</span>
+          最常见的是「{CHUN.entries[0].c}」 <span className="tabular" style={{ color: HIT_C, fontWeight: 600 }}>{prob(CHUN.entries[0].p)}</span>
         </span>
       </T>
       <Term x={50} y={47} word="条件概率" size={4} o={condO} scale={lerp(1.15, 1, spring(t, b.condWord))} />
       <T x={50} y={51.5} size={2.6} color={MUTED} o={condO * (1 - enter(t, b.modelCond - 0.3, 0.3))}>
-        已知一件事，再看另一件事的概率
+        知道一件事，再看另一件事的概率
       </T>
-      <T x={50} y={51.5} size={2.6} o={condO * enter(t, b.modelCond - 0.3, 0.3)}>
-        小模型给的分布：看了前文的条件概率
+      <T x={50} y={51.5} size={2.4} o={condO * enter(t, b.modelCond - 0.3, 0.3)}>
+        上面三条是统计出来的；小模型给的分布，也是看了前文的条件概率
       </T>
       {/* 独立 */}
       <T x={BX0} y={10.4} size={2.8} anchor="start" o={twoO * (1 - enter(t, b.together - 0.7, 0.35))}>
@@ -653,13 +668,15 @@ function ChapterThree({ t, b, still }: StageProps) {
 const C4 = { x0: 12.5, pitch: 8.4, y1: 10, y2: 20.5, size: 5.4 }
 const c4xy = (i: number) => [C4.x0 + (i % 10) * C4.pitch, i < 10 ? C4.y1 : C4.y2] as const
 /** The curve's box in chapter 4 (knob 0 … 1 across, likelihood 0 … its peak up), and in the closing card. */
-const CV = { x0: 12, x1: 88, y0: 48, y1: 36 }
+const CV = { x0: 12, x1: 88, y0: 46, y1: 36 }
 const MINI = { x0: 56, x1: 92, y0: 40, y1: 25 }
 type Box = typeof CV
 const boxAt = (t: number, b: Beats, still: boolean): Box => {
   const k = move(t, b.todo1 - 0.2, 1.2, still)
   return { x0: lerp(CV.x0, MINI.x0, k), x1: lerp(CV.x1, MINI.x1, k), y0: lerp(CV.y0, MINI.y0, k), y1: lerp(CV.y1, MINI.y1, k) }
 }
+/** The knob's marks: the ends, and the two positions the film reads. */
+const TICKS = [0, FILM_Q0, Q_PEAK, 1]
 const rel = (q: number) => {
   const l = log10Likelihood(q, FILM_N)
   return l === -Infinity ? 0 : 10 ** (l - LIK_BEST.log10)
@@ -683,13 +700,15 @@ function Curve({ t, b, still }: StageProps) {
   const drawn = curveDrawn(t, b, still)
   const curveO = enter(t, b.withKnob + 0.3, 0.3)
   const ticks = 1 - enter(t, b.todo1 - 0.3, 0.4)
-  const shareO = during(t, b.share - 0.3, b.todo1 - 0.3)
+  const shareO = during(t, b.share - 0.3, b.opening - 0.3)
+  // while the opening's 56 ÷ 195 is back, this curve (the first twenty) stays faint so it is not read as that batch's
+  const dim = 1 - 0.75 * during(t, b.opening - 0.3, b.todo1 - 0.3, 0.4, 0.4)
   return (
     <>
       <Svg>
-        <g opacity={o}>
+        <g opacity={o * dim}>
           <line x1={box.x0} x2={box.x1} y1={box.y0} y2={box.y0} stroke={FG} strokeWidth={0.3} />
-          {[0, 0.5, 1].map((v) => (
+          {TICKS.map((v) => (
             <line key={v} x1={X(v)} x2={X(v)} y1={box.y0} y2={box.y0 + 1} stroke={FG} strokeWidth={0.25} opacity={ticks} />
           ))}
           <path d={curvePath(box, drawn)} fill="none" stroke={LIK_C} strokeWidth={0.45} opacity={curveO} />
@@ -700,11 +719,14 @@ function Curve({ t, b, still }: StageProps) {
           <circle cx={X(q)} cy={Y(rel(q))} r={0.8} fill={KNOB_C} opacity={curveO} />
         </g>
       </Svg>
-      {[0, 0.5, 1].map((v) => (
-        <T key={v} x={X(v)} y={box.y0 + 3} size={2.4} color={MUTED} className="tabular" o={o * ticks}>
+      {TICKS.map((v) => (
+        <T key={v} x={X(v)} y={box.y0 + 3} size={2.4} color={MUTED} className="tabular" o={o * ticks * dim}>
           {String(v)}
         </T>
       ))}
+      <T x={(box.x0 + box.x1) / 2} y={box.y0 + 6.2} size={2.4} color={MUTED} o={during(t, b.withKnob - 0.2, b.todo1 - 0.3) * dim}>
+        横轴：旋钮　纵轴：这 {FILM_N} 处的似然
+      </T>
       <T x={box.x1} y={box.y0 - 2.4} size={2.6} anchor="end" color={KNOB_C} o={during(t, b.knobWord - 0.4, b.withKnob)}>
         旋钮：给「月」的概率 <span className="tabular">{knob(q)}</span>
       </T>
@@ -721,7 +743,9 @@ function ChapterFour({ t, b, still }: StageProps) {
   const facRest = enter(t, b.timesRest - 0.2, 0.4)
   const splitO = during(t, b.knobWord - 0.2, b.six - 0.2)
   const formulaO = during(t, b.twentyNums - 0.2, b.opening - 0.2)
-  const L = log10Likelihood(q, FILM_N)
+  // the figures are worked from the knob as it is written (two decimals), so the product on screen is its own
+  const qd = Math.round(q * 100) / 100
+  const L = log10Likelihood(qd, FILM_N)
   const X = (v: number) => lerp(CV.x0, CV.x1, v)
   const Y = (r: number) => lerp(CV.y0, CV.y1, r)
   const k = LIK_BEST.k
@@ -761,7 +785,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         )
       })}
       <T x={50} y={32} size={3} weight={600} o={during(t, b.flip, b.howSet - 0.4)}>
-        反过来：数据已经在这里
+        换个问法：这串数据固定不动
       </T>
       <T x={50} y={34} size={3} weight={600} o={during(t, b.howSet - 0.2, b.simplest - 0.2)}>
         模型该怎么定？
@@ -778,24 +802,24 @@ function ChapterFour({ t, b, still }: StageProps) {
       </T>
       {/* the data, counted */}
       <T x={50} y={30} size={3} o={during(t, b.six, b.twentyNums - 0.2)} className="tabular">
-        前 {FILM_N} 处「明」：<span style={{ color: HIT_C, fontWeight: 600 }}>{k} 处「月」</span>，{miss} 处别的字
+        最前面 {FILM_N} 处：<span style={{ color: HIT_C, fontWeight: 600 }}>{k} 处「月」</span>，{miss} 处别的字
       </T>
       {/* the product */}
       <T x={50} y={30} size={3} o={formulaO} className="tabular">
-        <span style={{ opacity: enter(t, b.assume - 0.1, 0.3) }}>假定互相独立：</span>
-        {knob(q)}
-        {sup(k)} × {knob(1 - q)}
+        <span style={{ opacity: enter(t, b.assume - 0.1, 0.3) }}>这串结果，假定互相独立：</span>
+        {knob(qd)}
+        {sup(k)} × {knob(1 - qd)}
         {sup(miss)} {L === -Infinity ? "=" : "≈"} <span style={{ color: LIK_C, fontWeight: 600 }}>{sci(L)}</span>
       </T>
       <Term x={76} y={37} word="似然" gloss="随旋钮变的这个乘积" size={3.8} color={LIK_C} o={during(t, b.likWord, b.pick - 0.2)} scale={lerp(1.15, 1, spring(t, b.likWord))} />
       <T x={X(q) + 1.6} y={Y(rel(q)) - 1.4} size={2.8} weight={600} anchor="start" color={LIK_C} className="tabular" o={during(t, b.q05 - 0.2, b.pick - 0.2)}>
         {sci(L)}
       </T>
-      <T x={X(Q_PEAK) - 1.6} y={Y(1) - 1.4} size={2.8} weight={600} anchor="end" color={LIK_C} o={during(t, b.peak, b.todo1 - 0.3)}>
+      <T x={X(Q_PEAK) - 1.6} y={Y(1) - 1.4} size={2.8} weight={600} anchor="end" color={LIK_C} o={during(t, b.peak, b.opening - 0.3)}>
         最高点
       </T>
       <Term x={76} y={37} word="最大似然" gloss="选让似然最大的旋钮" size={3.6} color={LIK_C} o={during(t, b.mleWord, b.opening - 0.2)} scale={lerp(1.15, 1, spring(t, b.mleWord))} />
-      <T x={76} y={44.2} size={2.6} className="tabular" o={during(t, b.share - 0.3, b.todo1 - 0.3)}>
+      <T x={76} y={44.2} size={2.6} className="tabular" o={during(t, b.share - 0.3, b.opening - 0.3)}>
         统计出来的比例：{k} ÷ {FILM_N} = <span style={{ fontWeight: 600 }}>{knob(Q_PEAK)}</span>
       </T>
       {/* back to the opening, and on to training */}
@@ -803,13 +827,13 @@ function ChapterFour({ t, b, still }: StageProps) {
         开头：<span style={{ color: HIT_C, fontWeight: 600 }}>{YUE_N} ÷ {MING.total} ≈ {prob(YUE_N / MING.total)}</span>
       </T>
       <T x={50} y={16} size={2.6} o={during(t, b.answer - 0.3, b.todo1 - 0.3)} className="tabular">
-        用全部 {MING.total} 处「明」，最大似然给出的正是它
+        只靠计数的模型里，用全部 {MING.total} 处，最大似然给出的正是它
       </T>
       <T x={50} y={23} size={3} weight={600} o={during(t, b.later, b.todo1 - 0.3)}>
-        训练模型猜下一个字：
+        训练小模型：
       </T>
       <T x={50} y={27.5} size={2.8} o={during(t, b.asBig - 0.6, b.todo1 - 0.3)}>
-        拧旋钮，让训练文字出现的概率尽量大
+        看着前文，让训练文字里实际接上的字，概率尽量大
       </T>
     </>
   )
@@ -846,10 +870,10 @@ function ChapterFive({ t, b }: StageProps) {
         {LAB1}
       </T>
       <T x={8.6} y={15} size={2.6} anchor="start" o={enter(t, b.pick1 - 0.1, 0.4)}>
-        挑一个字，看它前后的分布
+        挑一个字，选看哪一边
       </T>
       <T x={8.6} y={19.5} size={2.6} anchor="start" o={enter(t, b.dragDraws - 0.1, 0.4)}>
-        拖动抽的次数：<span style={{ color: DRAW_C }}>抽到的比例</span>离<span style={{ color: HIT_C }}>概率</span>多近
+        拖「抽几次」：<span style={{ color: DRAW_C }}>抽到的比例</span>离<span style={{ color: HIT_C }}>概率</span>多近
       </T>
       <T x={6} y={40} size={2.4} anchor="start" color={DRAW_C} className="tabular" o={enter(t, b.dragDraws, 0.4)}>
         抽 {n} 次
@@ -861,14 +885,14 @@ function ChapterFive({ t, b }: StageProps) {
         {LAB2}
       </T>
       <T x={55.6} y={15} size={2.6} anchor="start" o={enter(t, b.findPeak - 0.1, 0.4)}>
-        先找到最高点
+        先拧旋钮，找到最高点
       </T>
       <T x={55.6} y={19.5} size={2.6} anchor="start" o={enter(t, b.more - 0.1, 0.4)}>
-        再多放一些「明」进来
+        再拖第二个滑条，多看些「明」
       </T>
       <T x={50} y={48} size={3} weight={600} o={enter(t, b.where - 0.2, 0.4)}>
         盯住：<span style={{ color: LIK_C }}>最高点在哪</span>
-        <span style={{ opacity: enter(t, b.howHigh - 0.1, 0.4) }}>，最高点有多高</span>
+        <span style={{ opacity: enter(t, b.howHigh - 0.1, 0.4) }}>，有多高</span>
       </T>
     </>
   )
