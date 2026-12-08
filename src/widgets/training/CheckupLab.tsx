@@ -21,10 +21,11 @@ export function checkupNote(s: Settings): { tone: "neutral" | "good" | "warn" | 
   const { out, grad } = ends(c)
   const v = verdict(c)
   const where = `第 ${s.depth} 层的输出是第 1 层的 ${fRatio(out)} 倍，第 1 层的梯度是最后一层的 ${fRatio(grad)} 倍`
-  if (v === "vanish") return { tone: "bad", text: `越传越小：${where}。梯度这么小，前面几层的权重几乎得不到更新。` }
-  if (v === "explode") return { tone: "bad", text: `越传越大：${where}。梯度大到这个程度，一步更新就可能冲得很远，甚至溢出。` }
+  if (v === "vanish") return { tone: "bad", text: `越传越小：${where}。首尾差到这个程度，前面几层相对最后一层的梯度可能小到权重几乎不动（这里量的是比值，不是梯度的绝对大小）。` }
+  if (v === "explode") return { tone: "bad", text: `越传越大：${where}。首尾差到这个程度，前面几层相对最后一层的梯度可能大到一步更新就冲得很远，甚至溢出（这里量的是比值，不是梯度的绝对大小）。` }
   const plain = !s.norm && !s.residual
-  const why = s.norm ? "开了归一化，这组设置下各层输出的大小接近。" : plain ? `理论上每层约乘 ${fRatio(layerFactor(s.std))}，连乘 ${s.depth - 1} 次，首尾的比值还不极端。` : ""
+  const close = out >= 0.5 && out <= 2
+  const why = s.norm ? (close ? "开了归一化，这组设置下各层输出的大小接近。" : `开了归一化，输出首尾仍差 ${fRatio(out)} 倍，没有拉平。`) : plain ? `理论上每层约乘 ${fRatio(layerFactor(s.std))}，连乘 ${s.depth - 1} 次，首尾的比值还不极端。` : ""
   return { tone: "good", text: `首尾比值不极端：${where}。${why}体检只比首尾、只量开训前这一次，比值不极端不等于训得动。` }
 }
 

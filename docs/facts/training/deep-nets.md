@@ -18,7 +18,7 @@
 | 1 | 对用 ReLU 的层，权重以 0 为中心对称随机取、偏置 0，标准差取 √(2 ÷ 这层的输入个数)，可使每层方差的连乘因子为 1 | 定论（带假设） | [HE15a] 第 2.2 节式 (10) | 开：「A sufficient condition is: ½ n_l Var[w_l] = 1 … a zero-mean Gaussian distribution whose standard deviation (std) is √(2/n_l)」 | 旁白 `he`、正文 Deeper、术语表 |
 | 2 | 这个推导假设：权重各元素互相独立同分布、均值 0；输入各元素互相独立；权重与输入独立；ReLU 之前的量关于 0 对称 | 定论 | [HE15a] 第 2.2 节 | 开：「We let the initialized elements in W_l be mutually independent and share the same distribution… x_l and W_l are independent… If we let w_{l−1} have a symmetric distribution around zero and b_{l−1} = 0, then y_{l−1} has zero mean … E[x_l²] = ½ Var[y_{l−1}]」 | 旁白 `he`（「以零为中心」「ReLU」）、Deeper |
 | 3 | 初始化的目标是避免输入信号的大小被指数级地缩小或放大 | 定论 | [HE15a] 第 2.2 节式 (9) 之后 | 开：「A proper initialization method should avoid reducing or magnifying the magnitudes of input signals exponentially」 | 旁白 `mult`、`compound` |
-| 4 | 反向传播的梯度有对应的式子（式 13、14），只用输入个数或输出个数都可以 | 定论 | [HE15a] 第 2.2 节式 (13)(14) 及其后 | 开：「it is sufficient to use either Eq.(14) or Eq.(10) alone」 | Deeper |
+| 4 | 反向传播的梯度有对应的式子（式 14 用这层的输出个数，前向式 10 用输入个数）；论文说单用其中一个就够。本课隐藏层等宽，两个个数相等，给出同一个标准差 | 定论 | [HE15a] 第 2.2 节式 (13)(14) 及其后 | 开：「it is sufficient to use either Eq.(14) or Eq.(10) alone」 | Deeper |
 | 5 | 论文 2015 年 2 月挂出预印本，同年发表在 ICCV 2015 | 定论 | [HE15a] 页眉；ICCV 2015 论文集 | 开：「arXiv:1502.01852v1 [cs.CV] 6 Feb 2015」；该论文的全文 PDF 在 CVF 开放获取站 openaccess.thecvf.com/content_iccv_2015/papers/ 下取到（论文集页面本身 403，页面文本未读） | 旁白 `he`、术语表 |
 | 6 | 梯度消失和爆炸是一个早就知道的、从训练一开始就妨碍收敛的问题 | 定论 | [HE15b] 第 1 节 | 开：「the notorious problem of vanishing/exploding gradients [1, 9], which hamper convergence from the beginning」 | 旁白 `vanish`、`explode`（概念） |
 | 7 | 这个问题在很大程度上已被「归一化的初始化」和「中间的归一化层」解决，让几十层的网络能开始收敛 | 定论 | [HE15b] 第 1 节 | 开：「has been largely addressed by normalized initialization [23, 9, 37, 13] and intermediate normalization layers [16], which enable networks with tens of layers to start converging for SGD」 | 旁白（初始化、归一化两章的安排）、正文 |
@@ -35,7 +35,7 @@
 | 18 | 论文在 ImageNet 上比较 18 层和 34 层不带残差的网络（都用批归一化）：34 层的训练误差（图 4 纵轴是分错的百分比）全程更高；他们认为这不太像是梯度消失造成的：前向信号方差非零，反向梯度的大小正常。这是图像网络的观察，不是本课小网络的 | 论文的论断 | [HE15b] 第 4.1 节（ImageNet 分类，Plain Networks 的分析） | 开：「We argue that this optimization difficulty is unlikely to be caused by vanishing gradients. These plain networks are trained with BN, which ensures forward propagated signals to have non-zero variances. We also verify that the backward propagated gradients exhibit healthy norms with BN. So neither forward nor backward signals vanish.」 | 旁白 `degrade`、`notOnly`、Deeper |
 | 19 | 一个对输入 h 做 h' = h + f(h) 的层，h' 对 h 的雅可比是 I + ∂f/∂h，所以梯度有一条不经过 f 的项 | 定论 | 推导 D3 | 推导 | 旁白 `road`、画面、Deeper |
 | 20 | 这节课的网络里，每层的 f 是 ReLU 的输出（不为负），h 也不为负，所以加残差后 h' ≥ h 逐元素成立，输出的大小不会逐层变小 | 本网络的事实 | 推导 D4；测试断言 | 推导 + 测试 | 第二个押注题的解释 |
-| 21 | 每层的平均乘数 = 标准差 ÷ √(2/n)；n = 32 时 √(2/32) = 0.25 | 定论（带 1 的假设） | 推导 D1、D2 | 推导 | 正文、旁白 `ours`、读数「每层平均乘」 |
+| 21 | 每层方差的理论乘数的平方根 = 标准差 ÷ √(2/n)（这是理论系数，实测每层的乘数会浮动，平均也不一定等于它）；n = 32 时 √(2/32) = 0.25 | 定论（带 1 的假设） | 推导 D1、D2 | 推导 | 正文、旁白 `ours`、读数「每层平均乘」 |
 | 22 | 0.9^20 = 0.1216（一成多），1.1^20 = 6.727（接近 7 倍） | 算术 | — | 推导（算术） | 旁白 `compound`、画面第一章 |
 | 23 | 二分类里，对每个点都说 50% 的模型，交叉熵损失是 ln 2 = 0.6931 | 定论 | 推导 D5 | 推导 | 实验图上的 0.693 线、记录一、三的曲线 |
 
@@ -45,7 +45,7 @@
 
 **D2：n = 32。** √(2/32) = √(1/16) = 0.25。网络里 `HE_STD = Math.sqrt(2 / WIDTH)`，WIDTH = 32；测试断言等于 0.25。
 
-**D3：残差的雅可比。** h' = h + f(h)。J = ∂f/∂h，∂h'/∂h = I + J。取列梯度 g = ∇ₕ'L，链式法则给 ∇ₕL = (I + J)ᵀ g = g + Jᵀ g：第一项 g 原样传回，不经过 f；两项相加，也可能互相抵消。（用行梯度写则是 g(I + J)。）只针对本课这种等宽、直接相加的块；原版 ResNet 的块跨几层，维度变时用投影，相加后还有 ReLU（[HE15b] §3.2）。
+**D3：残差的雅可比。** h' = h + f(h)。J = ∂f/∂h，∂h'/∂h = I + J。取列梯度 g = ∇ₕ'L，链式法则给 ∇ₕL = (I + J)ᵀ g = g + Jᵀ g：第一项 g 原样传回，不经过 f；两项相加，也可能互相抵消。（用行梯度写则是 g(I + J)。）只针对本课这种等宽、直接相加的块；原版 ResNet 的块跨几层，维度变时有两种办法：补零（多出的维度填 0，不加参数）或投影（线性变换对齐，§3.2、§4.1 两种都比过），相加后还有 ReLU（[HE15b] §3.2）。
 
 **D4：本网络里残差让输出不变小。** 第一层输出 h₁ = ReLU(…) ≥ 0。设 hₖ ≥ 0 逐元素成立，f = ReLU(…) ≥ 0，则 hₖ₊₁ = hₖ + f ≥ hₖ。所以每个单元的值逐层不减，整体的均方根也不减。测试 `in this network a residual branch is never negative` 断言每层均方根不小于上一层（容差 0.1%）。
 
@@ -68,7 +68,7 @@
 | # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
 | --- | --- | --- | --- | --- | --- |
 | 24 | 梯度爆炸：训练中梯度的范数大幅增加；消失是相反的情形（原文在 RNN 语境，把乘积的雅可比范数持续大于 1 或小于 1 归为原因） | 定论（概念） | [PA13] §2 | 开：「the exploding gradients problem refers to the large increase in the norm of the gradient during training」 | 旁白 `vanish`、`explode`、术语 |
-| 25 | 梯度很大时损失不一定变成不是数，更新幅度还取决于学习率；本课 20 层、std 0.5 的体检首层梯度约为末层 48 万倍，第一次损失约 29.3 万（有限） | 算 | 核查重算 | 算 | 术语「梯度爆炸」 |
+| 25 | 梯度很大时损失不一定变成不是数，更新幅度还取决于学习率；本课 20 层、std 0.5 的体检首层梯度约为末层 49 万倍（485137，修订后的取样），第一次损失约 29.3 万（有限） | 算 | 核查重算 | 算 | 术语「梯度爆炸」 |
 | 26 | 层归一化的公式：先减均值、除以标准差（加 ε），再乘增益、加偏移；增益 1、偏移 0 时标准化后的方差是 v/(v+ε)，引擎 ε=1e-5 | 定论 | [BA16] §3；PyTorch LayerNorm 文档 | 开 | 细究 |
 | 27 | 动量让更新带上前几步的方向：来回振荡的分量相互抵消，沿谷方向累积（开头回想题） | 定论 | 《动手学深度学习》§9.4 Momentum（d2l.ai/chapter_optimization/momentum.html） | 开：「persistent components along flat directions accumulate while oscillating components across steep directions cancel」 | 回想题 |
 | 28 | 体检分档（首尾比值 0.01–100）是本实验自定的提示；体检只量开训前一次；梯度是损失对各隐藏层输出的梯度的均方根 | 本实验的约定 | `deep-view.ts` 的 `verdict` | 代码 | 正文、小测 |

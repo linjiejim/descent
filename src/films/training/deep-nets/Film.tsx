@@ -28,7 +28,7 @@ import timing from "./timing.json"
  *   units under it is 一个点；then the chart returns: std 0.5 plain (growing) glides into std 0.5 normalized (near 1);
  *   the chart fades into two cards (the old explanation, the 2018 study) and the 层归一化 line.
  * 5 残差连接：改结构    the boxes of one layer (输入 → 改动 → +), the skip path drawn over them, the gradient's way back
- *   under them; then 152 层 and the hypothesis, the three ticks of the degradation problem, and 大小正常 ≠ 训得动.
+ *   under them; then 152 层 and the hypothesis, the three ticks of the degradation problem, and 首尾比值不极端 ≠ 训得动.
  * 6 接下来动手         the two experiments as a card; the three records' real loss curves draw themselves in a row.
  *
  * Times come only from beats (b.*). film.test.ts checks the numbers the narration says against the model.
@@ -299,7 +299,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
       </T>
       <Term x={50} y={9.5} word="梯度消失" gloss="梯度很小，前面几层几乎不动" o={show * enter(t, b.vanishWord, 0.4) * (1 - enter(t, b.moreOne - 0.3, 0.4))} color={BAD_C} />
       <T x={CH_X1} y={17.8} size={2.8} anchor="end" color={MUTED} o={show * enter(t, b.lessOne, 0.4) * (1 - enter(t, b.moreOne - 0.3, 0.4))}>
-        这次体检：越往前越小
+        这次体检：第 1 层比最后一层小
       </T>
       {/* 梯度爆炸 */}
       <T x={CH_X0} y={15.5} size={3} anchor="start" weight={600} color={GRAD_C} o={show * enter(t, b.huge, 0.4) * toBig}>
@@ -307,7 +307,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
       </T>
       <Term x={50} y={9.5} word="梯度爆炸" gloss="梯度很大，一步可能冲很远" o={show * enter(t, b.explodeWord, 0.4)} color={BAD_C} />
       <T x={CH_X1} y={17.8} size={2.8} anchor="end" color={MUTED} o={show * enter(t, b.moreOne, 0.4)}>
-        这次体检：越往前越大
+        这次体检：第 1 层比最后一层大
       </T>
     </>
   )
@@ -493,6 +493,11 @@ function ChapterFive({ t, b, still }: StageProps) {
           <Arrow x1={16} y1={Y - 14} x2={70} y2={Y - 14} color={OUT_C} width={0.5} p={skip} />
           <path d={`M70 ${Y - 14}V${Y - 3.6}`} stroke={OUT_C} strokeWidth={0.5} fill="none" opacity={skip > 0.98 ? 1 : 0} />
           <Arrow x1={70} y1={Y + 9} x2={16} y2={Y + 9} color={GRAD_C} width={0.5} p={backP} dashed />
+          {/* the other term: back through the change, then added to the first at the input */}
+          <path d={`M63 ${Y + 9}V${Y + 6.5}H58`} stroke={RES_C} strokeWidth={0.5} fill="none" opacity={backP > 0.3 ? 1 : 0} />
+          <Arrow x1={58} y1={Y + 6.5} x2={28} y2={Y + 6.5} color={RES_C} width={0.5} p={backP} dashed />
+          <path d={`M28 ${Y + 6.5}H22V${Y + 9}`} stroke={RES_C} strokeWidth={0.5} fill="none" opacity={backP > 0.98 ? 1 : 0} />
+          <circle cx={19} cy={Y + 9} r={1.8} fill="var(--background)" stroke={FG} strokeWidth={0.4} opacity={backP > 0.98 ? 1 : 0} />
         </g>
       </Svg>
       <T x={12} y={Y} size={3} weight={600} o={sketch}>
@@ -511,10 +516,10 @@ function ChapterFive({ t, b, still }: StageProps) {
       <T x={43} y={Y - 17.4} size={2.8} weight={600} color={OUT_C} o={sketch * enter(t, b.directRoad, 0.4)}>
         不经过变换的直路（和改动在「+」处相加）
       </T>
-      <T x={43} y={Y + 13} size={2.8} weight={600} color={GRAD_C} o={sketch * enter(t, b.gradRoad, 0.4)}>
-        梯度有一项绕过改动，原样回到输入（另一项经过改动）
+      <T x={43} y={Y + 13.5} size={2.8} weight={600} color={GRAD_C} o={sketch * enter(t, b.gradRoad, 0.4)}>
+        梯度分两路：一项绕过改动，一项经过改动，在输入处相加
       </T>
-      <T x={50} y={52.4} size={2.4} color={MUTED} o={sketch * enter(t, b.resWord, 0.4)}>
+      <T x={50} y={53.6} size={2.4} color={MUTED} o={sketch * enter(t, b.resWord, 0.4)}>
         结构示意：本课网络里一层的计算（等宽，输入直接相加）
       </T>
       {/* the paper */}
@@ -549,9 +554,9 @@ function ChapterFive({ t, b, still }: StageProps) {
       <T x={50} y={52.2} size={2.4} color={MUTED} o={degrade * enter(t, b.bnToo, 0.4)}>
         来源：ResNet 论文的图像实验，不是本课的小网络
       </T>
-      {/* 大小正常 ≠ 训得动 */}
+      {/* 首尾比值不极端 ≠ 训得动 */}
       <T x={50} y={26} size={6.2} weight={600} o={only * enter(t, b.normalNot - 0.2, 0.4)}>
-        大小正常
+        首尾比值不极端
       </T>
       <T x={50} y={34.5} size={6.2} weight={600} color={BAD_C} o={only * enter(t, b.notEnough - 0.3, 0.4)}>
         ≠ 训得动
