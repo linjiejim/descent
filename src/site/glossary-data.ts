@@ -86,4 +86,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "层归一化", en: "Layer normalization", text: "对一个点在同一层的所有单元一起算平均和方差再归一化（批归一化是对同一个单元在一批点上算），由 Ba、Kiros 和 Hinton 2016 年的论文提出；训练和使用时算法相同，不依赖一批里有多少个点。", lesson: "training/deep-nets" },
   { term: "残差连接", en: "Residual connection, skip connection", text: "每层的输出等于这层的输入加上这层算出的改动，在本课的等宽块里，输入有一条不经过变换的直路，往回传的梯度有一项绕过改动。为什么好训，何恺明等人 2015 年公开的论文给的是一个猜测。", lesson: "training/deep-nets" },
   // ---- end training/deep-nets ----
+  // ---- 2.2 把网络训练起来（training）· debugging ----
+  { term: "损失曲线", en: "Loss curve", text: "把各次测得的损失连成的线，横轴是步数。训练出了问题常常不报错，曲线的起点、形状和两条线的关系是最先能看的线索。", lesson: "training/debugging" },
+  { term: "训练损失", en: "Training loss", text: "在参与更新网络的训练点上算出的损失。它低，不说明网络在没见过的点上也好。", lesson: "training/debugging" },
+  { term: "验证损失", en: "Validation loss", text: "在不参与每步更新权重的验证点上算出的损失，用来检查网络在新的点上怎么样，也用来挑步数和设置。本课每 10 步算一次。", lesson: "training/debugging" },
+  { term: "提前停止", en: "Early stopping", text: "验证损失连续几次检查都没改善，就停训并取回此前验证损失最低的那一版权重。", lesson: "training/debugging" },
+  { term: "死掉的 ReLU", en: "Dead ReLU", text: "对所有训练点都输出 0 的 ReLU 神经元。反向经过这个 ReLU 时，往前一层传的这部分梯度是 0。本课在训练结束时统计这些神经元。学习率设得太高时可能出现很多。", lesson: "training/debugging" },
+  // ---- end training/debugging ----
 ]
