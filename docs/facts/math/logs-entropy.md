@@ -19,7 +19,7 @@
 | 1 | 对数的定义：$\log_b x = y$ 就是 $b^y = x$（$x \gt 0$，$b \gt 0$，$b \ne 1$）。$\log_2 8 = 3$，因为 $2^3 = 8$ | 定论 | OS-6.3：「y = log_b(x) is equivalent to b^y = x」，读作「the exponent to which b must be raised to get x」 | 开 | 旁白 `logword`，正文「概率越小，比特越多」，`<Deeper>`「对数、底数和单位」，第 2 章 Term「2 的几次方等于它」 |
 | 2 | 对实数来说，0 和负数没有对数（定义域是 $(0,\infty)$）；课文说「没有实数对数」，不说通则 | 定论 | OS-6.3：「We can never take the logarithm of a negative number.」「Also, we cannot take the logarithm of zero.」「the domain of the logarithm function with base b is (0,∞)」 | 开 | `<Deeper>` |
 | 3 | 乘积的对数等于对数之和：$\log_b(MN) = \log_b M + \log_b N$ | 定论 | OS-6.5 product rule：「the logarithm of a product is equal to a sum of logarithms」 | 开 | 正文、`<Deeper>`、小结「对数把乘法变成加法」 |
-| 4 | 换底：$\log_b M = \ln M / \ln b$；以 $e$ 为底的对数叫自然对数，记作 $\ln$ | 定论 | OS-6.5：change-of-base formula「log_b M = ln M / ln b」；OS-6.3：「A natural logarithm is a logarithm with base e.」「We write log_e(x) simply as ln(x).」 | 开 | `<Deeper>`，第 24 条 |
+| 4 | 换底：$\log_b M = \ln M / \ln b$；以 $e$ 为底的对数叫自然对数，记作 $\ln$ | 定论 | OS-6.5 的换底公式；OS-6.3 的自然对数定义 | 开 | `<Deeper>`、旁白 `later` |
 | 5 | 两件互不相干（独立）的事都发生的概率，是两个概率相乘。独立的意思是谁发生都不改变另一件的概率；硬币例子说的是「每次正反各半，互不影响」，所以连抛的概率才能相乘（若几次沿用同一个随机结果，「都是正面」就是 1/2，不是 1/4）。实验一把甲、乙设成独立 | 定论 | DLB3 3.7：「Two random variables x and y are independent if their probability distribution can be expressed as a product of two factors」，式 (3.7) $p(x, y) = p(x)p(y)$ | 开 | 旁白 `mult`、`sum`，实验一，正文，小结 |
 | 6 | 一个分布里所有可能结果的概率加起来等于 1（课文里的记录每天只记一类天气，类别互斥且穷尽）；$k$ 种结果一样可能时，每种是 $1/k$。实验里「概率 = 份数 ÷ 份数之和」要求份数之和为正：三个滑条不能全是 0，全是 0 时没有预报 | 定论 | DLB3 3.3.1：「∑ P(x) = 1. We refer to this property as being normalized.」「setting its PMF to P(x = xᵢ) = 1/k」 | 开 | `<Recall>`，实验二「概率 = 份数 ÷ 份数之和」 |
 | 7 | 给「意外」定一个数时希望的三条：一定发生的事是 0；越不可能的事越大；两件独立的事都发生，两个数相加。$-\log p$ 同时满足这三条 | 定论 | DLB3 3.13：「Likely events should have low information content, and in the extreme case, events that are guaranteed to happen should have no information content whatsoever.」「Less likely events should have higher information content.」「Independent events should have additive information. For example, finding out that a tossed coin has come up as heads twice should convey twice as much information as finding out that a tossed coin has come up as heads once.」「To satisfy all three of these properties, we define the self-information of an event x = x to be I(x) = −log P(x).」 | 开 | 旁白 `want`、`rules`，第 1 章画面 |
@@ -28,7 +28,7 @@
 | 10 | 熵是按分布本身的概率加权平均的信息量：$H(p) = \sum_i p_i \log(1/p_i)$；它量的是一个分布整体有多不确定 | 定论 | DLB3 3.13：「We can quantify the amount of uncertainty in an entire probability distribution using the Shannon entropy, H(x) = E_{x∼P}[I(x)] = −E_{x∼P}[log P(x)]」「the Shannon entropy of a distribution is the expected amount of information in an event drawn from that distribution」；加权平均：DLB3 3.8 式 (3.9) $E_{x\sim P}[f(x)] = \sum_x P(x) f(x)$；名字：Shannon 第 6 节「We shall call H = −∑ pᵢ log pᵢ the entropy of the set of probabilities p₁, …, pₙ」 | 开 | 旁白 `weigh`、`entropy`、`meaning`，第 4 章画面，小结 |
 | 11 | 熵为 0 当且仅当某一种结果的概率是 1（结果一定）；$n$ 种结果一样可能时熵最大，等于 $\log n$ | 定论 | Shannon 第 6 节：「H = 0 if and only if all the pᵢ but one are zero, this one having the value unity. Thus only when we are certain of the outcome does H vanish. Otherwise H is positive.」「For a given n, H is a maximum and equal to log n when all the pᵢ are equal (i.e., 1/n). This is also intuitively the most uncertain situation.」；推导 B | 开、推导 | 旁白 `more`、`meaning`，`<Deeper>`「为什么低不过熵」，小结 |
 | 12 | 交叉熵：用 $q$（猜测）算信息量，按 $p$（实际）加权平均，$H(p, q) = -\sum_i p_i \log q_i$；它等于熵加上 KL 散度，$H(p,q) = H(p) + D_{KL}(p\Vert q)$ | 定论 | DLB3 3.13：「the cross-entropy H(P, Q) = H(P) + D_KL(P‖Q) … H(P, Q) = −E_{x∼P} log Q(x).」 | 开 | 旁白 `avg14`，正文「给预报打分」，`<Deeper>`，小结，术语 |
-| 13 | KL 散度 $D_{KL}(p\Vert q) = \sum_i p_i \log(p_i/q_i)$ 不小于 0，只有 $q = p$ 时等于 0（离散情形）。所以交叉熵不低于熵，猜测正好等于实际时取到 | 定论 | DLB3 3.13：「The KL divergence has many useful properties, most notably being non-negative. The KL divergence is 0 if and only if P and Q are the same distribution in the case of discrete variables」；「Minimizing the cross-entropy with respect to Q is equivalent to minimizing the KL divergence, because Q does not participate in the omitted term.」推导 A | 开、推导 | 旁白 `best`、`floor`，正文，`<Deeper>`，小测 3，「哪里会错」 |
+| 13 | KL 散度 $D_{KL}(p\Vert q) = \sum_i p_i \log(p_i/q_i)$ 不小于 0，只有 $q = p$ 时等于 0（离散情形）。交换 $p$、$q$ 一般会改变散度。固定 $p$ 比较不同的 $q$ 时，交叉熵不低于熵，$q=p$ 时取到下限 | 定论 | DLB3 §3.13 的离散 KL 性质、交叉熵公式 (3.51) 和图 3.6；推导 A | 开、推导 | 旁白 `best`、`floor`，正文，`<Deeper>`，小测 3，术语 |
 | 14 | 约定 $0 \log 0 = 0$：实际不发生的结果（$p_i = 0$）不算进熵和交叉熵 | 定论 | DLB3 3.13：「By convention, in the context of information theory, we treat these expressions as lim_{x→0} x log x = 0.」 | 开 | `<Deeper>`，`entropy.ts` 的写法 |
 | 15 | 概率趋向 0 时信息量没有上限；实际发生了的结果被猜成概率 0，那一项（和交叉熵）是无穷大 | 定论 | 推导 C（第 2 条：0 没有对数；$\log(1/q)$ 在 $q\to0^+$ 时趋向无穷） | 推导 | 旁白 `ends`、`zero`，实验二，正文「哪里会错」，小结 |
 | 16 | 每种结果都猜 $1/n$ 时，交叉熵是 $\log n$，和实际情况无关 | 定论 | 推导 B | 推导 | 小测 2，`<Deeper>`，实验二的「各 1/3」 |
@@ -37,7 +37,7 @@
 | 19 | 机器学习里通常用自然对数（单位奈特） | 定论 | DLB3 3.13（KL 一段）：「measured in bits if we use the base-2 logarithm, but in machine learning we usually use nats and the natural logarithm」 | 开 | `<Deeper>`「对数、底数和单位」 |
 | 20 | 本课程引擎里小 GPT（`gpt.ts`）的损失，是每个位置上 $-\ln$（模型给正确答案的概率）的平均，也就是以 $e$ 为底的交叉熵；单位是奈特。不同位置上模型给的概率分布可以不同（它随前文变）。分类那一课的损失按 OUTLINE 也是交叉熵（课程安排，不是本引擎已有的断言）；直线（`fit/loss`）用的是均方误差，不适用这一条 | 定论 | 引擎 `ops.ts` `crossEntropy`：「Mean cross-entropy of logits [N, V] against integer targets」，region 里 `const rowLoss = -Math.log(p) // this position's loss: −log p(correct token)`，`total / N`；`gpt.ts` 180 行 `const loss = opts.targets ? crossEntropy(logits, opts.targets) : null`。测试：把 20 天的记录送进引擎的 `crossEntropy`（logits 取 $\ln q$），得数 = 课里的交叉熵 × ln 2 | 开 | 旁白 `later`，`<Deeper>`「为什么低不过熵」最后一段 |
 | 21 | 用最大似然训练时，代价函数就是负对数似然，也可以写成训练数据和模型分布之间的交叉熵（教材 2016 年的写法；本课不写「大多数」，也不统计现在有多少网络这样训练） | 定论 | DLB6 6.2.1.1：「Most modern neural networks are trained using maximum likelihood. This means that the cost function is simply the negative log-likelihood, equivalently described as the cross-entropy between the training data and the model distribution.」 | 开 | 只作背景：支撑第 20 条「后面……损失也是交叉熵」不是本课程的特例。课文没有写「大多数」 |
-| 22 | $e \approx 2.718$（自然对数的底，无理数） | 定论 | OS-6.1「College Algebra 2e 6.1 Exponential Functions」<https://openstax.org/books/college-algebra-2e/pages/6-1-exponential-functions>：「we use the approximation, e ≈ 2.718282」「This value is an irrational number」 | 开 | `<Deeper>` |
+| 22 | $e \approx 2.718$（自然对数的底，无理数） | 定论 | [OpenStax §6.1](https://openstax.org/books/college-algebra-2e/pages/6-1-exponential-functions) 的「The Number e」一段给出无理数定义和近似值 $e\approx 2.718282$；自然对数见第 4 条 | 开 | `<Deeper>` |
 
 写法提醒：
 
@@ -45,7 +45,7 @@
 - 第 7 条是「我们希望」的三条，不是定理：旁白说「我们希望这个数满足三条」。DLB 也是用这三条来引出定义的，不说「只有对数满足」（那需要额外的条件，本课不讲）。
 - 「折半几次」是 $\log_2(1/p)$ 的读法：$p$ 是 $1/2^k$ 时正好是 $k$ 次，别的 $p$ 次数不是整数（「零点一五次」）。片子和正文都说了「不一定是整数」或直接给出小数。
 - 抛硬币的例子都指均匀的硬币（正反各 1/2），连抛的几次互不相干。旁白第一次出现时说「均匀的硬币」。
-- 「下限」只对给定的记录（实际情况）成立：旁白说「在这份记录上」，正文说「换一份比例不同的记录，最好的预报和下限都跟着变」。不说「交叉熵降不到 0」：实际结果总是同一种时下限就是 0（第 11 条）。
+- 每天共用一份预报时，下限取决于记录里的比例。比例变了要重新计算，数值可能相同，例如交换晴天和多云的次数。实际结果总是同一种时下限是 0（第 11 条）。
 - `<Predict>` 押的误解是「把最大的概率押在最常见的结果上，分数就好」。片子不出现这两份预报（晴 90%、多云 5%、雨 5%，和三种各 1/3）的分数，`film.test.ts` 断言旁白和字幕里没有 1.58、1.82、5%。
 - 实验二的记录（12 天晴、5 天多云、3 天雨）是为实验编的，不是真实天气，`<Source detail>` 写明；数值来源标 `live`（照 `math/vectors` 实验二固定候选向量的先例），所有分数都是当场算的。
 
@@ -68,7 +68,7 @@
 | N11 | 三种各 1/3：每天 $\log_2 3 = 1.585$ 比特 | `UNIFORM_SCORE` | 断言 |
 | N12 | `<Predict>` 的乙（晴 90%、多云 5%、雨 5%，滑条上是 18 : 1 : 1）：晴天 0.152，另外 8 天每天 4.322，平均 1.820，比丙的 1.585 高 | `FORECASTS.sure` | 断言，且按页面上三位小数重算也是 1.820 |
 | N13 | 雨给 0：雨天信息量无穷大，交叉熵无穷大。片子和测试用同一份 `FORECASTS.noRain`（晴 60%、多云 40%、雨 0；画面上的卡就是这三个数） | `FORECASTS.noRain`、片子的 `NO_RAIN`（取自它） | 断言 |
-| N14 | 闯关：目标一低于 1.585；目标二低于 1.36（下限 1.353 之上不到 0.01）；目标三晴超过 60%、三种都大于 0、交叉熵高于 1.585（18 : 1 : 1 达成，14 : 4 : 2 不达成） | `judge`、`GOALS` | 断言；并断言目标三和目标一不会同时达成、目标二达成时目标一也达成 |
+| N14 | 闯关：目标一低于各 1/3 的得分（约 1.585）；目标二低于 1.36；目标三晴超过 60%、三种都大于 0、交叉熵高于各 1/3 的得分（18 : 1 : 1 达成，14 : 4 : 2 不达成） | `judge`、`GOALS` | 断言；并断言目标三和目标一不会同时达成、目标二达成时目标一也达成 |
 | N15 | 引擎的 `crossEntropy` 对同一份记录给出的损失 = 课里的交叉熵 × ln 2 | `ops.ts` `crossEntropy` | 断言（四种预报） |
 
 ## 推导
@@ -116,7 +116,7 @@ $2^{10} = 1024$，$\log_2 1000 = 10 - \log_2 1.024 = 10 - 0.0342 = 9.966$。
 | 交叉熵 = 用猜测的概率算信息量、按实际（记录）平均；1.75 | 12、17、N9 |
 | 照记录的比例报，交叉熵降到 1.35 左右（精确 1.3527），和这份记录的熵相等；每天都报同一组概率时，在这份记录上谁也低不过：下限 | 13、N10 |
 | 雨给 0：无穷大 | 15、N13 |
-| 这门课后面分类、猜下一个字的损失也是交叉熵，改用以 e 为底的自然对数，单位奈特；小 GPT 的每个位置取模型给真答案的概率再平均 | 20、8、19、22、OUTLINE |
+| 这门课后面分类、猜下一个字的损失也是交叉熵，改用以 e 为底的自然对数，单位奈特；小 GPT 先取模型给真答案的概率的负自然对数，再对位置平均 | 20、8、19、22、OUTLINE |
 | 千分之一约 10 比特 | N6、推导 F |
 | bits 是 binary digits 的简称，Tukey 提议 | 9 |
 | 1 奈特约 1.443 比特，机器学习通常用自然对数 | 18、19、N7 |

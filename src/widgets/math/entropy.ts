@@ -185,7 +185,7 @@ export function fScore(v: number): string {
   const t = bars.find((x) => fBits(v) === fBits(x) && Math.abs(v - x) > 1e-9)
   return t === undefined ? fBits(v) : v.toFixed(4)
 }
-/** A distance above the floor: three decimals, "不到 0.001" when it would round to nothing. */
+/** A nonnegative gap: three decimals, "不到 0.001" when a positive gap would round to zero. */
 export const fGap = (d: number): string => (!Number.isFinite(d) ? fBits(d) : d < 5e-4 ? (d < 1e-9 ? "0" : "不到 0.001") : fBits(d))
 /** Bits with their unit: "1.585 比特"; ∞ reads 无穷大, with no unit. */
 export const fBitsUnit = (v: number): string => (v === Infinity ? "无穷大" : Number.isNaN(v) ? "—" : `${fBits(v)} 比特`)

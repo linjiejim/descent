@@ -139,12 +139,12 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "链式法则", en: "Chain rule", text: "每一层都求得出斜率时，复合函数沿一条路的斜率等于每一层的斜率相乘，每一层的斜率取在这一层收到的数上：f(g(x)) 的导数是 f′(g(x))·g′(x)。同一个输入经几条路影响输出时，每条路的乘积只是其中一项，各层可微时要把几条路的乘积加起来。", lesson: "math/chain-rule" },
   // ---- end math/chain-rule ----
   // ---- 预备 数学补给（math）· logs-entropy ----
-  { term: "对数", en: "Logarithm", text: "log_b x 说的是「b 的几次方等于 x」：log₂ 8 = 3。乘积的对数等于对数之和，所以两件独立的事都发生时，概率相乘，信息量相加。对实数来说，0 和负数没有对数。", lesson: "math/logs-entropy" },
-  { term: "信息量", en: "Self-information, surprisal", text: "一件事发生了有多意外：把它的概率倒过来取对数，log₂(1/p)。概率每减半，多 1 比特；一定发生的事是 0，概率越接近 0 越大，没有上限。", lesson: "math/logs-entropy" },
+  { term: "对数", en: "Logarithm", text: "对实数，底数 b 要大于 0 且不等于 1，x 要大于 0。log_b x 读作「b 的几次方等于 x」，例如 log₂ 8 = 3。两件独立的事都发生时，概率相乘，信息量相加。", lesson: "math/logs-entropy" },
+  { term: "信息量", en: "Self-information, surprisal", text: "按给定的概率算出的意外程度：把概率倒过来取对数，log₂(1/p)。概率每减半，多 1 比特；一定发生的事是 0，概率越接近 0 越大，没有上限。", lesson: "math/logs-entropy" },
   { term: "比特", en: "Bit", text: "以 2 为底时信息量的单位：概率 1/2 的事发生了是 1 比特，1/8 是 3 比特。", lesson: "math/logs-entropy" },
   { term: "奈特", en: "Nat", text: "对数以 e 为底（自然对数）时信息量的单位，机器学习里通常用它。1 奈特约 1.443 比特。", lesson: "math/logs-entropy" },
   { term: "熵", en: "Entropy", text: "按一个分布自己的概率加权平均的信息量，说的是结果有多不确定：结果的种数相同时，一样可能的最大（n 种是 log₂ n 比特），一定是哪一种时是 0。", lesson: "math/logs-entropy" },
-  { term: "交叉熵", en: "Cross-entropy", text: "给一个猜测的概率打分：用猜测给的概率算每个实际结果的信息量，再按实际发生的情况平均。在同一份实际情况上，越低越好，最低是实际情况的熵（猜测的概率分布等于实际分布时）；实际出现的结果被猜成概率 0，就是无穷大。", lesson: "math/logs-entropy" },
+  { term: "交叉熵", en: "Cross-entropy", text: "用预报的概率算信息量，再按实际分布加权平均。固定实际分布时，分数越低越好，最低是实际分布的熵，在预报和实际分布一致时取到。实际出现的结果被报成概率 0，交叉熵就是无穷大。", lesson: "math/logs-entropy" },
   { term: "KL 散度", en: "KL divergence", text: "固定实际分布 p，用猜测 q 算的交叉熵，比用 p 自己算的熵多多少。总是不小于 0，只有 q 等于 p 时是 0；p 和 q 对调，数一般不同。", lesson: "math/logs-entropy" },
   // ---- end math/logs-entropy ----
 ]
