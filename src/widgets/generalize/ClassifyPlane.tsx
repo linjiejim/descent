@@ -4,7 +4,8 @@ import { CLASS_COLORS, WRONG_C } from "./classification-format"
 
 /*
  * The plane both experiments of generalize/classification draw on: the sixty points (A circles, B squares, C
- * triangles), and behind them the class the model picks at every spot, tinted by how large the largest probability
+ * triangles), and behind them the class the model picks at every spot (worked out once per quarter-unit cell, at the
+ * cell's centre, so near a boundary the tint is an approximation), tinted by how large the largest probability
  * is there (pale where the classes are close, strong where one takes nearly all of it). Optionally a probe the reader
  * drags, and rings on the points the model gets wrong.
  */

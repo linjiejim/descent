@@ -23,8 +23,12 @@ export function startState() {
 /** Beyond this distance from every data point the note says the spot is far from the data. */
 export const FAR_FROM_DATA = 2
 
-/** The plain-words state. Exported for the tests. */
-export function pointNote(m: Model, x: number, y: number, label: number): { tone: "neutral" | "good" | "warn" | "bad"; text: string } {
+/**
+ * The plain-words state. Exported for the tests. `assumed` says the answer is the reader's own assumption (the probe is
+ * on empty ground, or the answer was changed from the data point's own): the note then says so and, when the probe sits
+ * on a data point, names that point's real class.
+ */
+export function pointNote(m: Model, x: number, y: number, label: number, assumed = false, truth: number | null = null): { tone: "neutral" | "good" | "warn" | "bad"; text: string } {
   const r = readPoint(m, x, y)
   const top = r.probs[r.pick]
   const p = r.probs[label]
@@ -32,19 +36,22 @@ export function pointNote(m: Model, x: number, y: number, label: number): { tone
   const near = nearestDistance(x, y)
   const right = r.pick === label
   const second = [0, 1, 2].filter((k) => k !== r.pick).sort((a, b) => r.probs[b] - r.probs[a])[0]
+  const gap = r.scores[r.pick] - r.scores[second]
   const sure =
     near > FAR_FROM_DATA
-      ? top > 0.99
-        ? `这里离最近的数据点也有 ${near.toFixed(1)}，训练数据里没有这附近的点，可分数照样拉得很开：${className(r.pick)}分到 ${fP(top)}。`
-        : `这里离最近的数据点也有 ${near.toFixed(1)}。这个方向正好贴着 ${className(r.pick)}和 ${className(second)}的分界，这两类的分数差得不多，${className(r.pick)}分到 ${fP(top)}。`
+      ? `这里离最近的数据点也有 ${near.toFixed(2)}，训练数据里没有这附近的点。${className(r.pick)}概率 ${fP(top)}，分数比 ${className(second)}高 ${fScore(gap)}。`
       : top < 0.5
-        ? `三个分数离得近，没有哪一类分到一半以上，最多的是 ${className(r.pick)}的 ${fP(top)}。`
-        : `${className(r.pick)}的分数最高，分到 ${fP(top)}。`
+        ? `没有哪一类的概率超过一半，最多的是 ${className(r.pick)}的 ${fP(top)}。`
+        : `${className(r.pick)}的分数最高，概率 ${fP(top)}。`
+  const answer = assumed ? "假设的答案" : "正确答案"
+  // −ln of a probability that rounds to 1 is a hair above 0: say "接近"
+  const lossText = p >= 0.9995 ? "损失接近 0" : `损失 −ln ${fPExact(p)} ≈ ${fCE(loss)}`
   const verdict = right
-    ? `正确答案也是 ${className(label)}：判对了，损失 −ln ${fPExact(p)} = ${fCE(loss)}。`
-    : `可正确答案是 ${className(label)}，它只分到 ${fPExact(p)}：判错了，损失 ${fCE(loss)}。`
+    ? `${answer}也是 ${className(label)}：判对了，${lossText}。`
+    : `可${answer}是 ${className(label)}，它的概率只有 ${fPExact(p)}：判错了，损失约 ${fCE(loss)}。`
+  const real = assumed && truth !== null && truth !== label ? `这个数据点真正的类是 ${className(truth)}。` : ""
   const tone = near > FAR_FROM_DATA ? "warn" : right ? "good" : loss > 2 ? "bad" : "warn"
-  return { tone, text: sure + verdict }
+  return { tone, text: sure + verdict + real }
 }
 
 const SUP: Record<string, string> = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" }
@@ -59,7 +66,7 @@ export function fExp(v: number): string {
     .join("")}`
 }
 
-function Workings({ x, y, label }: { x: number; y: number; label: number }) {
+function Workings({ x, y, label, assumed }: { x: number; y: number; label: number; assumed: boolean }) {
   const m = model()
   const r = readPoint(m, x, y)
   const exps = r.scores.map((s) => Math.exp(s))
@@ -85,7 +92,7 @@ function Workings({ x, y, label }: { x: number; y: number; label: number }) {
                   <Mark x={7} y={7.5} k={k} r={4.6} />
                 </svg>
                 {className(k)}
-                {k === label && <span className="ml-1 text-caption text-muted-foreground">正确</span>}
+                {k === label && <span className="ml-1 text-caption text-muted-foreground">{assumed ? "假设" : "正确"}</span>}
               </td>
               <td className="tabular py-1 pr-2 text-right">{fScore(s)}</td>
               <td className="tabular py-1 pr-2 text-right">{fExp(exps[k])}</td>
@@ -102,10 +109,10 @@ function Workings({ x, y, label }: { x: number; y: number; label: number }) {
         </tbody>
       </table>
       <p className="tabular m-0 text-caption text-muted-foreground">
-        三个 e<sup>分数</sup> 加起来是 {fExp(sum)}，各除以这个总和，就是概率：都在 0 到 1 之间，加起来是 1。
+        三个 e<sup>分数</sup> 加起来是 {fExp(sum)}，各除以这个总和，就是概率：都在 0 到 1 之间，加起来是 1。屏幕上的数都舍入过，下一步按没舍入的算。
       </p>
       <p className="tabular m-0">
-        <span className="text-muted-foreground">这一个点的损失 = −ln（正确那一类的概率）= −ln {fPExact(r.probs[label])} = </span>
+        <span className="text-muted-foreground">这一个点的损失 = −ln（{assumed ? "假设的答案" : "正确答案"}那一类的概率）{r.probs[label] >= 0.9995 ? "，这里概率接近 1：" : `≈ −ln ${fPExact(r.probs[label])} ≈ `}</span>
         <span className="font-medium" style={{ color: LOSS_C }}>
           {fCE(lossOf(r.scores, label))}
         </span>
@@ -124,7 +131,10 @@ export function ScoreProbLab() {
   const r = readPoint(m, probe.x, probe.y)
   const near = nearestDistance(probe.x, probe.y)
   const onPoint = POINTS.findIndex((p) => p.x === probe.x && p.y === probe.y)
-  const note = pointNote(m, probe.x, probe.y, label)
+  // on a data point with its own class as the answer the answer is the real label; anywhere else, or after changing it, it is the reader's assumption
+  const truth = onPoint >= 0 ? POINTS[onPoint].label : null
+  const assumed = truth === null || truth !== label
+  const note = pointNote(m, probe.x, probe.y, label, assumed, truth)
   const reset = () => {
     setProbe({ x: start.x, y: start.y })
     setLabel(start.label)
@@ -132,12 +142,12 @@ export function ScoreProbLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖圆点（或用两个滑条），点一下任何一个数据点也行。看三个分数怎么变成三个概率；再选这个点的正确答案，看损失。"
+      hint="拖黑圈（或用两个滑条）；点一下图里的圆点、方块或三角，黑圈过去，并带上它的类。看三个分数怎么变成三个概率。黑圈在空处时，答案是你假设的，看看损失。"
       onReset={reset}
       actions={
         <Source
           kind="live"
-          detail={`${N} 个点用固定的随机种子生成（三团各 20 个，彼此有重叠）。分类器每一类一个分数：两个权重乘横纵坐标，加一个偏置，一共 9 个旋钮。打开页面时在你的浏览器里用课程引擎训练：全部 ${N} 个点的平均交叉熵，梯度下降 ${TRAIN.steps} 步，学习率 ${TRAIN.lr}。分数、e 的分数次方、概率（引擎的 softmax）和损失都是当场算的；底色是每一处判成的类，颜色越深，最大的那个概率越大。`}
+          detail={`${N} 个点用固定的随机种子生成（三团各 20 个，彼此有重叠）。分类器每一类一个分数：两个权重乘横纵坐标，加一个偏置，一共 9 个旋钮。打开页面时在你的浏览器里用课程引擎训练：全部 ${N} 个点的平均交叉熵，梯度下降 ${TRAIN.steps} 步，学习率 ${TRAIN.lr}。分数、e 的分数次方、概率（引擎的 softmax）和损失都是当场算的；底色按每个小格的中心近似每一处判成的类，颜色越深，最大的那个概率越大；黑圈处的分数、概率和损失按黑圈的坐标直接算。`}
         />
       }
     >
@@ -154,26 +164,26 @@ export function ScoreProbLab() {
                   setLabel(POINTS[i].label)
                 }}
                 selected={onPoint >= 0 ? onPoint : undefined}
-                label={`圆点在 (${fScore(probe.x)}, ${fScore(probe.y)})，判成 ${className(r.pick)}，概率 ${r.probs.map(fP).join("、")}`}
+                label={`黑圈在 (${fScore(probe.x)}, ${fScore(probe.y)})，判成 ${className(r.pick)}，概率 ${r.probs.map(fP).join("、")}`}
               />
-              <figcaption className="mt-1 text-caption text-muted-foreground">圆形 A 类、方形 B 类、三角 C 类；底色是模型在那一处判成的类，越深越确定</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">圆形 A 类、方形 B 类、三角 C 类。底色按小格子中心近似各处判成的类，越深越确定；黑圈处的精确结果看右边和下面的读数</figcaption>
             </figure>
-            <Workings x={probe.x} y={probe.y} label={label} />
+            <Workings x={probe.x} y={probe.y} label={label} assumed={assumed} />
           </div>
         </div>
       </LabStage>
       <LabControls columns={3}>
         <SliderField label="横坐标" value={probe.x} onChange={(v) => setProbe((p) => ({ ...p, x: snapProbe(v) }))} min={FRAME.x[0]} max={FRAME.x[1]} step={FRAME.step} format={fScore} />
         <SliderField label="纵坐标" value={probe.y} onChange={(v) => setProbe((p) => ({ ...p, y: snapProbe(v) }))} min={FRAME.y[0]} max={FRAME.y[1]} step={FRAME.step} format={fScore} />
-        <ControlField label="这个点的正确答案">
-          <Segmented aria-label="这个点的正确答案" size="sm" value={String(label)} onValueChange={(v) => setLabel(Number(v))} options={LABEL_OPTIONS} />
+        <ControlField label={assumed ? "这个点的答案（假设）" : "这个点的答案（真实类）"}>
+          <Segmented aria-label="这个点的答案" size="sm" value={String(label)} onValueChange={(v) => setLabel(Number(v))} options={LABEL_OPTIONS} />
         </ControlField>
       </LabControls>
       <LabReadouts>
         <Readout label="判成" value={className(r.pick)} color={CLASS_COLORS[r.pick]} />
         <Readout label="最大的概率" value={fP(r.probs[r.pick])} />
         <Readout label="离最近的数据点" value={near.toFixed(2)} />
-        <Readout label="这一个点的损失" value={fCE(lossOf(r.scores, label))} color={LOSS_C} />
+        <Readout label={assumed ? "这一个点的损失（按假设）" : "这一个点的损失"} value={fCE(lossOf(r.scores, label))} color={LOSS_C} />
       </LabReadouts>
       <LabNote tone={note.tone}>{note.text}</LabNote>
     </Lab>

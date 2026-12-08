@@ -176,9 +176,11 @@ describe("the example points", () => {
   it("the far corner of the prediction: 3.3 from every point, and B takes all but 8.9 × 10⁻¹²", () => {
     expect([FAR.x, FAR.y]).toEqual([FRAME.x[1], FRAME.y[0]])
     expect(nearestDistance(FAR.x, FAR.y).toFixed(1)).toBe("3.3")
+    expect(clsValue("farNear")).toBe("3.28")
     const r = readPoint(m, FAR.x, FAR.y)
     expect(r.pick).toBe(1)
-    expect(fP(r.probs[1])).toBe("1.000")
+    // three decimals would print 1.000, which is not exact: the format says so
+    expect(fP(r.probs[1])).toBe("≈ 1")
     expect(clsValue("farGap")).toBe(fPExact(r.probs[0] + r.probs[2]))
     expect(clsValue("farGap")).toBe("8.9 × 10⁻¹²")
     expect([clsValue("farScore"), clsValue("farDiff2"), clsValue("farDiff3")]).toEqual(["15.04", "25.45", "30.12"])
@@ -186,10 +188,31 @@ describe("the example points", () => {
     expect(r.probs[1]).toBeGreaterThan(0.999)
   })
 
-  it("far out is not always one class: along the A/C boundary the top corner splits", () => {
+  it("far out is not always one class: in the top corner A and C scores stay close and the biggest probability is 0.883", () => {
     const r = readPoint(m, -4.5, 4.5)
     expect(r.probs[r.pick]).toBeLessThan(0.99)
-    expect(pointNote(m, -4.5, 4.5, 0).text).toContain("贴着")
+    expect(fP(r.probs[r.pick])).toBe("0.883")
+    // the note gives the distance and the score gap, it does not claim the spot sits on a boundary
+    const n = pointNote(m, -4.5, 4.5, 0).text
+    expect(n).toContain("0.883")
+    expect(n).not.toContain("贴着")
+  })
+
+  it("a far spot with a probability just under 0.99 is described by its numbers: (−2.1, 4.1) is 2.65 from the data, C is 0.990 and 4.58 above A", () => {
+    const r = readPoint(m, -2.1, 4.1)
+    const gap = r.scores[r.pick] - r.scores[0]
+    expect(nearestDistance(-2.1, 4.1).toFixed(2)).toBe("2.65")
+    expect(fP(r.probs[r.pick])).toBe("0.990")
+    expect(gap.toFixed(2)).toBe("4.58")
+    expect(pointNote(m, -2.1, 4.1, r.pick).text).toContain("高 4.58")
+  })
+
+  it("under half, the note says no class passes a half, not that the three scores are close: (−0.8, 0.5) has A 0.498, B 0.003, C 0.499", () => {
+    const r = readPoint(m, -0.8, 0.5)
+    expect(r.probs.map(fP)).toEqual(["0.498", "0.003", "0.499"])
+    const n = pointNote(m, -0.8, 0.5, 2).text
+    expect(n).toContain("没有哪一类的概率超过一半")
+    expect(n).not.toContain("离得近")
   })
 })
 
@@ -207,6 +230,12 @@ describe("the second experiment: every score times one factor", () => {
     expect(fCE(at3.loss)).toBe("0.400")
     expect(clsValue("predictLoss")).toBe("0.400")
     expect(clsValue("predictShare")).toBe("95%")
+    // the 600 steps stop near, not at, the lowest point: the gradient is under 1e-6 and the exact lowest factor is a hair above 1
+    expect(train().gradNorm).toBeGreaterThan(8e-7)
+    expect(train().gradNorm).toBeLessThan(9.5e-7)
+    const fine = (c: number) => readSet(m, c).loss
+    expect(fine(1.00001)).toBeLessThan(fine(1))
+    expect(fine(1.00001)).toBeLessThan(fine(1.0001))
     expect(fCE(readSet(m, 10).loss)).toBe("1.205")
     expect(readSet(m, 10).loss).toBeGreaterThan(LN3)
     // the curve on the page goes down to ×1 and up after
@@ -235,7 +264,10 @@ describe("the second experiment: every score times one factor", () => {
     expect(scaleNote(3).text).toContain("88.3%")
     expect(scaleNote(3).text).toContain("0.400")
     expect(scaleNote(0.5).text).toContain("往三分之一靠拢")
-    expect(scaleNote(10).text).toContain("比三类各给三分之一（1.099）还高")
+    expect(scaleNote(10).text).toContain("比三类各给三分之一的交叉熵基线（1.099）还高")
+    // ×10: the wrong points are 99.85% of the loss, shown as 99.9%, not as everything
+    expect(scaleNote(10).text).toContain("99.9%")
+    expect(scaleNote(10).text).not.toContain("100%")
   })
 })
 
@@ -247,13 +279,15 @@ describe("the first experiment", () => {
     expect(n.tone).toBe("good")
     expect(n.text).toContain("判对了")
     expect(n.text).toContain("0.254")
+    expect(n.text).toContain("正确答案")
   })
 
   it("its note at the far corner says the probability is still near 1", () => {
     const n = pointNote(m, FAR.x, FAR.y, 1)
     expect(n.tone).toBe("warn")
-    expect(n.text).toContain("1.000")
-    expect(n.text).toContain("3.3")
+    expect(n.text).toContain("≈ 1")
+    expect(n.text).not.toContain("1.000")
+    expect(n.text).toContain("3.28")
   })
 
   it("its note on the worst point, with its own class, says wrong", () => {
@@ -262,6 +296,15 @@ describe("the first experiment", () => {
     expect(n.tone).toBe("bad")
     expect(n.text).toContain("判错了")
     expect(n.text).toContain("2.897")
+  })
+
+  it("an answer picked by hand is called an assumption and names the data point's real class", () => {
+    const w = POINTS[worstIndex(m)]
+    const n = pointNote(m, w.x, w.y, 1, true, w.label)
+    expect(n.text).toContain("假设的答案")
+    expect(n.text).not.toContain("正确答案")
+    expect(n.text).toContain("这个数据点真正的类是 C 类")
+    expect(pointNote(m, 0, 0, 1, true, null).text).not.toContain("真正的类")
   })
 
   it("the probe snaps to the slider grid and stays on the plane", () => {
@@ -293,8 +336,12 @@ describe("the widgets render", () => {
     render(<ScoreProbLab />)
     expect(screen.getAllByText("0.776").length).toBeGreaterThan(0)
     expect(screen.getAllByText("0.254").length).toBeGreaterThan(0)
+    expect(screen.queryByText("假设")).toBeNull()
     fireEvent.click(screen.getByRole("radio", { name: "C 类" }))
     expect(screen.getAllByText(fCE(-Math.log(readPoint(m, 0.14, -1.04).probs[2]))).length).toBeGreaterThan(0)
+    // the demo point is really B: C is now the reader's assumption, and the page says so
+    expect(screen.getAllByText("假设").length).toBeGreaterThan(0)
+    expect(document.body.textContent).toContain("这个数据点真正的类是 B 类")
     expect(document.body.textContent).not.toMatch(/NaN|undefined/)
     cleanup()
   })

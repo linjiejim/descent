@@ -1,5 +1,5 @@
 import { FAR, LN3, N, POINTS, PREDICT_SCALE, demoIndex, lossOf, model, nearestDistance, readPoint, readSet, train, worstIndex } from "./classification"
-import { className, fAcc, fCE, fP, fPExact, fScore } from "./classification-format"
+import { className, fAcc, fCE, fP, fPExact, fScore, fShare } from "./classification-format"
 
 /*
  * Numbers the 「从数字到类别」 text quotes, rendered from the same data and the same trained classifier as its
@@ -61,7 +61,7 @@ function values(): Record<string, string> {
     // the far corner
     farX: fScore(FAR.x),
     farY: fScore(FAR.y),
-    farNear: nearestDistance(FAR.x, FAR.y).toFixed(1),
+    farNear: nearestDistance(FAR.x, FAR.y).toFixed(2),
     farClass: className(far.pick),
     // 1 − p as the sum of the other two, so the subtraction loses nothing
     farGap: fPExact(far.probs[second] + far.probs[third]),
@@ -71,7 +71,7 @@ function values(): Record<string, string> {
     // the second experiment
     predictScale: String(PREDICT_SCALE),
     predictLoss: fCE(atPredict.loss),
-    predictShare: `${Math.round(atPredict.wrongShare * 100)}%`,
+    predictShare: fShare(atPredict.wrongShare),
     loss10: fCE(at10.loss),
     // accuracy against the loss
     peakStep: String(peak.step),

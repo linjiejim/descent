@@ -1,7 +1,7 @@
 import * as React from "react"
-import { Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, SliderField, Source, percent } from "@/lab"
+import { Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, SliderField, Source } from "@/lab"
 import { LN3, N, SCALES, SCALE_DEFAULT, TRAIN, model, readSet } from "./classification"
-import { ACC_C, LOSS_C, WRONG_C, fAcc, fCE, fCorrect, fScale } from "./classification-format"
+import { ACC_C, LOSS_C, WRONG_C, fAcc, fCE, fCorrect, fScale, fShare } from "./classification-format"
 import { ClassifyPlane } from "./ClassifyPlane"
 
 /*
@@ -19,17 +19,17 @@ export function scaleNote(c: number): { tone: "neutral" | "good" | "warn" | "bad
   const base = readSet(model(), 1)
   const nWrong = N - r.correct
   if (c === 1)
-    return { tone: "good", text: `这是训练出来的样子：${N} 个点分对 ${r.correct} 个，交叉熵 ${fCE(r.loss)}。分错的 ${nWrong} 个点（带红圈）占了损失的 ${percent(r.wrongShare, 0)}。` }
+    return { tone: "good", text: `这是训练出来的样子：${N} 个点分对 ${r.correct} 个，交叉熵 ${fCE(r.loss)}。分错的 ${nWrong} 个点（带红圈）占了损失的 ${fShare(r.wrongShare)}。` }
   const same = `哪一类的分数最高没有变，准确率还是 ${fAcc(r.correct)}`
   if (c < 1)
     return {
       tone: "warn",
       text: `分数都乘以 ${c}：三个分数之间的差都缩小了，概率往三分之一靠拢。${same}；可判对的点也没那么确定了，交叉熵从 ${fCE(base.loss)} 升到 ${fCE(r.loss)}。`,
     }
-  const worse = r.loss > LN3 ? `，比三类各给三分之一（${fCE(LN3)}）还高` : ""
+  const worse = r.loss > LN3 ? `，比三类各给三分之一的交叉熵基线（${fCE(LN3)}）还高` : ""
   return {
     tone: r.loss > LN3 ? "bad" : "warn",
-    text: `分数都乘以 ${c}：三个分数之间的差都放大了，概率往 0 和 1 推。${same}；可分错的 ${nWrong} 个点被罚得更重，占了损失的 ${percent(r.wrongShare, 0)}，交叉熵从 ${fCE(base.loss)} 升到 ${fCE(r.loss)}${worse}。`,
+    text: `分数都乘以 ${c}：三个分数之间的差都放大了，分数唯一最高的那一类会分到更多。${same}；可分错的 ${nWrong} 个点损失更大，占了损失的 ${fShare(r.wrongShare)}，交叉熵从 ${fCE(base.loss)} 升到 ${fCE(r.loss)}${worse}。`,
   }
 }
 
@@ -53,7 +53,7 @@ export function ScaleLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖滑条，把训练好的分类器的三个分数都乘上同一个数。盯住准确率和交叉熵：哪个变，哪个不变。"
+      hint="拖滑条，把训练好的分类器的三个分数都乘上同一个正数。盯住准确率和交叉熵：哪个变，哪个不变。"
       onReset={() => setI(SCALE_DEFAULT)}
       actions={
         <Source
@@ -75,7 +75,7 @@ export function ScaleLab() {
                 y={{ min: 0, max: 1.4, label: "交叉熵", ticks: [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4], format: (v) => v.toFixed(1) }}
                 series={[{ points: lossCurve(), label: "交叉熵", color: LOSS_C, width: 2 }]}
                 markers={[{ x: c, y: r.loss, label: fCE(r.loss), color: LOSS_C }]}
-                lines={[{ y: LN3, label: `各给三分之一：${fCE(LN3)}` }]}
+                lines={[{ y: LN3, label: `交叉熵基线（各给三分之一）：${fCE(LN3)}` }]}
                 height={240}
                 ariaLabel={`交叉熵随分数的倍数变化，现在乘以 ${c}，交叉熵 ${fCE(r.loss)}`}
               />
@@ -90,7 +90,7 @@ export function ScaleLab() {
       <LabReadouts>
         <Readout label="准确率" value={fAcc(r.correct)} sub={`分对 ${fCorrect(r.correct)}`} color={ACC_C} />
         <Readout label="交叉熵" value={fCE(r.loss)} color={LOSS_C} />
-        <Readout label={`分错的 ${N - r.correct} 个点占损失`} value={percent(r.wrongShare, 0)} color={WRONG_C} />
+        <Readout label={`分错的 ${N - r.correct} 个点占损失`} value={fShare(r.wrongShare)} color={WRONG_C} />
       </LabReadouts>
       <LabNote tone={note.tone}>{note.text}</LabNote>
     </Lab>

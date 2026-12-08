@@ -8,8 +8,8 @@ import { CLASSES, N } from "./classification"
 /** A score: two decimals with a real minus. */
 export const fScore = (v: number) => (Math.abs(v) < 0.005 ? "0.00" : fixed(v, 2))
 
-/** A probability: three decimals (0.776, 0.055); "1.000" and "0.000" only when it rounds there. */
-export const fP = (p: number) => p.toFixed(3)
+/** A probability: three decimals (0.776, 0.055); "≈ 1" and "≈ 0" where three decimals would print 1.000 or 0.000, which are not exact. */
+export const fP = (p: number) => (p >= 0.9995 && p < 1 ? "≈ 1" : p > 0 && p < 0.0005 ? "≈ 0" : p.toFixed(3))
 
 const SUP: Record<string, string> = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" }
 
@@ -18,6 +18,7 @@ const SUP: Record<string, string> = { "-": "⁻", "0": "⁰", "1": "¹", "2": "�
  * beside it does not look like −ln 0: 0.055, 8.3 × 10⁻¹⁴.
  */
 export function fPExact(p: number): string {
+  if (p >= 0.9995 && p < 1) return "≈ 1"
   if (p >= 0.001) return p.toFixed(3)
   if (p <= 0) return "0"
   const e = Math.floor(Math.log10(p))
@@ -29,13 +30,16 @@ export function fPExact(p: number): string {
 }
 
 /** A cross-entropy: three decimals; two once it passes 10. */
-export const fCE = (v: number) => (v >= 10 ? v.toFixed(2) : v.toFixed(3))
+export const fCE = (v: number) => (v > 0 && v < 0.0005 ? "≈ 0" : v >= 10 ? v.toFixed(2) : v.toFixed(3))
 
 /** How many of the 60 are right: 53/60. */
 export const fCorrect = (c: number) => `${c}/${N}`
 
 /** Accuracy as a percentage, one decimal: 88.3%. */
 export const fAcc = (c: number) => percent(c / N, 1)
+
+/** A share of the loss: whole percent, one decimal once it is within half a percent of everything (99.9%, not 100%). */
+export const fShare = (s: number) => (s >= 0.995 && s < 1 ? percent(s, 1) : percent(s, 0))
 
 /** A scale factor: × 3, × 0.5. */
 export const fScale = (c: number) => `× ${c}`

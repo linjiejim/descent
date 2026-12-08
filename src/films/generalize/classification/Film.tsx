@@ -10,7 +10,7 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 从数字到类别, 3 min 42 s (draft timing, no voice yet), six chapters. The lesson's sixty points and its trained
+ * 从数字到类别, 4 min 12 s (draft timing, no voice yet), six chapters. The lesson's sixty points and its trained
  * classifier carry the film. The plane sits big in the middle, then left; while one point's numbers are worked out
  * (chapters 2 and 3) it shrinks to the left edge and the right two thirds become that point's rows, bars and curve.
  *
@@ -19,28 +19,34 @@ import timing from "./timing.json"
  *   plot, which slides left: two kinds of question (垃圾邮件？猫还是狗？), 分类 (Term) → carried by the twelve points,
  *   which fly into the plane and take a class's colour and shape while the other 48 fade in (60 个点, three classes,
  *   the legend under the plane) → the plane slides left: a number line 0, 1, 2 with A, B, C on it → struck out
- *   (knock); the three clouds' centres joined by a dashed triangle: no class sits between the other two → the example
- *   point is ringed and the plane shrinks to the edge; three rows on the right, three knobs each, then each row's
- *   score as a signed bar: 分数 (Term) → the highest one, 判成 B 类.
+ *   (knock); the numbering is changed (A and B trade places on the line): who is near whom changes, the points do not
+ *   → the example point is ringed and the plane shrinks to the edge; three rows on the right, three knobs each (the
+ *   first row's knobs named: 横, 纵, 偏置), then each row's score as a signed bar labelled 原始分数: 分数 (Term) → the
+ *   highest one, 判成 B 类.
  * 2 softmax：分数变概率          carried by the three score bars, which stay
- *   the negative bars and an arrow past the end (没有上限) → what a probability has to be → softmax (Term): each bar
+ *   the negative bars and an arrow past the end (没有上限) → what a probability has to be (the bars stay, marked
+ *   原始分数, under the title 目标) → softmax (Term): each bar
  *   becomes e to its score (all positive, the high one far longer) → carried by those bars, which slide end to end into
  *   one stacked bar, the length of 1 → its three numbers land under it (0.78, 0.15, 0.07) → +10 on every score: a
- *   second stacked bar, the same → two scores 1 apart: 2.7 times → B's score climbs by 2, its part of the bar grows.
+ *   second stacked bar, the same (gone when the ratio line starts) → a two-class example, scores 1 and 0: 2.7 times →
+ *   B's score climbs by 2, its part of the bar grows.
  * 3 交叉熵：给概率打分            carried by the stacked bar, which moves up; below it the curve −ln p
- *   交叉熵 (Term) → B's part of the bar is picked out → the curve draws in, three dots (1 → 0, 0.5 → 0.69, 0.1 → 2.3),
- *   an arrow up at 0 → the worst point is ringed on the plane, its bar replaces the example's, its dot on the curve
- *   (0.055 → 2.9, knock) → a third each: 1.1, a dashed line → the curve gives way to sixty bars and their mean.
+ *   交叉熵 (Term) → B's part of the bar is picked out → the curve draws in, B's 0.78 → 0.25 worked on the right, three
+ *   dots (1 → 0, 0.5 → 0.69, 0.1 → 2.3), an arrow up at 0 → the worst point is ringed on the plane, its bar replaces
+ *   the example's, its dot on the curve (0.055 → 2.9, knock) → those retire as the next line starts; a third each:
+ *   1.1, a dashed line → the curve gives way to sixty bars and their mean.
  * 4 为什么不直接用准确率          carried by the plane, which grows back, now with its regions and its wrong points ringed
  *   准确率 (Term), 53/60 → class C's bias turns a little (−1 … 1 round the trained value): the C region's edges creep;
  *   right, right answers against that knob (stairs) and the loss (smooth), a cursor on both; the count holds, then
- *   steps (the point that changes side flashes) → the flat stretch marked 梯度 = 0 (knock) → the knob moves off the
- *   bottom and a slope is drawn on the smooth curve → the knob goes back; the right half becomes the training run.
+ *   steps (the point that changes side flashes) → the flat stretch the cursor now stands on is marked 梯度 = 0 (knock),
+ *   and the mark goes as the smooth line starts → the knob moves off the bottom and a slope is drawn on the smooth
+ *   curve → the knob goes back; the right half becomes the training run, the plane labelled 训练结束后的分区.
  * 5 这个概率能信几分             carried by the example point: its bar and a question; then the plane fades, a scheme (示意)
  *   an input like none of the three → the classifier → a bar that still adds up to 1 → ten answers said at 0.9, checked:
  *   校准 (Term).
  * 6 接下来动手做什么             the closing card (fade): the two experiments by their titles on the page, with what to
- *   do and what to watch, left; the plane small on the right with the example point and its three probabilities.
+ *   do and what to watch, left; the plane small on the right with the example point and its three probabilities,
+ *   which give way to experiment 2's slider (the curve itself and the ×3 result stay off screen: the prediction).
  *
  * Every number on screen comes from @/widgets/generalize/classification, the lesson's own data and the classifier the
  * experiments use; film.test.ts checks the ones the narration says. The film never shows the far corner or scales all
@@ -90,6 +96,13 @@ function plateau() {
   return { flatTo: SWEEP[i].d, jumpTo: SWEEP[i - 1].d, from: SWEEP[at0].correct, after: SWEEP[i - 1].correct, switched: before.findIndex((w, j) => w !== after[j]) }
 }
 const PLATEAU = plateau()
+/** The stretch the cursor stands on once it has stepped past the jump: from the first setting past it, going down, while the count holds. */
+const PLATEAU_AFTER = (() => {
+  let i = SWEEP.findIndex((s) => Math.abs(s.d - PLATEAU.jumpTo) < 1e-9)
+  const top = i
+  while (i > 0 && SWEEP[i - 1].correct === SWEEP[top].correct) i--
+  return { from: SWEEP[top].d, to: SWEEP[i].d, correct: SWEEP[top].correct }
+})()
 
 /** For the tests: what the picture shows next to what the narration says. */
 export const FILM_NUMBERS = {
@@ -102,6 +115,7 @@ export const FILM_NUMBERS = {
   })(),
   climb: softmax(DEMO_R.scores.map((s, k) => (k === 1 ? s + CLIMB : s)))[1],
   curve: { p1: String(Math.abs(Math.round(-Math.log(1)))), p05: r2(-Math.log(0.5)), p01: r1(-Math.log(0.1)), third: r1(LN3) },
+  exLoss: { p: r2(DEMO_R.probs[1]), loss: r2(lossOf(DEMO_R.scores, DEMO.label)) },
   worst: { index: WORST_I, label: WORST.label, pick: WORST_R.pick, p: WORST_R.probs[WORST.label].toFixed(3), loss: r1(lossOf(WORST_R.scores, WORST.label)) },
   run: { steps: TRAIN.steps, from: r2(RUN.loss[0]), to: r2(RUN.loss[RUN.loss.length - 1]), correct: RUN.correct[RUN.correct.length - 1] },
   mean: r2(SET.loss),
@@ -319,12 +333,6 @@ function Plane({ t, b, still, P }: SceneProps) {
   )
 }
 
-/** The dashed triangle through the three clouds' centres (chapter 1). */
-const CENTROIDS = [0, 1, 2].map((k) => {
-  const pts = POINTS.filter((p) => p.label === k)
-  return [pts.reduce((a, p) => a + p.x, 0) / pts.length, pts.reduce((a, p) => a + p.y, 0) / pts.length] as const
-})
-
 function ChapterOne({ t, b, still, P }: SceneProps) {
   if (t > b.need + 1) return null
   const questions = [
@@ -333,10 +341,14 @@ function ChapterOne({ t, b, still, P }: SceneProps) {
   ]
   // the number line, right
   const NL = { x0: 61, x1: 89, y: 27 }
-  const nlO = during(t, b.nums - 0.3, b.score - 0.5)
+  const nlO = during(t, b.nums - 0.3, b.score - 0.4)
   const strike = move(t, b.notFit - 0.1, 0.4, still)
   const namesOnly = enter(t, b.justName, 0.4)
-  const tri = during(t, b.between - 0.4, b.score - 0.4)
+  // the numbering changed: A and B trade places on the line, the numbers come back
+  const renum = during(t, b.between - 0.2, b.score - 0.4)
+  const swap = move(t, b.between + 0.1, 0.9, still)
+  const posOf = (k: number) => (k === 0 ? swap : k === 1 ? 1 - swap : 2)
+  const numO = Math.max(1 - namesOnly, enter(t, b.between, 0.4))
   const ring = during(t, b.score - 0.2, b.need + 0.6)
   const pulseR = pulse(t, b.score + 1, 0.8)
   return (
@@ -360,23 +372,22 @@ function ChapterOne({ t, b, still, P }: SceneProps) {
       </T>
       {/* 0, 1, 2 on a line, struck out */}
       <Svg>
-        <path d={`M${NL.x0 - 3} ${NL.y}H${NL.x1 + 3}`} stroke={MUTED} strokeWidth={0.25} opacity={nlO * (1 - namesOnly)} />
+        <path d={`M${NL.x0 - 3} ${NL.y}H${NL.x1 + 3}`} stroke={MUTED} strokeWidth={0.25} opacity={nlO * numO} />
         {[0, 1, 2].map((k) => (
-          <path key={k} d={`M${NL.x0 + k * 14} ${NL.y - 1}V${NL.y + 1}`} stroke={MUTED} strokeWidth={0.25} opacity={nlO * (1 - namesOnly)} />
+          <path key={k} d={`M${NL.x0 + k * 14} ${NL.y - 1}V${NL.y + 1}`} stroke={MUTED} strokeWidth={0.25} opacity={nlO * numO} />
         ))}
         {[0, 1, 2].map((k) => (
-          <Mark key={k} x={NL.x0 + k * 14} y={NL.y - 5} k={k} r={1.4} o={nlO * enter(t, b.nums + k * 0.35, 0.3)} />
+          <Mark key={k} x={NL.x0 + posOf(k) * 14} y={NL.y - 5} k={k} r={1.4} o={nlO * enter(t, b.nums + k * 0.35, 0.3)} />
         ))}
         <path d={`M${NL.x0 - 4} ${NL.y + 5}L${NL.x1 + 4} ${NL.y - 9}`} stroke={WRONG_C} strokeWidth={0.5} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - strike} opacity={nlO * (1 - namesOnly) * (strike > 0 ? 1 : 0)} />
-        <path d={`M${CENTROIDS.map(([x, y]) => `${fx(PX(P, x))} ${fx(PY(P, y))}`).join("L")}Z`} stroke={FG} strokeWidth={0.3} strokeDasharray="0.9 0.7" fill="none" opacity={tri} />
         <circle cx={PX(P, DEMO.x)} cy={PY(P, DEMO.y)} r={1.4 + pulseR * 0.8} fill="none" stroke={FG} strokeWidth={0.35} opacity={ring} />
       </Svg>
       {[0, 1, 2].map((k) => (
         <React.Fragment key={k}>
-          <T x={NL.x0 + k * 14} y={NL.y + 3.6} size={3.2} o={nlO * enter(t, b.nums + k * 0.35, 0.3) * (1 - namesOnly)} className="tabular">
+          <T x={NL.x0 + k * 14} y={NL.y + 3.6} size={3.2} o={nlO * enter(t, b.nums + k * 0.35, 0.3) * numO} className="tabular">
             {k}
           </T>
-          <T x={NL.x0 + k * 14} y={NL.y - 9} size={3} weight={600} color={CC[k]} o={nlO * enter(t, b.nums + k * 0.35, 0.3)}>
+          <T x={NL.x0 + posOf(k) * 14} y={NL.y - 9} size={3} weight={600} color={CC[k]} o={nlO * enter(t, b.nums + k * 0.35, 0.3)}>
             {CLASS_NAMES[k]}
           </T>
         </React.Fragment>
@@ -385,13 +396,13 @@ function ChapterOne({ t, b, still, P }: SceneProps) {
         编号当成数，拿直线去拟合？
       </T>
       <T x={75} y={11} size={3} weight={600} color={WRONG_C} o={during(t, b.notFit, b.score - 0.5)}>
-        不合适：编号只是名字，不是大小
+        不合适：A、B、C 没有高低
       </T>
-      <T x={75} y={39} size={2.8} o={tri}>
-        B 并不在 A 和 C 中间：
+      <T x={75} y={39} size={2.8} o={renum}>
+        换个编号：B 为 0，A 为 1
       </T>
-      <T x={75} y={43.5} size={2.8} o={tri}>
-        三类两两相邻
+      <T x={75} y={43.5} size={2.8} o={renum}>
+        点没变，哪两类近、哪两类远变了
       </T>
     </>
   )
@@ -399,7 +410,7 @@ function ChapterOne({ t, b, still, P }: SceneProps) {
 
 // ── 1–2: the example point's three rows, right ───────────────────────────────
 /** Rows: label, three knobs, then a signed bar from the axis. */
-const ROW = { y0: 18, gap: 10, label: 39, knob0: 44, axis: 67, k: 10, h: 4 }
+const ROW = { y0: 18, gap: 10, label: 39, knob0: 44, knobGap: 4.5, axis: 67, k: 10, h: 4 }
 const rowY = (k: number) => ROW.y0 + k * ROW.gap
 /** e to each score, drawn from x0. */
 const EXP = { x0: 53, k: 8 }
@@ -501,7 +512,7 @@ function ScoreBars({ t, b, still }: StageProps) {
         {DEMO_R.scores.map((_, k) => (
           <g key={k} opacity={knobsO}>
             {[0, 1, 2].map((j) => (
-              <Knob key={j} x={ROW.knob0 + j * 3} y={rowY(k)} r={1.2} a={-1.6 + (k * 3 + j) * 0.4} />
+              <Knob key={j} x={ROW.knob0 + j * ROW.knobGap} y={rowY(k)} r={1.2} a={-1.6 + (k * 3 + j) * 0.4} />
             ))}
           </g>
         ))}
@@ -524,6 +535,21 @@ function ScoreBars({ t, b, still }: StageProps) {
           {exps[k].toFixed(2)}
         </T>
       ))}
+      {[
+        { at: b.mulXY, text: "横", j: 0, bold: false },
+        { at: b.mulXY + 0.6, text: "纵", j: 1, bold: false },
+        { at: b.biasWord - 0.2, text: "偏置", j: 2, bold: true },
+      ].map(({ at, text, j, bold }) => (
+        <T key={j} x={ROW.knob0 + j * ROW.knobGap} y={rowY(0) - 3.6} size={2.6} weight={bold ? 600 : 400} color={bold ? FG : MUTED} o={during(t, at, b.need - 0.2)}>
+          {text}
+        </T>
+      ))}
+      <T x={ROW.knob0 + 2 * ROW.knobGap} y={rowY(0) + 3.4} size={2.4} color={MUTED} o={during(t, b.biasWord - 0.2, b.need - 0.2)}>
+        固定加上
+      </T>
+      <T x={ROW.axis} y={44.5} size={2.6} anchor="middle" color={MUTED} o={during(t, b.need - 0.3, b.step1 - 0.2)}>
+        上面的条：原始分数
+      </T>
       <Term x={67} y={7} word="分数" gloss="每一类一个，也叫 logit" o={during(t, b.scoreWord - 0.1, b.need - 0.2)} scale={lerp(1.15, 1, spring(t, b.scoreWord))} />
       <T x={67} y={52.5} size={3} weight={600} color={CC[1]} o={capO(b.judge - 0.2, b.need - 0.2)}>
         B 的分数最高 → 判成 B 类
@@ -532,14 +558,14 @@ function ScoreBars({ t, b, still }: StageProps) {
         可以是负的，也没有上限：还不是概率
       </T>
       <T x={67} y={7} size={3} weight={600} o={capO(b.probWord - 0.2, b.softWord - 0.2)}>
-        概率：每个在 0 和 1 之间
+        目标：得到 0 到 1 之间的概率
       </T>
       <T x={67} y={11.5} size={3} weight={600} o={capO(b.sumOne - 0.2, b.softWord - 0.2)}>
-        三个加起来 = 1
+        三个概率加起来 = 1
       </T>
       <Term x={67} y={7} word="softmax" gloss="把分数变成概率" o={during(t, b.softWord - 0.1, b.loss - 0.3)} scale={lerp(1.15, 1, spring(t, b.softWord))} />
       <T x={67} y={52.5} size={3} o={capO(b.step1 - 0.1, b.divide - 0.3)}>
-        ① 取指数：e 的分数次方，都是正数
+        ① 取指数：e 的分数次方（e ≈ 2.718）
       </T>
       <T x={67} y={33} size={3} o={capO(b.divide - 0.2, b.pB - 0.3)} className="tabular">
         ② 各除以三个的总和 {sum.toFixed(2)}
@@ -549,14 +575,14 @@ function ScoreBars({ t, b, still }: StageProps) {
         = 1
       </T>
       {/* +10 on every score: the same bar */}
-      <T x={67} y={16} size={3} o={capO(b.plusTen - 0.4, b.upOne - 0.3)} className="tabular">
+      <T x={67} y={16} size={3} o={capO(b.plusTen - 0.4, b.ratio - 0.1)} className="tabular">
         分数 {DEMO_R.scores.map((s) => minus(r2(s))).join("  ")}
       </T>
-      <T x={67} y={21} size={3} weight={600} o={capO(b.plusTen - 0.1, b.upOne - 0.3)} className="tabular">
+      <T x={67} y={21} size={3} weight={600} o={capO(b.plusTen - 0.1, b.ratio - 0.1)} className="tabular">
         都加 10：{SHIFTED.map((s) => r2(s)).join("  ")}
       </T>
-      <Stack x0={STACK.x0} y={28} len={STACK.len} h={4.5} probs={softmax(SHIFTED)} o={capO(b.plusTen + 0.5, b.upOne - 0.3)} />
-      <T x={67} y={34.5} size={3} weight={600} color={ACC_C} o={capO(b.same - 0.1, b.upOne - 0.3)}>
+      <Stack x0={STACK.x0} y={28} len={STACK.len} h={4.5} probs={softmax(SHIFTED)} o={capO(b.plusTen + 0.5, b.ratio - 0.1)} />
+      <T x={67} y={34.5} size={3} weight={600} color={ACC_C} o={capO(b.same - 0.1, b.ratio - 0.1)}>
         概率一点不变
       </T>
       <TwoApart t={t} b={b} />
@@ -568,14 +594,14 @@ function ScoreBars({ t, b, still }: StageProps) {
 }
 
 function TwoApart({ t, b }: { t: number; b: Beats }) {
-  const o = during(t, b.upOne - 0.2, b.apart - 0.3)
+  const o = during(t, b.ratio + 0.2, b.apart - 0.3)
   if (o <= 0.002) return null
   const p = softmax([1, 0])
   const L = 36
   return (
     <>
       <T x={67} y={15.5} size={3} weight={600} o={o} className="tabular">
-        两个分数：1 和 0
+        只有两类的例子：分数 1 和 0
       </T>
       <Svg>
         <rect x={46} y={18.5} width={p[0] * L} height={3.6} fill={FG} opacity={0.75 * o} />
@@ -616,27 +642,31 @@ function ChapterThree({ t, b, still, P }: SceneProps) {
   const up = move(t, b.loss - 0.1, 1, still)
   const stackY = lerp(STACK.y, 17, up)
   const swap = enter(t, b.tri, 0.5)
-  const probs = swap > 0.5 ? WORST_R.probs : DEMO_R.probs
-  const hi = swap > 0.5 ? WORST.label : DEMO.label
-  const barO = (t >= b.loss - 0.25 ? 1 : 0) * (1 - enter(t, b.mean - 0.2, 0.4)) * (swap > 0 && swap < 1 ? Math.abs(swap - 0.5) * 2 : 1)
+  // the third line: the bar becomes a third each, the worst point's marks retire as that line starts
+  const thirdIn = enter(t, b.third + 0.1, 0.5)
+  const dip = (v: number) => (v > 0 && v < 1 ? Math.abs(v - 0.5) * 2 : 1)
+  const isThird = thirdIn > 0.5
+  const probs = isThird ? [1 / 3, 1 / 3, 1 / 3] : swap > 0.5 ? WORST_R.probs : DEMO_R.probs
+  const hi = isThird ? undefined : swap > 0.5 ? WORST.label : DEMO.label
+  const barO = (t >= b.loss - 0.25 ? 1 : 0) * (1 - enter(t, b.mean - 0.2, 0.4)) * dip(swap) * dip(thirdIn)
   const dots = [
     { at: b.p1, p: 1, text: `分到 1 → ${FILM_NUMBERS.curve.p1}`, dx: 0.6, dy: -4.6, anchor: "end" as const },
-    { at: b.p05, p: 0.5, text: `0.5 → ${FILM_NUMBERS.curve.p05}`, dx: 1.2, dy: -4.2, anchor: "start" as const },
+    { at: b.p05, p: 0.5, text: `0.5 → ${FILM_NUMBERS.curve.p05}`, dx: 1.2, dy: -6.2, anchor: "start" as const },
     { at: b.p01, p: 0.1, text: `0.1 → ${FILM_NUMBERS.curve.p01}`, dx: 1.6, dy: -1.6, anchor: "start" as const },
   ]
   const early = 1 - enter(t, b.tri - 0.2, 0.4)
   const wl = lossOf(WORST_R.scores, WORST.label)
-  const thirdO = during(t, b.thirds - 0.2, b.mean - 0.2)
+  const thirdO = during(t, b.third + 0.3, b.mean - 0.2)
   const barsO = during(t, b.mean + 0.3, b.acc + 0.2)
   const grow = move(t, b.mean + 0.4, 1.2, still)
   const bw = (BARS.x1 - BARS.x0) / N
-  const ringW = during(t, b.tri - 0.2, b.avg)
+  const ringW = during(t, b.tri - 0.2, b.third - 0.1)
   const right = (a: number, z: number) => during(t, a, z)
   return (
     <>
       <Term x={67} y={7} word="交叉熵" gloss="−ln（正确那一类的概率）" o={during(t, b.ceWord - 0.1, b.acc - 0.3)} scale={lerp(1.15, 1, spring(t, b.ceWord))} />
-      <Stack x0={STACK.x0} y={stackY} len={STACK.len} h={STACK.h} probs={probs} o={barO} hi={hi} hiO={enter(t, b.onlyRight - 0.2, 0.4)} numbers={[0, 1, 2].map((k) => (k === hi ? enter(t, b.onlyRight - 0.1, 0.4) : 0))} digits={swap > 0.5 ? 3 : 2} />
-      <T x={STACK.x0 + STACK.len + 1.2} y={stackY} size={2.8} anchor="start" weight={600} color={CC[hi]} o={barO * enter(t, b.onlyRight - 0.1, 0.4)}>
+      <Stack x0={STACK.x0} y={stackY} len={STACK.len} h={STACK.h} probs={probs} o={barO} hi={hi} hiO={enter(t, b.onlyRight - 0.2, 0.4)} numbers={[0, 1, 2].map((k) => (isThird ? enter(t, b.third + 0.4, 0.3) : k === hi ? enter(t, b.onlyRight - 0.1, 0.4) : 0))} digits={isThird ? 2 : swap > 0.5 ? 3 : 2} />
+      <T x={STACK.x0 + STACK.len + 1.2} y={stackY} size={2.8} anchor="start" weight={600} color={CC[hi ?? 0]} o={hi === undefined ? 0 : barO * enter(t, b.onlyRight - 0.1, 0.4)}>
         正确
       </T>
       <Svg>
@@ -663,7 +693,7 @@ function ChapterThree({ t, b, still, P }: SceneProps) {
           <path d={`M${BARS.x0} ${BARS.y - SET.loss * BARS.k}H${BARS.x1}`} stroke={FG} strokeWidth={0.3} strokeDasharray="0.8 0.6" opacity={enter(t, b.avg + 0.6, 0.4)} />
         </g>
       </Svg>
-      <T x={CURVE.x0 + 4} y={CURVE.y1 - 3} size={3} anchor="start" weight={600} color={LOSS_C} o={curveO}>
+      <T x={CURVE.x0 + 4} y={CURVE.y1 - 1.4} size={3} anchor="start" weight={600} color={LOSS_C} o={curveO}>
         损失 = −ln p
       </T>
       <T x={cx(0)} y={CURVE.y0 + 2.6} size={2.6} color={FAINT} o={curveO} className="tabular">
@@ -683,20 +713,23 @@ function ChapterThree({ t, b, still, P }: SceneProps) {
       <T x={cx(0.03) + 1.4} y={CURVE.y1 + 2.4} size={3} anchor="start" weight={600} color={LOSS_C} o={curveO * enter(t, b.unbounded - 0.1, 0.4) * early}>
         没有上限
       </T>
-      <T x={91} y={31} size={3} anchor="end" o={right(b.only - 0.2, b.sure - 0.2)} className="tabular">
-        这个三角是 C 类，C 只分到 {FILM_NUMBERS.worst.p}
+      <T x={91} y={31} size={3} anchor="end" o={right(b.only - 0.2, b.low - 0.2)} className="tabular">
+        C 类只分到 {FILM_NUMBERS.worst.p}
       </T>
-      <T x={cx(WORST_R.probs[WORST.label]) + 1.8} y={cy(wl)} size={3.4} anchor="start" weight={600} color={WRONG_C} o={curveO * enter(t, b.l29 - 0.1, 0.3) * (1 - enter(t, b.thirds - 0.3, 0.3))} className="tabular">
+      <T x={91} y={31} size={3} anchor="end" weight={600} o={right(b.exLoss - 0.3, b.unbounded - 0.4)} className="tabular">
+        B 类 {FILM_NUMBERS.exLoss.p} → 损失 {FILM_NUMBERS.exLoss.loss}
+      </T>
+      <T x={cx(WORST_R.probs[WORST.label]) + 1.8} y={cy(wl)} size={3.4} anchor="start" weight={600} color={WRONG_C} o={curveO * enter(t, b.l29 - 0.1, 0.3) * (1 - enter(t, b.third - 0.1, 0.3))} className="tabular">
         损失 {FILM_NUMBERS.worst.loss}
       </T>
-      <T x={91} y={31} size={3.2} anchor="end" weight={600} color={WRONG_C} o={right(b.sure - 0.1, b.thirds - 0.3)}>
-        错得越有把握，罚得越重
+      <T x={91} y={31} size={3.2} anchor="end" weight={600} color={WRONG_C} o={right(b.low - 0.1, b.third - 0.1)}>
+        给正确类的概率越低，损失越大
       </T>
       <T x={cx(1 / 3) + 1.6} y={cy(LN3) - 2.2} size={3} anchor="start" weight={600} o={thirdO} className="tabular">
         各给三分之一 → {FILM_NUMBERS.curve.third}
       </T>
       <T x={91} y={31} size={3} anchor="end" o={right(b.worse - 0.2, b.mean - 0.2)}>
-        比这还高，不如三类平均分
+        比这还高，就比三类平均分还差
       </T>
       <T x={66} y={20} size={3} weight={600} o={barsO} className="tabular">
         {N} 个点，一个点一个损失
@@ -769,9 +802,8 @@ function ChapterFour({ t, b, still }: SceneProps) {
   const i = Math.max(1, Math.min(SWEEP.length - 2, Math.round(((d + 1) / 2) * (SWEEP.length - 1))))
   const slope = (ceY(SWEEP[i + 1].loss) - ceY(SWEEP[i - 1].loss)) / (swX(SWEEP[i + 1].d) - swX(SWEEP[i - 1].d))
   const tan = during(t, b.slope - 0.3, b.run - 0.3)
-  const flatMark = during(t, b.flatZero - 0.2, b.smoothWord - 0.3)
-  const plateauY = accY(PLATEAU.from)
-  const plateauEnd = SWEEP.slice(SWEEP.findIndex((s) => Math.abs(s.d) < 1e-9)).find((s) => s.correct !== PLATEAU.from)?.d ?? 0
+  const flatMark = during(t, b.flatZero - 0.2, b.smooth - 0.1)
+  const plateauY = accY(PLATEAU_AFTER.correct)
   return (
     <>
       <Term x={73} y={7} word="准确率" gloss="分对的点占多少" o={during(t, b.accWord - 0.1, b.turn - 0.4)} scale={lerp(1.15, 1, spring(t, b.accWord))} />
@@ -789,7 +821,7 @@ function ChapterFour({ t, b, still }: SceneProps) {
           <circle cx={swX(d)} cy={accY(now.correct)} r={0.9} fill={ACC_C} />
           <circle cx={swX(d)} cy={ceY(now.loss)} r={0.9} fill={LOSS_C} />
           <path d={`M${swX(d) - 7} ${ceY(now.loss) - slope * 7}L${swX(d) + 7} ${ceY(now.loss) + slope * 7}`} stroke={FG} strokeWidth={0.35} opacity={tan} />
-          <path d={`M${swX(PLATEAU.flatTo)} ${plateauY + 1.6}H${swX(plateauEnd)}`} stroke={FG} strokeWidth={0.35} opacity={flatMark} />
+          <path d={`M${swX(PLATEAU_AFTER.to)} ${plateauY + 1.6}H${swX(PLATEAU_AFTER.from)}`} stroke={FG} strokeWidth={0.35} opacity={flatMark} />
         </g>
         <g opacity={runO}>
           <path d={`M${TR.x0} ${TR.ceTop - 1}V${TR.ceBot}H${TR.x1}M${TR.x0} ${TR.accTop - 1}V${TR.accBot}H${TR.x1}`} stroke={FAINT} strokeWidth={0.2} fill="none" />
@@ -806,18 +838,21 @@ function ChapterFour({ t, b, still }: SceneProps) {
       <T x={(SW.x0 + SW.x1) / 2} y={SW.ceBot + 3} size={2.6} color={MUTED} o={sweepO}>
         横轴：C 类的一个旋钮（偏置）拧了多少
       </T>
-      <T x={swX(plateauEnd) + 1.2} y={SW.accBot + 3} size={2.8} anchor="start" weight={600} o={flatMark}>
+      <T x={swX(PLATEAU_AFTER.to) + 1.2} y={SW.accBot + 3} size={2.8} anchor="start" weight={600} o={flatMark}>
         平的：梯度 = 0
       </T>
       <T x={24.5} y={52.5} size={2.8} o={during(t, b.turn - 0.2, b.run - 0.3)}>
         C 类的一个旋钮在拧，分界跟着挪
+      </T>
+      <T x={24.5} y={52.5} size={2.8} o={during(t, b.run - 0.1, b.trust - 0.1)}>
+        左图：训练结束后的分区
       </T>
       <T x={TR.x0} y={TR.ceTop - 3} size={3} anchor="start" weight={600} color={LOSS_C} o={runO} className="tabular">
         交叉熵 {FILM_NUMBERS.run.from}
         <span style={{ opacity: enter(t, b.to - 0.1, 0.4) }}> → {FILM_NUMBERS.run.to}</span>
       </T>
       <T x={TR.x0} y={TR.accTop - 3} size={3} anchor="start" weight={600} color={ACC_C} o={runO} className="tabular">
-        分对的点 {RUN.correct[0]}
+        分对的点 {RUN.correct[0]}/{N}
         <span style={{ opacity: enter(t, b.got - 0.1, 0.4) }}>
           {" "}
           → {FILM_NUMBERS.run.correct}/{N}
@@ -855,7 +890,7 @@ function ChapterFive({ t, b, still, P }: SceneProps) {
       </T>
       {/* 1: an input like none of the three still gets a bar that adds up to 1 */}
       <T x={6} y={16} size={3} anchor="start" weight={600} o={scheme}>
-        ① 概率加起来总是 1
+        ① 这个模型只设 A、B、C 三类：概率加起来总是 1
       </T>
       <Svg>
         <rect x={10} y={21} width={12} height={8} rx={1} fill="none" stroke={MUTED} strokeWidth={0.3} strokeDasharray="0.8 0.6" opacity={box} />
@@ -878,7 +913,7 @@ function ChapterFive({ t, b, still, P }: SceneProps) {
       </T>
       {/* 2: ten answers said at 0.9, checked on data the model was not trained on */}
       <T x={6} y={38} size={3} anchor="start" weight={600} o={cards}>
-        ② 说 0.9 的，真对了九成吗？
+        ② 选中的类拿 0.9，真对了九成吗？
       </T>
       <Svg>
         {Array.from({ length: 10 }, (_, i) => {
@@ -904,10 +939,13 @@ function ChapterFive({ t, b, still, P }: SceneProps) {
       <T x={6} y={53} size={2.8} anchor="start" color={MUTED} o={during(t, b.unseen - 0.2, b.todo1 - 0.1)}>
         用没参与训练的数据去量
       </T>
-      <T x={71} y={44} size={3} anchor="start" weight={600} o={during(t, b.measure + 1.2, b.todo1 - 0.1)} className="tabular">
+      <T x={71} y={37.5} size={2.8} anchor="start" o={during(t, b.measure + 1.2, b.todo1 - 0.1)}>
+        这个档：
+      </T>
+      <T x={71} y={41.5} size={3} anchor="start" weight={600} o={during(t, b.measure + 1.2, b.todo1 - 0.1)} className="tabular">
         10 个里对 9 个
       </T>
-      <Term x={82} y={48.5} word="校准" gloss="说几成，就真对几成" o={during(t, b.calWord - 0.1, b.todo1 - 0.1)} scale={lerp(1.15, 1, spring(t, b.calWord))} size={3.6} />
+      <Term x={82} y={48.5} word="校准" gloss="概率和正确率对得上" o={during(t, b.calWord - 0.1, b.todo1 - 0.1)} scale={lerp(1.15, 1, spring(t, b.calWord))} size={3.6} />
     </>
   )
 }
@@ -916,7 +954,11 @@ function ChapterFive({ t, b, still, P }: SceneProps) {
 function ChapterSix({ t, b, P }: SceneProps) {
   if (t < b.todo1 - 0.3) return null
   const card = enter(t, b.todo1 + 0.2, 0.6)
-  const probeO = enter(t, b.drag, 0.5)
+  const probeO = enter(t, b.drag, 0.5) * (1 - enter(t, b.todo2 - 0.3, 0.4))
+  // experiment 2: a slider at ×1 (log scale 0.1 to 10), no curve and no ×3: those are the prediction
+  const sliderO = enter(t, b.lab2, 0.5)
+  const SL = { x0: 62, x1: 92, y: 49.5 }
+  const slX = (v: number) => SL.x0 + ((Math.log10(v) + 1) / 2) * (SL.x1 - SL.x0)
   return (
     <>
       <T x={5} y={11} size={3.2} anchor="start" weight={600} o={card * enter(t, b.todo1 + 0.4, 0.4)}>
@@ -929,10 +971,10 @@ function ChapterSix({ t, b, P }: SceneProps) {
         拖动一个点，看三个概率怎么变
       </T>
       <T x={9} y={21} size={2.8} anchor="start" o={card * enter(t, b.pick - 0.1, 0.4)}>
-        再选正确答案，看损失
+        点数据点带出它的类，空处的类是假设的
       </T>
       <T x={9} y={26} size={2.8} anchor="start" weight={600} o={card * enter(t, b.farther - 0.2, 0.4)}>
-        盯住：离数据越来越远时，最大的概率
+        盯住：往不同方向拖远，最大的概率
       </T>
       <T x={5} y={35} size={3.2} anchor="start" weight={600} o={card * enter(t, b.lab2 - 0.2, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
@@ -941,7 +983,7 @@ function ChapterSix({ t, b, P }: SceneProps) {
         把分数都放大或缩小
       </T>
       <T x={9} y={40.5} size={2.8} anchor="start" o={card * enter(t, b.times - 0.1, 0.4)}>
-        所有分数乘上同一个数
+        所有分数乘上同一个正数
       </T>
       <T x={9} y={45.5} size={2.8} anchor="start" weight={600} o={card * enter(t, b.watchAcc - 0.2, 0.4)}>
         盯住：<span style={{ color: ACC_C }}>准确率</span>
@@ -954,6 +996,21 @@ function ChapterSix({ t, b, P }: SceneProps) {
         <circle cx={PX(P, DEMO.x)} cy={PY(P, DEMO.y)} r={0.35} fill={FG} opacity={probeO} />
       </Svg>
       <Stack x0={62} y={51.5} len={30} h={2.8} probs={DEMO_R.probs} o={probeO} />
+      <Svg>
+        <path d={`M${SL.x0} ${SL.y}H${SL.x1}`} stroke={MUTED} strokeWidth={0.3} opacity={sliderO} />
+        {[0.1, 1, 10].map((v) => (
+          <path key={v} d={`M${fx(slX(v))} ${SL.y - 0.9}V${SL.y + 0.9}`} stroke={MUTED} strokeWidth={0.25} opacity={sliderO} />
+        ))}
+        <circle cx={slX(1)} cy={SL.y} r={1.3} fill={LOSS_C} stroke="var(--background)" strokeWidth={0.3} opacity={sliderO} />
+      </Svg>
+      {[0.1, 1, 10].map((v) => (
+        <T key={v} x={slX(v)} y={SL.y + 3.4} size={2.4} color={MUTED} o={sliderO} className="tabular">
+          × {v}
+        </T>
+      ))}
+      <T x={58} y={SL.y} size={2.6} color={MUTED} o={sliderO}>
+        乘以
+      </T>
     </>
   )
 }

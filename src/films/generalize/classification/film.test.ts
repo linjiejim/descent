@@ -56,6 +56,12 @@ describe("从数字到类别 film: the numbers on screen are the classifier's", 
     expect(LN3.toFixed(1)).toBe("1.1")
   })
 
+  it("the worked example: B's 0.78 gives about 0.25", () => {
+    expect(FILM_NUMBERS.exLoss).toEqual({ p: "0.78", loss: "0.25" })
+    expect(line("lnLine").caption).toContain("B 类的 0.78，损失约 0.25")
+    expect(-Math.log(0.78)).toBeCloseTo(0.2485, 3)
+  })
+
   it("the triangle: a C point the model gets wrong, C gets 0.055, loss 2.9", () => {
     expect(FILM_NUMBERS.worst.label).toBe(2)
     expect(FILM_NUMBERS.worst.pick).not.toBe(2)
