@@ -9,7 +9,7 @@ import { LAB_TITLE as NEAR } from "@/widgets/representations/NearLab"
 import { LAB_TITLE as PLUS, METHOD_LABEL } from "@/widgets/representations/PlusLab"
 import { f2 } from "@/widgets/representations/format"
 import { SNAPSHOT_EPOCHS, gridCos, gridIndex } from "@/widgets/representations/filmdata"
-import { ANSWER_DOT, CARD_CHARS, CARD_DIMS, DECOY_DOT, DING, FILM_NUMBERS, LOSS_POINTS, OTHERS, film, sketchCos, slotValues, snapshotAt } from "./Film"
+import { ANSWER_DOT, ORIGIN, P as SKETCH_P, UNIT_R, CARD_CHARS, CARD_DIMS, DECOY_DOT, DING, FILM_NUMBERS, LOSS_POINTS, OTHERS, film, sketchCos, slotValues, snapshotAt } from "./Film"
 import script from "./film.json"
 
 const b = film.timing.beats
@@ -143,6 +143,10 @@ describe("把意思变成坐标 film: what it says is what it shows", () => {
     expect(dist(DECOY_DOT)).toBeLessThan(dist(ANSWER_DOT))
     expect(sketchCos(DING, DECOY_DOT)).toBeLessThan(best)
     for (const p of OTHERS) expect(sketchCos(DING, p)).toBeLessThan(best)
+  })
+
+  it("the sketch: 甲, 乙, 丙 are drawn the same length from the origin", () => {
+    for (const p of Object.values(SKETCH_P)) expect(Math.hypot(p[0] - ORIGIN[0], p[1] - ORIGIN[1])).toBeCloseTo(UNIT_R, 0)
   })
 
   it("304 questions, written in advance", () => {

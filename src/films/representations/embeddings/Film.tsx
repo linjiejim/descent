@@ -39,7 +39,7 @@ import timing from "./timing.json"
  *   the table shows the same two moments (训练前, then 训练 10 轮) and the 春–秋 cell flashes; the number gives way
  *   to three lists of nearest characters.
  * 5 向量加减         fade. The sketch (a 2-D picture with an origin, marked 示意 all the way): vectors 甲, 乙, 丙 from the
- *   origin; the shift 甲 → 乙 is the same-length arrow that glides over to 丙 and lands on the new point
+ *   origin, all the same length (a dashed arc marks 「缩到一样长」); the shift 甲 → 乙 is the same-length arrow that glides over to 丙 and lands on the new point
  *   (乙 − 甲 + 丙); six other dots; the one whose direction from the origin is closest to it (the one the cosine
  *   picks, although another dot is nearer in plain distance) is 丁; the labels turn into the paper's example
  *   (男人 国王 女人 女王); the sketch gives way to 「304 道题」 (written in advance).
@@ -692,20 +692,22 @@ function ChapterFour({ t, b, still, o }: Scene) {
 
 // ── 5 向量加减 ───────────────────────────────────────────────────────────────
 /** The sketch has an origin: every point is a vector from it, and the answer is picked by its direction from there. */
-export const ORIGIN: readonly [number, number] = [8, 52]
-const P = { jia: [24, 40], yi: [34, 20], bing: [58, 44] } as const
+export const ORIGIN: readonly [number, number] = [4, 54]
+/** 甲, 乙, 丙 sit on one arc around the origin: the sketch draws them already scaled to the same length. */
+export const UNIT_R = 46
+export const P = { jia: [47.2, 38.3], yi: [27, 14.2], bing: [49.9, 51.6] } as const
 export const DING: readonly [number, number] = [P.bing[0] + P.yi[0] - P.jia[0], P.bing[1] + P.yi[1] - P.jia[1]]
 /** The answer's dot: nearly the direction of 乙 − 甲 + 丙, shorter. */
-export const ANSWER_DOT: readonly [number, number] = [57, 28.8]
+export const ANSWER_DOT: readonly [number, number] = [19.3, 38.2]
 /** A dot that stands nearer to 乙 − 甲 + 丙 in a straight line than the answer does, but points a different way. */
-export const DECOY_DOT: readonly [number, number] = [72, 32]
+export const DECOY_DOT: readonly [number, number] = [35.2, 36]
 /** Five more dots, placed by hand. */
 export const OTHERS: readonly (readonly [number, number])[] = [
   [14, 18],
-  [44, 16],
+  [20, 12],
   [84, 46],
   [38, 48],
-  [20, 30],
+  [14, 40],
 ]
 const EXAMPLE = { jia: "男人", yi: "国王", bing: "女人", ding: "女王" } as const
 
@@ -752,6 +754,7 @@ function ChapterFive({ t, b, still, o }: Scene) {
       <Term x={50} y={9.6} word="类比题" gloss="甲对乙，就像丙对丁" size={3.8} o={enter(t, b.jiaYi - 0.3, 0.5) * (1 - enter(t, b.ours - 0.2, 0.4))} color={DATA_C} />
       <Scene o={sketch}>
         <Svg>
+          <path d={`M ${ox + UNIT_R} ${oy} A ${UNIT_R} ${UNIT_R} 0 0 0 ${ox + UNIT_R * Math.cos(1.4)} ${oy - UNIT_R * Math.sin(1.4)}`} fill="none" stroke={FAINT} strokeWidth={0.25} strokeDasharray="0.8 0.8" opacity={enter(t, b.unit, 0.5)} />
           {/* the points as vectors from the origin */}
           <Arrow x1={ox} y1={oy} x2={P.jia[0]} y2={P.jia[1]} color={DATA_C} o={0.5 * first} width={0.3} h={1.2} />
           <Arrow x1={ox} y1={oy} x2={P.yi[0]} y2={P.yi[1]} color={SECOND_C} o={0.5 * first} width={0.3} h={1.2} />
@@ -793,16 +796,19 @@ function ChapterFive({ t, b, still, o }: Scene) {
         <T x={(P.jia[0] + P.yi[0]) / 2 + 4.6} y={(P.jia[1] + P.yi[1]) / 2 + 4.4} size={2.8} color={NEAR_C} o={shift * (1 - glide)}>
           一段位移
         </T>
+        <T x={ox + UNIT_R * Math.cos(0.45) + 8} y={oy - UNIT_R * Math.sin(0.45)} size={2.4} color={FAINT} o={enter(t, b.unit, 0.5)}>
+          缩到一样长
+        </T>
         <T x={84} y={14.6} size={2.8} color={NEAR_C} o={enter(t, b.calc, 0.4)}>
           乙，减甲，加丙
         </T>
         <T x={78} y={9.6} size={2.8} color={MUTED} o={enter(t, b.nearestChar - 0.3, 0.6)}>
           其余的字里，余弦最大的那个
         </T>
-        <T x={66} y={52.4} size={2.6} color={MUTED} o={enter(t, b.nearestChar + 0.4, 0.6)}>
+        <T x={82} y={52.4} size={2.6} color={MUTED} o={enter(t, b.nearestChar + 0.4, 0.6)}>
           余弦最大，就是夹角最小
         </T>
-        <T x={3} y={14} size={2.4} anchor="start" color={MUTED} o={enter(t, b.paperW + 0.6, 0.5)}>
+        <T x={97} y={4.5} size={2.4} anchor="end" color={MUTED} o={enter(t, b.paperW + 0.6, 0.5)}>
           示意：二维草图，不是真实向量
         </T>
       </Scene>
