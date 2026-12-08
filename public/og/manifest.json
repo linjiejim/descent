@@ -7,7 +7,7 @@
    "summary": "先玩一个只会接下一个字的小模型，再看全课怎么走。",
    "meta": [
     "2 节课",
-    "约 10 分钟"
+    "约 15 分钟"
    ]
   },
   "/learn/start/play": {
@@ -19,22 +19,94 @@
     "约 5 分钟"
    ]
   },
+  "/learn/start/map": {
+   "kicker": "从这里开始 · 第 2 课",
+   "title": "全课地图",
+   "summary": "从一条直线到 Agent，全课分成哪几段，每一段为什么排在那里。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
   "/learn/math": {
    "kicker": "预备 · 数学补给",
    "title": "数学补给",
    "summary": "向量、矩阵、导数、概率、对数、统计和高维空间：后面用到的数学，在这里一节补一个。",
    "meta": [
     "8 节课",
-    "约 64 分钟"
+    "约 80 分钟"
    ]
   },
   "/learn/math/vectors": {
    "kicker": "数学补给 · 第 1 课",
    "title": "向量与点积",
-   "summary": "两个向量有多像，怎么用点积把相似程度算成一个数。",
+   "summary": "两个向量有多像，怎么算成一个数：点积、长度和余弦相似度。",
    "meta": [
     "入门",
-    "约 8 分钟"
+    "约 10 分钟"
+   ]
+  },
+  "/learn/math/matrices": {
+   "kicker": "数学补给 · 第 2 课",
+   "title": "矩阵",
+   "summary": "矩阵怎么一次变换一整批向量，两步变换怎么合成一个矩阵。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/math/derivatives": {
+   "kicker": "数学补给 · 第 3 课",
+   "title": "导数",
+   "summary": "站在一点上，导数的正负说明往哪边挪一小步函数值会变小；导数为零的地方不一定最低。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/math/chain-rule": {
+   "kicker": "数学补给 · 第 4 课",
+   "title": "偏导、梯度与链式法则",
+   "summary": "只动一个旋钮时的斜率是偏导，排在一起是梯度；函数一层套一层时，各层的斜率相乘。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/math/probability": {
+   "kicker": "数学补给 · 第 5 课",
+   "title": "概率与分布",
+   "summary": "怎么把「不确定」写成数字：概率和分布、条件概率，以及最大似然。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/math/logs-entropy": {
+   "kicker": "数学补给 · 第 6 课",
+   "title": "对数、信息量与交叉熵",
+   "summary": "用对数量出一件事有多意外，再给「猜得准不准」打分。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/math/statistics": {
+   "kicker": "数学补给 · 第 7 课",
+   "title": "抽样与估计",
+   "summary": "从一把样本推断整体：估计会散开多少，置信区间说的是什么，抽偏了为什么加样本也没用。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/math/high-dimensions": {
+   "kicker": "数学补给 · 第 8 课",
+   "title": "高维空间的直觉",
+   "summary": "随机的两个方向几乎互相垂直，随机撒的点远近差不多：高维和纸上的直觉哪里不一样。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
    ]
   },
   "/learn/fit": {
@@ -49,7 +121,7 @@
   "/learn/fit/model": {
    "kicker": "模型、损失与梯度下降 · 第 1 课",
    "title": "模型就是带旋钮的函数",
-   "summary": "模型是一个带参数的函数，学习就是在改这些参数。",
+   "summary": "模型是一个带参数的函数，学习改的是参数的值。",
    "meta": [
     "入门",
     "约 10 分钟"
@@ -73,6 +145,15 @@
     "约 10 分钟"
    ]
   },
+  "/learn/fit/sgd": {
+   "kicker": "模型、损失与梯度下降 · 第 4 课",
+   "title": "小批量与随机性",
+   "summary": "每步只用一小批数据估计梯度：平均下来不偏，代价是噪声；快到谷底要让学习率变小才停得稳。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
   "/learn/generalize": {
    "kicker": "一 · 机器怎么学",
    "title": "分类与泛化",
@@ -80,6 +161,51 @@
    "meta": [
     "5 节课",
     "约 50 分钟"
+   ]
+  },
+  "/learn/generalize/classification": {
+   "kicker": "分类与泛化 · 第 1 课",
+   "title": "从数字到类别",
+   "summary": "用 softmax 把分数变成概率，再用交叉熵衡量分类得准不准。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/generalize/decision-boundary": {
+   "kicker": "分类与泛化 · 第 2 课",
+   "title": "决策边界与特征",
+   "summary": "一条直线分不开时，换一种特征表示就可能分开。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/generalize/overfitting": {
+   "kicker": "分类与泛化 · 第 3 课",
+   "title": "过拟合",
+   "summary": "模型把训练数据背了下来，换一批新数据就错得很多。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/generalize/regularization": {
+   "kicker": "分类与泛化 · 第 4 课",
+   "title": "正则化与容量",
+   "summary": "模型容量该多大：偏差、方差的取舍，以及双下降现象。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/generalize/train-val-test": {
+   "kicker": "分类与泛化 · 第 5 课",
+   "title": "怎么算学会了",
+   "summary": "数据怎么分成训练、验证、测试三份，准确率什么时候会骗人，数据泄漏又怎么发现。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
    ]
   },
   "/learn/classic": {
@@ -91,6 +217,33 @@
     "约 30 分钟"
    ]
   },
+  "/learn/classic/trees": {
+   "kicker": "不一定要神经网络 · 第 1 课",
+   "title": "决策树与集成",
+   "summary": "表格数据上树模型为什么常常更好，集成又怎么让它更稳。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/classic/unsupervised": {
+   "kicker": "不一定要神经网络 · 第 2 课",
+   "title": "没有标签也能学",
+   "summary": "没有标签时，k-means 把离得近的点分成组，主成分分析找方差最大的方向，把数据压成几个数。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/classic/which-model": {
+   "kicker": "不一定要神经网络 · 第 3 课",
+   "title": "什么时候不需要深度学习",
+   "summary": "按有没有现成的规则、数据是表格还是原始信号、数据有多少，判断先试哪一类方法，再在留出的数据上检验。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
   "/learn/neurons": {
    "kicker": "二 · 神经网络",
    "title": "从神经元到网络",
@@ -98,6 +251,33 @@
    "meta": [
     "3 节课",
     "约 30 分钟"
+   ]
+  },
+  "/learn/neurons/neuron": {
+   "kicker": "从神经元到网络 · 第 1 课",
+   "title": "一个神经元在算什么",
+   "summary": "神经元先做加权求和，再过一道门（激活函数）；用这节课的几种门，一个神经元只能用一条直线分出两边。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/neurons/nonlinearity": {
+   "kicker": "从神经元到网络 · 第 2 课",
+   "title": "为什么要非线性",
+   "summary": "没有激活函数，多层线性层叠起来只等于一层；层间加一道 ReLU，边界才能弯。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/neurons/depth": {
+   "kicker": "从神经元到网络 · 第 3 课",
+   "title": "宽度与深度",
+   "summary": "ReLU 网络把输入空间切成一块块：加宽是多切几刀，加深是把空间折起来再切。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
    ]
   },
   "/learn/training": {
@@ -109,6 +289,51 @@
     "约 50 分钟"
    ]
   },
+  "/learn/training/autograd": {
+   "kicker": "把网络训练起来 · 第 1 课",
+   "title": "计算图",
+   "summary": "前向时把计算记成一张图，再反向走一遍，就得到每个参数的导数。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/training/backprop": {
+   "kicker": "把网络训练起来 · 第 2 课",
+   "title": "反向传播",
+   "summary": "输出错了，沿计算图倒着走一遍，算出每个参数该负多大责任。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/training/optimizers": {
+   "kicker": "把网络训练起来 · 第 3 课",
+   "title": "优化器",
+   "summary": "在狭长的山谷里比较动量、Adam 和 AdamW 各补了什么，再看权重衰减该放在哪。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/training/deep-nets": {
+   "kicker": "把网络训练起来 · 第 4 课",
+   "title": "深了为什么难训",
+   "summary": "梯度消失和爆炸怎么出现，初始化、归一化和残差连接各解决什么。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/training/debugging": {
+   "kicker": "把网络训练起来 · 第 5 课",
+   "title": "训练诊断",
+   "summary": "从 loss 曲线的起点、形状和两条线的关系诊断训练问题，再救一个网络。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
   "/learn/representations": {
    "kicker": "二 · 神经网络",
    "title": "学到的表示",
@@ -116,6 +341,42 @@
    "meta": [
     "4 节课",
     "约 40 分钟"
+   ]
+  },
+  "/learn/representations/embeddings": {
+   "kicker": "学到的表示 · 第 1 课",
+   "title": "把意思变成坐标",
+   "summary": "字向量怎么从身边的字里学出来，向量加减在这份唐诗字向量上灵不灵。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/representations/cnn": {
+   "kicker": "学到的表示 · 第 2 课",
+   "title": "卷积",
+   "summary": "图像用共享的小卷积核扫描：参数少，图挪了，特征图也跟着挪。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/representations/rnn": {
+   "kicker": "学到的表示 · 第 3 课",
+   "title": "循环网络",
+   "summary": "一边读一边更新状态，读得越长，早先的信息越容易丢。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/representations/seq2seq": {
+   "kicker": "学到的表示 · 第 4 课",
+   "title": "瓶颈与注意力的由来",
+   "summary": "只把编码器最后的隐状态交给解码器，长句可能卡在这个瓶颈；Bahdanau 等人让解码器每一步回看原文。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
    ]
   },
   "/learn/tokens": {
