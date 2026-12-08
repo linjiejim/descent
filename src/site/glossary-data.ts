@@ -7,11 +7,11 @@ import type { GlossaryEntry } from "jim-learn/kit/config"
  */
 export const GLOSSARY: GlossaryEntry[] = [
   // ---- 1.1 模型、损失与梯度下降（fit）· model ----
-  { term: "模型", en: "Model", text: "一个带参数的函数：用输入按写好的式子算出输出，输入和输出可以各是一个数，也可以各是一组。式子里能调的数是参数，像旋钮；按固定的结构训练时，学习改的是参数的值，式子不变。", lesson: "fit/model" },
-  { term: "函数", en: "Function", text: "旋钮定下以后，每个允许的输入都只对应一个输出。比如直线 ŷ = wx + b：给一个 x，就算出一个 ŷ。", lesson: "fit/model" },
+  { term: "模型", en: "Model", text: "用输入给出预测或其他结果的计算规则。输入和结果都可以是一个数或一组数。这一节用带参数的函数做模型，训练时调参数的值。", lesson: "fit/model" },
+  { term: "函数", en: "Function", text: "每个允许的输入都恰好对应一个输出。比如直线 ŷ = wx + b，固定 w 和 b 后，给一个 x 就有一个对应的 ŷ。", lesson: "fit/model" },
   { term: "预测", en: "Prediction, ŷ", text: "模型对一个输入算出的输出。在直线这个例子里，它是对点的真实值 y 的猜测，写作 ŷ，读作「y 帽」。", lesson: "fit/model" },
-  { term: "参数", en: "Parameter", text: "模型的式子里能调的数，像旋钮。直线 ŷ = wx + b 有两个：w 是 x 增加 1 时预测的变化量，b 是 x = 0 时的预测。训练时改的就是参数的值。", lesson: "fit/model" },
-  { term: "学习", en: "Learning, training", text: "也叫训练：用数据把模型的参数一步步调到合适的值。在这节的实验里，数据不动，式子不变，改的只是参数的值，学完的直线里没有多出写好的规则。", lesson: "fit/model" },
+  { term: "参数", en: "Parameter", text: "模型的式子里能调的数，像旋钮。直线 ŷ = wx + b 有两个：w 是 x 增加 1 时预测的变化量，b 是 x = 0 时的预测。在这节的实验里，训练只改这两个参数的值。", lesson: "fit/model" },
+  { term: "学习", en: "Learning, training", text: "用数据得到或改进模型的过程，也叫训练。在这节的实验里，学习是用数据一步步改 w 和 b 的值。", lesson: "fit/model" },
   { term: "线性回归", en: "Linear regression", text: "给每个输入配一个权重，把各项乘积相加，再加一个偏置，作为预测。用数据去找这些权重和偏置，就是这里的线性回归。只有一个输入时就是一条直线 ŷ = wx + b。", lesson: "fit/model" },
   // ---- end fit/model ----
   // ---- 1.1 模型、损失与梯度下降（fit）· loss ----

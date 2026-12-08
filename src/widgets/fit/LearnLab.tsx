@@ -32,8 +32,8 @@ export function learnNote({ data, step, deleted }: LearnState): { tone: "neutral
   const run = RUNS[data]
   const now = run[step]
   const ask = `x = ${PROBE_X} 时的预测`
-  if (deleted && step === 0) return { tone: "warn", text: `点拿走了（模拟），学不了：学习要靠这些点来拧旋钮。现在旋钮在起点 A，${ask}是 ${f3(predict(now, PROBE_X))}：算预测只用 x、式子和 w、b，w、b 回到了起点，预测跟着回到了起点。` }
-  if (deleted) return { tone: "neutral", text: `点拿走了（模拟），模型照样给出预测：${ask}还是 ${f3(predict(now, PROBE_X))}。算预测只用 x、式子 ŷ = w·x + b 和 w、b 两个数；没有点，就没法再往下学。` }
+  if (deleted && step === 0) return { tone: "warn", text: `点拿走了（模拟），回放已停用。现在旋钮在起点 A，${ask}是 ${f3(predict(now, PROBE_X))}。算预测只用 x、式子和当前的 w、b。` }
+  if (deleted) return { tone: "neutral", text: `点拿走了（模拟）。${ask}还是 ${f3(predict(now, PROBE_X))}。算预测只用 x、式子 ŷ = w·x + b 和 w、b 两个数。` }
   if (step === 0) return { tone: "neutral", text: `还没学：旋钮在起点 A，w = ${f3(START.w)}、b = ${f3(START.b)}。按「开始学习」，盯住哪些数在变、哪些不变。` }
   if (step < LEARN.steps) return { tone: "neutral", text: `学到第 ${step} 步：w 和 b 在一步步变；点一个没动，式子还是 ŷ = w·x + b。` }
   const end = `学完了，${LEARN.steps} 步。w 从 ${f3(START.w)} 变成 ${f3(now.w)}，b 从 ${f3(START.b)} 变成 ${f3(now.b)}；点没动，式子没变。`
@@ -109,7 +109,7 @@ export function LearnLab() {
       actions={
         <Source
           kind="live"
-          detail={`页面载入时，你的浏览器先用课程引擎把三组点各 ${LEARN.steps} 步都算好，按键只是按每秒 ${STEPS_PER_SECOND} 步回放。每一步做四件事（后面两节讲）：按 ŷ = w·x + b 算预测，把预测和点差多少合成一个数，算出往哪边拧，把 w、b 各拧一下；引擎里依次叫 Linear、mse、backward、sgdStep。学习率是每一步拧多少的系数，这里取 ${LEARN.lr}，起点是 A。三组点的 x 相同，y 都是用固定随机种子生成的：这 ${N} 个点是直线 y = 1.5x + 0.5 加噪声，往下斜的点是 y = −1.2x + 4.4 加噪声，弯的点是一条抛物线加噪声。`}
+          detail={`页面载入时，你的浏览器先用课程引擎把三组点各 ${LEARN.steps} 步都算好。按「开始学习」后，每秒回放 ${STEPS_PER_SECOND} 步。每一步做四件事：按 ŷ = w·x + b 算预测，把整批点的误差合成一个数，算出梯度，再用它更新 w 和 b（Linear、mse、backward、sgdStep）。从起点 A 出发，每步用学习率 ${LEARN.lr} 乘上梯度的大小，算出拧多少。三组点的 x 相同，y 都是用固定随机种子生成的：这 ${N} 个点是直线 y = 1.5x + 0.5 加噪声，往下斜的点是 y = −1.2x + 4.4 加噪声，弯的点是一条抛物线加噪声。`}
         />
       }
     >

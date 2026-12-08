@@ -4,8 +4,8 @@
  * two numbers, the curved points cannot be fitted by any line, and every number the text quotes is the one the
  * experiments show. Facts: docs/facts/fit/model.md.
  */
-import { describe, expect, it } from "vitest"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { describe, expect, it, vi } from "vitest"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { BEST, LANDSCAPE, N, XS, YS } from "./descent"
 import { f3 } from "./format"
 import { KnobLab, knobNote } from "./KnobLab"
@@ -258,7 +258,7 @@ describe("让机器自己拧", () => {
     expect(end).toContain("就是这两个数")
     expect(learnNote({ data: "down", step: LEARN.steps, deleted: false }).text).toContain("w 是负的")
     expect(learnNote({ data: "curve", step: LEARN.steps, deleted: false }).text).toContain("贴不上")
-    expect(learnNote({ data: "main", step: 0, deleted: true }).text).toContain("学不了")
+    expect(learnNote({ data: "main", step: 0, deleted: true }).text).toContain("回放已停用")
     const gone = learnNote({ data: "main", step: LEARN.steps, deleted: true }).text
     expect(gone).toContain("还是 3.502")
   })
@@ -283,10 +283,26 @@ describe("让机器自己拧", () => {
   })
 
   it("拿走这些点 then 回到起点: the reading holds, then goes back to the start line's", () => {
-    const { container } = render(<LearnLab />)
-    const text = () => container.textContent ?? ""
-    fireEvent.click(screen.getByRole("switch", { name: "拿走这些点" }))
-    expect(text()).toContain("模拟")
-    cleanup()
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] })
+    try {
+      render(<LearnLab />)
+      const prediction = () => screen.getByText("x = 2 时的预测", { exact: true }).parentElement?.textContent
+      fireEvent.click(screen.getByRole("button", { name: "开始学习" }))
+      act(() => vi.advanceTimersByTime(4100))
+      expect(prediction()).toContain("3.502")
+
+      const takeAway = screen.getByRole("switch", { name: "拿走这些点" })
+      fireEvent.click(takeAway)
+      expect(takeAway.getAttribute("aria-checked")).toBe("true")
+      expect(prediction()).toContain("3.502")
+
+      fireEvent.click(screen.getByRole("button", { name: "回到起点" }))
+      expect(takeAway.getAttribute("aria-checked")).toBe("true")
+      expect(prediction()).toContain("1.500")
+    } finally {
+      cleanup()
+      vi.runOnlyPendingTimers()
+      vi.useRealTimers()
+    }
   })
 })

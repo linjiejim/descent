@@ -8,8 +8,8 @@
 
 | # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 机器学习里的模型是一个程序，它的行为由一些能调的数（参数）决定，这些参数像能拧的旋钮；参数定下来，这个程序就叫模型；拧旋钮能得到的全部输入输出关系叫一个模型族；用数据去拧旋钮的程序叫学习算法；训练是让数据把旋钮一步步引向有用的值的循环。**范围**：这是「按固定结构、只训练参数」的模型的定义；近邻法训练时保留样本（scikit-learn 近邻页：「they simply "remember" all of its training data」），BatchNorm 训练中还更新不是可学习参数的运行统计量（PyTorch BatchNorm2d 文档：「during training this layer keeps running estimates of its computed mean and variance」）。课文里「学习改的只有参数的值」都限于这个实验（固定式子、只训练 w、b） | 定论 | Zhang 等，*Dive into Deep Learning*，Introduction › A Motivating Example，<https://d2l.ai/chapter_introduction/index.html>：「adjustable numerical parameters, which act like knobs that we can turn」「Once the parameters are fixed, we call the program a _model_;」「the set of all mappings reachable by turning the knobs is a model family」「the meta-program that adjusts the knobs using data is a learning algorithm」「_Training_ is the iterative loop by which data guide the knobs toward useful values」 | 开 | 课题（标题）；片子 `io`、`knobs`、`param`、`learn`；正文开头、细究「两个数装不下这些点」里转述 d2l 的一段；小结；术语「模型」「参数」「学习」 |
-| 2 | 模型用输入算出输出（一个输入输出关系）；输入和输出可以各是一个数，也可以各是一组：直线课里两者都是一个数；语言模型的输入是一串字，输出是下一个字（由它算出的一组概率再取样得到）。「预测是对 y 的估计」只对本课直线（有监督回归）这一例成立 | 定论 | 第 1 条（「mappings」）；d2l §2.1.1.2：有监督模型是「a parameterized family of functions mapping features to predictions」（<https://d2l.ai/chapter_linear-regression/linear-regression.html>）；GPT-3 论文摘要「an autoregressive language model」（<https://arxiv.org/abs/2005.14165>）；仓库 `src/engine/sampling.ts`（由一组概率取样出下一个字） | 开 | 片子 `io`、`pred`、`predname`；第 1 章 `why`；术语「模型」「预测」 |
+| 1 | 机器学习里的模型是一个程序，它的行为由一些能调的数（参数）决定，这些参数像能拧的旋钮；参数定下来，这个程序就叫模型；拧旋钮能得到的全部输入输出关系叫一个模型族；用数据去拧旋钮的程序叫学习算法；训练是让数据把旋钮一步步引向有用的值的循环。**范围**：这是「按固定结构、只训练参数」的模型的定义；近邻法训练时保留样本（[scikit-learn 近邻文档 §1.6.2](https://scikit-learn.org/stable/modules/neighbors.html#nearest-neighbors-classification)），BatchNorm 训练中还更新不是可学习参数的运行统计量（[PyTorch BatchNorm2d](https://docs.pytorch.org/docs/2.15/generated/torch.nn.BatchNorm2d.html) 的默认设置及 [Buffer 文档](https://docs.pytorch.org/docs/2.15/generated/torch.nn.parameter.Buffer.html)）。课文里「学习改的只有参数的值」都限于这个实验（固定式子、只训练 w、b） | 定论 | Zhang 等，*Dive into Deep Learning*，Introduction › A Motivating Example，<https://d2l.ai/chapter_introduction/index.html>：「adjustable numerical parameters, which act like knobs that we can turn」「Once the parameters are fixed, we call the program a _model_;」「the set of all mappings reachable by turning the knobs is a model family」「the meta-program that adjusts the knobs using data is a learning algorithm」「_Training_ is the iterative loop by which data guide the knobs toward useful values」 | 开 | 课题（标题）；片子 `io`、`knobs`、`param`、`learn`；正文开头、细究「只凭两个数，无法唯一还原这批点」里转述 d2l 的一段；小结；术语「模型」「参数」「学习」 |
+| 2 | 模型用输入算出输出（一个输入输出关系）；输入和输出可以各是一个数，也可以各是一组：直线课里两者都是一个数；语言模型的输入是一串字，输出是下一个字（由它算出的一组概率再取样得到）。「预测是对 y 的估计」只对本课直线（有监督回归）这一例成立 | 定论 | 第 1 条（「mappings」）；d2l §2.1.1.2：有监督模型是「a parameterized family of functions mapping features to predictions」（<https://d2l.ai/chapter_linear-regression/linear-regression.html>）；[GPT-3 论文](https://arxiv.org/abs/2005.14165)摘要和 §2.1；仓库 `src/engine/sampling.ts`（由一组概率取样出下一个字） | 开 | 片子 `io`、`pred`、`predname`；第 1 章 `why`；术语「模型」「预测」 |
 | 3 | 函数：每个允许的输入，恰好对应一个输出。可以用公式、表、图来给出，本课用的是式子 | 定论（定义） | OpenStax *Calculus Volume 1* §1.1 Review of Functions（<https://openstax.org/books/calculus-volume-1/pages/1-1-review-of-functions>）：「A function f consists of a set of inputs, a set of outputs, and a rule for assigning each input to exactly one output.」；同页：函数可以用表、图或公式表示（一手教材）。次要参考：Wikipedia「Function (mathematics)」首句 | 开 | 片子 `func`、`funcdef`；正文；术语「函数」 |
 | 4 | 线性回归：用输入的仿射组合（各输入乘权重相加，再加一个数）做预测；一个输入时 $\hat y = wx + b$；w 叫权重，b 叫偏置（也叫 offset、intercept）；b 是所有输入为 0 时的预测；严格说这是仿射函数（线性函数加一个常数）；找最好的预测就是找参数 | 定论 | d2l §2.1 Linear Regression：「where the prediction is an affine combination of the inputs」；§2.1.1.2 The Linear Model：「are the weights, and b is the bias (also called the offset or intercept).」「Each weight sets the marginal influence of its feature」「the bias b anchors the prediction when all features are zero」「is an affine function of the features (a linear map plus a constant translation)」「Searching for the best linear predictor now reduces to finding the parameters」 | 开 | 正文细究「斜率、截距和线性回归」；术语「线性回归」 |
 | 5 | w 和 b 是模型的参数，由训练（优化）学出来；框架里线性层的 weight、bias 就是可学习的参数 | 定论 | d2l §2.1.2.3：「w and b are model parameters learned by optimization」；PyTorch 2.15 `nn.Linear` 文档，<https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html>：「Applies an affine linear transformation to the incoming data.」「the learnable weights of the module」「the learnable bias of the module」 | 开 | 片子 `param`；正文；小结 |
@@ -24,15 +24,14 @@
 | 14 | 弯的 12 个点（同样的 x，y = 1.6(x − 1.5)² + 0.8 加标准差 0.15 的正态噪声，种子 12，取两位小数）：不管 w、b 取什么，总有一个点和直线竖着差 1.5528 以上（课文写「1.55 以上」）；有一条直线正好做到 1.5528，三个点和它都差这么多；学 200 步得到的直线（w = 0.085、b = 1.749）最远的点差得更多 | 定论 | 推导 C；`model.ts` 的 `bestWorstGap`、`minimaxLine`、`CURVE_GAP`；测试用细网格和整张图的粗网格核对没有直线做得更好 | 推导 | 片子 `straight`、`gap`；正文「代价和失效方式」；实验二的 `LabNote` |
 | 15 | 学习只在式子能画出的那些直线里挑（模型族）；直线是直的，弯不了 | 定论 | 第 1 条（模型族是拧旋钮能得到的全部输入输出关系，学习算法拧的是旋钮）；推导 A | 开 | 片子 `shape`、`choose`；正文；小结 |
 | 16 | 线性模型表达不了很多关系；多层感知机在中间插入隐藏层来克服这个限制。**条件**：隐藏层之间要有非线性（激活函数）；只有乘权重、加偏置的层叠起来，仍合成一个仿射变换（后面讲神经网络时换「能画弯线的式子」） | 定论 | d2l §4.1 Multilayer Perceptrons（<https://d2l.ai/chapter_multilayer-perceptrons/mlp.html>）：「Yet many real relationships are non-monotonic」「overcomes both limitations by inserting one or more hidden layers that transform raw inputs」；§4.1.2.2：「Substituting H into the output equation collapses the two layers back into a single affine transformation」「Without a nonlinearity, stacking any number of fully connected layers never expands the family of functions beyond a single linear layer」；课程大纲 2.1（`neurons`）| 开 | 片子 `choose`（「后面几章会换」）；正文「代价和失效方式」 |
-| 17 | 很多组不同的点学出同一对 w、b：给 y 加上一组和为 0、又和 x 不相关的挪动，最小二乘的直线不变。课文用的那组按一条抛物线挪（两头往上、中间往下），最多挪 1.226；从起点 A 学 200 步，得到的 w、b 和原来一样（到三位小数）。所以**只凭 w、b，无法唯一还原这批点**（只说这套拟合；不能推到「大模型记不住训练原文」：Carlini 等在 GPT-2 的输出里确认了数百段训练原文，USENIX Security 2021，<https://www.usenix.org/system/files/sec21-carlini-extracting.pdf> §1、§4） | 定论 | 推导 D；`model.ts` 的 `sameLineOtherData`；`model.test.tsx` | 推导 | 正文细究「两个数装不下这些点」 |
-| 18 | GPT-3：Brown 等 2020 年的论文 *Language Models are Few-Shot Learners*（arXiv 2005.14165，v1 2020-05-28）里的模型，1750 亿（175 billion）个参数；参数指可训练的参数（§2.1、表 2.1 的 nparams：「Here nparams is the total number of trainable parameters」；论文 <https://arxiv.org/abs/2005.14165>）；结构是作者定的（沿用 GPT-2 的模型和结构，改了注意力的稀疏模式），训练出参数的值 | 定论 | 摘要：「we train GPT-3, an autoregressive language model with 175 billion parameters」；§2.1 Model and Architectures：「We use the same model and architecture as GPT-2 [RWC+ 19], including the modified initialization, pre-normalization, and reversible tokenization described therein, with the exception that we use alternating dense and locally banded sparse attention patterns」「Here nparams is the total number of trainable parameters」 | 开 | 片子 `big`、`gpt`；正文细究 |
-| 19 | 大模型也是「写好的计算 + 很多参数」，训练改的是参数的值 | 定论 | 第 1 条（d2l 的框架适用于书里所有模型）；第 18 条（GPT-3 的结构是写定的，参数是训练出来的） | 开 | 片子 `big`、`gpt`；正文细究；第 4 章 `why` |
+| 17 | 很多组不同的点学出同一对 w、b：给 y 加上一组和为 0、又和 x 不相关的挪动，最小二乘的直线不变。课文用的那组按一条抛物线挪（两头往上、中间往下），最多挪 1.226；从起点 A 学 200 步，得到的 w、b 和原来一样（到三位小数）。所以**只凭 w、b，无法唯一还原这批点**（只说这套拟合；不能推到「大模型记不住训练原文」：Carlini 等在 GPT-2 的输出里确认了数百段训练原文，USENIX Security 2021，<https://www.usenix.org/system/files/sec21-carlini-extracting.pdf> §1、§4） | 定论 | 推导 D；`model.ts` 的 `sameLineOtherData`；`model.test.tsx` | 推导 | 正文细究「只凭两个数，无法唯一还原这批点」 |
+| 18 | GPT-3：Brown 等 2020 年的论文 *Language Models are Few-Shot Learners*（arXiv 2005.14165，v1 2020-05-28）里的模型，1750 亿（175 billion）个参数；参数指可训练的参数（§2.1 将表 2.1 的 nparams 定义为可训练参数总数）；结构是作者定的（沿用 GPT-2 的模型和结构，改了注意力的稀疏模式），训练出参数的值 | 定论 | 摘要：「we train GPT-3, an autoregressive language model with 175 billion parameters」；[Brown 等，2020，§2.1 和表 2.1](https://arxiv.org/pdf/2005.14165#page=8)（GPT-3 175B 行） | 开 | 片子 `big`、`gpt`；正文细究 |
+| 19 | GPT-3 的计算结构先定好，训练会调整可训练参数的值 | 定论 | 第 18 条 | 开 | 片子 `gpt`、`gpt2`；正文细究 |
 | 20 | 数据外面模型照样给出数：12 个点的 x 在 0.16 到 2.91 之间，学好的直线在 x = 10 处给出 1.473 × 10 + 0.556 = 15.286；这些点里没有 x 这么大的，核对不了 | 定论 | `model.ts` 的 `X_SPAN`、`FAR_X`；推导 A | 推导 | 正文「代价和失效方式」 |
 | 21 | 比较两条直线谁更好，要先把「错了多少」变成一个数（损失）；下一节讲损失，再下一节讲梯度下降怎么一步步让它变小 | 定论 | [loss.md](loss.md) 第 2 条；[fit.md](../fit.md) 第 1 条；课程大纲 1.1 的顺序 | 开 | 片子 `next`；正文「代价和失效方式」、细究 |
 | 22 | 回想题：《先玩五分钟》（`start/play`）里的模型只会接下一个字：每一步看着前面的字，给出下一个字。**现状**：`start/play.mdx` 目前还是占位课文，大纲只证明计划做接字实验；片子开头已改成自足的讲法（「先看一个你可能见过的模型」），不依赖读者玩过。回想题按大纲出，`start/play` 合并后要对一遍 | 定论 | 课程大纲 `start/play`「一个只会接下一个字的模型是什么样」 | 开 | 回想题；片子 `hook`（按大纲出，`start/play` 合并后要对一遍） |
 | 23 | 实验一的数：起点 A (−1, 3.5)，x = 2 时预测 −1 × 2 + 3.5 = 1.5；滑条范围 w −2 到 5、b −3.5 到 4.5（和损失一节同一张图的范围），x 0 到 3.2 | 定论 | `model.ts` 的 `START`、`X_RANGE`；`loss.ts` 的 `W_RANGE`、`B_RANGE` | 推导 | 实验一 |
 | 24 | 片子第 5 章拧过的两个位置 (0.9, 0.6)、(−0.7, 2.9) 和学出来的那条直线，最远的点都差得比 1.5528 多（画面上显示当场算出的差） | 定论 | `Film.tsx` 的 `FILM_NUMBERS.wanderWorst`；`film.test.ts` | 推导 | 片子 `gap` 的画面 |
-
 | 25 | 屏幕上的其他数，出处：(a) 第 1 章示例点 x = 2.16、y = 4.11（`XS[8]`、`YS[8]`，取两位）；(b) 第 4 章「示意：这里只画了 176 个」，22 列 × 8 行，是**示意的选择**，不是任何模型的真实参数个数；(c) 第 6 章手拧到 (1.5, 0.55)，是演示动作，不是学出来的值；(d) 第 5 章「差最多的点」的读数（学出来的线约 1.99，两处试探 2.34 附近、最后 1.55）是按屏幕上那条线**当场算**的动态读数，函数是 `Film.tsx` 的 `worstOf`，学出的线 w = 0.085、b = 1.749 对应 1.9877，最后一条（w ≈ 0.058、b ≈ 2.188）对应下界 1.5528 | 定论 | 修订时重算：学出来的弯点线最大竖差 1.987677；`minimaxLine` = (0.0582, 2.1879)，最大竖差 1.552818 | 推导 | 片子第 1、4、5、6 章画面 |
 | 26 | 屏幕和课文的显示精度：片子取两位小数（1.47、0.56），页面取三位（1.473、0.556），计算用的是 Float32 引擎保留的全部位数。实验一滑条的 w、b、x 是两位小数，乘积 + b 显示三位，有舍入时页面用「≈」（如 1.23 × 1.23 + 0.50 = 2.0129 显示为 ≈ 2.013） | 定论 | 修订时重算：1.23 × 1.23 + 0.50 = 2.0129 | 推导 | 实验一、课文、片子字幕 |
 | 27 | x = 10 处的数 15.286 是**直接代入学好的式子**算出的，实验里没有控件能输入 10（实验一的 x 到 3.2，实验二固定在 2）；数据的 x 范围 0.16–2.91 | 定论 | 修订时重算：1.473006368 × 10 + 0.556183815 = 15.286247 | 推导 | 课文「数据外面」；片子 `outside` |
@@ -57,23 +56,23 @@ $\hat y(x) = wx + b$。(a) $\hat y(x+1) - \hat y(x) = w$。(b) $\hat y(0) = b$�
 
 | 课文、片子、画面里的说法 | 条目 |
 | --- | --- |
-| 模型：带旋钮（参数）的函数；不管多大，都是给输入算出输出 | 1、2、3 |
+| 这节的直线模型用带参数的函数从 x 算出预测 | 1、2、3 |
 | 预测 ŷ = wx + b；预测是模型对 y 的猜测 | 4、5 |
-| x 每大 1 预测大 w；w 为负往下斜；b 是 x = 0 时的预测；拧 w 绕竖轴上那一点转、拧 b 上下平移 | 6 |
+| x 增加 1 时预测的变化量为 w。w 为负时往下斜，b 是 x = 0 时的预测。拧 w 绕竖轴上那一点转，拧 b 上下平移 | 6 |
 | 小测一的算术 | 7 |
 | 片子第 1、2 章的 3、5、1.5 | 8 |
 | 学习也叫训练：把整批点的误差合成一个分数，旋钮一步步拧，目标是把分数降下来（不说每一步都降，也不说每个点都更近） | 1、9 |
 | 在这个实验里，学习改的只有 w、b，点不动，式子不变 | 10、1 |
 | w −1 → 1.473（1.47），b 3.5 → 0.556（0.56）；学到的全部就是两个数 | 11、10 |
-| 预测题：拿走点（模拟），x = 2 的预测不变（约 3.502）；回到起点后变成 1.5；最近的点 1.83、2.16；拿走以后学不了 | 12 |
+| 预测题：拿走点（模拟），x = 2 的预测不变（约 3.502）；回到起点后变成 1.5；最近的点 1.83、2.16。打开开关时停用回放 | 12 |
 | 往下斜的点学出 −1.272、4.547 | 13 |
 | 弯的点：直线怎么拧都贴不上，同一个 x 下总有一个点竖着差 1.55 以上 | 14、15、25 |
 | 学习只在式子画得出的直线里挑；要能弯，换式子（后面几章） | 15、16 |
 | 很多组点学出同一对 w、b，最多挪 1.226 | 17 |
-| GPT-3，2020 年，1750 亿个参数；大模型也是写好的计算加很多参数 | 18、19 |
-| 数据外面：x 在 0.16 到 2.91 之间，x = 10 给出 15.286 | 20 |
+| GPT-3，2020 年，1750 亿个可训练参数。计算结构先定好，训练会调整这些参数 | 18、19 |
+| 数据外面：训练点的 x 在 0.16 到 2.91 之间，x = 10 直接代入式子得约 15.286 | 20、26、27 |
 | 后面两节：先把错了多少变成一个数，再让它变小 | 21 |
-| 实验里学习的做法（梯度下降、0.13、200 步） | 9 |
+| 实验里每步沿梯度的反方向改 w、b，梯度的大小乘学习率就是步长。学习率 0.13，共 200 步 | 9、[fit.md](../fit.md) 第 1 条 |
 | 回想题、片子第一句 | 22 |
 | 线性回归、权重、偏置、仿射 | 4 |
 
