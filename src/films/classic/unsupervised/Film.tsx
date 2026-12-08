@@ -3,7 +3,7 @@ import { trace } from "@/lab/colors"
 import { BAD_START, GOOD_START } from "@/widgets/classic/UnsupNumbers"
 import { GROUP_C, LAB_TITLE as LAB1 } from "@/widgets/classic/KMeansLab"
 import { LAB_TITLE as LAB2 } from "@/widgets/classic/DigitsLab"
-import { COMPONENTS, DIGITS, DIMS, MAP_BOX, SHOWN, SIZE, kept, reconstruct } from "@/widgets/classic/digits"
+import { COMPONENTS, DIGITS, DIMS, FIT_IMAGES, MAP_BOX, SHOWN, SIZE, kept, reconstruct } from "@/widgets/classic/digits"
 import { fLoss, pct0, pct1 } from "@/widgets/classic/format"
 import { DATA, bestOfStarts, boundaries, dist2, run, type KRun, type Pt } from "@/widgets/classic/kmeans"
 import { CLOUD, CLOUD_PCA, CLOUD_SIDE, TWO_CLASSES, dir, lostAcross, meanOf, pca2, shadow, spreadAlong, stretched } from "@/widgets/classic/pca2"
@@ -172,7 +172,7 @@ function kKeys(b: Beats): KKey[] {
   // start 3
   keys.push({ at: b.restart + 0.2, r: BAD, i: 0, dur: 0.6 })
   for (let i = 1; i < BAD.states.length; i++) keys.push({ at: b.runAgain + 0.3 + (i - 1) * 0.3, r: BAD, i, dur: 0.28 })
-  // back to start 1's groups, then the best k = 6
+  // back to start 1's groups, then show the best run for each k
   keys.push({ at: b.several, r: GOOD, i: GOOD.states.length - 1, dur: 0.6 })
   // k = 1…6 in step with the bars: the square shows the same k as the bar that has just risen
   BEST_K.forEach((r, j) => keys.push({ at: b.moreCentres + j * K_STEP, r, i: r.states.length - 1, dur: 0.2 }))
@@ -501,7 +501,7 @@ function ChapterTwo({ t, b, k }: Scene) {
         每个点跟离它最近的中心一组
       </T>
       <T x={58} y={22.4} size={2.5} anchor="start" o={steps * enter(t, b.straight - 0.2, 0.4)}>
-        每段分界：垂直平分线上
+        平面分界在垂直平分线上
       </T>
       <T x={58} y={29.5} size={3.2} weight={600} anchor="start" o={steps * enter(t, b.second - 0.2, 0.4) * active("move")}>
         ② 挪中心
@@ -546,7 +546,7 @@ function Bars({ t, x0, y0, h, w, gap, values, top, colors, show, labels, o }: { 
   )
 }
 
-function ChapterThree({ t, b, still }: Scene) {
+function ChapterThree({ t, b, still, k }: Scene) {
   if (t < b.loss - 0.5 || t > b.digit + 0.5) return null
   const out = 1 - enter(t, b.digit - 0.4, 0.5)
   // the loss chart: the good run's states 1…7
@@ -591,7 +591,7 @@ function ChapterThree({ t, b, still }: Scene) {
         这一次每一步之后的损失
       </T>
       <T x={67} y={16} size={2.5} anchor="start" color={trace.data} o={chartO * during(t, b.whyAssign, b.whyMove - 0.1)}>
-        分：点只换到更近的中心
+        分组：等距时留在原组
       </T>
       <T x={67} y={16} size={2.5} anchor="start" color={trace.second} o={chartO * during(t, b.whyMove, b.neverUp - 0.1)}>
         挪：平均位置让它最小
@@ -685,7 +685,7 @@ function ChapterThree({ t, b, still }: Scene) {
         k={BLOBS.length}
       </T>
       <T x={66} y={6.5} size={2.6} weight={600} color={MUTED} o={kO * (1 - during(t, b.own, b.digit - 0.3, 0.5, 0.4)) * enter(t, b.moreCentres, 0.2)} className="tabular">
-        左图：k = {Math.min(6, Math.max(1, 1 + Math.floor((t - b.moreCentres) / K_STEP + 0.4)))}
+        左图：k = {k?.r.k}
       </T>
       <T x={78} y={50} size={2.6} anchor="middle" color={MUTED} o={kO * enter(t, b.own - 0.1, 0.4)}>
         理论上：每个点自己当中心
@@ -870,7 +870,7 @@ function ChapterFour({ t, b, still }: Scene) {
         每个点只记一个数
       </T>
       <T x={58} y={17.6} size={2.4} anchor="start" color={MUTED} o={during(t, b.position - 0.1, b.lostBit - 0.4)}>
-        落点离平均位置多远
+        沿线坐标，平均位置是 0
       </T>
       <T x={94} y={41.5} size={4.2} weight={600} anchor="end" color={KEEP_C} o={during(t, b.share94 - 0.1, b.lostBit - 0.4)} className="tabular" scale={lerp(1.2, 1, spring(t, b.share94))}>
         约 {FILM_NUMBERS.cloudShare}
@@ -938,7 +938,7 @@ function ChapterFive({ t, b, still }: Scene) {
     f,
   )
   const pcaNow = pca2(pts)
-  const fNow = f >= STRETCH - 0.05 ? String(STRETCH) : f.toFixed(1)
+  const fNow = f === STRETCH ? String(STRETCH) : Math.min(f, STRETCH - 0.1).toFixed(1)
   const careEnd = b.unitWord - 0.6
   const unitsEnd = b.todo1 - 0.6
   return (
@@ -966,8 +966,14 @@ function ChapterFive({ t, b, still }: Scene) {
       <T x={58} y={12} size={2.6} weight={600} anchor="start" o={panel(b.keep2 - 0.1)}>
         只留两个方向：每张图剩 2 个数
       </T>
-      <T x={58} y={16.4} size={2.4} anchor="start" color={MUTED} o={panel(b.map - 0.1)}>
+      <T x={58} y={16.4} size={2.4} anchor="start" color={MUTED} o={Math.max(panel(b.map - 0.1, b.trained - 0.4), panel(b.kept157))}>
         横：第一个数　竖：第二个数
+      </T>
+      <T x={58} y={16.4} size={2.4} anchor="start" color={MUTED} o={panel(b.trained, b.kept157 - 0.4)}>
+        {FIT_IMAGES / 10000} 万张训练图算方向
+      </T>
+      <T x={58} y={22} size={2.5} anchor="start" o={panel(b.tested, b.kept157 - 0.7)}>
+        图中是 {DIGITS.length} 张测试图
       </T>
       <T x={58} y={22} size={2.5} anchor="start" color={KEEP_C} o={panel(b.kept157 - 0.3)} className="tabular">
         这 {DIGITS.length} 张图的方差，留下 <span style={{ fontWeight: 600 }}>{FILM_NUMBERS.kept2}</span>
@@ -1006,13 +1012,13 @@ function ChapterFive({ t, b, still }: Scene) {
         乘了 {fNow} 倍；与横轴夹角 {Math.abs(pcaNow.deg).toFixed(1)}°
       </T>
       <T x={58} y={23} size={2.4} anchor="start" color={MUTED} o={during(t, b.times10 + 0.6, unitsEnd)}>
-        （横竖同一比例，镜头缩小了 {fNow} 倍）
+        横竖等比例缩小 {fNow} 倍
       </T>
       <T x={58} y={28} size={2.5} anchor="start" color={LINE_C} o={during(t, b.hug - 0.1, unitsEnd)}>
         几乎贴着那个坐标轴
       </T>
       <T x={58} y={35} size={2.8} weight={600} anchor="start" o={during(t, b.scale - 0.1, unitsEnd)}>
-        只是单位的差别，就先缩放
+        只是单位不同，可以先缩放
       </T>
     </>
   )

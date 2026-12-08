@@ -255,10 +255,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 1.3 不一定要神经网络（classic）· unsupervised ----
   { term: "无监督学习", en: "Unsupervised learning", text: "只有数据、没有标签（训练时每个样本配着的、要预测的值）时的学习：找数据自己的结构，比如哪些点挤成一团（聚类），用更少的数描述每个点（降维）。", lesson: "classic/unsupervised" },
   { term: "聚类", en: "Clustering", text: "不看标签，把离得近的数据点分到一组。分出来的组没有名字，是什么意思要人对着数据去看。", lesson: "classic/unsupervised" },
-  { term: "k-means", en: "k-means", text: "一种聚类算法：组数 k 事先定好，起点上放 k 个中心（本课的做法是从数据里随机选），然后两步轮流做：每个点跟最近的中心一组，每个中心挪到自己这组的平均位置，直到没有点换组。只要有点换组，组内距离平方和就变小，但停下的地方和起点有关，不一定最低。", lesson: "classic/unsupervised" },
-  { term: "聚类中心", en: "Centroid", text: "k-means 里一组的代表点。起点是数据里随机选的点，之后每次挪中心，都更新为这一组的平均位置。", lesson: "classic/unsupervised" },
+  { term: "k-means", en: "k-means", text: "一种聚类算法：先定组数 k，再放 k 个初始中心。每轮先把点分给最近的中心，再把非空组的中心挪到组内平均位置。组内距离平方和不会上升，停下时的损失与起点有关。", lesson: "classic/unsupervised" },
+  { term: "聚类中心", en: "Centroid", text: "k-means 里一组的代表点。更新时，把非空组的中心移到这组的平均位置。本实验的初始中心从数据里随机选，空组的中心留在原位。", lesson: "classic/unsupervised" },
   { term: "降维", en: "Dimensionality reduction", text: "用更少的数描述每个数据点，同时尽量少丢东西。主成分分析是其中一种。", lesson: "classic/unsupervised" },
-  { term: "主成分分析", en: "Principal component analysis, PCA", text: "依次找数据方差最大、又和前面的方向都垂直的方向（主成分）。每个点只留它在前 k 个方向上的投影，就从原来的维数降到 k 维；固定留几个方向时，留下的方差最多，等价于还原的平方误差最小。不用标签，也不自动缩放各个特征。", lesson: "classic/unsupervised" },
+  { term: "主成分分析", en: "Principal component analysis, PCA", text: "依次找数据方差最大、又和前面的方向都垂直的方向（主成分）。每个点只留它在前 k 个方向上的投影，就降到 k 维。在用来求主成分的那批数据上，固定保留的方向数时，留下的方差最多，等价于还原的平方误差最小。求方向用不到标签，也不会自动缩放各个特征。", lesson: "classic/unsupervised" },
   { term: "主成分", en: "Principal component", text: "主成分分析找出的方向：第一主成分是数据投影上去方差最大的方向，后面每一个都和前面的垂直、在剩下的方向里方差最大。也就是协方差矩阵的特征向量，按特征值从大到小排。", lesson: "classic/unsupervised" },
   // ---- end classic/unsupervised ----
 ]

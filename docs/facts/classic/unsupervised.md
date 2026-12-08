@@ -11,7 +11,7 @@
 - **SK-tree**：scikit-learn 用户指南 1.10「Decision Trees」，<https://scikit-learn.org/stable/modules/tree.html>。
 - **CS229-km**：Andrew Ng，Stanford CS229 讲义「The k-means clustering algorithm」，<https://cs229.stanford.edu/notes2020spring/cs229-notes7a.pdf>（3 页，PDF 全文读过）。
 - **CS229-pca**：Andrew Ng，Stanford CS229 讲义 Part XI「Principal components analysis」，<https://cs229.stanford.edu/notes2020spring/cs229-notes10.pdf>（6 页，PDF 全文读过）。
-- **MNIST**：LeCun、Cortes、Burges 的 MNIST 页面。原址 yann.lecun.com/exdb/mnist 这次连不上（连接被关闭），读的是一份镜像 <https://pranabdas.github.io/drive/datasets/mnist-handwritten-digits/mnist-handwritten-digits.html>，属二手；用到的几个事实另由数据文件本身核过（见第 21 条）。2026-12-08 修订补读：Bottou 的 infimnist 页 <https://leon.bottou.org/projects/infimnist> §1「The examples numbered 0 to 9999 are the standard MNIST testing examples」「10000 to 69999 are the standard MNIST training examples」、§5「a vector of 784 unsigned bytes organized in row major order」「ranging from 0 (white) to 255 (black)」。LeCun 等 1998 年论文 §III.A 这次被 Anubis 拦住打不开，所以不依赖它；「0 是背景、255 是前景」只由镜像和 Bottou 的白/黑支撑，课上只说「0 是背景，1 是最浓的笔画」。课程用的文件是 `scripts/data/corpus/fetch.sh` 从 PyTorch 的镜像下载、带校验和的那四个。
+- **MNIST**：作者的原数据主页连接被关闭。复核打开了 LeCun 等 1998 年论文的镜像，§III.A 说明标准数据集的大小、像素尺寸及灰度来源。Bottou 的 infimnist 页 §1 说明标准训练集和测试集的索引，§5 说明图像的行优先顺序与「0 (white) to 255 (black)」的编码。课程使用的四个文件由 `scripts/data/corpus/fetch.sh` 从 PyTorch 的镜像下载，并由文件头复核数据大小。见第 21 条。[LeCun 等 1998 年论文 §III.A](https://cognitivemedium.com/assets/rmnist/LeCun1998.pdf) · [Bottou 的 infimnist 说明](https://leon.bottou.org/projects/infimnist)
 
 ## 无监督学习、聚类和降维
 
@@ -34,7 +34,7 @@
 | 10 | 本课的实现里，一样近时点留在原来的组，所以有点换组时损失严格下降；分法有限，同一种分法不会出现第二次，这一版一定会停（不推广成一般实现的保证；实现里还有 60 轮上限，核查复算：本课可选的设置都在 19 轮内停） | 定论 | 推导 C（针对 `src/widgets/classic/kmeans.ts` 的写法）。一般情形 SK-clu 2.3.2：「Given enough time, K-means will always converge」；CS229-km 注明理论上可能在损失完全相同的几种分法之间来回，「but this almost never happens in practice」 | 开、推导 | 旁白 `why`，`<Predict>` 的解释，小测 1 第 3 项的提示 |
 | 11 | 停下的地方可能只是局部最低，和起点有关；常见做法是换不同起点多跑几次，留损失最低的 | 定论 | CS229-km：「J is a non-convex function, and so coordinate descent on J is not guaranteed to converge to the global minimum. … one common thing to do is run k-means many times (using different random initial values for the cluster centroids μj). Then, out of all the different clusterings found, pick the one that gives the lowest distortion」；SK-clu 2.3.2：「this may be to a local minimum. This is highly dependent on the initialization of the centroids. As a result, the computation is often done several times, with different initializations of the centroids.」 | 开 | 旁白 `local`、`bad`、`tries`，课文，`<Deeper>`，「哪里会错」 |
 | 12 | k-means++ 是一种让起点彼此离得远一些的起法 | 定论 | SK-clu 2.3.2：「the k-means++ initialization scheme … This initializes the centroids to be (generally) distant from each other」 | 开 | `<Deeper>` |
-| 13 | 中心越多，能降到的最低损失越低（不会升）；每个点自己当中心时损失是 0。所以不能只挑损失最小的 k。「十个起点里最低」随 k 逐项下降是这组三团数据上的实测，理论只保证最低值不升；重复点或已为 0 时可以持平 | 定论 | 推导 F | 推导 | 旁白 `chooseK`，小测 1，`<Deeper>`，「哪里会错」 |
+| 13 | 中心越多，理论最低损失不会升；每个点自己当中心时损失是 0。所以不能只挑损失最小的 k。「十个起点里最低」随 k 逐项下降是这组三团数据上的实测，理论只保证最低值不升；重复点或已为 0 时可以持平 | 定论 | 推导 F | 推导 | 旁白 `chooseK`，小测 1，`<Deeper>`，「哪里会错」 |
 | 14 | k-means 假定组是凸的、各方向差不多的团；对拉长的、形状不规则的组效果差 | 定论 | SK-clu 2.3.2：「Inertia makes the assumption that clusters are convex and isotropic, which is not always the case. It responds poorly to elongated clusters, or manifolds with irregular shapes.」 | 开 | 「哪里会错」（月牙、圆环）、小结 |
 | 15 | 中心一般不是数据里的点，但和数据在同一个空间 | 定论 | SK-clu 2.3.2：「The means are commonly called the cluster "centroids"; note that they are not, in general, points from X, although they live in the same space.」 | 开 | 术语「聚类中心」 |
 
@@ -52,7 +52,7 @@
 
 | # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
 | --- | --- | --- | --- | --- | --- |
-| 21 | MNIST 是手写数字图：训练集 60,000 张、测试集 10,000 张，每张 28 × 28 个像素，按行存，每个像素 0–255，0 是背景（白），255 是前景（黑） | 定论 | MNIST（镜像）：「has a training set of 60,000 examples, and a test set of 10,000 examples.」「the images were centered in a 28x28 image」「Pixels are organized row-wise. Pixel values are 0 to 255. 0 means background (white), 255 means foreground (black).」数据文件本身：`scripts/data/classic/mnist_pca.py` 读文件头，断言幻数 2051、行列 28 × 28，打印 `train (60000, 784), test (10000, 784)` | 开 | 旁白 `digit`，片子第 4 章「每格一个数：0 是白，1 是最黑」（课程把 0–255 除以 255），实验二 |
+| 21 | MNIST 是手写数字图：训练集 60,000 张、测试集 10,000 张，每张 28 × 28 个像素，按行存，0 是背景，255 是最浓的笔画 | 定论 | LeCun 等 1998 年论文 §III.A（数据规模、图像尺寸和灰度），Bottou 的 infimnist §1、§5（划分和像素存储），本地四个 IDX 文件头（图像数、标签数和尺寸） | 开 | 旁白 `digit`、`two`，片子第 4 章和实验二把像素值除以 255 |
 | 22 | 一张 28 × 28 的图是 784 个数，可以看成 784 维空间里的一个点（一个有 784 个数的向量） | 定论 | 推导：28 × 28 = 784；向量是一串有顺序的数（`docs/facts/math/vectors.md` 第 1 条） | 推导 | 旁白 `digit`、`pca`，课文 |
 | 23 | 决策树对一个样本的预测：从根开始，按特征和阈值的规则一问一答往下走，落到哪片叶子就给出那片叶子的结论 | 定论 | SK-tree 1.10：「The goal is to create a model that predicts the value of a target variable by learning simple decision rules inferred from the data features.」页面上 `export_text` 的例子：「\|--- petal width (cm) <= 0.80 / \|   \|--- class: 0 …」，按规则从上往下读到 `class` 那一行 | 开 | `<Recall>`（`classic/trees` 合并后对一遍叫法） |
 
@@ -79,7 +79,7 @@ $\sum\lVert x-\mu\rVert^2=\sum\lVert (x-\bar x)+(\bar x-\mu)\rVert^2=\sum\lVert 
 
 **D. 分界是垂直平分线。** $\lVert x-a\rVert^2=\lVert x-b\rVert^2 \iff -2x\cdot a+\lVert a\rVert^2=-2x\cdot b+\lVert b\rVert^2 \iff 2x\cdot(b-a)=\lVert b\rVert^2-\lVert a\rVert^2$。这是法向量为 $b-a$ 的一条直线（高维时是超平面），中点 $(a+b)/2$ 满足它：$2\cdot\frac{a+b}{2}\cdot(b-a)=\lVert b\rVert^2-\lVert a\rVert^2$。
 
-**E. 每组是凸的一块；k = 2 时两组被一条直线隔开。** 中心 $a$ 管的区域是 $\{x:\lVert x-a\rVert\le\lVert x-c\rVert\ \forall c\}$，由 D 是若干个半平面的交，凸。k = 2 时两组就是这条直线的两侧。实验里两条月牙不能被任何直线严格分开，证据是两个凸包相交：同一条月牙里从 (−2.647, 1.164) 到 (1.002, −0.197) 的线段，与另一条里从 (−1.552, 0.853) 到 (2.900, −1.113) 的线段，交于约 (−0.1324, 0.2261)（交点已手算复验；两个端点各属哪条月牙，以核查的复算为准）。测试里 180 个方向的枚举只当回归检查，不当证明（`unsupervised.test.tsx`「the moons interlock」）。
+**E. 平面上的最近中心区域是凸的。** 中心 $a$ 的最近中心区域是 $\{x:\lVert x-a\rVert\le\lVert x-c\rVert\ \forall c\}$，由 D 是若干个半平面的交，凸。只有两个不同中心时，分界线的两侧各对应一个区域。实验里两条月牙不能被任何直线严格分开，因为两个凸包相交。来源编号 0 的 (−2.647, 1.164) 和 (1.002, −0.197) 连成一段，编号 1 的 (−1.552, 0.853) 和 (2.900, −1.113) 连成另一段。两段在内部相交，交点约 (−0.1324, 0.2261)。测试里的 180 个方向用于回归检查（`unsupervised.test.tsx`「the moons interlock」）。
 
 **F. 最低损失随 k 不升，k = n 时为 0。** 设 $J_k^*$ 是 k 个中心能达到的最低损失，取达到它的中心，再加一个中心放在某个不是中心的数据点 $x$ 上：$x$ 那一项变成 0，其他点可以留在原来的中心，所以 $J_{k+1}^*\le J_k^*-\lVert x-\mu_{c(x)}\rVert^2\le J_k^*$；若这些点两两不同且 $k<n$，总能选到一项大于 0 的 $x$，严格下降。$k=n$ 时每个点自己当中心，每项为 0。
 
@@ -101,7 +101,7 @@ $\sum\lVert x-\mu\rVert^2=\sum\lVert (x-\bar x)+(\bar x-\mu)\rVert^2=\sum\lVert 
 | --- | --- | --- | --- |
 | N1 | 三团各 30 个点（共 90），两条月牙 120 个点 | `kmeans.ts` 的 `DATA`：三团是 `rng(20261208)` 的正态分布（标准差 0.55，中心 (−2.2, 2.1)、(2.1, 2.3)、(0.1, −1.5)），月牙是引擎的 `moons(120, 0.07, rng(7))` 拉伸 2.3 倍 | 「three blobs of 30 points…」 |
 | N2 | 起点 1、k = 3：第一次分组后 677.5，停在 54.9，共 4 次分组 | `run("blobs", 3, 1)` | 两个测试文件 |
-| N3 | 起点 3、k = 3：停在 320.6，一团劈成两半、两团合成一组；其余 9 个起点都停在 54.9 | `run("blobs", 3, 3)`、`bestOfStarts("blobs", 3)` | 「start 3 …」「every start but 3 …」 |
+| N3 | 起点 3、k = 3：停在 320.6，下面一团的 30 点分进 22、8 两组，上面两团合成一组；其余 9 个起点都停在 54.9 | `run("blobs", 3, 3)`、`bestOfStarts("blobs", 3)` | 「start 3 …」「every start but 3 …」 |
 | N4 | 三团，十个起点里最低的损失，k = 1…6：639.9、328.4、54.9、46.4、38.5、34.1 | `bestOfStarts("blobs", k)` | 「the lowest of the ten starts falls …」 |
 | N5 | 两条月牙、k = 2：十个起点停下时，每组都混着至少 11 个另一条月牙的点 | `makeup("moons", …)` | 「two moons, k = 2 …」 |
 | N6 | MNIST 测试集每个数字的前 20 张，共 200 张；方向是 6 万张训练图的前 50 个主成分 | `scripts/data/classic/mnist_pca.py` → `src/widgets/classic/mnist-pca.json`；`digits.ts` | 「200 test images …」 |

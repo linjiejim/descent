@@ -146,7 +146,7 @@ export function KMeansLab() {
           <KMeansPicture data={data} r={r} step={shown} />
           <p className="mt-1 text-caption text-muted-foreground">
             叉是聚类中心，点的颜色是它所在的组；虚线是相邻两个中心之间的分界，细线连着每个点和它的中心。
-            {s.phase === "move" ? "挪中心这一步：点的颜色还是上一次分组的，分界淡了，下一步分组才按新中心重分。" : ""}
+            {s.phase === "move" ? "挪中心时保留原分组，下一步才按新中心分组。" : ""}
           </p>
         </div>
       </LabStage>
