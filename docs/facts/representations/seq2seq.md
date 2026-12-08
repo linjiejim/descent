@@ -1,0 +1,41 @@
+# 事实底稿：representations/seq2seq（瓶颈与注意力的由来）
+
+读到的来源（2026-12-08 下载 arXiv PDF 后用 pdftotext 读原文，句子是原文的）：
+
+- [S] Sutskever, Vinyals, Le，*Sequence to Sequence Learning with Neural Networks*，arXiv:1409.3215v3（Google）。
+- [C] Cho, van Merriënboer, Bahdanau, Bengio，*On the Properties of Neural Machine Translation: Encoder–Decoder Approaches*，arXiv:1409.1259v2。
+- [B] Bahdanau, Cho, Bengio，*Neural Machine Translation by Jointly Learning to Align and Translate*，arXiv:1409.0473（v1 为 2014 年 9 月 1 日，v7 为 2016 年；ICLR 2015 论文）。
+
+| # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 编码器–解码器：编码器把源句读成一个固定长度的向量，解码器从这个向量写出译文 | 定论 | [B] 引言："An encoder neural network reads and encodes a source sentence into a fixed-length vector. A decoder then outputs a translation from the encoded vector." | 开 | 片子「读完再写」「瓶颈」，正文 |
+| 2 | Sutskever 等人的做法里，这个固定维度的向量就是 LSTM 读完输入后的最后一个隐状态，解码器的初始隐状态设为它 | 定论 | [S] §2："obtaining the fixed-dimensional representation v of the input sequence … given by the last hidden state of the LSTM, and then computing the probability … whose initial hidden state is set to the representation v" | 开 | 正文「最后那一个向量」；本课实验的不回看模型同此做法 |
+| 3 | 名字：这类结构常被叫作 seq2seq，是「序列到序列」的缩写；Sutskever 等人的论文题目是 Sequence to Sequence Learning with Neural Networks | 定论（命名习惯） | [S] 标题；三篇论文正文里都没有出现缩写 "seq2seq"，课文只把它当通用叫法，不归给某篇论文 | 开（标题） | 片子「编码器、解码器」，术语表 |
+| 4 | Cho 等人 2014 的分析：翻译质量在短句上还行，句子变长时明显变差 | 定论（实验观察） | [C] §4：「Clearly, both models perform relatively well on short sentences, but suffer significantly as the length of the sentences increases.」摘要："performance degrades rapidly as the length of the sentence … increase" | 开 | 片子「Cho 等人 · 2014」 |
+| 5 | Cho 等人对原因的说法是一个猜测（"most obvious explanatory hypothesis"）：固定长度向量的容量不够编码长句 | 有争议或未知 | [C] §4："The most obvious explanatory hypothesis is that the fixed-length vector representation does not have enough capacity to encode a long sentence with complicated structure and meaning." | 开 | 片子「他们猜」，术语「瓶颈」，正文「装不下只是一种解释」 |
+| 6 | Bahdanau 等人推测固定长度向量是瓶颈（"we conjecture … is a bottleneck"），并提出让模型自动（软）搜索源句中相关的部分 | 定论（论文自己的说法） | [B] 摘要："we conjecture that the use of a fixed-length vector is a bottleneck … and propose to extend this by allowing a model to automatically (soft-)search for parts of a source sentence that are relevant to predicting a target word" | 开 | 片子「同一年」，正文 |
+| 7 | 年份：S、C、B 三篇都是 2014 年 9 月上传 arXiv（S 的 v3 为 12 月修订，B 在 ICLR 2015 发表）。课文说「2014 年」「同一年」，指 arXiv 首发 | 定论 | arXiv 摘要页：[B] 首版 1 Sep 2014；[C] arXiv:1409.1259，PDF 页脚 v2 7 Oct 2014；[S] arXiv:1409.3215 | 开 | 片子 `cho`、`fix`，正文 |
+| 8 | 注意力的算法：编码器给每个位置一个向量 h_j（论文叫 annotation）；第 i 步的上下文向量是它们的加权和 c_i = Σ_j α_ij h_j；α_ij = exp(e_ij)/Σ_k exp(e_ik)；e_ij = a(s_{i-1}, h_j)，a 是和整个系统一起训练的前馈网络 | 定论 | [B] §3.1，式 (5)(6)："The context vector c_i is, then, computed as a weighted sum of these annotations h_i"；"We parametrize the alignment model a as a feedforward neural network which is jointly trained with all the other components" | 开 | 片子「编码器读到每个位置…」，正文 `<Deeper>`，术语「注意力」 |
+| 9 | 论文把解码器的这个机制称为注意力（"this implements a mechanism of attention in the decoder"） | 定论 | [B] §3.1 | 开 | 片子 `name`，术语「注意力」 |
+| 10 | 打分、权重、加权平均的数学性质：softmax 之后的权重都不小于 0 且对 j 求和为 1；上下文向量是各位置向量的加权平均 | 定论 | 推导：exp 恒正，分母是分子之和，故 α_ij > 0（不小于 0）、Σ_j α_ij = 1；c_i 是以 α_i· 为权的 h_j 的加权平均 | 推导 | 片子 `weights` `mix`，正文，测试断言行和约 1 |
+| 11 | 论文的编码器是双向 RNN，每个位置的向量同时带着前后文；本课实验的编码器是单向 GRU | 定论 | [B] §3.2："we propose to use a bidirectional RNN … the annotation h_j contains the summaries of both the preceding words and the following words."；本课实验见 `scripts/data/representations/seq2seq.py`（`nn.GRU(EMB, d, batch_first=True)`，单向） | 开 | 正文 `<Deeper>` |
+| 12 | 论文结果：基本的编码器–解码器（RNNencdec）的得分随句长增大"dramatically drops"；加回看的 RNNsearch-30 和 RNNsearch-50 对句长更稳；RNNsearch-50 在 50 词及以上的句子上"no performance deterioration" | 定论（实验观察） | [B] §5.2.1："the performance of RNNencdec dramatically drops as the length of the sentences increases. On the other hand, both RNNsearch-30 and RNNsearch-50 are more robust to the length of the sentences. RNNsearch-50, especially, shows no performance deterioration even with sentences of length 50 or more." 图 2 | 开 | 片子 `paper`，正文 |
+| 13 | 论文的任务是英译法（WMT'14） | 定论 | [B] §4："We evaluate the proposed approach on the task of English-to-French translation." | 开 | 正文 `<Deeper>`（「在英译法上测」） |
+| 14 | 回看每写一步要给每个源位置打一次分，源句越长算得越多 | 定论 | 推导：式 (6) 对 k = 1..T_x 求和，每个目标位置 i 都要算一遍，打分次数 = T_x × T_y | 推导 | 片子 `cost`，正文「代价」 |
+| 15 | 权重是加权平均里的系数，不等于「模型依据了那个位置」 | 定论（本课口径，见 AUTHORING） | 同 qkv 课的说法；[B] 只说 α 是"importance of the annotation"和"probability that the target word is aligned to"，课文不采用「依据」一说 | 推导（不是事实断言，是对系数含义的限制） | 片子 `coef`，正文，术语 |
+
+## 实验里的数（全部由代码算出）
+
+数据：`scripts/data/representations/seq2seq.py`（PyTorch 2.15，种子 = 1000×d + n，同一设置的两个模型同种子，没有挑种子），输出 `public/data/representations/seq2seq.json` 和 `src/widgets/representations/seq2seq-data.ts`（后者由脚本生成，测试读它）。任务：抄 n 个随机数字（0–9）；d = 4、8、16、32，n = 2、4、6、8、12、16，共 24 种设置，每种两个模型（只给最后一个向量；解码每一步回看全部位置，打分用 [B] 的加法式 e = vᵀ tanh(W s + U h)），各训练一次；GRU 编码器和解码器，隐藏层都是 d，词向量 8 维；Adam，学习率 0.005，3000 步，每批 64 条，梯度裁剪到 1；测试 2000 条没见过的句子（同一个 n 所有模型用同一批），解码时用模型自己上一步的输出。
+
+| # | 数 | 取自 | 用在 |
+| --- | --- | --- | --- |
+| E1 | 向量 16、不回看：4 个数字 99.5%，8 个 51.4%（整串全对 16.9%），12 个 16.8%；8 个数字时第一个位置 85.3%、最后一个 26.6% | `run(16, n, "plain")` | `<Predict>`、正文 |
+| E2 | 向量 8、不回看：2 个 100%，4 个 98.6%，6 个 27.3% | `run(8, n, "plain")` | 片子 `eight` |
+| E3 | 向量 32、不回看：6 个 95.5%，8 个 71.6%，16 个 19.5%（片子说 19%） | `run(32, n, "plain")` | 片子 `wider` |
+| E4 | 同一长度，向量越大抄对比例不减（所有 n 上逐档不降）；没有一个大小在 16 个数字上过 95% | 全网格 | 正文，测试 |
+| E5 | 回看：向量 8、16 个数字 100%（2000 条全对）；向量 16、32 同样；向量 4、16 个数字 13.4%，4 个数字 76.1% | `run(d, n, "attn")` | 片子 `result` `cost`，Quiz |
+| E6 | 回看模型比同大小的不回看模型参数多：向量 16、8 个数字时 4146 对 2834 | `run(16, 8, *).params` | 正文 `<Deeper>`、Source 说明 |
+| E7 | 向量 8、8 个数字的回看模型，第一条测试句子，写第 3 个数字的权重：0.06, 0.18, 0.58, 0.15, 0.02, 0.01, 0.00, 0.00（和 1.00） | `run(8, 8, "attn").examples[0].attention[2]` | 片子 `real`，Quiz、正文 |
+
+诚实说明：每个设置只训练了一次，不是平均；「抄对」的误差里包含「解码时前面写错，后面跟着错」，没有把它和「装不下」分开，所以课文不把「装不下」写成唯一原因；不回看的模型在 d = 8、n = 6 处的陡降也可能部分是训练没训到，同样的 3000 步下的结果。

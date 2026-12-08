@@ -113,4 +113,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "梯度消失", en: "Vanishing gradient", text: "梯度逐步往回传时要连乘各步的变化率。隔得远的那部分梯度可能随距离迅速缩小，使网络难以学到相隔很远的事件之间的联系。", lesson: "representations/rnn" },
   { term: "梯度爆炸", en: "Exploding gradient", text: "和梯度消失相反：往回传的信号连乘以后明显变大，训练可能不稳。在本课没训练过的小网络里，要出现它，循环权重每一步的放大倍数至少要大于 1。", lesson: "representations/rnn" },
   // ---- end representations/rnn ----
+  // ---- 2.3 学到的表示（representations）· seq2seq ----
+  { term: "seq2seq", en: "Sequence to sequence, encoder–decoder", text: "「序列到序列」：一个编码器把输入序列读完，一个解码器再逐个写出输出序列，常用在翻译上。最早的做法里，两者之间交接的只有编码器最后的一个固定长度的向量。", lesson: "representations/seq2seq" },
+  { term: "编码器", en: "Encoder", text: "seq2seq 里读输入序列的那一半：从头读到尾，产生解码器要用的向量。", lesson: "representations/seq2seq" },
+  { term: "解码器", en: "Decoder", text: "seq2seq 里写输出序列的那一半：每一步用交接来的向量和自己上一步写出的东西，写下一个。", lesson: "representations/seq2seq" },
+  { term: "瓶颈", en: "Bottleneck", text: "整句话的信息都得挤过一个固定长度的向量，这个又窄又固定的交接处。论文猜它是句子越长翻译越差的原因；本课的实验里，只给最后一个向量的模型，句子长到一定程度就抄不对了。", lesson: "representations/seq2seq" },
+  { term: "注意力", en: "Attention", text: "解码器每写一步，先给输入的每个位置打分，过 softmax 变成加起来等于 1 的权重，再把各位置的向量按权重加权平均当作这一步的输入。2014 年 Bahdanau 等人的论文把它用在翻译上。权重是系数，不等于模型依据了那个位置。", lesson: "representations/seq2seq" },
+  // ---- end representations/seq2seq ----
 ]
