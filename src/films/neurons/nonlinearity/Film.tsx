@@ -742,7 +742,7 @@ function ChapterThree({ t, b, still }: StageProps) {
         分数 = 两坐标加权和 + 偏置
       </T>
       <T x={RX} y={32} size={3.4} weight={600} anchor="start" o={enter(t, b.lineB - 0.1, 0.4) * phaseA}>
-        分数一样处：一条直线
+        有分界时，分界是直线
       </T>
       {/* the ring */}
       <T x={RX} y={13} size={3.2} anchor="start" o={enter(t, b.ringW - 0.1, 0.4) * out}>
@@ -772,7 +772,7 @@ function ChapterThree({ t, b, still }: StageProps) {
         只是一层
       </T>
       <T x={RX} y={45} size={3.4} weight={600} anchor="start" o={enter(t, b.onlyLine - 0.1, 0.4) * out * gone}>
-        边界还是一条直线
+        有分界时，边界是直线
       </T>
       <T x={RX} y={36} size={3} anchor="start" color={GATE_C} o={enter(t, b.around, 0.4) * out}>
         想要的边界（示意）
@@ -908,7 +908,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         <path d={curve(TOY_CHART, (x) => lerp(toyLinear(x), toyRelu(x), flatP), TOY_CHART.dx[0], TOY_CHART.dx[1], 200)} stroke={NET_C} strokeWidth={0.65} fill="none" opacity={solidO} />
         <circle cx={cx(TOY_CHART, TOY_KINK)} cy={cy(TOY_CHART, TOY_FLAT)} r={1 + 0.8 * pulse(t, b.at, 1)} fill="none" stroke={GATE_C} strokeWidth={0.35} opacity={atO} />
       </Svg>
-      <T x={cx(TOY_CHART, TOY_KINK)} y={cy(TOY_CHART, TOY_FLAT) + 5.2} size={2.8} color={GATE_C} o={atO} className="tabular">
+      <T x={cx(TOY_CHART, TOY_KINK) - 5} y={cy(TOY_CHART, TOY_FLAT) + 5.2} size={2.8} color={GATE_C} o={atO} className="tabular">
         x = {mn(TOY_KINK)}
       </T>
       <T x={cx(TOY_CHART, -1.5)} y={cy(TOY_CHART, TOY_FLAT) - 2.4} size={2.8} color={NET_C} o={enter(t, b.flatW, 0.4) * toyO} className="tabular">
@@ -1108,7 +1108,7 @@ function ChapterFive({ t, b }: StageProps) {
         万能近似定理
       </T>
       <T x={cardX} y={18.5} size={3} anchor="start" o={enter(t, b.cont - 0.3, 0.4) * out}>
-        区间上的连续曲线和精度
+        有限闭区间上的连续曲线
       </T>
       <T x={cardX} y={23.5} size={3} anchor="start" o={enter(t, b.wideW - 0.3, 0.4) * out}>
         中间放足够多的 ReLU
