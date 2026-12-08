@@ -927,6 +927,8 @@ function ChapterFour({ t, b, still }: StageProps) {
             const x = 61 + j * 2.8
             return <path key={j} d={`M${fx(x)} 30.5V${fx(30.5 - off * 12)}`} stroke={off >= 0 ? C1 : C0} strokeWidth={1.5} strokeLinecap="butt" />
           })}
+          {/* one bar tied to its point, so the reader can pair the other eleven by order */}
+          <path d={`M${fx(61)} ${fx(31.4)}L${fx(X(LEFT, PTS[BAR_PTS[0]].x1) + 1.2)} ${fx(Y(LEFT, PTS[BAR_PTS[0]].x2))}`} stroke={FG} strokeWidth={0.2} strokeDasharray="0.8 0.6" opacity={bigO} />
         </g>
         {/* the twelve points the bars belong to: ringed on the disc */}
         <g opacity={barsO * bigO}>
@@ -984,6 +986,9 @@ function ChapterFour({ t, b, still }: StageProps) {
       </T>
       <T x={76} y={45.5} size={2.4} color={MUTED} o={barsO} className="tabular">
         （左图圈出），加了 {k} 棵树以后
+      </T>
+      <T x={76} y={52} size={2.4} color={MUTED} o={barsO * (1 - enter(t, Math.min(b.shrink, b.mse) - 0.2, 0.3))}>
+        虚线：第一根柱对应的点
       </T>
       <T x={76} y={49} size={2.4} weight={600} o={during(t, b.shrink, b.study - 0.2)} className="tabular">
         新分数 = 旧分数 + {BOOST.learningRate} × 新树的修正值
@@ -1185,7 +1190,10 @@ function ChapterFive({ t, b, still }: StageProps) {
         各列各乘一个数，再相加
       </T>
       <T x={tx(2) + tw / 2} y={ty(7) + 0.6} size={2.4} color={MUTED} o={colO * enter(t, b.meaning, 0.4)}>
-        比如年龄、收入：各有各的含义
+        示意：想成 x₁ 是年龄，x₂ 是收入，
+      </T>
+      <T x={tx(2) + tw / 2} y={ty(7) + 3.6} size={2.4} color={MUTED} o={colO * enter(t, b.meaning, 0.4)}>
+        各是不同的量；x₃、x₄ 仍是随机数
       </T>
       {/* the conditions */}
       <T x={50} y={13} size={3.2} weight={600} o={caveatO * enter(t, b.medium, 0.4)}>
