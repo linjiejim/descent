@@ -178,6 +178,11 @@ describe("the four cases: held-out scores (the lab's, the lesson's, the film's)"
     expect(verdict("sales", false, sales, "linear").text).toContain(`${fErr(sales.net.train)} 杯`)
     expect(verdict("renew", true, results("renew", true), null, renew).text).toContain(`${fAcc(renew.net.test)} → ${fAcc(results("renew", true).net.test)}`)
     expect(fScore(caseById("wave"), wave.net.test)).toBe("91.4%")
+    // with the one hand-made feature the linear model and the network tie at 91.9%: the sentence says so
+    const withFeature = results("wave", true)
+    expect(fScore(caseById("wave"), withFeature.linear.test)).toBe("91.9%")
+    expect(fScore(caseById("wave"), withFeature.net.test)).toBe("91.9%")
+    expect(verdict("wave", true, withFeature, null, wave).text).toContain("并列")
   })
 })
 
@@ -202,7 +207,7 @@ describe("the lab", () => {
       </TooltipProvider>,
     )
     fireEvent.click(screen.getByRole("radio", { name: "写规则" }))
-    fireEvent.click(screen.getByRole("button", { name: "检验：当场训练，在留出数据上比" }))
+    fireEvent.click(screen.getByRole("button", { name: "检验：现场算各方法的成绩" }))
     expect((screen.getByRole("radio", { name: "写规则" }) as HTMLButtonElement).disabled).toBe(true)
     // let the queue finish the case
     await act(async () => {

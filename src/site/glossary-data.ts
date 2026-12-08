@@ -163,8 +163,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "维度灾难", en: "Curse of dimensionality", text: "维度高了带来的各种麻烦的统称。比如点数固定、每个点和查询点的坐标都各自独立抽标准正态时，维度越高，最远距离除以最近距离越容易接近 1。", lesson: "math/high-dimensions" },
   // ---- end math/high-dimensions ----
   // ---- 1.3 不一定要神经网络（classic）· which-model ----
-  { term: "表格数据", en: "Tabular data", text: "一张表：每行一个对象（一个会员、一笔订单），每列一个有含义的量（月费、登录天数）。和图像、声音这类原始数据不同，单独一列就有意思。2022 年的一项基准研究里，中等规模的表格数据上树模型集成仍然领先于神经网络，但结论在变。", lesson: "classic/which-model" },
-  { term: "基线", en: "Baseline", text: "先用简单的模型（比如线性模型）定下的成绩。更复杂的模型要在留出的数据上比它好，才值得用。", lesson: "classic/which-model" },
-  { term: "特征工程", en: "Feature engineering", text: "人来设计，从原始数据里算出有用的量（比如一段波形里相邻两点差值的平方和），再交给简单的模型。深度学习之前的常见做法；神经网络能直接从原始数据里学出特征。", lesson: "classic/which-model" },
+  { term: "表格数据", en: "Tabular data", text: "一张表：每行一个对象（一个会员、一笔订单），每列一个有含义的量（月费、登录天数）。本课按输入的结构来分：像年龄、月费这样各列各有含义的是表格数据；逐时刻录下的振动值，每一列只是第几个时刻，算原始数据。2022 年的一项基准研究里，中等规模的表格数据上，它试的树模型集成总体领先于它试的神经网络，但结论在变。", lesson: "classic/which-model" },
+  { term: "基线", en: "Baseline", text: "先用简单的模型（比如线性模型）定下的成绩，给更复杂的模型一个对照。复杂模型的好处，要和它多出来的代价放在一起看。", lesson: "classic/which-model" },
+  { term: "特征工程", en: "Feature engineering", text: "人来挑选或设计，从原始数据里算出有用的量（比如一段波形里相邻两点的差各自平方、再加起来），再交给模型。深度学习之前的一种常见做法；神经网络能直接从原始数据里学出特征，两种做法也可以并用。", lesson: "classic/which-model" },
   // ---- end classic/which-model ----
 ]

@@ -24,6 +24,12 @@ interface CaseRecord {
   checked: boolean
   variant: boolean
 }
+const GOAL_HINT: Record<CaseId, string> = {
+  fee: "有价目表这样的明文规定：规则直接算，模型学的只是近似。想想片子第 2 章。",
+  renew: "每行一个会员、每列有含义的量：想想片子第 3 章。",
+  sales: "只有 20 天：想想片子第 4 章，旋钮多的模型遇到少量数据会怎样。",
+  wave: "原始的 64 个采样点，信息藏在点和点之间的起伏里：想想片子第 5 章。",
+}
 const EMPTY: CaseRecord = { pick: null, checked: false, variant: false }
 
 // ── the data, as the case reaches you ────────────────────────────────────────
@@ -76,7 +82,7 @@ function FeePreview() {
 
 function ColumnsPreview({ id }: { id: "renew" | "sales" }) {
   const ds = dataset(id, false)
-  const label = id === "renew" ? `${SIZES.renew[0]} 个老会员，每人 ${ds.columns.length} 列；最后一格是续没续` : `${SIZES.sales[0]} 天，每天 ${ds.columns.length} 列；最后一格是卖了几杯`
+  const label = id === "renew" ? `${SIZES.renew[0]} 个老会员，每人 ${ds.columns.length} 项资料，另有续订结果（最后一格）` : `${SIZES.sales[0]} 天，每天 ${ds.columns.length} 项输入，另有实际卖了几杯（最后一格）`
   const shown = id === "renew" ? 3 : 4
   const cell = (c: string, v: number) => (c === "自动续费" || c === "周末" || c === "下雨" || c === "附近有活动" ? (v ? "是" : "否") : String(v))
   return (
@@ -121,15 +127,15 @@ function WavePreview() {
         height={150}
         hover={false}
         ariaLabel="两段振动波形：一段正常，一段有故障"
-        x={{ min: 1, max: WAVE_LEN, label: "采样点" }}
-        y={{ min: -2.5, max: 2.5, ticks: [-2, 0, 2] }}
+        x={{ min: 1, max: WAVE_LEN, label: "第几个采样点（隔固定时间记一次）" }}
+        y={{ min: -2.5, max: 2.5, ticks: [-2, 0, 2], label: "振动幅度" }}
         series={[
           { points: pts(normal), label: "正常", color: trace.data },
           { points: pts(faulty), label: "有故障", color: trace.error },
         ]}
       />
       <figcaption className="mt-1 text-caption text-muted-foreground">
-        训练数据里的两段：每段 {WAVE_LEN} 个采样点，一半有故障
+        训练数据里各举一段：每段 {WAVE_LEN} 个采样点，训练片段约半数带故障
       </figcaption>
     </figure>
   )
@@ -146,13 +152,14 @@ function Results({ id, state, pick, variant }: { id: CaseId; state: CaseState; p
   const def = caseById(id)
   const top = best(id, state.results)
   const values = def.methods.map((m) => state.results[m]?.test).filter((v): v is number => v !== undefined)
-  // errors from 0; accuracies from 50% (a coin toss), so a few points' difference shows
-  const span = def.metric === "mae" ? Math.max(1, ...values) * 1.1 : 50
-  const width = (v: number) => Math.max(0.5, Math.min(100, (100 * (def.metric === "mae" ? v : v - 50)) / span))
+  // errors from 0; accuracies on one 0–100% scale with a mark at 50% (a coin toss), so a score under 50% is not drawn as "above"
+  const span = def.metric === "mae" ? Math.max(1, ...values) * 1.1 : 100
+  const width = (v: number) => Math.max(0.5, Math.min(100, (100 * v) / span))
+  const topScore = top ? fScore(def, state.results[top]!.test) : null
   return (
     <div className="grid gap-1.5" aria-live="polite">
       <p className="m-0 text-caption text-muted-foreground">
-        {def.metric === "mae" ? `成绩是平均差多少${def.unit}，越小越好。` : "成绩是准确率，越高越好；条从 50%（瞎猜）画起。"}留出数据：训练时没见过的 {TEST_ROWS[def.id]} 行。
+        {def.metric === "mae" ? `成绩是平均差多少${def.unit}，越小越好。` : "成绩是准确率，越高越好；条按 0 到 100% 画，竖线是 50%（瞎猜）。"}留出数据：训练时没见过的 {TEST_ROWS[def.id]} 行。
       </p>
       <div className="grid grid-cols-[5.5rem_1fr_4.6rem] items-end gap-x-2 text-caption text-muted-foreground">
         <span>方法</span>
@@ -163,7 +170,8 @@ function Results({ id, state, pick, variant }: { id: CaseId; state: CaseState; p
         const r = state.results[m]
         const applies = def.methods.includes(m)
         const isPick = pick === m && !variant
-        const isTop = top === m
+        const r0 = state.results[m]
+        const isTop = topScore !== null && applies && r0 !== undefined && fScore(def, r0.test) === topScore
         return (
           <div key={m} className={cn("grid grid-cols-[5.5rem_1fr_4.6rem] items-center gap-x-2 rounded-md py-0.5", isPick && "bg-muted")}>
             <span className="pl-1 text-small">
@@ -176,6 +184,7 @@ function Results({ id, state, pick, variant }: { id: CaseId; state: CaseState; p
               <span className="flex min-w-0 items-center gap-2">
                 <span className="relative h-3 min-w-0 flex-1 rounded-sm bg-sunken">
                   <span className="absolute inset-y-0 left-0 rounded-sm" style={{ width: `${width(r.test)}%`, background: METHOD_COLOR[m] }} />
+                  {def.metric === "accuracy" && <span className="absolute inset-y-0 left-1/2 w-px bg-foreground/60" aria-hidden />}
                 </span>
                 <span className={cn("w-[4.2rem] shrink-0 text-right text-small tabular", isTop && "font-semibold")}>{fScore(def, r.test)}</span>
               </span>
@@ -231,10 +240,10 @@ export function WhichModelLab() {
     const top = best(c.id, states[c.id].results)
     return {
       id: c.id,
-      text: `案子 ${i + 1}「${c.title}」：你的诊断就是留出数据上成绩最好的那一类`,
+      text: `案子 ${i + 1}「${c.title}」：默认条件下，你押的那一类留出成绩最好`,
       met: r.checked && top !== null && r.pick === top,
       status: !r.checked ? "还没检验" : top === null ? "正在训练" : r.pick === top ? "对了" : `你选了${r.pick ? METHODS[r.pick].label : "（没选）"}，最好的是${METHODS[top].label}`,
-      hint: "先回想片子里的四件事：有没有现成的规则，数据是表格还是原始数据，数据有多少。",
+      hint: GOAL_HINT[c.id],
     }
   })
 
@@ -243,12 +252,12 @@ export function WhichModelLab() {
   return (
     <Lab
       title="诊断台：四个案子"
-      hint="先选一类方法当你的诊断，再点「检验」：几类方法当场训练，在留出的数据上比成绩。"
+      hint="先押哪一类方法的留出成绩最好，再点「检验」：浏览器现场算出各方法在留出数据上的成绩。"
       onReset={reset}
       actions={
         <Source
           kind="live"
-          detail={`四份数据都是用固定随机种子当场生成的合成数据，按各自那一类问题的典型样子造的（「猜续订」的标签由几道门槛加随机噪声决定，「听故障」的故障是一阵持续的细小高频抖动）。每类方法都在你的浏览器里当场训练：线性模型和神经网络用课程引擎（Linear、MLP、AdamW），线性模型全量数据 ${LINEAR.steps} 步；神经网络两层各 ${NET.hidden} 个单元、ReLU，每批 ${NET.batch} 行，${NET.steps} 步；树模型集成是梯度提升树，${BOOST_DEFAULTS.rounds} 棵、每棵深 ${BOOST_DEFAULTS.depth} 层、学习率 ${BOOST_DEFAULTS.eta}。三类都用同一组设置，没有针对某个案子细调。成绩在训练时没见过的留出数据上算。`}
+          detail={`四份数据都是用固定随机种子当场生成的合成数据，按各自那一类问题的典型样子造的（「猜续订」的标签由几道门槛加随机噪声决定，「听故障」的故障是一阵持续的细小高频抖动）。检验时，各方法的成绩都在你的浏览器里现场算出（「写规则」直接按价目表算，不训练；同一个案子、同一个条件的结果会复用，改价目表时旧模型不重训）：线性模型和神经网络用课程引擎（Linear、MLP、AdamW），线性模型全量数据 ${LINEAR.steps} 步；神经网络两层隐藏层各 ${NET.hidden} 个单元、ReLU，另有输出层，每批最多 ${NET.batch} 行，${NET.steps} 步；树模型集成是梯度提升树，${BOOST_DEFAULTS.rounds} 棵、每棵树最多分裂 ${BOOST_DEFAULTS.depth} 层、学习率 ${BOOST_DEFAULTS.eta}。三类都用同一组设置，没有针对某个案子细调。成绩在训练时没见过的留出数据上算。`}
         />
       }
     >
@@ -266,7 +275,7 @@ export function WhichModelLab() {
         </div>
       </LabStage>
       <LabControls columns={1}>
-        <ControlField label="你的诊断：先试哪一类方法？">
+        <ControlField label="你的诊断：押哪一类方法留出成绩最好？">
           <div role="radiogroup" aria-label="你的诊断" className="flex flex-wrap gap-1.5">
             {METHOD_ORDER.map((m) => (
               <button
@@ -289,7 +298,7 @@ export function WhichModelLab() {
         </ControlField>
         <ControlField label="检验">
           <Button size="sm" variant="secondary" onClick={check} disabled={rec.checked || rec.pick === null}>
-            {rec.checked ? "已检验" : rec.pick === null ? "先选一类方法" : "检验：当场训练，在留出数据上比"}
+            {rec.checked ? (state.done ? "已检验" : "检验中…") : rec.pick === null ? "先选一类方法" : "检验：现场算各方法的成绩"}
           </Button>
         </ControlField>
         <SwitchField

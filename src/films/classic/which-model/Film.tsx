@@ -121,7 +121,7 @@ function inside(t: number, b: Beats, id: CaseId) {
     fee: [b.fee + 0.8, b.table - 0.5],
     renew: [b.table + 1.1, b.few - 0.5],
     sales: [b.few + 1.1, b.wave - 0.5],
-    wave: [b.wave + 1.1, b.todo1 - 0.4],
+    wave: [b.wave + 1.1, b.todo1 - 0.1],
   }
   const [a, z] = span[id]
   return during(t, a, z, 0.4, 0.3)
@@ -203,6 +203,14 @@ export function filmNumbers() {
     renewLow: fPct(RENEW.rate(RENEW.root.L)),
     renewHigh: fPct(RENEW.rate(RENEW.root.R)),
     renewRoot: { col: RENEW.root.col, thr: RENEW.root.thr },
+    // the first tree's groups (training rows): root's two sides, then each side's two sides
+    renewGroups: {
+      root: [RENEW.root.L.length, RENEW.root.R.length],
+      left: [RENEW.left.L.length, RENEW.left.R.length],
+      right: [RENEW.right.L.length, RENEW.right.R.length],
+    },
+    // every point of the 销量 scatter must sit inside the axes
+    salesExtent: Math.max(...sales.train.flat(), ...sales.test.flat()),
     salesDays: SIZES.sales[0],
     salesUnseen: TEST_ROWS.sales,
     knobs: netParams(SALES_COLUMNS.length),
@@ -304,7 +312,7 @@ function FeePicture({ t, b, still }: StageProps) {
 function FeeWords({ t, b, o }: { t: number; b: Beats; o: number }) {
   if (o <= 0.002) return null
   const table = o * (1 - enter(t, b.writeIt - 0.3, 0.4))
-  const changed = enter(t, b.fixTable - 0.1, 0.5)
+  const changed = enter(t, b.newTable + 0.5, 0.5)
   const num1 = o * during(t, b.err114, b.newTable + 0.1)
   const num2 = o * during(t, b.err412, b.writeIt - 0.3)
   const end = o * enter(t, b.writeIt - 0.1, 0.5)
@@ -332,8 +340,8 @@ function FeeWords({ t, b, o }: { t: number; b: Beats; o: number }) {
       <T x={FP.x0 + 2} y={fpy(42)} size={2.6} anchor="start" weight={600} color={DATA_C} o={o * during(t, b.orders, b.trainNet + 0.4)}>
         {SIZES.fee[0]} 条历史订单
       </T>
-      <T x={FP.x0 + 2} y={fpy(37.5)} size={2.4} anchor="start" color={MUTED} o={o * during(t, b.orders, b.writeIt - 0.3)}>
-        图上只画省内、10 公斤内的
+      <T x={fpx(2.6)} y={fpy(4)} size={2.4} anchor="start" color={MUTED} o={o * during(t, b.orders, b.writeIt - 0.3)}>
+        蓝点：其中省内、10 公斤内的 {FEE_ORDERS.length} 条
       </T>
       <T x={FP.x0 + 2} y={fpy(42)} size={2.6} anchor="start" weight={600} color={NET_C} o={o * during(t, b.trainNet + 0.6, b.writeIt - 0.3)}>
         神经网络学出来的
@@ -360,34 +368,46 @@ function FeeWords({ t, b, o }: { t: number; b: Beats; o: number }) {
           </T>
         </React.Fragment>
       ))}
-      {/* the error on new orders */}
-      <T x={67} y={37} size={2.4} anchor="start" color={MUTED} o={num1}>
-        {TEST_ROWS.fee} 条新订单上，神经网络
+      <T x={67} y={8.4} size={2.4} anchor="start" color={RULE_C} o={table * changed}>
+        续重每公斤涨 1 元
       </T>
-      <T x={67} y={41.6} size={3.4} anchor="start" weight={600} color={ERR_C} o={num1} className="tabular">
+      {/* the error on new orders */}
+      <T x={67} y={35.2} size={2.4} anchor="start" color={MUTED} o={num1}>
+        神经网络在各区域的
+      </T>
+      <T x={67} y={38} size={2.4} anchor="start" color={MUTED} o={num1} className="tabular">
+        {TEST_ROWS.fee} 条新订单上
+      </T>
+      <T x={67} y={42.4} size={3.4} anchor="start" weight={600} color={ERR_C} o={num1} className="tabular">
         平均差 {fErr(now("fee", false, "net").test)} 元
       </T>
-      <T x={67} y={37} size={2.4} anchor="start" color={MUTED} o={num2}>
-        改表以后，学过旧订单的网络
+      <T x={67} y={35.2} size={2.4} anchor="start" color={MUTED} o={num2}>
+        学过旧订单的网络，
       </T>
-      <T x={67} y={41.6} size={3.4} anchor="start" weight={600} color={ERR_C} o={num2} className="tabular">
+      <T x={67} y={38} size={2.4} anchor="start" color={MUTED} o={num2} className="tabular">
+        {TEST_ROWS.fee} 条按新价算
+      </T>
+      <T x={67} y={42.4} size={3.4} anchor="start" weight={600} color={ERR_C} o={num2} className="tabular">
         平均差 {fErr(now("fee", true, "net").test)} 元
       </T>
-      <T x={67} y={46.5} size={2.4} anchor="start" color={RULE_C} o={o * during(t, b.fixTable, b.writeIt - 0.3)}>
+      <T x={67} y={47.6} size={2.4} anchor="start" color={RULE_C} o={o * during(t, b.fixTable, b.writeIt - 0.3)}>
         规则：跟着改表，一分不差
       </T>
       {/* the conclusion */}
       <T x={67} y={20} size={2.8} anchor="start" weight={600} color={RULE_C} o={end}>
-        规则写得清
+        有明文规定
       </T>
       <T x={67} y={24.5} size={2.6} anchor="start" o={end}>
-        → 直接写
+        → 按规定算
       </T>
       <T x={67} y={32} size={2.8} anchor="start" weight={600} color={NET_C} o={end * enter(t, b.messy, 0.4)}>
-        多到写不清、改不动
+        估算，规则难维护
       </T>
-      <T x={67} y={36.5} size={2.6} anchor="start" o={end * enter(t, b.ml, 0.4)}>
-        → 才轮到机器学习
+      <T x={67} y={36} size={2.4} anchor="start" color={MUTED} o={end * enter(t, b.messy + 0.4, 0.4)}>
+        又有可用的数据
+      </T>
+      <T x={67} y={40.4} size={2.6} anchor="start" o={end * enter(t, b.ml, 0.4)}>
+        → 比一比学出来的模型
       </T>
     </>
   )
@@ -452,6 +472,23 @@ function RenewPicture({ t, b, still }: StageProps) {
           <path key={c} d={`M${NODE[a][0]} ${NODE[a][1] + 2.4}L${NODE[c][0]} ${NODE[c][1] - 2.4}`} stroke={TREES_C} strokeWidth={0.35} opacity={k} />
         ))}
       </g>
+      {/* a new member walks down the first tree */}
+      {(() => {
+        const w = during(t, b.walk - 0.2, b.many - 0.2, 0.3, 0.3) * tree
+        if (w <= 0.002) return null
+        const k = move(t, b.walk, 1.6, still)
+        const [a, c, d] = [NODE.root, NODE.l, NODE.ll]
+        const leg = k < 0.5 ? k * 2 : (k - 0.5) * 2
+        // along the edges only, so the dot never sits on a node's words
+        const from = k < 0.5 ? ([a[0], a[1] + 2.4] as const) : ([c[0], c[1] + 2.4] as const)
+        const to = k < 0.5 ? ([c[0], c[1] - 2.4] as const) : ([d[0], d[1] - 2.4] as const)
+        return (
+          <g opacity={w}>
+            <path d={`M${a[0]} ${a[1] + 2.4}L${c[0]} ${c[1] - 2.4}L${c[0]} ${c[1] + 2.4}L${d[0]} ${d[1] - 2.4}`} stroke={FG} strokeWidth={0.55} opacity={0.55} />
+            <Dot x={lerp(from[0], to[0], leg)} y={lerp(from[1], to[1], leg) + (k < 0.5 ? 0 : 0)} r={1.1} color={FG} />
+          </g>
+        )
+      })()}
       {/* copies: many trees */}
       {[0, 1, 2].map((i) => {
         const k = enter(t, b.many + 0.3 + i * 0.25, 0.4) * (1 - enter(t, b.smooth - 0.6, 0.5))
@@ -530,7 +567,7 @@ function RenewWords({ t, b, still, o }: { t: number; b: Beats; still: boolean; o
   return (
     <>
       <T x={6} y={7.2} size={2.4} anchor="start" color={MUTED} o={tableO}>
-        {SIZES.renew[0]} 个老会员，每人 12 列（这里只画了几列）
+        {SIZES.renew[0]} 个老会员，每人 12 项资料，另有续订结果（这里只画了几项）
       </T>
       {TABLE_COLS.map((c, j) => (
         <T key={c.name} x={colX(j)} y={TC.y0} size={2.6} weight={600} color={j === LOGIN_COL ? FG : MUTED} o={j === LOGIN_COL ? o * (1 - rise) : tableO}>
@@ -596,14 +633,14 @@ function RenewWords({ t, b, still, o }: { t: number; b: Beats; still: boolean; o
         )
       })}
       <T x={50} y={50} size={2.4} color={MUTED} o={treeO * second}>
-        每一格：这一组里续订的比例（这份数据）
+        每一格：训练数据里这一组续订的比例
       </T>
       <Term x={77} y={40} word="树模型集成" gloss="很多棵树合起来" color={TREES_C} o={o * enter(t, b.ensemble - 0.1, 0.4) * (1 - enter(t, b.bench - 0.4, 0.5))} size={4} />
       <T x={77} y={13} size={2.4} color={MUTED} o={o * enter(t, b.many + 0.9, 0.4) * (1 - enter(t, b.bench - 0.4, 0.5))}>
         实验里用 150 棵
       </T>
       <T x={77} y={40} size={3} weight={600} color={TREES_C} o={o * enter(t, b.lead - 0.2, 0.4) * (1 - enter(t, b.smooth - 0.6, 0.5))}>
-        仍然领先
+        整体领先
       </T>
       {/* the 2022 benchmark */}
       <T x={6} y={13} size={2.6} anchor="start" weight={600} o={benchO}>
@@ -616,11 +653,14 @@ function RenewWords({ t, b, still, o }: { t: number; b: Beats; still: boolean; o
         训练数据最多 1 万行
       </T>
       <T x={6} y={28} size={3.2} anchor="start" weight={600} o={o * enter(t, b.lead - 0.2, 0.4)}>
-        <span style={{ color: TREES_C }}>树模型集成</span> 仍然领先 <span style={{ color: NET_C }}>神经网络</span>
+        <span style={{ color: TREES_C }}>树模型集成</span> 整体领先 <span style={{ color: NET_C }}>神经网络</span>
+      </T>
+      <T x={6} y={32.4} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.lead + 0.3, 0.4)}>
+        指这项研究试的几种模型
       </T>
       {/* why: a step, and a smooth curve over it */}
       <T x={RP.x0} y={RP.y1 - 2.6} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.smooth - 0.4, 0.6)}>
-        续订比例 · 这份数据
+        续订比例 · 本课合成数据
       </T>
       <T x={(RP.x0 + RP.x1) / 2} y={RP.y0 + 5.4} size={2.4} color={MUTED} o={o * enter(t, b.smooth - 0.4, 0.6)}>
         上月登录天数
@@ -631,22 +671,22 @@ function RenewWords({ t, b, still, o }: { t: number; b: Beats; still: boolean; o
         </T>
       ))}
       <T x={RP.x1} y={rpy(0.42)} size={2.4} anchor="end" weight={600} color={NET_C} o={o * enter(t, b.smooth, 0.5)}>
-        平滑的函数（示意）
+        平滑曲线（示意）
       </T>
-      <T x={RP.x1} y={rpy(0.28)} size={2.4} anchor="end" weight={600} color={DATA_C} o={o * enter(t, b.notSmooth - 0.1, 0.5)}>
-        数据：到 10 天跳上去
+      <T x={RP.x1} y={rpy(0.08)} size={2.4} anchor="end" weight={600} color={DATA_C} o={o * enter(t, b.notSmooth - 0.1, 0.5)}>
+        本课合成数据：到 10 天跳上去
       </T>
       {/* 2025 */}
       <T x={6} y={37} size={2.6} anchor="start" weight={600} o={changeO}>
         2025 年 · 另一篇论文
       </T>
       <T x={6} y={41.5} size={2.6} anchor="start" o={o * enter(t, b.pre - 0.1, 0.4)}>
-        预先训好的表格模型
+        预先训好的神经网络（TabPFN）
       </T>
       <T x={6} y={46} size={2.6} anchor="start" o={o * enter(t, b.beat - 0.1, 0.4)}>
-        1 万行以内超过了它们
+        1 万行、500 列以内整体超过树模型
       </T>
-      <T x={6} y={51} size={3.2} anchor="start" weight={600} color={ERR_C} o={o * enter(t, b.moving - 0.1, 0.4)}>
+      <T x={6} y={51.4} size={3.2} anchor="start" weight={600} color={ERR_C} o={o * enter(t, b.moving - 0.1, 0.4)}>
         结论还在变
       </T>
     </>
@@ -654,7 +694,8 @@ function RenewWords({ t, b, still, o }: { t: number; b: Beats; still: boolean; o
 }
 
 // ── 销量: the picture ─────────────────────────────────────────────────────────
-const SP = { x0: 13, y0: 46, k: 0.18, max: 200 }
+/** the axes reach 220: the 500 unseen days sell up to 207 and the network predicts up to 206 (the film test checks) */
+export const SP = { x0: 13, y0: 46, k: 36 / 220, max: 220 }
 const spx = (v: number) => SP.x0 + SP.k * Math.max(0, Math.min(SP.max, v))
 const spy = (v: number) => SP.y0 - SP.k * Math.max(0, Math.min(SP.max, v))
 
@@ -698,11 +739,20 @@ function SalesWords({ t, b, o }: { t: number; b: Beats; o: number }) {
       <T x={spx(SP.max / 2)} y={SP.y0 + 5.6} size={2.4} color={MUTED} o={o}>
         实际卖了几杯
       </T>
-      <T x={SP.x0 + 1} y={spy(SP.max) - 0.6} size={2.4} anchor="start" color={MUTED} o={o}>
+      <T x={SP.x0 + 1} y={spy(SP.max) - 0.6} size={2.4} anchor="start" color={MUTED} o={o * (1 - enter(t, b.trained - 0.4, 0.4)) * enter(t, b.days20 - 0.2, 0.4)}>
+        每个点是训练的一天
+      </T>
+      <T x={SP.x0 + 1} y={spy(SP.max) - 0.6} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.trained - 0.1, 0.4)}>
         神经网络预测几杯
       </T>
-      <T x={spx(170)} y={spy(186)} size={2.4} anchor="end" color={MUTED} o={o}>
-        预测 = 实际
+      <T x={SP.x0 + 2} y={14} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.trained, 0.4)}>
+        虚线：预测 = 实际
+      </T>
+      <T x={SP.x0 + 2} y={17.4} size={2.4} anchor="start" weight={600} color={NET_C} o={o * enter(t, b.trained, 0.4)}>
+        ● 训练的 {SIZES.sales[0]} 天
+      </T>
+      <T x={SP.x0 + 2} y={20.8} size={2.4} anchor="start" weight={600} color={ERR_C} o={o * enter(t, b.unseen, 0.4)}>
+        ● 没见过的 {TEST_ROWS.sales} 天
       </T>
       <T x={58} y={13} size={2.6} anchor="start" weight={600} o={right * enter(t, b.days20 - 0.2, 0.4)} className="tabular">
         {SIZES.sales[0]} 天数据
@@ -726,7 +776,7 @@ function SalesWords({ t, b, o }: { t: number; b: Beats; o: number }) {
         过拟合
       </T>
       {/* the baseline */}
-      <Term x={58} y={14} anchor="start" word="基线" gloss="先拿简单的模型定一个要超过的成绩" o={base * enter(t, b.baseline - 0.1, 0.4)} size={4.2} />
+      <Term x={58} y={14} anchor="start" word="基线" gloss="先拿简单的模型定一个对照的成绩" o={base * enter(t, b.baseline - 0.1, 0.4)} size={4.2} />
       <T x={58} y={26} size={2.6} anchor="start" weight={600} color={LINEAR_C} o={base}>
         线性模型
       </T>
@@ -736,11 +786,14 @@ function SalesWords({ t, b, o }: { t: number; b: Beats; o: number }) {
       <T x={65} y={35} size={2.6} anchor="start" o={base * enter(t, b.const - 0.1, 0.4)}>
         + <span style={{ color: LINEAR_C }}>w₅</span>·减价 + <span style={{ color: LINEAR_C }}>b</span>
       </T>
-      <T x={58} y={39.6} size={2.4} anchor="start" color={MUTED} o={base * enter(t, b.coef + 0.4, 0.4)} className="tabular">
-        {SALES_COLUMNS.length} 列，{SALES_COLUMNS.length + 1} 个旋钮
+      <T x={58} y={38.6} size={2.4} anchor="start" color={MUTED} o={base * enter(t, b.coef + 0.4, 0.4)} className="tabular">
+        {SALES_COLUMNS.length} 个系数 w + 1 个起始量 b
+      </T>
+      <T x={58} y={42} size={2.4} anchor="start" color={MUTED} o={base * enter(t, b.coef + 0.4, 0.4)} className="tabular">
+        = {SALES_COLUMNS.length + 1} 个旋钮
       </T>
       <T x={58} y={46} size={2.6} anchor="start" o={base * enter(t, b.more - 0.1, 0.4)}>
-        数据多了，再看复杂的能不能赢它
+        数据多了，再拿复杂的和它比
       </T>
     </>
   )
@@ -801,10 +854,11 @@ function WavePicture({ t, b, still }: StageProps) {
         </g>
         {/* into a network */}
         <g opacity={netO}>
-          {[0, 1, 2, 3, 4, 5].map((j) => {
-            const [sx, sy] = waveXY(16 + j * 8, WAVE.total[16 + j * 8], slide)
-            return <path key={j} d={`M${fx(sx)} ${fx(sy)}L${NET_BOX.x} ${fx(NET_BOX.y + (NET_BOX.h * j) / 5)}`} stroke={MUTED} strokeWidth={0.12} opacity={netP} />
-          })}
+          {/* every one of the 64 samples goes in: the whole waveform funnels into the input column */}
+          {(() => {
+            const [ex, ey] = waveXY(WAVE_LEN - 1, 0, slide)
+            return <path d={`M${fx(ex)} ${fx(ey - 5)}L${NET_BOX.x} ${NET_BOX.y}V${NET_BOX.y + NET_BOX.h}L${fx(ex)} ${fx(ey + 5)}Z`} fill={NET_C} opacity={0.14 * netP} stroke={NET_C} strokeWidth={0.15} />
+          })()}
           <Net x={NET_BOX.x} y={NET_BOX.y} w={NET_BOX.w} h={NET_BOX.h} layers={NET_LAYERS} p={netP} />
         </g>
       </g>
@@ -817,6 +871,8 @@ function WavePicture({ t, b, still }: StageProps) {
 /** ILSVRC-2012, top-5 test error: the winning deep network and the second-best entry (Krizhevsky et al. 2012). */
 export const IMAGENET = { year: 2012, net: 15.3, second: 26.2 }
 const IB = { x0: 30, y1: 25, y2: 35, k: 1.9 }
+/** five candidate classes for one picture, none of them the true one (示意) */
+const CANDIDATES = ["桥", "船", "塔", "钟楼", "风车"]
 function WaveBars({ t, b }: { t: number; b: Beats }) {
   const o = enter(t, b.y2012 - 0.2, 0.5) * (1 - enter(t, b.fewData - 0.4, 0.5))
   if (o <= 0.002) return null
@@ -825,19 +881,15 @@ function WaveBars({ t, b }: { t: number; b: Beats }) {
   const tiles = 1 - enter(t, b.dnn - 0.2, 0.4)
   return (
     <g opacity={o}>
-      {/* pictures to sort into classes (示意), until the results come */}
-      {Array.from({ length: 8 }, (_, i) => {
-        const x = 40 + (i % 4) * 11
-        const y = 22 + Math.floor(i / 4) * 9
-        const k = enter(t, b.y2012 + 0.15 * i, 0.4) * tiles
-        return (
-          <g key={i} opacity={k}>
-            <rect x={x} y={y} width={9} height={7} rx={0.5} stroke={MUTED} strokeWidth={0.3} fill="none" />
-            <path d={`M${x + 1} ${y + 6}L${x + 3.5 + (i % 3)} ${y + 3}L${x + 5.5} ${y + 4.6}L${x + 6.6} ${y + 3.6}L${x + 8} ${y + 6}Z`} fill={MUTED} opacity={0.35} stroke="none" />
-            <circle cx={x + 6.8} cy={y + 1.9} r={0.8} fill={MUTED} opacity={0.35} stroke="none" />
-          </g>
-        )
-      })}
+      {/* one picture and its five candidate classes (示意), until the results come */}
+      <g opacity={enter(t, b.y2012 + 0.1, 0.5) * tiles}>
+        <rect x={31} y={21} width={13} height={10} rx={0.5} stroke={MUTED} strokeWidth={0.3} fill="none" />
+        <path d="M32.5 30L36 25L38.4 27.4L40 26L42.5 30Z" fill={MUTED} opacity={0.35} stroke="none" />
+        <circle cx={41} cy={23.6} r={1} fill={MUTED} opacity={0.35} stroke="none" />
+      </g>
+      {CANDIDATES.map((_, i) => (
+        <rect key={i} x={50} y={20.4 + i * 3.8} width={15} height={3.2} rx={0.5} stroke={MUTED} strokeWidth={0.25} fill="none" opacity={enter(t, b.top5 + 0.12 * i, 0.4) * tiles} />
+      ))}
       <path d={`M${IB.x0} 20V40`} stroke={MUTED} strokeWidth={0.3} opacity={1 - tiles} />
       <rect x={IB.x0} y={IB.y2 - 2.2} width={IB.k * IMAGENET.second * g2} height={4.4} fill={MUTED} opacity={0.55} stroke="none" />
       <rect x={IB.x0} y={IB.y1 - 2.2} width={IB.k * IMAGENET.net * g1} height={4.4} fill={NET_C} stroke="none" />
@@ -846,7 +898,7 @@ function WaveBars({ t, b }: { t: number; b: Beats }) {
 }
 
 function FineTune({ t, b }: { t: number; b: Beats }) {
-  const o = enter(t, b.fewData - 0.2, 0.5) * (1 - enter(t, b.todo1 - 0.6, 0.3))
+  const o = enter(t, b.fewData - 0.2, 0.5) * (1 - enter(t, b.todo1 - 0.15, 0.3))
   if (o <= 0.002) return null
   const own = enter(t, b.own - 0.2, 0.5)
   return (
@@ -870,42 +922,59 @@ function WaveWords({ t, b, o }: { t: number; b: Beats; o: number }) {
   return (
     <>
       <T x={WP.x0} y={9.5} size={2.4} anchor="start" color={MUTED} o={waveO * (1 - enter(t, b.design - 0.3, 0.4))}>
-        一段有故障的波形 · {WAVE_LEN} 个采样点
+        一段有故障的合成波形 · {WAVE_LEN} 个采样点，纵向是振动幅度
       </T>
       <T x={WP.x1} y={15} size={2.4} anchor="end" color={MUTED} o={parts}>
-        虚线：慢慢的晃动
+        虚线：慢慢的晃动（正常的部分）
       </T>
       <T x={WP.x0} y={38.5} size={2.4} anchor="start" weight={600} color={ERR_C} o={parts}>
-        故障：细小的高频抖动，单独画出来是这样
+        故障：叠上去的快速抖动（高频），单独画出来是这样
       </T>
       <T x={ox} y={oy + 4.4} size={2.6} weight={600} o={o * during(t, b.onePoint - 0.1, b.before)} className="tabular">
-        这一点：{WAVE.total[ONE].toFixed(2)}，看不出有没有故障
+        只看这一点：{WAVE.total[ONE].toFixed(2)}，近乎瞎猜
       </T>
       <T x={WP.x1} y={9.5} size={2.6} anchor="end" weight={600} o={o * during(t, b.design - 0.1, b.fe - 0.3)}>
-        深度学习之前：人来设计特征
+        深度学习之前的一种做法：人来设计特征
       </T>
       <T x={WP.x0} y={50} size={2.4} anchor="start" color={TREES_C} o={featO * enter(t, b.diff - 0.2, 0.4)}>
-        相邻两点差多少，平方
+        相邻两点的差，各自平方
       </T>
       <T x={WP.x1} y={50} size={2.6} anchor="end" weight={600} o={featO * enter(t, b.simple - 0.6, 0.4)} className="tabular">
         加起来：这一段 {roughness(WAVE.total).toFixed(1)}，正常的一段 {roughness(WAVE_CALM).toFixed(1)}
       </T>
-      <Term x={50} y={10.5} word="特征工程" gloss="人来设计，从原始数据里算出有用的量" o={featO * enter(t, b.fe - 0.1, 0.4)} size={4} />
+      <Term x={50} y={10.5} word="特征工程" gloss="人来设计，从原始数据里算出有用的量，再交给模型" o={featO * enter(t, b.fe - 0.1, 0.4)} size={4} />
       <T x={NET_BOX.x + NET_BOX.w / 2} y={NET_BOX.y + NET_BOX.h + 5} size={2.6} weight={600} color={NET_C} o={netO * enter(t, b.learnF - 0.3, 0.4)}>
         神经网络从原始数据里学出特征
       </T>
+      <T x={NET_BOX.x + NET_BOX.w / 2} y={NET_BOX.y - 2.4} size={2.4} color={MUTED} o={netO * enter(t, b.raw + 1, 0.4)}>
+        输入全部 {WAVE_LEN} 个点（节点数为示意）
+      </T>
       <T x={NET_BOX.x + NET_BOX.w + 3} y={NET_BOX.y + NET_BOX.h / 2} size={2.6} anchor="start" weight={600} o={netO * enter(t, b.learnF + 0.4, 0.4)}>
         有故障
+      </T>
+      <T x={NET_BOX.x + NET_BOX.w + 3} y={NET_BOX.y + NET_BOX.h / 2 + 3.4} size={2.4} anchor="start" color={MUTED} o={netO * enter(t, b.learnF + 0.4, 0.4)}>
+        对这一段
       </T>
       {/* 2012 */}
       <T x={IB.x0} y={13} size={2.6} anchor="start" weight={600} o={barsO}>
         {IMAGENET.year} 年 · 一场图像识别比赛
       </T>
       <T x={IB.x0} y={17} size={2.4} anchor="start" color={MUTED} o={barsO * enter(t, b.top5 - 0.1, 0.4)}>
-        给五个候选都没猜中的比例（越低越好）
+        正确类别不在五个候选里的图片占比（越低越好）
+      </T>
+      <T x={31} y={34} size={2.4} anchor="start" color={MUTED} o={barsO * enter(t, b.y2012 + 0.1, 0.4) * (1 - enter(t, b.dnn - 0.2, 0.4))}>
+        这张图：灯塔
+      </T>
+      {CANDIDATES.map((c, i) => (
+        <T key={c} x={51} y={22 + i * 3.8} size={2.4} anchor="start" o={barsO * enter(t, b.top5 + 0.12 * i, 0.4) * (1 - enter(t, b.dnn - 0.2, 0.4))}>
+          {c}
+        </T>
+      ))}
+      <T x={51} y={41.2} size={2.4} anchor="start" color={ERR_C} o={barsO * enter(t, b.top5 + 0.8, 0.4) * (1 - enter(t, b.dnn - 0.2, 0.4))}>
+        候选里没有灯塔：算错（示意）
       </T>
       <T x={IB.x0 - 1.5} y={IB.y1} size={2.6} anchor="end" weight={600} color={NET_C} o={barsO * enter(t, b.dnn - 0.1, 0.4)}>
-        深度神经网络
+        七个网络集成
       </T>
       <T x={IB.x0 - 1.5} y={IB.y2} size={2.6} anchor="end" color={MUTED} o={barsO * enter(t, b.second - 0.1, 0.4)}>
         第二名
@@ -1037,9 +1106,9 @@ function ChapterOne({ t, b, still }: StageProps) {
       <T x={px} y={py} size={lerp(3.4, 3, toRight)} weight={600} color={NET_C} o={pill}>
         深度学习？
       </T>
-      <Term x={74} y={42.5} word="神经网络" gloss="很多层可调的函数，叠在一起训练" color={NET_C} o={netO * enter(t, b.nn, 0.4)} size={3.8} />
-      <T x={95} y={14.5} size={2.4} anchor="end" color={MUTED} o={netO * enter(t, b.nextCh - 0.1, 0.4)}>
-        下一章细讲
+      <Term x={74} y={42.5} word="深度神经网络" gloss="每层把上一层的结果变换后交给下一层" color={NET_C} o={netO * enter(t, b.nn, 0.4)} size={3.8} />
+      <T x={95} y={14.5} size={2.4} anchor="end" color={MUTED} o={netO * enter(t, b.layers + 0.6, 0.4)}>
+        神经网络：课程里有专门一章细讲
       </T>
       <T x={74} y={51} size={2.6} o={netO * enter(t, b.see - 0.1, 0.4)}>
         看图、听声音：刷新了以前的最好成绩
@@ -1078,25 +1147,25 @@ function ChapterSix({ t, b }: { t: number; b: Beats }) {
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           1
         </span>
-        先下诊断：选一类方法
+        先下诊断：押哪类成绩最好
       </T>
       <T x={53} y={26} size={2.8} anchor="start" weight={600} o={o * enter(t, b.check - 0.1, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           2
         </span>
-        点「检验」：几类方法当场训练
+        点「检验」：现场算各方法的成绩
       </T>
       <T x={56.4} y={30.4} size={2.6} anchor="start" color={MUTED} o={o * enter(t, b.heldout - 0.1, 0.4)}>
-        在留出的数据上比成绩
+        在留出数据上比
       </T>
       <T x={53} y={39} size={2.8} anchor="start" weight={600} o={o * enter(t, b.watch - 0.1, 0.4)}>
         盯住两样
       </T>
       <T x={53} y={43.6} size={2.6} anchor="start" o={o * enter(t, b.watch + 0.3, 0.4)}>
-        看没见过的数据上的成绩
+        留出成绩和训练成绩差多少
       </T>
       <T x={56.4} y={47.6} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.notTrain - 0.1, 0.4)}>
-        不看训练数据上的
+        有落差，就是过拟合的信号
       </T>
       <T x={53} y={51.6} size={2.6} anchor="start" o={o * enter(t, b.change1 - 0.1, 0.4)}>
         改一个条件之后，名次变不变

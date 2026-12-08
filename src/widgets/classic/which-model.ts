@@ -196,7 +196,7 @@ export const CASES: CaseDef[] = [
     metric: "mae",
     unit: "元",
     methods: ["rule", "linear", "trees", "net"],
-    variant: { label: "价目表改了：续重每公斤涨 1 元", on: "新的价目表", off: "原来的价目表" },
+    variant: { label: "价目表改了：续重每公斤涨 1 元", on: "新价目表；模型不重训，按新价复测", off: "原来的价目表" },
   },
   {
     id: "renew",
@@ -205,7 +205,7 @@ export const CASES: CaseDef[] = [
     metric: "accuracy",
     unit: "%",
     methods: ["linear", "trees", "net"],
-    variant: { label: "去掉 4 列和续订无关的列", on: "只留 8 列", off: "12 列都用" },
+    variant: { label: "去掉预先挑出的 4 列无关的列", on: "只留 8 列", off: "12 列都用" },
   },
   {
     id: "sales",
@@ -214,7 +214,7 @@ export const CASES: CaseDef[] = [
     metric: "mae",
     unit: "杯",
     methods: ["linear", "trees", "net"],
-    variant: { label: "换成记了 2000 天", on: "2000 天", off: "20 天" },
+    variant: { label: "换用独立生成的 2000 天训练数据", on: "2000 天（独立生成）", off: "20 天" },
   },
   {
     id: "wave",
@@ -223,7 +223,7 @@ export const CASES: CaseDef[] = [
     metric: "accuracy",
     unit: "%",
     methods: ["linear", "trees", "net"],
-    variant: { label: "先人工算一个特征：相邻两点差值的平方和", on: "只用这一个特征", off: "64 个原始采样点" },
+    variant: { label: "先人工算一个特征：相邻两点的差各自平方再加起来", on: "只用这一个特征", off: "64 个原始采样点" },
   },
 ]
 export const caseById = (id: CaseId) => CASES.find((c) => c.id === id)!
