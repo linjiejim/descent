@@ -416,7 +416,9 @@ function ChapterThree({ t, b, still }: Scene) {
   const stamps = enter(t, b.sameKernel - 0.2, 0.5) * (1 - enter(t, b.nineWord - 0.4, 0.4))
   const hand = enter(t, b.handmade - 0.4, 0.5) * (1 - out)
   const kernelCard = inn * (1 - out) * (1 - hand)
-  const bars = enter(t, b.nineWord - 0.3, 0.6) * (1 - enter(t, b.patt - 0.4, 0.4))
+  const bars = enter(t, b.nineWord - 0.45, 0.5) * (1 - enter(t, b.patt - 0.4, 0.4))
+  // the kernel card is gone before the weight counts come in: never two lines of text at once
+  const cardOut = enter(t, b.nineWord - 0.95, 0.4)
   const growBig = move(t, b.vsWord - 0.3, 0.9, still)
   const patt = enter(t, b.samePatt - 0.5, 0.5) * (1 - enter(t, b.learned - 0.4, 0.4))
   const toLearned = move(t, b.learnedWord - 0.2, 0.8, still)
@@ -440,8 +442,8 @@ function ChapterThree({ t, b, still }: Scene) {
         <Win g={IMG} r={P0[0]} c={P0[1]} o={patt} />
         <Win g={IMG} r={P0[0]} c={P0[1] + SHIFT} o={patt} color={MARK_C} />
       </Svg>
-      <Card cx={50} cy={30} values={kernelValues} o={kernelCard * (1 - bars) * (1 - patt)} color={KERNEL_C} fmt={fk} bold />
-      <T x={50} y={23.2} size={2.4} color={MUTED} o={kernelCard * (1 - bars) * (1 - patt) * enter(t, b.share + 0.5, 0.4)}>
+      <Card cx={50} cy={30} values={kernelValues} o={kernelCard * (1 - cardOut) * (1 - patt)} color={KERNEL_C} fmt={fk} bold />
+      <T x={50} y={23.2} size={2.4} color={MUTED} o={kernelCard * (1 - cardOut) * (1 - patt) * enter(t, b.share + 0.5, 0.4)}>
         同一个核，9 个权重
       </T>
       <Term x={50} y={9} word="权重共享" gloss="" o={enter(t, b.shareWord - 0.1, 0.4) * (1 - enter(t, b.nine - 0.4, 0.4))} size={4.6} color={KERNEL_C} />
@@ -474,6 +476,9 @@ function ChapterThree({ t, b, still }: Scene) {
       </T>
       <T x={50} y={43} size={4.2} weight={600} color={KERNEL_C} o={patt} className="tabular">
         {f2(HERE.sum)} = {f2(THERE.sum)}
+      </T>
+      <T x={MAP.x + extent(MAP) / 2} y={MAP.y + extent(MAP) + 3.4} size={2.2} color={MUTED} o={patt * (1 - out)}>
+        每格只显示两位小数，合计用精确值
       </T>
       <T x={50} y={50} size={2.6} color={MUTED} o={learnedTag}>
         {toLearned < 0.5 ? "手写的核：竖的边" : "训练学出来的核（8 个里的第 1 个）"}
@@ -521,7 +526,13 @@ function ChapterFour({ t, b, still }: Scene) {
   const dm = SHIFT * slid
   const frame = pulse(t, b.insideFrame, 1.2)
   const gap = spring(t, b.identical + 0.5, { freq: 2.2, damp: 0.7 })
-  const cellO = enter(t, b.notinv, 0.5) * (1 - out)
+  const cellO = enter(t, b.notinv + 0.1, 0.5) * (1 - out)
+  // 图 / 往右挪了: the old label is gone before the new one comes in
+  const imgOut = Math.min(1, imgMove * 4)
+  const imgIn = Math.min(1, Math.max(0, (imgMove - 0.4) * 3))
+  const mapOut = Math.min(1, mapMove * 4)
+  const mapIn = Math.min(1, Math.max(0, (mapMove - 0.4) * 3))
+  const mapRef = ringTo + again > 0.02
   const fixedCell = BEST
   const before = BASE[fixedCell.r * SIZE + fixedCell.c]
   const after = REP.map[fixedCell.r * SIZE + fixedCell.c]
@@ -555,17 +566,17 @@ function ChapterFour({ t, b, still }: Scene) {
         {/* one fixed cell of the map */}
         <circle cx={bx} cy={by} r={1.5} fill="none" stroke={KERNEL_C} strokeWidth={0.4} opacity={cellO} />
       </Svg>
-      <T x={IMG.x + extent(IMG) / 2} y={IMG.y + extent(IMG) + 3.4} size={2.8} color={MUTED} o={inn * (1 - out) * (1 - Math.min(1, imgMove * 3)) * enter(t, b.shift, 0.4)}>
-        图
+      <T x={IMG.x + extent(IMG) / 2} y={IMG.y + extent(IMG) + 3.4} size={2.8} color={MUTED} o={inn * (1 - out) * (1 - imgOut) * enter(t, b.shift, 0.4)}>
+        {mapRef ? "图（没动，作参考）" : "图"}
       </T>
-      <T x={IMG.x + extent(IMG) / 2} y={IMG.y + extent(IMG) + 3.4} size={2.8} color={MUTED} o={inn * (1 - out) * Math.min(1, imgMove * 3) * (1 - enter(t, b.identical - 0.6, 0.4))} className="tabular">
+      <T x={IMG.x + extent(IMG) / 2} y={IMG.y + extent(IMG) + 3.4} size={2.8} color={MUTED} o={inn * (1 - out) * imgIn * (1 - enter(t, b.identical - 0.6, 0.4))} className="tabular">
         往右挪了 {SHIFT} 格
       </T>
-      <T x={MAP.x + extent(MAP) / 2} y={MAP.y + extent(MAP) + 3.4} size={2.8} color={POS_C} o={inn * (1 - out) * Math.min(1, mapMove * 3) * (1 - enter(t, b.identical - 0.6, 0.4))} className="tabular">
+      <T x={MAP.x + extent(MAP) / 2} y={MAP.y + extent(MAP) + 3.4} size={2.8} color={POS_C} o={inn * (1 - out) * mapIn * (1 - enter(t, b.identical - 0.6, 0.4))} className="tabular">
         特征图也挪了 {SHIFT} 格
       </T>
-      <T x={MAP.x + extent(MAP) / 2} y={MAP.y + extent(MAP) + 3.4} size={2.8} color={MUTED} o={inn * (1 - out) * (1 - Math.min(1, mapMove * 3)) * enter(t, b.shift, 0.4)}>
-        特征图
+      <T x={MAP.x + extent(MAP) / 2} y={MAP.y + extent(MAP) + 3.4} size={2.8} color={MUTED} o={inn * (1 - out) * (1 - mapOut) * enter(t, b.shift, 0.4)}>
+        {mapRef ? `特征图往右挪了 ${SHIFT} 格` : "特征图"}
       </T>
       <T x={50} y={26} size={2.6} color={MARK_C} o={frame * 0.9}>
         笔画和响应还在画面里
@@ -589,7 +600,7 @@ function ChapterFour({ t, b, still }: Scene) {
         同一个位置（紫圈）上的数
       </T>
       <T x={50} y={29.6} size={3.8} weight={600} color={KERNEL_C} o={cellO} className="tabular">
-        {f2(before)}　→　{again > 0.5 ? f2(after) : "？"}
+        {f2(before)}　→　{again > 0.97 ? f2(after) : "？"}
       </T>
       <Term x={50} y={36.6} word="跟着挪，不是不变" gloss="" o={enter(t, b.notInv - 0.1, 0.4) * (1 - out)} size={3.6} />
     </>
@@ -664,13 +675,13 @@ function ChapterFive({ t, b, still }: Scene) {
         讲 LeNet 的论文（LeCun 等，1998）
       </T>
       <T x={50} y={23} size={2.8} o={paper}>
-        局部求平均，再隔格取样，
+        每块 4 个数求和，再乘一个系数，
       </T>
       <T x={50} y={27} size={2.8} o={paper}>
         说能降低输出对位置挪动的敏感程度
       </T>
       <T x={50} y={31.5} size={2.4} color={MUTED} o={paper * enter(t, b.sens, 0.4)}>
-        （论文的说法；这里取最大，不是平均）
+        （论文的说法；和求平均只差一个常数。这里取最大）
       </T>
       <T x={50} y={26} size={4.4} weight={600} o={see} color={MARK_C}>
         ？
@@ -728,7 +739,7 @@ function ChapterSix({ t, b, still }: Scene) {
   const card = enter(t, b.todo1 + 0.1, 0.6)
   // the 7 on the right: the window walks along its stroke in the first experiment, the picture slides in the second
   const G: Grid = { x: 64, y: 12, s: 1.15, n: SIZE }
-  const walk = still ? 0.7 : Math.min(1, Math.max(0, (t - b.lab1) / 5))
+  const walk = still ? 0.7 : Math.min(1, Math.max(0, (t - (b.blank - 0.5)) / 4.5))
   const slide = still ? 2 : Math.round(SHIFT * Math.sin(((t - b.lab2) / 1.6) * Math.PI))
   const second = enter(t, b.lab2 - 0.3, 0.5)
   const wr = Math.round(lerp(2, P0[0], walk))

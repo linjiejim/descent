@@ -17,7 +17,7 @@ yann.lecun.com/exdb/mnist 当天打不开（连接被断），MNIST 的说法只
 | 6 | 一个平面里的单元共用同一组权重，这些单元的输出叫特征图 | 定论 | LeNet II.A：「Units in a layer are organized in planes within which all the units share the same set of weights. The set of outputs of the units in such a plane is called a feature map.」 | 开 | 术语表、旁白 `fmap` |
 | 7 | 输入挪了，特征图跟着挪同样的格数，别的不变；有限图里要求笔画和非零响应都留在画面内（反例：仓库竖边核在一张笔画贴边的图上，右挪 1 格后，原图第 27 列的 −1 响应越界，挪回来最大差 1） | 定论 | LeNet II.A：「if the input image is shifted, the feature map output will be shifted by the same amount, but it will be left unchanged otherwise」；本课另有推导（正文细究）和实验里 10 张图 × 12 个核 × 挪动的逐个检验（`cnn.test.tsx`，最大差 < 1e-12） | 开、推导 | 旁白 `shift`、`inside`，正文 |
 | 8 | 本课挑出的十张图，笔画（从 0 起算的行、列坐标）都在 4–23 内。横竖各挪 3 格以内，笔画和非零响应都留在画面里。筛图时，按测试集顺序为每类取第一张符合这个笔画范围的图 | 本课实验的条件 | `scripts/data/representations/cnn.py` 的 `bbox` 和筛选循环，`public/data/representations/cnn-digits.json` 的 `index` | 算、推导 | 旁白 `inside`，正文细究 |
-| 9 | LeNet 里所有权重由反向传播学出来；许多卷积网络的核权重由训练更新，但卷积运算也允许预先指定或固定的核；本课的核来自 Adam 训练一次（配置固定） | 定论 | LeNet II.A：「Since all the weights are learned with back propagation, convolutional networks can be seen as synthesizing their own feature extractor.」 | 开 | 旁白 `learned`，正文 |
+| 9 | LeNet-5 的卷积层权重由反向传播学出来（RBF 输出层的参数起初是手工选定的，不在此列）；许多卷积网络的核权重由训练更新，但卷积运算也允许预先指定或固定的核；本课的核来自 Adam 训练一次（配置固定） | 定论 | LeNet II.A：「Since all the weights are learned with back propagation, convolutional networks can be seen as synthesizing their own feature extractor.」 | 开 | 旁白 `learned`，正文 |
 | 10 | LeNet 讨论的是局部平均再抽样，目的是降低输出对挪动和变形的敏感程度（子采样层：4 个输入求和或平均，乘可训练系数、加可训练偏置，再过 sigmoid；II.B 中四项求和与取均值只差常数，可吸收进系数）；LeNet 不是用取最大做的 | 论文的说法 | LeNet II.A：「reducing the resolution of the feature map and reducing the sensitivity of the output to shifts and distortions」；「Each unit computes the average of its four inputs, multiplies it by a trainable coefficient, adds a trainable bias」 | 开 | 旁白 `paper`（带「论文里说」），画面，正文细究 |
 | 11 | 最大池化（池化的一种）：不重叠、不填充的 2 × 2 块各取最大，行列各减半，28 × 28 变 14 × 14，没有可学的权重（步幅 1 且不填充时，同样 2 × 2 窗口得 27 × 27） | 定论 | 定义；推导 | 推导 | 旁白 `pool`，小测，术语表 |
 | 12 | 最大池化的反向传播：最大值唯一时，梯度只送回块里最大的那个位置；并列时不可导（两个并列最大值 2，只动其中一个：增大斜率 1，减小斜率 0），各算子约定不同（PyTorch 2.15 CPU 对 [[2,1],[2,1]]：max_pool2d 选一格，amax 平分） | 定论 | 推导；PyTorch torch.amax 文档 | 推导 | 正文细究 |
@@ -48,7 +48,7 @@ yann.lecun.com/exdb/mnist 当天打不开（连接被断），MNIST 的说法只
 
 | # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
 | --- | --- | --- | --- | --- | --- |
-| 21 | 无偏置时，窗口九个输入严格为 0 才保证结果为 0；近零笔画（如灰度 5/255）结果可是 −5/255 | 定论 | 推导；`KernelLab` 的 `note` | 推导 | 实验提示 |
+| 21 | 无偏置时，窗口九个输入全为 0，结果必为 0；反过来不成立（核全为 0，或核在非零输入处权重为 0，结果也是 0）；近零笔画（如灰度 5/255）结果可是 −5/255 | 定论 | 推导；`KernelLab` 的 `note` | 推导 | 实验提示 |
 | 22 | 结果的正负由正乘积之和与负乘积绝对值之和谁大决定；近零合计不一定是正负抵消（可能只是乘积都很小或为 0） | 定论 | 推导 | 推导 | 实验提示 |
 | 23 | 默认数字 7、竖边核，改为右挪 1 格：灰度变化超过 0.1 的格子 103 个（任何变化的 122 个），池化图最小候选差 2.737，右挪 2 格差 0.000 | 本课实验的结果 | `shifting.ts` 的 `shiftReport`、`pooledMismatch`；`cnn.test.tsx` | 算 | 正文、押注题 |
 | 24 | 结果的正负决定颜色，浓淡随数值的绝对值占参考图最大绝对值的比例变化。绘图省略比例小于 0.02 的响应格，以及灰度小于 0.02 的原图像素。黄圈圈出数值最大的一格 | 定义 | `pics.tsx` 的 `MapCells`、`ImageCells`，`cnn.ts` 的 `strongest` | 源码 | 图注 |
