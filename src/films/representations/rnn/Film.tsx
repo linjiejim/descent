@@ -85,12 +85,6 @@ export const FILM_NUMBERS = {
 type Beats = StageProps["b"]
 const move = (t: number, at: number, dur: number, still: boolean) => (still ? (t >= at + dur / 2 ? 1 : 0) : easeInOut((t - at) / dur))
 const during = (t: number, a: number, z: number, fin = 0.45, fout = 0.4) => Math.min(enter(t, a, fin), 1 - enter(t, z, fout))
-/** A value driven through keyed moves, each easing from where the last one left it. */
-function track(t: number, start: number, moves: { at: number; dur: number; to: number }[], still: boolean) {
-  let v = start
-  for (const m of moves) v = lerp(v, m.to, move(t, m.at, m.dur, still))
-  return v
-}
 const f = (v: number) => v.toFixed(2)
 
 // ── small drawing parts ──────────────────────────────────────────────────────
@@ -445,7 +439,7 @@ function ChapterThree({ t, b }: StageProps) {
         每层（每个字）的权重都相同
       </T>
       <T x={LAST_X + 4} y={COPY_Y1 + 15.6} size={2.6} weight={600} color={BACK} anchor="end" o={o * enter(t, b.errorStart, 0.4)}>
-        误差
+        只看末步的损失
       </T>
       <T x={50} y={COPY_Y1 + 20.2} size={2.6} color={BACK} o={o * enter(t, b.backWord - 0.4, 0.4)}>
         一层一层往回传
@@ -500,18 +494,14 @@ function StripFor({ a, o }: { a: Analysis; o: number }) {
 function ChapterFour({ t, b, still }: StageProps) {
   const o = enter(t, b.ask - 0.3, 0.7) * (1 - enter(t, b.gate - 0.2, 0.5))
   if (o <= 0.002) return null
-  // which g is on screen: 1 until 「g 取零点六」, then 0.6, then 2
-  const g = track(t, 1, [
-    { at: b.g06 - 1.3, dur: 0.9, to: 0.6 },
-    { at: b.g2 - 1.3, dur: 1.0, to: 2 },
-    { at: b.swap - 0.9, dur: 0.9, to: 0.6 },
-  ], still)
-  // the number on the circle is the g being talked about: it changes before the narration says it
-  const gShown = t >= b.swap - 0.9 ? 0.6 : t >= b.g2 - 1.3 ? 2 : t >= b.g06 - 1.3 ? 0.6 : 1
-  const backTo06 = enter(t, b.swap - 0.4, 0.5)
-  const stripSmall = Math.max(enter(t, b.g06, 0.5) * (1 - enter(t, b.g2, 0.5)), backTo06)
-  const stripBig = enter(t, b.g2, 0.5) * (1 - backTo06)
-  const stripBase = 1 - Math.max(stripSmall, stripBig)
+  // Change the circle and the state strip together, before drawing the next curve.
+  const toSmall = move(t, b.g06 - 1.3, 0.9, still)
+  const toBig = move(t, b.g2 - 1.3, 1.0, still)
+  const backTo06 = move(t, b.swap - 0.9, 0.9, still)
+  const g = lerp(lerp(lerp(1, 0.6, toSmall), 2, toBig), 0.6, backTo06)
+  const stripSmall = Math.max(toSmall * (1 - toBig), backTo06)
+  const stripBig = toBig * (1 - backTo06)
+  const stripBase = 1 - toSmall
   // the curve for 0.6 reaches d = 10 at 「隔十步」 and the end a few seconds later; the one for 2 reaches 30 at 「五十二倍」
   const dSmall = lerp(0, NEAR, clamp01((t - b.g06) / (b.ten - b.g06))) + lerp(0, SEQ_LEN - 1 - NEAR, clamp01((t - b.pct) / 3.5))
   const dBig = lerp(0, FAR, clamp01((t - b.g2) / (b.fifty2 - b.g2 + 0.3))) + lerp(0, SEQ_LEN - 1 - FAR, clamp01((t - b.fifty2 - 0.6) / 2.2))
@@ -522,11 +512,13 @@ function ChapterFour({ t, b, still }: StageProps) {
   const chartO = enter(t, b.gdef - 0.2, 0.6)
   const arrowGlide = move(t, b.ask - 0.3, 1.0, still)
   const arrowY = lerp(COPY_Y1 + 17, 22.8, arrowGlide)
-  const arrowX1 = lerp(LAST_X + 4, colX(FAR) + STRIP4.cw, arrowGlide)
+  const firstX = colX(0) + STRIP4.cw / 2
+  const farX = colX(FAR) + STRIP4.cw / 2
+  const arrowX1 = lerp(LAST_X + 4, farX, arrowGlide)
   // 「换字往后」: the first character's change runs forward, to the right, in the trace's colour
   const fwdO = enter(t, b.swap - 0.2, 0.5)
   const fwdP = easeInOut(clamp01((t - b.swap) / 2.6))
-  const arrowX2 = lerp(COPY_X[0] - 4, STRIP4.x0, arrowGlide)
+  const arrowX2 = lerp(COPY_X[0] - 4, firstX, arrowGlide)
   const eMult = enter(t, b.mult, 0.5)
   return (
     <>
@@ -537,10 +529,10 @@ function ChapterFour({ t, b, still }: StageProps) {
           <StripFor a={A_BIG} o={stripBig} />
           <rect x={STRIP4.x0} y={STRIP4.y0} width={STRIP4.cw * SEQ_LEN} height={STRIP4.rh * N_HIDDEN} fill="none" stroke="var(--border)" strokeWidth={0.15} />
           {/* the first character and 30 steps on: ticks under the strip */}
-          <path d={`M${colX(0) + 1} 17.2V18.4M${colX(FAR) + 1} 17.2V18.4`} stroke={FG} strokeWidth={0.3} opacity={enter(t, b.firstChar, 0.4)} />
+          <path d={`M${firstX} 17.2V18.4M${farX} 17.2V18.4`} stroke={FG} strokeWidth={0.3} opacity={enter(t, b.firstChar, 0.4)} />
           {/* the signal on its way back: the error's arrow, carried here from chapter three */}
           <Arrow x1={arrowX1} y1={arrowY} x2={arrowX2} y2={arrowY} color={BACK} width={0.6} h={1.8} o={1 - fwdO} />
-          <Arrow x1={colX(0)} y1={arrowY} x2={colX(FAR) + STRIP4.cw} y2={arrowY} color={KEPT} width={0.6} h={1.8} p={fwdP} o={fwdO} />
+          <Arrow x1={firstX} y1={arrowY} x2={farX} y2={arrowY} color={KEPT} width={0.6} h={1.8} p={fwdP} o={fwdO} />
         </g>
         {/* the chart */}
         <g opacity={o * chartO}>
@@ -588,19 +580,19 @@ function ChapterFour({ t, b, still }: StageProps) {
       </T>
       {/* the circle's words */}
       <T x={CIRCLE.cx} y={47.6} size={2.6} weight={600} color={WEIGHT} o={o * enter(t, b.gName - 0.4, 0.4)} className="tabular" font="text">
-        g = {f(gShown)}
+        g = {f(g)}
       </T>
       <T x={CIRCLE.cx} y={27.4} size={2.4} color={MUTED} o={o * enter(t, b.sameFactor - 0.4, 0.4) * (1 - enter(t, b.small, 0.4))}>
-        每个方向放大同样的倍数
+        W 把各方向的长度乘 g
       </T>
       <T x={CIRCLE.cx} y={27.4} size={2.4} color={MUTED} o={o * enter(t, b.small, 0.4) * (1 - enter(t, b.big, 0.4))}>
-        每个方向都缩小
+        只看 W，各方向都缩小
       </T>
       <T x={CIRCLE.cx} y={27.4} size={2.4} color={MUTED} o={o * enter(t, b.big, 0.4) * (1 - backTo06)}>
-        每个方向都放大
+        只看 W，各方向都放大
       </T>
       <T x={CIRCLE.cx} y={27.4} size={2.4} color={MUTED} o={o * backTo06}>
-        每个方向都缩小
+        只看 W，各方向都缩小
       </T>
       <T x={7} y={52.4} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.untrained - 0.2, 0.5)}>
         没训练过的小网络
@@ -617,7 +609,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         </T>
       ))}
       <T x={(CH.x0 + CH.x1) / 2} y={CH.y1 + 6.4} size={2.4} color={MUTED} o={o * chartO}>
-        隔了几步（回传信号；灰色虚线：1 倍，和起点一样）
+        隔了几步（灰色虚线：1 倍，和起点一样）
       </T>
       <T x={(CH.x0 + CH.x1) / 2} y={CH.y1 + 9.6} size={2.4} color={FAINT} o={o * chartO}>
         低于 10⁻⁶ 或高于 10³ 的值，画在图的底边或顶边
@@ -626,7 +618,7 @@ function ChapterFour({ t, b, still }: StageProps) {
       <T x={chX(NEAR) + 1.4} y={chY(A_SMALL.grad[NEAR]) - 2.6} size={3} weight={600} color={BACK} anchor="start" o={o * enter(t, b.pct, 0.4) * smallO * (1 - kept)} className="tabular">
         {fRemain(A_SMALL.grad[NEAR])}
       </T>
-      <T x={chX(FAR) - 1.4} y={chY(A_BIG.grad[FAR]) + 3.2} size={3} weight={600} color={BACK} anchor="end" o={o * enter(t, b.fifty2, 0.4) * bigO} className="tabular">
+      <T x={chX(FAR) - 1.4} y={chY(A_BIG.grad[FAR]) + 3.2} size={3} weight={600} color={BACK} anchor="end" o={o * during(t, b.fifty2, b.swap - 0.4, 0.4, 0.4)} className="tabular">
         {fRemain(A_BIG.grad[FAR])}
       </T>
       <T x={chX(NEAR) + 1.4} y={chY(A_SMALL.grad[NEAR]) + 2.8} size={2.4} color={MUTED} anchor="start" o={o * enter(t, b.ten, 0.4) * smallO * (1 - kept)}>
@@ -754,6 +746,7 @@ function ChapterSix({ t, b }: StageProps) {
   const o = enter(t, b.lab - 0.2, 0.6)
   if (o <= 0.002) return null
   const fin = enter(t, b.fixedNums - 0.6, 0.6)
+  const finalState = enter(t, b.fixedNums, 0.5)
   const GOAL_Y = 36.8
   return (
     <>
@@ -774,8 +767,8 @@ function ChapterSix({ t, b }: StageProps) {
           {Array.from({ length: SEQ_LEN }, (_, i) => (
             <rect key={i} x={58 + (i % 20) * 1.75} y={15.5 + Math.floor(i / 20) * 2.6} width={1.5} height={2.2} fill={FG} opacity={0.5} />
           ))}
-          <Arrow x1={75} y1={22} x2={75} y2={26.4} color={FG} width={0.4} h={1.3} o={enter(t, b.fixedNums, 0.5)} />
-          <Col x={73.5} y={27} w={3} h={0.9} values={A_READ.states[SEQ_LEN - 1]} o={enter(t, b.fixedNums, 0.5)} />
+          <Arrow x1={75} y1={22} x2={75} y2={26.4} color={FG} width={0.4} h={1.3} o={finalState} />
+          <Col x={73.5} y={27} w={3} h={0.9} values={A_READ.states[SEQ_LEN - 1]} o={finalState} />
         </g>
       </Svg>
       <T x={5} y={9} size={2.8} anchor="start" weight={600} o={o * enter(t, b.lab - 0.1, 0.4)}>
@@ -816,12 +809,12 @@ function ChapterSix({ t, b }: StageProps) {
         </React.Fragment>
       ))}
       <T x={76} y={PANEL_Y.y1 + 3.4} size={2.4} color={MUTED} o={o * enter(t, b.watch, 0.4) * (1 - fin)}>
-        隔了几步（两张图，这里画的是 g = 0.7）
+        隔了几步（g = 0.7，低于 10⁻⁶ 贴底）
       </T>
-      <T x={79} y={36} size={2.6} weight={600} color={FG} o={o * fin} anchor="start">
+      <T x={79} y={36} size={2.6} weight={600} color={FG} o={o * finalState} anchor="start">
         {SEQ_LEN} 个字
       </T>
-      <T x={79} y={39.6} size={2.6} weight={600} color={FG} o={o * fin} anchor="start">
+      <T x={79} y={39.6} size={2.6} weight={600} color={FG} o={o * finalState} anchor="start">
         还是这 {N_HIDDEN} 个数
       </T>
       <T x={80} y={48.4} size={2.6} weight={600} color={WEIGHT} o={o * enter(t, b.nextLesson - 0.2, 0.5)}>

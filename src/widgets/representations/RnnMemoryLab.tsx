@@ -75,7 +75,7 @@ export function RnnMemoryLab() {
       text: `让回传信号消失：隔 ${FAR} 步，回传信号剩不到 ${GOALS.vanish * 100}%`,
       met: j.vanish,
       status: `现在 ${fRemain(a.grad[FAR])}`,
-      hint: `g 往小拖，盯住「回传，隔 ${FAR} 步」这个读数，要降到 ${GOALS.vanish * 100}% 以下。每一步只缩一点不够，要缩得足够多。`,
+      hint: `g 往小拖，盯住「回传，隔 ${FAR} 步」这个读数，直到显示「不到 ${GOALS.vanish * 100}%」。`,
     },
     {
       id: "explode",
@@ -93,7 +93,7 @@ export function RnnMemoryLab() {
     },
   ]
 
-  const yAxis = { min: CURVE_Y.min, max: CURVE_Y.max, log: true, ticks: TICKS, format: fTick, label: "还剩多少（对数刻度，1 = 起点，即 100%）" }
+  const yAxis = { min: CURVE_Y.min, max: CURVE_Y.max, log: true, ticks: TICKS, format: fTick, label: "还剩多少（对数刻度）" }
   const xAxis = { min: 0, max: SEQ_LEN - 1, ticks: [0, 10, 20, 30, 39], label: "隔了几步" }
   const marks = [{ x: NEAR }, { x: FAR }]
 
@@ -133,7 +133,7 @@ export function RnnMemoryLab() {
                 series={[{ points: curve(a.kept), label: "痕迹", color: KEPT_C }]}
                 lines={[{ y: 1, label: "1 倍" }, ...marks]}
               />
-              <figcaption className="mt-1 text-caption text-muted-foreground">痕迹：把第一个字换成别的字，状态差多少，相对隔 0 步的起点；低于 10⁻⁶ 的部分画在图外，读数里有</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">痕迹：换掉第一个字后，状态差是隔 0 步时的几倍。</figcaption>
             </figure>
             <figure className="m-0 min-w-0">
               <Plot
@@ -148,10 +148,10 @@ export function RnnMemoryLab() {
                 ]}
                 lines={[{ y: 1, label: "1 倍" }, ...marks]}
               />
-              <figcaption className="mt-1 text-caption text-muted-foreground">回传信号：往回传隔这么远，梯度被放大或缩小的倍数（状态之间的平均，不对应哪一次训练），相对隔 0 步的起点</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">回传信号：梯度在状态之间往回传后，长度变成原来的几倍。这里用各方向的均方根表示。</figcaption>
             </figure>
           </div>
-          <p className="m-0 text-caption text-muted-foreground">横轴：0 = 刚读完第 1 个字，30 = 刚读完第 31 个字。纵轴：1 = 起点，也就是 100%。</p>
+          <p className="m-0 text-caption text-muted-foreground">两图的横轴都是 0 对应刚读完第 1 个字，30 对应刚读完第 31 个字。纵轴的 1 是隔 0 步的起点，也就是 100%。小于 10⁻⁶ 的值超出图的下限。</p>
         </div>
       </LabStage>
       <LabControls columns={1}>

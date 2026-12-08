@@ -36,7 +36,7 @@ $$J_t := \frac{\partial h_t}{\partial h_{t-1}} = \operatorname{diag}(1 - h_t^2)\
 
 隔 $d$ 步：$P_d := \partial h_{d+1}/\partial h_1 = J_{d+1}J_d\cdots J_2$（$d = 0$ 时是单位矩阵）。
 
-**B. 上限 $g^d$**（课文的「g 不超过 1 时回传信号一定不超过 $g^d$」）。记 $s = 1 - h_t^2$。因为 $|h_{t,i}| < 1$，$s_i \in (0, 1]$，所以 $\lVert\operatorname{diag}(s)\rVert_2 = \max_i s_i \le 1$。又 $\lVert Wv\rVert = g\lVert v\rVert$，所以 $\lVert W\rVert_2 = g$。算子范数满足 $\lVert AB\rVert_2 \le \lVert A\rVert_2\lVert B\rVert_2$，得 $\lVert J_t\rVert_2 \le g$，再连乘得 $\lVert P_d\rVert_2 \le g^d$。图里画的量是 $\lVert P_d\rVert_F/\sqrt{n}$；$\lVert P\rVert_F^2 = \sum_i\sigma_i^2 \le n\,\sigma_{\max}^2$，所以 $\lVert P_d\rVert_F/\sqrt n \le \lVert P_d\rVert_2 \le g^d$。这个上限对实验里所有 $g$ 都成立；$g<1$ 时随 $d$ 指数地减小，$g=1$ 时不变，$g>1$ 时大于 1，说不了信号缩小还是变大。测试 `rnn.test.tsx`「g ≤ 1: the recall signal never exceeds g^d」在滑条的每个位置、每个 $d$ 上验证。
+**B. 上限 $g^d$**。记 $s = 1 - h_t^2$。因为 $|h_{t,i}| < 1$，$s_i \in (0, 1]$，所以 $\lVert\operatorname{diag}(s)\rVert_2 = \max_i s_i \le 1$。又 $\lVert Wv\rVert = g\lVert v\rVert$，所以 $\lVert W\rVert_2 = g$。算子范数满足 $\lVert AB\rVert_2 \le \lVert A\rVert_2\lVert B\rVert_2$，得 $\lVert J_t\rVert_2 \le g$，再连乘得 $\lVert P_d\rVert_2 \le g^d$。图里画的量是 $\lVert P_d\rVert_F/\sqrt{n}$；$\lVert P\rVert_F^2 = \sum_i\sigma_i^2 \le n\,\sigma_{\max}^2$，所以 $\lVert P_d\rVert_F/\sqrt n \le \lVert P_d\rVert_2 \le g^d$。这个上限对实验里所有 $g$ 都成立。$g<1$ 时随 $d$ 指数地减小，$g=1$ 时不变，$g>1$ 且 $d>0$ 时大于 1，说不了信号缩小还是变大。测试 `rnn.test.tsx` 检查 $g \le 1$ 的滑条格点与各个 $d$。
 
 **C. 要爆炸，g 必须大于 1**。由 B：$g \le 1$ 时 $\lVert P_d\rVert_F/\sqrt n \le g^d \le 1$，回传信号不会比起点大。所以「回传信号比起点大」只可能出现在 $g > 1$。
 
@@ -46,7 +46,7 @@ $$J_t := \frac{\partial h_t}{\partial h_{t-1}} = \operatorname{diag}(1 - h_t^2)\
 
 均方根的含义：$\lVert P\rVert_F/\sqrt n = \sqrt{E\lVert Pv\rVert^2}$（$v$ 在单位球面上均匀取），是「放大倍数的均方根」，不是放大倍数的算术平均（二维反例：只保留水平方向的投影，平均长度 $2/\pi$，均方根 $1/\sqrt2$）。反向的梯度用 $P^T$，$\lVert P^T\rVert_F = \lVert P\rVert_F$，同一个倍数。
 
-**F. 痕迹**。把第一个字换成另一个字，两次读出的状态差 $\Delta_t = h'_t - h_t$。第 1 步的差 $\Delta_1$ 来自输入矩阵（实验里输入很弱，$\Delta_1$ 小）；之后各步 $\Delta_{t} \approx J_t\Delta_{t-1}$（一阶近似，差别小时成立），所以 $\Delta_{d+1}\approx P_d\Delta_1$，痕迹 = $\lVert\Delta_{d+1}\rVert/\lVert\Delta_1\rVert$ 和 $\lVert P_d\Delta_1\rVert/\lVert\Delta_1\rVert$ 同阶，g 小时两条线几乎重合（课文 `<Deeper>` 的说法，只说「几乎重合」）。数值上只验证了 $g = 0.5, 0.7, 0.9$，隔 0 到 30 步，两条线逐点相差不到 25%（测试 `rnn.test.tsx`）；别的 $g$、别的距离没有验证，课文只写这三条。一阶近似只把每个替换字的差接到 $P_d\Delta_1$，推不出它与跨方向均方根的比值。$g$ 很小、隔得很远时（如 $g = 0.2$ 隔 23 步附近），状态差小到接近浮点舍入误差，两条线不再接近。g 大了（差别被放大到不再小），一阶近似不成立，痕迹和回传不再重合，痕迹可以超过 1 倍（因为 $\Delta_1$ 很小而后面的差被放大），这只说明状态对第一个字敏感，不说明读得出它。
+**F. 痕迹**。把第一个字换成另一个字，两次读出的状态差为 $\Delta_t = h'_t - h_t$。差别小时，逐步一阶近似给出 $\Delta_t \approx J_t\Delta_{t-1}$，因此 $\Delta_{d+1}\approx P_d\Delta_1$。图上是 8 个替换字的状态差长度取平均，再除以隔 0 步的平均差。这个近似描述的是沿各替换字引起的方向传播，跨方向的均方根要另算。实测 $g = 0.5, 0.7, 0.9$ 时，隔 0 到 30 步，两条线逐点相差不到 25%（测试 `rnn.test.tsx`）。$g$ 很小、隔得很远时（如 $g = 0.2$ 隔 23 步附近），状态差会接近浮点舍入误差。痕迹超过 1 倍表示换字后的平均状态差变大，能否据此认出第一个字需要另做检验。
 
 ## 实验里的数（都是代码算出来的，测试里断言同一个数）
 
@@ -59,8 +59,8 @@ $$J_t := \frac{\partial h_t}{\partial h_{t-1}} = \operatorname{diag}(1 - h_t^2)\
 | 15 | g 不超过 0.81 时，隔 30 步回传信号不到 0.01%（第一关）；g 从 1.55 起（滑条每格 0.01 的格点；格点之间的 g 可以略早，如 1.542 隔 30 步已是 2.020 倍），隔 30 步回传信号至少是起点的 2 倍（第二关，2 倍是本实验定的闯关门槛，不是爆炸的定义）；g 在 1.15 到 1.47 之间（滑条每格 0.01，一共 33 格，连续），隔 30 步痕迹和回传信号都在起点的 10% 到 100% 之间（第三关） | `VANISH_UPTO`、`EXPLODE_FROM`、`HOLD_WINDOW`（`rnn.ts`）；测试验证连续性 | 课文、实验的目标 |
 | 16 | g = 0.6：回传信号隔 10 步还剩 0.29%，且逐步变小；痕迹隔 30 步不到 10⁻⁶ | `analyze(0.6)`；`film.test.ts` | 旁白 `small`、`fwd` |
 | 17 | g = 2：回传信号隔 30 步是起点的 52 倍 | `analyze(2)`；`film.test.ts` | 旁白 `big` |
-| 18 | g = 1.6：隔 30 步痕迹是 1.3 倍，回传信号是 4.1 倍 | `analyze(1.6)`；`rnn.test.tsx` | 小测 3 |
-| 19 | 这些窗口的位置依赖这个网络的设定（`INPUT_GAIN`、随机矩阵和输入、观察的距离）：换一个网络会变（课文已写明）。不说成由「输入强弱和状态大小」两项决定 | 设计；`INPUT_GAIN` 在 `rnn.ts` | 课文 `<Deeper>` |
+| 18 | g = 1.6：隔 30 步痕迹约 1.35 倍，回传信号约 4.15 倍 | `analyze(1.6)`；`rnn.test.tsx` | 小测 3 |
+| 19 | 这些窗口的位置取决于实验设定。改变输入增益、权重、输入或观察距离，窗口可能改变 | 设计；`INPUT_GAIN` 在 `rnn.ts` | 课文 `<Deeper>` |
 | 20 | g = 0.99 时隔 30 步还剩 0.93%（第一关要求低于 0.01%）；g = 1.48 隔 30 步回传 1.03 倍、痕迹 97%（第三关未过，回传超过 100%）；g = 1.54 隔 30 步回传 1.97 倍（第二关未过） | `analyze`；`rnn.test.tsx`「a reading never shows…」 | 实验的提示和读数 |
-| 21 | 卷积的窗口权重共享，参数个数只由窗口大小决定，和图的大小无关（回想题）。窗口 $k\times k$ 有 $k^2$ 个权重，扫多少个位置都是这一组（推导）；教材 Goodfellow 等《Deep Learning》第 9.2 节 parameter sharing 这次没能打开全文，课文只用这个定义推出的部分 | 推导 | 回想题 |
-| 22 | 片子 g = 0.7 的两条曲线（第六章）和「月」前的状态（第二章）：同一份 `analyze(0.7)`、`step(netAt(1), …, "月")` | `Film.tsx`；`film.test.ts` | 片子第二、六章 |
+| 21 | 固定卷积核尺寸、通道数与结构，只改变图的空间尺寸。每个窗口位置重复使用同一组卷积权重，因此权重个数不变 | 开：[Goodfellow 等《Deep Learning》第 9.2 节](https://www.deeplearningbook.org/contents/convnets.html) | 回想题 |
+| 22 | 第六章两条曲线用 `analyze(0.7)`，隔 30 步的痕迹约 $1.971\times10^{-6}$、回传约 $2.168\times10^{-6}$。第二章用 g = 1，读完「看」后的状态和「月」的 8 维向量参与一步更新，结果与读完「月」的状态相同 | `Film.tsx`、`rnn.ts`；单步由 `film.test.ts` 校验 | 片子第二、六章 |

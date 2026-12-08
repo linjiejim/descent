@@ -107,10 +107,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "最大池化", en: "Max pooling", text: "每个窗口取最大的数，没有要学的权重。本课用不重叠的 2 × 2 块，行数和列数各减半。", lesson: "representations/cnn" },
   // ---- end representations/cnn ----
   // ---- 2.3 学到的表示（representations）· rnn ----
-  { term: "循环网络", en: "Recurrent neural network, RNN", text: "一个字一个字地读：每个时间步用同一套更新规则，把上一步的隐状态和这一步的输入算成新的隐状态，再送回给自己当作下一步的旧状态。权重的个数和读多长无关。", lesson: "representations/rnn" },
+  { term: "循环网络", en: "Recurrent neural network, RNN", text: "逐步处理序列：循环层每个时间步用同一套权重，根据上一步的隐状态和这一步的输入算出新的隐状态，传到下一步。权重个数和序列长度无关。", lesson: "representations/rnn" },
   { term: "隐状态", en: "Hidden state", text: "循环网络一步一步传下去的那串数字，带着先前输入留下的部分信息；留多少、留多久，取决于权重和输入。它的大小固定，不随读的长度变；本课的小网络里是 16 个数。", lesson: "representations/rnn" },
-  { term: "沿时间展开", en: "Unrolling in time", text: "把循环网络的每一步画成一份模型的拷贝，从左到右排开：本课的网络（单层、单向、每步读一个字）读 40 个字，展开成 40 个时间步，每步的权重相同。训练时，误差（比如只在最后一步算的）沿这个展开的网络往回传。", lesson: "representations/rnn" },
-  { term: "梯度消失", en: "Vanishing gradient", text: "误差沿时间往回传，每走一步要乘这一步的变化率；连乘很多步以后，隔得远的那部分信号小到几乎为 0，网络没法靠它学到相隔很远的事件之间的联系。", lesson: "representations/rnn" },
+  { term: "沿时间展开", en: "Unrolling in time", text: "把循环网络在各个时间步做的计算依次排开，每步重复使用同一套权重。本课的网络每步读一个字，40 个字展开成 40 个时间步。比如只在最后一步算损失，就从最后一步把梯度往回传。", lesson: "representations/rnn" },
+  { term: "梯度消失", en: "Vanishing gradient", text: "梯度逐步往回传时要连乘各步的变化率。隔得远的那部分梯度可能随距离迅速缩小，使网络难以学到相隔很远的事件之间的联系。", lesson: "representations/rnn" },
   { term: "梯度爆炸", en: "Exploding gradient", text: "和梯度消失相反：往回传的信号连乘以后明显变大，训练可能不稳。在本课没训练过的小网络里，要出现它，循环权重每一步的放大倍数至少要大于 1。", lesson: "representations/rnn" },
   // ---- end representations/rnn ----
 ]

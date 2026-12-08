@@ -11,11 +11,11 @@ import { rng } from "@/engine"
  *
  * 实验量两个，都用「隔了 d 步」（d = t − 1）当横轴，都除以 d = 0 的值（所以起点恒为 1）：
  *   痕迹 kept[d]：把第一个字换成别的字，读到第 d + 1 个字时，状态和原来差多少（8 个替换字取平均）。
- *   回传 grad[d]：往 h_1 的随机方向推一下，h_{d+1} 平均动多少倍（∂h_{d+1}/∂h_1 的 Frobenius 范数 ÷ √16）。
+ *   回传 grad[d]：往 h_1 的均匀随机方向推一下，h_{d+1} 动多少倍，按均方根取平均（雅可比矩阵的 Frobenius 范数 ÷ √16）。
  * 回传是训练时误差往回传的那条路上，每一步乘的那个矩阵连乘出来的大小（雅可比矩阵的连乘）。
  */
 
-/** 40 个字：李白《静夜思》和孟浩然《春晓》，《全唐诗》的版本（public/data/corpus/tang-wujue.json）。 */
+/** 40 个字：李白《静夜思》和孟浩然《春晓》，用仓库语料中的字句（public/data/corpus/tang-wujue.json）。 */
 export const POEMS = [
   { author: "李白", title: "静夜思", text: "床前看月光，疑是地上霜。举头望山月，低头思故乡。" },
   { author: "孟浩然", title: "春晓", text: "春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。" },
@@ -124,7 +124,7 @@ export interface Analysis {
   kept: number[]
   /** grad[d]：隔 d 步，回传信号的大小（雅可比连乘的 Frobenius 范数 ÷ √16）；grad[0] = 1 */
   grad: number[]
-  /** g^d：g ≤ 1 时回传信号不会超过它 */
+  /** g^d：回传信号的上界，图上只在 g ≤ 1 时显示 */
   bound: number[]
 }
 
@@ -160,7 +160,7 @@ export const perStep = (a: Analysis, d = FAR) => Math.pow(a.grad[d], 1 / d)
 
 // ── 画图和读数 ───────────────────────────────────────────────────────────────
 
-/** 图的纵轴（对数）下限、上限；比下限小的画在下限上。 */
+/** 图的纵轴（对数）下限、上限；图框裁切超出范围的曲线。 */
 export const CURVE_Y = { min: 1e-6, max: 1000 }
 export const floorY = (v: number) => (Number.isFinite(v) ? Math.max(v, CURVE_Y.min / 10) : CURVE_Y.max * 10)
 /** [隔几步, 值] 的点列。 */
@@ -189,7 +189,7 @@ export const GOALS = {
   vanish: 1e-4,
   /** 回传信号隔 30 步比起点大这么多倍：爆炸 */
   explode: 2,
-  /** 隔 30 步，痕迹和回传信号都落在 [lo, hi] 里：既没消失也没爆炸 */
+  /** 第三关要求隔 30 步的痕迹和回传信号都落在 [lo, hi] 里。 */
   hold: { lo: 0.1, hi: 1 },
 }
 
@@ -246,7 +246,7 @@ export function note(a: Analysis): { tone: "neutral" | "good" | "warn" | "bad"; 
   if (gr < GOALS.hold.lo)
     return {
       tone: "warn",
-      text: `g = ${g}：隔 ${FAR} 步，回传信号只剩 ${fRemain(gr)}，痕迹只剩 ${fRemain(ke)}。每一步平均乘 ${fFactor(perStep(a))}。回传信号这么小，远处的梯度就很难让模型学到相隔这么远的联系。`,
+      text: `g = ${g}：隔 ${FAR} 步，回传信号剩 ${fRemain(gr)}，痕迹剩 ${fRemain(ke)}。这 ${FAR} 步的回传信号平均每步乘 ${fFactor(perStep(a))}。`,
     }
   return { tone: "neutral", text: `g = ${g}：隔 ${FAR} 步，痕迹还剩 ${fRemain(ke)}，回传信号还剩 ${fRemain(gr)}。` }
 }
