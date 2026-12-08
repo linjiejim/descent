@@ -30,13 +30,13 @@
 | 14 | ReLU 的定义：$\max(0, z)$，负数变成 0，正数原样不变；它对一层里的每个数分别作用 | 定论 | PyTorch `nn.ReLU`：「Applies the rectified linear unit function element-wise. ReLU(x) = (x)+ = max(0, x)」；DLB 6.1：「the rectified linear unit, or ReLU …, defined by the activation function g(z) = max{0, z}」；CS231n：「zero when x < 0 and then linear with slope 1 when x > 0」 | 开 | 旁白 `relu`、`plane`；课文、小测 3；术语 `ReLU` |
 | 15 | ReLU 是常用的激活函数（2016 年的教材把它作为现代神经网络的默认推荐） | 定论 | DLB 6.1：「In modern neural networks, the default recommendation is to use the rectified linear unit, or ReLU」；DLB 6.4.1：「the now commonly used rectified linear unit」 | 开 | 旁白 `relu`（「一种常用的门」） |
 | 16 | ReLU 由两段直线拼成（分段线性，两段），整体不是一条直线；把它用在线性变换的输出上，得到的变换是非线性的。注意：这只说它可以产生一层算不出的函数，不是「放了就一定合不成」：第一层输出 (x, −x)、各过 ReLU、第二层相减，得 max(0,x) − max(0,−x) = x，对所有实数成立，是一层能算的函数 | 定论 | DLB 6.1：「Applying this function to the output of a linear transformation yields a nonlinear transformation. The function remains very close to linear, however, in the sense that it is a piecewise linear function with two linear pieces.」 | 开 | 旁白 `nonlin`；课文；「容易想错的地方」第 3 条；小测 3 |
-| 17 | 非线性：本课的口径是写不成「乘一个矩阵再加一串数」（本课把这样的一层叫线性层，严格说是仿射变换）的函数；一个数进、一个数出时，就是图拐了弯的函数（图是一条不过原点的直线时，严格数学上仍算非线性变换，但本课的线性层包括它） | 定论 | 定义（推导 F 的说明）；DLB 6.1 用「nonlinear function」指这一类，和第 4 条的仿射变换相对 | 推导 | 旁白 `nonlin`（「不是直线的，叫非线性」）；课文；术语 `非线性` |
+| 17 | 非线性：本课的口径是写不成「乘一个矩阵再加一串数」（本课把这样的一层叫线性层，严格说是仿射变换）的函数；一个数进、一个数出时，就是图拐了弯的函数（图是一条不过原点的直线时，严格数学上仍算非线性变换，但本课的线性层包括它） | 定论 | 定义（推导 F 的说明）；DLB 6.1 用「nonlinear function」指这一类，和第 4 条的仿射变换相对 | 推导 | 旁白 `nonlin`（一进一出的 ReLU 图像有拐点）；课文；术语 `非线性` |
 | 18 | 在两层中间放 ReLU：$3\max(0, 2x+1)-4$，在 $x=-0.5$ 左边恒等于 −4（平的），右边是 $6x-1$；拐了一个弯，没有哪一个 $ax+c$ 能处处等于它 | 定论 | 推导 F；`toyRelu`、`TOY_KINK`、`TOY_FLAT`（N2） | 推导 | 旁白 `back`、`flat`；第 4 章画面；小测 3 的 explain |
 | 19 | 一层有两个数时，先乘矩阵再过 ReLU：平面上有些直线会被折弯。条件：直线方向的两个分量都不为 0，并且在第一个坐标由负变正的那一点，第二个坐标仍为正（例：直线 (t, t) 的像是 (max(0,t), max(0,t))，仍是一条射线，负的一半缩到原点，没有被折弯） | 定论 | 推导 G | 推导 | 旁白 `plane`；第 4 章画面 |
 | 20 | tanh 的值夹在 −1 与 1 之间，sigmoid 的值夹在 0 与 1 之间（对任意有限的数，严格在开区间内，极限才到端点；CS231n 的方括号是宽松写法），两者画出来都是弯的曲线，都是非线性函数；$\tanh z = 2\sigma(2z) - 1$ | 定论 | CS231n：「Sigmoid non-linearity squashes real numbers to range between [0,1]」「The tanh non-linearity squashes real numbers to range between [-1,1]」「tanh(x) = 2σ(2x) − 1」；PyTorch `nn.Sigmoid`：「Sigmoid(x) = σ(x) = 1/(1 + exp(−x))」，`nn.Tanh`：「Tanh(x) = tanh(x) = (exp(x) − exp(−x))/(exp(x) + exp(−x))」；DLB 6.3.2：「tanh(z) = 2σ(2z) − 1」 | 开 | 旁白 `others`；第 4 章画面 |
-| 21 | 万能近似定理（DLB 的叫法）：输出层是线性的、至少一层隐藏层用了「压缩」型激活函数（如 sigmoid）的前馈网络，只要隐藏单元够多，就能逼近一大类函数（DLB 写的是 Borel 可测函数，那一版的误差按依测度的距离算，本课不用）；本课只用其中一支：闭的有界区域上的连续函数，给定想要的精度，隐藏单元够多时，网络在整个区域上都能达到这个精度（DLB：「any continuous function on a closed and bounded subset of R^n is Borel measurable」；一致逼近的版本，核查记录引 Cybenko 1989 定理 2、Hornik 等 1989 定理 2.4，修订时这两份 PDF 抓取失败，未独立重读，课文不写定理号）。注意：这是「给定函数和精度，选够多的单元」，不是事先选好固定宽度就能逼近所有函数；输出层若也强制过 ReLU 则不成立 | 定论 | DLB 6.4.1：「the universal approximation theorem (Hornik et al., 1989; Cybenko, 1989) states that a feedforward network with a linear output layer and at least one hidden layer with any "squashing" activation function (such as the logistic sigmoid activation function) can approximate any Borel measurable function from one finite-dimensional space to another with any desired nonzero amount of error, provided that the network is given enough hidden units」「any continuous function on a closed and bounded subset of R^n is Borel measurable」「universal approximation theorems have also been proved for a wider class of activation functions, which includes the now commonly used rectified linear unit (Leshno et al., 1993)」 | 开 | 旁白 `proof`；`<Deeper>`「为什么一道门就够」；「容易想错的地方」第 4 条；小结；术语 `万能近似定理` |
+| 21 | 万能近似定理（DLB 的叫法）：输出层是线性的、至少一层隐藏层用了「压缩」型激活函数（如 sigmoid）的前馈网络，只要隐藏单元够多，就能逼近一大类函数（DLB 写的是 Borel 可测函数，那一版的误差按依测度的距离算，本课不用）；本课只用其中一支：闭的有界区域上的连续函数，给定想要的精度，隐藏单元够多时，网络在整个区域上都能达到这个精度（DLB：「any continuous function on a closed and bounded subset of R^n is Borel measurable」；一致逼近见 [Cybenko 1989 定理 2](https://aaclab.mit.edu/material/handouts/universalapproximation-1989.pdf#page=6) 的单位立方体版本和 [Hornik 等 1989 定理 2.4](https://www.cs.cmu.edu/~epxing/Class/10715/reading/Kornick_et_al.pdf#page=4) 的紧集版本；ReLU 适用 [Leshno 等作者稿定理 1](https://archive.nyu.edu/bitstream/2451/14329/1/IS-92-13.pdf#page=11)，隐藏单元各有偏置，输出取加权和）。注意：这是「给定函数和精度，选够多的单元」，不是事先选好固定宽度就能逼近所有函数；输出层若也强制过 ReLU 则不成立 | 定论 | DLB 6.4.1：「the universal approximation theorem (Hornik et al., 1989; Cybenko, 1989) states that a feedforward network with a linear output layer and at least one hidden layer with any "squashing" activation function (such as the logistic sigmoid activation function) can approximate any Borel measurable function from one finite-dimensional space to another with any desired nonzero amount of error, provided that the network is given enough hidden units」「any continuous function on a closed and bounded subset of R^n is Borel measurable」「universal approximation theorems have also been proved for a wider class of activation functions, which includes the now commonly used rectified linear unit (Leshno et al., 1993)」 | 开 | 旁白 `proof`；`<Deeper>`「为什么一道门就够」；「容易想错的地方」第 4 条；小结；术语 `万能近似定理` |
 | 22 | 万能近似定理只说存在这样的网络：训练不一定找得到那组参数，可能因过拟合选错；它也不说网络要多大。教材（6.4.1）以任意 n 位布尔函数为例，说明某些任务所需的表示规模可能随输入维数呈指数增长（「可能需要」，不是对每个任务） | 定论 | DLB 6.4.1：「We are not guaranteed, however, that the training algorithm will be able to learn that function」「the optimization algorithm used for training may not be able to find the value of the parameters that corresponds to the desired function. Second, the training algorithm might choose the wrong function as a result of overfitting」「the theorem does not say how large this network will be」「in the worst case, an exponential number of hidden units … may be required」 | 开 | 旁白 `caveat`；`<Deeper>`；「容易想错的地方」第 4 条；小结 |
-| 23 | ReLU 网络（层与层之间是 ReLU）算出的函数是分段线性的，每一块上两类分数之差是仿射函数，分界在每块里可能为空、为一段线段，或整块平分；tanh 网络算出的函数是光滑的，分数差为 0 且梯度不为 0 的地方，边界局部是光滑曲线。课文只说「实验二这一次的图里」ReLU 的边界是一段段直线、tanh 的是平滑的弧线 | 定论 | 推导 H | 推导 | `<Deeper>`「为什么一道门就够」第 3 段；实验二的画面 |
+| 23 | ReLU 网络（层与层之间是 ReLU）算出的函数是分段线性的，每一块上两类分数之差是仿射函数，等分点在每块里可能为空、落在一条直线上，或占满整块。tanh 网络算出的函数是光滑的，分数差为 0 且梯度不为 0 的地方，零集局部是光滑曲线。课文只说「实验二这一次的图里」ReLU 的边界是一段段直线、tanh 的是平滑的弧线 | 定论 | 推导 H | 推导 | `<Deeper>`「为什么一道门就够」第 3 段；实验二的画面 |
 | 24 | （已撤）原条目是逻辑回归与单层网络的关系；这节课不再用「只用一层」或「逻辑回归」，该条删去，编号保留 | — | — | — | — |
 | 25 | 实验二的模型给两类各打一个分，softmax 变成概率，训练压低平均交叉熵（正确那一类概率的负对数） | 定论 | 引擎 `ops.ts` 的 `crossEntropy`：「p = softmax(logits)」「this position's loss: −log p(correct token)」，`total / N`；用法同 `generalize/classification` | 开 | 课文「圆环分得开吗」开头；实验二 |
 | 26 | 一层隐藏层、n 个 ReLU 单元的网络，能画出任何一条 n 段的折线（在一段有限的区间上）：片子第 5 章里逼近曲线的 3、6、12、24 段折线，每一条都恰好是一层 ReLU 能画出的 | 定论 | 推导 I；`film.test.ts` 按推导 I 搭出这一层，在 401 个点上和折线逐点相等 | 推导 | 第 5 章画面「一层 ReLU 拼出的折线：n 段」 |
@@ -71,7 +71,7 @@
 | N10 | 实验二 2 层、4 层加 ReLU 或 tanh，600 步后也全分对 | `trainedRing` | 断言 |
 | N11 | 实验二的画面用的前向（普通数组、float64）和引擎的前向（float32）在 200 个点上的分数差相差小于 1e−4 | `scoreDiffFn`、`RingRun.engineScores` | 断言 |
 | N12 | 片子第 5 章就是实验二里 ReLU、3 层的那一次训练：画面上的边界、步数、分对的个数都取自它（第 0 到 40 步和第 600 步的权重）；念到「全分对了」时画面在第 35 步、200 / 200；步数只增不减 | `ringSnapshots("relu", 3, …)`、`trainedRing("relu", 3).rights`、`filmStepAt` | `film.test.ts` 断言 |
-| N13 | 片子第 2 章：x = 1 过第一层得 3，过第二层得 5，(1, 5) 在 6x − 1 上；两层 2×2 合成的矩阵和那一串数，屏幕上的算式「第二层 × (1, 0) + (0, 2) = (2, 0) + (0, 2) = (2, 2)」 | `FILM_NUMBERS` | `film.test.ts` 断言 |
+| N13 | 片子第 2 章：x = 1 过第一层得 3，过第二层得 5，(1, 5) 在 6x − 1 上；两层 2×2 合成的矩阵和那一串数，屏幕上的算式「第二层的矩阵 × (1, 0) + (0, 2) = (2, 0) + (0, 2) = (2, 2)」 | `FILM_NUMBERS` | `film.test.ts` 断言 |
 | N14 | 片子第 3 章那条转来转去的直线：每个位置都按「分对更多」的那一边判，屏幕上数的是这时分错的点；任何直线都分不开（第 13 条），这个数不会是 0 | `lineThrough`（Film.tsx） | 由第 13 条的测试兜底 |
 
 ## 推导
@@ -89,17 +89,17 @@ $L$ 层：对层数归纳。前 $L-1$ 层合成 $W'x + b'$，再接第 $L$ 层�
 
 $x \mapsto Wx + b$ 叫仿射变换；$b = 0$ 时是线性变换，满足 $f(\alpha u + \beta v) = \alpha f(u) + \beta f(v)$，于是 $f(0) = 0$（原点不动）。$b \ne 0$ 时 $f(0) = b$，原点挪到 $b$。直线 $p + t\,d$ 映成 $(Wp + b) + t\,(Wd)$，仍是直线（$Wd = 0$ 时缩成一点），所以网格线不弯。两个仿射变换的复合由推导 A 仍是仿射变换。
 
-### 推导 B：加宽不多、变窄会少（第 8、9 条）
+### 推导 B：宽度和合成矩阵的秩（第 8、9 条）
 
 不论中间多宽，推导 A 合成的 $W$ 都是 输出个数 × 输入个数 的矩阵，$b$ 是一串输出个数的数：能算出的函数恰好落在「一层线性层」这一类里，所以最多和一层一样。
 
 反过来，一层线性层能算的每个函数，多层也都能算：中间宽度不小于输入个数时，前面几层取恒等（把输入原样传下去，多出来的位置填 0），最后一层取想要的 $W$、$b$ 即可。所以中间够宽时两者一样多。
 
-中间有一层宽度 $k$ 比输入 $n$、输出 $m$ 都小：$W = W_L\cdots W_1$ 里夹着一个 $k$ 行的矩阵，秩 $\operatorname{rank}(AB) \le \min(\operatorname{rank}A, \operatorname{rank}B)$，所以 $\operatorname{rank} W \le k < \min(m, n)$，有些 $m\times n$ 的矩阵（比如满秩的）就合不出来。例：2→1→2，$W_2$ 是 $2\times1$、$W_1$ 是 $1\times2$，$W = W_2W_1$ 的两列都是 $W_2$ 这一列的倍数，在同一条直线上，行列式为 0（测试用随机权重断言了行列式小于 1e−12），整个平面映到一条线上。
+中间有一层宽度 $k$ 比输入 $n$、输出 $m$ 都小：$W = W_L\cdots W_1$ 里夹着一个 $k$ 行的矩阵，秩 $\operatorname{rank}(AB) \le \min(\operatorname{rank}A, \operatorname{rank}B)$，所以 $\operatorname{rank} W \le k < \min(m, n)$，有些 $m\times n$ 的矩阵（比如满秩的）就合不出来。例：2→1→2，$W_2$ 是 $2\times1$、$W_1$ 是 $1\times2$，$W = W_2W_1$ 的两列都是 $W_2$ 这一列的倍数，在同一条直线上，行列式为 0（测试用随机权重断言了行列式小于 1e−12），整个平面映到一条直线上，秩为 0 时缩成一点。把中间加宽成 2→2→2，两层都取单位矩阵、偏置为零，就能原样输出整个平面。这说明加宽瓶颈能增加可表示的仿射函数。
 
 ### 推导 C：两类分数是加权和时，边界是直线（第 10 条）
 
-两类分数 $s_0 = w_0\cdot x + c_0$，$s_1 = w_1\cdot x + c_1$。边界是 $s_1 = s_0$，即 $(w_1 - w_0)\cdot x + (c_1 - c_0) = 0$。$x$ 有两个数、$w_1 \ne w_0$ 时，这是平面上的一条直线；$w_1 = w_0$ 时，要么处处 $s_1 - s_0$ 等于同一个常数（整个平面判成同一类，没有边界），要么常数也相等（处处并列）。没有门的多层网络由推导 A 合成一层，两类分数正是这种形式，所以边界是直线。实验二画的虚线就是 $(w_1 - w_0)\cdot x + (c_1 - c_0) = 0$。
+两类分数 $s_0 = w_0\cdot x + c_0$，$s_1 = w_1\cdot x + c_1$。按较高分判类，等分点满足 $(w_1 - w_0)\cdot x + (c_1 - c_0) = 0$。$x$ 有两个坐标且 $w_1 \ne w_0$ 时，两侧的分数大小换位，这条等分线就是决策边界。$w_1 = w_0$ 时，分差处处相同，分类不会切换。偏置也相同时，整个平面都平分。实验二不加门训练完的虚线就是对应的等分线。这里的分数直接对原来的两个坐标做乘加。若先算出半径平方，按这个新特征做线性打分，分界可以在原平面上画出圆。
 
 ### 推导 D：softmax 不改变谁大（第 11 条）
 
@@ -115,13 +115,13 @@ $g(x) = 3\max(0, 2x+1) - 4$。$2x + 1 < 0$，即 $x < -0.5$ 时，$\max(\cdot) =
 
 ### 推导 G：ReLU 把平面上的直线折弯（第 19 条）
 
-两个数时 ReLU 把 $(u, v)$ 变成 $(\max(0,u), \max(0,v))$。取一条直线 $(u, v) = p + t\,d$，方向 $d$ 的两个数都不为 0（不与坐标轴平行）。$u$ 在某个 $t_u$ 处由负变正：$t < t_u$ 的那段 $u$ 被换成 0（落到纵轴上），$t > t_u$ 的那段不变。在 $t_u$ 两边，像的方向分别是 $(0, d_2)$ 和 $(d_1, d_2)$（$v > 0$ 时），不共线，所以像在 $t_u$ 处拐了弯。片子里先用一个旋转矩阵把网格转一个角度，再过 ReLU，网格线都不与坐标轴平行，跨过坐标轴的那些就被折弯；完全在第一象限里的那些不动（所以旁白说「不少直线被折弯了」，不说「全部」）。
+两个数时 ReLU 把 $(u, v)$ 变成 $(\max(0,u), \max(0,v))$。取一条直线 $(u, v) = p + t\,d$，其中 $d_1$ 和 $d_2$ 都不为 0。选择参数方向，使 $u$ 在 $t_u$ 处由负变正。若 $v$ 在该点为正，它在该点两旁的一小段也为正。这两小段的像分别沿 $(0, d_2)$ 和 $(d_1, d_2)$，方向不共线，所以在这里拐弯。反例是 $(t,t)$，过 ReLU 后负半段缩到原点，像仍是一条射线。片子旋转网格后再过 ReLU，画出的网格里有满足条件的线。
 
 ### 推导 H：ReLU 网络是分段线性的，tanh 网络是光滑的（第 23 条）
 
-ReLU 网络：每个隐藏单元的输入是上一层输出的仿射函数；如果上一层的输出在一块区域里是 $x$ 的仿射函数，过 ReLU 以后，在这块区域被「这个单元的输入 = 0」切开的每一小块里，输出要么是 0、要么原样，仍是仿射的。从第一层归纳，整个网络在有限个区域的每一块上都是仿射函数（分段线性）。两类分数之差在每一块上是 $w\cdot x + c$，它等于 0 的部分在每一块里是一段直线，所以边界由一段段直线连成。
+ReLU 网络：每个隐藏单元的输入是上一层输出的仿射函数；如果上一层的输出在一块区域里是 $x$ 的仿射函数，过 ReLU 以后，在这块区域被「这个单元的输入 = 0」切开的每一小块里，输出要么是 0、要么原样，仍是仿射的。从第一层归纳，整个网络在有限个区域的每一块上都是仿射函数（分段线性）。两类分数之差在每一块上是 $w\cdot x + c$，等分点与该块的交集可能为空、是直线的一部分，或者整块平分。真正的决策边界还要看按平分规则判定以后，邻近位置有没有不同的预测类别。
 
-tanh 网络：仿射函数和 tanh 都无限次可导，复合也无限次可导。分数差 $z(x)$ 光滑，在 $z = 0$ 且梯度不为 0 的地方，由隐函数定理，$z = 0$ 局部是一条光滑曲线。实验二的画面里看到的是这样的曲线。
+tanh 网络：仿射函数和 tanh 都无限次可导，复合也无限次可导。分数差 $z(x)$ 光滑，在 $z = 0$ 且梯度不为 0 的地方，由隐函数定理，$z = 0$ 局部是一条光滑曲线。实验二展示的这次训练在图里呈现的是平滑弧线。光滑分数不保证边界处处平滑。例如 $h(t)=\tanh(1+t)+\tanh(1-t)$ 为偶函数，随 $|t|$ 严格下降。用 $h(x)-h(y)$ 作分数差，两条对角线都是边界，并在原点相交。
 
 ### 推导 I：一层 ReLU 画出任意折线（第 26 条）
 
@@ -131,12 +131,8 @@ $f(x) = y_0 + s_0 h_0 + \sum_{i=1}^{n-1} (s_i - s_{i-1})\, h_i$。在第 $k$ 段
 
 ## 修订补充（2026-12-08）
 
-- 推导 B 补：只能推出「没有门时能算的都是仿射函数」这个上限，推不出任意两种宽度能力相同。2→1→2 的合成矩阵秩最多为 1；同样两头的 2→2→2，两层都取单位阵就能原样输出整个平面。所以瓶颈加宽后能算的变多，上限仍是一层线性层。秩为 0（例如 W₂ 或 W₁ 为零）时整个平面缩成一点。
-- 推导 C 补：两类分数之差是 (w₁−w₀)·x + (c₁−c₀)。只有 x 是两个坐标、且 w₁−w₀ 不为零向量时，零集才是直线；系数全零时没有类别切换（常数不为 0 则处处同类，为 0 则处处平分）。若先把半径平方这样的特征算出来再线性打分，在原平面上画得出圆，所以「直线」限于直接对输入坐标打分。
-- 推导 G 补：直线 p + t·d，d₁、d₂ 都不为 0。设 u 在 t_u 由负变正，且 t_u 处 v 为正。t_u 之前像是 (0, v)，方向 (0, d₂)；之后像是 (u, v)，方向 (d₁, d₂)。两个方向不共线，所以拐弯。反例：(t, t) 的像是 (max(0,t), max(0,t))，两侧方向是 (0,0) 和 (1,1)，仍是一条射线。
-- 推导 H 补：ReLU 网络每一块上分数差 w·x + c 可能整块为 0（整块平分）；tanh 网络的分数差也能有多条零线（例：h(t)=tanh(1+t)+tanh(1−t) 是偶函数，随 |t| 严格下降，取分数差 h(x)−h(y)，零集是两条对角线）。
-- 数值补（N15–N17）：
+- 数值补（N15–N18）：
   - N15 实验一：权重在 ±1.2、偏置在 ±1 内均匀抽（带种子）；换权重的 6 组种子 1、4、6、10、25、26 是从种子 1 往后挑的，条件：2 到 5 层时不加门的斜率绝对值至少 0.25（24 种设置里最小 0.2616，`stackView`），加 ReLU 时在 −3…3 至少拐 1 个弯、高低差不小于 0.5。最大相差和拐弯数都按 1201 个采样点估（`SAMPLES`）。打开时（种子 1、3 层）虚线精确系数是 −1.10803481 和 0.24686771，页面写成约 −1.11 和 0.25。
   - N16 实验二：中间每层 8 个数，引擎 AdamW，学习率 0.03，不衰减权重，初始权重种子 1，每步用全部 200 个点，训练 600 步；训练和计分用的是同一批 200 个点（训练点）。
-  - N17 三层不加门的交叉熵：第 25、26、27、600 步是 0.68653172、0.68638867、0.68630576、0.68626869。三位小数下，第 26 步起一直显示 0.686；各深度第 600 步的显示值相同，合成直线的完整系数略有差别（例如两层的第一个系数 0.4974561823，四层 0.4974559802），所以课文说「几乎重合」，不说「同一条」。
+  - N17 三层不加门的交叉熵：第 25、26、27、600 步是 0.68653172、0.68638867、0.68630576、0.68626869。三位小数下，第 26 步起一直显示 0.686；各深度第 600 步的显示值相同，合成直线的完整系数略有差别（例如两层的第一个系数 0.4974561823，四层 0.4974559802），不同深度的直线系数接近；课文里「重合」指同一次训练的实线与合成后的虚线。
   - N18 ReLU 三层训练中，分对的个数不单调（第 3 步 171 个，第 4–7 步降回 100 个），第 35 步首次 200 个，之后到第 600 步保持。

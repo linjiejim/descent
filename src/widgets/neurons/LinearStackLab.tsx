@@ -10,7 +10,7 @@ import { STACK, f2, lineText, stackView, type StackView } from "./nonlinearity"
  */
 
 export const STACK_TITLE = "叠几层线性层"
-export const STACK_LABELS = { net: "一层一层算", merged: "按不加门算", skipped: "按不加门算", gate: "层与层之间加 ReLU", draw: "换一组权重" } as const
+export const STACK_LABELS = { net: "一层一层算", merged: "按不加门算", gate: "层与层之间加 ReLU", draw: "换一组权重" } as const
 export const NET_C = trace.data
 export const MERGED_C = trace.weights
 
@@ -74,7 +74,7 @@ export function LinearStackLab() {
       actions={
         <Source
           kind="live"
-          detail={`每一层是一个矩阵加一串数，权重在 ±${STACK.weightRange}、偏置在 ±${STACK.biasRange} 之间，由带种子的随机数抽出。可换的 ${STACK.seeds.length} 组（种子 ${STACK.seeds.join("、")}）是从种子 1 往后挑的：叠 2 到 5 层时，不加门的直线，斜率的绝对值都至少 0.25（向上或向下都行），加 ReLU 时在 −3 到 3 之间至少拐一个弯、高低差不小于 0.5，免得画出一条几乎平的线。实线一层一层算，虚线（按不加门算）先把矩阵乘起来、偏置合起来再算，图上的最大相差、拐了几个弯，按 1201 个采样点估，都在你的浏览器里当场算。`}
+          detail={`每一层先乘矩阵，再加一串数。权重在 ±${STACK.weightRange}、偏置在 ±${STACK.biasRange} 之间，由带种子的随机数抽出。可换的 ${STACK.seeds.length} 组（种子 ${STACK.seeds.join("、")}）是从种子 1 往后挑的：叠 2 到 5 层时，不加门的直线，斜率的绝对值都至少 0.25（向上或向下都行），加 ReLU 时在 −3 到 3 之间至少拐一个弯、高低差不小于 0.5，免得画出一条几乎平的线。实线一层一层算，虚线（按不加门算）先把矩阵乘起来、偏置合起来再算，图上的最大相差、拐了几个弯，按 1201 个采样点估，都在你的浏览器里当场算。`}
         />
       }
     >
@@ -86,7 +86,7 @@ export function LinearStackLab() {
               y={{ min: ylo, max: yhi, label: "输出" }}
               series={[
                 { points, label: STACK_LABELS.net, color: NET_C, width: 2.5 },
-                { fn: (x) => v.a * x + v.c, label: gate ? STACK_LABELS.skipped : STACK_LABELS.merged, color: MERGED_C, dashed: true, width: 2 },
+                { fn: (x) => v.a * x + v.c, label: STACK_LABELS.merged, color: MERGED_C, dashed: true, width: 2 },
               ]}
               height={240}
               ariaLabel={`${nLayers} 层线性层${gate ? "，层间加 ReLU" : ""}：${STACK_LABELS.net}和${STACK_LABELS.merged}`}
@@ -97,7 +97,7 @@ export function LinearStackLab() {
                 <p className="tabular m-0 mt-0.5">{shapes(nLayers)} → 1×1</p>
               </div>
               <div>
-                <p className="m-0 text-caption text-muted-foreground">{gate ? STACK_LABELS.skipped : STACK_LABELS.merged}</p>
+                <p className="m-0 text-caption text-muted-foreground">{STACK_LABELS.merged}</p>
                 <p className="tabular m-0 mt-0.5" style={{ color: MERGED_C }}>
                   y ≈ {lineText(v.a, v.c)}
                 </p>
@@ -118,7 +118,7 @@ export function LinearStackLab() {
       <LabReadouts>
         <Readout label="两条线最大相差" value={gapText(v.maxGap)} />
         <Readout label="实线拐弯" value={`${v.bends} 处`} color={NET_C} />
-        <Readout label={gate ? STACK_LABELS.skipped : STACK_LABELS.merged} value={`约 乘 ${f2(v.a)} 加 ${f2(v.c)}`} color={MERGED_C} />
+        <Readout label={STACK_LABELS.merged} value={`约 乘 ${f2(v.a)} 加 ${f2(v.c)}`} color={MERGED_C} />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>
     </Lab>

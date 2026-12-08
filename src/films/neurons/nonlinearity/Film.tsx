@@ -10,7 +10,7 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 为什么要非线性, about 3 min 30 s (draft timing), six chapters. Two pictures carry the film: a pipeline of layers
+ * 为什么要非线性, about four minutes (draft timing), six chapters. Two pictures carry the film: a pipeline of layers
  * with the function it computes drawn big underneath (chapters 2 and 4), and the ring of points from the second
  * experiment (chapters 3 and 5). Every number comes from @/widgets/neurons/nonlinearity, the experiments' own file.
  *
@@ -24,13 +24,12 @@ import timing from "./timing.json"
  *   both, 乘 6 减 1 (合成了一层) → the two small lines glow (每一层是一条直线), a dot sweeps x across and draws 6x − 1
  *   (还是一条直线) → the chart goes; the boxes become two 2×2 matrices with their lists of numbers (FILM_PAIR) →
  *   线性层 (Term) → the lists fade, the two matrices swap sides on arcs (the later layer on the left) and multiply:
- *   W₂ × W₁ = W (FILM_PAIR_MERGED), then the list: 第二层 × b₁ + b₂ → 两层线性层 = 一层 → ten boxes, a hundred
- *   slivers, folding into one (最后还是一层) → a layer a hundred wide: 2×100 · 100×2 = 2×2, still one matrix.
+ *   W₂ × W₁ = W (FILM_PAIR_MERGED), then the bias: W₂ × b₁ + b₂ → 两层线性层 = 一层 → ten boxes, a hundred
+ *   slivers, folding into one (最后还是一层) → a layer a hundred wide: (2×100) · (100×2) → 2×2, still one matrix.
  * 3 一层只画得出直线          a chapter change: the ring's square comes in on the left, the questions on the right
  *   一层能画出什么样的边界？ → a straight line with its two sides tinted (分数是加权和 → 一条直线) → the ring's 200
  *   points (圆环), the disc, the ring pulse → the line sweeps round and across with a counter of points on the wrong
- *   side that never reaches 0 (没法完全分开, knock). No trained network is drawn on the ring here: the guess before
- *   the second experiment asks what one trained with no gate looks like → three 线性层 boxes collapse into one
+ *   side that never reaches 0 (没法完全分开, knock). The first boundary is a demonstration line → three 线性层 boxes collapse into one
  *   (只是一层) → a circle drawn round the disc (围起来) → 门.
  * 4 非线性的门：ReLU          a chapter change: the ReLU chart, big
  *   ReLU (Term): flat at 0 on the left, rising on the right → both straight, the bend at 0, a dashed straight line
@@ -42,8 +41,8 @@ import timing from "./timing.json"
  * 5 加了门，圆环分开了        a chapter change (air): the ring again, with the network as a column of boxes
  *   线性层 · ReLU · 线性层 · ReLU · 线性层 → the real run of the second experiment trains: its boundary at each step,
  *   the step counter and the points right are the run's (snapshots 0…40 and 600), 200 / 200 at step 35 → the ring
- *   gives way to a chart: a polyline of 3, then 6, 12, 24 pieces (what one hidden layer of ReLUs draws exactly) and,
- *   from 连续函数, the smooth curve it closes in on; the card: what is proven, then the three caveats.
+ *   gives way to a chart: a polyline of 3, then 6, 12, 24 pieces (what one hidden layer of ReLUs draws exactly) and
+ *   the smooth curve it closes in on; the card: what is proven, then the three caveats.
  * 6 接下来动手做什么          the closing card (a fade): the two experiments by their titles, what to change, what
  *   to watch, each beside a small picture: the first one's lines with no gate and with ReLU; the ring with points
  *   only, then the ReLU run's boundary (never the no-gate one, for the same reason as in chapter 3).
@@ -89,7 +88,7 @@ export const FILM_NUMBERS = {
   pairMerged: FILM_PAIR_MERGED,
   /** the one dot the pipeline runs through: x = 1 → 3 → 5 */
   runThrough: { x: 1, mid: TOY[0].W[0][0] * 1 + TOY[0].b[0], out: toyLinear(1) },
-  wide: { width: 100, shapes: "2×100 · 100×2 = 2×2" },
+  wide: { width: 100, shapes: "(2×100) · (100×2) → 2×2" },
   rightAt,
   firstAll,
 }
@@ -493,7 +492,7 @@ function LayerBox({ x, y, text, color, o, glow = 0, w = BOX_W, h = 7, icon = tru
   )
 }
 
-/** The matrices' places: each layer as [W] + [b], then W₂ × W₁ = W. */
+/** The matrices' places: each layer as W × input + b, then W₂ × W₁ = W. */
 const MAT = { y: 23, size: 4.2, col: 6, l1: 27, l2: 73, w2: 33, w1: 52, times: 42.6, eq: 61.8, w: 72 }
 const vecText = (v: number[]) => `(${v.map(mn).join(", ")})`
 
@@ -589,14 +588,14 @@ function ChapterTwo({ t, b, still }: StageProps) {
       {/* they swap sides on arcs, one over and one under, so they never cross each other */}
       <MatrixGlyph x={W1X} y={MAT.y + apart} m={FILM_PAIR[0].W} o={matO} color={L1_C} size={MAT.size} col={MAT.col} />
       <MatrixGlyph x={W2X} y={MAT.y - apart} m={FILM_PAIR[1].W} o={matO} color={L2_C} size={MAT.size} col={MAT.col} />
-      <T x={MAT.l1 + 3} y={MAT.y} size={3.4} color={MUTED} o={partsO * biasO}>
-        +
+      <T x={MAT.l1 + 9} y={MAT.y} size={2.8} color={MUTED} o={partsO * biasO}>
+        × 输入 +
       </T>
-      <T x={MAT.l2 + 3} y={MAT.y} size={3.4} color={MUTED} o={partsO * biasO}>
-        +
+      <T x={MAT.l2 + 9} y={MAT.y} size={2.8} color={MUTED} o={partsO * biasO}>
+        × 输入 +
       </T>
-      <MatrixGlyph x={MAT.l1 + 8.1} y={MAT.y} m={FILM_PAIR[0].b.map((v) => [v])} o={partsO * biasO} color={L1_C} size={MAT.size} col={MAT.col} />
-      <MatrixGlyph x={MAT.l2 + 8.1} y={MAT.y} m={FILM_PAIR[1].b.map((v) => [v])} o={partsO * biasO} color={L2_C} size={MAT.size} col={MAT.col} />
+      <MatrixGlyph x={MAT.l1 + 19} y={MAT.y} m={FILM_PAIR[0].b.map((v) => [v])} o={partsO * biasO} color={L1_C} size={MAT.size} col={MAT.col} />
+      <MatrixGlyph x={MAT.l2 + 19} y={MAT.y} m={FILM_PAIR[1].b.map((v) => [v])} o={partsO * biasO} color={L2_C} size={MAT.size} col={MAT.col} />
       <Svg>
         <Rect x={MAT.l1 - 5.1} y={MAT.y} w={15.4} h={13.6} o={partsO * pulse(t, b.mat, 1.3)} color={L1_C} fill="none" width={0.35} />
         <Rect x={MAT.l2 - 5.1} y={MAT.y} w={15.4} h={13.6} o={partsO * pulse(t, b.mat, 1.3)} color={L2_C} fill="none" width={0.35} />
@@ -834,8 +833,8 @@ function ChapterFour({ t, b, still }: StageProps) {
   const pipeO = enter(t, b.insert, 0.6) * pipeEnd
   const curveO = reluO * pipeEnd
   const toyO = enter(t, b.insert + 0.3, 0.6) * pipeEnd
-  const flatP = move(t, b.left - 0.6, 0.9, still)
-  const solidO = enter(t, b.through - 0.3, 0.5) * toyO
+  const flatP = move(t, b.through, 0.9, still)
+  const solidO = enter(t, b.through, 0.5) * toyO
   const atO = enter(t, b.at - 0.2, 0.4) * toyO
   const noO = enter(t, b.noMerge - 0.2, 0.4) * toyO
   // the plane: a turned grid; ReLU folds it into one corner while the view closes in on that corner
@@ -909,7 +908,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         <path d={curve(TOY_CHART, (x) => lerp(toyLinear(x), toyRelu(x), flatP), TOY_CHART.dx[0], TOY_CHART.dx[1], 200)} stroke={NET_C} strokeWidth={0.65} fill="none" opacity={solidO} />
         <circle cx={cx(TOY_CHART, TOY_KINK)} cy={cy(TOY_CHART, TOY_FLAT)} r={1 + 0.8 * pulse(t, b.at, 1)} fill="none" stroke={GATE_C} strokeWidth={0.35} opacity={atO} />
       </Svg>
-      <T x={cx(TOY_CHART, TOY_KINK) - 1.6} y={cy(TOY_CHART, TOY_FLAT) + 3} size={2.8} anchor="end" color={GATE_C} o={atO} className="tabular">
+      <T x={cx(TOY_CHART, TOY_KINK)} y={cy(TOY_CHART, TOY_FLAT) + 5.2} size={2.8} color={GATE_C} o={atO} className="tabular">
         x = {mn(TOY_KINK)}
       </T>
       <T x={cx(TOY_CHART, -1.5)} y={cy(TOY_CHART, TOY_FLAT) - 2.4} size={2.8} color={NET_C} o={enter(t, b.flatW, 0.4) * toyO} className="tabular">

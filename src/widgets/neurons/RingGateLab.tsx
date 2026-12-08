@@ -40,7 +40,7 @@ export function ringNote(s: RingState): { tone: "neutral" | "good" | "warn"; tex
   if (s.gate === "none")
     return {
       tone: "warn",
-      text: `不加门：${s.nLayers} 层线性层合起来就是一层，边界是一条直线；虚线是把它们乘起来的那一层（按不加门算）画的，和网络的边界重合。训练 ${RING_TRAIN.steps} 步后，交叉熵显示为 ${lossText(s.loss)}，分对 ${outOf(s.right)} 个训练点。`,
+      text: `不加门：${s.nLayers} 层线性层合起来就是一层。虚线按合成的权重和偏置画，和网络的直线边界重合。训练 ${RING_TRAIN.steps} 步后，交叉熵显示为 ${lossText(s.loss)}，分对 ${outOf(s.right)} 个训练点。`,
     }
   const when = s.all ? (s.all.stayed ? `训练点从第 ${s.all.first} 步起全部分对，到第 ${RING_TRAIN.steps} 步仍全对` : `训练点第 ${s.all.first} 步第一次全部分对，后来又有分错的`) : `分对 ${outOf(s.right)} 个训练点`
   return {
@@ -76,7 +76,7 @@ export function RingGateLab() {
   return (
     <Lab
       title={RING_TITLE}
-      hint={`${RING_CLASSES[1]}和${RING_CLASSES[0]}各 100 个点。换门、换层数，看训练出来的边界，和 200 个训练点里分对了几个。线性层数是做乘加的层，每层 ${RING_TRAIN.width} 个数，门放在层与层之间：3 层就是 2 道门。`}
+      hint={`${RING_CLASSES[1]}和${RING_CLASSES[0]}各 100 个点。换门、换层数，看训练出来的边界和 200 个训练点里分对了几个。滑条数的是做乘加的层。中间每层输出 ${RING_TRAIN.width} 个数，最后一层输出两类分数。选 ReLU 或 tanh 时，3 层之间有 2 道门。`}
       onReset={() => {
         setGate("none")
         setNLayers(RING_TRAIN.layers.start)

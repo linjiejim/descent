@@ -41,7 +41,7 @@ describe("为什么要非线性 film: the numbers on screen are the lesson's", (
     const [l1, l2] = FILM_NUMBERS.pair
     expect(matMul(l2.W, l1.W)).toEqual(FILM_NUMBERS.pairMerged.W)
     expect(apply(l2, l1.b)).toEqual(FILM_NUMBERS.pairMerged.b)
-    // the list's working on screen: 第二层 × (1, 0) + (0, 2) = (2, 0) + (0, 2) = (2, 2)
+    // the bias shown on screen: W₂ × (1, 0) + (0, 2) = (2, 0) + (0, 2) = (2, 2)
     expect(l1.b).toEqual([1, 0])
     expect(l2.b).toEqual([0, 2])
     expect(l2.W.map((r) => r[0] * l1.b[0] + r[1] * l1.b[1])).toEqual([2, 0])
@@ -55,7 +55,7 @@ describe("为什么要非线性 film: the numbers on screen are the lesson's", (
       Array.from({ length: 100 }, () => [1, 1]),
     )
     expect([wide.length, wide[0].length]).toEqual([2, 2])
-    expect(FILM_NUMBERS.wide.shapes).toBe("2×100 · 100×2 = 2×2")
+    expect(FILM_NUMBERS.wide.shapes).toBe("(2×100) · (100×2) → 2×2")
   })
 
   it("chapter 5 is the second experiment's own ReLU run, three layers: every point right from step 35, at 全分对了", () => {
@@ -63,8 +63,13 @@ describe("为什么要非线性 film: the numbers on screen are the lesson's", (
     expect(FILM_NUMBERS.firstAll()).toBe(RING_RESULTS.relu.first)
     expect(filmStepAt(b.all, b)).toBe(RING_RESULTS.relu.first)
     expect(FILM_NUMBERS.rightAt(filmStepAt(b.all, b))).toBe(RING.n)
-    // before it, the count is still short of 200; after the cut to the end, still 200
-    expect(FILM_NUMBERS.rightAt(filmStepAt(b.enclosed, b))).toBeLessThan(RING.n)
+    // The closed outline starts with its subtitle, and the all-right count comes in the next subtitle.
+    const enclosedCaption = film.timing.captions.find((caption) => caption.text.includes("边界围成了一圈"))
+    expect(enclosedCaption).toBeDefined()
+    if (!enclosedCaption) throw new Error("missing subtitle for the closed outline")
+    const enclosedStep = filmStepAt(enclosedCaption.start, b)
+    expect(enclosedStep).toBe(30)
+    expect(FILM_NUMBERS.rightAt(enclosedStep)).toBe(194)
     expect(filmStepAt(b.all + 2, b)).toBe(RING_TRAIN.steps)
     expect(FILM_NUMBERS.rightAt(RING_TRAIN.steps)).toBe(RING.n)
     expect(line("done").caption).toContain(`${RING.n} 个训练点，全分对`)
