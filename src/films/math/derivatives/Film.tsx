@@ -159,7 +159,7 @@ export function pointAt(t: number, b: Beats, still = false): number {
   // chapter 5: the walk, one hop every 0.25 s from 「一小步一小步」
   if (t >= b.walk && t < b.notAlways - 0.3) {
     const k = (t - b.walk) / 0.25
-    if (k >= WALK.length - 1) return lerp(WALK[WALK.length - 1], LOCAL.x, move(t, Math.max(b.walk + 0.25 * (WALK.length - 1) + 0.3, b.flatT - 0.5), 0.7, still))
+    if (k >= WALK.length - 1) return lerp(WALK[WALK.length - 1], LOCAL.x, move(t, Math.max(b.walk + 0.25 * (WALK.length - 1) + 0.3, b.putAt + 0.1), 0.8, still))
     const i = Math.floor(k)
     return still ? WALK[i] : lerp(WALK[i], WALK[i + 1], easeInOut((k - i) / 0.6))
   }
@@ -459,7 +459,7 @@ function ChapterOne({ t, b, v, f, px }: Scene) {
         后面训练模型时
       </T>
       <T x={RC} y={26} size={2.6} color={MUTED} o={during(t, b.which - 0.3, b.name - 0.2)}>
-        每个旋钮往哪边拧，损失会变小？
+        动某个旋钮，往哪边拧损失变小？
       </T>
       <T x={RC} y={18} size={2.6} color={MUTED} o={during(t, b.oneStep - 0.2, b.square - 0.4)}>
         往哪边挪一小步会变低
@@ -513,17 +513,21 @@ function ChapterTwo({ t, b, v, d, px }: Scene) {
       <T x={RC} y={28} size={3.2} weight={600} o={during(t, b.div, b.near - 0.4)} className="tabular">
         涨 {fx(FILM_NUMBERS.step1.rise)} ÷ 挪 {fx(1)} = <span style={{ color: RIGHT_C, display: "inline-block", transform: `scale(${lerp(1.3, 1, spring(t, b.is3))})` }}>{FILM_NUMBERS.right[0]}</span>
       </T>
-      <Term x={RC} y={36} word="斜率" gloss="涨的 ÷ 挪的" size={3.4} o={during(t, b.slopeWord - 0.1, b.near - 0.4)} />
-      <Term x={RC} y={45} word="割线" gloss="两点的连线，它的斜率就是涨的 ÷ 挪的" color={RIGHT_C} size={3.4} o={during(t, b.secantWord - 0.1, b.near - 0.4)} />
+      <Term x={RC} y={36} word="斜率" gloss="函数值涨的 ÷ 横坐标挪的" size={3.4} o={during(t, b.slopeWord - 0.1, b.near - 0.4)} />
+      <Term x={RC} y={45} word="割线" gloss="两点的连线，斜率同上" color={RIGHT_C} size={3.4} o={during(t, b.secantWord - 0.1, b.near - 0.4)} />
       {/* the table: how far, to the right, from the left */}
       <T x={ROWS.cols[0]} y={ROWS.y0 - 5} size={2.4} color={MUTED} o={tableO}>
         挪多远
       </T>
       <T x={ROWS.cols[1]} y={ROWS.y0 - 5} size={2.4} color={RIGHT_C} o={tableO}>
         往右割线
+        <br />
+        的斜率
       </T>
       <T x={ROWS.cols[2]} y={ROWS.y0 - 5} size={2.4} color={LEFT_C} o={tableO * enter(t, b.fromLeft - 0.2, 0.3)}>
         从左割线
+        <br />
+        的斜率
       </T>
       {rows.map((r, i) => (
         <React.Fragment key={i}>
@@ -628,7 +632,7 @@ function ChapterThree({ t, b, v, f, px }: Scene) {
         导数不是 0 时
       </T>
       <T x={RC} y={18} size={3} weight={600} o={during(t, b.whichWay - 0.2, b.size - 0.2)}>
-        往哪边走会变小？
+        往哪边挪一点点会变小？
       </T>
       <T x={RC} y={25} size={3.4} weight={600} color={DOWN_C} o={during(t, b.against - 0.2, b.size - 0.2)} scale={lerp(1.2, 1, spring(t, b.against))}>
         反着导数的正负走
@@ -699,7 +703,7 @@ function ChapterFour({ t, b, v }: Scene) {
         谷底在 0
       </T>
       <T x={RC} y={14} size={2.8} weight={600} o={during(t, b.onlyNear - 0.3, b.local - 0.3)}>
-        近处有保证，远了可能不准
+        起点附近大致准，远了可能不准
       </T>
       <T x={RC} y={21} size={2.6} o={during(t, b.left05 - 0.2, b.local - 0.3)} className="tabular">
         往左挪 {fx(-FILM_FAR)}
@@ -722,8 +726,8 @@ function ChapterFour({ t, b, v }: Scene) {
       <T x={RC} y={14} size={2.8} weight={600} o={during(t, b.onlyFoot - 0.2, b.small - 0.3)}>
         导数只说明脚下
       </T>
-      <T x={RC} y={19.5} size={2.6} color={MUTED} o={during(t, b.onlyFoot + 0.3, b.small - 0.3)}>
-        不是 0 时：哪边低、有多陡
+      <T x={RC} y={19.5} size={2.4} color={MUTED} o={during(t, b.onlyFoot + 0.3, b.small - 0.3)}>
+        不是 0 时：挪一点哪边低、多陡
       </T>
       <T x={RC} y={25} size={2.6} color={MUTED} o={during(t, b.whereBottom - 0.2, b.small - 0.3)}>
         谷底在哪、离多远：没有
@@ -831,8 +835,11 @@ function ChapterFive({ t, b, v, f, d, px }: Scene) {
       <T x={RC} y={36} size={2.6} color={UP_C} o={during(t, b.bothUp - 0.2, b.top - 0.3)}>
         左右各挪一点点都变高：谷底
       </T>
-      <T x={RC} y={42} size={2.4} color={MUTED} o={during(t, b.zero - 0.2, b.top - 0.3)} className="tabular">
-        点放到谷底 {fx(LOCAL.x)}：导数正好是 0
+      <T x={RC} y={30} size={2.8} color={MUTED} o={during(t, b.flatT - 0.2, b.putAt - 0.2)} className="tabular">
+        已经很接近：导数 {f3(d(WALK[WALK.length - 1]))}
+      </T>
+      <T x={RC} y={42} size={2.4} weight={600} color={POINT_C} o={during(t, b.putAt - 0.2, b.top - 0.3)} className="tabular">
+        再补一小段：点放到谷底 {fx(LOCAL.x)}
       </T>
       <T x={RC} y={16} size={3} weight={600} o={during(t, b.notAlways - 0.2, b.localMin - 0.3)}>
         导数为 0，不一定是谷底
@@ -843,10 +850,10 @@ function ChapterFive({ t, b, v, f, d, px }: Scene) {
       <T x={RC} y={29.5} size={2.6} color={MUTED} o={level}>
         也有：只是平一下，两边仍往上
       </T>
-      <T x={RC} y={16} size={2.8} weight={600} o={during(t, b.twoValleys - 0.2, b.bowl - 0.3)}>
+      <T x={RC} y={16} size={2.8} weight={600} o={during(t, b.twoValleys - 0.2, b.bowlShape - 0.8)}>
         两个谷底，导数都是 0
       </T>
-      <T x={RC} y={22} size={2.6} color={MUTED} o={during(t, b.reach - 0.2, b.bowl - 0.3)}>
+      <T x={RC} y={22} size={2.6} color={MUTED} o={during(t, b.reach - 0.2, b.bowlShape - 0.8)}>
         从右边出发，到的是它
       </T>
       <T x={RC} y={18} size={2.8} weight={600} o={bowl}>
@@ -907,8 +914,8 @@ function ChapterSix({ t, b, still }: Scene) {
       <Svg>
         <g opacity={one * sq}>
           <path d={sqM.d} stroke={CURVE_C} strokeWidth={0.55} fill="none" />
-          <path d={secant(sqM, 1, 1, rightSlope(SQUARE.f, 1, h), [0.2, 1.9])} stroke={RIGHT_C} strokeWidth={0.35} />
-          <path d={secant(sqM, 1, 1, leftSlope(SQUARE.f, 1, h), [0.2, 1.9])} stroke={LEFT_C} strokeWidth={0.35} />
+          <path d={secant(sqM, 1, 1, rightSlope(SQUARE.f, 1, h), [0.2, Math.min(2.1, 1 + h + 0.15)])} stroke={RIGHT_C} strokeWidth={0.35} />
+          <path d={secant(sqM, 1, 1, leftSlope(SQUARE.f, 1, h), [Math.max(-0.4, 1 - h - 0.15), 1.8])} stroke={LEFT_C} strokeWidth={0.35} />
           <circle cx={sqM.sx(1 + h)} cy={sqM.sy(SQUARE.f(1 + h))} r={0.7} fill={RIGHT_C} />
           <circle cx={sqM.sx(1 - h)} cy={sqM.sy(SQUARE.f(1 - h))} r={0.7} fill={LEFT_C} />
           <circle cx={sqM.sx(1)} cy={sqM.sy(1)} r={0.9} fill={POINT_C} />
