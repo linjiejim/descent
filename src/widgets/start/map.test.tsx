@@ -9,7 +9,7 @@ import { CHAPTERS, LESSONS, STAGES } from "@/curriculum/curriculum"
 import { MY_MODEL_KEY, MY_MODEL_STAGES } from "@/lab"
 import { CHECK_NUMBERS, H_ANGLES, H_BAND, H_PAIRS, MATH_CHECK, lessonOf } from "./math-check"
 import { CourseMapLab, LAB_TITLE, note, stateOf } from "./CourseMapLab"
-import { MathCheck, verdict } from "./MathCheck"
+import { MathCheck, NOT_SURE, verdict } from "./MathCheck"
 import { LEVEL_DROPS, MAP, MY_MODEL_ON_MAP, PREDICT_CHAPTER, SHAPE, START_CHAPTER, USES, chapterStats, downstream, farthest, hours, mapChapter, upstream } from "./map"
 import { mapNumbers } from "./MapNumbers"
 
@@ -163,6 +163,13 @@ describe("the maths self-test", () => {
     const summary = document.querySelector("[data-check-summary]")!
     expect(summary.textContent).toContain("第一次就选对 7 / 8 题")
     expect(within(summary as HTMLElement).getByRole("link").getAttribute("href")).toBe("/learn/math/derivatives")
+    // 「不会，先补这一节」 counts as a miss and links to the lesson
+    fireEvent.click(screen.getByRole("button", { name: /清空答案/ }))
+    fireEvent.click(within(items[0]).getByRole("radio", { name: NOT_SURE }))
+    expect(within(items[0]).getByRole("link").getAttribute("href")).toBe("/learn/math/vectors")
+    items.forEach((el, i) => i > 0 && fireEvent.click(within(el).getAllByRole("radio")[MATH_CHECK[i].answer]))
+    expect(summary.textContent).toContain("第一次就选对 7 / 8 题")
+    expect(within(summary as HTMLElement).getByRole("link").getAttribute("href")).toBe("/learn/math/vectors")
     fireEvent.click(screen.getByRole("button", { name: /清空答案/ }))
     expect(summary.textContent).toContain("答了 0 / 8 题")
   })
@@ -209,7 +216,8 @@ describe("the map experiment", () => {
     expect(stateOf("math", "agent", true)).toBe("back")
     expect(stateOf("fit", "agent", true)).toBe("back")
     expect(stateOf("diffusion", "agent", true)).toBe("before")
-    expect(container.textContent).toContain("最远到预备 · 数学补给的「数学补给」")
+    expect(container.textContent).toContain("最早到「数学补给」")
+    expect(container.textContent).not.toContain("数学补给的「数学补给」")
   })
 
   it("shows what is written, and the reader's saved models", () => {

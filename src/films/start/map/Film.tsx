@@ -173,6 +173,8 @@ const NET_PARAMS = new ScalarMLP(NET_SIZES, rng(1)).parameters().length
 const A = STARTS.A
 const RUN = advance(startRun(A.w, A.b), DEMO_LR, 120).points
 const ATTN_USES = upstream(START_CHAPTER, false)
+/** What 「顺着往回找」 adds to 注意力's four: the chapters those four use, and so on back. */
+const ATTN_BACK = upstream(START_CHAPTER, true).filter((id) => !ATTN_USES.includes(id))
 const ATTN_USE_STAGES = ATTN_USES.map((id) => mapChapter(id).stage.id)
 const POEM = "床前看月光"
 const POEM_MORE = "，疑是地上霜"
@@ -190,6 +192,7 @@ export const FILM_NUMBERS = {
   tenMinutes: SHAPE.tenMinutes,
   attentionUses: ATTN_USES,
   attentionUseStages: ATTN_USE_STAGES,
+  attentionBack: ATTN_BACK,
   netParams: NET_PARAMS,
   lossStart: fLoss(RUN[0].loss),
   lossEnd: fLoss(RUN[RUN.length - 1].loss),
@@ -263,6 +266,8 @@ function MapLayer({ t, b, still }: StageProps) {
   const firstFour = during(t, b.first4, b.todo - 0.5)
   // ch. 6: the experiment's opening state on the small map
   const lab = enter(t, b.pick - 0.2, 0.5)
+  // the switch 「顺着往回找」 is named: the chapters behind the four light up too, dashed as in the experiment
+  const backOn = enter(t, b.back - 0.1, 0.5)
   const late = enter(t, b.mine - 0.4, 0.5) * (1 - unfold)
 
   const route = at.slice(0, Math.max(1, shown)).map((p, i) => `${i ? "L" : "M"}${fx(p.x)} ${fx(p.y)}`).join("")
@@ -287,8 +292,9 @@ function MapLayer({ t, b, still }: StageProps) {
     if (unfold > 0) {
       const uses = ATTN_USES.includes(l.chapter.id)
       const picked = l.chapter.id === START_CHAPTER
-      color = uses && lab > 0.5 ? USE_C : FG
-      o = lerp(o, picked || uses ? 1 : 0.4, unfold)
+      const via = ATTN_BACK.includes(l.chapter.id) && backOn > 0.5
+      color = (uses && lab > 0.5) || via ? USE_C : FG
+      o = lerp(o, picked || uses || via ? 1 : 0.4, unfold)
     }
     return { color, o: o * (1 - 0.7 * each) }
   }
@@ -311,6 +317,7 @@ function MapLayer({ t, b, still }: StageProps) {
           const r = at[ls[0].index].r
           const picked = c.chapter.id === START_CHAPTER && (pickedOn > 0.01 || unfold > 0.5)
           const uses = ATTN_USES.includes(c.chapter.id) && (usesOn > 0.5 || (unfold > 0.5 && lab > 0.5))
+          const via = ATTN_BACK.includes(c.chapter.id) && unfold > 0.5 && backOn > 0.5
           const o = Math.max(capsules * (1 - fold), unfold) * (1 - 0.7 * each)
           if (o <= 0.002 || shown <= ls[0].index) return null
           return (
@@ -322,8 +329,9 @@ function MapLayer({ t, b, still }: StageProps) {
               height={2 * r + 1.1}
               rx={r + 0.55}
               fill={uses ? "color-mix(in oklab, var(--cat-blue) 14%, transparent)" : "none"}
-              stroke={picked ? FG : uses ? USE_C : FAINT}
+              stroke={picked ? FG : uses || via ? USE_C : FAINT}
               strokeWidth={picked ? 0.35 : 0.18}
+              strokeDasharray={via ? "0.7 0.5" : undefined}
               opacity={o}
             />
           )
@@ -443,7 +451,7 @@ function ChapterOne({ t, b }: StageProps) {
       ))}
       {/* the rule, under the map */}
       <T x={50} y={52.2} size={3} weight={600} o={during(t, b.oneRule - 0.1, b.one - 1)}>
-        每一章<span style={{ color: USE_C }}>用到的东西</span>，都在它<span style={{ opacity: enter(t, b.before - 0.1, 0.4) }}>前面讲过</span>
+        一章<span style={{ color: USE_C }}>主要用到的章</span>，都<span style={{ opacity: enter(t, b.before - 0.1, 0.4) }}>排在它前面</span>
       </T>
       <AttentionTags t={t} b={b} />
     </>
@@ -503,9 +511,15 @@ function Loop({ o, lit, cx = LOOP.cx, cy = LOOP.cy, k = 1, spin = 0 }: { o: numb
             </g>
           )
         })}
-        {spin > 0 && (() => {
-          const [x, y] = xy(-Math.PI / 2 + spin * 2 * Math.PI)
-          return <circle cx={fx(x)} cy={fx(y)} r={0.7 * k} fill={FG} opacity={o} />
+        {spin > 0 && spin < 1 && (() => {
+          // the dot runs on an inner ring, clear of the three words, and leaves when the lap is done
+          const [x, y] = xy(-Math.PI / 2 + spin * 2 * Math.PI, 0.45)
+          return (
+            <>
+              <circle cx={fx(cx)} cy={fx(cy)} r={fx(r * 0.45)} fill="none" stroke={FAINT} strokeWidth={0.15} opacity={o} />
+              <circle cx={fx(x)} cy={fx(y)} r={0.7 * k} fill={FG} opacity={o} />
+            </>
+          )
         })()}
       </Svg>
       {LOOP_NODES.map((n, i) => {
@@ -575,15 +589,15 @@ function ChapterTwo({ t, b, still }: StageProps) {
         <Knob x={lerp(KNOB_B.x, lx + 2, toLoop)} y={lerp(KNOB_B.y, ly + 3.4, toLoop)} r={lerp(3, 1.2, toLoop)} a={knobAngle(bb, 0, 4)} o={knobsO * out} />
       </Svg>
       <T x={KNOB_W.x} y={KNOB_W.y + 5} size={2.4} color={PARAM_C} weight={600} o={knobsO * out}>
-        w
+        斜率
       </T>
       <T x={KNOB_B.x} y={KNOB_B.y + 5} size={2.4} color={PARAM_C} weight={600} o={knobsO * out}>
-        b
+        高度
       </T>
       <T x={lossX} y={lossY} size={3} weight={600} color={LOSS_C} o={lossO * out}>
         损失 <span className="tabular">{fLoss(loss)}</span>
       </T>
-      <Term x={57} y={37.5} word="梯度下降" gloss="顺着损失变小的方向拧旋钮" size={3.4} color={FG} o={during(t, b.gd - 0.1, b.more - 0.2)} />
+      <Term x={57} y={37.5} word="梯度下降" gloss="按梯度的反方向，拧一小步" size={3.4} color={FG} o={during(t, b.gd - 0.1, b.more - 0.2)} />
       <Loop o={loopOn} lit={lit} spin={spin} />
       <T x={LOOP.cx - 1.5} y={LOOP.cy + LOOP.r + 9.1} size={2.4} color={MUTED} o={during(t, b.keep - 0.1, b.three - 0.6)}>
         这门课训练神经网络都用它
@@ -683,7 +697,7 @@ function ChapterThree({ t, b, still }: StageProps) {
   const guess = enter(t, b.next - 0.2, 0.4)
   const filled = enter(t, b.next + 1.6, 0.4)
   const grown = t < b.oneTok ? 0 : Math.min(POEM_MORE.length, Math.floor(clamp01((t - b.oneTok) / (b.post - 0.6 - b.oneTok)) * (POEM_MORE.length + 0.999)))
-  const loopBack = during(t, b.loopAgain - 0.6, b.post - 0.3)
+  const loopBack = during(t, b.loopAgain - 0.6, b.afterTrain - 0.2)
   const loopSlide = 1 - move(t, b.loopAgain - 0.6, 0.9, still)
   const panels = during(t, b.post - 0.1, b.five - 0.6)
   return (
@@ -697,7 +711,7 @@ function ChapterThree({ t, b, still }: StageProps) {
       {/* tokens, their numbers, attention */}
       <Svg>
         {Array.from(POEM).map((_, i) => (
-          <Box key={i} x={CHAR_X(i, split)} y={CHAR_Y} w={7} h={7} o={t3 * out * enter(t, b.three + 0.2, 0.4)} color={i === 4 && arcs > 0.5 ? FG : MUTED} width={i === 4 && arcs > 0.5 ? 0.4 : 0.25} />
+          <Box key={i} x={CHAR_X(i, split)} y={CHAR_Y} w={7} h={7} o={t3 * out * split} color={i === 4 && arcs > 0.5 ? FG : MUTED} width={i === 4 && arcs > 0.5 ? 0.4 : 0.25} />
         ))}
         {CELLS.map((col, i) =>
           col.map((v, j) => (
@@ -705,7 +719,7 @@ function ChapterThree({ t, b, still }: StageProps) {
           )),
         )}
         {[0, 1, 2, 3].map((i) => (
-          <Curve key={i} x1={CHAR_X(i, 1)} y1={CHAR_Y - 3.9} x2={CHAR_X(4, 1) - 0.6} y2={CHAR_Y - 3.9} bend={-(3 + (4 - i) * 0.6)} color={USE_C} o={arcs * out} p={move(t, b.fetch - 0.4 + 0.12 * i, 0.8, still)} width={0.3} />
+          <Curve key={i} x1={CHAR_X(i, 1)} y1={CHAR_Y - 3.9} x2={CHAR_X(4, 1) - 0.6} y2={CHAR_Y - 3.9} bend={-(3 + (4 - i) * 0.6)} color={USE_C} o={arcs * out} p={move(t, b.fetch - 0.4 + 0.12 * i, 0.8, still)} width={[0.14, 0.26, 0.18, 0.5][i]} />
         ))}
       </Svg>
       {Array.from(POEM).map((ch, i) => (
@@ -716,7 +730,13 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={53} y={36} size={2.4} anchor="start" color={MUTED} o={nums * out}>
         一串数字（示意）
       </T>
-      <Term x={62} y={24} word="注意力" gloss="按内容取信息" size={3.4} color={USE_C} o={during(t, b.attnW - 0.1, b.four - 0.4)} />
+      <T x={12} y={44.6} size={2.4} anchor="start" color={MUTED} o={t3 * out * split}>
+        token：切下来的一小片。这里一个字一片（示意）
+      </T>
+      <T x={53} y={41.5} size={2.4} anchor="start" color={MUTED} o={arcs * out}>
+        示意：只画「光」一个位置
+      </T>
+      <Term x={62} y={24} word="注意力" gloss="按权重合并信息" size={3.4} color={USE_C} o={during(t, b.attnW - 0.1, b.four - 0.4)} />
       <Stack t={t} b={b} o={stack * out} />
       {/* 预训练: 床前看月 ？ */}
       {Array.from(POEM + POEM_MORE).map((ch, i) => {
@@ -735,13 +755,16 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={14 + 4 * 5.4} y={19} size={4.2} weight={600} color={GOOD_C} o={line * out * guess * (1 - filled)} scale={1 + 0.2 * pulse(t, b.next, 1)}>
         ？
       </T>
-      <T x={12} y={25} size={2.4} anchor="start" color={MUTED} o={line * out * enter(t, b.next - 0.1, 0.4) * (1 - enter(t, b.oneTok - 0.4, 0.4))}>
+      <T x={12} y={25} size={2.4} anchor="start" color={MUTED} o={line * out * enter(t, b.next - 0.1, 0.4) * (1 - filled)}>
         前面这几个字之后，下一个是什么？
       </T>
-      <T x={12} y={25} size={2.4} anchor="start" color={MUTED} o={line * out * enter(t, b.oneTok - 0.2, 0.4)}>
-        一次一个，接上去，再出下一个（示意：接的是原诗）
+      <T x={12} y={25} size={2.4} anchor="start" color={GOOD_C} o={line * out * filled * (1 - enter(t, b.oneTok - 0.4, 0.4))}>
+        训练用的正确答案：原诗里的「光」
       </T>
-      <Term x={30} y={36} word="预训练" gloss="拿大量文字，训练它猜下一个 token" size={3.6} o={during(t, b.preW - 0.1, b.post - 0.3)} />
+      <T x={12} y={25} size={2.4} anchor="start" color={MUTED} o={line * out * enter(t, b.oneTok - 0.2, 0.4)}>
+        生成时：一次一个，接上去，再出下一个（示意：接的是原诗）
+      </T>
+      <Term x={30} y={36} word="预训练" gloss="先用大量文字训练；这门课里学接下一个 token" size={3.6} o={during(t, b.preW - 0.1, b.post - 0.3)} />
       <Pages t={t} b={b} o={out * during(t, b.lots - 0.2, b.loopAgain - 0.6)} />
       <Loop o={loopBack * out} lit={[1, 1, 1].map(() => 0.6 + 0.4 * pulse(t, b.loopAgain, 1.4))} cx={LOOP.cx + 4 * loopSlide} />
       <Panels t={t} b={b} o={panels * out} />
@@ -786,6 +809,9 @@ function Stack({ t, b, o }: { t: number; b: Beats; o: number }) {
         </T>
       ))}
       <Term x={84} y={10.2} word="Transformer" size={3.4} o={o * enter(t, b.tf - 0.1, 0.4)} />
+      <T x={84} y={45.2} size={2.4} color={MUTED} o={o * enter(t, b.stackW + 0.9, 0.4)}>
+        这门课的 Transformer（示意）
+      </T>
     </>
   )
 }
@@ -808,13 +834,13 @@ function Panels({ t, b, o }: { t: number; b: Beats; o: number }) {
         <path d={head(45, 36, 55.6, 36, 1.2)} fill={MUTED} opacity={o * enter(t, b.sft - 0.1, 0.4)} />
       </Svg>
       <T x={8} y={31.2} size={2.6} anchor="start" weight={600} color={MUTED} o={o * enter(t, b.post + 0.2, 0.4)}>
-        只会续写
+        接着写
       </T>
       <T x={8} y={35.6} size={2.6} anchor="start" o={o * enter(t, b.post + 0.2, 0.4)}>
         床前看月光<span style={{ color: MUTED }}>，疑是地上霜。</span>
       </T>
       <T x={58} y={31.2} size={2.6} anchor="start" weight={600} color={GOOD_C} o={o * right}>
-        能对话的助手
+        按问题答
       </T>
       <T x={58} y={35.6} size={2.6} anchor="start" o={o * right}>
         问：「床前看月光」是谁写的？
@@ -822,8 +848,8 @@ function Panels({ t, b, o }: { t: number; b: Beats; o: number }) {
       <T x={58} y={39.6} size={2.6} anchor="start" color={MUTED} o={o * right}>
         答：李白的《静夜思》。
       </T>
-      <T x={94} y={44.6} size={2.4} anchor="end" color={MUTED} o={o * right}>
-        示意
+      <T x={50} y={44.8} size={2.4} color={MUTED} o={o * enter(t, b.post + 0.2, 0.4)}>
+        示意：两栏都是举的例子
       </T>
       {chips.map((c, i) => (
         <T key={c.text} x={50} y={17 + i * 4} size={3} weight={600} color={i === 2 ? USE_C : FG} o={o * enter(t, c.at - 0.1, 0.4)}>
@@ -842,7 +868,7 @@ function ChapterFour({ t, b, still }: StageProps) {
   // where 八 joins them
   const aside = move(t, b.seven - 0.3, 1, still)
   const cards = [
-    { id: "beyond-language", at: b.stage5, big: 17.5, small: 12.5, line: "chapters" },
+    { id: "beyond-language", at: b.five + 0.2, big: 17.5, small: 12.5, line: "chapters" },
     { id: "understand", at: b.stage6, big: 33.5, small: 24.5, line: "chapters" },
     { id: "frontier-stage", at: b.stage8, big: 36.5, small: 36.5, line: "每一节标着日期，定期更新" },
   ]
@@ -931,7 +957,7 @@ function Seven({ t, b, o }: { t: number; b: Beats; o: number }) {
         程序执行，结果放回
       </T>
       <T x={95.5} y={44.2} size={2.8} anchor="end" weight={600} color={PARAM_C} o={o * agent} scale={0.9 + 0.1 * clamp01(spring(t, b.agentW - 0.1))}>
-        Agent：循环里的模型
+        Agent：让模型在循环里用工具的程序
       </T>
     </>
   )
@@ -953,9 +979,9 @@ function ChapterFive({ t, b, still }: StageProps) {
   return (
     <>
       {/* 我的模型 comes in big in the middle, then steps up to the corner when its six stops come */}
-      <Term x={lerp(50, 13, up)} y={lerp(24, 9.6, up)} word="我的模型" gloss={up < 0.5 ? "你亲手训练、存下来的模型" : undefined} size={lerp(5.2, 3.4, up)} color={MINE_C} o={out * enter(t, b.mine + 0.1, 0.5)} />
+      <Term x={lerp(50, 13, up)} y={lerp(24, 9.6, up)} word="我的模型" gloss={up < 0.5 ? "你每一站训练后存下的记录" : undefined} size={lerp(5.2, 3.4, up)} color={MINE_C} o={out * enter(t, b.mine + 0.1, 0.5)} />
       <T x={95} y={9.6} size={2.4} anchor="end" color={MUTED} o={out * enter(t, b.browser - 0.1, 0.4)}>
-        存在这个浏览器里
+        计划中的保存点，存在浏览器里
       </T>
       <Svg>
         {MY_MODEL_ON_MAP.map((s, i) => {
@@ -1034,7 +1060,7 @@ function ChapterSix({ t, b, still }: StageProps) {
         {CHECK_TITLE}：<span className="tabular">{MATH_CHECK.length}</span> 题，一题一节
       </T>
       <T x={56.4} y={14.2} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.wrong - 0.2, 0.4)}>
-        选错了就补那一节，其余的先跳过
+        第一次选错的补那一节，其余的先跳过
       </T>
       {FILM_NUMBERS.mathTitles.map((title, i) => (
         <T key={title} x={56.4} y={19.6 + i * 3.6} size={2.4} anchor="start" o={card * enter(t, b.selfTest + 0.1 * i, 0.4)}>

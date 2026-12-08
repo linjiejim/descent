@@ -42,6 +42,9 @@ describe("全课地图 film: what it says is what it shows", () => {
     expect(FILM_NUMBERS.attentionUses).toHaveLength(4)
     expect(FILM_NUMBERS.attentionUseStages).toEqual(["prereq", "learn", "nn", "transformer-stage"])
     for (const id of FILM_NUMBERS.attentionUses) expect(mapChapter(id).order).toBeLessThan(mapChapter("attention").order)
+    // 「顺着往回找」 adds three more, the ones the experiment draws dashed: 7 chapters back in all
+    expect(FILM_NUMBERS.attentionBack).toEqual(["fit", "neurons", "training"])
+    expect(upstream("attention", true)).toHaveLength(FILM_NUMBERS.attentionUses.length + FILM_NUMBERS.attentionBack.length)
   })
 
   it("the line and its loss are the fit lesson's: start A, loss 5.023, falling under gradient descent", () => {
@@ -74,7 +77,7 @@ describe("全课地图 film: what it says is what it shows", () => {
       expect(at, s.title).toBeGreaterThanOrEqual(from)
       from = at
     }
-    expect(line("where").text).toContain("都在前四个阶段")
+    expect(line("where").text).toContain("都排在前四个阶段")
     const firstFour = MAIN_STAGES.slice(0, 4).map((s) => s.id)
     for (const id of MY_MODEL_STAGE_IDS) expect(firstFour).toContain(id)
     expect(FILM_NUMBERS.myModel.map((s) => s.title)).toEqual(MY_MODEL_STAGES.map((s) => s.title))

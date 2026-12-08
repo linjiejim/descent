@@ -5,7 +5,7 @@ import { useLocalePath, useOptionalCourse } from "jim-learn/kit"
 import { catVar, cn } from "jim-learn/kit/lib"
 import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Segmented, Source, SwitchField, trace, useMyModel } from "@/lab"
 import { lessonPath, STAGES, type Level, type LessonRef } from "@/curriculum/curriculum"
-import { MAP, MY_MODEL_ON_MAP, START_CHAPTER, chapterStats, downstream, farthest, mapChapter, stageName, upstream, usesOf, type MapChapter } from "./map"
+import { MAP, MY_MODEL_ON_MAP, START_CHAPTER, chapterRef, chapterStats, downstream, farthest, mapChapter, stageName, upstream, usesOf, type MapChapter } from "./map"
 
 /*
  * 「点一章，看它用到前面哪几章」: the whole course as a map, one row per stage, one button per chapter, one dot per
@@ -56,7 +56,7 @@ export function note(picked: string, allBack: boolean): string {
   if (!allBack) return `${name}直接用到 ${direct.length} 章：${list}，都排在它前面。${later}`
   const all = upstream(picked, true)
   const far = farthest(picked)!
-  return `顺着往回找，${name}一共连到 ${all.length} 章，最远到${stageName(far.stage)}的「${far.chapter.title}」，全都排在它前面。${later}`
+  return `顺着往回找，${name}一共连到 ${all.length} 章，最早到${chapterRef(far)}，全都排在它前面。${later}`
 }
 
 function Dots({ lessons, mode, isWritten, saved }: { lessons: LessonRef[]; mode: DotMode; isWritten: (k: string) => boolean; saved: Set<string> }) {
@@ -135,7 +135,13 @@ function Legend({ mode }: { mode: DotMode }) {
         「我的模型」存在这一节（虚线：还没存）
       </span>
       <span>
-        <span className="inline-block h-3 w-4 rounded-sm border align-[-1px]" style={{ borderColor: USE_C, background: USE_FILL }} /> 直接用到
+        <span className="inline-block h-3 w-4 rounded-sm border border-foreground align-[-1px]" /> 选中的这一章
+      </span>
+      <span>
+        <span className="inline-block h-3 w-4 rounded-sm border align-[-1px]" style={{ borderColor: USE_C, background: USE_FILL }} /> 直接用到（蓝底）
+      </span>
+      <span>
+        <span className="inline-block h-3 w-4 rounded-sm border border-dashed align-[-1px]" style={{ borderColor: USE_C }} /> 往回找连到（蓝色虚线框）
       </span>
     </p>
   )
@@ -200,7 +206,7 @@ function MyModelStrip({ saved }: { saved: Set<string> }) {
     <div className="flex flex-col gap-1.5 text-small" aria-label="我的模型的六站">
       <p className="m-0 flex items-center gap-1.5 font-medium text-foreground">
         <Sprout aria-hidden className="size-4" style={{ color: MINE_C }} />
-        我的模型：六站存在哪
+        我的模型：计划中的六个保存点
       </p>
       <ol className="m-0 grid list-none grid-cols-1 gap-x-4 gap-y-1 p-0 @md:grid-cols-2">
         {MY_MODEL_ON_MAP.map((s) => (

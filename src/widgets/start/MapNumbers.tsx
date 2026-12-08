@@ -1,4 +1,4 @@
-import { LEVEL_DROPS, MAP, PREDICT_CHAPTER, SHAPE, farthest, mapChapter, stageName, upstream } from "./map"
+import { LEVEL_DROPS, MAP, PREDICT_CHAPTER, SHAPE, chapterRef, farthest, mapChapter, upstream } from "./map"
 
 /*
  * Words and numbers the start/map text quotes, from the same map the experiment draws, so the prose cannot drift
@@ -29,7 +29,7 @@ export function mapNumbers(): Record<string, string> {
     agentTitle: mapChapter(PREDICT_CHAPTER).chapter.title,
     agentDirect: quoted(upstream(PREDICT_CHAPTER, false)),
     agentAll: String(upstream(PREDICT_CHAPTER, true).length),
-    agentFar: `${stageName(far.stage)}的「${far.chapter.title}」`,
+    agentFar: chapterRef(far),
     first: `「${FIRST.chapter.title}」`,
     afterFirst: String(AFTER_FIRST.length),
     reachFirst: String(REACH_FIRST),

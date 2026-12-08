@@ -89,7 +89,7 @@ export interface Uses {
  */
 export const USES: Record<string, Uses> = {
   start: { uses: [], why: "先玩一个只会接下一个字的小模型，再看这张地图。" },
-  math: { uses: [], why: "可以跳过：后面用到的数学都在这里，正文用到时会链回来。" },
+  math: { uses: [], why: "可以跳过：这里是后面要用的数学，缺哪块补哪块。" },
   fit: { uses: ["math"], why: "正课从这里起：带旋钮的函数、衡量错误的损失、拧旋钮的梯度下降。梯度下降要用到导数。" },
   generalize: { uses: ["fit", "math"], why: "输出从数字换成类别，要用到概率和对数；还要分清背下来和学会了。" },
   classic: { uses: ["generalize"], why: "神经网络之外的几类方法；好不好，照样用上一章的办法来量。" },
@@ -97,19 +97,19 @@ export const USES: Record<string, Uses> = {
   training: { uses: ["neurons", "fit", "math"], why: "训练网络照样用梯度下降；反向传播用链式法则，算出每个旋钮的梯度。" },
   representations: { uses: ["training", "neurons"], why: "训练好的网络里，那些数在表示什么：词向量、卷积、循环网络，最后引出注意力。" },
   tokens: { uses: ["representations"], why: "文字进模型之前先变成数字：切成 token，每个 token 对应向量表里的一行。" },
-  attention: { uses: ["tokens", "representations", "generalize", "math"], why: "每个位置按内容去别的位置取信息：打分用点积，变成权重用 softmax。" },
+  attention: { uses: ["tokens", "representations", "generalize", "math"], why: "每个位置给看得到的位置打分（用点积），softmax 把分数变成权重，再按权重合并信息。" },
   transformer: { uses: ["attention", "training", "neurons"], why: "注意力加上小网络，再用残差和归一化一层层叠起来，就是 Transformer。" },
-  pretraining: { uses: ["transformer", "generalize", "training"], why: "拿大量文字训练 Transformer 猜下一个 token：损失是交叉熵，照样用梯度下降。" },
-  inference: { uses: ["pretraining", "math"], why: "训练好的模型怎么一个 token 一个 token 地输出：每一步先算出下一个的概率，再挑一个。" },
-  rl: { uses: ["fit", "math"], why: "没有标准答案、只有奖励时怎么学。排在后训练前面，因为后训练要用到它。" },
-  "post-training": { uses: ["pretraining", "rl", "inference"], why: "把只会续写的模型变成助手：先做指令微调，再按人的偏好，用强化学习接着训练。" },
-  diffusion: { uses: ["training", "representations", "transformer"], why: "从一团噪声一步步去噪出图；文生图还要用 Transformer 把提示词变成向量。" },
+  pretraining: { uses: ["transformer", "generalize", "training"], why: "先在大量文字上训练模型。这门课的小 GPT 学的是接下一个 token，损失是交叉熵，照样用梯度下降。" },
+  inference: { uses: ["pretraining", "math"], why: "课里的模型怎么生成：每一步先算出下一个 token 的概率，再挑一个接上去。" },
+  rl: { uses: ["fit", "math"], why: "没有标准答案、只有奖励时怎么学。排在后训练前面，因为后训练里的偏好训练要用到它。" },
+  "post-training": { uses: ["pretraining", "rl", "inference"], why: "一种做法：先用示范做指令微调，再按人的偏好，用强化学习接着训练，让回答更像人想要的助手。" },
+  diffusion: { uses: ["training", "representations", "transformer"], why: "从一团噪声一步步去噪出图；例如这章的潜空间扩散，文字那一路的编码器用到了 Transformer。" },
   multimodal: { uses: ["transformer", "pretraining", "representations"], why: "把图像切成小块，当 token 交给 Transformer；再把图像和语音接进语言模型。" },
   interpretability: { uses: ["transformer", "pretraining"], why: "打开训练好的 Transformer，看里面存了什么、一个回答是怎么一步步算出来的。" },
   evals: { uses: ["inference", "math"], why: "量模型好不好：分数本身有误差，要用抽样与估计来算有多大。" },
-  context: { uses: ["inference", "post-training", "attention"], why: "模型每次只能用上这一次输入里的内容：放什么、放多少；输入越长越贵，注意力是原因之一。" },
+  context: { uses: ["inference", "post-training", "attention"], why: "历史消息要进入这一次的上下文，模型这次才看得到：放什么、放多少；输入变长通常更费算力，视注意力实现而定。" },
   retrieval: { uses: ["context", "representations", "math"], why: "按意思找东西：把文字变成向量，按相近程度找出来，再放进上下文。" },
-  agent: { uses: ["context", "inference", "post-training"], why: "Agent 是循环里的模型：程序调用模型、执行它要的工具、把结果放回去，再调用。" },
+  agent: { uses: ["context", "inference", "post-training"], why: "这里的 Agent 是一套让模型在循环里选择工具的程序：程序调用模型，执行它要的工具，把结果放回去，再调用。" },
   "agent-systems": { uses: ["agent", "evals"], why: "几个 Agent 分工、会用电脑、长时间自己跑，以及怎么评它们、它们怎么出事。" },
   ship: { uses: ["agent", "evals", "post-training"], why: "上线前要算清的几笔账：提示注入、成本和延迟、AI 安全，以及怎么审 AI 的产出。" },
   frontier: { uses: ["transformer", "post-training", "multimodal", "agent-systems", "evals"], why: "还在变的方向：注意力之外的架构、边用边学、AI 做科研、具身智能、AGI。每节标着日期。" },
@@ -189,3 +189,6 @@ export const PREDICT_CHAPTER = "agent"
 
 /** Hours, to one decimal place, from minutes: 1 210 → 「20.2」. */
 export const hours = (min: number) => (Math.round((min / 60) * 10) / 10).toFixed(1).replace(/\.0$/, "")
+
+/** A chapter named for a reader: 「第七阶段的「Agent 的解剖」」, or just 「数学补给」 where the stage and chapter share a name. */
+export const chapterRef = (c: MapChapter) => (stageName(c.stage).endsWith(c.chapter.title) ? `「${c.chapter.title}」` : `${stageName(c.stage)}的「${c.chapter.title}」`)

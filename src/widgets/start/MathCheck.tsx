@@ -15,6 +15,8 @@ import { MATH_CHECK, lessonOf } from "./math-check"
  */
 
 export const CHECK_TITLE = "数学自测"
+/** The ninth button of every question: not knowing is an answer too, and counts as a lesson to go through. */
+export const NOT_SURE = "不会，先补这一节"
 
 function LessonLink({ slug }: { slug: string }) {
   const localePath = useLocalePath()
@@ -43,6 +45,7 @@ function Question({ i, picked, onPick }: { i: number; picked: number | null; onP
   const q = MATH_CHECK[i]
   const name = React.useId()
   const right = picked === q.answer
+  const unsure = picked === q.options.length
   return (
     <li className="flex flex-col gap-2" data-check={q.slug}>
       <p className="m-0 flex flex-wrap items-baseline gap-x-2">
@@ -74,10 +77,29 @@ function Question({ i, picked, onPick }: { i: number; picked: number | null; onP
             </button>
           )
         })}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={unsure}
+          onClick={() => onPick(i, q.options.length)}
+          className={cn(
+            "inline-flex min-h-(--control-md) max-w-full items-center rounded-md border border-dashed px-2.5 py-1 text-left text-small text-muted-foreground",
+            "transition-colors duration-(--duration-fast) hover:bg-accent",
+            unsure && "border-solid border-foreground text-foreground",
+          )}
+        >
+          {NOT_SURE}
+        </button>
       </div>
       {picked !== null && (
         <p aria-live="polite" className="m-0 text-small">
-          {right ? (
+          {unsure ? (
+            <>
+              <span className="font-medium">好。</span>
+              <span className="text-muted-foreground"> 从这一节补起：</span>
+              <LessonLink slug={q.slug} />
+            </>
+          ) : right ? (
             <>
               <span className="font-medium text-success">对。</span>
               <span className="text-muted-foreground"> {q.explain}</span>
@@ -115,7 +137,7 @@ export function MathCheck() {
         <Sigma aria-hidden className="size-4" />
         {CHECK_TITLE}
         <span className="text-caption font-normal text-muted-foreground">
-          {MATH_CHECK.length} 题，一题对应数学补给的一节；按第一次选的算
+          {MATH_CHECK.length} 题，一题对应数学补给的一节；按第一次选的算，之后可以改选，看每个选项的解析
         </span>
       </div>
       <ol className="m-0 flex list-none flex-col gap-5 p-0">
@@ -130,12 +152,12 @@ export function MathCheck() {
           </p>
         ) : v.missed.length === 0 ? (
           <p className="tabular m-0">
-            {MATH_CHECK.length} 题第一次都选对了：数学补给可以整章跳过，从第一阶段开始。正文用到数学的地方都会链回那一节，想复习时再点。
+            {MATH_CHECK.length} 题第一次都选对了。如果每题你都说得出为什么选这个，数学补给可以先跳过，从第一阶段开始；有哪题是猜中的，遇到再看那一节。
           </p>
         ) : (
           <>
             <p className="tabular m-0">
-              第一次就选对 {v.right} / {MATH_CHECK.length} 题。先补这 {v.missed.length} 节，其余的可以跳过，正文用到时会链回去：
+              第一次就选对 {v.right} / {MATH_CHECK.length} 题。先补这 {v.missed.length} 节（还没写好的先记下）；其余的如果说得出为什么选这个，可以先跳过：
             </p>
             <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
               {v.missed.map((slug) => (
