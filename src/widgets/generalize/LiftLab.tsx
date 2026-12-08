@@ -27,7 +27,7 @@ export function liftNote(p: Plane): { tone: "neutral" | "good" | "warn"; text: s
   const { labels } = dataset("circles")
   const innerOut = fit.wrong.filter((i) => labels[i] === 1).length
   const outerIn = fit.wrong.filter((i) => labels[i] === 0).length
-  const tilt = circle && Math.abs(p.k) > 1e-9 ? `隔板斜了：圆心挪到了 (${fmt(p.k / 2)}, 0)，半径也变了（不斜时是 ${fmt(Math.sqrt(p.c))}，现在是 ${fmt(circle.r)}）。` : ""
+  const tilt = circle && Math.abs(p.k) > 1e-9 ? `隔板斜了：圆心挪到了 (${fmt(p.k / 2)}, 0)，半径是 ${fmt(circle.r)}。` : ""
   if (!circle) {
     const touch = Math.abs(p.c + (p.k * p.k) / 4) < 1e-9
     const why = touch ? "隔板只在原点碰到碗底，切不出圆" : "隔板整个在碗底下面，没有切到"
