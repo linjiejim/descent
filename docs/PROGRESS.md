@@ -2,59 +2,61 @@
 
 主理人维护，别人不改。流程见 [PIPELINE.md](PIPELINE.md)。状态：待写 → 在写 → 待核 → 待修 → 待合 → 已合（片子未配音）/ 已合（已配音）。
 
+批次：样板课 3 节、试点 2 节（2026-12-05、12-07）；第一批 31 节（序章、数学补给、阶段一、阶段二）2026-12-08 全部合并，按章通读过，片子都还没配音。
+
 ## 序章（`prologue`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `start/play` | 先玩五分钟 | 在写 | 不放片子（NO_FILM）；第一批 |
-| `start/map` | 全课地图 | 在写 | 第一批 |
+| `start/play` | 先玩五分钟 | 已合（片子未配音） | 不放片子（NO_FILM）；第一批；Opus 主笔，Codex 核查 26 条（事实类 6 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `start/map` | 全课地图 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 36 条（事实类 5 条）和复核，Sonnet 修订两轮，主理人终审 |
 
 ## 预备 · 数学补给（`prereq`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `math/vectors` | 向量与点积 | 已合（片子未配音） | 试点；核查 19 条，无事实错误；回想题按大纲出，start/play 合并后对一遍 |
-| `math/matrices` | 矩阵 | 在写 | 第一批 |
-| `math/derivatives` | 导数 | 在写 | 第一批 |
-| `math/chain-rule` | 偏导、梯度与链式法则 | 在写 | 第一批 |
-| `math/probability` | 概率与分布 | 在写 | 第一批 |
-| `math/logs-entropy` | 对数、信息量与交叉熵 | 在写 | 第一批 |
-| `math/statistics` | 抽样与估计 | 在写 | 第一批 |
-| `math/high-dimensions` | 高维空间的直觉 | 在写 | 第一批 |
+| `math/vectors` | 向量与点积 | 已合（片子未配音） | 试点；核查 19 条，无事实错误；回想题已按章通读对过 |
+| `math/matrices` | 矩阵 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 33 条（事实类 4 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `math/derivatives` | 导数 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 36 条（事实类 7 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `math/chain-rule` | 偏导、梯度与链式法则 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 38 条（事实类 9 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `math/probability` | 概率与分布 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 37 条（事实类 6 条）和复核，Sonnet 修订一轮（复核无遗留），主理人终审 |
+| `math/logs-entropy` | 对数、信息量与交叉熵 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 36 条（事实类 4 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `math/statistics` | 抽样与估计 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 35 条（事实类 11 条）和复核，Sonnet 修订两轮，主理人终审；一个把期望题数和实际题数混用的例子已删 |
+| `math/high-dimensions` | 高维空间的直觉 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 35 条（事实类 11 条）和复核，Sonnet 修订两轮，主理人终审；「还是这一把点」已改成「同样的抽法」 |
 
 ## 一 · 机器怎么学（`learn`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `fit/model` | 模型就是带旋钮的函数 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 30 条（4 条事实类：条件没说全），Sonnet 两轮修订；回想题按大纲出，start/play 合并后对一遍 |
-| `fit/loss` | 损失 | 已合（片子未配音） | 试点；核查 20 条，无事实错误；回想题按大纲出，fit/model 合并后对一遍 |
+| `fit/model` | 模型就是带旋钮的函数 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 30 条（4 条事实类：条件没说全），Sonnet 两轮修订；回想题已按章通读对过 |
+| `fit/loss` | 损失 | 已合（片子未配音） | 试点；核查 20 条，无事实错误；回想题已按章通读对过 |
 | `fit/gradient-descent` | 梯度下降 | 已合（已配音） | 样板课 |
-| `fit/sgd` | 小批量与随机性 | 在写 | 第一批 |
-| `generalize/classification` | 从数字到类别 | 在写 | 第一批 |
-| `generalize/decision-boundary` | 决策边界与特征 | 在写 | 第一批 |
-| `generalize/overfitting` | 过拟合 | 在写 | 第一批 |
-| `generalize/regularization` | 正则化与容量 | 在写 | 第一批 |
-| `generalize/train-val-test` | 怎么算学会了 | 在写 | 第一批 |
-| `classic/trees` | 决策树与集成 | 在写 | 第一批 |
-| `classic/unsupervised` | 没有标签也能学 | 在写 | 第一批 |
-| `classic/which-model` | 什么时候不需要深度学习 | 在写 | 第一批 |
+| `fit/sgd` | 小批量与随机性 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 33 条（事实类 7 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `generalize/classification` | 从数字到类别 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 35 条（事实类 7 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `generalize/decision-boundary` | 决策边界与特征 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 35 条（事实类 5 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `generalize/overfitting` | 过拟合 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 32 条（事实类 7 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `generalize/regularization` | 正则化与容量 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 34 条（事实类 7 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `generalize/train-val-test` | 怎么算学会了 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 34 条（事实类 5 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `classic/trees` | 决策树与集成 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 44 条（事实类 8 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `classic/unsupervised` | 没有标签也能学 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 32 条（事实类 5 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `classic/which-model` | 什么时候不需要深度学习 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 41 条（事实类 5 条）和复核，Sonnet 修订两轮，主理人终审 |
 
 ## 二 · 神经网络（`nn`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `neurons/neuron` | 一个神经元在算什么 | 在写 | 第一批 |
-| `neurons/nonlinearity` | 为什么要非线性 | 在写 | 第一批 |
-| `neurons/depth` | 宽度与深度 | 在写 | 第一批 |
-| `training/autograd` | 计算图 | 在写 | 第一批 |
-| `training/backprop` | 反向传播 | 在写 | 第一批 |
-| `training/optimizers` | 优化器 | 在写 | 第一批 |
-| `training/deep-nets` | 深了为什么难训 | 在写 | 第一批 |
-| `training/debugging` | 训练诊断 | 在写 | 第一批 |
-| `representations/embeddings` | 把意思变成坐标 | 在写 | 第一批 |
-| `representations/cnn` | 卷积 | 在写 | 第一批 |
-| `representations/rnn` | 循环网络 | 在写 | 第一批 |
-| `representations/seq2seq` | 瓶颈与注意力的由来 | 在写 | 第一批 |
+| `neurons/neuron` | 一个神经元在算什么 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 38 条（事实类 8 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `neurons/nonlinearity` | 为什么要非线性 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 32 条（事实类 5 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `neurons/depth` | 宽度与深度 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 33 条（事实类 7 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `training/autograd` | 计算图 | 已合（片子未配音） | 第一批；Opus 主笔，Codex 核查 26 条（事实类 5 条）和复核，Sonnet 修订两轮，主理人终审；拧一下实验改名 AutogradNudgeLab（和 backprop 撞名） |
+| `training/backprop` | 反向传播 | 已合（片子未配音） | 第一批；Sonnet 主笔，Codex 核查 32 条（事实类 6 条）和复核，Sonnet 修订两轮，主理人终审；Linnainmaa 1970 原文读不到，只按综述写「常被引为最早」 |
+| `training/optimizers` | 优化器 | 已合（片子未配音） | 第一批；Sonnet 主笔，Codex 核查 34 条（事实类 10 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `training/deep-nets` | 深了为什么难训 | 已合（片子未配音） | 第一批；Sonnet 主笔，Codex 核查 35 条（事实类 9 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `training/debugging` | 训练诊断 | 已合（片子未配音） | 第一批；Sonnet 主笔，Codex 核查 37 条（事实类 7 条）和复核，Sonnet 修订两轮，主理人终审；救援实验改名 DebugRescueLab（和 deep-nets 撞名） |
+| `representations/embeddings` | 把意思变成坐标 | 已合（片子未配音） | 第一批；Sonnet 主笔，Codex 核查 36 条（事实类 6 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `representations/cnn` | 卷积 | 已合（片子未配音） | 第一批；Sonnet 主笔，Codex 核查 40 条（事实类 10 条）和复核，Sonnet 修订两轮，主理人终审 |
+| `representations/rnn` | 循环网络 | 已合（片子未配音） | 第一批；Sonnet 主笔，Codex 核查 36 条（事实类 9 条）和复核，Sonnet 修订两轮，主理人终审；事实错误 1 处已改（每步变化率是相乘，旁白写成相加） |
+| `representations/seq2seq` | 瓶颈与注意力的由来 | 已合（片子未配音） | 第一批；Sonnet 主笔，Codex 核查 33 条（事实类 4 条）和复核，Sonnet 修订两轮，主理人终审；Cho 2014 原文前后写的翻译方向不一，旁白不写方向 |
 
 ## 三 · Transformer（`transformer-stage`）
 
