@@ -114,10 +114,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "梯度爆炸", en: "Exploding gradient", text: "和梯度消失相反：往回传的信号连乘以后明显变大，训练可能不稳。在本课没训练过的小网络里，要出现它，循环权重每一步的放大倍数至少要大于 1。", lesson: "representations/rnn" },
   // ---- end representations/rnn ----
   // ---- 2.3 学到的表示（representations）· seq2seq ----
-  { term: "seq2seq", en: "Sequence to sequence, encoder–decoder", text: "「序列到序列」：一个编码器把输入序列读完，一个解码器再逐个写出输出序列，常用在翻译上。最早的做法里，两者之间交接的只有编码器最后的一个固定长度的向量。", lesson: "representations/seq2seq" },
-  { term: "编码器", en: "Encoder", text: "seq2seq 里读输入序列的那一半：从头读到尾，产生解码器要用的向量。", lesson: "representations/seq2seq" },
-  { term: "解码器", en: "Decoder", text: "seq2seq 里写输出序列的那一半：每一步用交接来的向量和自己上一步写出的东西，写下一个。", lesson: "representations/seq2seq" },
-  { term: "瓶颈", en: "Bottleneck", text: "整句话的信息都得挤过一个固定长度的向量，这个又窄又固定的交接处。论文猜它是句子越长翻译越差的原因；本课的实验里，只给最后一个向量的模型，句子长到一定程度就抄不对了。", lesson: "representations/seq2seq" },
-  { term: "注意力", en: "Attention", text: "解码器每写一步，先给输入的每个位置打分，过 softmax 变成加起来等于 1 的权重，再把各位置的向量按权重加权平均当作这一步的输入。2014 年 Bahdanau 等人的论文把它用在翻译上。权重是系数，不等于模型依据了那个位置。", lesson: "representations/seq2seq" },
+  { term: "seq2seq", en: "Sequence-to-sequence, encoder–decoder", text: "「序列到序列」：把一个序列变成另一个序列的任务或做法，常用在翻译上。常见的搭法是一个编码器读完输入，一个解码器再逐个写出输出。本课先看的一种早期做法里，两者之间交接的只有编码器最后的一个固定长度的向量。", lesson: "representations/seq2seq" },
+  { term: "编码器", en: "Encoder", text: "seq2seq 里读输入序列的那一半：从头读到尾，产生解码器要用的向量（本课先看的做法里是最后一个）。", lesson: "representations/seq2seq" },
+  { term: "解码器", en: "Decoder", text: "seq2seq 里写输出序列的那一半：用交接来的向量起步，靠不断更新的状态逐个写出输出，每一步还要用上自己写出的东西。", lesson: "representations/seq2seq" },
+  { term: "瓶颈", en: "Bottleneck", text: "本课先看的做法里，解码器用得上的原文内容都得经过一个固定长度的向量，这个又窄又固定的交接处。Cho 等人猜它是句子越长翻译评分越低的原因；本课的实验里，只给最后一个向量的模型，句子长到一定程度就抄不对了。", lesson: "representations/seq2seq" },
+  { term: "注意力", en: "Attention", text: "按相关程度对一组向量加权汇总。本课看的是 Bahdanau 等人 2014 年用在翻译上的一种：解码器每输出一步，先给输入的每个位置打分，过 softmax 变成加起来等于 1 的权重，再把各位置的向量按权重加权平均当作这一步的输入。权重是系数，不等于模型依据了那个位置。", lesson: "representations/seq2seq" },
   // ---- end representations/seq2seq ----
 ]

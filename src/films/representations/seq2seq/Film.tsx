@@ -121,13 +121,13 @@ function Words({ t, b, still }: { t: number; b: Beats; still: boolean }) {
   // reading: five words in, one by one, the vector fills as they arrive
   const inAt = [0, 1, 2, 3, 4].map((i) => b.hook + 0.3 + (i * (b.oneByOne + 1.8 - b.hook - 0.3)) / 4)
   const read = inAt.map((a) => enter(t, a, 0.35))
-  const filled = read.reduce((a, c) => a + c, 0) / SRC.length
+  const arrive = inAt.reduce((m, a) => Math.max(m, pulse(t, a + 0.25, 0.9)), 0)
   const ticks = move(t, b.fifty - 0.2, 0.9, still)
   const outAt = [0, 1, 2, 3, 4, 5].map((i) => b.thenWrite + 0.1 + i * 0.35)
   const dim = 1 - 0.9 * during(t, b.choYear, b.copy - 0.5, 0.6, 0.4)
   const wires = enter(t, b.thenWrite - 0.3, 0.5)
   const lastVec = pulse(t, b.lastVec, 1.2)
-  const vecLit = Math.max(lastVec, enter(t, b.lastVec, 0.4) * (1 - enter(t, b.copy - 0.4, 0.4)))
+  const vecLit = Math.max(lastVec, arrive * 0.8, enter(t, b.lastVec, 0.4) * (1 - enter(t, b.copy - 0.4, 0.4)))
   const neck = pulse(t, b.squeeze, 1.4)
   return (
     <>
@@ -139,9 +139,9 @@ function Words({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         <Wire key={`t${i}`} x1={srcX(0) - 6.5 + (i * (srcX(4) - srcX(0) + 13)) / 15} y1={WORD_SRC_Y + 3.6} x2={50 + (i - 7.5) * 2.6} y2={WORD_VEC_Y - 3.4} o={o * dim * ticks * (0.5 + 0.5 * neck)} color={neck > 0.05 ? VEC_C : "var(--border)"} w={0.14 + 0.25 * neck} />
       ))}
       {TGT.map((_, i) => (
-        <Wire key={`b${i}`} x1={50 + (i - 2.5) * 5} y1={WORD_VEC_Y + 3.4} x2={tgtX(i)} y2={WORD_OUT_Y - 3.6} o={o * dim * wires * enter(t, outAt[i], 0.3)} />
+        <Wire key={`b${i}`} x1={50 + (i - 2.5) * 5} y1={WORD_VEC_Y + 3.4} x2={tgtX(i)} y2={WORD_OUT_Y - 3.6} o={o * dim * wires * enter(t, outAt[i], 0.3) * (1 - 0.9 * ticks)} />
       ))}
-      <Band cx={50} y={WORD_VEC_Y} n={VEC_CELLS} width={46} o={o * dim * enter(t, b.hook + 0.2, 0.5)} fill={filled} lit={vecLit} />
+      <Band cx={50} y={WORD_VEC_Y} n={VEC_CELLS} width={46} o={o * dim * enter(t, b.hook + 0.2, 0.5)} fill={1} lit={vecLit} />
       {SRC.map((w, i) => (
         <Box key={`s${i}`} x={srcX(i)} y={WORD_SRC_Y} w={14} h={7} o={o * dim * read[i] * (1 - ticks)} stroke={IN_C} text={w} />
       ))}
@@ -156,7 +156,7 @@ function Words({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         )
       })}
       {TGT.map((w, i) => (
-        <Box key={`o${i}`} x={tgtX(i)} y={WORD_OUT_Y} w={12.4} h={7} o={o * dim * enter(t, outAt[i], 0.3)} stroke={OK_C} text={w} size={2.8} />
+        <Box key={`o${i}`} x={tgtX(i)} y={WORD_OUT_Y} w={12.4} h={7} o={o * dim * enter(t, outAt[i], 0.3) * (1 - 0.9 * ticks)} stroke={OK_C} text={w} size={2.8} />
       ))}
       {/* labels */}
       <T x={50} y={8.4} size={2.8} weight={600} color={IN_C} o={o * dim * enter(t, b.enc, 0.4) * (1 - enter(t, b.fixed, 0.3))}>
@@ -166,10 +166,10 @@ function Words({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         解码器：写译文
       </T>
       <T x={50} y={8.4} size={2.8} weight={600} color={MUTED} o={o * dim * during(t, b.five - 0.3, b.neckWord, 0.3, 0.3)}>
-        原文：{t < b.fifty ? "5 个字" : "50 个字"}
+        原文：{t < b.fifty ? "5 个位置（示意）" : "50 个位置（示意）"}
       </T>
       <T x={50} y={33.5} size={2.6} color={MUTED} o={o * enter(t, b.aRow, 0.4) * (1 - enter(t, b.bottle, 0.4))}>
-        整句话记在这一串数里
+        每读一个位置，就更新这一串数
       </T>
       <T x={79} y={WORD_VEC_Y} size={2.6} anchor="start" weight={600} color={VEC_C} o={o * dim * during(t, b.lastVec, b.five - 0.2, 0.4, 0.3)}>
         最后那一个向量
@@ -181,13 +181,13 @@ function Words({ t, b, still }: { t: number; b: Beats; still: boolean }) {
       <Term x={87} y={WORD_VEC_Y + 5} word="瓶颈" gloss="又窄又固定" size={4} color={VEC_C} o={o * during(t, b.neckWord, b.cho - 0.3, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.neckWord))} />
       {/* Cho et al. */}
       <T x={50} y={22} size={3.2} weight={600} o={enter(t, b.choYear, 0.4) * (1 - enter(t, b.copy - 0.5, 0.4))}>
-        Cho 等人 · 2014
+        Cho 等人 · 2014 · 法译英
       </T>
       <T x={50} y={27} size={3.2} weight={600} color={BAD_C} o={enter(t, b.worse, 0.4) * (1 - enter(t, b.copy - 0.5, 0.4))}>
-        句子越长，译得越差
+        句子较长时，翻译评分总体下降
       </T>
       <T x={50} y={33} size={2.8} color={MUTED} o={enter(t, b.guess, 0.4) * (1 - enter(t, b.copy - 0.5, 0.4))}>
-        他们的猜测：固定长度的向量容量不够
+        他们的猜测：向量容量不够
       </T>
     </>
   )
@@ -211,6 +211,7 @@ function configs(b: Beats): Cfg[] {
     { at: b.fix, d: ATT.d, n: ATT.n, mode: "attn" },
     { at: b.after + 0.1, d: ATT.d, n: ATT.n, mode: "attn" },
     { at: b.sixteenAgain, d: 8, n: 16, mode: "attn" },
+    { at: b.four, d: 4, n: 16, mode: "attn" },
   ]
 }
 export const cfgAt = (t: number, b: Beats): Cfg & { fresh: number } => {
@@ -230,11 +231,14 @@ const CH_X0 = 60
 const CH_X1 = 96
 const CH_Y0 = 16
 const CH_Y1 = 40
-const chx = (n: number) => CH_X0 + ((LENGTHS.indexOf(n) + 0.5) / LENGTHS.length) * (CH_X1 - CH_X0)
+const L0 = LENGTHS[0]
+const L1 = LENGTHS[LENGTHS.length - 1]
+// by value, like the experiment's own chart (not by slot)
+const chx = (n: number) => CH_X0 + 2 + ((n - L0) / (L1 - L0)) * (CH_X1 - CH_X0 - 4)
 const chy = (acc: number) => CH_Y1 - acc * (CH_Y1 - CH_Y0)
 
 function Chart({ t, b, o: o0, dim, hush }: { t: number; b: Beats; o: number; dim: number; hush: number }) {
-  const o = o0 * dim * (1 - 0.85 * hush)
+  const o = o0 * dim * (1 - 0.97 * hush)
   const lab = o0 * dim * (1 - hush)
   // each point comes in with the line that names it
   const pts: { n: number; acc: number; at: number; color: string; dash?: boolean; big?: string }[] = [
@@ -295,32 +299,41 @@ function Chart({ t, b, o: o0, dim, hush }: { t: number; b: Beats; o: number; dim
       <T x={(CH_X0 + CH_X1) / 2} y={CH_Y1 + 6.4} size={2.4} color={MUTED} o={lab}>
         句子长度（几个数字）
       </T>
+      <T x={CH_X1} y={CH_Y0 - 4.6} size={2.4} anchor="end" weight={600} color={MUTED} o={lab * enter(t, b.after + 1.5, 0.4) * (1 - enter(t, b.paper - 0.3, 0.4))}>
+        向量 8 个数
+      </T>
       <T x={CH_X0} y={CH_Y0 - 4.6} size={2.4} anchor="start" color={MUTED} o={lab}>
-        每个数字抄对的比例
+        逐字抄对的比例
       </T>
       <T x={CH_X1} y={chy(GOOD) + 2} size={2.4} anchor="end" color={MUTED} o={lab}>
-        95%
+        逐字过关线 95%
       </T>
       <T x={CH_X0 + 1} y={chy(CHANCE) - 1.8} size={2.4} anchor="start" color={BAD_C} o={lab * enter(t, b.guessing, 0.4) * (1 - enter(t, b.fix, 0.4))}>
-        瞎猜 10%
+        随机猜 10%
       </T>
       {/* the big numbers, as they land */}
       <T x={chx(6) + 4.5} y={chy(FILM_NUMBERS.vec8.six)} size={4} weight={600} color={MODE_COLOR.plain} anchor="start" o={lab * enter(t, b.pct27, 0.3) * (1 - showPlainAll) * (1 - enter(t, b.vec32, 0.5))} scale={lerp(1.15, 1, spring(t, b.pct27))} className="tabular">
         27%
       </T>
-      <T x={chx(12)} y={chy(0.55)} size={4} weight={600} color={MODE_COLOR.plain} o={lab * enter(t, b.pct19, 0.3) * (1 - showPlainAll)} scale={lerp(1.15, 1, spring(t, b.pct19))} className="tabular">
-        19%
+      <T x={chx(8) + 1} y={chy(0.62)} size={2.4} weight={600} anchor="start" color={MODE_COLOR.plain} o={lab * enter(t, b.vec8, 0.4) * (1 - enter(t, b.vec32, 0.4))} className="tabular">
+        向量 8 个数
       </T>
-      <T x={chx(12)} y={chy(0.74)} size={2.4} weight={600} color={MUTED} o={lab * enter(t, b.vec32, 0.4) * (1 - showPlainAll)} className="tabular">
+      <T x={chx(12)} y={chy(0.55)} size={4} weight={600} color={MODE_COLOR.plain} o={lab * enter(t, b.pct19, 0.3) * (1 - showPlainAll)} scale={lerp(1.15, 1, spring(t, b.pct19))} className="tabular">
+        19.5%
+      </T>
+      <T x={chx(12)} y={chy(0.68)} size={2.4} weight={600} color={MUTED} o={lab * enter(t, b.vec32, 0.4) * (1 - showPlainAll)} className="tabular">
         向量 32 个数
       </T>
-      <T x={chx(12)} y={chy(0.7)} size={4} weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.allRight, 0.3) * (1 - enter(t, b.cost - 0.2, 0.4))} scale={lerp(1.15, 1, spring(t, b.allRight))} className="tabular">
+      <T x={chx(12)} y={chy(0.62)} size={4} weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.allRight, 0.3) * (1 - enter(t, b.cost - 0.2, 0.4))} scale={lerp(1.15, 1, spring(t, b.allRight))} className="tabular">
         100%
       </T>
-      <T x={chx(6)} y={chy(0.84)} size={2.4} weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.sixteenAgain + 1, 0.4)}>
+      <T x={CH_X1} y={chy(0.62) + 3.4} size={2.4} anchor="end" weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.allRight, 0.3) * (1 - enter(t, b.cost - 0.2, 0.4))}>
+        本次测试 2000/2000 条整串全对
+      </T>
+      <T x={chx(8)} y={CH_Y0 - 2.4} size={2.4} weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.sixteenAgain + 1, 0.4)}>
         回看
       </T>
-      <T x={chx(12)} y={chy(0.32)} size={2.4} weight={600} color={MODE_COLOR.plain} o={lab * enter(t, b.after + 1.8, 0.4) * (1 - enter(t, b.notFree, 0.4))}>
+      <T x={CH_X1} y={chy(0.32)} size={2.4} anchor="end" weight={600} color={MODE_COLOR.plain} o={lab * enter(t, b.after + 1.8, 0.4) * (1 - enter(t, b.notFree, 0.4))}>
         只给最后一个向量
       </T>
       <T x={chx(12)} y={chy(0.62)} size={4} weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.pct13, 0.3) * (1 - enter(t, b.coefWord - 0.3, 0.4))} scale={lerp(1.15, 1, spring(t, b.pct13))} className="tabular">
@@ -339,7 +352,9 @@ function Digits({ t, b, still }: { t: number; b: Beats; still: boolean }) {
   const g = geomAt(t, b, still)
   const c = cfgAt(t, b)
   const r = run(c.d, c.n, c.mode)
-  const ex = r.examples[0]
+  const early = c.mode === "attn" && c.n === 8 && t < b.keep + 0.7
+  // the old hand-over picture is kept until `keep`: it shows the plain model's own output for the same string
+  const ex = early ? run(c.d, c.n, "plain").examples[0] : r.examples[0]
   const n = c.n
   // layout: ch3/5 left half; ch4 full width (n = 8) with a strip under every digit
   const maxW = lerp(7, 9, g.k)
@@ -353,7 +368,6 @@ function Digits({ t, b, still }: { t: number; b: Beats; still: boolean }) {
   const size = cw < 4 ? 2.4 : 3
   const stage1 = c.mode === "plain"
   const fresh = c.fresh
-  const early = c.mode === "attn" && n === 8 && t < b.keep + 0.7
   const showVec = stage1 ? o : early ? o * (1 - enter(t, b.keep, 0.6)) : 0
   // chapter 4
   const strips = enter(t, b.keep, 0.5) * (1 - enter(t, b.after - 0.3, 0.5))
@@ -398,8 +412,8 @@ function Digits({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         ex.input.map((_, i) => (
           <React.Fragment key={`s${i}`}>
             <Svg>
-              {Array.from({ length: 4 }, (_, q) => (
-                <rect key={q} x={fx(cx(i) - cw * 0.4 + (q * cw * 0.8) / 4)} y={yStrip - 1.5} width={fx((cw * 0.8) / 4 - 0.25)} height={3} rx={0.3} fill={VEC_C} opacity={o * strips * (0.45 + 0.4 * pulse(t, b.keepEach + i * 0.3, 0.8))} />
+              {Array.from({ length: ATT.d }, (_, q) => (
+                <rect key={q} x={fx(cx(i) - cw * 0.4 + (q * cw * 0.8) / ATT.d)} y={yStrip - 1.5} width={fx((cw * 0.8) / ATT.d - 0.15)} height={3} rx={0.3} fill={VEC_C} opacity={o * strips * (0.45 + 0.4 * pulse(t, b.keepEach + i * 0.3, 0.8))} />
               ))}
             </Svg>
             <T x={cx(i)} y={yNum} size={2.4} color={i === 2 ? FG : MUTED} weight={i === 2 ? 600 : 400} o={o * nums * (rescoring ? 0 : 1) * (g.k > 0.5 ? 1 : 0)} className="tabular">
@@ -413,7 +427,7 @@ function Digits({ t, b, still }: { t: number; b: Beats; still: boolean }) {
           const op = showW > 0.01 ? Math.min(1, 0.25 + wt * 1.2) : 0.5
           return <Wire key={`l${j}`} x1={cx(j)} y1={yNum + 2.4} x2={cx(outI)} y2={yMix - 1.9} o={o * looking * op} color={IN_C} w={thick} />
         })}
-      <Band cx={cx(outI)} y={yMix} n={4} width={cw * 0.9} h={3.2} o={o * avg * (1 - enter(t, b.after - 0.3, 0.4)) * (c.mode === "attn" && c.n === 8 ? 1 : 0)} />
+      <Band cx={cx(outI)} y={yMix} n={ATT.d} width={cw * 0.9} h={3.2} o={o * avg * (1 - enter(t, b.after - 0.3, 0.4)) * (c.mode === "attn" && c.n === 8 ? 1 : 0)} />
       {lookLines && avg > 0.01 && <Wire x1={cx(outI)} y1={yMix + 2.5} x2={cx(outI)} y2={yOut - bh / 2} o={o * avg * (1 - enter(t, b.after - 0.3, 0.4))} color={VEC_C} w={0.4} />}
       {/* ch5: 16 digits, a line wherever the weight is 0.08 or more (the real ones) */}
       {longRow &&
@@ -426,7 +440,10 @@ function Digits({ t, b, still }: { t: number; b: Beats; still: boolean }) {
       ))}
       {ex.output.map((v, i) => {
         const ok = v === ex.input[i]
-        const show = 1
+        // chapter 4: score → weights → the step's own vector → the digit; earlier digits are already written
+        const stepwise = c.mode === "attn" && n === 8 && t >= b.keep + 0.7 && t < b.after - 0.3
+        const upTo = rescoring ? (t > b.rescore + 1.2 ? ATT.row + 2 : ATT.row + 1) : t > b.average + 0.9 ? ATT.row + 1 : ATT.row
+        const show = stepwise && i >= upTo ? 0 : 1
         return <Box key={`o${i}`} x={cx(i)} y={yOut} w={cw} h={bh} o={o * fresh * show} stroke={ok ? OK_C : BAD_C} text={v} size={size} color={ok ? FG : BAD_C} fill={ok ? "var(--background)" : "var(--sunken)"} />
       })}
       {/* ch4 labels */}
@@ -442,14 +459,17 @@ function Digits({ t, b, still }: { t: number; b: Beats; still: boolean }) {
       <T x={cx(outI) + cw * 0.7} y={yMix} size={2.4} anchor="start" weight={600} color={VEC_C} o={o * enter(t, b.forThisStep, 0.4) * (rescoring ? 0 : 1) * (1 - enter(t, b.after - 0.3, 0.4))}>
         这一步专用的向量
       </T>
-      <T x={95} y={yNum} size={2.4} anchor="end" color={MUTED} o={o * showW * (1 - nums) * (g.k > 0.5 ? 1 : 0)}>
+      <T x={95} y={yNum} size={2.4} anchor="end" color={MUTED} o={o * showW * (1 - enter(t, b.sumOne, 0.3)) * (g.k > 0.5 ? 1 : 0)}>
+        权重
+      </T>
+      <T x={95} y={yNum} size={2.4} anchor="end" color={MUTED} o={o * enter(t, b.sumOne, 0.4) * (1 - nums) * (g.k > 0.5 ? 1 : 0)}>
         权重：都不小于 0，加起来等于 1
       </T>
       <T x={95} y={yNum + 4} size={2.4} anchor="end" color={MUTED} o={o * nums * (rescoring ? 0 : 1) * (g.k > 0.5 ? 1 : 0)} className="tabular">
-        合计 {FILM_NUMBERS.rowSum.toFixed(2)}
+        保留两位小数，合计 {FILM_NUMBERS.rowSum.toFixed(2)}
       </T>
       <T x={50} y={51} size={2.4} color={MUTED} o={o * enter(t, b.realModel, 0.4) * (1 - enter(t, b.after - 0.3, 0.4))}>
-        真实训练出来的抄数字模型 · 向量 {ATT.d} 个数 · 第一条测试句子
+        真实训练出来的抄数字模型 · 向量 {ATT.d} 个数 · 第一条测试串
       </T>
       <Term x={87} y={yMix - 1} word="注意力" gloss="回头看，按权重取" size={3.6} color={IN_C} o={o * during(t, b.attWord, b.realModel - 0.5, 0.4, 0.4) * (g.k > 0.5 ? 1 : 0)} scale={lerp(1.12, 1, spring(t, b.attWord))} />
       <T x={50} y={7.3} size={2.6} weight={600} o={o * enter(t, b.fix, 0.4) * (1 - enter(t, b.keep, 0.2)) * (g.k > 0.5 ? 1 : 0)}>
@@ -476,26 +496,29 @@ function Todo({ t, b }: { t: number; b: Beats }) {
   )
   return (
     <>
-      <T x={50} y={11} size={3.6} weight={600} o={card * enter(t, b.lab - 0.1, 0.4)}>
+      <T x={50} y={11} size={3.6} weight={600} o={card * enter(t, b.todo1 + 0.2, 0.4)}>
         一个向量装得下几个数字
       </T>
       <T x={50} y={22} size={3.2} weight={600} o={card * during(t, b.guessFirst - 0.2, b.size - 0.3, 0.4, 0.4)}>
         先押一个结果：句子加长，抄对的比例会怎样？
       </T>
-      {row(20, b.size, "1", "向量的大小", VEC_C)}
-      {row(27, b.length, "2", "句子的长度", IN_C)}
+      {row(20, b.size, "1", "向量大小", VEC_C)}
+      {row(27, b.length, "2", "句子长度", IN_C)}
       {row(34, b.sees, "3", "解码器能看到什么")}
-      <T x={22} y={38.8} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.sees + 0.2, 0.4)}>
+      <T x={22} y={37.8} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.sees + 0.2, 0.4)}>
         只给最后一个向量 / 每一步回看所有位置
       </T>
-      <T x={12} y={44.2} size={2.8} anchor="start" weight={600} o={card * enter(t, b.watchPct - 0.1, 0.4)}>
-        盯住：每个数字抄对的比例，哪几个数字开始出错
+      <T x={22} y={41} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.sees + 0.8, 0.4)}>
+        每一格是一套预先训练好的模型；「换一句」只换例子
       </T>
-      <T x={12} y={48.8} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.goals - 0.3, 0.4)}>
-        小目标 ① 只给最后一个向量，6 个数字以上抄对 95% 的数字
+      <T x={12} y={45} size={2.8} anchor="start" weight={600} o={card * enter(t, b.watchPct - 0.1, 0.4)}>
+        盯住：每个数字抄对的比例，靠后的位置是否更容易抄错
       </T>
-      <T x={12} y={52} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.goals + 0.3, 0.4)}>
-        小目标 ② 改成回看，向量 8 个数，抄对 16 个数字的句子
+      <T x={12} y={48.8} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.watchWrong + 0.2, 0.4)}>
+        小目标 ① 只给最后一个向量：找一个至少 6 个数字的设置，逐字抄对 95%
+      </T>
+      <T x={12} y={52} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.goals - 0.5, 0.4)}>
+        小目标 ② 改成回看：找出让 16 个数字逐字抄对 95% 的最小向量
       </T>
     </>
   )
@@ -511,46 +534,55 @@ function Stage({ t, b, still }: StageProps) {
       <Words t={t} b={b} still={still} />
       <Digits t={t} b={b} still={still} />
       {chartO > 0.002 && <Chart t={t} b={b} o={Math.min(1, chartO)} dim={1 - 0.5 * careful} hush={hush} />}
+      <T x={97} y={4.4} size={2.4} anchor="end" color={MUTED} o={Math.min(1, chartO) * (1 - hush) * (1 - enter(t, b.fix - 0.3, 0.5)) * enter(t, b.eight - 0.3, 0.5)}>
+        左：第一条测试串　右：2000 条汇总
+      </T>
       {/* chapter 3: the caveats, under the pipeline and the chart */}
       <T x={3} y={49} size={2.4} anchor="start" color={MUTED} o={careful * enter(t, b.once, 0.4)}>
         每个设置只训练了一次
       </T>
       <T x={30} y={49} size={2.4} anchor="start" color={MUTED} o={careful * enter(t, b.notOnly, 0.4)}>
-        不能证明「装不下」是唯一的原因
+        原因不止一种可能
       </T>
       <T x={3} y={52.4} size={2.4} anchor="start" color={MUTED} o={careful * enter(t, b.sameSize, 0.4)}>
-        同样的大小和训练步数下，只给最后一个向量，句子一长就抄不对
+        这一批训练里，只给最后一个向量，句子一长就抄不对
       </T>
       {/* chapter 5: the paper's words, the cost, the coefficient */}
       <T x={60} y={19} size={2.8} anchor="start" weight={600} o={during(t, b.paper, b.cost - 0.3, 0.4, 0.4)}>
-        论文里的翻译结果
+        论文（英译法）的翻译评分
       </T>
       <T x={60} y={24.5} size={2.4} anchor="start" color={MUTED} o={during(t, b.basic, b.cost - 0.3, 0.4, 0.4)}>
         基本的结构：
       </T>
       <T x={60} y={27.8} size={2.4} anchor="start" color={MUTED} o={during(t, b.basic, b.cost - 0.3, 0.4, 0.4)}>
-        得分随句子变长掉得很快
+        评分随句子变长掉得很快
       </T>
       <T x={60} y={33} size={2.4} anchor="start" color={MODE_COLOR.attn} o={during(t, b.steadier, b.cost - 0.3, 0.4, 0.4)}>
         加了回看的：更稳
       </T>
       <T x={60} y={38.5} size={2.4} anchor="start" color={MODE_COLOR.attn} weight={600} o={during(t, b.fiftyWords, b.cost - 0.3, 0.4, 0.4)}>
-        其中一个，长到 50 个词
+        其中一个，50 个词以上的
       </T>
       <T x={60} y={41.8} size={2.4} anchor="start" color={MODE_COLOR.attn} weight={600} o={during(t, b.fiftyWords, b.cost - 0.3, 0.4, 0.4)}>
-        以上也没掉
+        句子里没有明显下滑
+      </T>
+      <T x={60} y={46.4} size={2.4} anchor="start" color={MUTED} o={during(t, b.paper, b.cost - 0.3, 0.4, 0.4)}>
+        （不是抄数字的比例）
       </T>
       <T x={3} y={51} size={2.4} anchor="start" color={MUTED} o={during(t, b.sameEnc, b.paper - 0.3, 0.4, 0.4)}>
-        编码器和向量大小不变（向量 8 个数），解码器多了回看
+        编码器结构和向量大小同前（向量 8 个数）；两套各自训练，回看这套多了打分和加权平均
       </T>
       <T x={3} y={51} size={2.4} anchor="start" color={MUTED} o={during(t, b.moreWork, b.coefWord - 0.3, 0.4, 0.4)}>
-        每写一个字，给每个位置各打一次分
+        每输出一步，给每个输入位置各打一次分
       </T>
       <T x={78} y={24} size={3} weight={600} o={during(t, b.coefWord, b.todo1 - 0.6, 0.4, 0.5)}>
         权重 = 加权平均里的系数
       </T>
       <T x={78} y={31} size={2.8} weight={600} color={BAD_C} o={during(t, b.notBasis, b.todo1 - 0.6, 0.4, 0.5)}>
-        ≠ 模型靠那个位置做出了判断
+        光看权重，不能说
+      </T>
+      <T x={78} y={34.6} size={2.8} weight={600} color={BAD_C} o={during(t, b.notBasis, b.todo1 - 0.6, 0.4, 0.5)}>
+        模型靠了哪个位置
       </T>
       <Todo t={t} b={b} />
       <ChapterMark t={t} chapters={CHAPTERS} />

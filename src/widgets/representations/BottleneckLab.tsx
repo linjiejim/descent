@@ -24,9 +24,9 @@ export function judge(d: number, n: number, mode: Mode) {
   const acc = run(d, n, mode).tokenAcc
   return {
     acc,
-    // goal 1: the last vector alone copies 6 digits at GOOD or better (it takes the biggest vector)
+    // goal 1: the last vector alone, a string of at least 6 digits, per-digit accuracy at GOOD or better (only the biggest vector at 6)
     plainSix: mode === "plain" && n >= 6 && acc >= GOOD,
-    // goal 2: with the look-back, the smallest vector that still works carries the longest string
+    // goal 2: with the look-back, the longest string at per-digit GOOD or better; 8 is the smallest vector that does it
     lookbackLong: mode === "attn" && n === Math.max(...LENGTHS) && d === 8 && acc >= GOOD,
   }
 }
@@ -40,14 +40,14 @@ export function note(d: number, n: number, mode: Mode): { tone: "neutral" | "goo
     const other = run(d, n, mode === "plain" ? "attn" : "plain").tokenAcc
     return {
       tone: "good",
-      text: `${where}：每个数字抄对 ${acc}。${mode === "plain" ? "这一格里，只给最后一个向量也抄对了。" : `同一格里「${MODE_LABEL.plain}」是 ${fPct(other)}。`}`,
+      text: `${where}：每个数字抄对 ${acc}，达到逐字过关线 ${fPct(GOOD)}；整串全对 ${fPct(r.exactAcc)}。${mode === "plain" ? "这一格里，只给最后一个向量也过了线。" : `同一格里「${MODE_LABEL.plain}」是 ${fPct(other)}。`}`,
     }
   }
   if (r.tokenAcc >= 0.5) return { tone: "warn", text: `${where}：每个数字抄对 ${acc}，整串全对只有 ${fPct(r.exactAcc)}。第一个位置抄对 ${fPct(r.perPosition[0])}，最后一个位置 ${fPct(r.perPosition[r.perPosition.length - 1])}。` }
   const near = r.tokenAcc < CHANCE * 1.5
   return {
     tone: "bad",
-    text: `${where}：每个数字只抄对 ${acc}${near ? "，和瞎猜（10%）差不多" : ""}，整串全对 ${fPct(r.exactAcc)}。${mode === "plain" ? "试试加长向量、缩短句子，或者改成回看。" : "回看以后每个位置的向量也只有这么几个数：向量太小，位置自己的内容就装不下。"}`,
+    text: `${where}：每个数字只抄对 ${acc}${near ? "，和随机猜一个数字（约 10%）差不多" : ""}，整串全对 ${fPct(r.exactAcc)}。${mode === "plain" ? "试试加长向量、缩短句子，或者改成回看。" : "回看以后每个位置的向量也只有这么几个数：向量太小，位置自己的内容就装不下。"}`,
   }
 }
 
@@ -127,7 +127,7 @@ function Picture({ d, n, mode, ex, perPosition }: { d: number; n: number; mode: 
         </g>
       ))}
       <text x={W - 8} y={H - 2} textAnchor="end" fontSize={12} fill="var(--muted-foreground)">
-        下面的条：这个位置在 {META.nTest} 条没见过的句子里抄对的比例
+        下面的条：这个位置在 {META.nTest} 条测试串里抄对的比例
       </text>
     </svg>
   )
@@ -151,8 +151,8 @@ export function BottleneckLab() {
     setExi(DEFAULTS.example)
   }
   const goals: Goal[] = [
-    { id: "plain-six", text: `只给最后一个向量，让 6 个数字以上的句子也抄对 ${fPct(GOOD)} 的数字`, met: j.plainSix, status: `现在 ${fPct(j.acc)}`, hint: "向量要多大？句子别太长：这一批模型里，只有最大的那个向量在 6 个数字时过得了线。" },
-    { id: "lookback-long", text: `改成回看，用最小的能行的向量（8 个数），抄对 16 个数字的句子`, met: j.lookbackLong, status: `现在 ${fPct(j.acc)}`, hint: "向量 4 个数时，回看也救不了；8 个数就够了。" },
+    { id: "plain-six", text: `只给最后一个向量：找一个至少有 6 个数字的设置，让逐字正确率达到 ${fPct(GOOD)}`, met: j.plainSix, status: `现在 ${fPct(j.acc)}`, hint: "向量要多大？句子别太长：这一批模型里，只有最大的那个向量在 6 个数字时过得了线。" },
+    { id: "lookback-long", text: `改成回看：找出让 16 个数字的句子逐字正确率达到 ${fPct(GOOD)} 的最小向量`, met: j.lookbackLong, status: `现在 ${fPct(j.acc)}`, hint: "向量 4 个数时，这一批回看模型抄不对 16 个数字；往上试一档。" },
   ]
   return (
     <Lab
@@ -162,7 +162,7 @@ export function BottleneckLab() {
       actions={
         <Source
           kind="precomputed"
-          detail={`真实训练出来的小模型，不是公式：任务是把一串随机数字（0 到 9）原样抄出来，每个设置各训练一次（${META.steps} 步，每批 ${META.batch} 条，同一个种子规则）。编码器、解码器都是循环网络（GRU），向量大小就是它们的隐藏层大小。两种模型的编码器完全一样，只差解码器能不能回看每个位置；回看的那个多一个小网络来打分，所以参数略多。测试用 ${META.nTest} 条没见过的句子，解码时用模型自己上一步输出的数字。脚本和种子：scripts/data/representations/seq2seq.py。`}
+          detail={`真实训练出来的小模型，不是公式：任务是把一串随机数字（0 到 9）原样抄出来。每个设置各训练一次（${META.steps} 步，每批 ${META.batch} 条，同一个种子规则），切换设置就是换一套已训练好的模型，页面上不现场训练。编码器、解码器都是循环网络（GRU），向量大小就是它们的隐藏层大小。两套模型的编码器结构和宽度相同，但各自从头训练；回看的那套多了打分和加权平均，参数也更多。测试用另一个随机种子抽取的 ${META.nTest} 条数字串：短串（如 2、4 个数字）会和训练时抽到的重复，长串基本不会。解码时第一步用起始标记，之后每步用模型自己上一步选出的数字；训练时则喂标准答案。脚本和种子：scripts/data/representations/seq2seq.py。`}
         />
       }
     >
@@ -170,7 +170,7 @@ export function BottleneckLab() {
         <Picture d={d} n={n} mode={mode} ex={ex} perPosition={r.perPosition} />
       </LabStage>
       <LabReadouts>
-        <Readout label="每个数字抄对" value={fPct(r.tokenAcc)} color={MODE_COLOR[mode]} sub={`瞎猜是 ${fPct(CHANCE)}`} />
+        <Readout label="每个数字抄对" value={fPct(r.tokenAcc)} color={MODE_COLOR[mode]} sub={`每次随机猜一个数字，约 ${fPct(CHANCE)}`} />
         <Readout label="整串全对" value={fPct(r.exactAcc)} />
         <Readout label="这一格的模型参数" value={String(r.params)} />
       </LabReadouts>
@@ -194,7 +194,7 @@ export function BottleneckLab() {
         y={{ min: 0, max: 1, ticks: [0, 0.5, 1], format: (v) => `${Math.round(v * 100)}%` }}
         series={MODES.map((m) => ({ points: curve(d, m), color: MODE_COLOR[m], label: MODE_LABEL[m], dashed: m === "attn" }))}
         markers={[{ x: n, y: r.tokenAcc, color: MODE_COLOR[mode] }]}
-        lines={[{ y: GOOD, label: fPct(GOOD) }]}
+        lines={[{ y: GOOD, label: `逐字过关线 ${fPct(GOOD)}` }]}
       />
       <LabNote tone={s.tone}>{s.text}</LabNote>
       <Challenge id={CHALLENGE_ID} onRestart={reset} goals={goals} />

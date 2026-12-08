@@ -26,14 +26,17 @@ describe("瓶颈与注意力的由来 film: what it says is what it shows", () =
     expect(pct(FILM_NUMBERS.vec8.six)).toBe("27%")
     expect(line("eight").caption).toContain("27%")
     expect(line("eight").caption).toContain("10%")
+    expect(line("eight").caption).toContain("随机猜")
     expect(FILM_NUMBERS.chance).toBe(CHANCE)
   })
 
-  it("vector 32: 6 digits still copied (at the bar), 16 digits 19%", () => {
+  it("vector 32: 6 digits at the bar (95.5%), 16 digits 19.5%", () => {
     expect(FILM_NUMBERS.vec32.six).toBeGreaterThanOrEqual(GOOD)
-    expect(pct(FILM_NUMBERS.vec32.sixteen)).toBe("19%")
+    expect((FILM_NUMBERS.vec32.six * 100).toFixed(1)).toBe("95.5")
+    expect((FILM_NUMBERS.vec32.sixteen * 100).toFixed(1)).toBe("19.5")
     expect(line("wider").caption).toContain("32 个数")
-    expect(line("wider").caption).toContain("19%")
+    expect(line("wider").caption).toContain("95.5%")
+    expect(line("wider").caption).toContain("19.5%")
   })
 
   it("look-back, vector 8, 16 digits: all 2000 strings right; vector 4: 13%", () => {
@@ -63,24 +66,25 @@ describe("瓶颈与注意力的由来 film: what it says is what it shows", () =
     expect(cfgAt(b.sixteenDigits + 0.2, b)).toMatchObject({ d: 32, n: 16 })
     expect(cfgAt(b.fix + 0.2, b)).toMatchObject({ d: 8, n: 8, mode: "attn" })
     expect(cfgAt(b.sixteenAgain + 0.2, b)).toMatchObject({ d: 8, n: 16, mode: "attn" })
+    expect(cfgAt(b.four + 0.2, b)).toMatchObject({ d: 4, n: 16, mode: "attn" })
     // the six-digit string at vector 8 is mostly wrong on screen, at vector 32 it is not all right either
     const e = run(8, 6, "plain").examples[0]
     expect(e.output.filter((v, i) => v === e.input[i]).length).toBeLessThan(6)
   })
 
   it("the narration's numbers and names: 16 numbers, 5 and 50 words, 2014, and the page's own names", () => {
-    expect(line("fixed").caption).toContain("5 个字")
-    expect(line("fixed").caption).toContain("50 个字")
+    expect(line("fixed").caption).toContain("5 个位置")
+    expect(line("fixed").caption).toContain("50 个位置")
     expect(line("fixed").caption).toContain("16 个数")
     expect(line("cho").caption).toContain("2014")
-    expect(line("paper").caption).toContain("50 个词")
+    expect(line("paperRes").caption).toContain("50 个词")
     expect(line("todo1").text).toContain(LAB_TITLE)
     expect(SIZE_LABEL).toContain("向量大小")
     expect(LENGTH_LABEL).toContain("句子长度")
     expect(MODE_LABEL.plain).toBe("只给最后一个向量")
     expect(MODE_LABEL.attn).toContain("回看")
-    expect(line("todo2").text).toContain("向量的大小")
-    expect(line("todo2").text).toContain("句子的长度")
+    expect(line("todo2").text).toContain("向量大小")
+    expect(line("todo2").text).toContain("句子长度")
     expect(line("todo2").text).toContain("解码器能看到什么")
     expect(line("todo3").text).toContain("两个小目标")
   })
