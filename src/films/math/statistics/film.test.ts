@@ -9,8 +9,8 @@ import { describe, expect, it } from "vitest"
 import { LAB_TITLE as LAB2, SAMPLING_LABEL } from "@/widgets/math/IntervalsLab"
 import { LAB_TITLE as LAB1, N_LABEL } from "@/widgets/math/SpreadLab"
 import { statValue } from "@/widgets/math/StatNumbers"
-import { LEAN_EASY_SHARE, POOL, TRUE_P, coverage, standardError } from "@/widgets/math/statistics"
-import { FILM_NUMBERS, closingAt, film, hillAt, stackAt } from "./Film"
+import { EXAMS, LEAN_EASY_SHARE, POOL, TRUE_P, coverage, examCount, standardError } from "@/widgets/math/statistics"
+import { FILM_NUMBERS, HALF_KEY, HALF_P, closingAt, film, hillAt, stackAt } from "./Film"
 import script from "./film.json"
 
 const b = film.timing.beats
@@ -128,6 +128,17 @@ describe("抽样与估计 film: what it says is what it shows", () => {
     // the closing card's pictures move the way the narration says
     expect(closingAt(b.narrow + 1.4, b).hill.k).toBeCloseTo(1, 6)
     expect(coverage(closingAt(b.pull + 1.3, b).rows)).toBe(0)
+    // dragging the true accuracy to 50% on the small picture: the line goes to 50% and the same exams spread wider
+    const end = closingAt(b.toHalf + 1.4, b)
+    expect(end.p).toBeCloseTo(0.5, 6)
+    expect(end.hill).toMatchObject({ from: 400, to: HALF_KEY })
+    expect(closingAt(b.toHalf - 1, b).p).toBeCloseTo(TRUE_P, 6)
+    const sd = (p: number) => {
+      const xs = Array.from({ length: EXAMS }, (_, i) => examCount(i, 400, p) / 400)
+      const m = xs.reduce((a, x) => a + x, 0) / xs.length
+      return Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / xs.length)
+    }
+    expect(sd(HALF_P)).toBeGreaterThan(sd(TRUE_P))
   })
 
   it("keeps the prediction's answer off: the film never says what 1000 questions give", () => {

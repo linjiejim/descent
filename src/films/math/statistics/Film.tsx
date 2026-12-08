@@ -63,6 +63,10 @@ const EXAM0 = intervalOf(0, GRID_EXAMS[0].right, N0)
 /** Every exam's estimate at the question counts the hill shows. */
 const HILL_NS = [100, 400, 1600] as const
 const EST: Record<number, Float64Array> = Object.fromEntries(HILL_NS.map((n) => [n, Float64Array.from({ length: EXAMS }, (_, i) => examCount(i, n, TRUE_P) / n)]))
+/** The closing card's last move: the same 400-question exams once the true accuracy is dragged to 50%. It sits in `EST` under this key. */
+export const HALF_KEY = -400
+export const HALF_P = 0.5
+EST[HALF_KEY] = Float64Array.from({ length: EXAMS }, (_, i) => examCount(i, 400, HALF_P) / 400)
 /** The stack of chapters 4 and 5: the first hundred exams, at random and leaning easy. */
 const STACKS = {
   random: batch(0, N0, "random"),
@@ -123,33 +127,33 @@ export function hillAt(t: number, b: Beats, still = false): { from: number; to: 
 const bandSe = (h: ReturnType<typeof hillAt>) => lerp(se(h.from), se(h.to), h.k)
 
 const BINS = Math.round((HI - LO) * 100)
-function binsOf(est: (i: number) => number, m: number): number[] {
-  const out = new Array<number>(BINS).fill(0)
+function binsOf(est: (i: number) => number, m: number, lo0 = LO, nb = BINS): number[] {
+  const out = new Array<number>(nb).fill(0)
   for (let i = 0; i < m; i++) {
-    const k = Math.floor((est(i) - LO) * 100 + 1e-9)
-    if (k >= 0 && k < BINS) out[k]++
+    const k = Math.floor((est(i) - lo0) * 100 + 1e-9)
+    if (k >= 0 && k < nb) out[k]++
   }
   return out
 }
-const PEAK: Record<number, number> = Object.fromEntries(HILL_NS.map((n) => [n, Math.max(...binsOf((i) => EST[n][i], EXAMS))]))
+const PEAK: Record<number, number> = Object.fromEntries([...HILL_NS, HALF_KEY].map((n) => [n, Math.max(...binsOf((i) => EST[n][i], EXAMS))]))
 
 /** The hill: a thousand exams (the first `m`), one bar per percentage point, scaled so its peak is `h` tall. */
-function Hill({ ax, hill, m, base, h, o, lit }: { ax: Axis; hill: ReturnType<typeof hillAt>; m: number; base: number; h: number; o: number; lit?: (lo: number) => number }) {
+function Hill({ ax, hill, m, base, h, o, lit, lo0 = LO, nb = BINS }: { ax: Axis; hill: ReturnType<typeof hillAt>; m: number; base: number; h: number; o: number; lit?: (lo: number) => number; lo0?: number; nb?: number }) {
   if (o <= 0.002) return null
   const a = EST[hill.from]
   const c = EST[hill.to]
   // the exam the grid last showed (exam 2) comes first, so the hill starts where the grid folded into the axis
   const at = (i: number) => (i === 0 ? 2 : i === 2 ? 0 : i)
-  const bins = binsOf((i) => lerp(a[at(i)], c[at(i)], hill.k), Math.round(m))
+  const bins = binsOf((i) => lerp(a[at(i)], c[at(i)], hill.k), Math.round(m), lo0, nb)
   // while the exams pile in, the first ones show as bars you can see; once all are in, the peak is the full hill's
   const peak = Math.max(lerp(12, lerp(PEAK[hill.from], PEAK[hill.to], hill.k), Math.round(m) / EXAMS), ...bins)
-  const w = (ax.x1 - ax.x0) / BINS
+  const w = (ax.x1 - ax.x0) / nb
   return (
     <g opacity={o}>
       {bins.map((n, k) => {
         if (!n) return null
         const y = (n / peak) * h
-        const lo = LO + k / 100
+        const lo = lo0 + k / 100
         return <rect key={k} x={fx(ax.x0 + k * w + 0.08)} y={fx(base - y)} width={fx(w - 0.16)} height={fx(y)} stroke="none" fill={EST_C} opacity={0.55 + 0.45 * (lit ? lit(lo) : 0)} />
       })}
     </g>
@@ -809,6 +813,10 @@ function ChapterFive({ t, b, still }: Scene) {
 
 // ── 6 接下来动手做什么 ──────────────────────────────────────────────────────────
 const MINI_HILL: Axis = { x0: 8, x1: 44 }
+/** The small hill's axis runs 40%…90%, so it still fits when the true accuracy goes to 50%. */
+const MINI_LO = 0.4
+const MINI_BINS = 50
+const miniX = (v: number) => MINI_HILL.x0 + ((v - MINI_LO) / (HI - MINI_LO)) * (MINI_HILL.x1 - MINI_HILL.x0)
 const MINI_STACK: Axis = { x0: 56, x1: 92 }
 
 /** The closing card's two pictures: the hill narrows at 「怎么变窄」; the stack goes leaning easy, then 1600 questions. Exported for the tests. */
@@ -825,7 +833,10 @@ export function closingAt(t: number, b: Beats, still = false) {
     const hi = lerp(a.hi, f.hi, pull)
     return { ...r, est: lerp(a.est, f.est, pull), lo, hi, covers: lo <= TRUE_P && TRUE_P <= hi }
   })
-  return { hill: { from: 100, to: 400, k }, rows }
+  // 「把真实正确率拖向 50%」: the same 400-question exams slide to their 50% estimates, the dashed line with them
+  const half = move(t, b.toHalf - 0.2, 1.4, still)
+  const hill = half > 0 ? { from: 400, to: HALF_KEY, k: half } : { from: 100, to: 400, k }
+  return { hill, p: lerp(TRUE_P, HALF_P, half), rows }
 }
 
 function ChapterSix({ t, b, still }: Scene) {
@@ -838,9 +849,9 @@ function ChapterSix({ t, b, still }: Scene) {
   return (
     <>
       <Svg>
-        <Hill ax={MINI_HILL} hill={c.hill} m={EXAMS} base={base} h={17} o={left} />
+        <Hill ax={MINI_HILL} hill={c.hill} m={EXAMS} base={base} h={17} o={left} lo0={MINI_LO} nb={MINI_BINS} />
         <path d={`M${MINI_HILL.x0} ${base}H${MINI_HILL.x1}`} stroke={MUTED} strokeWidth={0.18} opacity={left} />
-        <path d={`M${fx(X(MINI_HILL, TRUE_P))} ${base}V${base - 19}`} stroke={TRUTH_C} strokeWidth={0.18} strokeDasharray="0.6 0.45" opacity={left} />
+        <path d={`M${fx(miniX(c.p))} ${base}V${base - 19}`} stroke={TRUTH_C} strokeWidth={0.18} strokeDasharray="0.6 0.45" opacity={left} />
         <Stack ax={MINI_STACK} rows={c.rows} o={right} grow={() => 1} colour={1} top={17} bottom={35} width={0.16} />
         <path d={`M${fx(X(MINI_STACK, TRUE_P))} 36V16`} stroke={TRUTH_C} strokeWidth={0.18} strokeDasharray="0.6 0.45" opacity={right} />
       </Svg>

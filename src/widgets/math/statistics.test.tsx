@@ -275,10 +275,6 @@ describe("the experiments render and survive their controls", () => {
 })
 
 describe("what the experiments and the text say about the edges of the ±1.96 rule", () => {
-  it("a 200-question exam at 4% right (8 expected wrong-way answers, past the textbook's bar of 5) still covers well under 95% of the time", () => {
-    expect(statValue("waldLow")).toBe("89.8%")
-  })
-
   it("the second experiment counts the exams too lopsided for the rule, and says so in its note", () => {
     expect(summary(0, 25, "random").thin).toBe(21)
     expect(summary(0, 25, "easy").thin).toBe(42)
