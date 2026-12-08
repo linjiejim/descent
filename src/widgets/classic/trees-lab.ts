@@ -212,7 +212,9 @@ export function shading(s: Setting): Float64Array {
   if (s.model === "tree") paint(treeAt(deg), s.depth, grid, 1, (v) => v)
   else if (s.model === "forest") {
     const trees = forestAt(deg)
-    for (let k = 0; k < s.count; k++) paint(trees[k], s.depth, grid, 1 / s.count, vote)
+    // Sum whole and half votes exactly, as forestShare does, before dividing.
+    for (let k = 0; k < s.count; k++) paint(trees[k], s.depth, grid, 1, vote)
+    for (let i = 0; i < grid.length; i++) grid[i] /= s.count
   } else {
     const b = boostAt(s.depth, deg)
     grid.fill(b.base)

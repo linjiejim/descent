@@ -60,6 +60,7 @@ import {
 import { treesValue } from "./TreesNumbers"
 import { EnsembleLab, ensembleNote } from "./EnsembleLab"
 import { RotateLab, rotateNote } from "./RotateLab"
+import { TreePlane, sx, sy, tintFill } from "./TreePlane"
 
 const acc = (s: Setting, which: "train" | "test" = "test") => accuracyOf(s, which)
 const tree = (depth: number, deg = 0): Setting => ({ model: "tree", depth, count: 1, deg })
@@ -334,12 +335,26 @@ describe("numbers the revised text quotes", () => {
     expect([treesValue("boostPeak3"), treesValue("boostPeak8"), treesValue("boostPeak1")]).toEqual(["87.3%", "82.4%", "80.7%"])
   })
 
-  it("the plane's tint keeps the class of the real share (0.485 is class 0 even though it rounds to 0.5)", () => {
-    const q = (v: number) => {
-      const r = Math.round(v * 20) / 20
-      return v < 0.5 ? Math.min(r, 0.475) : Math.max(r, 0.5)
+  it("the plane keeps a near tie in class 0 and an exact tie in class 1", () => {
+    const cases = [
+      { setting: forest(200), row: 21, col: 22, share: 0.485, tint: 0.475 },
+      { setting: forest(20, 3), row: 8, col: 6, share: 0.5, tint: 0.5 },
+    ]
+    for (const { setting, row, col, share, tint } of cases) {
+      const [x1, x2] = cellCentre(row, col)
+      expect(forestShare(forestAt(), setting.count, setting.depth, x1, x2)).toBe(share)
+      expect(shading(setting)[row * GRID + col]).toBe(share)
+      const { container, unmount } = render(<TreePlane setting={setting} points={[]} label="森林" />)
+      const x = sx(x1)
+      const y = sy(x2)
+      const cell = Array.from(container.querySelectorAll("rect")).find((rect) => {
+        const left = Number(rect.getAttribute("x"))
+        const top = Number(rect.getAttribute("y"))
+        return x >= left && x < left + Number(rect.getAttribute("width"))
+          && y >= top && y < top + Number(rect.getAttribute("height"))
+      })
+      expect(cell?.style.fill).toBe(tintFill(tint))
+      unmount()
     }
-    expect(q(0.485)).toBeLessThan(0.5)
-    expect(q(0.5)).toBe(0.5)
   })
 })

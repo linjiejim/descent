@@ -951,7 +951,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         {FOREST.maxTrees} 棵树投票
       </T>
       <T x={75} y={19} size={2.6} color={MUTED} o={during(t, b.cancel, b.boost - 0.1, 0.45, 0.3)}>
-        各棵错的地方不太一样，就能抵掉一部分
+        各棵错的地方不太一样，可能抵掉一部分
       </T>
       <T x={75} y={30} size={2.6} color={MUTED} o={during(t, b.n200, b.boost - 0.1, 0.45, 0.3)}>
         没见过的测试点上
@@ -963,10 +963,10 @@ function ChapterFour({ t, b, still }: StageProps) {
         单独一棵：{fAccWhole(FILM_NUMBERS.deepTreeTest)}
       </T>
       <T x={75} y={48} size={2.4} color={MUTED} o={during(t, b.n200, b.boost - 0.1, 0.45, 0.3)}>
-        都切到底（「一棵树」模式，深度 {MAX_DEPTH}）
+        深度上限 {MAX_DEPTH}，单独一棵用「一棵树」模式
       </T>
       {/* boosting */}
-      <Term x={76} y={8.5} word="梯度提升" gloss="一棵接一棵，补上还差的" o={during(t, b.boostWord, b.study - 0.2)} scale={pop(t, b.boostWord)} size={3.4} />
+      <Term x={76} y={8.5} word="梯度提升" gloss="本课一棵接一棵修正分数" o={during(t, b.boostWord, b.study - 0.2)} scale={pop(t, b.boostWord)} size={3.4} />
       <T x={LEFT.cx} y={53} size={2.6} color={MUTED} o={bigO * enter(t, b.boostWord, 0.3)} className="tabular">
         {k === 0 ? "还没有树：每处的分数先取类别的平均" : `深度 ${BOOST_DEPTH} 的树，加到第 ${k} 棵后的分数`}
       </T>
@@ -1069,14 +1069,14 @@ function ChapterFive({ t, b, still }: StageProps) {
       <T x={50} y={13} size={3.2} weight={600} o={listO}>
         论文从实验给的三条解释
       </T>
-      {["一　有些规律会突然跳变", "二　表格里常有没用的列", "三　各列各有含义"].map((line, i) => (
+      {["一　作者推测有些规律会突然跳变", "二　表格里常有没用的列", "三　各列各有含义"].map((line, i) => (
         <T key={i} x={34} y={24 + i * 7} size={3} anchor="start" o={listO * enter(t, b.three + 0.3 + i * 0.35, 0.4)}>
           {line}
         </T>
       ))}
       {/* 1: smooth vs not */}
       <T x={50} y={9} size={3} weight={600} o={sliceO}>
-        一：有些规律会突然跳变
+        一、作者推测有些规律会突然跳变
       </T>
       <Svg>
         <DiscFrame d={SMALL} o={sliceO} id="c5" pointR={0.3}>
@@ -1091,7 +1091,7 @@ function ChapterFive({ t, b, still }: StageProps) {
         </g>
       </Svg>
       <T x={SL.x0} y={SL.y1 - 4} size={2.4} anchor="start" color={MUTED} o={sliceO} className="tabular">
-        沿 x₂ = {SLICE_Y} 这条虚线走（纵轴 0 到 1）
+        沿 x₂ = {SLICE_Y} 的虚线取样（纵轴 0 到 1）
       </T>
       <T x={SL.x1} y={SL.y0 + 2.6} size={2.4} anchor="end" color={MUTED} font="var" o={sliceO}>
         x₁ →
