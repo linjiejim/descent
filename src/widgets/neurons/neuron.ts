@@ -6,8 +6,8 @@ import { dot } from "@/engine"
  *
  * A neuron: multiply each input by its weight, add the products and the bias (the weighted sum, z = w·x + b: a dot
  * product plus one number, the engine's `dot`), then pass z through a gate (the activation function). Its output
- * depends on the input only through z. The lesson's three gates never go down as z goes up, so "above the gate's
- * value at 0" is the same as "z > 0" for all three: that is what `says` reads, and why the line z = 0 is the one
+ * depends on the input only through z. For the lesson's three gates the output is above the gate's value at 0 exactly
+ * when z > 0 (step 1 > 0, sigmoid > 0.5, ReLU > 0): that is what `says` reads, and why the line z = 0 is the one
  * boundary whatever the gate.
  */
 
@@ -43,8 +43,15 @@ export const THREE_GATES: Exclude<Gate, "none">[] = ["step", "sigmoid", "relu"]
 
 export const gate = (g: Gate, z: number) => GATES[g].f(z)
 
-/** The weighted sum: each input times its weight, added up, plus the bias (a dot product plus one number). */
-export const weightedSum = (w: Vec, x: Vec, b: number) => dot(w, x) + b
+/**
+ * The weighted sum: each input times its weight, added up, plus the bias (a dot product plus one number). The
+ * sliders move in tenths, so a sum that is 0 on paper can come out as 5.5e-17 in floating point; anything within
+ * 1e-9 of 0 is 0 here, so the gate, the verdict and the table all agree on which points lie on the line.
+ */
+export const weightedSum = (w: Vec, x: Vec, b: number) => {
+  const z = dot(w, x) + b
+  return Math.abs(z) < 1e-9 ? 0 : z
+}
 
 /** Each input times its weight, before they are added: the terms of the weighted sum. */
 export const products = (w: Vec, x: Vec) => w.map((wi, i) => wi * x[i])
@@ -77,8 +84,8 @@ export type Target = "and" | "or" | "xor"
 /** What each corner should be, in CORNERS' order. */
 export const TARGETS: Record<Target, { label: string; rule: string; want: (0 | 1)[] }> = {
   and: { label: "与", rule: "两个都是 1，才是 1", want: [0, 0, 0, 1] },
-  or: { label: "或", rule: "有一个是 1，就是 1", want: [0, 1, 1, 1] },
-  xor: { label: "异或", rule: "两个不一样，才是 1", want: [0, 1, 1, 0] },
+  or: { label: "或", rule: "至少一个是 1，就是 1", want: [0, 1, 1, 1] },
+  xor: { label: "异或", rule: "恰好一个是 1，才是 1", want: [0, 1, 1, 0] },
 }
 
 /** How many of the four corners the neuron gets right on a target (by `says`, so the gate makes no difference). */

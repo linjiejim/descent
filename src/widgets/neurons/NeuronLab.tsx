@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Check, X } from "lucide-react"
 import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Segmented, SliderField, Source } from "@/lab"
-import { CORNERS, GATES, START2, TARGETS, W_RANGE, W_STEP, boundary, fire, footOfOrigin, gate, score, snap, zRange, type Box, type Gate, type Target, type Vec } from "./neuron"
+import { CORNERS, GATES, START2, TARGETS, W_RANGE, W_STEP, boundary, fire, footOfOrigin, gate, score, snap, weightedSum, zRange, type Box, type Gate, type Target, type Vec } from "./neuron"
 import { B_C, IN_C, OUT_C, RIGHT_C, W_C, WRONG_C, Z_C, num, pair, short, term } from "./neuron-format"
 import { frameOf, gateOptions, type Frame } from "./neuron-plots"
 
@@ -26,16 +26,33 @@ export function note(w: Vec, b: number, target: Target): { tone: "neutral" | "go
   if (w[0] === 0 && w[1] === 0)
     return { tone: "warn", text: `两个权重都是 0：加权求和处处等于偏置 ${num(b)}，和输入无关。四个角判成一样，没有分界线。` }
   const n = score(w, b, target)
-  if (n === 4) return { tone: "good", text: "四个角全判对：分界线把要 1 的角和要 0 的角分到了两边。换一种门试试，线不动。" }
-  if (target === "xor" && n === 3) return { tone: "neutral", text: "判对 3 个。换门、再拧，也多不过 3 个：为什么，见下面的细究。" }
+  const off = boundary(w, b, BOX) ? "" : "分界线在图外，四个角都在它的同一边。"
+  if (n === 4) return { tone: "good", text: `${off}四个角全判对：分界线把要 1 的角和要 0 的角分到了两边。换一种门试试，分界线不动。` }
+  if (target === "xor" && n === 3) return { tone: "neutral", text: `${off}判对 3 个。换门、再拧，也多不过 3 个：为什么，见下面的细究。` }
   const wrongAs1: string[] = []
   const wrongAs0: string[] = []
+  const onLine: string[] = []
   CORNERS.forEach((x, i) => {
-    const s = fire(w, b, "step", x).says
-    if (s !== want[i]) (s === 1 ? wrongAs1 : wrongAs0).push(pair(x))
+    const sy = fire(w, b, "step", x).says
+    if (sy === want[i]) return
+    if (sy === 1) wrongAs1.push(pair(x))
+    else (weightedSum(w, x, b) === 0 ? onLine : wrongAs0).push(pair(x))
   })
-  const parts = [wrongAs1.length ? `${wrongAs1.join("、")} 在判 1 的一边，目标是 0` : "", wrongAs0.length ? `${wrongAs0.join("、")} 在判 0 的一边，目标是 1` : ""].filter(Boolean)
-  return { tone: "neutral", text: `判对 ${n} 个：${parts.join("；")}。` }
+  const parts = [
+    wrongAs1.length ? `${wrongAs1.join("、")} 在判 1 的一边，目标是 0` : "",
+    wrongAs0.length ? `${wrongAs0.join("、")} 在判 0 的一边，目标是 1` : "",
+    onLine.length ? `${onLine.join("、")} 正压在线上（线上判 0），目标是 1` : "",
+  ].filter(Boolean)
+  return { tone: "neutral", text: `${off}判对 ${n} 个：${parts.join("；")}。` }
+}
+
+/** The output column as the table writes it: a sigmoid is never exactly 0 or 1, so the ends read as "<0.01" and ">0.99". Exported for the tests. */
+export function outText(g: Gate, v: number): string {
+  if (g === "sigmoid") {
+    if (v < 0.005) return "<0.01"
+    if (v > 0.995) return ">0.99"
+  }
+  return short(v)
 }
 
 /** The weighted sum as the page writes it: 1 × x₁ + 1 × x₂ + (−0.5). Exported for the tests. */
@@ -167,7 +184,7 @@ function Corners({ w, b, g, target }: { w: Vec; b: number; g: Gate; target: Targ
               <tr key={i} className="border-t">
                 <td className="py-1">{pair(x)}</td>
                 <td className="py-1 text-right">{short(f.z)}</td>
-                <td className="py-1 text-right">{short(f.out)}</td>
+                <td className="py-1 text-right">{outText(g, f.out)}</td>
                 <td className="py-1 text-right">{f.says}</td>
                 <td className="py-1 text-right">
                   <span className="inline-flex items-center justify-end gap-1">
@@ -180,7 +197,7 @@ function Corners({ w, b, g, target }: { w: Vec; b: number; g: Gate; target: Targ
           })}
         </tbody>
       </table>
-      <p className="m-0 mt-2 text-caption text-muted-foreground">加权求和大于 0 判成 1，不然判成 0。三种门都一样：阶跃输出 1、sigmoid 过半、ReLU 大于 0，都正好是加权求和大于 0 的时候。</p>
+      <p className="m-0 mt-2 text-caption text-muted-foreground">加权求和大于 0 判成 1，不然（含等于 0）判成 0。三种门都一样：阶跃输出 1、sigmoid 过半、ReLU 大于 0，都正好是加权求和大于 0 的时候。sigmoid 的输出永远在 0 和 1 之间，「&lt;0.01」「&gt;0.99」是读数舍入。</p>
     </div>
   )
 }
@@ -202,7 +219,7 @@ export function NeuronLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="选一个目标，拖两个权重和偏置，让四个角都判对。再换换门，看分界线动不动。"
+      hint="选一个目标，拖两个权重和偏置，尽量多判对。再换换门，看分界线动不动。"
       onReset={reset}
       actions={
         <Source
@@ -217,7 +234,7 @@ export function NeuronLab() {
             <figure className="m-0 min-w-0">
               <Plane w={w} b={b} g={g} target={target} />
               <figcaption className="mt-1 text-caption text-muted-foreground">
-                实心点目标是 1，空心点是 0。黑线是加权求和 = 0 的地方，<span style={{ color: W_C }}>权重</span>的箭头指向判 1 的一边
+                实心点目标是 1，空心点是 0。粗线是分界线，加权求和 = 0 的地方（线在图外时看不到），<span style={{ color: W_C }}>权重</span>的箭头指向判 1 的一边
               </figcaption>
             </figure>
             <Corners w={w} b={b} g={g} target={target} />

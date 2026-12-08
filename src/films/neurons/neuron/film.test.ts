@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest"
 import { AND_B, AND_W, CORNERS, EXAMPLE_X, OR_B, boundary, dot, gate, says, score, weightedSum } from "@/widgets/neurons/neuron"
 import { LAB_TITLE as LAB1 } from "@/widgets/neurons/GateLab"
 import { LAB_TITLE as LAB2 } from "@/widgets/neurons/NeuronLab"
+import { f2 } from "@/widgets/neurons/neuron-format"
 import { neuronValue } from "@/widgets/neurons/NeuronNumbers"
 import { FILM_NUMBERS, film } from "./Film"
 import script from "./film.json"
@@ -96,6 +97,32 @@ describe("一个神经元在算什么 film: the numbers on screen are the lesson
     // 或: the bias moved up, the line moved towards (0, 0): only (0, 0) left on the other side
     expect(OR_B).toBeGreaterThan(AND_B)
     expect(CORNERS.map((x) => says(weightedSum(AND_W, x, OR_B)))).toEqual([0, 1, 1, 1])
+  })
+
+  it("the two points drawn as 'really 0' are on the line and are not corners; the step along it is (−1, 1)", () => {
+    for (const q of [
+      [0.5, 1],
+      [1, 0.5],
+    ]) {
+      expect(weightedSum(AND_W, q, AND_B)).toBe(0)
+      expect(CORNERS.some((c) => c[0] === q[0] && c[1] === q[1])).toBe(false)
+    }
+    expect(dot(AND_W, [-1, 1])).toBe(0)
+    expect(line("perp").text).toContain("往左一，往上一")
+  })
+
+  it("the top-right corner through a sigmoid: 0.5 → 0.62 → judged 1, the target's 1", () => {
+    const z = weightedSum(AND_W, CORNERS[3], AND_B)
+    expect(z).toBe(0.5)
+    expect(f2(gate("sigmoid", z))).toBe("0.62")
+    expect(says(z)).toBe(1)
+    expect(line("judge").caption).toContain("约 0.62")
+  })
+
+  it("the weights are held at (1, 1) while the bias moves, and both are back before it", () => {
+    const b = film.timing.beats
+    expect(b.turnB - 1.2 + 0.7).toBeLessThan(b.turnB)
+    expect(b.turnW - 0.1 + 0.8).toBeLessThan(b.turnB - 1.2)
   })
 
   it("the closing card names the experiments as the page does", () => {

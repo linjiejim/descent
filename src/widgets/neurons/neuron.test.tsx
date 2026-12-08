@@ -4,8 +4,8 @@
  */
 import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { GateLab, LAB_TITLE as LAB1, note as gateNote, steepness } from "./GateLab"
-import { LAB_TITLE as LAB2, NeuronLab, note as cornerNote, sumText } from "./NeuronLab"
+import { GateLab, LAB_TITLE as LAB1, legend, note as gateNote, steepness } from "./GateLab"
+import { LAB_TITLE as LAB2, NeuronLab, note as cornerNote, outText, sumText } from "./NeuronLab"
 import { neuronValue } from "./NeuronNumbers"
 import {
   AND_B,
@@ -171,13 +171,13 @@ describe("the plane's geometry", () => {
 
 describe("the plain-words notes", () => {
   it("experiment one: the turn and the gate", () => {
-    expect(gateNote("sigmoid", 2, -2).text).toBe("加权求和在 x = 1 处等于 0，sigmoid 在那里输出正好 0.5。x 比 1 大，输出过半。权重离 0 越远，过渡越陡。")
-    expect(gateNote("step", -2, 1).text).toContain("x 比 0.5 小，加权求和为正，阶跃门输出 1")
+    expect(gateNote("sigmoid", 2, -2).text).toBe("门槛：加权求和在 x = 1 处等于 0，sigmoid 在那里输出正好 0.5。门槛右边，输出过半。权重离 0 越远，过渡越窄。")
+    expect(gateNote("step", -2, 1).text).toContain("门槛左边，加权求和为正，阶跃门输出 1")
     expect(gateNote("relu", 0, 1).tone).toBe("warn")
     expect(gateNote("none", 1, 1).text).toContain("ŷ = wx + b")
-    expect(gateNote("sigmoid", 0.1, 4).text).toContain("门槛在画面外")
+    expect(gateNote("sigmoid", 0.1, 4).text).toContain("门槛在画面左边之外")
     expect(steepness("sigmoid", 2)).toBe("从 0.1 到 0.9，x 要走 2.20")
-    expect(steepness("relu", -2)).toBe("过了门槛，x 每小 1，输出大 2")
+    expect(steepness("relu", -2)).toBe("x 每小 1，输出大 2")
     expect(steepness("step", 3)).toBe("在门槛处一下子跳过去")
     expect(steepness("none", 0)).toBe("权重是 0：输出处处一样")
   })
@@ -254,6 +254,58 @@ describe("the experiments, every control to both ends", () => {
     for (const g of ["阶跃", "sigmoid", "ReLU"]) {
       fireEvent.click(screen.getByRole("radio", { name: g }))
       expect(container.textContent).toContain("4 / 4")
+    }
+  })
+})
+
+describe("edge cases the review found", () => {
+  it("a weighted sum that is 0 on paper is 0 in the table, the gate and the verdict (weights 0.1, 0.2, bias −0.3 at (1, 1))", () => {
+    const f = fire([0.1, 0.2], -0.3, "sigmoid", [1, 1])
+    expect(f.z).toBe(0)
+    expect(f.out).toBe(0.5)
+    expect(f.says).toBe(0)
+  })
+
+  it("on the slider grid, every corner's verdict agrees with the gate's own reading: sigmoid at or under a half is judged 0", () => {
+    let wrong = 0
+    for (const { w, b } of sliderSettings())
+      for (const x of CORNERS) {
+        const f = fire(w, b, "sigmoid", x)
+        if ((f.out > 0.5 ? 1 : 0) !== f.says) wrong++
+      }
+    expect(wrong).toBe(0)
+  })
+
+  it("a threshold that is not on the slider grid is written approximately, never as an exact equality", () => {
+    expect(gateNote("step", 3, -1).text).toContain("x ≈ 0.33")
+    expect(gateNote("step", 3, -1).text).not.toContain("x = 0.33")
+    expect(gateNote("relu", 0, 0).text).toContain("没有唯一的门槛")
+  })
+
+  it("the legend says what is drawn", () => {
+    expect(legend("none", 1, 0)).toContain("实线是加权求和，也是输出")
+    expect(legend("sigmoid", 1, 0)).toContain("虚线是加权求和，实线是门的输出")
+    expect(legend("sigmoid", 0.1, 4)).toContain("门槛在画面左边之外")
+    expect(legend("none", 0, 4)).toContain("超出了范围")
+    expect(legend("relu", 0, 0)).toContain("没有门槛")
+  })
+
+  it("a sigmoid reading is never printed as exactly 0 or 1", () => {
+    expect(outText("sigmoid", 1 / (1 + Math.exp(9)))).toBe("<0.01")
+    expect(outText("sigmoid", 1 / (1 + Math.exp(-9)))).toBe(">0.99")
+    expect(outText("relu", 0)).toBe("0")
+    expect(outText("sigmoid", 0.5)).toBe("0.5")
+  })
+
+  it("a corner pressed onto the line is called that, not 'on the 0 side'", () => {
+    expect(cornerNote([1, 1], -1, "or").text).toContain("正压在线上")
+  })
+
+  it("the midpoint argument: the two 1-corners and the two 0-corners of 异或 share the midpoint (0.5, 0.5)", () => {
+    for (const { w, b } of [{ w: [1, 1], b: -0.5 }, { w: [2, -1], b: 0.3 }]) {
+      const z = (x: number[]) => weightedSum(w, x, b)
+      expect((z([0, 1]) + z([1, 0])) / 2).toBeCloseTo(z([0.5, 0.5]), 12)
+      expect((z([0, 0]) + z([1, 1])) / 2).toBeCloseTo(z([0.5, 0.5]), 12)
     }
   })
 })

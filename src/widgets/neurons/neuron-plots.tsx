@@ -29,7 +29,8 @@ const fx = (v: number) => v.toFixed(2)
 /**
  * y = g(z(x)) over the frame's x range as a path, cut where it leaves the frame vertically (so a ReLU or a bare
  * weighted sum that runs off the top is drawn up to the edge, not past it). The step gate jumps exactly at the
- * threshold: its two sides are drawn as flat runs and the jump as its own segment.
+ * threshold: its two sides are drawn as separate runs, with no line across the jump (it has no values in between);
+ * the caller marks the end points.
  */
 export function curvePath(f: Frame, m: Mapped, y: (x: number) => number, jumpAt: number | null = null, n = 240): string {
   const xs: number[] = []
@@ -43,6 +44,11 @@ export function curvePath(f: Frame, m: Mapped, y: (x: number) => number, jumpAt:
   let pen = false
   let prev: [number, number] | null = null
   for (const x of xs) {
+    if (jumpAt !== null && prev && prev[0] < jumpAt && x > jumpAt) {
+      // across the jump: lift the pen
+      pen = false
+      prev = null
+    }
     const v = y(x)
     if (!Number.isFinite(v)) {
       pen = false
