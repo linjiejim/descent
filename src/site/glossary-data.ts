@@ -151,9 +151,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "总体", en: "Population", text: "想知道的那一整类东西（可以大到测不完），比如某一类题的全部。总体上的那个数（比如模型在这类题上的正确率）叫真值。", lesson: "math/statistics" },
   { term: "样本", en: "Sample", text: "从总体里抽出来、真正测了的那一部分，比如考了的 100 道题。", lesson: "math/statistics" },
   { term: "估计", en: "Estimate", text: "在样本上算出来、用来推断总体的数，比如 100 道题上的正确率。换一批样本，估计可能会变。", lesson: "math/statistics" },
-  { term: "标准误", en: "Standard error, SE", text: "估计的标准差：同样的做法反复抽样，估计一般散开多少；没有抽样偏差时，也就是估计一般偏离真值多少。每道题独立抽时，n 道题上的正确率，标准误是 √(p(1−p)/n)：真实正确率不变，题数变成 4 倍，它才减半。", lesson: "math/statistics" },
-  { term: "置信区间", en: "Confidence interval, CI", text: "给估计加的一个范围。常用的 95% 置信区间是一种近似画法：估计 ± 1.96 个标准误；95% 说的是这种做法：反复随机抽样、每次都这样画，长远看约 95% 的区间盖住真值。手上这一个盖没盖住，从它自己看不出来。", lesson: "math/statistics" },
-  { term: "抽样偏差", en: "Sampling bias", text: "抽样时总体里有的部分更容易被抽到，又和要估的量有关，估计的平均就偏离真值。加大样本消除不了它，置信区间会越来越窄、越集中到偏了的位置，越难盖住真值。", lesson: "math/statistics" },
+  { term: "标准误", en: "Standard error, SE", text: "估计的标准差。照同样的做法反复抽样，标准误量的是估计一般散开多少。等机会、独立地抽 n 道题，正确率的标准误是 √(p(1−p)/n)，p 是真实正确率。p 不变时，题数变成 4 倍，标准误减半。", lesson: "math/statistics" },
+  { term: "置信区间", en: "Confidence interval, CI", text: "从样本算出的范围。反复抽样，用同一种方法画区间，长期覆盖真值的比例是这种方法的置信水平。课上用的近似画法是估计 ± 1.96 个估算的标准误，抽法没有偏差、估计的分布接近钟形时，覆盖率约为 95%。", lesson: "math/statistics" },
+  { term: "抽样偏差", en: "Sampling bias", text: "抽样方法让估计的平均偏离真值。比如简单题更常被抽到，也更容易答对，样本正确率就平均偏高。抽法相同，光加题消不掉这份偏差。", lesson: "math/statistics" },
   { term: "中心极限定理", en: "Central limit theorem", text: "每次从同一个总体里独立抽 n 个数求平均（方差有限），n 越大，平均值的分布越接近正态分布（钟形）。95% 置信区间里的 1.96 就是从正态分布来的。", lesson: "math/statistics" },
   // ---- end math/statistics ----
 ]

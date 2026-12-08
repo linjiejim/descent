@@ -20,18 +20,18 @@
 | 4 | 0/1 记分的样本（伯努利），样本平均的方差是 $\theta(1-\theta)/m$；比例的标准差是 $\sqrt{pq/n}$。所以 $n$ 道题上的正确率，标准误是 $\sqrt{p(1-p)/n}$ | 定论 | DLB 5.4.3「Example: Bernoulli Distribution」式 5.48–5.52：$\mathrm{Var}(\hat\theta_m)=\frac{1}{m}\theta(1-\theta)$；OS 8.3：「For a proportion, the appropriate standard deviation is」$\sqrt{pq/n}$。推导 A | 开、推导 | 旁白 `formula`；课文表格、`<Deeper>`；实验一读数；术语「标准误」 |
 | 5 | 一般的平均值：从同一个分布独立抽出的 $n$ 个数（独立同分布，方差相同），平均值的标准误是单个数的标准差除以 $\sqrt n$，叫「平均值的标准误」。只说互不相关不够：两个独立数的标准差分别为 1 和 3 时，平均值的标准误是 $\sqrt{10}/2 \approx 1.58$，不是 $\sigma/\sqrt 2$ | 定论 | DLB 式 5.46：$\mathrm{SE}(\hat\mu_m)=\sigma/\sqrt m$；OS 7.1：$\sigma/\sqrt n$「is called the standard error of the mean」 | 开 | `<Deeper>`「标准误的算式从哪来」 |
 | 6 | 现实里不知道真实比例，算标准误和区间时用样本的比例 $p'$ 代进 $\sqrt{p'q'/n}$ | 定论 | OS 8.3：「However, in the error bound formula, we use」$\sqrt{p'q'/n}$（$p$、$q$ 未知）；Miller 2.1 式 2：$\mathrm{SE}=\sqrt{\bar s(1-\bar s)/n}$ | 开 | 旁白 `once`；`<Deeper>`；实验一读数「只用这一次算」、实验二的区间 |
-| 7 | 题数在根号底下：题数变成 4 倍，标准误减半；变成 16 倍，减到四分之一；变成 10 倍，减到 $1/\sqrt{10}\approx 1/3.16$ | 定论 | 推导 B（由第 4 条） | 推导 | 旁白 `four`、`sixteen`；`<Predict>`；小测 3 的提示；小结；实验一提示 |
+| 7 | 题数在根号底下：题数变成 4 倍，标准误减半；变成 16 倍，减到四分之一；变成 10 倍，减到 $1/\sqrt{10}\approx 1/3.16$ | 定论 | 推导 B（由第 4 条） | 推导 | 旁白 `four`；`<Predict>`；小结；实验一提示 |
 | 8 | $p(1-p)$ 在 $p = 0.5$ 时最大，往 0 或 1 走越来越小：同样的题数，真实正确率越靠近 50%，标准误越大 | 定论 | 推导 C | 推导 | 实验一之后的正文 |
 | 9 | 标准误的算式里没有总体大小（它把总体当成抽不完的，或者抽了放回）；总体有 $N$ 个、不放回地等概率简单随机抽 $n$ 个时，要多乘一个 $\sqrt{(N-n)/(N-1)}$。抽的个数固定、总体变大时它趋近 1；它主要由抽样比例 $n/N$ 决定，抽一半时就不能忽略 | 定论 | 推导 G | 推导 | 旁白 `pool2`；`<Deeper>`；小测 1 |
 | 10 | 中心极限定理：每次从同一个总体独立抽 $n$ 个数（方差有限）求平均，$n$（单个样本的大小，这里是每场考的题数）越大，平均值的分布越接近正态分布；重复抽的场数多只是让柱图更清楚，不改变分布形状。本课每题只有 0、1，方差有限 | 定论 | OS 7.1：「As sample sizes increase, the distribution of means more closely follows the normal distribution.」「The central limit theorem for sample means says that if you repeatedly draw samples of a given size」…；DLB 5.4.3：「Taking advantage of the central limit theorem, which tells us that the mean will be approximately distributed with a normal distribution」 | 开 | `<Deeper>`；术语「中心极限定理」 |
-| 11 | 正态分布约 95% 落在中心左右 2 个标准差以内；95% 对应的 z 值是 1.96 | 定论 | OS 6.1：「About 95% of the」values lie「within two standard deviations of the mean」；OS 8.3：95% 时 $z_{0.025} = 1.96$ | 开 | 旁白 `ci`（「一点九六个，大约两个标准误」）；`<Deeper>`；术语「中心极限定理」 |
-| 12 | 比例的 95% 置信区间：$p' \pm 1.96\sqrt{p'q'/n}$；平均值的 95% 置信区间是 $\hat\mu \pm 1.96\,\mathrm{SE}$。评测论文里也这样算 | 定论 | OS 8.3：「The error bound for a proportion is」$EBP = z_{\alpha/2}\sqrt{p'q'/n}$，「The confidence interval has the form」$(p' - EBP, p' + EBP)$；DLB 式 5.47；Miller 2.1 式 3：「A 95% confidence interval may be computed from such a table as」$\bar s \pm 1.96\times\mathrm{SE}$ | 开 | 旁白 `ci`、`ciTerm`；课文「置信区间」一节；实验二；术语「置信区间」 |
+| 11 | 正态分布约 95% 落在中心左右 2 个标准差以内；95% 对应的 z 值是 1.96 | 定论 | OS 6.1：「About 95% of the」values lie「within two standard deviations of the mean」；OS 8.3：95% 时 $z_{0.025} = 1.96$ | 开 | 旁白 `bell`、`ci`；`<Deeper>`；术语「中心极限定理」 |
+| 12 | 正态近似下，比例的 95% 置信区间画法之一是 $p' \pm 1.96\sqrt{p'q'/n}$。平均值可用 $\hat\mu \pm 1.96\,\mathrm{SE}$，其中标准误可以由样本估算。评测论文里也用了这种近似 | 定论 | OS 8.3：「The error bound for a proportion is」$EBP = z_{\alpha/2}\sqrt{p'q'/n}$，「The confidence interval has the form」$(p' - EBP, p' + EBP)$；DLB 式 5.47；Miller 2.1 式 3：「A 95% confidence interval may be computed from such a table as」$\bar s \pm 1.96\times\mathrm{SE}$ | 开 | 旁白 `ci`、`ciTerm`；课文「置信区间」一节；实验二；术语「置信区间」 |
 | 13 | 95% 说的是做法：反复抽样，这样构造的区间里约 95% 盖住真值。把置信水平说成「算出来的这一个区间盖住真值的概率」不够准确 | 定论 | OS 8.1：「Ninety-five percent of all confidence intervals constructed in this way contain the true value」；「The confidence level is often considered the probability that the calculated confidence interval estimate will contain the true population parameter.」「However, it is more accurate to state that the confidence level is the percent of confidence intervals that contain the true population parameter when repeated samples are taken.」 | 开 | 旁白 `meaning`、`unknown2`；`<Deeper>`「95% 指的是做法」；小测 2；术语「置信区间」 |
-| 14 | 样本越大，误差界越小，置信区间越窄 | 定论 | OS 8.1：「Increasing the sample size causes the error bound to decrease, making the confidence interval narrower.」 | 开 | 实验二之后的正文、小测 3 |
-| 15 | OpenStax 这本教材规定：比例的这种区间只在答对数 $np'$ 和答错数 $nq'$ 都大于 5 时才用。这是教材的经验门槛，不是过线就可靠：Brown、Cai、DasGupta（2001, *Statistical Science*）指出这种（Wald）区间的实际覆盖率会偏离名义的 95%，样本较大时也会（二手出处：维基百科「Binomial proportion confidence interval」引用它，写到 even for large sample sizes；我没能打开 PDF 的文字层，所以这一条课文只用自己重算的数）。自己重算（`exactCoverageAt`）：真实正确率 4%、每次 200 道（答对数期望 8，答错数 192，过了门槛）时，覆盖率只有约 89.8%；1000 道、0.7% 时约 91.3% | 定论 | OS 8.3：「The confidence interval can be used only if the number of successes」$np'$ and the number of failures $nq'$ are both「greater than five.」 | 开 | `<Deeper>`「95% 指的是做法」；「标准误管不到的」第 3 条 |
-| 16 | 样本不能代表总体就是有偏的（教材语境）。本课的偏抽是随机的，只是各类题被抽到的机会不同；它只有在被抽到的机会和答对的机会有关时才改变估计的平均（两类题答对率相同时，偏抽简单题也不改变期望）；本课里简单题答对 90%，难题 50%，所以偏抽简单题（65%）使估计平均为 76%；总体里有的成员比别的更不容易被抽到时就产生抽样偏差，会得出关于总体的错误结论；抽样方法有偏时，样本再大也可能不具代表性 | 定论 | OS 1.2：「A sample that is not representative of the population is biased.」「a sampling bias is created when a sample is collected from a population」「and some members of the population are not as likely to be chosen as others」；「there can be incorrect conclusions drawn about the population that is being studied」；「for a biased sampling technique, even a large sample runs the risk of not being representative of the population.」「Be aware that many large samples are biased.」 | 开 | 旁白 `bias`、`worse`；课文、「标准误管不到的」第 1 条；小测 3；术语「抽样偏差」 |
+| 14 | 用本课的近似画法，答对比例固定时，样本越大，半宽越小。实际抽样时每场的比例会变，模拟中比较的是同一批区间的平均半宽 | 定论 | OS 8.1：「Increasing the sample size causes the error bound to decrease, making the confidence interval narrower.」 | 开 | 实验二之后的正文及实验二读数 |
+| 15 | OpenStax 这本教材规定：比例的这种区间只在答对数 $np'$ 和答错数 $nq'$ 都大于 5 时才用。这是教材的经验门槛，不是过线就可靠：Brown、Cai、DasGupta（2001, *Statistical Science*）指出这种（Wald）区间的实际覆盖率会偏离名义的 95%，样本较大时也会。自己重算（`exactCoverageAt`）：真实正确率 4%、每次 200 道（答对数期望 8，答错数 192，过了门槛）时，覆盖率只有约 89.8%；1000 道、0.7% 时约 91.3% | 定论 | OS 8.3：「The confidence interval can be used only if the number of successes」$np'$ and the number of failures $nq'$ are both「greater than five.」；[Brown、Cai、DasGupta 原论文 §2](https://projecteuclid.org/journals/statistical-science/volume-16/issue-2/Interval-Estimation-for-a-Binomial-Proportion/10.1214/ss/1009213286.pdf#page=4) | 开 | `<Deeper>`「95% 指的是做法」；「标准误管不到的」第 3 条 |
+| 16 | 样本不能代表总体就是有偏的（教材语境）。本课的偏抽是随机的，只是各类题被抽到的机会不同；它只有在被抽到的机会和答对的机会有关时才改变估计的平均（两类题答对率相同时，偏抽简单题也不改变期望）；本课里简单题答对 90%，难题 50%，所以偏抽简单题（65%）使估计平均为 76%；抽样方法有偏时，样本再大也可能不具代表性 | 定论 | OS 1.2：「A sample that is not representative of the population is biased.」「a sampling bias is created when a sample is collected from a population」「and some members of the population are not as likely to be chosen as others」；「there can be incorrect conclusions drawn about the population that is being studied」；「for a biased sampling technique, even a large sample runs the risk of not being representative of the population.」「Be aware that many large samples are biased.」 | 开 | 旁白 `bias`、`worse`；课文、「标准误管不到的」第 1 条；小测 3；术语「抽样偏差」 |
 | 17 | 偏差和方差是估计的两种不同来源的误差：偏差是估计的期望和真值之差，方差或它的平方根（标准误）量的是不同样本之间估计的变化 | 定论 | DLB 5.4.2：$\mathrm{bias}(\hat\theta_m) = E(\hat\theta_m) - \theta$；DLB 5.4.4：「Bias and variance measure two different sources of error in an estimator.」 | 开 | 旁白 `luck`（「标准误只算了一种误差」）；`<Deeper>`（「没有抽样偏差时……」）；小结 |
-| 18 | 题目之间不独立（比如同一篇材料出好几道题）时，按独立题目算的标准误不对：均值的方差含协方差项，题目正相关（一起对、一起错）时它偏小，负相关时偏大（例：两道题总是一对一错，正确率恒为 50%，标准误是 0，独立公式反而偏大）；这篇论文的真实例子里，算上这种关联的标准误可以是按题数算的 3 倍多 | 定论 | Miller 2.2：「Because the inclusion of questions is non-independent, a key assumption of the Central Limit Theorem」…；「a naive application of Equation 1 will yield inconsistent standard errors」；举的评测：DROP、QuAC、RACE、SQuAD「having multiple related questions about independently selected passages of text」；表 4 标题：「clustered standard errors can be over 3X larger than naive standard errors」；「Failure to adjust standard errors for clustered sampling may lead an unsuspecting analyst」以为测得更准 | 开 | 「标准误管不到的」第 2 条；小结 |
+| 18 | 题目之间不独立（比如同一篇材料出好几道题）时，按独立题目算的标准误可能不准。均值的方差还包含题目间的协方差，协方差加起来为正时，独立公式偏小，为负时偏大（例：两道题总是一对一错，正确率恒为 50%，标准误是 0，独立公式反而偏大）；这篇论文的真实例子里，算上这种关联的标准误可以是按题数算的 3 倍多 | 定论 | Miller 2.2：「Because the inclusion of questions is non-independent, a key assumption of the Central Limit Theorem」…；「a naive application of Equation 1 will yield inconsistent standard errors」；举的评测：DROP、QuAC、RACE、SQuAD「having multiple related questions about independently selected passages of text」；表 4 标题：「clustered standard errors can be over 3X larger than naive standard errors」；「Failure to adjust standard errors for clustered sampling may lead an unsuspecting analyst」以为测得更准 | 开 | 「标准误管不到的」第 2 条；小结 |
 | 19 | Miller 2024（§2.1 式 1–3 明列 F1 这样的非 0/1 分数，所以只对「用答对比例计分的评测」说「榜单分数是一批题上算出来的正确率」）把评测题看成从一个假想的、无穷大的、看不见的题目总体里随机抽出来的，建议报评测分数时把标准误写在旁边 | 定论 | Miller 第 2 节：「drawn at random from a (hypothetical, infinite, unseen) super-population of questions」；2.1：「We suggest reporting the standard error of the mean alongside (beneath) the mean when reporting eval scores.」；摘要页：v1 2024-11-01，作者 Evan Miller | 开 | `<Deeper>`「后面在哪里用到」 |
 | 20 | 用小批量（minibatch）随机梯度下降训练时，每一步只用一小批样本来估计梯度（不是所有训练方式都这样） | 定论 | DLB 5.9：「The insight of SGD is that the gradient is an expectation. The expectation may be approximately estimated using a small set of samples.」「we can sample a minibatch of examples」；式 5.98「The estimate of the gradient is formed as」 | 开 | `<Deeper>`「后面在哪里用到」（只点名，详讲在 `fit/sgd`） |
 | 21 | 一个事件的信息量是 $-\log P$，越不可能的事件信息量越大；交叉熵 $H(P,Q) = -E_{x\sim P}\log Q(x)$，正确答案确定时，一个字上就是 $-\log$（模型给正确答案的概率），$p$ 越小越大。本课程引擎训练时报的交叉熵是一批里所有位置的平均 | 定论 | DLB 3.13：「Less likely events should have higher information content.」「we define the self-information of an event x = x to be I(x) = − log P(x)」；式 3.51：「H(P, Q) = − E x∼P log Q(x)」。引擎 `ops.ts` 的 `cross-entropy`：`const rowLoss = -Math.log(p) // this position's loss: −log p(correct token)`，之后 `total / N`。推导 J | 开、推导 | `<Recall>`（`math/logs-entropy` 合并后对一遍叫法） |
@@ -73,7 +73,7 @@
 | N15 | 一千个估计里离 70% 不超过 1.96 个标准误的比例，按二项分布精确算在 92% 到 96% 之间（题数是整数，所以不正好是 95%） | `exactWithin` | 断言（这个数不进课文，只守着「山大约是钟形」） |
 | N16 | 片子里画的题库：400 格，200 简单（180 对）、200 难（100 对），合计 70% | `CELLS`（Film.tsx） | 由构造保证，画面用 |
 | N17 | 真实正确率 4%、每次 200 道、用 ±1.96 区间：精确覆盖率 89.8%（`<StatNum k="waldLow" />`，课文「95% 指的是做法」） | `exactCoverageAt(200, 0.04)` | 断言 89.8% |
-| N18 | 实验二第 1 批里答对或答错不超过 5 道的考试数：25 道随机抽 21、偏简单题 42（实验二的提示只在这时出现） | `summary(0, 25, …).thin` | 断言 |
+| N18 | 实验二第 1 批里答对或答错不超过 5 道的考试数：25 道随机抽 21、偏简单题 42（某一批有未达门槛的考试时才提示） | `summary(0, 25, …).thin` | 断言 |
 | N19 | 不放回抽 400 道：一万道的题库 2.25，一百万道的题库 2.29（2.2908），无修正 2.2913 个百分点；相差 0.046，不到 0.1 | `fpc`、`standardError` | 小测 1 |
 
 种子的选法：试过的种子里挑了 20292208，让第 1 批（第 0–99 次考试）在 100 道时正好 95 个盖住、实测散开和公式差不到 1%，作为默认画面（片子也用它）。实验二的「再考一百次」能看到另外 9 批（100 道时 93–98 个）。交付说明里写明了。
@@ -82,11 +82,11 @@
 
 ### 推导 A：正确率的标准误（第 4 条）
 
-第 $i$ 道题答对记 $X_i = 1$，答错记 0，$P(X_i = 1) = p$。$E[X_i] = p$，$E[X_i^2] = p$，所以 $\mathrm{Var}(X_i) = p - p^2 = p(1-p)$。两两不相关时，和的方差等于方差的和（只算方差，这就够了；要说总数服从二项分布，则需要各题相互独立）：$\mathrm{Var}(\sum X_i) = np(1-p)$。正确率 $\hat p = \frac1n\sum X_i$，$\mathrm{Var}(\hat p) = \frac{1}{n^2}\,np(1-p) = p(1-p)/n$，开根号得 $\mathrm{SE} = \sqrt{p(1-p)/n}$。$E[\hat p] = p$，所以这时（没有偏差）标准误也就是 $\hat p$ 离 $p$ 的均方根距离。
+第 $i$ 道题答对记 $X_i = 1$，答错记 0，$P(X_i = 1) = p$。$E[X_i] = p$，$E[X_i^2] = p$，所以 $\mathrm{Var}(X_i) = p - p^2 = p(1-p)$。两两不相关时，和的方差等于方差的和（只算方差，这就够了；要用各题答对概率相同推出二项分布，还得假定各题相互独立）：$\mathrm{Var}(\sum X_i) = np(1-p)$。正确率 $\hat p = \frac1n\sum X_i$，$\mathrm{Var}(\hat p) = \frac{1}{n^2}\,np(1-p) = p(1-p)/n$，开根号得 $\mathrm{SE} = \sqrt{p(1-p)/n}$。$E[\hat p] = p$，所以这时（没有偏差）标准误也就是 $\hat p$ 离 $p$ 的均方根距离。
 
 ### 推导 B：平方根（第 7 条）
 
-$\mathrm{SE}(cn) = \sqrt{p(1-p)/(cn)} = \mathrm{SE}(n)/\sqrt c$。$c = 4$：除以 2；$c = 16$：除以 4；$c = 10$：除以 $\sqrt{10} \approx 3.162$。数值：$4.583/3.162 = 1.449$。区间的半宽是 $1.96\times\mathrm{SE}$，跟着同样缩。
+$\mathrm{SE}(cn) = \sqrt{p(1-p)/(cn)} = \mathrm{SE}(n)/\sqrt c$。$c = 4$：除以 2；$c = 16$：除以 4；$c = 10$：除以 $\sqrt{10} \approx 3.162$。数值：$4.583/3.162 = 1.449$。用同一个比例代入时，区间半宽也跟着同样缩。
 
 ### 推导 C：50% 时最大（第 8 条）
 
@@ -134,15 +134,15 @@ $\log$ 在 $(0, 1]$ 上严格递增，所以 $-\log p$ 严格递减：$p$ 从 0.
 | 正确率越靠近 50% 山越宽 | 8 |
 | 算式里没有题库大小；题库比样本大得多时几乎不起作用（小测 1：0.98，2.25 对 2.29） | 9、N12 |
 | 一千个估计堆成钟形的山；1.96 从正态分布来 | 10、11 |
-| 95% 置信区间：估计 ± 1.96 个标准误（约 2 个）；74% ± 8.6，65.4% 到 82.6% | 6、11、12、N6 |
+| 95% 置信区间的近似画法用估计 ± 1.96 个估算的标准误。74% ± 8.6 个百分点，65.4% 到 82.6% | 6、11、12、N6 |
 | 95% 说的是做法：反复随机抽样，长远看约 95% 的区间盖住真值；手上这一个看不出来 | 13 |
 | 这次模拟的 100 个区间，95 个盖住、5 个没盖住；随机抽时一直是 90 多个 | N7、N8 |
-| 题多区间窄 | 14 |
+| 在模拟中，题数增多时区间平均变窄 | 14 |
 | 精确算是 95.0%、93.5%；题少或几乎全对全错时不准；教材要求答对答错都多于 5 道 | 15、23、N10 |
-| 抽样偏差：有的题更容易被抽到，估计整体偏向一边；加题没用，区间越窄越稳地错过 | 16、17、25、推导 D、N9 |
+| 偏向简单题的抽法使估计平均偏高。保持抽法，题数增加也消不掉偏差 | 16、17、25、推导 D、N9 |
 | 简单题难题各占一半，抽到简单题占 65%，估计往 76% 偏；1600 道时一个都没盖住 | 25、N9 |
-| 标准误只算一种误差：随机抽到哪些题的运气 | 17 |
-| 题目不独立时按题数算的标准误偏小，论文例子里差 3 倍多 | 18 |
+| 在这个模拟里，随机抽到哪些题使估计散开，标准误量的是这份波动 | 3、17 |
+| 常一起对、一起错时，按独立抽题算会低估标准误，论文例子里差 3 倍多 | 18 |
 | 新考一次落进旧区间平均约 83% | 22、N13 |
 | 小批量的损失和梯度也是样本上的估计 | 20 |
 | Miller 2024：题目看成从无穷大的总体里抽出来，报分数时写标准误 | 19 |

@@ -151,3 +151,31 @@
 | 33 | 已改：`tilt` 拆成两句：「简单题答对九成，难题答对一半」「简单题占了六成五，一道题答对的机会就成了 76%」；屏幕上加 0.65 × 0.9 + 0.35 × 0.5。 |
 | 34 | 已改：`hundred` 开头「这是挑来演示的一批」，屏幕标「挑来演示的一批 / 别的批各不相同」，实验二第 1 批的提示和 `Source` 写明种子是挑过的。 |
 | 35 | 不改（部分）：四个链接是主理人合并时才齐的前后课，大纲就是这样排的；`/learn/math/probability` 的「分布」已在正文就地解释（「总数的每个取值各有各的机会」）。合并后由主理人核对落点。 |
+
+## 复核
+
+逐条核了修订的 35 条，只看核查提交到 HEAD 的差异。按 AUTHORING 复读了新增和改写的旁白、字幕、上屏文字、正文、小测、实验说明和术语。亮暗各 8 张联系表都打开看了，6 章共 242 个取样画面。
+
+- #1–3、#6–8、#10–11：重算样本比例代入的标准误是 4.38634 个百分点、两种不同标准差的反例是 √10/2。不放回各抽 400 道，两个题库的修正分别是 0.9798449、0.9998005，标准误为 2.24511、2.29083 个百分点，相差 0.04572。三题反例的每对取值四种组合均等，总数只能是 0 或 2。两次考试得分不同的概率是 93.8489%，两次都满分的反例是 81.7907%。共用固定伪随机数与模型假设各场独立，分开写法成立。 [OpenStax 4.3](https://openstax.org/books/introductory-statistics-2e/pages/4-3-binomial-distribution)、[Deep Learning 5.4.3](https://www.deeplearningbook.org/contents/ml.html)
+- #4–5、#9、#17–19：偏抽本身是随机抽，简单题较常入选且答对率较高时，才有本例的正偏差。核到 Miller §2.1 的 F1 例子及 §2.2 表 4 的 1.34 ÷ 0.44 ≈ 3.05；题目关联的方向以均值方差里的协方差和为准。小批量训练限定正确。总体可以测得完，影片「这类题考不完」明确指本例，可以保留。中心极限定理正文补回「同一个分布」。 [OpenStax 1.1–1.2](https://openstax.org/books/introductory-statistics-2e/pages/1-2-data-sampling-and-variation-in-data-and-sampling)、[OpenStax 7.1](https://openstax.org/books/introductory-statistics-2e/pages/7-1-the-central-limit-theorem-for-sample-means-averages)、[Miller v1 §2](https://arxiv.org/html/2411.00640v1#S2)、[Deep Learning 5.4、5.9](https://www.deeplearningbook.org/contents/ml.html)
+- #12–16、#20–21：100、400、1600 道的理论标准误是 4.58258、2.29129、1.14564 个百分点，前两档模拟实测为 4.57429、2.29585。正态中心 ±1.96 个标准差覆盖 95.0004%，本片 100 道的模拟有 942/1000 落在对应色带内。样本估出的区间为 65.4%–82.6%，等机会抽 100 道和 50 道的精确覆盖率为 95.018%、93.468%。固定旧区间 67.6%–76.4%，真值为 70% 和 72% 时，新分数落入的概率分别为 84.77%、94.89%；重抽两场的正态近似才是 83.42%。小测 3 现在考怎么去掉偏差。第 14 条的数重算一致，教材门槛与例证的口径仍有问题，见遗留。 [OpenStax 6.1](https://openstax.org/books/introductory-statistics-2e/pages/6-1-the-standard-normal-distribution)、[OpenStax 8.3](https://openstax.org/books/introductory-statistics-2e/pages/8-3-a-population-proportion)、[Brown、Cai、DasGupta 原论文 §2](https://projecteuclid.org/journals/statistical-science/volume-16/issue-2/Interval-Estimation-for-a-Binomial-Proportion/10.1214/ss/1009213286.pdf#page=4)
+- #22–24、#34：用种子独立重算，首批 25 道时未过教材门槛的是 21 次和 42 次，偏抽 50 道也有 2 次。真实率 95%、10 道时默认场全对，代入估算得 0。等机会抽、100 道的首批平均半宽为 8.93154 个百分点。70 种等机会抽设置各命中 90–98 个，首批确有 95 个命中，披露了挑选过程。题数与单题答对概率相同才可按场对上答对数。
+- #25–33、#35：联系表确认抽题示意格落下后才着色、题库和区间堆分开淡入淡出、越界端点有箭头、第 4 章色带能接到置信区间。原联系表 198 秒能看到偏抽中的线和等机会抽的计数同时出现，已改成移动时藏起读数。偏抽 100、400、1600 道的首批覆盖数为 73、24、0；1600 道精确覆盖率为 0.02438%。第 32 条把近似失准的条件留在正文和实验，避免继续加旁白，理由成立。第 35 条保留对应大纲的链接并就地解释「分布」，四课合并后的检查仍需做。
+
+### 本次改动
+
+- `src/content/math/statistics.mdx`、`src/site/glossary-data.ts`：限定标准误公式和区间近似的条件，区分等机会抽和偏抽，补清中心极限定理的同分布条件。修正小测 1 两边的有限题库修正，小测 2 区分固定区间与重抽两场，小测 3 明说从整个题库等机会抽。
+- `src/widgets/math/IntervalsLab.tsx`、`src/widgets/math/StatNumbers.tsx`：同步抽法标签、读屏说明和「同一组伪随机数」的含义，直接计算一百万道题库的修正和标准误。
+- `src/films/math/statistics/Film.tsx`、`film.json`、`film.test.ts`：补齐百分点、估算的标准误、抽样条件和实验控件的全名，提前露出选批说明，区间转场藏起计数，概率条停稳后再显示数值。「手上这一个」的提示与真值线、命中色切换同步。按要求重出同目录 `timing.json`、`audio.mp3`。
+- `docs/facts/math/statistics.md` 和本记录：补原论文链接，同步近似画法、相关方向、读数、旁白的对应关系。
+
+### 验证
+
+本课定向测试 41 条通过，包含正文渲染、实验控件、影片逐半秒渲染和转场计数。类型检查与差异空白检查通过。影片草稿重出后为 244.052 秒，静音轨与时间轴时长一致。另用离线 Chromium 分别截了亮暗各 16 个关键画面，抽查文字无出框，核对了区间标题、遮住真值的时刻、比例条与计数。截图在 `.cache/films/review-math-statistics/`。未启动开发服务器或运行全套测试。
+
+### 遗留
+
+- **#14 例证的统计口径不对。** 教材门槛看每场实际答对和答错的题数，底稿却用期望 8 道和 192 道判断过线。真实率 4%、200 道时，有 81.44% 的考试实际过线。89.80% 是所有考试的覆盖率，只看过线的考试是 99.14%，所以正文这组数不能当作「已经过线仍只有 89.8%」的例证。底稿另举的 1000 道、0.7% 同样混用了期望和观测门槛。保留原例给主笔更换或重写。 [OpenStax 8.3](https://openstax.org/books/introductory-statistics-2e/pages/8-3-a-population-proportion)、[Brown、Cai、DasGupta 原论文 §2](https://projecteuclid.org/journals/statistical-science/volume-16/issue-2/Interval-Estimation-for-a-Binomial-Proportion/10.1214/ss/1009213286.pdf#page=4)
+- **第 6 章收尾动效。** 念到往 50% 拖时，小图只演完了题数的变化，仍用 70% 的数据，没演第二个滑条让山变宽的效果。后者需要一起调整小图的轴和分布，留给主笔。
+- **#35 前后课。** `math/logs-entropy`、`math/probability`、`fit/sgd`、`evals/noise` 在这一工作树还没有正文。合并后仍需核对回想题的叫法及四个链接落点。
+- **旁白字数。** 修订稿 942 个汉字，本次复核后 966 个，仍超过 AUTHORING 约 750–800 字的目标。草稿时长在自动检查范围内。

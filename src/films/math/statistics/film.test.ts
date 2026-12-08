@@ -3,6 +3,8 @@
  * film draws every exam, hill and interval from the same functions as the experiments, and these are the moments the
  * narration names.
  */
+import { render } from "@testing-library/react"
+import { createElement } from "react"
 import { describe, expect, it } from "vitest"
 import { LAB_TITLE as LAB2, SAMPLING_LABEL } from "@/widgets/math/IntervalsLab"
 import { LAB_TITLE as LAB1, N_LABEL } from "@/widgets/math/SpreadLab"
@@ -42,7 +44,7 @@ describe("抽样与估计 film: what it says is what it shows", () => {
     // 0.0439 is 4.4 percentage points: the screen says both, so the unit is never left off
     expect(FILM_NUMBERS.exam0.seRaw).toBe("0.044")
     expect(line("formula").caption).toContain("每道题随机、独立地抽")
-    expect(line("pp").caption).toContain("70 到 74，差 4 个百分点")
+    expect(line("pp").caption).toContain("70% 到 74%，差 4 个百分点")
   })
 
   it("four times the questions, half the error: 400 → 2.3, then 1600; and the hill is at those counts when they are named", () => {
@@ -90,19 +92,26 @@ describe("抽样与估计 film: what it says is what it shows", () => {
     expect(FILM_NUMBERS.easy.share).toBe("65%")
     expect(FILM_NUMBERS.easy.p).toBe("76%")
     expect(line("tilt").caption).toContain("简单题答对 90%，难题答对一半")
-    expect(line("tilt2").caption).toContain("简单题占了 65%，一道题答对的机会，就成了 76%")
+    expect(line("tilt2").caption).toContain("抽中简单题的机会是 65%")
+    expect(line("tilt2").caption).toContain("答对一道题的机会变成 76%")
     expect(LEAN_EASY_SHARE * POOL.easyP + (1 - LEAN_EASY_SHARE) * POOL.hardP).toBeCloseTo(0.76, 12)
     expect(FILM_NUMBERS.easy.covered1600).toBe(0)
     expect(line("worse").caption).toContain("1600 道题，100 个区间一个都没盖住")
-    // the count and the title stay with the picture at rest while the intervals move to the next question count
+    // The counter stays hidden during the morph, then shows the new settled count.
     const mid = stackAt(b.inSim + 0.4, b)
     expect(mid.settled.n).toBe(400)
     expect(coverage(mid.settled.rows)).toBe(FILM_NUMBERS.easy.covered400)
+    expect(mid.rows).not.toBe(mid.settled.rows)
     const end = stackAt(b.none, b)
     expect(end.settled.n).toBe(1600)
+    expect(end.rows).toBe(end.settled.rows)
     expect(end.n).toBe(1600)
     expect(end.sampling).toBe("easy")
     expect(coverage(end.rows)).toBe(0)
+    const { queryByText, rerender } = render(createElement(film.Stage, { t: b.inSim + 0.4, b, still: false }))
+    expect(queryByText("本批模拟")).toBeNull()
+    rerender(createElement(film.Stage, { t: b.none, b, still: false }))
+    expect(queryByText("本批模拟")).not.toBeNull()
     // narrower as the questions grow, while the stack is shown
     expect(FILM_NUMBERS.easy.covered100).toBeGreaterThan(FILM_NUMBERS.easy.covered400)
     expect(FILM_NUMBERS.easy.covered400).toBeGreaterThan(FILM_NUMBERS.easy.covered1600)
