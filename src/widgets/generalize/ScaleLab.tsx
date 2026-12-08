@@ -29,7 +29,7 @@ export function scaleNote(c: number): { tone: "neutral" | "good" | "warn" | "bad
   const worse = r.loss > LN3 ? `，比三类各给三分之一的交叉熵基线（${fCE(LN3)}）还高` : ""
   return {
     tone: r.loss > LN3 ? "bad" : "warn",
-    text: `分数都乘以 ${c}：三个分数之间的差都放大了，分数唯一最高的那一类会分到更多。${same}；可分错的 ${nWrong} 个点损失更大，占了损失的 ${fShare(r.wrongShare)}，交叉熵从 ${fCE(base.loss)} 升到 ${fCE(r.loss)}${worse}。`,
+    text: `分数都乘以 ${c}：三个分数之间的差都放大了，分数唯一最高的那一类会分到更多。${same}；可分错的 ${nWrong} 个点损失合计更大，占了总损失的 ${fShare(r.wrongShare)}，交叉熵从 ${fCE(base.loss)} 升到 ${fCE(r.loss)}${worse}。`,
   }
 }
 

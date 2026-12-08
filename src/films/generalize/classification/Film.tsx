@@ -363,7 +363,7 @@ function ChapterOne({ t, b, still, P }: SceneProps) {
           </T>
         </React.Fragment>
       ))}
-      <Term x={75} y={43} word="分类" gloss="答案是一个类别" o={during(t, b.clsWord - 0.1, b.toy - 0.2)} scale={lerp(1.15, 1, spring(t, b.clsWord))} />
+      <Term x={75} y={43} word="分类" gloss="从几个类别里选一个" o={during(t, b.clsWord - 0.1, b.toy - 0.2)} scale={lerp(1.15, 1, spring(t, b.clsWord))} />
       <T x={86} y={28.5} size={3.2} weight={600} o={during(t, b.sixty - 0.2, b.codes - 0.4)} className="tabular">
         {N} 个点
       </T>
@@ -664,7 +664,7 @@ function ChapterThree({ t, b, still, P }: SceneProps) {
   const right = (a: number, z: number) => during(t, a, z)
   return (
     <>
-      <Term x={67} y={7} word="交叉熵" gloss="−ln（正确那一类的概率）" o={during(t, b.ceWord - 0.1, b.acc - 0.3)} scale={lerp(1.15, 1, spring(t, b.ceWord))} />
+      <Term x={67} y={7} word="交叉熵" gloss="每个点只有一个正确类时：−ln（正确类的概率）" o={during(t, b.ceWord - 0.1, b.acc - 0.3)} scale={lerp(1.15, 1, spring(t, b.ceWord))} />
       <Stack x0={STACK.x0} y={stackY} len={STACK.len} h={STACK.h} probs={probs} o={barO} hi={hi} hiO={enter(t, b.onlyRight - 0.2, 0.4)} numbers={[0, 1, 2].map((k) => (isThird ? enter(t, b.third + 0.4, 0.3) : k === hi ? enter(t, b.onlyRight - 0.1, 0.4) : 0))} digits={isThird ? 2 : swap > 0.5 ? 3 : 2} />
       <T x={STACK.x0 + STACK.len + 1.2} y={stackY} size={2.8} anchor="start" weight={600} color={CC[hi ?? 0]} o={hi === undefined ? 0 : barO * enter(t, b.onlyRight - 0.1, 0.4)}>
         正确
@@ -681,7 +681,7 @@ function ChapterThree({ t, b, still, P }: SceneProps) {
         {dots.map((d, i) => (
           <circle key={i} cx={cx(d.p)} cy={cy(-Math.log(d.p))} r={0.8 + 0.4 * pulse(t, d.at, 0.8)} fill={LOSS_C} opacity={curveO * enter(t, d.at - 0.1, 0.3)} />
         ))}
-        <circle cx={cx(WORST_R.probs[WORST.label])} cy={cy(wl)} r={1 + 0.5 * pulse(t, b.l29, 0.8)} fill={WRONG_C} opacity={curveO * enter(t, b.l29 - 0.1, 0.3)} />
+        <circle cx={cx(WORST_R.probs[WORST.label])} cy={cy(wl)} r={1 + 0.5 * pulse(t, b.l29, 0.8)} fill={WRONG_C} opacity={curveO * enter(t, b.l29 - 0.1, 0.3) * (1 - enter(t, b.third - 0.1, 0.3))} />
         <path d={`M${CURVE.x0} ${cy(LN3)}H${CURVE.x1}`} stroke={MUTED} strokeWidth={0.22} strokeDasharray="0.8 0.6" opacity={thirdO} />
         <circle cx={cx(1 / 3)} cy={cy(LN3)} r={0.9} fill={MUTED} opacity={thirdO} />
         <circle cx={PX(P, WORST.x)} cy={PY(P, WORST.y)} r={1.6 + 0.6 * pulse(t, b.tri, 0.8)} fill="none" stroke={WRONG_C} strokeWidth={0.4} opacity={ringW} />
@@ -726,7 +726,7 @@ function ChapterThree({ t, b, still, P }: SceneProps) {
         给正确类的概率越低，损失越大
       </T>
       <T x={cx(1 / 3) + 1.6} y={cy(LN3) - 2.2} size={3} anchor="start" weight={600} o={thirdO} className="tabular">
-        各给三分之一 → {FILM_NUMBERS.curve.third}
+        各给三分之一：交叉熵 ≈ {FILM_NUMBERS.curve.third}
       </T>
       <T x={91} y={31} size={3} anchor="end" o={right(b.worse - 0.2, b.mean - 0.2)}>
         比这还高，就比三类平均分还差
@@ -944,6 +944,9 @@ function ChapterFive({ t, b, still, P }: SceneProps) {
       </T>
       <T x={71} y={41.5} size={3} anchor="start" weight={600} o={during(t, b.measure + 1.2, b.todo1 - 0.1)} className="tabular">
         10 个里对 9 个
+      </T>
+      <T x={71} y={44.8} size={2.4} anchor="start" color={MUTED} o={during(t, b.calWord + 0.8, b.todo1 - 0.1)}>
+        每档都查，样本要够
       </T>
       <Term x={82} y={48.5} word="校准" gloss="概率和正确率对得上" o={during(t, b.calWord - 0.1, b.todo1 - 0.1)} scale={lerp(1.15, 1, spring(t, b.calWord))} size={3.6} />
     </>
