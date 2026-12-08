@@ -647,8 +647,18 @@ const REF = { x: 81, y: 19, cw: 8, ch: 7.2, size: 3.4 }
 function ChapterThree({ t, b }: Scene) {
   if (t < b.plane - 1.5 || t > b.batch + 1) return null
   const out = 1 - enter(t, b.batch - 0.4, 0.5)
-  // the table always names the matrix being moved to, never a halfway one: it switches as its move starts
-  const tab = t < b.stretchCol - 0.2 ? W2 : t < b.rotCols - 0.2 ? STRETCH : t < b.oneLine - 0.2 ? ROTATE : SQUASH
+  // the table names the matrix the grid has landed on: it switches when each move ends and is dimmed while the grid is moving
+  const moves = [
+    { at: b.stretchCol - 0.2, dur: 1.2, to: STRETCH },
+    { at: b.rotCols - 0.2, dur: 1.4, to: ROTATE },
+    { at: b.oneLine - 0.2, dur: 1.6, to: SQUASH },
+  ]
+  let tab = W2
+  let moving = 0
+  for (const k of moves) {
+    if (t >= k.at + k.dur) tab = k.to
+    else if (t >= k.at) moving = 1
+  }
   // the squash takes 1.6 s from 0.2 s before the words: its name waits until the plane has landed
   const squashed = b.oneLine + 1.4
   const lit1 = during(t, b.col1 - 0.3, b.e2, 0.3, 0.3)
@@ -661,7 +671,7 @@ function ChapterThree({ t, b }: Scene) {
   const L3 = 44
   return (
     <>
-      <Table M={tab} x={REF.x} y={REF.y} cw={REF.cw} ch={REF.ch} o={enter(t, b.plane + 0.3, 0.01) * out} size={REF.size} colColor={(j) => (j === 0 ? C1 : C2)} lit={(_, j) => (j === 0 ? lit1 : lit2)} />
+      <Table M={tab} x={REF.x} y={REF.y} cw={REF.cw} ch={REF.ch} o={enter(t, b.plane + 0.3, 0.01) * out * (1 - 0.7 * moving)} size={REF.size} colColor={(j) => (j === 0 ? C1 : C2)} lit={(_, j) => (j === 0 ? lit1 : lit2)} />
       <T x={REF.x} y={L1} size={2.8} o={during(t, b.e1to, b.any - 0.2)} className="tabular">
         <span style={{ color: C1 }}>(1, 0) → ({column(W2, 0).map(num).join(", ")})</span>
       </T>
@@ -700,7 +710,7 @@ function ChapterThree({ t, b }: Scene) {
         压成一条线
       </T>
       <T x={REF.x} y={L2} size={2.6} color={MUTED} o={kindLabel(squashed, b.batch - 0.4)}>
-        两列在同一条过原点的直线上
+        两列不全是零，在同一条直线上
       </T>
     </>
   )
@@ -859,17 +869,21 @@ function Cards({ t, b, o, flat }: { t: number; b: Beats; o: number; flat: number
   // the vector steps out of the way while the table turns over (it hides at the halfway point, then reappears lying down)
   const xp = p < 0.5 ? 0 : 1
   const xHide = Math.abs(1 - 2 * p)
+  // turning over is a cross-fade, not a slide: sliding makes every cell with the same row + column land on one spot halfway
+  const stand = 1 - clamp01(2 * p)
+  const lie = clamp01(2 * p - 1)
   const xCells = Array.from({ length: 6 }, (_, i) => ({ x: xp ? 52 + i * cell : 70, y: xp ? ay : ay + (i - 2.5) * cell }))
-  const wCells: { x: number; y: number }[] = []
+  const wStand: { x: number; y: number }[] = []
+  const wLie: { x: number; y: number }[] = []
   for (let r = 0; r < 3; r++)
-    for (let c = 0; c < 6; c++)
-      wCells.push({
-        // standing: row r, column c; lying: the same number at row c, column r (rows and columns swapped)
-        x: lerp(52 + c * cell, 70 + r * cell, p),
-        y: lerp(ay + (r - 1) * cell, ay + (c - 2.5) * cell, p),
-      })
-  const qCells = Array.from({ length: 3 }, (_, i) => ({ x: lerp(79, 84 + i * cell, p), y: lerp(ay + (i - 1) * cell, ay, p) }))
-  const eqX = lerp(74.5, 79.8, p)
+    for (let c = 0; c < 6; c++) {
+      // standing: row r, column c; lying: the same number at row c, column r (rows and columns swapped)
+      wStand.push({ x: 52 + c * cell, y: ay + (r - 1) * cell })
+      wLie.push({ x: 70 + r * cell, y: ay + (c - 2.5) * cell })
+    }
+  const qStand = Array.from({ length: 3 }, (_, i) => ({ x: 79, y: ay + (i - 1) * cell }))
+  const qLie = Array.from({ length: 3 }, (_, i) => ({ x: 84 + i * cell, y: ay }))
+  const eqX = xp ? 79.8 : 74.5
   const box = (k: string, c: { x: number; y: number }, color: string, op: number, size = cell) => <rect key={k} x={c.x - size / 2 + 0.15} y={c.y - size / 2 + 0.15} width={size - 0.3} height={size - 0.3} rx={0.3} fill={color} opacity={op} />
   return (
     <>
@@ -880,9 +894,11 @@ function Cards({ t, b, o, flat }: { t: number; b: Beats; o: number; flat: number
           <g opacity={enter(t, b.layer, 0.5)}>{layerM.flatMap((row, r) => row.map((c, k) => box(`w${r}${k}`, c, trace.weights, 0.45, 3)))}</g>
           <g opacity={enter(t, b.trained + 0.6, 0.5)}>{layerX.flatMap((row, r) => row.map((c, k) => box(`x${r}${k}`, c, trace.data, 0.45, 3)))}</g>
           <g opacity={attnO}>
-            {wCells.map((c, i) => box(`aw${i}`, c, trace.weights, 0.45 - 0.2 * Math.sin(Math.PI * p)))}
+            {wStand.map((c, i) => box(`aw${i}`, c, trace.weights, 0.45 * stand))}
+            {wLie.map((c, i) => box(`al${i}`, c, trace.weights, 0.45 * lie))}
             {xCells.map((c, i) => box(`ax${i}`, c, trace.data, 0.5 * xHide))}
-            {qCells.map((c, i) => box(`aq${i}`, c, trace.third, 0.55 * enter(t, b.qkv, 0.4)))}
+            {qStand.map((c, i) => box(`aq${i}`, c, trace.third, 0.55 * stand * enter(t, b.qkv, 0.4)))}
+            {qLie.map((c, i) => box(`ar${i}`, c, trace.third, 0.55 * lie * enter(t, b.qkv, 0.4)))}
           </g>
         </g>
       </Svg>
@@ -907,31 +923,34 @@ function Cards({ t, b, o, flat }: { t: number; b: Beats; o: number; flat: number
       <T x={eqX} y={ay} size={2.6} o={o * attnO * enter(t, b.qkv, 0.4)}>
         =
       </T>
-      <T x={58.5} y={35.5} size={2.4} color={trace.weights} o={o * attnO * (1 - p)} className="tabular">
+      <T x={58.5} y={35.5} size={2.4} color={trace.weights} o={o * attnO * stand} className="tabular">
         矩阵 3 × 6
       </T>
-      <T x={69.5} y={39.2} size={2.4} color={trace.data} o={o * attnO * (1 - p)}>
+      <T x={69.5} y={39.2} size={2.4} color={trace.data} o={o * attnO * stand}>
         向量，6 个数
       </T>
-      <T x={83} y={35.5} size={2.4} color={trace.third} o={o * attnO * (1 - p) * enter(t, b.qkv, 0.4)}>
+      <T x={83} y={35.5} size={2.4} color={trace.third} o={o * attnO * stand * enter(t, b.qkv, 0.4)}>
         查询，3 个数
       </T>
-      <T x={58.5} y={35.5} size={2.4} color={trace.data} o={o * attnO * p} className="tabular">
+      <T x={58.5} y={35.5} size={2.4} color={trace.data} o={o * attnO * lie} className="tabular">
         向量 1 × 6
       </T>
-      <T x={73} y={39.5} size={2.4} color={trace.weights} o={o * attnO * p} className="tabular">
+      <T x={73} y={39.5} size={2.4} color={trace.weights} o={o * attnO * lie} className="tabular">
         矩阵 6 × 3
       </T>
-      <T x={86.6} y={33.4} size={2.4} color={trace.third} o={o * attnO * p * enter(t, b.qkv, 0.4)} className="tabular">
+      <T x={86.6} y={33.4} size={2.4} color={trace.third} o={o * attnO * lie * enter(t, b.qkv, 0.4)} className="tabular">
         查询 1 × 3
       </T>
-      <T x={86.6} y={24.5} size={2.6} weight={600} o={o * attnO * p} className="tabular">
+      <T x={86.6} y={24.5} size={2.6} weight={600} o={o * attnO * stand * enter(t, b.qkv, 0.4)} className="tabular">
+        q = W<sup>Q</sup>x
+      </T>
+      <T x={86.6} y={24.5} size={2.6} weight={600} o={o * attnO * lie} className="tabular">
         q = xW<sup>Q</sup>
       </T>
-      <T x={71} y={43.3} size={2.4} color={MUTED} o={o * attnO * (1 - clamp01(2 * p))}>
+      <T x={71} y={43.3} size={2.4} color={MUTED} o={o * attnO * stand}>
         竖着写：矩阵在左，每一行和向量点积
       </T>
-      <T x={71} y={43.3} size={2.4} color={MUTED} o={o * attnO * clamp01(2 * p - 1)}>
+      <T x={71} y={43.3} size={2.4} color={MUTED} o={o * attnO * lie}>
         横着写：矩阵在右，每一列和向量点积
       </T>
       <T x={71} y={50.5} size={2.8} weight={600} o={o * enter(t, b.flipTable, 0.4)}>

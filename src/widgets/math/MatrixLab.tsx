@@ -74,22 +74,29 @@ function Picture({ W, pick, onPick, onDrag }: { W: Mat; pick: number; onPick: (i
   const p = planeOf(FRAME)
   const svg = React.useRef<SVGSVGElement>(null)
   const dragging = React.useRef<0 | 1 | null>(null)
+  /** Where the press landed relative to the handle's centre, in SVG units: the column stays put until the pointer moves. */
+  const grabOffset = React.useRef({ x: 0, y: 0 })
   const clip = React.useId()
   const moved = moveAll(W, F_POINTS)
   const cols = [column(W, 0), column(W, 1)]
 
-  const at = (e: React.PointerEvent) => {
+  const toSvg = (e: React.PointerEvent) => {
     const el = svg.current
-    if (!el || dragging.current === null) return
+    if (!el) return null
     const box = el.getBoundingClientRect()
-    const ux = ((e.clientX - box.left) / box.width) * p.W
-    const uy = ((e.clientY - box.top) / box.height) * p.H
-    onDrag(dragging.current, [snap(p.wx(ux)), snap(p.wy(uy))])
+    return { x: ((e.clientX - box.left) / box.width) * p.W, y: ((e.clientY - box.top) / box.height) * p.H }
+  }
+  const at = (e: React.PointerEvent) => {
+    const u = toSvg(e)
+    if (!u || dragging.current === null) return
+    onDrag(dragging.current, [snap(p.wx(u.x - grabOffset.current.x)), snap(p.wy(u.y - grabOffset.current.y))])
   }
   const grab = (which: 0 | 1) => (e: React.PointerEvent) => {
     dragging.current = which
     ;(e.target as Element).setPointerCapture?.(e.pointerId)
-    at(e)
+    const u = toSvg(e)
+    const c = cols[which]
+    grabOffset.current = u ? { x: u.x - p.sx(c[0]), y: u.y - p.sy(c[1]) } : { x: 0, y: 0 }
   }
   const drop = () => (dragging.current = null)
 
