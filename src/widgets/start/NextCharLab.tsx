@@ -4,7 +4,7 @@ import { Button, ControlField, Input, Lab, LabControls, LabNote, LabReadouts, La
 import { pct } from "./format"
 import { NextBars, PoemGrid, PoemLegend, type Origin } from "./parts"
 import { PICK_LABEL, PRESETS, START_OPENING } from "./play-config"
-import { MAX_OPENING, MAX_POEM, canGrow, charLabel, lines, modelLines, nextProbs, pick, poemName, poemText, readOpening, topCandidates, type PickMode, type PlayModel } from "./play-model"
+import { MAX_OPENING, MAX_POEM, canGrow, charLabel, modelLines, nextProbs, pick, poemName, poemText, readOpening, topCandidates, type PickMode, type PlayModel } from "./play-model"
 import { ModelGate } from "./ModelGate"
 import { PLAY_NUMBERS } from "./play-numbers"
 
@@ -24,7 +24,7 @@ const FILL_MS = 110
 
 export const SOURCE_DETAIL = (
   <>
-    模型参数（权重）是离线训练好的：课程引擎在 Node 里训练，脚本 scripts/data/start/train-play.ts，种子 1，语料是 public/data/corpus/tang-wujue.json 里四句、每句五个字的诗（文件叫它五言绝句，只按字数挑，没查平仄）。页面上每个字的概率、接哪个字，都在你的浏览器里用这份权重当场算。「诗集里有没有这一句」是拿写完的句子和诗集的 {PLAY_NUMBERS.poems} 首逐句比出来的，要一字不差才算有；「写完的句子」指至少有一个接上的字、又以逗号或句号收尾的句子，你自己输入的整句不算，你替它挑的字算；出处只列这份语料里的一条记录，同一首诗收录了不止一次的只留第一次出现的那条，作者、题目可能和课本不一样。
+    模型参数（权重）是离线训练好的：课程引擎在 Node 里训练，脚本 scripts/data/start/train-play.ts，种子 1，语料是 public/data/corpus/tang-wujue.json 里四句、每句五个字的诗（文件叫它五言绝句，按字数和标点挑，没查平仄）。浏览器用这份参数算概率，自动接时再按你选的办法挑字。「写完的句子」要以逗号或句号收尾，正文里至少有一个是接上去的字，手点的也算。页面把这些句子和诗集的 {PLAY_NUMBERS.poems} 首逐句核对，一字不差才画线。每句只列这份语料里的一条记录，作者、题目可能和课本不一样。
   </>
 )
 
@@ -44,14 +44,15 @@ export function nextNote(play: PlayModel, s: NextState): { tone: "neutral" | "go
   const ids = [...s.opening.ids, ...s.added.map((a) => a.id)]
   const { text, ended } = poemText(play, ids)
   const drop = s.opening.dropped.length > 0 ? `「${s.opening.dropped.join("")}」不在它能接的 ${play.tok.vocabSize} 个字里，跳过了。` : ""
+  const done = modelLines(play, text, s.opening.ids.length)
   if (ended) {
-    const done = modelLines(play, text, s.opening.text.length)
     const found = done.filter((l) => l.found.length > 0).length
-    return { tone: "good", text: `${drop}它接了一个换行：这首到这里结束。它写完的 ${done.length} 句，${found === 0 ? "诗集里一句也没有" : `诗集里原样有的 ${found} 句`}。` }
+    const how = s.added.at(-1)?.origin === "picked" ? "你替它选了换行" : "它接了一个换行"
+    return { tone: "good", text: `${drop}${how}，这首到这里结束。写完的 ${done.length} 句，${found === 0 ? "诗集里一句也没有" : `诗集里原样有的 ${found} 句`}。` }
   }
   if (!canGrow(play, ids)) return { tone: "neutral", text: `${drop}已经 ${MAX_POEM} 个字了，到这里为止。按「退一个字」或「重来」。` }
-  const last = lines(play, text).filter((l) => l.closed).at(-1)
-  const justClosed = last && last.end === Array.from(text).length - 1 && last.end > s.opening.text.length && s.added.length > 0
+  const last = done.at(-1)
+  const justClosed = last && last.end === ids.length - 1
   if (justClosed) {
     const where = last.found.length > 0 ? `诗集里原样有这一句，例如${poemName(play, last.found[0])}${last.found.length > 1 ? `，共 ${last.found.length} 首` : ""}。` : `诗集的 ${play.corpus.count} 首里没有这一句。`
     return { tone: drop ? "warn" : "neutral", text: `${drop}写完一句「${last.text}」：${where}` }
@@ -86,8 +87,7 @@ function Ready({ play }: { play: PlayModel }) {
   const rest = Math.max(0, 1 - top.reduce((a, c) => a + c.p, 0))
   const grow = canGrow(play, ids)
   const { text, ended } = poemText(play, ids)
-  const poemLines = lines(play, text)
-  const done = modelLines(play, text, opening.text.length)
+  const done = modelLines(play, text, opening.ids.length)
   const note = nextNote(play, { opening, added, mode })
 
   const stop = React.useCallback(() => {
@@ -144,8 +144,8 @@ function Ready({ play }: { play: PlayModel }) {
       <LabStage>
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <PoemGrid chars={chars} origins={shown} lines={poemLines} next={grow} ended={ended} label={`开头「${opening.text}」，现在是「${text}」`} />
-            <PoemLegend origins={shown} found={poemLines.some((l) => l.found.length > 0)} />
+            <PoemGrid chars={chars} origins={shown} lines={done} next={grow} ended={ended} label={`开头「${opening.text}」，现在是「${text}」`} />
+            <PoemLegend origins={shown} found={done.some((l) => l.found.length > 0)} />
           </div>
           {grow ? (
             <div className="flex flex-col gap-1">
@@ -158,7 +158,7 @@ function Ready({ play }: { play: PlayModel }) {
         </div>
       </LabStage>
       <LabControls columns={2}>
-        <ControlField label={`开头（最多 ${MAX_OPENING} 个字）`}>
+        <ControlField label={`开头（最多 ${MAX_OPENING} 个字符，空白跳过）`}>
           <div className="flex flex-col gap-2">
             <Input
               value={raw}
@@ -222,7 +222,7 @@ function Ready({ play }: { play: PlayModel }) {
       <LabReadouts>
         <Readout label="它接了" value={<span className="tabular">{added.filter((a) => a.origin === "model" && a.id !== play.nl).length} 个字</span>} sub={added.some((a) => a.origin === "picked" && a.id !== play.nl) ? `另有你替它挑的 ${added.filter((a) => a.origin === "picked" && a.id !== play.nl).length} 个` : undefined} />
         <Readout label="下一个字排第一的" value={grow ? <span className="tabular">「{charLabel(top[0].ch)}」{pct(top[0].p)}</span> : "—"} />
-        <Readout label="它写完的句子" value={<span className="tabular">{done.length} 句</span>} sub={`诗集里原样有的 ${done.filter((l) => l.found.length > 0).length} 句`} />
+        <Readout label="写完的句子" value={<span className="tabular">{done.length} 句</span>} sub={`诗集里原样有的 ${done.filter((l) => l.found.length > 0).length} 句`} />
       </LabReadouts>
       <LabNote tone={note.tone}>{note.text}</LabNote>
     </>

@@ -176,7 +176,7 @@ export function lines(play: PlayModel, text: string): Line[] {
   return out
 }
 
-/** Closed lines that have at least one character the model chose (not typed by the reader). */
+/** Closed lines with at least one added character before the closing punctuation. */
 export function modelLines(play: PlayModel, text: string, openingLength: number): Line[] {
   return lines(play, text).filter((l) => l.closed && l.end > openingLength)
 }

@@ -18,7 +18,7 @@
 
 | # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 语言模型：预测接下来的词的模型；更具体地说，给每个可能的下一个词一个概率，也就是给出下一个词的概率分布 | 定论 | SLP3 第 3 章开头：「A language model is a machine learning model that predicts upcoming words. More formally, a language model assigns a probability to each possible next word, or equivalently gives a probability distribution over possible next words.」 | 开 | 课文「给它开个头」、术语「语言模型」、小结 |
+| 1 | 语言模型用概率描述文本。逐步续写的模型给下一个单位分配概率，也可以给整段文本算概率。另有结合左右文预测被遮住位置的模型 | 定论 | SLP3 第 3 章开头同时说明下一个词和整句的概率。BERT 原论文 §3.1 说明预测被遮住的 token，输出位置经 softmax 在词表上分配概率。[BERT 原论文](https://aclanthology.org/N19-1423.pdf#page=4) | 开 | 课文「给它开个头」、术语「语言模型」、小结 |
 | 2 | 大语言模型生成文字：给一段开头，每一步生成下一个 token，连同自己已经生成的部分接着生成，直到规定的长度或生成出表示结束的 token | 定论 | HF 生成第一段：「A LLM is trained to generate the next word (token) given some initial text (prompt) along with its own generated outputs up to a predefined length or when it reaches an end-of-sequence (EOS) token.」 | 开 | 「往后学什么」、术语「语言模型」 |
 | 3 | token 不一定是一个字：常见的分词把文字切成介于词和字符之间的单位；GPT-2 用的是以字节为基础的 BPE，词表 50,257 个 | 定论 | HF 分词开头：「They split text into units between words and characters」；「Byte-level BPE」一节：「GPT-2 uses byte-level BPE with a vocabulary size of 50,257 (256 byte tokens + 50,000 merges + special end-of-text token).」 | 开 | 「往后学什么」（只点名，详讲在 `tokens/tokenization`） |
 | 4 | 「挑最高的」每一步选概率最高的那个（贪心）；「按概率抽」每一步按概率抽一个（多项式采样），输出更多样 | 定论 | HF 生成「Decoding strategy」：「greedy search, which selects the next most likely token」；「enable a multinomial sampling strategy to generate more diverse outputs」。本课代码 `play-model.ts` 的 `pick`：`greedy` 取最大的下标，`sample` 用引擎的 `categorical` 按概率抽 | 开 | 两个实验的「挑字的办法」、课文、小测 1、3 |
@@ -38,6 +38,8 @@
 | 18 | 模型的参数只在训练里改变：3290 首诗用来算梯度、更新参数，366 首留出诗只用来评估和选保留哪一步的参数（字表来自全部 3656 首）；页面接字只用参数，诗集事后用来核对句子。所以它在标点上的习惯是训练时从诗里学到的 | 定论 | 推导 A | 推导 | 课文「标点」一条 |
 | 19 | 页面上的每一步，字表里每个字都分到一个大于 0 的概率，全部加起来是 1 | 定论 | 引擎 `gpt.ts` 的 `nextTokenProbs` → `sampling.ts` 的 `nextTokenDistribution`，温度 1、不开 top-k/top-p 时就是 softmax（`softmaxRow`），softmax 的每一项是 $e^{z_i}/\sum_j e^{z_j} > 0$，和为 1（推导：分子都为正，分母是分子之和）。测试「gives every character a probability, together 1」在五个开头上逐项检查 | 开、推导 | 课文「给它开个头」、实验一的「其余」那一条 |
 | 20 | 「挑最高的」容易打转：从实验提供的五个开头各接一首，每首里都有字出现三次以上；从「春风」接出的是「春风吹白鹭，月月月中花。不知春风夜，不见春风雨。」 | 定论（这个模型上的观察） | 本课代码 `finishPoem(…, "greedy")`；测试「the sentences written by hand around them still hold」和「greedy poems from every opening on offer go round in circles」 | 开 | 「哪里会错」 |
+| 21 | 逐步生成也可能输出和训练文本完全相同的一段 | 定论（可能性） | Carlini 等在 GPT-2 的输出里核实了逐字相同的训练文本片段。实验二的默认批次见 N9。[Carlini 等原论文](https://www.usenix.org/system/files/sec21-carlini-extracting.pdf#page=3) | 开 | 小测 2 的解释 |
+| 22 | 本课模型的每层注意力有 4 个头，各算一套位置之间的权重 | 定论 | `gpt.ts` 的 `blockForward` 把 `nHead` 传给 `causalSelfAttention`，后者为每个头分别计算一组权重。Vaswani 等的原论文 §3.2.2 说明各头独立做注意力计算。[Transformer 原论文](https://arxiv.org/pdf/1706.03762#page=4) | 开 | `<Deeper>`「结构」 |
 
 写法提醒：
 
@@ -66,18 +68,18 @@
 | N6 | 「春风」后面排第一的「吹」，6.2% | `topCandidates(nextProbs(春风))` | 实验一的柱子和 `computeStats` |
 | N7 | 「挑最高的」从「春风」接出「春风吹白鹭，月月月中花。不知春风夜，不见春风雨。」；第一句「春风吹白鹭」诗集里没有；有字出现三次以上 | `finishPoem(…, "greedy")`、`lines` | 实验一按「挑最高的」「接完这首」后的画面；「the sentences written by hand…」 |
 | N8 | 「手机」不在诗集任何一首里；它后面排第一的「生」，2.1% | `inCorpus`；`topCandidates` | 「the prediction's opening is in no poem…」、实验一点「手机」后的柱子 |
-| N9 | 实验二打开时（「春风」，第 1 批，按概率抽）：10 首各不相同，写完 40 句，诗集里一句也没有；「挑最高的」10 首相同 | `manyPoems(…, 10, 1, …)`、`tenSummary` | 渲染实验二核对读数和每一行 |
+| N9 | 实验二接完默认批次（「春风」，第 1 批，按概率抽）：10 首各不相同，写完 40 句，诗集里原样有 0 句；「挑最高的」10 首相同 | `manyPoems(…, 10, 1, …)`、`tenSummary` | 渲染实验二核对读数和每一行 |
 | N10 | 不给开头写 100 首（种子 20261208）：81 首是完整的四句五言；写完 398 句，诗集里一句也没有 | `manyPoems(play, [], 100, 20261208, "sample")`、`QUATRAIN`、`modelLines` | `computeStats` |
 | N11 | 那 100 首里，前五个字都是汉字的 97 首，第五个字后面「，」的概率平均 96.2%；前三个字都是汉字的 99 首，第三个字后面平均 0.2%（筛选：`hanPrefixed`，一首只在它走到该位置、且前缀全是汉字时才算） | `commaAfter(hanPrefixed(…, k), k)` | `computeStats`；测试另断言前者大于后者的 50 倍 |
 | N12 | 那 100 首的每一步里，排第一的字的概率，中位数 5.8%（课文「排第一的字常常也只有百分之几」） | `medianTop` | 断言小于 10% |
-| N13 | 「春风」挑最高的接出的第二句是「月月月中花」（课文「有时语意接不上」的例子，读者自己能复现） | `lines(…)[1]` | `computeStats` 的 `startGreedyLine2` |
+| N13 | 「春风」挑最高的接出的第二句是「月月月中花」（课文「有时读起来不顺」的例子，读者自己能复现） | `lines(…)[1]` | `computeStats` 的 `startGreedyLine2` |
 
 ## 页面上的上限和体积（核查 #26 补）
 
 | # | 数 | 出处 |
 | --- | --- | --- |
-| P1 | 开头最多 10 个字（输入框也限 10 个字符；空白和字表外的字不算进开头，字表外的会提示） | `MAX_OPENING`、`readOpening` |
+| P1 | 输入框最多收 10 个字符，空白和字表外的字也占输入框名额，但会从生效的开头里跳过。方格显示实际开头，字表外的字另有提示 | `MAX_OPENING`、`readOpening`、`NextCharLab.tsx` 的输入框 |
 | P2 | 柱子只画前 8 个字，其余合成一条（不能点） | `TOP_K`（`NextCharLab.tsx`） |
 | P3 | 一首最多 30 个字（含开头），到了就停；实验二在那一行旁标「到 30 个字，停下了」 | `MAX_POEM` |
 | P4 | 两个下载文件共 1,751,273 字节，页面写「约 1.8 MB」 | 权重 1.35 MB + 诗集，`public/data/` 下实测 |
-| P5 | 「写完的句子」：至少有一个接上的字、又以逗号或句号收尾的句子；连续标点之间的空段不算句；你自己输入的整句不算，你替它挑的字算 | `lines`、`modelLines`、数值来源说明 |
+| P5 | 「写完的句子」以逗号或句号收尾，正文里至少有一个接上去的字，手点的也算。连续标点之间的空段、只补句末标点的句子都不计数。两个实验只在计入读数的句子里画线 | `lines`、`modelLines`、两个实验的图和读数 |

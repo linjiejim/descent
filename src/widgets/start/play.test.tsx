@@ -218,6 +218,11 @@ describe("给它开个头 (NextCharLab)", () => {
     expect(screen.getByRole("button", { name: `接「${PLAY_NUMBERS.novelTop}」，概率 ${PLAY_NUMBERS.novelTopP}` })).toBeTruthy()
     fireEvent.change(screen.getByRole("textbox", { name: "开头" }), { target: { value: "咖啡ab" } })
     expect(container.textContent).toContain("「咖啡ab」不在它能接的")
+    // The corpus has this line, but an opening and its closing mark alone do not count as a continuation.
+    fireEvent.change(screen.getByRole("textbox", { name: "开头" }), { target: { value: "床前看月光" } })
+    fireEvent.click(screen.getByRole("button", { name: /^接「，」/ }))
+    expect(screen.getByRole("img").querySelector("line")).toBeNull()
+    expect(container.textContent).toContain("诗集里原样有的 0 句")
     // empty opening: it starts a poem from nothing
     fireEvent.change(screen.getByRole("textbox", { name: "开头" }), { target: { value: "" } })
     expect(screen.getByRole("group", { name: "下一个字的概率" })).toBeTruthy()
