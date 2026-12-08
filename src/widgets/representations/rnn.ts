@@ -32,9 +32,11 @@ export const INPUT_GAIN = 0.25
 /** 同一套权重：W（16×16）和 U（16×8）。读多少个字都是这些，一个数不多。 */
 export const PARAMS = N_HIDDEN * N_HIDDEN + N_HIDDEN * N_EMBED
 
-/** 旋钮 g 的范围、起点（也是预测题问的那个 g）。 */
+/** 旋钮 g 的范围、起点。起点不是预测题问的 g（PREDICT_G），免得没押就先在读数里看到答案。 */
 export const G_RANGE = { min: 0.2, max: 2, step: 0.01 }
-export const G_DEFAULT = 1
+export const G_DEFAULT = 0.9
+/** 预测题问的 g。 */
+export const PREDICT_G = 1
 /** 「隔 10 步」「隔 30 步」：读数和目标里用的两个距离。 */
 export const NEAR = 10
 export const FAR = 30
@@ -159,20 +161,21 @@ export const perStep = (a: Analysis, d = FAR) => Math.pow(a.grad[d], 1 / d)
 // ── 画图和读数 ───────────────────────────────────────────────────────────────
 
 /** 图的纵轴（对数）下限、上限；比下限小的画在下限上。 */
-export const CURVE_Y = { min: 1e-6, max: 100 }
+export const CURVE_Y = { min: 1e-6, max: 1000 }
 export const floorY = (v: number) => (Number.isFinite(v) ? Math.max(v, CURVE_Y.min / 10) : CURVE_Y.max * 10)
 /** [隔几步, 值] 的点列。 */
 export const curve = (vals: number[]) => vals.map((v, d) => [d, floorY(v)] as const)
 
-/** 还剩多少：不到 0.01% 就说不到；1 以上说几倍。 */
+/** 还剩多少：不到 0.01% 就说不到；1 以上说几倍（两位小数，免得读数和闯关的门槛对不上）。 */
 export function fRemain(v: number): string {
   if (!Number.isFinite(v)) return "发散"
   if (v < 1e-4) return "不到 0.01%"
-  if (v < 0.995) {
+  if (v < 1) {
     const p = v * 100
-    return `${p >= 9.95 ? Math.round(p) : p >= 0.995 ? p.toFixed(1) : p.toFixed(2)}%`
+    if (p >= 99.5) return "99.9%"
+    return `${p >= 10 ? Math.round(p) : p >= 9.95 ? p.toFixed(2) : p >= 0.995 ? p.toFixed(1) : p.toFixed(2)}%`
   }
-  if (v < 10) return `${v.toFixed(1)} 倍`
+  if (v < 10) return `${v.toFixed(2)} 倍`
   return `${Math.round(v)} 倍`
 }
 /** 每一步乘几。 */
@@ -222,23 +225,28 @@ export const VANISH_UPTO = (() => {
   return best
 })()
 
-/** 实验下面那句话：现在是哪一种情况。 */
+/** 实验下面那句话：现在是哪一种情况。只报实测的读数，不下「能不能学」的结论。 */
 export function note(a: Analysis): { tone: "neutral" | "good" | "warn" | "bad"; text: string } {
   const gr = a.grad[FAR]
   const ke = a.kept[FAR]
   const g = fG(a.g)
   const j = judge(a)
-  if (gr > 1)
+  if (j.explode)
     return {
       tone: "bad",
-      text: `g = ${g}：隔 ${FAR} 步，回传信号是起点的 ${fRemain(gr)}，在变大。训练时误差往回传，越传越大，权重一更新就可能乱掉；读的时候第一个字的痕迹是 ${fRemain(ke)}，没有消失，但这个网络没有训练过，痕迹里装的什么没法读出来。`,
+      text: `g = ${g}：隔 ${FAR} 步，回传信号是起点的 ${fRemain(gr)}，到了闯关的 ${GOALS.explode} 倍门槛。如果真在训练时出现这样的放大，值得检查；这里没有训练。换字之后，状态差是 ${fRemain(ke)}：换字确实改变了状态，这里只量差别大小，能不能据此认出第一个字，要另做检验。`,
+    }
+  if (gr > 1)
+    return {
+      tone: "warn",
+      text: `g = ${g}：隔 ${FAR} 步，回传信号是起点的 ${fRemain(gr)}，略高于起点，还没到 ${GOALS.explode} 倍的闯关门槛。逐步看，曲线有升有降。`,
     }
   if (j.hold)
-    return { tone: "good", text: `g = ${g}：隔 ${FAR} 步，痕迹还剩 ${fRemain(ke)}，回传信号还剩 ${fRemain(gr)}。这一段 g 里，信号既没消失也没爆炸。` }
+    return { tone: "good", text: `g = ${g}：隔 ${FAR} 步，痕迹还剩 ${fRemain(ke)}，回传信号还剩 ${fRemain(gr)}，两项都在 ${GOALS.hold.lo * 100}% 到 ${GOALS.hold.hi * 100}% 的目标区间里。` }
   if (gr < GOALS.hold.lo)
     return {
       tone: "warn",
-      text: `g = ${g}：隔 ${FAR} 步，回传信号只剩 ${fRemain(gr)}，痕迹只剩 ${fRemain(ke)}。每一步平均只乘 ${fFactor(perStep(a))}，乘 ${FAR} 次就小得没法用来学习了。`,
+      text: `g = ${g}：隔 ${FAR} 步，回传信号只剩 ${fRemain(gr)}，痕迹只剩 ${fRemain(ke)}。每一步平均乘 ${fFactor(perStep(a))}。回传信号这么小，远处的梯度就很难让模型学到相隔这么远的联系。`,
     }
   return { tone: "neutral", text: `g = ${g}：隔 ${FAR} 步，痕迹还剩 ${fRemain(ke)}，回传信号还剩 ${fRemain(gr)}。` }
 }

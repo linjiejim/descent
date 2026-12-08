@@ -23,6 +23,9 @@ import timing from "./timing.json"
  * 3 沿时间展开          a chapter change (fade): the cell is copied from left to right, 床 前 看 月 … 少 → 沿时间展开
  *   (Term), 40 layers, all with the same W and U (the copies are tied together) → 误差 starts at the right end and an
  *   arrow runs back along the row to the left.
+ * (Revision: chapter 3's first copy is the chapter-2 cell kept on screen; chapter 4's arrow starts at the 31st character
+ *  and runs left; the g shown on the circle changes before the narration names it and goes back to 0.6 for 痕迹; the
+ *  swapped character's change runs right in the trace's colour; chapter 6 draws the lab's two charts side by side.)
  * 4 梯度消失和爆炸      carried by that arrow, which stays while the row of copies turns into the 40-column state
  *   strip (the real one, for the g on screen): 第一个字 and 隔 30 步 are marked → each step back is × W → g: a circle of
  *   16 arrows grown by the same factor in every direction (dashed: g = 1) → 0.6: the circle shrinks, the curve of
@@ -30,7 +33,7 @@ import timing from "./timing.json"
  *   changes, the curve for g = 2 climbs, 隔 30 步 reads 52 倍 → 梯度爆炸 (Term) → 痕迹 (the first character swapped) for
  *   g = 0.6, dashed → 没训练过的小网络.
  * 5 补救：门和裁剪       the chart gives way to two panels: 门 (bars of the g = 0.6 signal shrinking on the usual path,
- *   bars of the same height on a path through a gate: 示意) → LSTM (1997 paper) → 梯度裁剪: a gradient over the threshold
+ *   bars of the same height inside an original LSTM cell, a gate at each end: 示意) → LSTM (1997 paper) → 梯度裁剪: a gradient over the threshold
  *   cut back to it (示意), 只对付爆炸.
  * 6 接下来动手做什么     a chapter change (fade): the experiment's title, the two poems, 先押, the two curves (痕迹,
  *   回传信号; g = 0.7), the three goals, then 40 characters → 16 numbers and 下一节.
@@ -204,7 +207,9 @@ function ChapterOne({ t, b, still }: StageProps) {
         {n > 0 && n < 20.05 && <rect x={charX(Math.min(19, Math.floor(n))) - P_CW / 2} y={19.6} width={P_CW} height={0.45} fill={FG} opacity={o * shown} />}
         {/* 记着: the columns read so far, outlined; 有个地方: the whole strip */}
         <rect x={P_X0 - 0.3} y={STRIP_Y - 0.4} width={P_CW * 5 + 0.6} height={ROW_H * N_HIDDEN + 0.8} fill="none" stroke={FG} strokeWidth={0.28} rx={0.6} opacity={o * pulse(t, b.remember, 2.2)} />
-        <rect x={P_X0 - 0.6} y={STRIP_Y - 0.7} width={P_CW * 20 + 1.2} height={ROW_H * N_HIDDEN + 1.4} fill="none" stroke={WEIGHT} strokeWidth={0.3} rx={0.8} opacity={o * enter(t, b.place, 0.6)} />
+        <rect x={P_X0 - 0.6} y={STRIP_Y - 0.7} width={P_CW * 20 + 1.2} height={ROW_H * N_HIDDEN + 1.4} fill="none" stroke={MUTED} strokeWidth={0.2} strokeDasharray="0.9 0.7" rx={0.8} opacity={o * enter(t, b.place, 0.6)} />
+        {/* 隐状态: one column, the last one read (16 numbers) */}
+        <rect x={charX(19) - P_CW / 2 - 0.1} y={STRIP_Y - 0.4} width={P_CW + 0.2} height={ROW_H * N_HIDDEN + 0.8} fill="none" stroke={WEIGHT} strokeWidth={0.4} rx={0.4} opacity={o * enter(t, b.stateWord, 0.4)} />
         {/* the bracket of 16 numbers */}
         <g opacity={o * enter(t, b.sixteen, 0.5)} stroke={FG} strokeWidth={0.3} fill="none">
           <path d={`M${P_X0 + P_CW * 20 + 2} ${STRIP_Y}h1.2v${ROW_H * N_HIDDEN}h-1.2`} />
@@ -219,20 +224,20 @@ function ChapterOne({ t, b, still }: StageProps) {
         )
       })}
       <T x={P_X0} y={10.8} size={2.6} anchor="start" color={MUTED} o={o * enter(t, b.poem, 0.6)}>
-        李白《静夜思》，《全唐诗》的字句
+        李白《静夜思》（语料里的异文字句）
       </T>
       <T x={charX(2) - 0.4} y={45} size={2.6} color={FG} o={o * during(t, b.remember, b.place, 0.4, 0.3)}>
         前面读过的
       </T>
-      <T x={50} y={45} size={2.6} color={WEIGHT} weight={600} o={o * enter(t, b.place, 0.5)}>
-        一个存着读过内容的地方
+      <T x={34} y={43.8} size={2.6} color={MUTED} o={o * enter(t, b.place, 0.5)}>
+        前面各步的记录，一列一步
       </T>
-      <Term x={6.5} y={29} word="隐状态" gloss="一串数字" size={3.4} color={FG} o={o * enter(t, b.stateWord, 0.4)} scale={lerp(1.15, 1, spring(t, b.stateWord))} />
+      <Term x={79} y={43.8} word="隐状态" gloss="当前这一列：一串数字" size={3.4} color={WEIGHT} o={o * enter(t, b.stateWord, 0.4)} scale={lerp(1.15, 1, spring(t, b.stateWord))} />
       <T x={P_X0 + P_CW * 20 + 4.2} y={STRIP_Y + (ROW_H * N_HIDDEN) / 2} size={2.6} anchor="start" weight={600} color={FG} o={o * enter(t, b.sixteen, 0.5)}>
         16 个数
       </T>
       <T x={50} y={50.5} size={2.8} weight={600} color={FG} o={o * enter(t, b.fixedSize - 0.8, 0.5)} className="tabular">
-        <span style={{ opacity: 0.55 + 0.45 * pulse(t, b.fixedSize, 1.6) }}>不管句子多长：还是这 16 个数，大小不变</span>
+        <span style={{ opacity: 0.55 + 0.45 * pulse(t, b.fixedSize, 1.6) }}>在这个网络里，不管句子多长：还是这 16 个数，大小不变</span>
       </T>
       <T x={charX(19) + 1.8} y={10.8} size={2.4} anchor="end" color={MUTED} o={o * enter(t, b.update, 0.4)}>
         每读一个字，更新一次
@@ -308,26 +313,26 @@ function ChapterTwo({ t, b, still }: StageProps) {
       <T x={(BX.w0 + BX.w1) / 2} y={wy - 1.3} size={3.4} weight={600} color={WEIGHT} font="math" o={o * eW}>
         W
       </T>
-      <T x={(BX.w0 + BX.w1) / 2} y={wy + 2.8} size={2.4} color={MUTED} o={o * eW} className="tabular">
-        {FILM_NUMBERS.hidden} × {FILM_NUMBERS.hidden} 张表
+      <T x={(BX.w0 + BX.w1) / 2} y={BX.wy0 - 1.7} size={2.4} color={MUTED} o={o * eW} className="tabular">
+        {FILM_NUMBERS.hidden} 行 × {FILM_NUMBERS.hidden} 列
       </T>
       <T x={OLD_X + 4.5} y={uy - 3.7} size={3.4} weight={600} o={o * eWord}>
         {CHARS[DEMO_T]}
       </T>
       <T x={OLD_X + 4.5} y={uy + 3.6} size={2.4} color={MUTED} o={o * eWord}>
-        这个字的向量
+        字的向量
       </T>
       <T x={(BX.u0 + BX.u1) / 2} y={uy - 1.3} size={3.4} weight={600} color={WEIGHT} font="math" o={o * eWord}>
         U
       </T>
-      <T x={(BX.u0 + BX.u1) / 2} y={uy + 2.8} size={2.4} color={MUTED} o={o * eWord} className="tabular">
-        {FILM_NUMBERS.hidden} × {N_EMBED} 张表
+      <T x={(BX.u0 + BX.u1) / 2} y={BX.uy0 - 1.7} size={2.4} color={MUTED} o={o * eWord} className="tabular">
+        {FILM_NUMBERS.hidden} 行 × {N_EMBED} 列
       </T>
       <T x={SUM.x} y={SUM.y} size={3} weight={600} o={o * eAdd}>
         +
       </T>
       <T x={SUM.x - 3.6} y={SUM.y} size={2.4} anchor="end" color={MUTED} o={o * eAdd}>
-        加起来
+        按格加起来
       </T>
       <T x={(TANH.x0 + TANH.x1) / 2} y={midY} size={2.8} weight={600} o={o * eSquash}>
         tanh
@@ -373,9 +378,9 @@ const COPY_Y1 = 29.5
 const TOK = [CHARS[0], CHARS[1], CHARS[2], CHARS[3]]
 
 function ChapterThree({ t, b }: StageProps) {
-  const o = enter(t, b.unroll - 0.1, 0.4) * (1 - enter(t, b.ask - 0.2, 0.6))
+  const o = enter(t, b.unroll - 0.5, 0.4) * (1 - enter(t, b.ask - 0.2, 0.6))
   if (o <= 0.002) return null
-  const spreadAt = [b.spread + 0.1, b.spread + 0.5, b.spread + 0.9, b.spread + 1.3]
+  const spreadAt = [b.unroll - 0.4, b.spread + 0.5, b.spread + 0.9, b.spread + 1.3]
   const lastAt = b.spread + 2.1
   const tied = enter(t, b.allSame - 0.2, 0.6)
   const errP = clamp01((t - b.errorStart) / (b.backWord - b.errorStart + 0.6))
@@ -437,9 +442,9 @@ function ChapterThree({ t, b }: StageProps) {
         {SEQ_LEN} 层
       </T>
       <T x={50} y={COPY_Y1 + 13.6} size={2.6} weight={600} color={WEIGHT} o={o * tied}>
-        每一层的权重都相同
+        每层（每个字）的权重都相同
       </T>
-      <T x={LAST_X + 4} y={COPY_Y1 + 14.4} size={2.6} weight={600} color={BACK} anchor="end" o={o * enter(t, b.errorStart, 0.4)}>
+      <T x={LAST_X + 4} y={COPY_Y1 + 15.6} size={2.6} weight={600} color={BACK} anchor="end" o={o * enter(t, b.errorStart, 0.4)}>
         误差
       </T>
       <T x={50} y={COPY_Y1 + 20.2} size={2.6} color={BACK} o={o * enter(t, b.backWord - 0.4, 0.4)}>
@@ -457,8 +462,8 @@ function lerpColor(tie: number) {
 // ═════════════════════════════════════════════════════════════════════════════
 // chapter four: the strip, the circle, the chart
 const STRIP4 = { x0: 10, cw: 2, y0: 8.4, rh: 0.5 }
-const CH = { x0: 42, x1: 93, y0: 29, y1: 48 }
-const LOG = { lo: -6, hi: 2 }
+const CH = { x0: 42, x1: 93, y0: 28.5, y1: 43 }
+const LOG = { lo: -6, hi: 3 }
 const colX = (d: number) => STRIP4.x0 + STRIP4.cw * d
 const chX = (d: number) => CH.x0 + (d / (SEQ_LEN - 1)) * (CH.x1 - CH.x0)
 const chY = (v: number) => {
@@ -497,24 +502,30 @@ function ChapterFour({ t, b, still }: StageProps) {
   if (o <= 0.002) return null
   // which g is on screen: 1 until 「g 取零点六」, then 0.6, then 2
   const g = track(t, 1, [
-    { at: b.gdef + 3.3, dur: 0.1, to: 1 },
-    { at: b.g06 - 0.4, dur: 1.0, to: 0.6 },
-    { at: b.g2 - 0.4, dur: 1.2, to: 2 },
+    { at: b.g06 - 1.3, dur: 0.9, to: 0.6 },
+    { at: b.g2 - 1.3, dur: 1.0, to: 2 },
+    { at: b.swap - 0.9, dur: 0.9, to: 0.6 },
   ], still)
-  const stripSmall = enter(t, b.g06, 0.5) * (1 - enter(t, b.g2, 0.5))
-  const stripBig = enter(t, b.g2, 0.5)
+  // the number on the circle is the g being talked about: it changes before the narration says it
+  const gShown = t >= b.swap - 0.9 ? 0.6 : t >= b.g2 - 1.3 ? 2 : t >= b.g06 - 1.3 ? 0.6 : 1
+  const backTo06 = enter(t, b.swap - 0.4, 0.5)
+  const stripSmall = Math.max(enter(t, b.g06, 0.5) * (1 - enter(t, b.g2, 0.5)), backTo06)
+  const stripBig = enter(t, b.g2, 0.5) * (1 - backTo06)
   const stripBase = 1 - Math.max(stripSmall, stripBig)
   // the curve for 0.6 reaches d = 10 at 「隔十步」 and the end a few seconds later; the one for 2 reaches 30 at 「五十二倍」
   const dSmall = lerp(0, NEAR, clamp01((t - b.g06) / (b.ten - b.g06))) + lerp(0, SEQ_LEN - 1 - NEAR, clamp01((t - b.pct) / 3.5))
   const dBig = lerp(0, FAR, clamp01((t - b.g2) / (b.fifty2 - b.g2 + 0.3))) + lerp(0, SEQ_LEN - 1 - FAR, clamp01((t - b.fifty2 - 0.6) / 2.2))
-  const smallO = enter(t, b.g06, 0.4) * (1 - 0.65 * enter(t, b.g2, 0.5))
-  const bigO = enter(t, b.g2, 0.4)
+  const smallO = enter(t, b.g06, 0.4) * (1 - 0.65 * enter(t, b.g2, 0.5) * (1 - backTo06))
+  const bigO = enter(t, b.g2, 0.4) * (1 - 0.7 * enter(t, b.swap, 0.5))
   const kept = enter(t, b.swap, 0.4)
   const dKept = clamp01((t - b.swap) / 3.2) * (SEQ_LEN - 1)
   const chartO = enter(t, b.gdef - 0.2, 0.6)
   const arrowGlide = move(t, b.ask - 0.3, 1.0, still)
   const arrowY = lerp(COPY_Y1 + 17, 22.8, arrowGlide)
-  const arrowX1 = lerp(LAST_X + 4, colX(SEQ_LEN - 1) + STRIP4.cw, arrowGlide)
+  const arrowX1 = lerp(LAST_X + 4, colX(FAR) + STRIP4.cw, arrowGlide)
+  // 「换字往后」: the first character's change runs forward, to the right, in the trace's colour
+  const fwdO = enter(t, b.swap - 0.2, 0.5)
+  const fwdP = easeInOut(clamp01((t - b.swap) / 2.6))
   const arrowX2 = lerp(COPY_X[0] - 4, STRIP4.x0, arrowGlide)
   const eMult = enter(t, b.mult, 0.5)
   return (
@@ -528,7 +539,8 @@ function ChapterFour({ t, b, still }: StageProps) {
           {/* the first character and 30 steps on: ticks under the strip */}
           <path d={`M${colX(0) + 1} 17.2V18.4M${colX(FAR) + 1} 17.2V18.4`} stroke={FG} strokeWidth={0.3} opacity={enter(t, b.firstChar, 0.4)} />
           {/* the signal on its way back: the error's arrow, carried here from chapter three */}
-          <Arrow x1={arrowX1} y1={arrowY} x2={arrowX2} y2={arrowY} color={BACK} width={0.6} h={1.8} />
+          <Arrow x1={arrowX1} y1={arrowY} x2={arrowX2} y2={arrowY} color={BACK} width={0.6} h={1.8} o={1 - fwdO} />
+          <Arrow x1={colX(0)} y1={arrowY} x2={colX(FAR) + STRIP4.cw} y2={arrowY} color={KEPT} width={0.6} h={1.8} p={fwdP} o={fwdO} />
         </g>
         {/* the chart */}
         <g opacity={o * chartO}>
@@ -563,17 +575,20 @@ function ChapterFour({ t, b, still }: StageProps) {
         隔 30 步
       </T>
       <T x={50} y={25.2} size={2.6} weight={600} color={BACK} o={o * (enter(t, b.mult, 0.4) * (1 - enter(t, b.thirty - 0.1, 0.3)))}>
-        往回传，每走一步，乘一次 W
+        往回传，每走一步，乘一次这一步的变化率
       </T>
-      <T x={50} y={25.2} size={2.6} weight={600} color={BACK} o={o * enter(t, b.thirty - 0.1, 0.4)} className="tabular">
-        隔 30 步 = 乘 30 次 W
+      <T x={50} y={25.2} size={2.6} weight={600} color={BACK} o={o * enter(t, b.thirty - 0.1, 0.4) * (1 - enter(t, b.sigWord - 1.2, 0.4))} className="tabular">
+        隔 30 步 = 连乘 30 个变化率
+      </T>
+      <T x={63} y={25.2} size={2.4} weight={600} color={BACK} o={o * enter(t, b.sigWord - 1.2, 0.4)}>
+        变化率 = W 再加压缩的缩小；连乘的倍数叫回传信号
       </T>
       <T x={25} y={25.2} size={2.6} weight={600} color={FG} o={o * enter(t, b.remain, 0.4) * (1 - eMult)}>
         还剩多少？
       </T>
       {/* the circle's words */}
       <T x={CIRCLE.cx} y={47.6} size={2.6} weight={600} color={WEIGHT} o={o * enter(t, b.gName - 0.4, 0.4)} className="tabular" font="text">
-        g = {f(g)}
+        g = {f(gShown)}
       </T>
       <T x={CIRCLE.cx} y={27.4} size={2.4} color={MUTED} o={o * enter(t, b.sameFactor - 0.4, 0.4) * (1 - enter(t, b.small, 0.4))}>
         每个方向放大同样的倍数
@@ -581,8 +596,11 @@ function ChapterFour({ t, b, still }: StageProps) {
       <T x={CIRCLE.cx} y={27.4} size={2.4} color={MUTED} o={o * enter(t, b.small, 0.4) * (1 - enter(t, b.big, 0.4))}>
         每个方向都缩小
       </T>
-      <T x={CIRCLE.cx} y={27.4} size={2.4} color={MUTED} o={o * enter(t, b.big, 0.4)}>
+      <T x={CIRCLE.cx} y={27.4} size={2.4} color={MUTED} o={o * enter(t, b.big, 0.4) * (1 - backTo06)}>
         每个方向都放大
+      </T>
+      <T x={CIRCLE.cx} y={27.4} size={2.4} color={MUTED} o={o * backTo06}>
+        每个方向都缩小
       </T>
       <T x={7} y={52.4} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.untrained - 0.2, 0.5)}>
         没训练过的小网络
@@ -599,16 +617,19 @@ function ChapterFour({ t, b, still }: StageProps) {
         </T>
       ))}
       <T x={(CH.x0 + CH.x1) / 2} y={CH.y1 + 6.4} size={2.4} color={MUTED} o={o * chartO}>
-        隔了几步（回传的信号；虚线：和一步之隔一样）
+        隔了几步（回传信号；灰色虚线：1 倍，和起点一样）
+      </T>
+      <T x={(CH.x0 + CH.x1) / 2} y={CH.y1 + 9.6} size={2.4} color={FAINT} o={o * chartO}>
+        低于 10⁻⁶ 或高于 10³ 的值，画在图的底边或顶边
       </T>
       {/* the readings */}
       <T x={chX(NEAR) + 1.4} y={chY(A_SMALL.grad[NEAR]) - 2.6} size={3} weight={600} color={BACK} anchor="start" o={o * enter(t, b.pct, 0.4) * smallO * (1 - kept)} className="tabular">
         {fRemain(A_SMALL.grad[NEAR])}
       </T>
-      <T x={chX(FAR) - 1.4} y={chY(A_BIG.grad[FAR]) - 3} size={3} weight={600} color={BACK} anchor="end" o={o * enter(t, b.fifty2, 0.4) * bigO} className="tabular">
+      <T x={chX(FAR) - 1.4} y={chY(A_BIG.grad[FAR]) + 3.2} size={3} weight={600} color={BACK} anchor="end" o={o * enter(t, b.fifty2, 0.4) * bigO} className="tabular">
         {fRemain(A_BIG.grad[FAR])}
       </T>
-      <T x={chX(NEAR) - 1} y={chY(A_SMALL.grad[NEAR]) + 2.8} size={2.4} color={MUTED} anchor="end" o={o * enter(t, b.ten, 0.4) * smallO * (1 - kept)}>
+      <T x={chX(NEAR) + 1.4} y={chY(A_SMALL.grad[NEAR]) + 2.8} size={2.4} color={MUTED} anchor="start" o={o * enter(t, b.ten, 0.4) * smallO * (1 - kept)}>
         隔 10 步
       </T>
       <T x={chX(4)} y={chY(1e-5)} size={2.4} color={BACK} weight={600} anchor="start" o={o * enter(t, b.small, 0.4) * smallO}>
@@ -623,7 +644,7 @@ function ChapterFour({ t, b, still }: StageProps) {
       <T x={chX(15)} y={chY(10 ** -0.9) + 2.8} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.diff, 0.4)}>
         第一个字换掉后，状态的差别
       </T>
-      <T x={chX(29)} y={chY(10 ** -4.4)} size={2.8} weight={600} color={FG} o={o * enter(t, b.gone, 0.4)}>
+      <T x={chX(33)} y={chY(10 ** -4.8)} size={2.8} weight={600} color={FG} o={o * enter(t, b.gone, 0.4)}>
         隔得远，看不出来
       </T>
       <Term x={chX(28)} y={chY(10 ** -2.2)} word="梯度消失" size={3.6} color={FG} o={o * during(t, b.vanishWord, b.big + 0.2, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.vanishWord))} />
@@ -667,14 +688,18 @@ function ChapterFive({ t, b }: StageProps) {
           <Bars x0={8} y1={40} vals={viaGate} w={3.6} h={7.5} color={BACK} o={eGate} dx={5.6} />
           <path d="M7 40.3H46" stroke={MUTED} strokeWidth={0.2} opacity={eGate} />
           <g opacity={eGate}>
-            <circle cx={45.4} cy={36.5} r={1.5} fill="var(--background)" stroke={WEIGHT} strokeWidth={0.35} />
-            <path d="M45.4 34.6v-2.2M43.8 36.5h-1.6" stroke={WEIGHT} strokeWidth={0.35} />
+            {[4.6, 48.6].map((gx) => (
+              <g key={gx}>
+                <circle cx={gx} cy={36.5} r={1.5} fill="var(--background)" stroke={WEIGHT} strokeWidth={0.35} />
+                <path d={`M${gx} 34.6v-2.2`} stroke={WEIGHT} strokeWidth={0.35} />
+              </g>
+            ))}
           </g>
           {/* clipping: a gradient over the threshold, cut back to it */}
           <g opacity={eClip}>
             <path d={`M56 ${THR_Y}H94`} stroke={MUTED} strokeWidth={0.3} strokeDasharray="1.1 0.8" />
-            <rect x={60} y={BAR_BASE - 17} width={4} height={17} fill={BACK} opacity={0.35 * (1 - cut)} />
-            <rect x={60} y={BAR_BASE - lerp(17, BAR_BASE - THR_Y, cut)} width={4} height={lerp(17, BAR_BASE - THR_Y, cut)} fill={BACK} />
+            <rect x={60} y={BAR_BASE - 24} width={4} height={24} fill={BACK} opacity={0.35 * (1 - cut)} />
+            <rect x={60} y={BAR_BASE - lerp(24, BAR_BASE - THR_Y, cut)} width={4} height={lerp(24, BAR_BASE - THR_Y, cut)} fill={BACK} />
             <rect x={70} y={BAR_BASE - 8} width={4} height={8} fill={BACK} />
             <rect x={80} y={BAR_BASE - 3} width={4} height={3} fill={BACK} />
             <rect x={90} y={BAR_BASE - 0.8} width={4} height={0.8} fill={BACK} />
@@ -684,10 +709,10 @@ function ChapterFive({ t, b }: StageProps) {
       </Svg>
       <Term x={25} y={9.4} word="门" gloss="用乘法做的开关" size={4.2} o={o * enter(t, b.gateWord, 0.4)} scale={lerp(1.15, 1, spring(t, b.gateWord))} />
       <T x={8} y={30.4} size={2.4} anchor="start" color={MUTED} o={o * eUsual}>
-        普通的一步一步：g = 0.6 时回传的信号
+        普通的一步一步：g = 0.6 时的回传信号
       </T>
       <T x={8} y={43.6} size={2.4} anchor="start" color={MUTED} o={o * eGate}>
-        过一道门的通路：信号不被缩小（示意）
+        原始 LSTM 单元内，两端是门（示意）
       </T>
       <T x={8} y={48.6} size={2.8} anchor="start" weight={600} color={WEIGHT} o={o * enter(t, b.lstmWord - 0.2, 0.5)} className="tabular">
         长短期记忆（LSTM）· 1997
@@ -700,7 +725,7 @@ function ChapterFive({ t, b }: StageProps) {
         阈值
       </T>
       <T x={75} y={52.6} size={2.4} color={MUTED} o={o * eClip}>
-        示意：四个梯度的大小
+        示意：四次算出的梯度大小
       </T>
       <T x={75} y={20.5} size={2.8} weight={600} color={FG} o={o * enter(t, b.onlyExplode, 0.4)}>
         只对付爆炸，不管消失
@@ -711,31 +736,38 @@ function ChapterFive({ t, b }: StageProps) {
 
 // ═════════════════════════════════════════════════════════════════════════════
 // chapter six: what to do next
-const CARD = { x0: 60, x1: 94, y0: 15, y1: 37 }
-const cdX = (d: number) => CARD.x0 + (d / (SEQ_LEN - 1)) * (CARD.x1 - CARD.x0)
-const cdY = (v: number) => {
+const PANEL_Y = { y0: 15, y1: 35 }
+const PANELS = [
+  { x0: 55, x1: 73, label: "痕迹", color: KEPT },
+  { x0: 78, x1: 96, label: "回传信号", color: BACK },
+]
+const pdX = (p: { x0: number; x1: number }, d: number) => p.x0 + (d / (SEQ_LEN - 1)) * (p.x1 - p.x0)
+const pdY = (v: number) => {
   const k = clamp01((Math.log10(Math.max(v, 1e-12)) - LOG.lo) / (LOG.hi - LOG.lo))
-  return CARD.y1 - k * (CARD.y1 - CARD.y0)
+  return PANEL_Y.y1 - k * (PANEL_Y.y1 - PANEL_Y.y0)
 }
-function cardCurve(vals: number[]) {
-  return vals.map((v, d) => `${d === 0 ? "M" : "L"}${f(cdX(d))} ${f(cdY(v))}`).join("")
+function panelCurve(p: { x0: number; x1: number }, vals: number[]) {
+  return vals.map((v, d) => `${d === 0 ? "M" : "L"}${f(pdX(p, d))} ${f(pdY(v))}`).join("")
 }
 
 function ChapterSix({ t, b }: StageProps) {
   const o = enter(t, b.lab - 0.2, 0.6)
   if (o <= 0.002) return null
   const fin = enter(t, b.fixedNums - 0.6, 0.6)
-  const GOAL_Y = 40
+  const GOAL_Y = 36.8
   return (
     <>
       <Svg>
         <g opacity={o * (1 - fin)}>
-          <path d={`M${CARD.x0} ${CARD.y0}V${CARD.y1}H${CARD.x1}`} stroke={MUTED} strokeWidth={0.2} fill="none" opacity={enter(t, b.watch - 0.3, 0.5)} />
-          {[-4, -2, 0, 2].map((e) => (
-            <path key={e} d={`M${CARD.x0} ${f(cdY(Math.pow(10, e)))}H${CARD.x1}`} stroke={e === 0 ? FAINT : "var(--border)"} strokeWidth={0.14} opacity={enter(t, b.watch - 0.3, 0.5)} />
+          {PANELS.map((p, i) => (
+            <g key={p.label} opacity={enter(t, b.watch - 0.3, 0.5)}>
+              <path d={`M${p.x0} ${PANEL_Y.y0}V${PANEL_Y.y1}H${p.x1}`} stroke={MUTED} strokeWidth={0.2} fill="none" />
+              {[-4, -2, 0, 2].map((e) => (
+                <path key={e} d={`M${p.x0} ${f(pdY(Math.pow(10, e)))}H${p.x1}`} stroke={e === 0 ? FAINT : "var(--border)"} strokeWidth={e === 0 ? 0.22 : 0.14} strokeDasharray={e === 0 ? "0.8 0.8" : undefined} />
+              ))}
+              <path d={panelCurve(p, i === 0 ? A_CARD.kept : A_CARD.grad)} stroke={p.color} strokeWidth={0.5} fill="none" opacity={enter(t, i === 0 ? b.traceWord : b.backSignal, 0.4)} />
+            </g>
           ))}
-          <path d={cardCurve(A_CARD.kept)} stroke={KEPT} strokeWidth={0.7} strokeDasharray="1.4 0.9" fill="none" opacity={enter(t, b.traceWord, 0.4)} />
-          <path d={cardCurve(A_CARD.grad)} stroke={BACK} strokeWidth={0.5} fill="none" opacity={enter(t, b.backSignal, 0.4)} />
         </g>
         {/* 40 characters → 16 numbers */}
         <g opacity={o * fin}>
@@ -757,7 +789,7 @@ function ChapterSix({ t, b }: StageProps) {
         )),
       )}
       <T x={5} y={25.2} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.dragG, 0.4)}>
-        没训练过的小网络，读这两首；你拖放大倍数 g
+        没训练过的小网络；你拖放大倍数 g
       </T>
       <T x={5} y={30.8} size={2.8} anchor="start" weight={600} color={FG} o={o * enter(t, b.guess - 0.1, 0.4)}>
         先押一个结果，再动手
@@ -765,7 +797,7 @@ function ChapterSix({ t, b }: StageProps) {
       <T x={5} y={GOAL_Y - 0.2} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.g1 - 0.6, 0.4)}>
         三关：
       </T>
-      {["让回传信号消失", "让回传信号爆炸", "把信号留住"].map((g, i) => (
+      {["让回传信号消失", "让回传信号爆炸", "留住信号：痕迹和回传，两个读数都进区间"].map((g, i) => (
         <T key={g} x={5} y={GOAL_Y + 4.4 + i * 4.6} size={2.8} anchor="start" weight={600} color={FG} o={o * enter(t, [b.g1, b.g2b, b.g3][i] - 0.1, 0.4)}>
           <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
             {i + 1}
@@ -773,14 +805,18 @@ function ChapterSix({ t, b }: StageProps) {
           {g}
         </T>
       ))}
-      <T x={CARD.x0} y={CARD.y0 - 3.6} size={2.6} anchor="start" color={KEPT} weight={600} o={o * enter(t, b.traceWord, 0.4) * (1 - fin)}>
-        痕迹（虚线）
-      </T>
-      <T x={cdX(18)} y={CARD.y0 - 3.6} size={2.6} anchor="start" color={BACK} weight={600} o={o * enter(t, b.backSignal, 0.4) * (1 - fin)}>
-        回传信号
-      </T>
-      <T x={(CARD.x0 + CARD.x1) / 2} y={CARD.y1 + 3.4} size={2.4} color={MUTED} o={o * enter(t, b.watch, 0.4) * (1 - fin)}>
-        隔了几步（这里画的是 g = 0.7）
+      {PANELS.map((p, i) => (
+        <React.Fragment key={p.label}>
+          <T x={p.x0} y={PANEL_Y.y0 - 3} size={2.6} anchor="start" color={p.color} weight={600} o={o * enter(t, i === 0 ? b.traceWord : b.backSignal, 0.4) * (1 - fin)}>
+            {p.label}
+          </T>
+          <T x={p.x1} y={pdY(1) - 1.6} size={2.4} anchor="end" color={FAINT} o={o * enter(t, b.watch, 0.4) * (1 - fin)}>
+            1 倍
+          </T>
+        </React.Fragment>
+      ))}
+      <T x={76} y={PANEL_Y.y1 + 3.4} size={2.4} color={MUTED} o={o * enter(t, b.watch, 0.4) * (1 - fin)}>
+        隔了几步（两张图，这里画的是 g = 0.7）
       </T>
       <T x={79} y={36} size={2.6} weight={600} color={FG} o={o * fin} anchor="start">
         {SEQ_LEN} 个字
@@ -788,10 +824,10 @@ function ChapterSix({ t, b }: StageProps) {
       <T x={79} y={39.6} size={2.6} weight={600} color={FG} o={o * fin} anchor="start">
         还是这 {N_HIDDEN} 个数
       </T>
-      <T x={76} y={48.4} size={2.6} weight={600} color={WEIGHT} o={o * enter(t, b.nextLesson - 0.2, 0.5)}>
+      <T x={80} y={48.4} size={2.6} weight={600} color={WEIGHT} o={o * enter(t, b.nextLesson - 0.2, 0.5)}>
         下一节：一个固定大小的向量
       </T>
-      <T x={76} y={51.6} size={2.6} weight={600} color={WEIGHT} o={o * enter(t, b.nextLesson - 0.2, 0.5)}>
+      <T x={80} y={51.6} size={2.6} weight={600} color={WEIGHT} o={o * enter(t, b.nextLesson - 0.2, 0.5)}>
         装得下一句话吗
       </T>
     </>

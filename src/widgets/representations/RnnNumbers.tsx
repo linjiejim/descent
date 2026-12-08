@@ -1,4 +1,4 @@
-import { FAR, G_DEFAULT, GOALS, HOLD_WINDOW, EXPLODE_FROM, VANISH_UPTO, NEAR, PARAMS, N_EMBED, N_HIDDEN, SEQ_LEN, analyze, fG, fRemain, perStep } from "./rnn"
+import { FAR, PREDICT_G, GOALS, HOLD_WINDOW, EXPLODE_FROM, VANISH_UPTO, NEAR, PARAMS, N_EMBED, N_HIDDEN, SEQ_LEN, analyze, fG, fRemain, perStep } from "./rnn"
 
 /*
  * Numbers the lesson text quotes, rendered from the same functions as the experiment and the film, so the prose cannot
@@ -9,7 +9,7 @@ let cache: Record<string, string> | null = null
 
 function values(): Record<string, string> {
   if (cache) return cache
-  const a = analyze(G_DEFAULT)
+  const a = analyze(PREDICT_G)
   const BIG_G = 1.6
   cache = {
     params: String(PARAMS),
@@ -21,10 +21,11 @@ function values(): Record<string, string> {
     near: String(NEAR),
     far: String(FAR),
     // the prediction: g = 1
-    predictG: fG(G_DEFAULT),
+    predictG: fG(PREDICT_G),
     predictFar: fRemain(a.grad[FAR]),
     predictNear: fRemain(a.grad[NEAR]),
     predictStep: perStep(a, FAR).toFixed(2),
+    predictStepFine: perStep(a, FAR).toFixed(3),
     predictKeptFar: fRemain(a.kept[FAR]),
     // the last quiz: a g past the line
     bigG: fG(BIG_G),

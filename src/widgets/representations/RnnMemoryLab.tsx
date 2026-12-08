@@ -75,25 +75,25 @@ export function RnnMemoryLab() {
       text: `让回传信号消失：隔 ${FAR} 步，回传信号剩不到 ${GOALS.vanish * 100}%`,
       met: j.vanish,
       status: `现在 ${fRemain(a.grad[FAR])}`,
-      hint: "g 往小拖：每一步乘的数小于 1，乘 30 次就几乎没有了。",
+      hint: `g 往小拖，盯住「回传，隔 ${FAR} 步」这个读数，要降到 ${GOALS.vanish * 100}% 以下。每一步只缩一点不够，要缩得足够多。`,
     },
     {
       id: "explode",
-      text: `让回传信号爆炸：隔 ${FAR} 步，回传信号是起点的 ${GOALS.explode} 倍以上`,
+      text: `让回传信号爆炸（这里把 ${GOALS.explode} 倍当门槛）：隔 ${FAR} 步，回传信号是起点的 ${GOALS.explode} 倍以上`,
       met: j.explode,
       status: `现在 ${fRemain(a.grad[FAR])}`,
-      hint: "g 往大拖。只比 1 大一点还不够：看回传信号那条线什么时候开始往上走。",
+      hint: `g 往大拖，盯住「回传，隔 ${FAR} 步」这个读数，要到 ${GOALS.explode} 倍。曲线开始往上走还不够。`,
     },
     {
       id: "hold",
       text: `留住信号：隔 ${FAR} 步，痕迹和回传信号都在起点的 ${GOALS.hold.lo * 100}% 到 ${GOALS.hold.hi * 100}% 之间`,
       met: j.hold,
       status: `现在 痕迹 ${fRemain(a.kept[FAR])}，回传 ${fRemain(a.grad[FAR])}`,
-      hint: "这一段很窄，用键盘方向键一格一格挪。它不在 g = 1 那里：先看 g = 1 时两条线是不是还在掉。",
+      hint: `两个读数要同时落在区间里：「痕迹，隔 ${FAR} 步」和「回传，隔 ${FAR} 步」。这一段很窄，用键盘方向键一格一格挪。g = 1 时回传读数已经低于 ${GOALS.hold.lo * 100}%。`,
     },
   ]
 
-  const yAxis = { min: CURVE_Y.min, max: CURVE_Y.max, log: true, ticks: TICKS, format: fTick, label: "还剩多少（对数刻度）" }
+  const yAxis = { min: CURVE_Y.min, max: CURVE_Y.max, log: true, ticks: TICKS, format: fTick, label: "还剩多少（对数刻度，1 = 起点，即 100%）" }
   const xAxis = { min: 0, max: SEQ_LEN - 1, ticks: [0, 10, 20, 30, 39], label: "隔了几步" }
   const marks = [{ x: NEAR }, { x: FAR }]
 
@@ -133,7 +133,7 @@ export function RnnMemoryLab() {
                 series={[{ points: curve(a.kept), label: "痕迹", color: KEPT_C }]}
                 lines={[{ y: 1, label: "1 倍" }, ...marks]}
               />
-              <figcaption className="mt-1 text-caption text-muted-foreground">痕迹：把第一个字换成别的字，状态差多少，相对刚读完那一步</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">痕迹：把第一个字换成别的字，状态差多少，相对隔 0 步的起点；低于 10⁻⁶ 的部分画在图外，读数里有</figcaption>
             </figure>
             <figure className="m-0 min-w-0">
               <Plot
@@ -148,9 +148,10 @@ export function RnnMemoryLab() {
                 ]}
                 lines={[{ y: 1, label: "1 倍" }, ...marks]}
               />
-              <figcaption className="mt-1 text-caption text-muted-foreground">回传信号：训练时误差往回传，隔这么远还剩多少，相对一步之隔</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">回传信号：往回传隔这么远，梯度被放大或缩小的倍数（状态之间的平均，不对应哪一次训练），相对隔 0 步的起点</figcaption>
             </figure>
           </div>
+          <p className="m-0 text-caption text-muted-foreground">横轴：0 = 刚读完第 1 个字，30 = 刚读完第 31 个字。纵轴：1 = 起点，也就是 100%。</p>
         </div>
       </LabStage>
       <LabControls columns={1}>
@@ -161,7 +162,7 @@ export function RnnMemoryLab() {
         <Readout label={`痕迹，隔 ${FAR} 步`} value={fRemain(a.kept[FAR])} color={KEPT_C} />
         <Readout label={`回传，隔 ${NEAR} 步`} value={fRemain(a.grad[NEAR])} color={GRAD_C} />
         <Readout label={`回传，隔 ${FAR} 步`} value={fRemain(a.grad[FAR])} color={GRAD_C} />
-        <Readout label={`回传，隔 ${FAR} 步，每一步平均乘`} value={fFactor(perStep(a))} sub="几何平均：隔 30 步的回传信号开 30 次方" />
+        <Readout label={`回传，隔 ${FAR} 步，每一步平均乘`} value={fFactor(perStep(a))} sub="隔 30 步的倍数取 30 次方根：每步乘 0.5，乘 3 次是 0.125" />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>
       <Challenge id={CHALLENGE_ID} onRestart={() => setG(G_DEFAULT)} goals={goals} />

@@ -76,7 +76,7 @@ describe("循环网络 film: the numbers on screen are the model's", () => {
     expect(FAR).toBe(30)
     expect(FILM_NUMBERS.len).toBe(40)
     expect(line("mult").caption).toContain("30 步")
-    expect(line("mult").caption).toContain("30 次")
+    expect(line("mult").caption).toContain("30 个")
     expect(line("deep").caption).toContain("40 层")
     expect(line("lab").caption).toContain("40 个字")
     expect(read(netAt(1), CHARS)).toHaveLength(40)

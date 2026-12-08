@@ -21,10 +21,12 @@ import {
   NEAR,
   PARAMS,
   POEMS,
+  PREDICT_G,
   Q_MATRIX,
   SEQ_LEN,
   VANISH_UPTO,
   analyze,
+  CURVE_Y,
   curve,
   fRemain,
   firstCharDiff,
@@ -161,9 +163,11 @@ describe("the two curves", () => {
 })
 
 describe("the prediction: g = 1", () => {
-  const a = analyze(G_DEFAULT)
-  it("the experiment opens at the question's g, and at 30 steps about 1% is left: the third option", () => {
-    expect(G_DEFAULT).toBe(1)
+  const a = analyze(PREDICT_G)
+  it("the question's g is 1, the experiment opens somewhere else (no answer in the readouts before the bet), and at 30 steps about 1% is left: the third option", () => {
+    expect(PREDICT_G).toBe(1)
+    expect(G_DEFAULT).not.toBe(PREDICT_G)
+    expect(rnnValue("predictG")).toBe("1.00")
     expect(fRemain(a.grad[FAR])).toBe("1.1%")
     expect(rnnValue("predictFar")).toBe("1.1%")
     // the options: ~100%, ~half, ~1%, below 0.01%: only the third fits
@@ -175,6 +179,9 @@ describe("the prediction: g = 1", () => {
     expect(rnnValue("predictStep")).toBe("0.86")
     expect(Math.pow(0.86, 30)).toBeGreaterThan(0.0105)
     expect(Math.pow(0.86, 30)).toBeLessThan(0.0115)
+    // the unrounded per-step factor gives the reading itself
+    expect(rnnValue("predictStepFine")).toBe("0.861")
+    expect(Math.pow(perStep(a), FAR)).toBeCloseTo(a.grad[FAR], 12)
   })
   it("with g = 1 every step still shrinks: only tanh's slope can do that (the matrix keeps length)", () => {
     for (let d = 1; d < SEQ_LEN; d++) expect(a.grad[d]).toBeLessThan(a.grad[d - 1])
@@ -209,6 +216,16 @@ describe("the goals", () => {
     expect(EXPLODE_FROM).toBeGreaterThan(HOLD_WINDOW.hi - 0.2)
     expect(analyze(EXPLODE_FROM! - 0.01).grad[FAR]).toBeLessThan(GOALS.explode)
   })
+  it("a reading never shows the goal's threshold when the goal is not met (1.54 is not 2.0 times)", () => {
+    expect(fRemain(analyze(1.54).grad[FAR])).toBe("1.97 倍")
+    expect(judge(analyze(1.54)).explode).toBe(false)
+    expect(fRemain(analyze(1.48).grad[FAR])).toBe("1.03 倍")
+    expect(fRemain(analyze(1.55).grad[FAR])).toBe("2.26 倍")
+    expect(fRemain(0.0998)).toBe("9.98%")
+  })
+  it("the chart's ceiling holds every value on the slider", () => {
+    for (const g of grid()) for (const v of [...analyze(g).kept, ...analyze(g).grad]) expect(v).toBeLessThan(CURVE_Y.max)
+  })
   it("vanishing and exploding are never both true, and 'hold' excludes both", () => {
     for (const g of grid()) {
       const j = judge(analyze(g))
@@ -216,10 +233,10 @@ describe("the goals", () => {
       if (j.hold) expect(j.vanish || j.explode).toBe(false)
     }
   })
-  it("the last quiz's g (1.6): the trace is 1.3 times, the recall signal 4.1 times; grows past 1", () => {
+  it("the last quiz's g (1.6): the trace is 1.35 times, the recall signal 4.15 times; grows past 1", () => {
     expect(rnnValue("bigG")).toBe("1.60")
-    expect(rnnValue("bigKept")).toBe("1.3 倍")
-    expect(rnnValue("bigGrad")).toBe("4.1 倍")
+    expect(rnnValue("bigKept")).toBe("1.35 倍")
+    expect(rnnValue("bigGrad")).toBe("4.15 倍")
   })
 })
 
@@ -229,7 +246,7 @@ describe("the words on the page", () => {
     expect(fRemain(0.0098)).toBe("0.98%")
     expect(fRemain(0.00031)).toBe("0.03%")
     expect(fRemain(1e-6)).toBe("不到 0.01%")
-    expect(fRemain(1.02)).toBe("1.0 倍")
+    expect(fRemain(1.02)).toBe("1.02 倍")
     expect(fRemain(52.4)).toBe("52 倍")
     expect(fRemain(Number.NaN)).toBe("发散")
     expect(fTick(1e-4)).toBe("10⁻⁴")
@@ -247,7 +264,7 @@ describe("the words on the page", () => {
   })
   it("the lab renders, and the slider moves the readouts", () => {
     render(<RnnMemoryLab />)
-    expect(screen.getAllByText(/1\.1%/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/0\.1[12]%/).length).toBeGreaterThan(0)
     const slider = screen.getByRole("slider")
     fireEvent.change(slider, { target: { value: String(G_RANGE.max) } })
     expect(document.body.textContent).not.toMatch(/NaN|undefined|Infinity/)
