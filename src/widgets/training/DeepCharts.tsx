@@ -12,7 +12,7 @@ function LayerPlot({ values, color, label, ariaLabel }: { values: number[]; colo
       height={132}
       hover={false}
       ariaLabel={ariaLabel}
-      x={{ min: 1, max: Math.max(2, n), label: "第几层", ticks: n >= 40 ? [1, 10, 20, 30, 40, n] : n >= 20 ? [1, 5, 10, 15, n] : [1, 5, n] }}
+      x={{ min: 1, max: Math.max(2, n), label: "第几个隐藏层", ticks: n >= 40 ? [1, 10, 20, 30, 40, n] : n >= 20 ? [1, 5, 10, 15, n] : [1, 5, n] }}
       y={{ ...RATIO_AXIS, log: true, ticks: [...RATIO_AXIS.ticks], format: fTick }}
       series={[{ points, color, label }]}
       lines={[{ y: 1 }]}
@@ -30,6 +30,7 @@ export function CheckupPlots({ c }: { c: Checkup }) {
   const first = c.gradRel[0]
   return (
     <div className="@container">
+      <p className="mb-1 text-caption text-muted-foreground">纵轴只画到 1e-6 到 1e6，超出的点画在上下边线上，图下的数字是真值。</p>
       <div className="grid gap-4 @[34rem]:grid-cols-2">
         <figure className="m-0 min-w-0">
           <LayerPlot

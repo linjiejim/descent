@@ -40,9 +40,9 @@ export function rescueNote(opts: { record: RecordId; settings: Settings; status:
   const last = finalLoss(losses, diverged)
   if (last < GOAL_LOSS)
     return diff.length === 1
-      ? { tone: "good", text: `救活了：${STEPS} 步，最后一步的损失 ${fLoss(last)}，低于 ${GOAL_LOSS}。${diffText}` }
-      : { tone: "good", text: `救活了，但改了 ${diff.length} 处：${STEPS} 步，最后一步的损失 ${fLoss(last)}。${diffText}闯关要求只改一项。` }
-  return { tone: "warn", text: `没救活：${STEPS} 步，最后一步的损失 还是 ${fLoss(last)}。${diffText}` }
+      ? { tone: "good", text: `损失达标：第 ${STEPS} 步的损失 ${fLoss(last)}，低于 ${GOAL_LOSS}。${diffText}` }
+      : { tone: "warn", text: `损失达标，但改了 ${diff.length} 处：第 ${STEPS} 步的损失 ${fLoss(last)}。${diffText}本关需要只改一项。` }
+  return { tone: "warn", text: `没达标：第 ${STEPS} 步的损失 ${fLoss(last)}，没有低于 ${GOAL_LOSS}。${diffText}` }
 }
 
 const fLoss = (v: number) => (!Number.isFinite(v) ? "不是数" : v >= 100 ? v.toExponential(1).replace("e+", "e") : v < 0.001 ? v.toExponential(1) : v.toPrecision(3))
@@ -84,28 +84,28 @@ export function RescueLab() {
   const j = judge(started, run.losses, run.diverged, done)
   const last = run.losses.length ? run.losses[run.losses.length - 1] : null
   const n = rescueNote({ record: id, settings: s, status: run.status, losses: run.losses, diverged: run.diverged })
-  const statusFor = (rid: RecordId) => (started?.id === rid && done ? (run.diverged ? "这一次发散了" : `这一次最后的 loss ${fLoss(finalLoss(run.losses, run.diverged))}，改了 ${changes(RECORDS[rid], started.settings).length} 项`) : "还没有救活的一次")
+  const statusFor = (rid: RecordId) => (started?.id === rid && done ? (run.diverged ? "这一次发散了" : `这一次第 400 步的损失 ${fLoss(finalLoss(run.losses, run.diverged))}，改了 ${changes(RECORDS[rid], started.settings).length} 项`) : "还没有救活的一次")
 
   const goals: Goal[] = [
-    { id: "one", text: `救活记录一：只改一项设置，训练 ${STEPS} 步，最后一步的损失低于 ${GOAL_LOSS}`, met: j.one, status: statusFor("one"), hint: "先看记录一的体检：第 20 层的输出只有第 1 层的几万分之一。每层乘的数小于 1。有两项设置能把它拉回来。" },
-    { id: "two", text: `救活记录二：只改一项设置，同样的要求`, met: j.two, status: statusFor("two"), hint: "记录二的体检是反过来的：越传越大。和记录一的毛病是同一类，药也是那两项里的一项。" },
-    { id: "three", text: `救活记录三：只改一项设置，同样的要求`, met: j.three, status: statusFor("three"), hint: "记录三的体检大小正常，标准差和归一化都不缺。改标准差救不了它。再看三项设置里，哪一项它还没有。" },
+    { id: "one", text: `救活记录一：只改一项设置，最多训练 ${STEPS} 步，第 ${STEPS} 步的损失低于 ${GOAL_LOSS}`, met: j.one, status: statusFor("one"), hint: "先看记录一的体检：第 20 层的输出只有第 1 层的几万分之一，梯度也是越往前越小。有两项设置能把它拉回来。" },
+    { id: "two", text: `救活记录二：只改一项设置，第 ${STEPS} 步的损失低于 ${GOAL_LOSS}`, met: j.two, status: statusFor("two"), hint: "记录二的体检是反过来的：越传越大。毛病和记录一相反，但这次也有一项设置能把它拉回来，也在上面那两项里。" },
+    { id: "three", text: `救活记录三：只改一项设置，第 ${STEPS} 步的损失低于 ${GOAL_LOSS}`, met: j.three, status: statusFor("three"), hint: "记录三的首尾比值不极端，标准差和归一化都已经有了。我们试过把标准差改成 0.10 和 0.50，第 400 步的损失还是 0.69 上下。再看三项设置里，哪一项它还没有。" },
   ]
 
   const running = run.status === "running"
   return (
     <Lab
       title="救一份记录"
-      hint="先在体检里看毛病在哪，改设置，再点「训练」。虚线是这份记录原来的损失曲线，实线是你这一次的。"
+      hint="先在体检里看毛病在哪，改设置，再点「训练」。灰色虚线是这份记录原来的损失曲线，实线是你这一次的。"
       onReset={restore}
-      actions={<Source kind="live" detail={`你点「训练」之后的每一步都在浏览器里当场算：普通的梯度下降，学习率 0.05，${STEPS} 步，每步用全部 128 个点，种子固定。虚线是这份记录原来的曲线，用同一份代码事先算好存下（scripts/data/training/deep-nets.ts），测试里会重训一遍核对。`} />}
+      actions={<Source kind="live" detail={`你点「训练」之后的每一步都在浏览器里当场算：普通的梯度下降，学习率 0.05，最多 ${STEPS} 步（每步记下的损失是更新之前的），每步用全部 128 个点，种子固定。虚线是这份记录原来的曲线，用同一份代码事先算好存下（scripts/data/training/deep-nets.ts），测试里会重训一遍核对。`} />}
     >
       <LabStage>
         <div className="@container">
           <figure className="m-0 min-w-0">
             <LossPlot record={recorded.losses} mine={run.losses} recordLabel={`${rec.label}原来的曲线`} />
             <figcaption className="mt-1 text-caption text-muted-foreground">
-              损失（纵轴是对数刻度）。下面的虚线是目标 {GOAL_LOSS}；上面的 0.693，是对每个点都说五五开的模型的损失。
+              损失（纵轴是对数刻度）。灰色虚线是这份记录原来的曲线，实线是你这一次的；横线 {GOAL_LOSS} 是目标，0.693 是对每个点都说五五开的模型的损失。超出纵轴的点画在上边线，不是数的点不画（曲线在那一步断掉）。
             </figcaption>
           </figure>
           <div className="mt-4">
@@ -117,7 +117,7 @@ export function RescueLab() {
         <ControlField label="记录" className="col-span-full">
           <Segmented aria-label="记录" size="sm" value={id} onValueChange={(v) => pick(v as RecordId)} options={RECORD_IDS.map((r) => ({ value: r, label: RECORDS[r].label }))} />
         </ControlField>
-        <SliderField label="每层权重的标准差" value={s.std} onChange={(std) => edit({ std })} min={STD_RANGE.min} max={STD_RANGE.max} step={STD_RANGE.step} format={std2} color={trace.weights} />
+        <SliderField label="隐藏层权重的标准差" value={s.std} onChange={(std) => edit({ std })} min={STD_RANGE.min} max={STD_RANGE.max} step={STD_RANGE.step} format={std2} color={trace.weights} />
         <SwitchField label="归一化" checked={s.norm} onChange={(norm) => edit({ norm })} />
         <SwitchField label="残差连接" checked={s.residual} onChange={(residual) => edit({ residual })} />
         <ControlField label="训练" className="col-span-full">

@@ -1,6 +1,6 @@
 /**
  * The model behind the lesson training/deep-nets (深了为什么难训): a deep, narrow network of identical layers,
- * trained with plain gradient descent on two rings of points, built from the course engine's own ops so every
+ * trained with plain gradient descent on an inner disc and an outer ring of points, built from the course engine's own ops so every
  * number the lesson shows is computed, here or in the reader's browser.
  *
  *   input (x, y) → Linear 2→32 → ReLU → [ hidden layer ] × depth → Linear 32→1 → score (bceWithLogits)
@@ -24,7 +24,7 @@ import { SGD, add, bceWithLogits, circles, layerNorm, linear, param, relu, rng, 
 export const WIDTH = 32
 /** The std that keeps a ReLU layer's output the same size as its input, on average, at the start: √(2 / inputs). */
 export const HE_STD = Math.sqrt(2 / WIDTH)
-/** The two rings: 128 points, half inside (label 1), half on the outer ring (label 0). */
+/** The data: 128 points, half in the noisy inner disc (label 1), half on the noisy outer ring (label 0); label = index mod 2. */
 export const DATA_RECIPE = { n: 128, noise: 0.05, seed: 7 } as const
 /** Plain gradient descent on the whole set every step: parameter ← parameter − LR × gradient. */
 export const LR = 0.05
@@ -37,8 +37,11 @@ export const GOAL_LOSS = 0.1
 export const CHANCE_LOSS = Math.log(2)
 /** The std slider. */
 export const STD_RANGE = { min: 0.05, max: 0.8, step: 0.01 } as const
-/** The checkup (开训前体检) runs one forward and backward pass on every fourth point: 32 of the 128. */
-export const CHECKUP_EVERY = 4
+/**
+ * The checkup (开训前体检) runs one forward and backward pass on 32 of the 128 points, 16 of each class: the points
+ * whose index mod 8 is 0 (label 0, outer ring) or 1 (label 1, inner disc).
+ */
+export const CHECKUP_MOD = 8
 
 export interface Settings {
   /** hidden 32→32 layers */
@@ -63,7 +66,7 @@ export interface RecordDef extends Settings {
 export const RECORDS: Record<RecordId, RecordDef> = {
   one: { id: "one", label: "记录一", symptom: "20 层，损失几乎不动", depth: 20, std: 0.15, norm: false, residual: false },
   two: { id: "two", label: "记录二", symptom: "20 层，损失发散", depth: 20, std: 0.4, norm: false, residual: false },
-  three: { id: "three", label: "记录三", symptom: "50 层，损失降不下去", depth: 50, std: HE_STD, norm: true, residual: false },
+  three: { id: "three", label: "记录三", symptom: "50 层，损失降不到 0.1", depth: 50, std: HE_STD, norm: true, residual: false },
 }
 export const RECORD_IDS: RecordId[] = ["one", "two", "three"]
 /** The depths the checkup lets you pick. */
@@ -71,11 +74,11 @@ export const DEPTHS = [10, 20, 50] as const
 
 let dataCache: { X: Tensor; y: number[]; checkX: Tensor; checkY: number[] } | null = null
 
-/** The two rings, and the 32 of them the checkup uses. */
+/** The data, and the 32 points (16 per class) the checkup uses. */
 export function dataset() {
   if (dataCache) return dataCache
   const { points, labels } = circles(DATA_RECIPE.n, DATA_RECIPE.noise, rng(DATA_RECIPE.seed))
-  const pick = points.map((_, i) => i).filter((i) => i % CHECKUP_EVERY === 0)
+  const pick = points.map((_, i) => i).filter((i) => i % CHECKUP_MOD < 2)
   dataCache = {
     X: tensor(points.flat(), [points.length, 2]),
     y: labels,

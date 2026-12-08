@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import {
-  CASES, CHECKUP_CASES, GOAL_LOSS, HE_STD, RECORDS, RECORD_IDS, STD_RANGE, STEPS, WIDTH, changes, checkup, finalLoss, layerFactor, rescued, train, type Settings,
+  CASES, CHECKUP_CASES, dataPoints, dataset, GOAL_LOSS, HE_STD, RECORDS, RECORD_IDS, STD_RANGE, STEPS, WIDTH, changes, checkup, finalLoss, layerFactor, rescued, train, type Settings,
 } from "./deep-nets"
 import { CASE_RESULTS, CHECKUP_ENDS, RECORD_RUNS } from "./deep-nets-runs"
 import { dnValue } from "./DnNumbers"
@@ -16,6 +16,24 @@ import { RescueLab, judge, rescueNote } from "./RescueLab"
 import { fRatio, verdict } from "./deep-view"
 
 const close = (a: number, b: number, rel = 1e-4) => expect(Math.abs(a - b)).toBeLessThanOrEqual(rel * Math.max(Math.abs(b), 1e-9))
+
+describe("the checkup's points", () => {
+  it("are 32 points, 16 inner disc (label 1) and 16 outer ring (label 0)", () => {
+    const { checkY } = dataset()
+    expect(checkY.length).toBe(32)
+    expect(checkY.filter((v) => v === 1).length).toBe(16)
+    expect(checkY.filter((v) => v === 0).length).toBe(16)
+  })
+
+  it("the data are an inner disc (label 1, radius under 0.6) and an outer ring (label 0, radius over 0.7)", () => {
+    const { points, labels } = dataPoints()
+    points.forEach(([x, y], i) => {
+      const r = Math.hypot(x, y)
+      if (labels[i] === 1) expect(r).toBeLessThan(0.6)
+      else expect(r).toBeGreaterThan(0.7)
+    })
+  })
+})
 
 describe("the He value and the per-layer factor", () => {
   it("sqrt(2 / 32) = 0.25, and the factor is std / 0.25", () => {
@@ -111,6 +129,22 @@ describe("the three records and the settings the text names, retrained", () => {
     expect(RECORDS.one.std).toBe(0.15)
   })
 
+  it("record three moves but does not reach the goal: lowest reading about 0.56-ish (above 0.1), ends near ln 2", () => {
+    const three = RECORD_RUNS.three.losses as number[]
+    expect(Math.min(...three)).toBeGreaterThan(GOAL_LOSS)
+    expect(Math.min(...three)).toBeLessThan(three[0])
+    expect(dnValue("r3Min")).toBe(Math.min(...three).toFixed(2))
+    expect(dnValue("r3Last")).toBe(three[STEPS - 1].toFixed(2))
+  })
+
+  it("the window: every 0.01 std from 0.18 to 0.30 on the 20-layer plain net reaches the goal at reading 400; 0.15 does not", { timeout: 600_000 }, () => {
+    for (let k = 18; k <= 30; k++) {
+      const r = train({ depth: 20, std: k / 100, norm: false, residual: false })
+      expect(rescued(r.losses, r.diverged), `std ${k / 100}`).toBe(true)
+    }
+    expect(CASE_RESULTS["plain-0.30"].final!).toBeLessThan(GOAL_LOSS)
+  })
+
   it("the checkups the text quotes are the ones the code gives now", () => {
     for (const [id, s] of Object.entries(CHECKUP_CASES)) {
       const ck = checkup(s)
@@ -185,7 +219,7 @@ describe("the checkup experiment: no control gives NaN", () => {
     render(<CheckupLab />)
     expect(screen.getByText("开训前体检")).toBeTruthy()
     fireEvent.click(screen.getByRole("button", { name: "记录三" }))
-    expect(screen.getByText(/大小正常/)).toBeTruthy()
+    expect(screen.getByText(/首尾比值不极端/)).toBeTruthy()
     fireEvent.click(screen.getByRole("button", { name: "记录一" }))
     expect(screen.getByText(/越传越小/)).toBeTruthy()
     fireEvent.click(screen.getByRole("button", { name: "记录二" }))

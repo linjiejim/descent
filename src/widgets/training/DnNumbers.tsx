@@ -41,6 +41,9 @@ export function dnValues(): Record<string, string> {
     r2Grad: fRatio(CHECKUP_ENDS.two.grad),
     r3Out: fRatio(CHECKUP_ENDS.three.out),
     r3Grad: fRatio(CHECKUP_ENDS.three.grad),
+    // record three's curve: it moves (down to its lowest reading, then back), and ends near ln 2
+    r3Min: Math.min(...(RECORD_RUNS.three.losses.filter((v) => v !== null) as number[])).toFixed(2),
+    r3Last: (RECORD_RUNS.three.losses[RECORD_RUNS.three.losses.length - 1] as number).toFixed(2),
     r2Steps: String(RECORD_RUNS.two.losses.length),
     // the second prediction: record one with only the residual connection
     r1ResSteps: String(caseOf("r1-res").steps),
@@ -54,6 +57,7 @@ export function dnValues(): Record<string, string> {
     r3SmallFinal: fFinal(caseOf("r3-small").final),
     r3BigFinal: fFinal(caseOf("r3-big").final),
     // how wide the good window is on the 20-layer plain net
+    // (each 0.01 step from 0.18 to 0.30 reaches the goal at reading 400, deep-nets.test.tsx sweeps them)
     winLo: "0.18",
     winHi: "0.30",
     divStd: "0.33",

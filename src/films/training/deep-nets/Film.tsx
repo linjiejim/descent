@@ -57,6 +57,17 @@ const CK = {
   bigNorm: checkup(FILM_SETTINGS.bigNorm),
 }
 const LAYERS = 20
+/** A real checkup of the 20-layer plain net at a std (to the slider's 0.01), cached: the bars that glide between two stds are measured at every std the screen shows. */
+const plainCache = new Map<number, ReturnType<typeof checkup>>()
+const plainCk = (std: number) => {
+  const k = Math.round(std * 100) / 100
+  let c = plainCache.get(k)
+  if (!c) plainCache.set(k, (c = checkup(plain(LAYERS, k))))
+  return c
+}
+/** Progress 0 → 1 over [at, at + dur]; with reduced motion (still) it just steps at `at`. */
+const mkGlide = (still?: boolean) => (still ? (t: number, at: number, _dur?: number) => (t >= at ? 1 : 0) : glideP)
+const mkPulse = (still?: boolean) => (still ? (_t: number, _at: number, _d?: number) => 0 : pulse)
 /** The arithmetic of chapter 1: 21 bars, 0.9^k and 1.1^k. */
 const POW = (a: number) => Array.from({ length: LAYERS + 1 }, (_, k) => a ** k)
 const DOWN = POW(0.9)
@@ -124,7 +135,15 @@ function LogBarsG({ values, x0, x1, yRef, hMax, color, o = 1, p = 1, from = "lef
         const h = (Math.max(-6, Math.min(6, log10(v))) / 6) * hMax * shown
         const up = h >= 0
         const hh = Math.max(0.25, Math.abs(h))
-        return <rect key={i} x={fx(x0 + i * step + step * 0.15)} y={fx(up ? yRef - hh : yRef)} width={fx(step * 0.7)} height={fx(hh)} fill={color} opacity={0.5 + 0.5 * shown} />
+        const clipped = !Number.isFinite(v) || Math.abs(log10(v)) > 6
+        const bx = x0 + i * step + step * 0.15
+        const tipY = up ? yRef - hh : yRef + hh
+        return (
+          <g key={i}>
+            <rect x={fx(bx)} y={fx(up ? yRef - hh : yRef)} width={fx(step * 0.7)} height={fx(hh)} fill={color} opacity={0.5 + 0.5 * shown} />
+            {clipped && shown > 0.9 && <path d={`M${fx(bx - 0.1)} ${fx(tipY)}h${fx(step * 0.7 + 0.2)}l${fx(-step * 0.35 - 0.1)} ${up ? -1.1 : 1.1}z`} fill={BAD_C} />}
+          </g>
+        )
       })}
     </g>
   )
@@ -159,14 +178,16 @@ const CH_Y = 31
 const CH_H = 13
 
 // ── chapter 1 ────────────────────────────────────────────────────────────────
-function ChapterOne({ t, b }: StageProps) {
+function ChapterOne({ t, b, still }: StageProps) {
+  const gl = mkGlide(still)
+  const pl = mkPulse(still)
   const boxes = Array.from({ length: 7 }, (_, i) => 14 + i * 12)
   const a = during(t, 0.3, b.compound - 0.2, 0.5, 0.5)
-  const fwd = glideP(t, b.forward - 0.2, 1.4)
-  const back = glideP(t, b.backward - 0.2, 1.4)
+  const fwd = gl(t, b.forward - 0.2, 1.4)
+  const back = gl(t, b.backward - 0.2, 1.4)
   const panel = during(t, b.compound - 0.1, b.vanish - 0.5, 0.5, 0.5)
-  const pDown = glideP(t, b.nine - 0.3, b.tenth - b.nine + 0.4)
-  const pUp = glideP(t, b.eleven - 0.3, b.seven - b.eleven + 0.6)
+  const pDown = gl(t, b.nine - 0.3, b.tenth - b.nine + 0.4)
+  const pUp = gl(t, b.eleven - 0.3, b.seven - b.eleven + 0.6)
   const U = 3.9
   const yBase = 44
   const barsX = (x0: number, vals: number[], p: number, color: string) => (
@@ -205,12 +226,12 @@ function ChapterOne({ t, b }: StageProps) {
       </T>
       {[28, 56, 80].map((x, i) => (
         <T key={i} x={x} y={14.2} size={3} weight={600} color={OUT_C} o={a * enter(t, b.times1 + i * 0.25, 0.4)} anchor="middle">
-          × 一个数
+          大致 × 一个数
         </T>
       ))}
       {[80, 54, 28].map((x, i) => (
         <T key={i} x={x} y={41.2} size={3} weight={600} color={GRAD_C} o={a * enter(t, b.times2 + i * 0.25, 0.4)} anchor="middle">
-          × 一个数
+          大致 × 一个数
         </T>
       ))}
       <T x={50} y={52} size={2.4} color={MUTED} o={a * enter(t, b.outSize, 0.4)}>
@@ -218,10 +239,10 @@ function ChapterOne({ t, b }: StageProps) {
       </T>
       {/* the product: two panels of bars */}
       <T x={26} y={9.5} size={3.2} weight={600} color={OUT_C} o={panel * enter(t, b.nine - 0.2, 0.4)}>
-        每层乘 0.9
+        算术：每层乘 0.9
       </T>
       <T x={73} y={9.5} size={3.2} weight={600} color={GRAD_C} o={panel * enter(t, b.eleven - 0.2, 0.4)}>
-        每层乘 1.1
+        算术：每层乘 1.1
       </T>
       <T x={26} y={47.6} size={2.4} color={MUTED} o={panel * enter(t, b.chain, 0.4)}>
         起点 = 1，连乘 20 次
@@ -229,10 +250,10 @@ function ChapterOne({ t, b }: StageProps) {
       <T x={73} y={47.6} size={2.4} color={MUTED} o={panel * enter(t, b.chain, 0.4)}>
         起点 = 1，连乘 20 次
       </T>
-      <T x={26} y={yBase - DOWN[LAYERS] * U - 4} size={3.6} weight={600} color={OUT_C} o={panel * enter(t, b.tenth, 0.4)} scale={1 + 0.15 * pulse(t, b.tenth, 0.8)}>
+      <T x={26} y={yBase - DOWN[LAYERS] * U - 4} size={3.6} weight={600} color={OUT_C} o={panel * enter(t, b.tenth, 0.4)} scale={1 + 0.15 * pl(t, b.tenth, 0.8)}>
         {DOWN[LAYERS].toFixed(2)}
       </T>
-      <T x={73} y={yBase - UP[LAYERS] * U - 3.5} size={3.6} weight={600} color={GRAD_C} o={panel * enter(t, b.seven, 0.4)} scale={1 + 0.15 * pulse(t, b.seven, 0.8)}>
+      <T x={73} y={yBase - UP[LAYERS] * U - 3.5} size={3.6} weight={600} color={GRAD_C} o={panel * enter(t, b.seven, 0.4)} scale={1 + 0.15 * pl(t, b.seven, 0.8)}>
         {UP[LAYERS].toFixed(1)}
       </T>
       <T x={50} y={52.2} size={2.4} color={MUTED} o={panel * enter(t, b.nine, 0.4)}>
@@ -243,13 +264,15 @@ function ChapterOne({ t, b }: StageProps) {
 }
 
 // ── chapter 2 ────────────────────────────────────────────────────────────────
-function ChapterTwo({ t, b }: StageProps) {
-  const show = during(t, b.vanish - 0.2, b.init - 0.5, 0.5, 0.5)
-  const draw = glideP(t, b.tiny - 0.2, 2.6)
-  const toBig = glideP(t, b.moreOne - 0.2, 1.4)
-  const small = CK.small.gradRel
-  const big = CK.big.gradRel
-  const vals = mixAll(small, big, toBig)
+function ChapterTwo({ t, b, still }: StageProps) {
+  const gl = mkGlide(still)
+  const show = during(t, b.vanish - 0.2, b.init - 0.1, 0.5, 0.4)
+  const draw = gl(t, b.tiny - 0.2, 2.6)
+  const toBig = gl(t, b.moreOne - 0.2, 1.4)
+  // the bars are a real checkup at the std on screen (0.1 → 0.5, to the slider's 0.01)
+  const std = lerp(0.1, 0.5, toBig)
+  const vals = plainCk(std).gradRel
+  const atEnd = toBig < 0.02 || toBig > 0.98
   return (
     <>
       <RefLine x0={CH_X0} x1={CH_X1} yRef={CH_Y} o={show} />
@@ -264,39 +287,45 @@ function ChapterTwo({ t, b }: StageProps) {
         第 {LAYERS} 层
       </T>
       
-      <T x={50} y={52.4} size={2.4} color={MUTED} o={show * enter(t, b.tiny, 0.4)}>
-        体检实测：{LAYERS} 层的普通网络，每层权重的标准差 {toBig < 0.5 ? "0.1" : "0.5"}；柱高是对数刻度，最后一层 = 1
+      <T x={50} y={50.2} size={2.4} color={MUTED} o={show * enter(t, b.tiny, 0.4)}>
+        体检实测：{LAYERS} 个隐藏层的普通网络，标准差 {std.toFixed(2)}；对数刻度，最后一层 = 1
+      </T>
+      <T x={50} y={52.9} size={2.4} color={MUTED} o={show * enter(t, b.tiny, 0.4)}>
+        {atEnd ? "红色三角：超出刻度，画到边上" : "标准差在变，每一刻都是现算的体检"}
       </T>
       {/* 梯度消失 */}
       <T x={CH_X0} y={15.5} size={3} anchor="start" weight={600} color={GRAD_C} o={show * enter(t, b.tiny + 1.4, 0.4) * (1 - toBig)}>
-        第 1 层：{fRatio(small[0])}
+        第 1 层：{fRatio(vals[0])}
       </T>
-      <Term x={50} y={9.5} word="梯度消失" gloss="前面几层的权重几乎不动" o={show * enter(t, b.vanishWord, 0.4) * (1 - enter(t, b.moreOne - 0.3, 0.4))} color={BAD_C} />
-      <T x={CH_X1} y={15.5} size={2.8} anchor="end" color={MUTED} o={show * enter(t, b.lessOne, 0.4) * (1 - enter(t, b.moreOne - 0.3, 0.4))}>
-        每层乘的数小于 1
+      <Term x={50} y={9.5} word="梯度消失" gloss="梯度很小，前面几层几乎不动" o={show * enter(t, b.vanishWord, 0.4) * (1 - enter(t, b.moreOne - 0.3, 0.4))} color={BAD_C} />
+      <T x={CH_X1} y={17.8} size={2.8} anchor="end" color={MUTED} o={show * enter(t, b.lessOne, 0.4) * (1 - enter(t, b.moreOne - 0.3, 0.4))}>
+        这次体检：越往前越小
       </T>
       {/* 梯度爆炸 */}
       <T x={CH_X0} y={15.5} size={3} anchor="start" weight={600} color={GRAD_C} o={show * enter(t, b.huge, 0.4) * toBig}>
-        第 1 层：{fRatio(big[0])}
+        第 1 层：{fRatio(vals[0])}
       </T>
-      <Term x={50} y={9.5} word="梯度爆炸" gloss="一步更新就把权重冲到很远" o={show * enter(t, b.explodeWord, 0.4)} color={BAD_C} />
-      <T x={CH_X1} y={15.5} size={2.8} anchor="end" color={MUTED} o={show * enter(t, b.moreOne, 0.4)}>
-        每层乘的数大于 1
+      <Term x={50} y={9.5} word="梯度爆炸" gloss="梯度很大，一步可能冲很远" o={show * enter(t, b.explodeWord, 0.4)} color={BAD_C} />
+      <T x={CH_X1} y={17.8} size={2.8} anchor="end" color={MUTED} o={show * enter(t, b.moreOne, 0.4)}>
+        这次体检：越往前越大
       </T>
     </>
   )
 }
 
 // ── chapter 3 ────────────────────────────────────────────────────────────────
-function ChapterThree({ t, b }: StageProps) {
-  const show = during(t, b.init - 0.2, b.norm - 0.5, 0.5, 0.5)
+function ChapterThree({ t, b, still }: StageProps) {
+  const gl = mkGlide(still)
+  const show = during(t, b.init - 0.2, b.norm - 0.5, 0.4, 0.5)
   // the chart of output sizes, which the std walks: 0.1 → 0.5 (the proportion), then to the He value
-  const toBig = glideP(t, b.stdWord - 0.1, 3.0)
-  const toHe = glideP(t, b.formula - 0.2, 1.8)
-  const outs = mixAll(mixAll(CK.small.outRel, CK.big.outRel, toBig), CK.he.outRel, toHe)
+  const toBig = gl(t, b.stdWord - 0.1, 3.0)
+  const toHe = gl(t, b.formula - 0.2, 1.8)
   const std = lerp(lerp(0.1, 0.5, toBig), HE_STD, toHe)
+  // a real checkup at the std on screen
+  const outs = plainCk(std).outRel
+  const moving = (toBig > 0.02 && toBig < 0.98) || (toHe > 0.02 && toHe < 0.98) ? 1 : 0
   const dim = 1 - 0.65 * enter(t, b.noGuarantee, 0.6)
-  const draw = enter(t, b.init + 0.3, 0.6)
+  const draw = enter(t, b.init - 0.1, 0.6)
   return (
     <>
       <RefLine x0={CH_X0} x1={CH_X1} yRef={CH_Y} o={show * draw} />
@@ -307,28 +336,31 @@ function ChapterThree({ t, b }: StageProps) {
       <T x={CH_X1} y={CH_Y + CH_H + 3.6} size={2.4} anchor="end" color={MUTED} o={show * draw}>
         第 {LAYERS} 层
       </T>
-      <T x={50} y={52.4} size={2.4} color={MUTED} o={show * draw}>
-        体检实测：{LAYERS} 层的普通网络，没有归一化和残差；每层输出的大小，第 1 层 = 1，对数刻度
+      <T x={50} y={50.2} size={2.4} color={MUTED} o={show * draw}>
+        体检实测：{LAYERS} 个隐藏层的普通网络；每层输出的大小，第 1 层 = 1，对数刻度
+      </T>
+      <T x={50} y={52.9} size={2.4} color={MUTED} o={show * draw * moving}>
+        标准差在变，每一刻都是现算的体检
       </T>
       {/* the std and what each layer multiplies by */}
       <T x={8} y={9} size={3} anchor="start" weight={600} o={show * enter(t, b.stdWord, 0.4) * (1 - enter(t, b.zeroCenter - 0.3, 0.4))}>
         标准差 <span className="tabular" style={{ color: RES_C }}>{std.toFixed(2)}</span>
       </T>
       <T x={8} y={14} size={2.8} anchor="start" color={MUTED} o={show * enter(t, b.prop, 0.4) * (1 - enter(t, b.zeroCenter - 0.3, 0.4))} className="tabular">
-        每层约乘 {fRatio(layerFactor(std))}
+        理论上每层约乘 {fRatio(layerFactor(std))}
       </T>
       {/* the formula */}
       <T x={8} y={9} size={3.2} anchor="start" weight={600} o={show * enter(t, b.formula, 0.4) * (1 - enter(t, b.units - 0.2, 0.4))}>
         标准差 = √（2 ÷ 输入个数）
       </T>
       <T x={8} y={9} size={3.2} anchor="start" weight={600} o={show * enter(t, b.units, 0.4)}>
-        每层 {WIDTH} 个单元：√（2 ÷ {WIDTH}）= <span style={{ color: RES_C }}>{HE_STD}</span>
+        隐藏层每层 {WIDTH} 个单元：√（2 ÷ {WIDTH}）= <span style={{ color: RES_C }}>{HE_STD}</span>
       </T>
       <T x={8} y={14.2} size={2.6} anchor="start" color={MUTED} o={show * enter(t, b.zeroCenter, 0.4) * (1 - enter(t, b.onlyStartB - 0.2, 0.4))}>
-        前提：权重以零为中心随机取{enter(t, b.relu, 0.3) > 0.5 ? "，用 ReLU" : ""}
+        前提：权重独立、零中心，偏置为 0{enter(t, b.relu, 0.3) > 0.5 ? "，用 ReLU" : ""}
       </T>
       <T x={8} y={14.2} size={2.6} anchor="start" weight={600} color={WARN_C} o={show * enter(t, b.onlyStartB, 0.4)}>
-        只管训练一开始{enter(t, b.noGuarantee, 0.4) > 0.5 ? "：权重变了，没有这个保证" : ""}
+        只管训练一开始，是估算{enter(t, b.noGuarantee, 0.4) > 0.5 ? "：权重变了，没有这个保证" : ""}
       </T>
       <Term x={92} y={9.5} word="He 初始化" gloss="何恺明等人，2015" o={show * enter(t, b.heWord, 0.4)} anchor="end" size={3.6} />
       <Term x={92} y={9.5} word="初始化" gloss="训练前先给权重取值" o={show * enter(t, b.initWord, 0.4) * (1 - enter(t, b.heWord - 0.6, 0.3))} anchor="end" size={3.6} />
@@ -337,14 +369,16 @@ function ChapterThree({ t, b }: StageProps) {
 }
 
 // ── chapter 4 ────────────────────────────────────────────────────────────────
-function ChapterFour({ t, b }: StageProps) {
+function ChapterFour({ t, b, still }: StageProps) {
+  const gl = mkGlide(still)
   const pipe = during(t, b.norm - 0.2, b.fixed - 0.3, 0.5, 0.5)
   const lit = enter(t, b.normWord, 0.4)
   const units = during(t, b.lnWord - 0.1, b.fixed - 0.3, 0.5, 0.5)
   const chart = during(t, b.fixed - 0.1, b.why - 0.3, 0.5, 0.5)
-  const flat = glideP(t, b.fixedSize - 0.4, 1.6)
+  const flat = gl(t, b.fixedSize - 0.4, 1.6)
   const outs = mixAll(CK.big.outRel, CK.bigNorm.outRel, flat)
-  const cards = during(t, b.why - 0.1, b.res - 0.4, 0.5, 0.5)
+  const why1 = during(t, b.why - 0.1, b.firstView - 0.7, 0.5, 0.4)
+  const cards = during(t, b.firstView - 0.3, b.res - 0.4, 0.5, 0.5)
   const dots = Array.from({ length: WIDTH }, (_, i) => 20 + i * (60 / (WIDTH - 1)))
   const boxX = [22, 50, 78]
   const names = ["加权求和", "归一化", "ReLU"]
@@ -366,15 +400,15 @@ function ChapterFour({ t, b }: StageProps) {
         </g>
       </Svg>
       {boxX.map((x, i) => (
-        <T key={i} x={x} y={22} size={3.2} weight={600} color={i === 1 ? NORM_C : FG} o={pipe * enter(t, [b.sum, b.normWord, b.relu][i] - 0.2, 0.4)}>
+        <T key={i} x={x} y={22} size={3.2} weight={600} color={i === 1 ? NORM_C : FG} o={pipe * enter(t, [b.sum, b.normWord, b.reluNorm][i] - 0.2, 0.4)}>
           {names[i]}
         </T>
       ))}
-      <Term x={50} y={9.5} word="归一化" gloss="把每层的输出拉回固定的大小" o={pipe * enter(t, b.normWord, 0.4) * (1 - enter(t, b.lnWord - 0.3, 0.3))} color={NORM_C} />
+      <Term x={50} y={9.5} word="归一化" gloss="每层先减平均值，再按波动大小缩放" o={pipe * enter(t, b.normWord, 0.4) * (1 - enter(t, b.lnWord - 0.3, 0.3))} color={NORM_C} />
       <T x={50} y={31} size={3.2} weight={600} color={NORM_C} o={pipe * enter(t, b.pullBack, 0.4)}>
-        平均值 0 · 方差 1
+        减平均值，按波动缩放：方差接近 1
       </T>
-      <Term x={50} y={9.5} word="层归一化" gloss="一个点、这一层的所有单元一起算" o={pipe * enter(t, b.lnWord, 0.4)} color={NORM_C} />
+      <Term x={50} y={9.5} word="层归一化" gloss="一个点、这一层的所有单元一起算（批归一化：一个单元、一批点）" o={pipe * enter(t, b.lnWord, 0.4)} color={NORM_C} />
       <T x={50} y={48.8} size={2.6} color={MUTED} o={units * enter(t, b.oneSample, 0.4)}>
         一个点在这一层的 {WIDTH} 个单元（示意）
       </T>
@@ -390,8 +424,11 @@ function ChapterFour({ t, b }: StageProps) {
       <T x={92} y={11} size={3.2} anchor="end" weight={600} color={NORM_C} o={chart * enter(t, b.fixedSize, 0.4)} className="tabular">
         第 {LAYERS} 层：{fRatio(CK.bigNorm.outRel[LAYERS - 1])}
       </T>
-      <T x={50} y={52.4} size={2.4} color={MUTED} o={chart}>
-        体检实测：{LAYERS} 层网络，每层输出的大小，第 1 层 = 1，对数刻度
+      <T x={50} y={50.2} size={2.4} color={MUTED} o={chart}>
+        体检实测：{LAYERS} 个隐藏层，每层输出的大小，第 1 层 = 1，对数刻度
+      </T>
+      <T x={50} y={52.9} size={2.4} color={MUTED} o={chart * (flat > 0.02 && flat < 0.98 ? 1 : 0)}>
+        中间一段是两次实测之间的过渡（示意）
       </T>
       {/* 为什么有效 */}
       <Svg>
@@ -400,8 +437,11 @@ function ChapterFour({ t, b }: StageProps) {
           <Box x={74} y={26} w={42} h={27} color={MUTED} />
         </g>
       </Svg>
+      <T x={50} y={26} size={5} weight={600} o={why1}>
+        为什么有效？说法不一
+      </T>
       <T x={26} y={15.6} size={2.8} weight={600} color={OUT_C} o={cards * enter(t, b.firstView - 0.2, 0.4)}>
-        最早的解释（批归一化）
+        原论文的解释（批归一化）
       </T>
       {["每层输入的分布", "训练时老在变，", "归一化压住这个变化"].map((s, i) => (
         <T key={i} x={26} y={21.5 + i * 3.8} size={2.6} o={cards * enter(t, b.oldView - 0.6 + i * 0.5, 0.4)}>
@@ -409,7 +449,7 @@ function ChapterFour({ t, b }: StageProps) {
         </T>
       ))}
       <T x={74} y={15.6} size={2.8} weight={600} color={GRAD_C} o={cards * enter(t, b.y2018 - 0.2, 0.4)}>
-        2018 年的一项研究
+        2018 年的研究（批归一化）
       </T>
       {["对批归一化来说，", "输入分布稳不稳，", "关系不大；", "更像是损失的地形", "变平滑了"].map((s, i) => (
         <T key={i} x={74} y={21.5 + i * 3.8} size={2.6} o={cards * enter(t, b.y2018 + 0.6 + i * 0.7, 0.4)}>
@@ -427,14 +467,16 @@ function ChapterFour({ t, b }: StageProps) {
 }
 
 // ── chapter 5 ────────────────────────────────────────────────────────────────
-function ChapterFive({ t, b }: StageProps) {
-  const sketch = during(t, b.res - 0.2, b.layers152 - 0.4, 0.5, 0.5)
-  const skip = glideP(t, b.directRoad - 0.4, 1.4)
-  const backP = glideP(t, b.gradRoad - 0.2, 1.4)
-  const hiIn = pulse(t, b.inputPart, 1.0)
-  const hiF = pulse(t, b.delta, 1.0)
-  const hiPlus = pulse(t, b.plus, 1.0)
-  const paper = during(t, b.layers152 - 0.2, b.bnToo - 0.4, 0.5, 0.5)
+function ChapterFive({ t, b, still }: StageProps) {
+  const gl = mkGlide(still)
+  const pl = mkPulse(still)
+  const sketch = during(t, b.res - 0.2, b.y2015 - 0.4, 0.5, 0.5)
+  const skip = gl(t, b.plus - 0.3, 1.2)
+  const backP = gl(t, b.gradRoad - 0.2, 1.4)
+  const hiIn = pl(t, b.inputPart, 1.0)
+  const hiF = pl(t, b.delta, 1.0)
+  const hiPlus = pl(t, b.plus, 1.0)
+  const paper = during(t, b.y2015 - 0.2, b.bnToo - 0.4, 0.5, 0.5)
   const degrade = during(t, b.degrade - 0.1, b.notOnly - 0.3, 0.5, 0.5)
   const only = during(t, b.notOnly - 0.1, b.todo - 0.5, 0.5, 0.6)
   const Y = 35
@@ -469,32 +511,32 @@ function ChapterFive({ t, b }: StageProps) {
       </T>
       <Term x={50} y={9.5} word="残差连接" gloss="输出 = 输入 + 这层的改动" o={sketch * enter(t, b.resWord, 0.4)} color={RES_C} />
       <T x={43} y={Y - 17.4} size={2.8} weight={600} color={OUT_C} o={sketch * enter(t, b.directRoad, 0.4)}>
-        不经过变换的直路
+        不经过变换的直路（和改动在「+」处相加）
       </T>
       <T x={43} y={Y + 13} size={2.8} weight={600} color={GRAD_C} o={sketch * enter(t, b.gradRoad, 0.4)}>
-        梯度也走这条路：这条路上乘的数是 1
+        梯度有一项绕过改动，原样回到输入（另一项经过改动）
       </T>
       <T x={50} y={52.4} size={2.4} color={MUTED} o={sketch * enter(t, b.resWord, 0.4)}>
-        结构示意：一层的计算
+        结构示意：本课网络里一层的计算（等宽，输入直接相加）
       </T>
       {/* the paper */}
-      <T x={50} y={19} size={9} weight={600} color={RES_C} o={paper * enter(t, b.layers152, 0.4)} scale={1 + 0.1 * pulse(t, b.layers152, 0.8)} className="tabular">
+      <T x={50} y={19} size={9} weight={600} color={RES_C} o={paper * enter(t, b.layers152, 0.4)} scale={1 + 0.1 * pl(t, b.layers152, 0.8)} className="tabular">
         152 层
       </T>
-      <T x={50} y={27.4} size={2.8} color={MUTED} o={paper * enter(t, b.layers152, 0.4)}>
-        何恺明等人，2015 年的论文，图像网络
+      <T x={50} y={27.4} size={2.8} color={MUTED} o={paper * enter(t, b.y2015, 0.4)}>
+        何恺明等人，2015 年公开（CVPR 2016 发表）；图像网络
       </T>
       <T x={50} y={37} size={3.2} weight={600} color={WARN_C} o={paper * enter(t, b.hypo - 0.2, 0.4)}>
-        为什么好训：论文给的是一个假设
+        为什么好训：论文的猜测
       </T>
       <T x={50} y={42.6} size={3} o={paper * enter(t, b.easier - 0.3, 0.4)}>
-        学改动，比学出整个输出更容易
+        当最合适的输出接近输入时，学改动更容易
       </T>
       {/* the degradation problem */}
       {[
-        { at: b.bnToo, text: "图像网络加了批归一化", c: GOOD_C },
-        { at: b.healthy, text: "梯度的大小也正常", c: GOOD_C },
-        { at: b.worse, text: "层数加深到一定程度：训练误差反而更高", c: BAD_C },
+        { at: b.bnToo, text: "不带残差的图像网络，加了批归一化", c: GOOD_C },
+        { at: b.healthy, text: "反向梯度的大小也正常", c: GOOD_C },
+        { at: b.worse, text: "18 层加到 34 层：训练图片分错的比例反而更高", c: BAD_C },
       ].map((r, i) => (
         <React.Fragment key={i}>
           <T x={16} y={16 + i * 8.5} size={3.2} weight={600} color={r.c} anchor="start" o={degrade * enter(t, r.at - 0.2, 0.4)}>
@@ -505,9 +547,9 @@ function ChapterFive({ t, b }: StageProps) {
           </T>
         </React.Fragment>
       ))}
-      <Term x={50} y={46} word="退化问题" gloss="论文里的叫法" o={degrade * enter(t, b.degradeWord, 0.4)} color={BAD_C} size={4} />
+      <Term x={50} y={46} word="退化问题" gloss="论文里的叫法（ImageNet 图像网络）" o={degrade * enter(t, b.degradeWord, 0.4)} color={BAD_C} size={4} />
       <T x={50} y={52.2} size={2.4} color={MUTED} o={degrade * enter(t, b.bnToo, 0.4)}>
-        论文：Deep Residual Learning for Image Recognition
+        来源：ResNet 论文的图像实验，不是本课的小网络
       </T>
       {/* 大小正常 ≠ 训得动 */}
       <T x={50} y={26} size={6.2} weight={600} o={only * enter(t, b.normalNot - 0.2, 0.4)}>
@@ -515,6 +557,9 @@ function ChapterFive({ t, b }: StageProps) {
       </T>
       <T x={50} y={34.5} size={6.2} weight={600} color={BAD_C} o={only * enter(t, b.notEnough - 0.3, 0.4)}>
         ≠ 训得动
+      </T>
+      <T x={50} y={42} size={2.6} color={MUTED} o={only * enter(t, b.notOnly, 0.4)}>
+        体检只看开训前的大小
       </T>
     </>
   )
@@ -560,7 +605,7 @@ function ChapterSix({ t, b }: StageProps) {
         救一份记录
       </T>
       <T x={9.2} y={25.2} size={2.6} anchor="start" color={MUTED} o={show * enter(t, b.oneOfThree - 0.2, 0.4)}>
-        三项里改一项；{STEPS} 步后损失低于 <span className="tabular">{GOAL_LOSS}</span>
+        三项里改一项<span style={{ opacity: enter(t, b.goal - 0.1, 0.4) }}>；第 {STEPS} 步的损失低于 <span className="tabular">{GOAL_LOSS}</span></span>
       </T>
       <Svg>
         {RECORD_IDS.map((id, i) => {
@@ -585,15 +630,18 @@ function ChapterSix({ t, b }: StageProps) {
         </React.Fragment>
       ))}
       <T x={xs[1] + 3} y={top + 3.2} size={2.4} anchor="start" color={BAD_C} o={enter(t, b.three + 0.9, 0.4)}>
+        第 2 步已是 {Number(RECORD_RUNS.two.losses[1]).toExponential(1).replace("e+", "e")}
+      </T>
+      <T x={xs[1] + 3} y={top + 6.4} size={2.4} anchor="start" color={BAD_C} o={enter(t, b.three + 0.9, 0.4)}>
         第 {RECORD_RUNS.two.losses.length} 步不是数
       </T>
-      <T x={xs[2] - 1} y={goalY - 1.6} size={2.4} anchor="end" color={GOOD_C} o={enter(t, b.goal, 0.4)}>
+      <T x={xs[2] + w} y={goalY - 1.6} size={2.4} anchor="end" color={GOOD_C} o={enter(t, b.goal, 0.4)}>
         虚线：目标 {GOAL_LOSS}
       </T>
       <T x={50} y={52.2} size={3} weight={600} o={enter(t, b.watchBars - 0.2, 0.4)}>
         盯住：<span style={{ color: OUT_C }}>体检里每层的大小</span>
         <span style={{ opacity: enter(t, b.watchCurve - 0.1, 0.4) }}>
-          ；改了一项之后，<span style={{ color: WARN_C }}>损失曲线</span>动没动
+          ；你这次的<span style={{ color: WARN_C }}>曲线</span>有没有向下越过 {GOAL_LOSS}
         </span>
       </T>
     </>

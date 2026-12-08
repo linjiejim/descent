@@ -48,7 +48,7 @@ describe("深了为什么难训 film: the numbers on screen are the model's", ()
     expect(FILM_NUMBERS.outHe).toBeGreaterThan(0.1)
     expect(FILM_NUMBERS.outHe).toBeLessThan(10)
     expect(FILM_NUMBERS.outBig).toBeGreaterThan(100)
-    expect(line("he").caption).toContain("2015")
+    expect(line("he2").caption).toContain("2015")
   })
 
   it("chapter 4: with normalization the std-0.5 net's output sizes are pinned near 1", () => {
