@@ -1,0 +1,71 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    { "at": "hook", "title": "字怎么变成数", "why": "手写不了几千个字，让机器用诗自己学" },
+    { "at": "ctx", "title": "身边的字", "why": "要改向量，就拿每个字身边的字当线索" },
+    { "at": "task", "title": "猜身边的字", "why": "猜错多少就是损失，用梯度下降去改" },
+    { "at": "cos", "title": "谁和谁近", "why": "用余弦相似度比，训练后同类的字靠拢" },
+    { "at": "paper", "title": "向量加减", "why": "论文这样做类比题，这份字向量上要自己试" },
+    { "at": "todo1", "title": "接下来动手做什么", "why": "看相近的字，再试字的加减" }
+  ],
+  "lines": [
+    { "id": "hook", "text": "上一课说，两个东西像不像，可以各写成一串数字，再算余弦相似度。可一个字，怎么写成一串数字？", "beats": { "prev": "上一课", "cosPrev": "余弦相似度", "oneChar": "一个字" } },
+    { "id": "hand", "text": "手写不行。唐诗里出现十次以上的字，有三千零四十八个，没人填得出来。", "caption": "手写不行。唐诗里出现 10 次以上的字，有 3048 个，没人填得出来。", "beats": { "handNo": "手写不行", "count": "三千零四十八个", "nobody": "没人填得出来" } },
+    { "id": "idea", "text": "办法是让机器自己学。每个字先配一串随机数，再用大量的诗，一点点改它。", "beats": { "learn": "让机器自己学", "rand": "随机数", "poems": "大量的诗" } },
+    { "id": "term", "text": "改好以后的这一串数，叫字向量。这一次，每个字六十四个数。", "caption": "改好以后的这一串数，叫字向量。这一次，每个字 64 个数。", "beats": { "termWord": "字向量", "sixtyFour": "六十四个数" }, "gapAfter": 0.9 },
+
+    { "id": "ctx", "text": "用什么来改？用每个字身边的字。", "beats": { "around": "身边的字" } },
+    { "id": "line", "text": "拿《静夜思》的第一句来看：床前看月光。", "beats": { "poem": "床前看月光" } },
+    { "id": "win", "text": "盯住中间的看字，往前和往后，各看两格。前面是床和前，后面是月和光。", "beats": { "centre": "看字", "twoEach": "各看两格", "before": "床和前", "after": "月和光" } },
+    { "id": "winTerm", "text": "这个范围，叫上下文窗口。这里的窗口是二。", "caption": "这个范围，叫上下文窗口。这里的窗口是 2。", "beats": { "window": "上下文窗口", "isTwo": "窗口是二" } },
+    { "id": "pairs", "text": "于是得到四个配对：看和床，看和前，看和月，看和光。", "caption": "于是得到 4 个配对：看和床，看和前，看和月，看和光。", "beats": { "four": "四个配对", "pair1": "看和床", "pair2": "看和前", "pair3": "看和月", "pair4": "看和光" } },
+    { "id": "all", "text": "把一万七千多首诗都看一遍，这样的配对有一百七十二万多对。", "caption": "把 17590 首诗都看一遍，这样的配对有 172 万多对。", "beats": { "poemsAll": "一万七千多首诗", "pairsAll": "一百七十二万多对" }, "gapAfter": 0.9 },
+
+    { "id": "task", "text": "训练的任务叫 skip-gram：给一个字，猜它身边会出现哪个字。", "beats": { "skip": "skip-gram", "guess": "猜它身边" } },
+    { "id": "score", "text": "做法是：拿这个字的向量，和每个字各算一个分数，再把分数换成概率。", "beats": { "eachScore": "每个字各算一个分数", "prob": "换成概率" } },
+    { "id": "loss", "text": "猜得越离谱，损失越大。这个损失，就是前面讲过的，错了多少。", "beats": { "lossWord": "损失越大", "howWrong": "错了多少" } },
+    { "id": "step", "text": "再用梯度下降，把有关的数，往猜得更准的方向挪一点。", "beats": { "gd": "梯度下降", "nudge": "挪一点" } },
+    { "id": "start", "text": "这一次训练开始的时候，每个字的概率都一样，损失是八点零二，等于在三千零四十八个字里瞎猜。", "caption": "这一次训练开始的时候，每个字的概率都一样，损失是 8.02，等于在 3048 个字里瞎猜。", "beats": { "start8": "八点零二", "blind": "瞎猜" } },
+    { "id": "end", "text": "把所有配对看十遍，平均损失降到六点三。", "caption": "把所有配对看十遍，平均损失降到 6.30。", "beats": { "tenTimes": "看十遍", "sixThree": "六点三" } },
+    { "id": "notzero", "text": "没有降到零：同一个字身边，本来就有很多种字，猜不准是正常的。", "beats": { "notZero": "没有降到零", "manyKinds": "很多种字" } },
+    { "id": "why", "text": "更要紧的是这一点：两个字要是身边出现的字差不多，猜对它们要用的向量，也就差不多。", "beats": { "similar": "身边出现的字差不多", "closeVec": "也就差不多" }, "gapAfter": 0.9 },
+
+    { "id": "cos", "text": "训练完了，比两个字像不像，就用余弦相似度。", "beats": { "cosUse": "余弦相似度" } },
+    { "id": "grid", "text": "看这十六个字，两两之间的余弦相似度。训练之前，几乎看不到深色的格子。", "caption": "看这 16 个字，两两之间的余弦相似度。训练之前，几乎看不到深色的格子。", "beats": { "sixteen": "十六个字", "beforeBlank": "几乎看不到深色的格子" } },
+    { "id": "grow", "text": "训练一轮，同一组的字，就亮成了一块一块。训练到十轮，不同组之间的格子，慢慢变暗。", "caption": "训练 1 轮，同一组的字，就亮成了一块一块。训练到 10 轮，不同组之间的格子，慢慢变暗。", "beats": { "r1": "训练一轮", "blocks": "一块一块", "r10": "训练到十轮", "dimmer": "慢慢变暗" } },
+    { "id": "spring", "text": "春和秋的余弦相似度，从负零点零六，变成零点六二。", "caption": "春和秋的余弦相似度，从 −0.06，变成 0.62。", "beats": { "springAutumn": "春和秋", "fromVal": "负零点零六", "toVal": "零点六二" } },
+    { "id": "lists", "text": "和春最近的八个字里，有秋、梅、莺；和山最近的八个，有峰、岳、林；和酒最近的八个，有酿、醉、樽。", "beats": { "nearSpring": "和春最近的八个字里", "nearMountain": "和山最近的八个", "nearWine": "和酒最近的八个" }, "gapAfter": 0.9 },
+
+    { "id": "paper", "text": "一篇词向量的论文，用向量的加减，回答类比题。", "beats": { "paperW": "词向量的论文", "plusMinus": "向量的加减", "analogy": "类比题" } },
+    { "id": "form", "text": "类比题是这样：甲对乙，就像丙对丁。已知甲、乙、丙，求丁。", "beats": { "jiaYi": "甲对乙", "bingDing": "丙对丁", "findDing": "求丁" } },
+    { "id": "how1", "text": "做法是先算出：乙，减甲，加丙，得到一个新向量。", "beats": { "calc": "乙，减甲，加丙" } },
+    { "id": "how2", "text": "再看哪个字的向量离它最近，比远近用余弦，那个字就当作丁。", "beats": { "nearestChar": "离它最近", "byCos": "用余弦", "asDing": "当作丁" } },
+    { "id": "example", "text": "论文里举的例子：英文的国王，减男人，加女人，离女王最近。", "beats": { "king": "国王", "queen": "女王" } },
+    { "id": "ours", "text": "这份唐诗字向量上灵不灵？事先写好了三百零四道题，下面试一试。", "caption": "这份唐诗字向量上灵不灵？事先写好了 304 道题，下面试一试。", "beats": { "ourVecs": "唐诗字向量", "n304": "三百零四道题", "tryIt": "试一试" }, "gapAfter": 0.9 },
+
+    { "id": "todo1", "text": "下面有两个实验。第一个，叫相近的字。选一个字，在训练前和训练后之间切换。", "beats": { "lab1": "相近的字", "toggle": "训练前和训练后" } },
+    { "id": "todo2", "text": "盯住它最近的几个字，是不是同一类，余弦相似度是多少。", "beats": { "watch1": "最近的几个字", "cosVal": "余弦相似度是多少" } },
+    { "id": "todo3", "text": "第二个，叫字的加减。选一道题，看第一名是不是丁。", "beats": { "lab2": "字的加减", "firstRank": "第一名" } },
+    { "id": "todo4", "text": "再换成只看丙，不加不减，比一比，加减有没有帮上忙。", "beats": { "onlyBing": "只看丙", "helped": "有没有帮上忙" } }
+  ],
+  "sfx": [
+    { "at": "hook", "offset": -0.5, "kind": "thump", "send": 0.3 },
+    { "at": "nobody", "kind": "knock", "f": 180 },
+    { "at": "termWord", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "pairsAll", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "blind", "kind": "knock", "f": 170 },
+    { "at": "sixThree", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "cosUse", "offset": -0.3, "kind": "air", "dur": 0.7, "f0": 300, "f1": 2000, "send": 0.5 },
+    { "at": "blocks", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "send": 0.6 },
+    { "at": "toVal", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "paperW", "offset": -0.3, "kind": "air", "dur": 0.7, "f0": 300, "f1": 2200, "send": 0.5 },
+    { "at": "queen", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "n304", "kind": "knock", "f": 160 },
+    { "at": "todo1", "offset": -0.3, "kind": "air", "dur": 0.7, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "helped", "offset": 0.6, "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "send": 0.6 }
+  ]
+}

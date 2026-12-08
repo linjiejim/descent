@@ -93,4 +93,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "提前停止", en: "Early stopping", text: "验证损失连续几次检查都没改善，就停训并取回此前验证损失最低的那一版权重。", lesson: "training/debugging" },
   { term: "死掉的 ReLU", en: "Dead ReLU", text: "对所有训练点都输出 0 的 ReLU 神经元。反向经过这个 ReLU 时，往前一层传的这部分梯度是 0。本课在训练结束时统计这些神经元。学习率设得太高时可能出现很多。", lesson: "training/debugging" },
   // ---- end training/debugging ----
+  // ---- 2.3 学到的表示（representations）· embeddings ----
+  { term: "字向量", en: "Character embedding, word embedding", text: "每个字对应的一串数，起初是随机数，再靠「猜身边的字」的损失一点点改出来。字换成词，就叫词向量。字向量里的「近」看的是上下文相近，不是意思相同。", lesson: "representations/embeddings" },
+  { term: "上下文窗口", en: "Context window (skip-gram)", text: "训练字向量时，一个字前后各看多远：窗口是 2，就是前面两个字和后面两个字，各和中间的字配成一对。", lesson: "representations/embeddings" },
+  { term: "skip-gram", en: "Skip-gram", text: "训练字向量或词向量的一种任务：给一个字，猜它上下文窗口里会出现哪个字。猜错多少就是损失，用梯度下降去改相关的向量。", lesson: "representations/embeddings" },
+  { term: "类比题", en: "Analogy question", text: "甲对乙，就像丙对丁，已知甲、乙、丙求丁。词向量论文的做法是算 乙 − 甲 + 丙，再找余弦相似度最大的词当作丁。灵不灵要拿一批事先写好的题去测。", lesson: "representations/embeddings" },
+  // ---- end representations/embeddings ----
 ]
