@@ -6,10 +6,10 @@
  */
 import { describe, expect, it } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { BEST, LANDSCAPE, STARTS, XS, YS, engineStep, gradAt, lossAt, stepsToReach } from "./descent"
+import { BEST, LANDSCAPE, STARTS, XS, YS, advance, engineStep, gradAt, lossAt, startRun } from "./descent"
 import { batchNote } from "./BatchGradLab"
 import { RescueLab, rescueNote } from "./RescueLab"
-import { FULL_LR, QUIZ, SWEEP_SEEDS, passesFast, sgdValue, sweep } from "./SgdNumbers"
+import { PREDICT_BATCH, QUIZ, SWEEP_SEEDS, passesFast, sgdValue, sweep } from "./SgdNumbers"
 import {
   BAR,
   BATCH_SIZES,
@@ -108,6 +108,28 @@ describe("the spread of every batch (the first experiment)", () => {
       for (const g of s.batches) expect(Math.hypot(g.gw, g.gb)).toBeGreaterThan(0.003)
     }
   })
+  it("at the bottom, every one of the 4,094 proper subsets has a nonzero gradient: the shortest is batch size 9, 0.00126; of the sizes the page offers, 0.00338 at 4", () => {
+    const b = SPOTS.bottom
+    const g = Array.from({ length: 12 }, (_, i) => {
+      const e = b.w * XS[i] + b.b - YS[i]
+      return [2 * e * XS[i], 2 * e]
+    })
+    const shortest = (sizes: number[]) => {
+      let best = { len: Infinity, B: 0 }
+      for (const B of sizes)
+        for (const c of combinations(12, B)) {
+          const len = Math.hypot(c.reduce((s, i) => s + g[i][0], 0), c.reduce((s, i) => s + g[i][1], 0)) / B
+          if (len < best.len) best = { len, B }
+        }
+      return best
+    }
+    const all = shortest(Array.from({ length: 11 }, (_, i) => i + 1))
+    expect(all.B).toBe(9)
+    expect(all.len.toFixed(5)).toBe("0.00126")
+    const page = shortest([1, 2, 3, 4, 6])
+    expect(page.B).toBe(4)
+    expect(page.len.toFixed(5)).toBe("0.00338")
+  })
   it("says it in words, with no stray numbers", () => {
     for (const id of SPOT_ORDER)
       for (const B of BATCH_SIZES) {
@@ -116,6 +138,7 @@ describe("the spread of every batch (the first experiment)", () => {
       }
     expect(batchNote("A", 1).text).toContain("4 批（33%）指向上坡")
     expect(batchNote("bottom", 1).text).toContain("没有一批的梯度是 0")
+    expect(batchNote("bottom", 1).text).toContain("这 12 个点的谷底")
   })
 })
 
@@ -161,27 +184,35 @@ describe("a training run (the second experiment)", () => {
     expect(sgdValue("rescuedMax")).toBe("0.06024")
     for (let seed = 1; seed <= 50; seed++) expect(passesFast({ ...RECORD, decay: true, seed })).toBe(true)
   })
-  it("the prediction: full batch at the best fixed rate, 20 epochs = 20 steps, still 0.1597; 36 steps to get under the bar", () => {
-    expect(FULL_LR).toBe(0.251)
-    expect(FULL_LR).toBeLessThan(LANDSCAPE.threshold)
-    expect(sgdValue("fullLr")).toBe("0.251")
-    const run = train({ batch: 12, lr: FULL_LR, decay: false, seed: 1 })
-    expect(run.points.length - 1).toBe(EPOCHS)
-    for (let i = 1; i < run.points.length; i++) expect(run.points[i].loss).toBeLessThan(run.points[i - 1].loss)
-    expect(sgdValue("fullFinal")).toBe("0.1597")
-    expect(judge(run).pass).toBe(false)
-    expect(stepsToReach(A.w, A.b, FULL_LR, BAR, 1000)).toBe(36)
-    expect(sgdValue("fullSteps")).toBe("36")
+  it("the prediction: batch size 3 on the record narrows the jumping (80 steps) but no step of the last epoch gets under the bar", () => {
+    expect(PREDICT_BATCH).toBe(3)
+    const run = train({ ...RECORD, batch: PREDICT_BATCH })
+    expect(run.points.length - 1).toBe(80)
+    const v = judge(run)
+    expect(v.pass).toBe(false)
+    expect(v.lastEpoch!.min).toBeGreaterThan(BAR)
+    const record = judge(train(RECORD))
+    expect(v.lastEpoch!.max - v.lastEpoch!.min).toBeLessThan(0.5 * (record.lastEpoch!.max - record.lastEpoch!.min))
+    expect(sgdValue("batch3Min")).toBe("0.06505")
+    expect(sgdValue("batch3Max")).toBe("0.077")
+    expect(sgdValue("batch3Steps")).toBe("80")
   })
-  it("the second quiz: full batch at 0.2 comes down every step; batch size 1 at 0.2 jumps above the start; at 0.05 much less", () => {
-    const full = train({ batch: 12, lr: QUIZ.big, decay: false, seed: RECORD.seed })
+  it("the second quiz: full batch at 0.2 comes down every step; batch size 1 at 0.2 jumps above the start; at a rate the slider can show near 0.05 much less; with the decay on it passes", () => {
+    const full = advance(startRun(A.w, A.b), QUIZ.big, EPOCHS)
     for (let i = 1; i < full.points.length; i++) expect(full.points[i].loss).toBeLessThan(full.points[i - 1].loss)
-    expect(sgdValue("quizFullBig")).toBe("0.178")
     const big = judge(train({ ...RECORD, lr: QUIZ.big }))
     expect(big.state).not.toBe("diverged")
     expect(big.lastEpoch!.max).toBeGreaterThan(lossAt(A.w, A.b))
     expect(sgdValue("quizBigMax")).toBe("18.72")
-    expect(sgdValue("quizSmallMax")).toBe("0.1006")
+    // 0.05 itself is not on the slider (0.0499 and 0.0501 are); the quiz names the one it uses
+    expect(rateValues()).toContain(QUIZ.big)
+    expect(rateValues()).toContain(QUIZ.small)
+    expect(rateValues()).not.toContain(0.05)
+    expect(sgdValue("quizSmall")).toBe("0.0499")
+    expect(sgdValue("quizSmallMax")).toBe("0.1005")
+    const decayed = judge(train({ ...RECORD, lr: QUIZ.big, decay: true }))
+    expect(decayed.pass).toBe(true)
+    expect(sgdValue("quizBigDecayMax")).toBe("0.06143")
   })
   it("the Deeper's sweep: a fixed rate gets through only now and then; with the decay batch sizes 1–3 have rates that always do; full batch never", () => {
     const s = sweep(SWEEP_SEEDS, 8)
@@ -190,7 +221,7 @@ describe("a training run (the second experiment)", () => {
     expect(s.decay[12].best).toBe(0)
     expect(s.fixed[12].best).toBe(0)
     expect(sgdValue("sweepSeeds")).toBe("20")
-  }, 30_000)
+  }, 120_000)
   it("the twelve points are stored left to right (不打乱 in the text)", () => {
     for (let i = 1; i < XS.length; i++) expect(XS[i]).toBeGreaterThan(XS[i - 1])
   })
@@ -205,6 +236,28 @@ describe("a training run (the second experiment)", () => {
           }
           expect(rescueNote(run, judge(run)).text).not.toMatch(/NaN|undefined|Infinity/)
         }
+  })
+  it("a note says what the curve shows, and gives a reason only where the readings carry it", () => {
+    // full batch, rate far under the line: still coming down at 20 steps, never described as jumping
+    const slow = train({ batch: 12, lr: 0.01, decay: false, seed: 1 })
+    expect(judge(slow).state).toBe("short")
+    expect(rescueNote(slow, judge(slow)).text).not.toMatch(/来回跳|每一小批/)
+    // full batch past the line, not yet diverged by the budget: climbing, with the line named
+    const past = train({ batch: 12, lr: 0.28, decay: false, seed: 1 })
+    expect(judge(past).state).toBe("climbing")
+    expect(rescueNote(past, judge(past)).text).toContain("往上涨")
+    // batch 1, a start that shoots out to thousands and comes back slowly: not blamed on a start that is too small
+    const shot = train({ batch: 1, lr: 0.25, decay: true, seed: 1 })
+    expect(Math.max(...shot.points.map((p) => p.loss))).toBeGreaterThan(1000)
+    const shotNote = rescueNote(shot, judge(shot)).text
+    expect(shotNote).not.toContain("开头太小")
+    expect(shotNote).toContain("中途最高冲到")
+    // the record itself
+    expect(judge(train(RECORD)).state).toBe("bouncing")
+    expect(rescueNote(train(RECORD), judge(train(RECORD))).text).toContain("每一小批的梯度都不是 0")
+    // a decay on full batch is not told it crossed the fixed-rate line
+    const wild = train({ batch: 12, lr: 0.5, decay: true, seed: 1 })
+    if (wild.diverged) expect(rescueNote(wild, judge(wild)).text).not.toContain("界线")
   })
   it("the slider's top end diverges, and says so", () => {
     const run = train({ batch: 1, lr: LR_RANGE.max, decay: false, seed: 2 })

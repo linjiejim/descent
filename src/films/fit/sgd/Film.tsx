@@ -1,11 +1,11 @@
 import * as React from "react"
 import { rng } from "@/engine"
 import { trace } from "@/lab/colors"
-import { BEST, DEMO_LR, LANDSCAPE, STARTS, XS, YS, advance, lossAt, startRun } from "@/widgets/fit/descent"
+import { BEST, DEMO_LR, LANDSCAPE, STARTS, XS, YS, advance, startRun } from "@/widgets/fit/descent"
 import { fLoss, fLr } from "@/widgets/fit/format"
 import { MY_MODEL_STAGES } from "@/lab/MyModel"
 import { clipSegment, clippedPath, type Rect } from "@/widgets/fit/plots"
-import { DECAY_TO, MIN_LOSS, SPOTS, batchOrder, engineBatchStep, spread, train, trainFast, type Grad, type SgdRun, type Spread } from "@/widgets/fit/sgd"
+import { BAR, DECAY_TO, MIN_LOSS, SPOTS, batchOrder, engineBatchStep, spread, train, trainFast, type Grad, type SgdRun, type Spread } from "@/widgets/fit/sgd"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, clamp01, easeInOut, enter, lerp, pulse, spring, type LessonFilmDef, type StageProps } from "../../kit"
 import audio from "./audio.mp3"
@@ -13,7 +13,7 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 小批量与随机性, 3 min 33 s (draft timing, no voice yet), five chapters. The lesson's twelve points and its loss map
+ * 小批量与随机性, 3 min 43 s (draft timing, no voice yet), five chapters. The lesson's twelve points and its loss map
  * carry the film: first the points and a line, then the gradients they give (a fan of arrows round one spot), then
  * the map with whole runs on it, then the map pushed in on the bottom.
  *
@@ -29,9 +29,9 @@ import timing from "./timing.json"
  *   → the twelve tips glide together onto the amber tip (平均, glass), then spring back: 会偏 / 不偏 → the batch size
  *   steps 1 → 3 → 6 → 12 at one scale, the dashed circle (散开程度) shrinking with it, the cost per step counting up
  *   → one batch of three picked out → 随机梯度下降 (Term).
- * 3 按看过的数据算账         carried by the twelve points, which fly out of the thumbnail into a row of numbered cards
+ * 3 用同样多的数据比         carried by the twelve points, which fly out of the thumbnail into a row of numbered cards
  *   the loss map comes up on the left; the cards shuffle (on arcs), split into fours of three, each batch lights as
- *   its step lands on the map → 一轮 (Term) → the ledger: 一轮 = 看 12 个点; 全批量 1 步, 批大小 1 12 步 → the
+ *   its step lands on the map → 一轮 (Term) → the cards reshuffle for real (the second epoch's order) → the ledger: 一轮 = 看 12 个点; 全批量 1 步, 批大小 1 12 步 → the
  *   race at 0.1: the ledger's two lines become its legend; full batch 5 steps (1.87), batch size 1 60 steps; a strip
  *   of where 100 random orders ended (log axis, all under 0.45, glass) → the full batch's step × 12 shoots off the
  *   map (发散, knock).
@@ -72,13 +72,12 @@ const LR = DEMO_LR
 const RACE_EPOCHS = 5
 const RACE_SEEDS = 100
 
-// chapter 1: one step of gradient descent from A, then one batch of three from there. The batch is one of the four
-// the film's first epoch deals (chapter 3 shows them): the one whose step lowers the loss on all twelve the most, so
-// the line visibly moves towards the points rather than past them. A real batch and a real step; only the pick is ours.
+// chapter 1: one step of gradient descent from A, then one batch of three from there. The batch is the first of the
+// four the film's first epoch deals (chapter 3 shows them), fixed by the seed, not picked for how well its step goes:
+// a real batch and a real step, which may well pull the line the wrong way.
 const GD_FROM_A = advance(startRun(A.w, A.b), LR, 1).points[1]
-const { batch: BATCH3, step: B3_STEP } = batchOrder(3, FILM_SEED, 1)
-  .map((batch) => ({ batch, step: engineBatchStep(GD_FROM_A.w, GD_FROM_A.b, batch, LR) }))
-  .reduce((best, c) => (lossAt(c.step.nextW, c.step.nextB) < lossAt(best.step.nextW, best.step.nextB) ? c : best))
+const BATCH3 = batchOrder(3, FILM_SEED, 1)[0]
+const B3_STEP = engineBatchStep(GD_FROM_A.w, GD_FROM_A.b, BATCH3, LR)
 
 // chapter 2: the fans at A
 const FAN = { 1: spread(A.w, A.b, 1), 3: spread(A.w, A.b, 3), 6: spread(A.w, A.b, 6), 12: spread(A.w, A.b, 12) }
@@ -112,6 +111,8 @@ const RACE_ALL = Array.from({ length: RACE_SEEDS }, (_, i) => trainFast({ batch:
 /** The bar the narration says: the highest of the hundred, rounded up to two decimals. */
 const RACE_UNDER = Math.ceil(Math.max(...RACE_ALL) * 100) / 100
 const EPOCH_ORDER = batchOrder(3, FILM_SEED, 1).flat()
+/** The second epoch's order: 「下一轮再打乱一次」 really reshuffles the cards. */
+const EPOCH_ORDER2 = batchOrder(3, FILM_SEED, 2).slice(4).flat()
 /** One epoch of batches of three, from A, for the cards in chapter 3. */
 const EPOCH3 = train({ batch: 3, lr: LR, decay: false, seed: FILM_SEED }, 1)
 /** The full batch's step at twelve times the rate: past the line. */
@@ -122,7 +123,9 @@ const GD_LONG = advance(startRun(A.w, A.b), LR, 200).points
 const JITTER = train({ batch: 1, lr: LR, decay: false, seed: FILM_SEED })
 const SLOWER_LR = 0.03
 const SLOWER = train({ batch: 1, lr: SLOWER_LR, decay: false, seed: FILM_SEED })
-const DECAYED = train({ batch: 1, lr: LR, decay: true, seed: FILM_SEED })
+/** The decaying run starts at 0.12, not the 0.1 the page's record uses, so the page's rescue is still the reader's to find. */
+const DECAY_LR = 0.12
+const DECAYED = train({ batch: 1, lr: DECAY_LR, decay: true, seed: FILM_SEED })
 const DECAY_END = DECAY_TO
 const BOTTOM = SPOTS.bottom
 const FAN_BOTTOM = { 1: spread(BOTTOM.w, BOTTOM.b, 1), 6: spread(BOTTOM.w, BOTTOM.b, 6) }
@@ -324,6 +327,12 @@ function fanView(one: Spread, bx: Box): Fan {
   return { scale, ox: (bx.x0 + bx.x1) / 2 - ((x0 + x1) / 2) * scale, oy: (bx.y0 + bx.y1) / 2 + ((y0 + y1) / 2) * scale }
 }
 const tipOf = (f: Fan, g: Grad) => [f.ox - g.gw * f.scale, f.oy + g.gb * f.scale] as const
+/** The batches' tips fitted to ±hw, ±hh round a given origin (a spot on the map), not centred on their own hull. */
+function fanAt(one: Spread, ox: number, oy: number, hw: number, hh: number): Fan {
+  const gw = Math.max(...one.batches.map((g) => Math.abs(g.gw)))
+  const gb = Math.max(...one.batches.map((g) => Math.abs(g.gb)))
+  return { scale: Math.min(hw / gw, hh / gb), ox, oy }
+}
 
 /** Many thin arrows as one path, for a cloud of batches. */
 function Cloud({ f, s, o, color = DATA }: { f: Fan; s: Spread; o: number; color?: string }) {
@@ -391,7 +400,7 @@ function CurveAxes({ o, title = 1 }: { o: number; title?: number }) {
       <T x={CURVE.x1 + 2.6} y={CURVE.y1 + 2.4} size={2.4} anchor="start" color={MUTED} o={o}>
         轮
       </T>
-      <T x={CURVE.x0} y={CURVE.y0 - 3.2} size={2.4} anchor="start" color={MUTED} o={o * title}>
+      <T x={CURVE.x0} y={CURVE.y0 - 1.4} size={2.4} anchor="start" color={MUTED} o={o * title}>
         批大小 1：比最低点高出多少
       </T>
     </>
@@ -561,7 +570,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
           {XS.map((x, i) => {
             const lit = Math.max(pulse(t, shoot(i), 0.6), allLit)
             const isPick = FAN_PICK.has(i) ? pickO : 0
-            return <Dot key={i} x={sx(x)} y={sy(YS[i])} r={0.6 + 0.6 * lit + 0.35 * isPick} color={UPHILL_SET.has(i) && t > b.four ? ERR : DATA} />
+            return <Dot key={i} x={sx(x)} y={sy(YS[i])} r={0.6 + 0.6 * lit + 0.35 * isPick} color={UPHILL_SET.has(i) && t > b.four && t < b.more ? ERR : DATA} />
           })}
         </g>
         {/* axes through A */}
@@ -591,10 +600,16 @@ function ChapterTwo({ t, b, still }: StageProps) {
         起点 A
       </T>
       <T x={FAN_BOX.x1} y={ay + 3.2} size={2.4} anchor="end" color={MUTED} o={axes}>
-        w 变大 →
+        w（斜率）变大 →
       </T>
       <T x={ax + 1} y={FAN_BOX.y0 - 2.6} size={2.4} anchor="start" color={MUTED} o={axes}>
-        ↑ b 变大
+        ↑ b（截距）变大
+      </T>
+      <T x={(box.x0 + box.x1) / 2} y={box.y1 + 3.4} size={2.4} color={MUTED} o={thumb}>
+        左：数据和这条线
+      </T>
+      <T x={FAN_BOX.x1} y={FAN_BOX.y1 - 0.5} size={2.4} anchor="end" color={MUTED} o={Math.max(cloud(3), cloud(6)) * (1 - pickO)}>
+        每个点：一种抽法的箭头尖
       </T>
       <T x={fullX + 1} y={fullY + 3.4} size={2.6} anchor="start" weight={600} color={FULL} o={fullO * (1 - enter(t, b.onePt, 0.4)) + during(t, b.same, b.biased, 0.4, 0.4)}>
         全部 12 个点
@@ -609,10 +624,10 @@ function ChapterTwo({ t, b, still }: StageProps) {
         12 根的平均 = 全部点的那一根
       </T>
       <T x={14.5} y={37} size={2.8} weight={600} color={DATA} o={during(t, b.biased, b.more, 0.3, 0.4)}>
-        单看一批：会偏
+        单抽一批：可能偏
       </T>
       <T x={14.5} y={42} size={2.8} weight={600} color={FULL} o={during(t, b.unbiased, b.more, 0.3, 0.4)}>
-        平均下来：不偏
+        所有抽法平均：不偏
       </T>
       {/* the batch size, and what one step costs */}
       {([1, 3, 6, 12] as const).map((s) => (
@@ -669,13 +684,18 @@ function ChapterThree({ t, b, still }: StageProps) {
   // the cards: from the thumbnail's points, into a row in the order they are stored, shuffled, cut into threes
   const toRow = move(t, b.epoch - 0.3, 1.1, still)
   const shuffle = move(t, b.shuffle, 1, still)
+  const reshuffle = move(t, b.reshuffle, 0.8, still)
   const split = move(t, b.split, 0.6, still)
   const cardsO = (1 - enter(t, b.ledger - 0.2, 0.5)) * (t > b.epoch - 0.5 ? 1 : 0)
   const thumb = SCATTER_SMALL
+  // where card i sits: stored order → the first epoch's shuffle, in threes → the second epoch's shuffle
   const slotOf = (i: number) => {
-    const s = EPOCH_ORDER.indexOf(i)
-    return lerp(i, s + Math.floor(s / 3) * 0.4 * split, shuffle)
+    const s1 = EPOCH_ORDER.indexOf(i)
+    const s2 = EPOCH_ORDER2.indexOf(i)
+    return lerp(lerp(i, s1 + Math.floor(s1 / 3) * 0.4 * split, shuffle), s2 + Math.floor(s2 / 3) * 0.4 * split, reshuffle)
   }
+  /** the numbers are hidden while the cards are on the move, so they never pile up */
+  const settled = (p: number) => clamp01(1 - 20 * p * (1 - p))
   // one epoch of batches of three, stepping on the map as each batch lights
   const stepAt = (k: number) => b.step + 0.2 + k * 0.6
   let epochSteps = 0
@@ -687,8 +707,9 @@ function ChapterThree({ t, b, still }: StageProps) {
     return t >= stepAt(k) - 0.15 && t < stepAt(k) + 0.55 ? epochO : 0
   }
   // the race
-  const raceT = move(t, b.five, 3, still)
-  const raceO = enter(t, b.five, 0.4) * out
+  const raceT = move(t, b.fullFive - 0.4, 3, still)
+  const raceT1 = move(t, b.sixty - 0.6, 3, still)
+  const raceO = enter(t, b.fullFive - 0.4, 0.4) * out
   const [ax, ay] = proj(v, A.w, A.b)
   const fullEnd = RACE_FULL[RACE_FULL.length - 1]
   // the full batch at twelve times the rate: the step, cut where it leaves the map
@@ -714,7 +735,7 @@ function ChapterThree({ t, b, still }: StageProps) {
             return <Dot key={k} x={x} y={y} r={0.65} color={PARAM} o={epochO} />
           })}
           {/* the race: full batch five steps, batch size one sixty steps */}
-          <path d={pathOn(v, RACE_ONE.points, box, raceT * (RACE_ONE.points.length - 1))} stroke={PARAM} strokeWidth={0.28} fill="none" opacity={raceO * enter(t, b.sixty - 0.6, 0.4)} />
+          <path d={pathOn(v, RACE_ONE.points, box, raceT1 * (RACE_ONE.points.length - 1))} stroke={PARAM} strokeWidth={0.28} fill="none" opacity={enter(t, b.sixty - 0.6, 0.4) * out} />
           <path d={pathOn(v, RACE_FULL, box, raceT * RACE_EPOCHS)} stroke={FULL} strokeWidth={0.6} fill="none" opacity={raceO} />
           {RACE_FULL.slice(1, Math.floor(raceT * RACE_EPOCHS) + 1).map((p, k) => {
             const [x, y] = proj(v, p.w, p.b)
@@ -728,7 +749,8 @@ function ChapterThree({ t, b, still }: StageProps) {
           {XS.map((x, i) => {
             const cx = lerp(sxOf(thumb)(x), cardX(slotOf(i)), toRow)
             const dir = Math.sign(EPOCH_ORDER.indexOf(i) - i)
-            const cy = lerp(syOf(thumb)(YS[i]), CARDS.y, toRow) - dir * 2.2 * Math.sin(Math.PI * shuffle)
+            const dir2 = Math.sign(EPOCH_ORDER2.indexOf(i) - EPOCH_ORDER.indexOf(i))
+            const cy = lerp(syOf(thumb)(YS[i]), CARDS.y, toRow) - dir * 2.2 * Math.sin(Math.PI * shuffle) - dir2 * 2.2 * Math.sin(Math.PI * reshuffle)
             return <Dot key={i} x={cx} y={cy} r={lerp(0.6, 1.2, toRow) + 0.4 * lit(i)} color={DATA} />
           })}
           {[0, 1, 2, 3].map((k) => {
@@ -755,7 +777,7 @@ function ChapterThree({ t, b, still }: StageProps) {
       </T>
       {/* which point each card is: its place in the stored order */}
       {XS.map((_, i) => (
-        <T key={i} x={cardX(slotOf(i))} y={CARDS.y + 3.4} size={2.4} color={MUTED} o={cardsO * toRow * clamp01(1 - 8 * shuffle * (1 - shuffle))} className="tabular">
+        <T key={i} x={cardX(slotOf(i))} y={CARDS.y + 3.4} size={2.4} color={MUTED} o={cardsO * toRow * settled(shuffle) * settled(reshuffle)} className="tabular">
           {i + 1}
         </T>
       ))}
@@ -780,17 +802,20 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={54} y={10} size={2.8} anchor="start" weight={600} o={enter(t, b.lr - 0.1, 0.4) * out} className="tabular">
         从 A 出发，学习率都取 {fLr(LR)}
       </T>
-      <T x={54} y={18} size={3} anchor="start" color={FULL} weight={600} o={legend(b.fullOne - 0.2, b.five)} className="tabular">
+      <T x={54} y={14} size={2.8} anchor="start" color={MUTED} weight={600} o={enter(t, b.five, 0.4) * out} className="tabular">
+        两边都用 {RACE_EPOCHS} 轮
+      </T>
+      <T x={54} y={20} size={3} anchor="start" color={FULL} weight={600} o={legend(b.fullOne - 0.2, b.fullFive)} className="tabular">
         全批量：一轮 1 步
       </T>
-      <T x={54} y={24} size={3} anchor="start" color={PARAM} weight={600} o={legend(b.b1Twelve - 0.2, b.five)} className="tabular">
+      <T x={54} y={26} size={3} anchor="start" color={PARAM} weight={600} o={legend(b.b1Twelve - 0.2, b.sixty - 0.2)} className="tabular">
         批大小 1：一轮 12 步
       </T>
-      <T x={54} y={18} size={3} anchor="start" color={FULL} weight={600} o={enter(t, b.five, 0.4) * out} className="tabular">
+      <T x={54} y={20} size={3} anchor="start" color={FULL} weight={600} o={enter(t, b.fullFive - 0.2, 0.4) * out} className="tabular">
         全批量 {RACE_EPOCHS} 步
         <span style={{ opacity: enter(t, b.fullLoss - 0.2, 0.4) }}>：损失 {FILM_NUMBERS.raceFullShown}</span>
       </T>
-      <T x={54} y={24} size={3} anchor="start" color={PARAM} weight={600} o={enter(t, b.five, 0.4) * out} className="tabular">
+      <T x={54} y={26} size={3} anchor="start" color={PARAM} weight={600} o={enter(t, b.sixty - 0.2, 0.4) * out} className="tabular">
         批大小 1，{FILM_NUMBERS.raceOneSteps} 步
       </T>
       <T x={STRIP.x0} y={STRIP.y - 8.4} size={2.4} anchor="start" color={MUTED} o={stripO} className="tabular">
@@ -812,7 +837,7 @@ function ChapterThree({ t, b, still }: StageProps) {
         学习率 × 12 = {fLr(TIMES12)}
       </T>
       <T x={54} y={42.5} size={2.8} anchor="start" color={ERR} o={o12 * enter(t, b.line - 0.2, 0.4)} className="tabular">
-        过了上一节的界线 {fLr(LANDSCAPE.threshold)}：发散
+        超过全批量的上限 {fLr(LANDSCAPE.threshold)}：发散
       </T>
     </>
   )
@@ -861,7 +886,7 @@ function ChapterFour({ t, b, still }: StageProps) {
   const recallO = during(t, b.near + 0.4, b.notZero - 0.3)
   // the fan at the bottom
   const fanO = during(t, b.notZero - 0.2, b.fixed + 0.6, 0.4, 0.6)
-  const ff = fanView(FAN_BOTTOM[1], { x0: cx - 19, x1: cx + 19, y0: cy - 19, y1: cy + 19 })
+  const ff = fanAt(FAN_BOTTOM[1], cx, cy, 17, 17)
   // the runs: fixed 0.1 scribbling; decaying, settling
   const scribble = lerp(JITTER_IN, JITTER.points.length - 1, move(t, b.fixed, 6.5, still))
   const jitterO = enter(t, b.fixed, 0.4) * (1 - enter(t, b.decayWord, 1.6))
@@ -881,7 +906,8 @@ function ChapterFour({ t, b, still }: StageProps) {
   const fanB1: Box = { x0: 55, x1: 76, y0: 13, y1: 40 }
   const fanB6: Box = { x0: 77, x1: 97, y0: 13, y1: 40 }
   const f1 = fanView(FAN_BOTTOM[1], fanB1)
-  const f6 = fanView(FAN_BOTTOM[1], fanB6)
+  // one scale for both: the same fan, moved across (so 「同一个比例」 is true)
+  const f6: Fan = { ...f1, ox: f1.ox + (fanB6.x0 + fanB6.x1 - fanB1.x0 - fanB1.x1) / 2 }
   const row = (o: number, y: number, color: string, text: React.ReactNode) => (
     <T x={CURVE.x0} y={y} size={2.6} anchor="start" weight={600} color={color} o={o} className="tabular">
       {text}
@@ -937,7 +963,7 @@ function ChapterFour({ t, b, still }: StageProps) {
           <circle cx={f6.ox} cy={f6.oy} r={0.9} fill="none" stroke={FULL} strokeWidth={0.4} />
         </g>
       </Svg>
-      <CurveAxes o={curveO} title={1 - enter(t, b.decayWord - 0.3, 0.3)} />
+      <CurveAxes o={curveO} />
       <T x={cx + 1.8} y={cy + 3.2} size={2.8} anchor="start" weight={600} o={during(t, b.near + 1.2, b.smaller, 0.4, 0.4)}>
         谷底
       </T>
@@ -952,10 +978,13 @@ function ChapterFour({ t, b, still }: StageProps) {
         步子自己就变小
       </T>
       {/* the fan at the bottom */}
-      <T x={75} y={16} size={3.2} weight={600} color={FULL} o={fanO * (1 - enter(t, b.around - 0.8, 0.4))}>
+      <T x={75} y={11} size={2.6} color={MUTED} o={fanO * (1 - enter(t, b.around - 0.8, 0.4))}>
+        这 12 个点的谷底
+      </T>
+      <T x={75} y={17} size={3.2} weight={600} color={FULL} o={fanO * (1 - enter(t, b.around - 0.8, 0.4))}>
         整批的梯度 = 0
       </T>
-      <T x={75} y={22} size={3.2} weight={600} color={DATA} o={fanO * enter(t, b.notZero, 0.4) * (1 - enter(t, b.around - 0.8, 0.4))}>
+      <T x={75} y={23} size={3.2} weight={600} color={DATA} o={fanO * enter(t, b.notZero, 0.4) * (1 - enter(t, b.around - 0.8, 0.4))}>
         一小批的：不是 0
       </T>
       <T x={75} y={29} size={2.6} color={MUTED} o={fanO * enter(t, b.noLine, 0.4) * (1 - enter(t, b.around - 0.8, 0.4))}>
@@ -965,16 +994,22 @@ function ChapterFour({ t, b, still }: StageProps) {
         每一批都往自己那几个点拉
       </T>
       {/* under the curve: which run is which, then what the decay does */}
-      {row(Math.min(1, during(t, b.fixed, b.decayWord, 0.4, 0.4) * curveO + during(t, b.fixed, b.around - 0.6, 0.4, 0.3)), ROW[0], PARAM, <>紫：学习率 {fLr(LR)}，不变</>)}
+      {row(Math.max(curveO, during(t, b.fixed, b.around - 0.6, 0.4, 0.3)), ROW[0], PARAM, <>紫：学习率 {fLr(LR)}，不变</>)}
       {row(slowO * curveO, ROW[1], SLOW_C, <>青：学习率 {fLr(SLOWER_LR)}，不变</>)}
       {row(enter(t, b.narrow + 0.4, 0.4) * slowO * curveO, ROW[2], SLOW_C, "带子窄，可前面走得慢")}
-      {row(decayO * curveO, ROW[0], GOOD, <>绿：{fLr(LR)} 逐步减到 {fLr(LR * DECAY_END)}</>)}
-      {row(during(t, b.fast - 0.2, b.scatter - 0.3, 0.3, 0.4) * curveO, ROW[1], GOOD, "前面步子大，走得快")}
-      {row(during(t, b.steady - 0.2, b.scatter - 0.3, 0.3, 0.4) * curveO, ROW[2], GOOD, "后面步子小，停得稳")}
+      {row(decayO * curveO, ROW[1], GOOD, <>绿：{fLr(DECAY_LR)} 逐步减到 {fLr(DECAY_LR * DECAY_END)}</>)}
+      {row(during(t, b.fast - 0.2, b.steady - 0.2, 0.3, 0.3) * curveO, ROW[2], GOOD, "前面步子大，走得快")}
+      {row(during(t, b.steady - 0.2, b.scatter - 0.3, 0.3, 0.4) * curveO, ROW[2], GOOD, "后面步子小，更容易停稳")}
       <T x={CURVE.x1 - 0.5} y={CURVE.y0 + 2} size={2.6} anchor="end" weight={600} color={PARAM} o={bandO}>
         上下跳的带子
       </T>
-      <Term x={(CURVE.x0 + CURVE.x1) / 2} y={6.8} word="学习率衰减" gloss="随着训练让学习率逐步变小" size={3.4} color={GOOD} o={during(t, b.decayWord, b.scatter - 0.3, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.decayWord))} />
+      <T x={CURVE.x1 - 0.5} y={CURVE.y0 + 5.2} size={2.4} anchor="end" color={MUTED} o={bandO}>
+        括号：最后 5 轮的大部分
+      </T>
+      <T x={ZOOM_BOX.left + 1.5} y={ZOOM_BOX.bottom - 2.5} size={2.4} anchor="start" color={GOOD} o={enter(t, b.decayWord + 2, 0.6) * (1 - enter(t, b.lab1 - 0.4, 0.4))}>
+        绿圈：目标线（损失 {fLoss(BAR)}）
+      </T>
+      <Term x={(CURVE.x0 + CURVE.x1) / 2} y={4} word="学习率衰减" gloss="随着训练让学习率逐步变小" size={3.4} color={GOOD} o={during(t, b.decayWord, b.scatter - 0.3, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.decayWord))} />
       {/* 批越小 */}
       <T x={76} y={9} size={2.6} color={MUTED} o={smallO}>
         在谷底，小批的梯度（同一个比例）
@@ -1013,22 +1048,26 @@ function ChapterFive({ t, b }: StageProps) {
       <T x={8.6} y={33.3} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.knobs, 0.4)}>
         你来改：<span style={{ color: FG }}>批大小</span>、<span style={{ color: trace.fourth }}>学习率</span>、<span style={{ color: GOOD }}>学习率逐步减小</span>
       </T>
-      <T x={5} y={40} size={2.8} anchor="start" weight={600} o={card * enter(t, b.saveIt - 0.3, 0.4)}>
+      <T x={5} y={38.5} size={2.8} anchor="start" weight={600} o={card * enter(t, b.saveIt - 0.3, 0.4)}>
         救回来以后：存为我的模型
       </T>
-      <T x={5} y={45} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.first - 0.3, 0.4)}>
+      <T x={5} y={43} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.first - 0.3, 0.4)}>
+        路线预告：
         {MY_MODEL_STAGES.map((st, i) => (
-          <span key={st.id} style={{ color: i === 0 ? GOOD : st.id === "gpt" && t >= b.gpt - 0.2 ? FG : undefined, fontWeight: i === 0 ? 600 : undefined }}>
+          <span key={st.id} style={{ color: i === 0 ? GOOD : undefined, fontWeight: i === 0 ? 600 : undefined }}>
             {i ? " → " : ""}
             {st.title}
           </span>
         ))}
       </T>
-      <T x={5} y={51} size={2.8} anchor="start" weight={600} o={card * enter(t, b.watchCurve - 0.3, 0.4)}>
-        盯住：<span style={{ color: LOSS }}>最后一轮，损失曲线还跳不跳</span>
+      <T x={5} y={48.5} size={2.8} anchor="start" weight={600} o={card * enter(t, b.watchCurve - 0.3, 0.4)}>
+        盯住最后一轮：<span style={{ color: LOSS }}>损失在不在绿线下</span>
         <span style={{ opacity: enter(t, b.watchPath - 0.2, 0.4) }}>
-          ；<span style={{ color: GOOD }}>路径停没停在谷底</span>
+          ；<span style={{ color: GOOD }}>路径末端在不在绿圈里</span>
         </span>
+      </T>
+      <T x={5} y={53} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.watchPath + 0.8, 0.4)}>
+        过关后，换一组随机顺序再试一次
       </T>
     </>
   )

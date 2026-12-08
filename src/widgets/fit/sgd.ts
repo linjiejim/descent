@@ -37,7 +37,7 @@ export const DECAY_TO = 0.01
 /** The learning-rate slider. */
 export const LR_RANGE = { min: 0.01, max: 0.5 } as const
 
-/** The values of the slider's 1000 positions (the kit's SliderField with `log`: three significant figures). */
+/** The values of the slider's 1001 positions (the kit's SliderField with `log`: three significant figures), each once. */
 export function rateValues(min: number = LR_RANGE.min, max: number = LR_RANGE.max): number[] {
   const out: number[] = []
   for (let p = 0; p <= 1000; p++) out.push(Math.min(max, Math.max(min, Number((min * (max / min) ** (p / 1000)).toPrecision(3)))))
@@ -313,8 +313,11 @@ export interface Verdict {
   lastEpoch: { min: number; max: number } | null
   /** every step of the last epoch ended under the bar */
   pass: boolean
-  /** what the curve looks like at the end */
-  state: "diverged" | "settled" | "bouncing" | "short"
+  /**
+   * what the whole curve did, by its readings alone (not why): stopped at divergence; under the bar all last epoch;
+   * going up on the whole; still coming down; or neither, going up and down
+   */
+  state: "diverged" | "settled" | "climbing" | "short" | "bouncing"
 }
 
 /** One place that says what a run did: the goal and the note both read it. */
@@ -322,19 +325,23 @@ export function judge(run: SgdRun): Verdict {
   const steps = run.points.length - 1
   const final = run.points[run.points.length - 1]
   if (run.diverged) return { steps, final, lastEpoch: null, pass: false, state: "diverged" }
-  const last = run.points.slice(-run.stepsPerEpoch).map((p) => p.loss)
+  const losses = run.points.slice(1).map((p) => p.loss)
+  const last = losses.slice(-run.stepsPerEpoch)
   const lastEpoch = { min: Math.min(...last), max: Math.max(...last) }
   const pass = lastEpoch.max < BAR
-  // still coming down, or going up and down in place: the gap above the lowest loss over the last two epochs, against
-  // three epochs a few epochs back (averages, so one lucky step decides neither)
+  // the gap above the lowest loss, averaged over the last two epochs against three epochs a few epochs back (averages,
+  // so one lucky step decides nothing)
   const spe = run.stepsPerEpoch
+  const E = run.epochs
   const gapMean = (from: number, to: number) => {
-    const g = run.points.slice(1).slice(from * spe, to * spe).map((p) => p.loss - MIN_LOSS)
+    const g = losses.slice(from * spe, to * spe).map((x) => x - MIN_LOSS)
     return g.reduce((x, y) => x + y, 0) / g.length
   }
-  const E = run.epochs
-  const falling = E < 7 ? true : gapMean(E - 2, E) < 0.75 * gapMean(E - 7, E - 4)
-  const state = pass ? "settled" : falling ? "short" : "bouncing"
+  const [early, late] = [gapMean(E - 7, E - 4), gapMean(E - 2, E)]
+  // and the end of the curve, step by step: not one rise in the last two epochs (at least six steps) is still a descent
+  const tail = losses.slice(-Math.max(2 * spe, 6))
+  const noRise = tail.every((x, k) => k === 0 || x <= tail[k - 1])
+  const state = pass ? "settled" : late > 1.5 * early && late > 2 * (BAR - MIN_LOSS) ? "climbing" : late < 0.75 * early || noRise ? "short" : "bouncing"
   return { steps, final, lastEpoch, pass, state }
 }
 

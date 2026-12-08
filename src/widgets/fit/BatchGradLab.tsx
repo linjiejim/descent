@@ -26,11 +26,11 @@ export function batchNote(spot: SpotId, B: BatchSize): { tone: "neutral" | "good
   if (s.downhill === null)
     return {
       tone: "warn",
-      text: `谷底：整批的梯度是 0，可 ${n} 种抽法里没有一批的梯度是 0，散开程度还有 ${f3(s.rms)}。直线穿不过每一个点，每一批都在把它往自己那几个点拉。照小批走，每一步都会离开谷底。`,
+      text: `这 12 个点的谷底：整批的梯度是 0，可 ${n} 种抽法里没有一批的梯度是 0，散开程度还有 ${f3(s.rms)}。直线穿不过每一个点，每一批都在把它往自己那几个点拉。照小批走，每一步都会离开谷底。`,
     }
   const up = n - s.downhill
   const ratio = s.rms / size
-  const head = `${n} 种抽法里，${s.downhill} 批指向下坡（对全部 12 个点来说），${up ? `${up} 批（${pct(up, n)}）指向上坡` : "没有一批指向上坡"}。所有小批的梯度平均起来，正好是整批的梯度。`
+  const head = `${n} 种抽法里，${s.downhill} 批指向下坡（对全部 12 个点来说），${up ? `${up} 批（${pct(up, n)}）指向上坡` : "没有一批指向上坡"}。在同一个位置，所有抽法的更新方向平均起来，正好是整批的更新方向。`
   const tail =
     B === 1
       ? ` 散开程度是整批梯度大小的 ${ratio.toFixed(1)} 倍。`
@@ -71,7 +71,10 @@ export function BatchGradLab() {
             label={`${where}，批大小 ${B}：${s.batches.length} 种抽法的梯度方向，整批梯度大小 ${f3(size)}，散开程度 ${f3(s.rms)}`}
           />
           <figcaption className="mt-1 text-caption text-muted-foreground">
-            中间是{where}。{s.downhill === null ? "琥珀色圆圈：整批的梯度是 0" : "琥珀色：照全部 12 个点走的方向"}；蓝线：照一小批走的方向{s.downhill === null ? "" : "，红线是其中指向上坡的"}；虚线圈：散开程度。同一个位置，箭头按同一个比例画。
+            中间是{where}。每根线是一种抽法的更新方向（梯度反过来指的方向），线尖是它的落点。
+            {s.downhill === null ? "琥珀色圆圈：整批的梯度是 0" : "琥珀色：照全部 12 个点走的方向"}；
+            {s.downhill === null ? "蓝线：照一小批走的方向" : "蓝线：对全部 12 个点也是下坡，红线：对全部 12 个点是上坡"}；
+            虚线圈以琥珀色的尖为中心，半径是蓝红线尖离它的均方根距离，叫散开程度。同一个位置，线按同一个比例画。
           </figcaption>
         </figure>
       </LabStage>

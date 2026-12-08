@@ -1,6 +1,5 @@
-import { LANDSCAPE, advance, startRun, stepsToReach } from "./descent"
 import { f3, fLoss, fLr } from "./format"
-import { BAR, BATCH_SIZES, DECAY_TO, EPOCHS, MIN_LOSS, RECORD, SPOTS, START, judge, rateValues, spread, train, trainFast, type Settings } from "./sgd"
+import { BAR, BATCH_SIZES, DECAY_TO, EPOCHS, MIN_LOSS, RECORD, SPOTS, judge, rateValues, spread, train, trainFast, type Settings } from "./sgd"
 
 /*
  * Numbers the lesson text quotes, rendered from the same data and engine as the experiments, so the prose cannot
@@ -8,17 +7,17 @@ import { BAR, BATCH_SIZES, DECAY_TO, EPOCHS, MIN_LOSS, RECORD, SPOTS, START, jud
  * (`sweep`) is exported for the tests, which run it over more of the slider than the page needs to.
  */
 
-/** Full batch at the best fixed rate of 梯度下降, for the prediction: as close as the slider gets to 2/(λmin + λmax). */
-export const FULL_LR = Number(LANDSCAPE.bestLr.toPrecision(3))
+/** The prediction: the record with a batch of 3 instead of 1, everything else (rate 0.1 fixed, the order) as it was. */
+export const PREDICT_BATCH = 3 as const
 
-/** The quiz's two runs: the record's batch and seed, a rate the full batch handles, and a smaller one. */
-export const QUIZ = { big: 0.2, small: 0.05 } as const
+/** The quiz's runs: the record's batch and seed, a rate the full batch handles, and a smaller one the slider can show (0.05 itself it cannot: its neighbours are 0.0499 and 0.0501). */
+export const QUIZ = { big: 0.2, small: 0.0499 } as const
 
 /** How many random orders the Deeper's sweep tries for each setting. */
 export const SWEEP_SEEDS = 20
 
 /**
- * For each batch size and both schedules: over the slider's rates (every `every`-th position), the most of
+ * For each batch size and both schedules: over the slider's rates (the distinct values, every `every`-th one), the most of
  * `seeds` random orders any one rate gets through the goal, and the rates that get through all of them.
  * Runs in double precision (trainFast); the tests check it against the engine.
  */
@@ -57,10 +56,10 @@ function values(): Record<string, string> {
   const four = spread(A.w, A.b, 4)
   const record = judge(train(RECORD))
   const rescued = judge(train({ ...RECORD, decay: true }))
-  const full = advance(startRun(START.w, START.b), FULL_LR, EPOCHS).points[EPOCHS]
+  const batch3 = judge(train({ ...RECORD, batch: PREDICT_BATCH }))
   const big = judge(train({ ...RECORD, lr: QUIZ.big }))
   const small = judge(train({ ...RECORD, lr: QUIZ.small }))
-  const fullBig = advance(startRun(START.w, START.b), QUIZ.big, EPOCHS).points[EPOCHS]
+  const bigDecay = judge(train({ ...RECORD, lr: QUIZ.big, decay: true }))
   cache = {
     n: "12",
     epochs: String(EPOCHS),
@@ -77,10 +76,10 @@ function values(): Record<string, string> {
     recordMin: fLoss(record.lastEpoch!.min),
     recordMax: fLoss(record.lastEpoch!.max),
     recordFinal: fLoss(record.final.loss),
-    // the prediction: full batch at the best fixed rate
-    fullLr: fLr(FULL_LR),
-    fullFinal: fLoss(full.loss),
-    fullSteps: String(stepsToReach(START.w, START.b, FULL_LR, BAR, 1000)),
+    // the prediction: the record with a batch of three
+    batch3Min: fLoss(batch3.lastEpoch!.min),
+    batch3Max: fLoss(batch3.lastEpoch!.max),
+    batch3Steps: String(EPOCHS * (12 / PREDICT_BATCH)),
     // the rescue: the record with the decay switched on
     decayEnd: fLr(RECORD.lr * DECAY_TO),
     rescuedMin: fLoss(rescued.lastEpoch!.min),
@@ -90,7 +89,7 @@ function values(): Record<string, string> {
     quizSmall: fLr(QUIZ.small),
     quizBigMax: fLoss(big.lastEpoch?.max ?? Infinity),
     quizSmallMax: fLoss(small.lastEpoch?.max ?? Infinity),
-    quizFullBig: fLoss(fullBig.loss),
+    quizBigDecayMax: fLoss(bigDecay.lastEpoch!.max),
     decayPct: `${Math.round(DECAY_TO * 100)}%`,
     sweepSeeds: String(SWEEP_SEEDS),
   }

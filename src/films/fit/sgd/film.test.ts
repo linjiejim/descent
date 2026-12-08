@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from "vitest"
 import { LANDSCAPE, STARTS, advance, startRun } from "@/widgets/fit/descent"
-import { fLoss } from "@/widgets/fit/format"
-import { BAR, MIN_LOSS, RECORD, combinations, judge, spread, train, trainFast } from "@/widgets/fit/sgd"
+import { fLoss, fLr } from "@/widgets/fit/format"
+import { BAR, MIN_LOSS, RECORD, batchOrder, combinations, judge, spread, train, trainFast } from "@/widgets/fit/sgd"
 import { FILM_NUMBERS, FILM_SEED, film } from "./Film"
 import script from "./film.json"
 
@@ -44,7 +44,7 @@ describe("小批量与随机性 film: the numbers on screen are the model's", ()
   it("an epoch: the full batch takes one step, batch size one takes twelve", () => {
     expect(train({ batch: 12, lr: 0.1, decay: false, seed: FILM_SEED }, 1).points.length - 1).toBe(1)
     expect(train({ batch: 1, lr: 0.1, decay: false, seed: FILM_SEED }, 1).points.length - 1).toBe(12)
-    expect(line("count").caption).toContain("批大小 1，一轮要走十二步")
+    expect(line("count").caption).toContain("批大小 1，一轮要走 12 步")
   })
 
   it("twelve times the rate is past the line, so the full batch cannot catch up that way", () => {
@@ -111,6 +111,31 @@ describe("小批量与随机性 film: the numbers on screen are the model's", ()
     expect(line("lab2").text).toContain("救回一次训练")
     expect(line("lab2").text).toContain("要不要逐步减小")
     expect(line("save").text).toContain("存为我的模型")
+  })
+
+  it("the batch chapter 1 grabs is fixed by the seed (the first of the first epoch), not picked for how its step goes", () => {
+    expect(FILM_NUMBERS.batch3).toEqual(batchOrder(3, FILM_SEED, 1)[0])
+  })
+
+  it("the decaying run settles but is not the page's own rescue (0.1 → 0.001)", () => {
+    const d = FILM_NUMBERS.runs.decayed.settings
+    expect(d.decay).toBe(true)
+    expect(d.lr).not.toBe(RECORD.lr)
+    expect(judge(FILM_NUMBERS.runs.decayed).pass).toBe(true)
+  })
+
+  it("every line with spoken numerals has a caption in digits, one caption sentence per spoken sentence", () => {
+    const sentences = (x: string) => x.match(/[^。！？]+[。！？]?/g)!.length
+    for (const id of ["hook", "many", "full", "one", "uphill", "avg", "epoch", "count", "race", "race2", "cap", "notzero", "width"]) {
+      const l = line(id)
+      expect(l.caption, id).not.toBe(l.text)
+      expect(l.caption, id).not.toMatch(/十二个|十二根|十二步|零点|一百万|四根|五轮|五步|十二倍|一点二/)
+      expect(sentences(l.caption), id).toBe(sentences(l.text))
+    }
+  })
+
+  it("the cap line names the fixed-rate limit, and the number is the lesson's", () => {
+    expect(line("cap").caption).toContain(fLr(LANDSCAPE.threshold))
   })
 
   it("the poster is the fan at A with the uphill arrows red", () => {
