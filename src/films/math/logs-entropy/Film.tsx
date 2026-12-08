@@ -3,7 +3,7 @@ import { Cloud, CloudRain, Snowflake, Sun, type LucideIcon } from "lucide-react"
 import { trace } from "@/lab/colors"
 import { BOTH_C, LAB_TITLE as LAB1, P1_C, P2_C } from "@/widgets/math/BitsLab"
 import { LAB_TITLE as LAB2, WEATHER_C } from "@/widgets/math/ForecastLab"
-import { COINS, DAYS, FLOOR, FORECASTS, HUNDRED, P1_START, P2_START, RECORD, RECORD_DAYS, RECORD_SHARE, SKY, WEATHERS, bits, both, entropy, fBits2, fPct, recordScore, uniform, zerosAfterPoint, type Dist } from "@/widgets/math/entropy"
+import { COINS, FORECASTS, HUNDRED, P1_START, P2_START, RECORD_SHARE, SKY, WEATHERS, bits, both, crossEntropy, entropy, fBits2, fPct, uniform, zerosAfterPoint, type Dist, type Weather } from "@/widgets/math/entropy"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, clamp01, easeInOut, enter, lerp, pulse, spring, type LessonFilmDef, type StageProps } from "../../kit"
 import audio from "./audio.mp3"
@@ -39,9 +39,9 @@ import timing from "./timing.json"
  *   column on the right → as the meaning is said, the blocks go back to four alike (largest), then always sun (0).
  * 5 交叉熵：给猜测打分          carried by the chart's axis
  *   the forecast card, large, with question marks → it moves aside as the record's 20 days come in as big icons
- *   (12 sun, 5 cloud, 3 rain) → the icons settle under the axis, one per column; the card: 1/4, 1/2, 1/4 → the
+ *   (9 sun, 5 cloud, 6 rain) → the icons settle under the axis, one per column; the card: 1/4, 1/2, 1/4 → the
  *   columns rise: cloud 1, sun and rain 2; the average 1.75, worked out → 交叉熵 (Term) → the card turns to the
- *   record's shares as the columns move: sun drops, rain grows, the average falls to 1.35 onto the dashed
+ *   record's shares as the columns move: sun drops, rain grows, the average falls to 1.54 onto the dashed
  *   entropy line → 下限 → the card gives rain 0 as the rain columns shoot off the top and the average goes to ∞
  *   → the chart dims; later lessons, 奈特 (Term).
  * 6 接下来动手做什么            carried by the chart's place: the right half, first the first experiment's three bars (甲, 乙
@@ -72,7 +72,14 @@ const SUN_BITS = bits(SKY[0])
 const RAIN_BITS = bits(SKY[1])
 const SKY_H = entropy(SKY)
 const FILM_Q = FORECASTS.film
-const FILM_SCORE = recordScore(FILM_Q)
+/** The film's own example record (9 sunny, 5 cloudy, 6 rainy days), deliberately not the lab's 12 : 5 : 3 so the film never hands over the second goal's answer. */
+const FILM_RECORD: Record<Weather, number> = { sun: 9, cloud: 5, rain: 6 }
+const FILM_DAYS_N = WEATHERS.reduce((s, w) => s + FILM_RECORD[w], 0)
+const FILM_DAYS: readonly number[] = WEATHERS.flatMap((w, i) => Array.from({ length: FILM_RECORD[w] }, () => i))
+const FILM_SHARE: Dist = WEATHERS.map((w) => FILM_RECORD[w] / FILM_DAYS_N)
+const FILM_FLOOR = entropy(FILM_SHARE)
+const filmScore = (q: Dist): number => crossEntropy(FILM_SHARE, q)
+const FILM_SCORE = filmScore(FILM_Q)
 const NO_RAIN: Dist = [...FORECASTS.noRain]
 /** 0.000…0789: the hundred-heads probability written out, three significant figures. */
 const HUNDRED_TEXT = `0.${"0".repeat(zerosAfterPoint(HUNDRED.p))}${Math.round(HUNDRED.p / 10 ** -(zerosAfterPoint(HUNDRED.p) + 3))}`
@@ -90,10 +97,10 @@ export const FILM_NUMBERS = {
   filmForecast: FILM_Q,
   filmDayBits: WEATHERS.map((_, i) => bits(FILM_Q[i])),
   filmScore: fBits2(FILM_SCORE),
-  record: RECORD,
-  shares: RECORD_SHARE,
-  floor: fBits2(FLOOR),
-  noRain: { q: NO_RAIN, score: recordScore(NO_RAIN) },
+  record: FILM_RECORD,
+  shares: FILM_SHARE,
+  floor: fBits2(FILM_FLOOR),
+  noRain: { q: NO_RAIN, score: filmScore(NO_RAIN) },
 }
 
 // ── time helpers ─────────────────────────────────────────────────────────────
@@ -230,7 +237,15 @@ function Axis({ f, o }: { f: Frame; o: number }) {
 function Col({ f, x, w, h, color, o = 1 }: { f: Frame; x: number; w: number; h: number; color: string; o?: number }) {
   if (o <= 0.002 || w <= 0.01) return null
   const top = Math.max(TOP_Y(f), f.base - h * f.s)
-  return <rect x={x} y={top} width={w} height={Math.max(0, f.base - top)} rx={0.3} fill={color} stroke="none" opacity={o} />
+  // a finite block taller than the axis is cut at the top: a small arrow above it says "goes on past the scale"
+  const cut = h !== Infinity && f.base - h * f.s < TOP_Y(f) - 1e-6
+  const cx = x + w / 2
+  return (
+    <>
+      <rect x={x} y={top} width={w} height={Math.max(0, f.base - top)} rx={0.3} fill={color} stroke="none" opacity={o} />
+      {cut ? <path d={`M${fx(cx - 0.9)} ${fx(top - 0.5)}L${fx(cx)} ${fx(top - 2)}L${fx(cx + 0.9)} ${fx(top - 0.5)}Z`} fill={color} stroke="none" opacity={o} /> : null}
+    </>
+  )
 }
 
 // ── 1 意外有多大 ─────────────────────────────────────────────────────────────
@@ -675,7 +690,7 @@ function ChapterFour({ t, b, still }: StageProps) {
 /** The forecast shared by the card, columns, and average line. */
 function forecastAt(t: number, b: Beats, still: boolean): Dist {
   const steps: { at: number; dur: number; q: Dist }[] = [
-    { at: b.byRecord + 2.4, dur: 1.6, q: RECORD_SHARE },
+    { at: b.byRecord + 2.4, dur: 1.6, q: FILM_SHARE },
     { at: b.rain0 - 0.2, dur: 1.6, q: NO_RAIN },
     { at: b.lab1 + 0.3, dur: 1, q: FILM_Q },
   ]
@@ -690,7 +705,7 @@ function forecastAt(t: number, b: Beats, still: boolean): Dist {
 /** Each day's height: rising from 0 when the narration scores it, then following the forecast. */
 function dayHeights(t: number, b: Beats, q: Dist, still: boolean): number[] {
   const rise = [move(t, b.d2 - 0.2, 0.7, still), move(t, b.d1 - 0.2, 0.7, still), move(t, b.d2 - 0.2, 0.7, still)]
-  return DAYS.map((wi) => {
+  return FILM_DAYS.map((wi) => {
     const v = bits(q[wi])
     return v === Infinity ? Infinity : v * rise[wi]
   })
@@ -713,7 +728,7 @@ function ChapterFive({ t, b, still }: StageProps) {
   const q = forecastAt(t, b, still)
   const known = enter(t, b.rCloud - 0.4, 0.4)
   const heights = dayHeights(t, b, q, still)
-  const slot = f.w / RECORD_DAYS
+  const slot = f.w / FILM_DAYS_N
   const toAxis = move(t, b.reportW - 0.3, 1.2, still)
   const groupPulse = [pulse(t, b.sun12, 1), pulse(t, b.cloud5, 1), pulse(t, b.rain3, 1)]
   const finite = heights.every((h) => h !== Infinity)
@@ -723,11 +738,11 @@ function ChapterFive({ t, b, still }: StageProps) {
   const lineY = Math.max(TOP_Y(f), f.base - Math.min(avg, 99) * f.s)
   const off = avg > AXIS_BITS
   const floorO = enter(t, b.isEntropy - 0.2, 0.5) * (1 - enter(t, b.todo1 - 0.2, 0.4))
-  const floorY = f.base - FLOOR * f.s
-  // the number at the line only when it sits on what the narration says (1.75, then 1.35)
-  const sits = [FILM_SCORE, FLOOR].find((v) => Math.abs(avg - v) < 1e-9)
-  // the number at the line waits for the narration: 1.75 on v175, "about 1.35" on v135
-  const sitsO = sits === FLOOR ? enter(t, b.v135 - 0.3, 0.3) : 1
+  const floorY = f.base - FILM_FLOOR * f.s
+  // the number at the line only when it sits on what the narration says (1.75, then 1.54)
+  const sits = [FILM_SCORE, FILM_FLOOR].find((v) => Math.abs(avg - v) < 1e-9)
+  // the number at the line waits for the narration: 1.75 on v175, "about 1.54" on v135
+  const sitsO = sits === FILM_FLOOR ? enter(t, b.v135 - 0.3, 0.3) : 1
   const card = during(t, b.noTruth - 0.2, b.laterW - 0.3)
   // the card: large in the middle while it is only question marks, then aside as the record comes in
   const aside = move(t, b.days20 - 0.6, 1.2, still)
@@ -736,7 +751,7 @@ function ChapterFive({ t, b, still }: StageProps) {
     <>
       <Axis f={f} o={axis * dim} />
       <Svg>
-        {DAYS.map((wi, d) => {
+        {FILM_DAYS.map((wi, d) => {
           const x = f.x0 + d * slot + slot * 0.14
           const lit = groupPulse[wi] + pulse(t, b.bars, 1.2) * end
           return <Col key={d} f={f} x={x} w={slot * 0.72} h={heights[d]} color={WEATHER_C[WEATHERS[wi]]} o={(0.8 + 0.2 * lit) * dim * axis} />
@@ -747,50 +762,50 @@ function ChapterFive({ t, b, still }: StageProps) {
         <path d={`M${fx(f.x0)} ${fx(lineY)}H${fx(f.x0 + f.w + 1)}`} stroke={off ? INF_C : FG} strokeWidth={0.5 + 0.4 * pulse(t, b.line, 1.2) * end} opacity={lineO} />
       </Svg>
       {/* the record: large while it is read out, then under the columns */}
-      {DAYS.map((wi, d) => {
+      {FILM_DAYS.map((wi, d) => {
         const p = dayIcon(d, f, slot, toAxis)
         return <Icon key={d} I={ICON[WEATHERS[wi]]} x={p.x} y={p.y} size={p.size * (1 + 0.15 * groupPulse[wi] * (1 - toAxis))} color={WEATHER_C[WEATHERS[wi]]} o={dim * enter(t, b.days20 - 0.2 + d * 0.04, 0.3)} />
       })}
       <T x={34} y={17} size={2.6} color={MUTED} o={during(t, b.days20 - 0.1, b.reportW - 0.3)}>
-        示例记录，共 {RECORD_DAYS} 天，每天只记一类
+        示例记录，共 {FILM_DAYS_N} 天，每天只记一类
       </T>
       <T x={34} y={37} size={3} weight={600} o={during(t, b.sun12 - 0.2, b.reportW - 0.3)} className="tabular">
-        <span style={{ color: SUN_C }}>{RECORD.sun} 天晴</span>
+        <span style={{ color: SUN_C }}>{FILM_RECORD.sun} 天晴</span>
         <span style={{ opacity: enter(t, b.cloud5 - 0.2, 0.3) }}>
-          ，<span style={{ color: CLOUD_C }}>{RECORD.cloud} 天多云</span>
+          ，<span style={{ color: CLOUD_C }}>{FILM_RECORD.cloud} 天多云</span>
         </span>
         <span style={{ opacity: enter(t, b.rain3 - 0.2, 0.3) }}>
-          ，<span style={{ color: RAIN_C }}>{RECORD.rain} 天雨</span>
+          ，<span style={{ color: RAIN_C }}>{FILM_RECORD.rain} 天雨</span>
         </span>
       </T>
       {WEATHERS.map((w, i) => {
-        const a = DAYS.indexOf(i)
+        const a = FILM_DAYS.indexOf(i)
         return (
-          <T key={w} x={f.x0 + (a + RECORD[w] / 2) * slot} y={f.base + 6.2} size={2.4} color={WEATHER_C[w]} o={enter(t, b.reportW + 0.6, 0.4) * dim * (1 - end)} className="tabular">
-            {RECORD[w]} 天
+          <T key={w} x={f.x0 + (a + FILM_RECORD[w] / 2) * slot} y={f.base + 6.2} size={2.4} color={WEATHER_C[w]} o={enter(t, b.reportW + 0.6, 0.4) * dim * (1 - end)} className="tabular">
+            {FILM_RECORD[w]} 天
           </T>
         )
       })}
       {/* the bits each day costs, over the groups, as the narration scores them */}
       {WEATHERS.map((w, i) => {
-        const a = DAYS.indexOf(i)
+        const a = FILM_DAYS.indexOf(i)
         const h = heights[a]
         if (h === Infinity) return null
         return (
-          <T key={w} x={f.x0 + (a + RECORD[w] / 2) * slot} y={f.base - h * f.s - 2.2} size={2.6} weight={600} color={WEATHER_C[w]} o={during(t, (i === 1 ? b.d1 : b.d2) + 0.5, b.avgDays - 0.2, 0.2)} className="tabular">
+          <T key={w} x={f.x0 + (a + FILM_RECORD[w] / 2) * slot} y={f.base - h * f.s - 2.2} size={2.6} weight={600} color={WEATHER_C[w]} o={during(t, (i === 1 ? b.d1 : b.d2) + 0.5, b.avgDays - 0.2, 0.2)} className="tabular">
             {fBits2(bits(FILM_Q[i]))} 比特
           </T>
         )
       })}
       {/* ∞ over the rain days */}
-      <T x={f.x0 + (DAYS.indexOf(2) + RECORD.rain / 2) * slot} y={TOP_Y(f) - 2.2} size={3} weight={600} color={INF_C} o={during(t, b.infDays - 0.3, b.todo1 - 0.3) * dim}>
+      <T x={f.x0 + (FILM_DAYS.indexOf(2) + FILM_RECORD.rain / 2) * slot} y={TOP_Y(f) - 2.2} size={3} weight={600} color={INF_C} o={during(t, b.infDays - 0.3, b.todo1 - 0.3) * dim}>
         ∞
       </T>
       <T x={f.x0 + f.w + 1.8} y={lineY} size={2.8} anchor="start" weight={600} color={off ? INF_C : FG} o={lineO * (1 - end) * (sits !== undefined ? sitsO : 0)} className="tabular">
-        {sits === FLOOR ? "≈ " : ""}{fBits2(sits ?? 0)}
+        {sits === FILM_FLOOR ? "≈ " : ""}{fBits2(sits ?? 0)}
       </T>
       <T x={f.x0 + 0.6} y={floorY - 2.2} size={2.4} anchor="start" weight={600} color={FLOOR_C} o={floorO * dim * (1 - end)} className="tabular">
-        {t < b.floorWord ? "记录的熵" : "下限"} ≈ {fBits2(FLOOR)}
+        {t < b.floorWord ? "记录的熵" : "下限"} ≈ {fBits2(FILM_FLOOR)}
       </T>
       <Term x={66} y={44} anchor="start" word="交叉熵" gloss="按实际发生的天数平均" color={FG} o={during(t, b.ceWord, b.byRecord - 0.3) * dim} scale={lerp(1.15, 1, spring(t, b.ceWord))} />
       <T x={66} y={52} size={2.4} anchor="start" color={MUTED} o={during(t, b.lower, b.byRecord - 0.3)}>
@@ -798,7 +813,7 @@ function ChapterFive({ t, b, still }: StageProps) {
       </T>
       <ForecastCard t={t} b={b} q={q} known={known} o={card} at={cardAt} />
       <T x={66} y={33} size={2.6} anchor="start" o={during(t, b.avgDays, b.byRecord - 0.3)} className="tabular">
-        (12 × 2 + 5 × 1 + 3 × 2)
+        ({FILM_RECORD.sun} × 2 + {FILM_RECORD.cloud} × 1 + {FILM_RECORD.rain} × 2)
       </T>
       <T x={66} y={37.6} size={3.2} anchor="start" weight={600} o={during(t, b.v175 - 0.2, b.byRecord - 0.3)} className="tabular" scale={t >= b.v175 ? lerp(1.2, 1, spring(t, b.v175)) : 1}>
         ÷ 20 = {fBits2(FILM_SCORE)} 比特
@@ -807,7 +822,7 @@ function ChapterFive({ t, b, still }: StageProps) {
         照记录里的比例报
       </T>
       <T x={66} y={37.6} size={3.2} anchor="start" weight={600} color={FLOOR_C} o={during(t, b.v135 - 0.2, b.rain0 - 0.3)} className="tabular" scale={t >= b.v135 ? lerp(1.2, 1, spring(t, b.v135)) : 1}>
-        ≈ {fBits2(FLOOR)} 比特
+        ≈ {fBits2(FILM_FLOOR)} 比特
       </T>
       <T x={66} y={42.2} size={2.6} anchor="start" color={FLOOR_C} o={during(t, b.isEntropy, b.rain0 - 0.3)}>
         和这份记录的熵相等
@@ -819,7 +834,7 @@ function ChapterFive({ t, b, still }: StageProps) {
         换哪种都不会更低
       </T>
       <T x={66} y={34} size={2.8} anchor="start" weight={600} color={INF_C} o={during(t, b.infDays - 0.2, b.laterW - 0.3)}>
-        3 个雨天：每天 ∞
+        {FILM_RECORD.rain} 个雨天：每天 ∞
       </T>
       <T x={66} y={39} size={2.8} anchor="start" weight={600} color={INF_C} o={during(t, b.infAll - 0.1, b.laterW - 0.3)}>
         交叉熵：无穷大
@@ -889,7 +904,7 @@ function ForecastCard({ t, b, q, known, o, at }: { t: number; b: Beats; q: Dist;
 function cardLabels(q: Dist): string[] | null {
   const near = (a: Dist) => a.every((x, i) => Math.abs(x - q[i]) < 1e-3)
   if (near(FILM_Q)) return FILM_Q.map((v) => (v === 0.5 ? "1/2" : "1/4"))
-  if (near(RECORD_SHARE) || near(NO_RAIN)) return q.map((v) => `${Math.round(v * 100)}%`)
+  if (near(FILM_SHARE) || near(NO_RAIN)) return q.map((v) => `${Math.round(v * 100)}%`)
   return null
 }
 

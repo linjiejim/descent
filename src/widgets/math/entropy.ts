@@ -129,8 +129,8 @@ export const FORECASTS = {
   film: [0.25, 0.5, 0.25],
   /** The prediction's 乙: nine tenths sunny. */
   sure: [0.9, 0.05, 0.05],
-  /** The film's last turn: the record's sun share kept, the rest on cloud, rain given nothing (the card in the film shows 60%, 40%, 0%). */
-  noRain: [0.6, 0.4, 0],
+  /** The film's last turn: rain given nothing, sun and cloud half each (the card in the film shows 50%, 50%, 0%). */
+  noRain: [0.5, 0.5, 0],
 } as const satisfies Record<string, Dist>
 
 /** The challenge's goals, judged in one place (ForecastLab). */

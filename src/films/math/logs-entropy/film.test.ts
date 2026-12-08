@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest"
 import { LAB_TITLE as LAB1 } from "@/widgets/math/BitsLab"
 import { GOAL_TEXT, LAB_TITLE as LAB2 } from "@/widgets/math/ForecastLab"
-import { FLOOR, FORECASTS, RECORD, RECORD_SHARE, UNIFORM_SCORE, bits, fBits2, recordScore } from "@/widgets/math/entropy"
+import { FLOOR, FORECASTS, RECORD_SHARE, UNIFORM_SCORE, bits, entropy, fBits2, recordScore } from "@/widgets/math/entropy"
 import { FILM_NUMBERS, film } from "./Film"
 import script from "./film.json"
 
@@ -58,24 +58,27 @@ describe("对数、信息量与交叉熵 film: what it says is what it shows", (
     expect(line("more").caption).toContain("一定晴，是 0")
   })
 
-  it("the record and the film's forecaster: 12, 5, 3 days; 2, 1, 2 bits a day; 1.75 on average", () => {
-    expect(FILM_NUMBERS.record).toEqual({ sun: 12, cloud: 5, rain: 3 })
-    expect(line("record").caption).toContain(`${RECORD.sun} 天晴，${RECORD.cloud} 天多云，${RECORD.rain} 天雨`)
+  it("the record and the film's forecaster: 9, 5, 6 days; 2, 1, 2 bits a day; 1.75 on average", () => {
+    expect(FILM_NUMBERS.record).toEqual({ sun: 9, cloud: 5, rain: 6 })
+    expect(line("record").caption).toContain("9 天晴，5 天多云，6 天雨")
     expect(FILM_NUMBERS.filmForecast).toEqual([0.25, 0.5, 0.25])
     expect(line("report").caption).toContain("多云 1/2，晴和雨各 1/4")
     expect(FILM_NUMBERS.filmDayBits).toEqual([2, 1, 2])
     expect(line("perday").caption).toContain("多云天 1 比特，晴天和雨天 2 比特")
-    expect((12 * 2 + 5 * 1 + 3 * 2) / 20).toBe(1.75)
+    expect((9 * 2 + 5 * 1 + 6 * 2) / 20).toBe(1.75)
     expect(FILM_NUMBERS.filmScore).toBe("1.75")
     expect(line("avg14").caption).toContain("1.75 比特")
   })
 
-  it("the record's shares bring it down to its entropy, 1.35; rain at 0 makes it infinite", () => {
-    expect(FILM_NUMBERS.shares).toEqual([0.6, 0.25, 0.15])
-    expect(line("best").caption).toContain("晴 60%，多云 25%，雨 15%")
-    expect(FILM_NUMBERS.floor).toBe("1.35")
-    expect(fBits2(recordScore(RECORD_SHARE))).toBe("1.35")
-    expect(line("best").caption).toContain("1.35")
+  it("the record's shares bring it down to its entropy, 1.54; rain at 0 makes it infinite", () => {
+    expect(FILM_NUMBERS.shares).toEqual([0.45, 0.25, 0.3])
+    expect(line("best").caption).toContain("晴 45%，多云 25%，雨 30%")
+    expect(FILM_NUMBERS.floor).toBe("1.54")
+    expect(fBits2(entropy(FILM_NUMBERS.shares))).toBe("1.54")
+    expect(line("best").caption).toContain("1.54")
+    // the film never hands over the lab's second goal: its shares are not the lab record's 12 : 5 : 3
+    expect(FILM_NUMBERS.shares).not.toEqual(RECORD_SHARE)
+    for (const id of ["record", "best"]) expect(`${line(id).text}${line(id).caption ?? ""}`).not.toMatch(/60%|六成|15%|一成半|十二天|12 天|三天雨/)
     expect(FILM_NUMBERS.noRain.q[2]).toBe(0)
     expect(FILM_NUMBERS.noRain.score).toBe(Infinity)
     expect(line("zero").text).toContain("无穷大")
