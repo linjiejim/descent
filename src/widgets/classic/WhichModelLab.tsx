@@ -159,7 +159,7 @@ function Results({ id, state, pick, variant }: { id: CaseId; state: CaseState; p
   return (
     <div className="grid gap-1.5" aria-live="polite">
       <p className="m-0 text-caption text-muted-foreground">
-        {def.metric === "mae" ? `成绩是平均差多少${def.unit}，越小越好。` : "成绩是准确率，越高越好；条按 0 到 100% 画，竖线是 50%（瞎猜）。"}留出数据：训练时没见过的 {TEST_ROWS[def.id]} 行。
+        {def.metric === "mae" ? `逐条取预测与实际的绝对差，再平均。单位为${def.unit}，越小越好。` : "成绩是准确率，越高越好。条按 0 到 100% 画，竖线是 50%（瞎猜）。"}留出数据有 {TEST_ROWS[def.id]} 行，训练时没用过。
       </p>
       <div className="grid grid-cols-[5.5rem_1fr_4.6rem] items-end gap-x-2 text-caption text-muted-foreground">
         <span>方法</span>

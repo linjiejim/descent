@@ -3,8 +3,7 @@
  * (src/widgets/classic): the film draws every curve and number from them, and these are the ones the narration names.
  */
 import { describe, expect, it } from "vitest"
-import { SIZES, TEST_ROWS, caseById, bestOf, type MethodResult } from "@/widgets/classic/which-model"
-import { now } from "@/widgets/classic/which-runner"
+import { SIZES, TEST_ROWS } from "@/widgets/classic/which-model"
 import { IMAGENET, SP, film, filmNumbers } from "./Film"
 import script from "./film.json"
 
@@ -13,8 +12,6 @@ const line = (id: string) => {
   if (!l) throw new Error(`no line ${id}`)
   return { text: l.text, caption: "caption" in l && l.caption ? l.caption : l.text }
 }
-const all = script.lines.map((l) => l.text).join("")
-
 describe("什么时候不需要深度学习 film: the numbers are the lab's", () => {
   const n = filmNumbers()
 
@@ -96,12 +93,12 @@ describe("什么时候不需要深度学习 film: the numbers are the lab's", ()
     expect(line("todo2").text).toContain("留出数据上")
   })
 
-  it("does not answer the prediction: it never counts the cases the network wins", () => {
-    // the prediction asks in how many of the four cases the network scores best; the film gives the rules only
-    expect(all).not.toMatch(/只有一个|一个案子|四个案子里.*神经网络/)
-    // and it never shows the renewal or the waveform case's scores
-    const bestRenew = bestOf(caseById("renew"), (["linear", "trees", "net"] as const).map((m) => now("renew", false, m) as MethodResult))
-    expect(bestRenew).toBe("trees")
+  it("keeps the 2000-day sales comparison for the prediction question", () => {
+    for (const { id } of script.lines) {
+      const { text, caption } = line(id)
+      expect(text).not.toMatch(/[两二]千天|十点一二杯|十点三四杯|十一点六四杯/)
+      expect(caption).not.toMatch(/2000\s*天|10\.12|10\.34|11\.64/)
+    }
   })
 
   it("the poster is the four cards with the four questions", () => {

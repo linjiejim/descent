@@ -49,7 +49,7 @@ export function verdict(id: CaseId, variant: boolean, results: Results, pick: Me
     const was = (m: MethodId) => (b[m] ? `${fScore(def, b[m]!.test)} → ` : "")
     return {
       tone: "neutral",
-      text: `去掉预先挑出的 4 列无关的列：神经网络 ${was("net")}${s("net")}，树模型集成 ${was("trees")}${s("trees")}。这一次，神经网络变化更大；树模型集成仍然领先。`,
+      text: `去掉预先挑出的 4 列：神经网络 ${was("net")}${s("net")}，树模型集成 ${was("trees")}${s("trees")}。这次神经网络变化更大，树模型集成仍领先。原表有 6 列参与生成标签，保留的 8 列里还有 2 列没参与。`,
     }
   }
   if (id === "sales") {
@@ -60,7 +60,7 @@ export function verdict(id: CaseId, variant: boolean, results: Results, pick: Me
       }
     return {
       tone: "neutral",
-      text: `换用独立生成的 2000 天训练数据：树模型集成平均差 ${s("trees")}，神经网络差 ${s("net")}，都比线性模型的 ${s("linear")} 好。这份数据里下雨天气温的影响变小；只给原来这五列时，线性模型对气温只能给同一个升温斜率。这一次，树模型和神经网络都学到了雨天升温更少。`,
+      text: `换用独立生成的 2000 天训练数据：树模型集成平均差 ${s("trees")}，神经网络差 ${s("net")}，都比线性模型的 ${s("linear")} 好。这份数据里下雨天气温的影响变小。只给原来这五列时，线性模型在晴天和雨天的升温斜率相同。这次树模型和神经网络都预测雨天升温时销量涨得较少。`,
     }
   }
   if (!variant)
@@ -73,6 +73,6 @@ export function verdict(id: CaseId, variant: boolean, results: Results, pick: Me
   const tie = s("linear") === s("net") ? "（线性模型和神经网络并列）" : ""
   return {
     tone: "neutral",
-    text: `只用一个人工设计的特征：线性模型 ${s("linear")}，神经网络 ${s("net")}，树模型集成 ${s("trees")}${tie}。${raw}特征留住了任务需要的信息时，简单的模型就能做得不错。这是深度学习之前的一种常见做法：人来设计特征，再交给模型。`,
+    text: `只用一个人工设计的特征：线性模型 ${s("linear")}，神经网络 ${s("net")}，树模型集成 ${s("trees")}${tie}。${raw}特征留住了任务需要的信息时，可以先试简单模型。`,
   }
 }

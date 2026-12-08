@@ -121,8 +121,7 @@ describe("the four cases: held-out scores (the lab's, the lesson's, the film's)"
 
   it("估销量 with 2000 days: trees and network both beat the linear model, and the network has learned that rain flattens the effect of heat", () => {
     const after = results("sales", true)
-    expect(after.trees.test).toBeLessThan(after.linear.test)
-    expect(after.net.test).toBeLessThan(after.linear.test)
+    expect([after.trees, after.net, after.linear].map(({ test }) => fErr(test))).toEqual(["10.12", "10.34", "11.64"])
     const net = now("sales", true, "net")
     const day = (temp: number, rain: number) => [temp, 0, rain, 0, 0]
     const [dry20, dry35, wet20, wet35] = net.predict([day(20, 0), day(35, 0), day(20, 1), day(35, 1)])
@@ -160,7 +159,7 @@ describe("the four cases: held-out scores (the lab's, the lesson's, the film's)"
     expect(Math.abs(after.linear.test - wave.net.test)).toBeLessThan(1.5)
   })
 
-  it("the network is best in exactly one case (the prediction's answer): 听故障", () => {
+  it("the network is best in exactly one default case: 听故障", () => {
     const best = CASES.map((c) => bestOf(c, Object.values(results(c.id, false))))
     expect(best).toEqual(["rule", "trees", "linear", "net"])
     expect(best.filter((m) => m === "net").length).toBe(1)
