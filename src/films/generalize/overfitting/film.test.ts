@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest"
 import { BASE_N, GD, GD_CURVE, GD_MARKS, GOALS, MAX_DEGREE, NEW_X, SWEEP, ZERO, fitOf } from "@/widgets/generalize/overfit"
 import { overfitValue } from "@/widgets/generalize/OverfitNumbers"
-import { FILM_NUMBERS, film } from "./Film"
+import { DEMO_DEGREES, FILM_NUMBERS, film } from "./Film"
 import script from "./film.json"
 
 const line = (id: string) => {
@@ -81,6 +81,14 @@ describe("过拟合 film: the numbers on screen are the experiments'", () => {
     expect(line("todo2").caption).toContain("只用 12 个点")
     expect(GOALS.more.degree).toBe(11)
     expect(line("todo2").caption).toContain("11 阶不许动")
+  })
+
+  it("the closing card's example thumbnail clears neither of the first two goals", () => {
+    for (const d of DEMO_DEGREES) {
+      const f = fitOf(d, GOALS.memorize.n)
+      expect(f.train).toBeGreaterThan(1e-6)
+      expect(f.test).toBeGreaterThan(GOALS.good.bar)
+    }
   })
 
   it("does not give away the prediction: nothing about more training points, or 96 of them", () => {

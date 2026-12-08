@@ -75,6 +75,9 @@ const BEST = SWEEP.best
 const HELD = [2, 6, 10]
 
 /** For the tests: what the picture shows next to what the narration says. */
+/** The thumbnail's example degrees on twelve points: neither passes the first goal (through every point) or the second (new-data loss under the bar). */
+export const DEMO_DEGREES = [9, 6] as const
+
 export const FILM_NUMBERS = {
   n: BASE_N,
   nNew: NEW_X.length,
@@ -755,8 +758,8 @@ function ChapterSix({ t, b, still }: StageProps) {
     `用 ${GOALS.more.degree} 阶，让新数据上的损失也低于 ${FILM_NUMBERS.bar}`,
   ]
   const at = [b.g1, b.g2, b.g3]
-  // the first thumbnail follows the goals: through every point, then the 3rd degree
-  const ys1 = lerpYs(lerpYs(FIT_Y[1], FIT_Y[MAX_DEGREE], move(t, b.g1, 0.8, still)), FIT_Y[BEST.degree], move(t, b.g2, 0.8, still))
+  // the first thumbnail only shows the degree knob at work, with settings that clear neither of the first two goals
+  const ys1 = lerpYs(lerpYs(FIT_Y[1], FIT_Y[DEMO_DEGREES[0]], move(t, b.g1, 0.8, still)), FIT_Y[DEMO_DEGREES[1]], move(t, b.g2, 0.8, still))
   // the second runs the training: from the zero line to a million steps while todo4 is spoken
   const run = clamp01((t - b.drag) / (b.bends + 1 - b.drag))
   const ys2 = gdY(run <= 0 ? 0 : Math.round(10 ** (run * Math.log10(GD.maxSteps))))
