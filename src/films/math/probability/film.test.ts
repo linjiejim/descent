@@ -91,9 +91,10 @@ describe("概率与分布 film: the numbers on screen are the counts'", () => {
     expect(line("mle").caption).toContain("20 处里 6 处，0.3")
   })
 
-  it("the knob is where the narration says: 0.5 at 「旋钮在零点五」, the peak from 「这是最高点」", () => {
+  it("the knob is where the narration says: 0.5 at 「旋钮在零点五」, the peak from 「零点三」", () => {
     expect(knobAt(b.q05, b)).toBeCloseTo(FILM_Q0, 9)
     expect(knobAt(b.l05, b)).toBeCloseTo(FILM_Q0, 9)
+    expect(knobAt(b.q03, b)).toBeCloseTo(FILM_NUMBERS.qPeak, 9)
     expect(knobAt(b.l03, b)).toBeCloseTo(FILM_NUMBERS.qPeak, 2)
     expect(knobAt(b.peak, b)).toBeCloseTo(FILM_NUMBERS.qPeak, 9)
     expect(knobAt(b.share, b)).toBeCloseTo(FILM_NUMBERS.qPeak, 9)

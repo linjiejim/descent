@@ -159,3 +159,22 @@
 - #37 部分改：把长句拆开（`count` 拆成 `count`/`count2`，`values` 拆成两句，`sum`、`law` 单列），补齐 `many`、`mult`、`data`、`sum` 的数字字幕。总字数 852（原 843）：拆句多出几个句号，同时删了「重复很多次」一句，没法再压到 800 而不丢限定语；联系表里字幕在联系表里被省略号截断的问题只出现在联系表，播放器会折行，不处理。
 
 门槛：tsc、build、audit（math/probability 两个宽度）通过；vitest 全套只有 share cards（预期）和 attention/qkv 的「权重逐字节一致」两条失败，后者在 attention 章，和本课无关；正文 665 字（≤ 700）。
+
+## 复核
+
+2026-12-08。逐条复核修订 #1–#37，共 37 条。范围为核查提交 `5900a7ecc63864e436aea847eab0a16c5977b9d1..HEAD`。逐处读了新增和改写的旁白、字幕、章节说明、画面文字、正文、小测和实验提示，按 AUTHORING 检查适用范围、定义和数字。
+
+- #1–#7、#9 验证了离散抽字的 0、1 和归一化、独立抽取的假设、双精度舍入及两两独立的反例。用独立的两次公平掷币枚举四个结果，三件事一起发生是 1/4，三个边缘概率相乘是 1/8。Node 复现最小正数乘 0.75 仍为 5e-324、乘 0.5 舍入为 0。同一抽样串的 7→8 抽都是两个「月」，离 56/195 的差从 0.001465 增到 0.037179。正概率条件放在细究和术语里，旁白接着示例讲两件事，可以保留这个取舍。 [《Deep Learning》§3.3–3.7](https://www.deeplearningbook.org/contents/prob.html) [《Dive into Deep Learning》大数定律](https://d2l.ai/chapter_preliminaries/probability.html) [ECMAScript 的舍入规则](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-ecmascript-language-types-number-type)
+- #8、#10–#17、#28–#31、#33–#35 重筛了固定提交的 58 个缓存源文件，得到 3656 首，与课程语料逐首一致。重数得 14624 句、58496 个句内字对，「明月」56 处，双向分母为 195 和 373，后字总体是「月」的概率为 373/58496，「春」后接「风」是 71/336。核对了计数模型的最大似然、平滑、下溢、GPT 预训练与高斯密度的适用范围。第 3 章画面标来源，足以区分语料计数与小模型，另画流程图可以省下。第 4 章保留原字格和两种因子，公式标明是固定顺序的「月／非月」结果，足以说明模型只区分两类。本课前 20 与前 100 处的解析峰高分别为 4.944246×10⁻⁶ 与 2.954612×10⁻²⁷。 [唐诗上游固定提交](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97) [Jurafsky 和 Martin，§3.1.2、§3.1.3、§3.6](https://web.stanford.edu/~jurafsky/slp3/3.pdf) [《Deep Learning》§5.5](https://www.deeplearningbook.org/contents/ml.html) [§6.2.1.1](https://www.deeplearningbook.org/contents/mlp.html) [GPT 论文式 (1)](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf) [高斯噪声下的线性回归](https://d2l.ai/chapter_linear-regression/linear-regression.html#maximum-likelihood)
+- #18–#21、#32 重扫 195 个样本量。解析峰在 k/n，步长 0.0005 的网格最大偏差约 0.000247706，出现在 n=109。n=195 时峰位约 0.2872，滑条 0.29 的似然为峰值的 99.6%。n=8 和 n=32 恰好夹在两档中间，实际最佳档分别是 0.13、0.38，原提示两个都漏掉。小测一重算得 252/1024，小测三「两次都」是 0.09，「至少一次」是 0.51。片中方块用的是 (56/195)²≈0.08247。
+- #22–#28、#36–#37 打开了修订版 5 章的浅色、深色联系表各 8 张，共 230 个取样帧。核对字格描边、四舍五入、第一抽「从」、样本增长、条件分布来源、旋钮和片尾。首抽落点约 0.700649，第十抽约 79.66 秒落定，82 秒显示 219 抽，约 82.72 秒到 2000 抽，口播估计到「零点二八」是 82.97 秒。确认正式播放器的字幕允许折行，联系表的省略号可以保留。两道押注的答案通过半秒一帧的断言。
+
+本次改动
+
+- `src/content/math/probability.mdx`、`src/site/glossary-data.ts` 补上小测一独立抽取、归一化、离散似然、多项最大似然和高斯噪声等限定，讲清条件概率约分和「至少一次」的重叠。
+- `src/widgets/math/MaxLikelihoodLab.tsx` 按似然比较滑条邻档，分清曲线峰位和可选档位，补齐图注和来源。 `src/widgets/math/NeighborLab.tsx` 澄清两对五字句的筛选口径和固定种子的用途。 `src/widgets/math/probability.test.tsx` 补 n=8、32 的提示回归断言。
+- `src/films/math/probability/Film.tsx` 延长合并段图例，去掉计数与小数、样本总数与乘积的叠印，用同样的两位小数显示因子和计算乘积。 `src/films/math/probability/film.json` 收紧第 3 章说明，把旋钮节拍对到「零点三」，生成 `timing.json`。 `src/films/math/probability/film.test.ts` 加了这个节拍的断言。 `docs/facts/math/probability.md` 同步了频率读法、独立、似然、网格及画面说明。
+
+验证通过 `films:draft`（228.4 秒、29 段）、类型检查、静态构建和本课定向测试 37 条。改后的 8 个关键时刻用实际画面组件离线渲染，浅色、深色都复看了图例、文字切换和旋钮位置。浏览器启动被当前环境拦住，复核改动后的画面用离线图确认。未启动开发服务器或运行全套测试。
+
+遗留 #37。旁白实数 852 个汉字，高出建议上沿 52 字，拆句和字幕同步已经完成。若要压回 800，需要重新取舍讲解内容并复看五章。草稿时长仍在 2.5–4.5 分钟范围内，口播对齐依据估算时间轴，正式配音后再听实际节奏。

@@ -53,13 +53,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "余弦相似度", en: "Cosine similarity", text: "点积除以两个向量的长度，等于两个向量夹角的余弦，总在 −1 到 1 之间。把向量拉长（乘一个正数）不改变它：只看方向，不看长度。", lesson: "math/vectors" },
   // ---- end math/vectors ----
   // ---- 预备 数学补给（math）· probability ----
-  { term: "概率", en: "Probability", text: "0 到 1 之间的一个数，说一件事有多可能。像随机抽字这样一个个数得出来的结果，0 是抽不到，1 是每次都抽到。一种读法是：每次都按同一个分布独立地抽，抽很多次，它出现的次数所占的比例。", lesson: "math/probability" },
+  { term: "概率", en: "Probability", text: "0 到 1 之间的一个数，说一件事有多可能。随机抽字时，0 是抽不到，1 是每次都抽到。每次都按同一个分布独立地抽，次数越多，抽到某个字的比例一般越接近它的概率。", lesson: "math/probability" },
   { term: "分布", en: "Probability distribution", text: "说明每一种可能的结果有多可能。像字这样一个个数得出来的结果，就列出每种结果和它的概率，加起来正好是 1。语言模型预测下一个 token 时给出的就是一个分布；本课的小模型以字为 token，字表里每个字一个概率。", lesson: "math/probability" },
   { term: "采样", en: "Sampling", text: "按一个分布随机抽出一个结果：概率越大的越容易抽到，但不是每次都抽到它。每次都按同一个分布、互不影响地抽时，抽得越多，各个结果抽到的比例一般越接近它们的概率。", lesson: "math/probability" },
   { term: "条件概率", en: "Conditional probability", text: "知道一件事发生了，另一件事的概率：P(B | A) = P(A, B) ÷ P(A)，要求 P(A) 大于 0。条件反过来，概率一般就不一样。语言模型看了前文给出的下一个 token 的分布，就是条件概率。", lesson: "math/probability" },
-  { term: "独立", en: "Independence", text: "两件事独立：知道一件，不改变另一件的概率（等价地，一起发生的概率等于各自相乘）。几次抽取要连乘，得是每一次都独立于前面所有的抽取；只是两两独立不够。", lesson: "math/probability" },
+  { term: "独立", en: "Independence", text: "两件事独立时，一起发生的概率等于各自的概率相乘。若其中一件事的概率大于 0，知道它发生了，另一件事的概率也不变。每次抽取都独立于此前的所有抽取时，多次结果的概率可以连乘。", lesson: "math/probability" },
   { term: "似然", en: "Likelihood", text: "这串数据在模型下出现的概率（连续的数用联合概率密度），看成模型参数的函数；数据相互独立时，是各个数据点的概率（连续时是密度）相乘。它不是参数的概率：各个参数值的似然加起来一般不等于 1。", lesson: "math/probability" },
-  { term: "最大似然", en: "Maximum likelihood", text: "选让似然最大的参数。估一个各项概率可以自由取的分布时，答案是各个结果统计出来的比例；给定输入、数据是直线加上相互独立、均值 0、同一个 σ 的正态噪声时，答案是均方误差最小的直线。", lesson: "math/probability" },
+  { term: "最大似然", en: "Maximum likelihood", text: "选让似然最大的参数。用独立观测估计一个各项概率可以自由取的分布，答案是各个结果统计出来的比例。给定输入，若数据是直线加上独立、均值为 0、标准差同为固定正数的正态噪声，答案是均方误差最小的直线。", lesson: "math/probability" },
   { term: "概率密度", en: "Probability density", text: "描述连续的数怎么分布：整条数轴上积分起来是 1；密度在一小段 [x, x + δ] 里近似不变时，落在这一段的概率约是 p(x)·δ。恰好等于某一个值的概率是 0，但这不等于取不到它。", lesson: "math/probability" },
   { term: "正态分布", en: "Normal (Gaussian) distribution", text: "常用的连续分布，钟形，中心在 μ，宽窄由标准差 σ 定，概率密度是 exp(−(x − μ)² / (2σ²)) ÷ (√(2π)·σ)。", lesson: "math/probability" },
   // ---- end math/probability ----

@@ -18,7 +18,7 @@
 | # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 概率是 0 到 1 之间的一个数。在像抽字这样一个个数得出来的结果里，0 是抽不到，1 是每次都抽到；连续变量里概率 0 的结果仍可能出现（第 28 条），所以课文不把 0 一般地说成「不可能」 | 定论 | DLB 3.3.1：「∀x ∈ x, 0 ≤ P(x) ≤ 1. An impossible event has probability 0, and no state can be less probable than that. Likewise, an event that is guaranteed to happen has probability 1」 | 开 | 旁白 `prob`，术语「概率」，细究「几条规矩」，小结 |
-| 2 | 概率的一种读法（频率的读法）：每次都按同一个分布独立地抽，抽很多次，这件事发生的次数占的比例。对没法重复的事，概率也可以读成相信的程度；两种读法用同一套规则 | 定论 | DLB 3.1：「When we say that an outcome has a probability p of occurring, it means that if we repeated the experiment … infinitely many times, then a proportion p of the repetitions would result in that outcome.」（原句在离散的概率质量函数一节；连续情形见 3.3.2 和第 28 条。）同节：医生说病人「40 percent chance of having the flu」时「we use probability to represent a degree of belief」，「known as frequentist probability … Bayesian probability」，「the only way to satisfy those properties is to treat Bayesian probabilities as behaving exactly the same as frequentist probabilities」 | 开 | 旁白 `freq`，细究「几条规矩」末段，术语「概率」 |
+| 2 | 概率的一种读法（频率的读法）：每次都按同一个分布独立地抽，抽到某个结果的比例随次数增加趋近它的概率。对没法重复的事，概率也可以读成相信的程度；两种读法用同一套规则 | 定论 | DLB 3.1：「When we say that an outcome has a probability p of occurring, it means that if we repeated the experiment … infinitely many times, then a proportion p of the repetitions would result in that outcome.」同节：医生说病人「40 percent chance of having the flu」时「we use probability to represent a degree of belief」，「known as frequentist probability … Bayesian probability」，「the only way to satisfy those properties is to treat Bayesian probabilities as behaving exactly the same as frequentist probabilities」 | 开 | 旁白 `law`，细究「几条规矩」末段，术语「概率」 |
 | 3 | 分布：说明每一种可能的结果有多可能；像字这样一个个数得出来的（离散）结果，所有可能的概率加起来是 1；连续的数靠密度积分为 1（第 28 条） | 定论 | DLB 3.3：「A probability distribution is a description of how likely a random variable or set of random variables is to take on each of its possible states.」3.3.1：「∑x∈x P(x) = 1. We refer to this property as being normalized.」 | 开 | 旁白 `dist`、`sum`，术语「分布」，细究，小结 |
 | 4 | 把统计出来的次数除以总数，各个比例加起来正好是 1：每一处恰好接一个字（结果互斥、穷尽） | 定论 | 推导 B | 推导 | 旁白 `sum`，实验一读数「所有概率加起来」 |
 | 5 | 用统计出来的比例（相对频率）来估概率：n 元语言模型的参数就是统计次数、再除以前缀的次数；这种估法叫最大似然估计，得到的参数让训练语料的似然最大 | 定论 | SLP3 3.1.2：「We get the MLE estimate for the parameters of an n-gram model by getting counts from a corpus, and normalizing the counts so that they lie between 0 and 1」；式 (3.11) P(wn∣wn−1) = C(wn−1 wn)/C(wn−1)；「this use of relative frequencies as a way to estimate probabilities is an example of maximum likelihood estimation or MLE. In MLE, the resulting parameter set maximizes the likelihood of the training set T given the model M」。推导 C | 开、推导 | 旁白 `ratio`、`back`，细究「为什么最高点……」第 2 段，小结 |
@@ -28,14 +28,14 @@
 | 9 | 条件概率：已知 A 发生了，B 的概率，$P(B\mid A) = P(A,B)/P(A)$，要求 $P(A) > 0$ | 定论 | DLB 3.5：「In many cases, we are interested in the probability of some event, given that some other event has happened. This is called a conditional probability.」式 (3.5) P(y = y ∣ x = x) = P(y = y, x = x)/P(x = x)；「The conditional probability is only defined when P(x = x) > 0.」 | 开 | 旁白 `cond`，术语「条件概率」，细究「几条规矩」 |
 | 10 | 语言模型给出的下一个字（token）的分布，是看了前文以后的条件概率 | 定论 | GPT-1 3.1 节式 (1) 写的是 $\log P(u_i\mid u_{i-k},\dots,u_{i-1};\Theta)$，「the conditional probability P is modeled using a neural network with parameters Θ」；引擎 `nextTokenProbs(context)` 以前文为输入 | 开 | 旁白 `cond`，片子第 3 章，术语「条件概率」 |
 | 11 | 条件反过来，概率一般不一样：$P(B\mid A)$ 和 $P(A\mid B)$ 分子都是 $P(A,B)$，分母一个是 $P(A)$、一个是 $P(B)$ | 定论 | 推导 E；这批诗里 56/195 ≈ 0.29 对 56/373 ≈ 0.15（N1、N6） | 推导 | 预测一，细究「几条规矩」，小结 |
-| 12 | 独立：两件事一起发生的概率等于各自概率相乘；等价地（$P(A)>0$ 时），知道 A 不改变 B 的概率。几件事要全乘，须每件都独立于前面所有的件，两两独立不够（推导 L） | 定论 | DLB 3.7：「Two random variables x and y are independent if their probability distribution can be expressed as a product of two factors … p(x = x, y = y) = p(x = x)p(y = y).」等价说法见推导 F | 开、推导 | 旁白 `indep`、`product`，术语「独立」，细究，小结，小测三 |
+| 12 | 独立：两件事一起发生的概率等于各自概率相乘；等价地（$P(A)>0$ 时），知道 A 不改变 B 的概率。每件事都独立于此前所有事件时，可连乘各自概率；两两独立不保证能连乘（推导 L） | 定论 | DLB 3.7：「Two random variables x and y are independent if their probability distribution can be expressed as a product of two factors … p(x = x, y = y) = p(x = x)p(y = y).」等价说法见推导 F | 开、推导 | 旁白 `indep`、`product`，术语「独立」，细究，小结，小测三 |
 | 13 | 乘法规则 $P(A,B) = P(A)\,P(B\mid A)$ | 定论 | DLB 3.6：「This observation is known as the chain rule, or product rule, of probability. It follows immediately from the definition of conditional probability in equation 3.5.」例子 P(a, b, c) = P(a∣b, c)P(b∣c)P(c) | 开 | 细究「几条规矩」 |
 | 14 | 在这批诗里，随机抽一对相邻字，前后字不独立（这份经验分布的比例足以反驳独立）：不看前一个字，后一个字是「月」的概率约 0.006；前一个字是「明」时约 0.29。不独立却当成独立相乘，结果不对 | 定论 | N1、N4；推导 F（$P(B\mid A) \ne P(B)$ 即不独立）。这批诗里「明月」作为前后两字占 56/58496 ≈ 0.00096，按独立相乘是 (195/58496)(373/58496) ≈ 0.000021，差四十多倍（推导 F 末尾） | 推导 | 旁白 `any`、`given`，「哪里会错」第 5 条 |
 | 15 | 从同一个分布里抽两次，每次用新的随机数（数学上从「每次取一个独立的均匀随机数」出发；实验用固定种子的伪随机数模拟，固定种子本身不能证明独立），两次互相独立：第一次抽到什么，第二次的分布都一样 | 定论 | 引擎 `rng.ts`：`categorical` 每抽一次取一个新的 `next()`，分布本身不变；推导 D | 开、推导 | 片子第 3 章「第一次抽 / 第二次抽」，小测三 |
-| 16 | 似然：这串数据在模型下的概率（连续的数用联合密度），看成参数的函数；数据相互独立时，是每个数据点的概率相乘。最大似然：选让似然最大的参数 | 定论 | DLB 5.5：「Consider a set of m examples X = {x(1), …, x(m)} drawn independently from the true but unknown data-generating distribution」，「The maximum likelihood estimator for θ is then defined as θML = arg maxθ pmodel(X; θ) = arg maxθ ∏ pmodel(x(i); θ)」（式 5.56、5.57） | 开 | 旁白 `mult`、`lik`、`mle`，术语「似然」「最大似然」，实验二，小结 |
+| 16 | 似然：这串数据在模型下的概率（连续的数用联合密度），看成参数的函数；数据相互独立时，离散观测的概率或连续观测的密度分别连乘。最大似然：选让似然最大的参数 | 定论 | DLB 5.5：「Consider a set of m examples X = {x(1), …, x(m)} drawn independently from the true but unknown data-generating distribution」，「The maximum likelihood estimator for θ is then defined as θML = arg maxθ pmodel(X; θ) = arg maxθ ∏ pmodel(x(i); θ)」（式 5.56、5.57） | 开 | 旁白 `mult`、`lik`、`mle`，术语「似然」「最大似然」，实验二，小结 |
 | 17 | 只分两种结果的模型只有一个参数：一种的概率是它，另一种是 1 减去它 | 定论 | DLB 3.9.1 Bernoulli：「It is controlled by a single parameter φ ∈ [0, 1], which gives the probability of the random variable being equal to 1」，P(x = 0) = 1 − φ | 开 | 旁白 `knob`，实验二 |
 | 18 | 两种结果、n 个独立观察里 k 个是其中一种时，似然 $q^k(1-q)^{n-k}$ 的最高点在 $q = k/n$ | 定论 | 推导 A | 推导 | 旁白 `mle`，细究「为什么最高点……」，实验二 |
-| 19 | 多种结果、每个结果的概率可自由取（非负、和为 1）时，让似然最大的分布是各自统计出来的比例 | 定论 | 推导 C；SLP3 3.1.2（第 5 条原句） | 推导、开 | 细究「为什么最高点……」，旁白 `back` |
+| 19 | 用独立观测估计多种结果的概率、每种结果的概率可自由取（非负、和为 1）时，让似然最大的分布是各自统计出来的比例 | 定论 | 推导 C；SLP3 3.1.2（第 5 条原句） | 推导、开 | 细究「为什么最高点……」，旁白 `back` |
 | 20 | 数据越多（同一批数据再往后加），似然的最高点只会更低或不变：每多一个观察，就多乘一个不大于 1 的数 | 定论 | 推导 G | 推导 | 预测二，实验二 |
 | 21 | 似然不是参数的概率：把各个参数值的似然加起来（积分），一般不等于 1 | 定论 | 推导 H（前 20 处时积分约 1.2 × 10⁻⁶） | 推导 | 「哪里会错」第 4 条，术语「似然」 |
 | 22 | DLB（2016）写到当时大多数神经网络用最大似然训练，损失是负的对数似然，也就是训练数据和模型分布之间的交叉熵；课文只用它说明本课后面的训练目标：取实际下一个字的概率的负对数，对所有位置求平均 | 定论（DLB 2016 年的说法） | DLB 6.2.1.1：「Most modern neural networks are trained using maximum likelihood. This means that the cost function is simply the negative log-likelihood, equivalently described as the cross-entropy between the training data and the model distribution.」 | 开 | 细究「为什么最高点……」第 3 段 |
@@ -55,7 +55,7 @@
 
 写法提醒：
 
-- 第 2 条：片子只讲频率的读法（「可以这样理解：重复很多次……」），不说「概率就是频率」；相信程度的读法只在细究里提，并注明是《Deep Learning》3.1 节的说法。
+- 第 2 条：片子 `law` 用同一分布下的独立抽取举例。相信程度的读法放在细究里，出处为《Deep Learning》3.1 节。
 - 第 5、19 条：「开头用统计出来的比例当概率，正是最大似然给出的答案」只对「把统计比例当作模型参数」这种模型成立（实验里的「明 → 月」两类模型、整张「明」后面的分布）。不说「统计比例就是真正的概率」：第 7 条和「哪里会错」第 1 条正好讲它会偏。
 - 第 7 条：一律带「一般」。实验和片子用的是同一串带种子的随机数，片子说「这一次」。
 - 第 8、10 条：说的是本课程引擎里的小模型，片子说「这门课的小模型」；画面上的分布是语料统计出来的，片子在屏幕上注明「上面画的还是统计出来的「明」后面的字，不是小模型给的」。
@@ -72,7 +72,7 @@
 
 | # | 数 | 怎么算 | 测试 |
 | --- | --- | --- | --- |
-| N1 | 同一句里「明」后面有字的地方 195 处，其中「月」56 处：56 ÷ 195 ≈ 0.29（0.287）。片子说「大约百分之二十九」 | `distribution("明", "next")` | 两个测试文件都断言 195、56、0.29、29% |
+| N1 | 同一句里「明」后面有字的地方 195 处，其中「月」56 处：56 ÷ 195 ≈ 0.29（0.287）。片子说「约零点二九」 | `distribution("明", "next")` | 实验和影片测试核对 195、56、0.29 |
 | N2 | 画面上的行：月 56、朝 10、年 8、镜 8、日 7、时 6、明 4、君 3、其他 93（78 种），逐行显示两位小数 0.29、0.05、0.04、0.04、0.04、0.03、0.02、0.02、0.48，加起来 1.01：显示是四舍五入，总和按未舍入次数 195 ÷ 195，实验和片子都注明；这些行和动态抽样数都由 `shown(distribution)`、`drawnShares` 当场算。「明」后面一共 86 种字；除「月」外最常见的是「朝」10、「年」8、「镜」8、「日」7；前 8 种以外还有 78 种，合占 0.48。语料一共 3587 种不同的字，3501 种从没跟在「明」后面 | `distribution`、`shown`、`CORPUS.distinctChars` | 断言 86、3501，旁白点名的「年」「镜」「日」在第 2–5 名里 |
 | N3 | 抽字（种子 20261208，引擎 `rng().categorical`）：「明」后面抽 10 次，「月」2 次（第一下是「从」，在合并的「其他」里，只占 1/195）；抽 6、7、8 次时「月」都是 2 次（0.33、0.29、0.25）；抽 20 次 7 次（0.35）；抽 2000 次 556 次（0.278，显示 0.28） | `drawStream`、`drawCounts`、`drawnShares` | 断言 2、0.28、第一下不是「月」；片子的指针落点和引擎抽到的字逐个对上 |
 | N4 | 不看前一个字：全部 58496 处前后两字里，后一个字是「月」的有 373 处，373 ÷ 58496 ≈ 0.006 | `YUE_ANY` | 断言 373、58496、0.006 |
@@ -82,7 +82,7 @@
 | N8 | 似然：按诗集顺序前 20 处「明」，6 处「月」。旋钮 0.5 时 0.5²⁰ ≈ 9.5 × 10⁻⁷（片子说「约百万分之一」）；0.3 时 0.3⁶ × 0.7¹⁴ ≈ 4.9 × 10⁻⁶（「约百万分之五」），是最高点 | `best(20)`、`log10Likelihood` | 断言两个数、落在 0.9–1.1 × 10⁻⁶ 和 4.5–5.5 × 10⁻⁶，网格上最大处在 0.3；片子念到「旋钮在零点五」「这是最高点」时旋钮确实在 0.5 和 0.3 |
 | N9 | 预测二：前 100 处 30 处「月」，最高点也在 0.3，似然约 3.0 × 10⁻²⁷；和 20 处的 4.9 × 10⁻⁶ 比，小数点后多 21 个零 | `best(100)` | 断言；并断言 n 从 1 到 195 最高点只降不升 |
 | N10 | 「哪里会错」：前 10 处只有 1 处「月」，最高点 0.10；全部 195 处最高点 56/195 ≈ 0.29，似然约 1.7 × 10⁻⁵¹ | `best(10)`、`best(195)` | 断言 |
-| N11 | 每个 n（1–195）的解析最高点在 k/n；步长 0.0005 的网格只是近似，195 个 n 里与解析值的最大差约 0.000248（n=195 时 k/n=0.287179…，网格点 0.2870）。实验滑条步长 0.01，最近一档的似然略低于最高点，实验里写「最近一档」和真正的位置 0.2872；195 个 n 里最近一档的邻档都不更高（一次性检查） | `best`、`gridArgmax` | 逐个 n 断言，网格差 ≤ 0.0005 |
+| N11 | 每个 n（1–195）的解析最高点在 k/n；步长 0.0005 的网格只是近似，195 个 n 里与解析值的最大差约 0.000248（n=195 时 k/n=0.287179…，网格点 0.2870）。实验滑条步长 0.01。n=195 时，最佳一档是 0.29，似然约为曲线峰值的 99.6%；曲线峰位约 0.2872。n=8 和 n=32 的峰位恰在两档中间，取似然较高的一档 | `best`、`gridArgmax` | 逐个 n 断言，网格差 ≤ 0.0005 |
 | N12 | 用统计出来的 P(后一个字 ∣ 前一个字) 给全部 58496 处前后两字打分：以 10 为底的对数和约 −88125.18，即约 6.7 × 10⁻⁸⁸¹²⁶；按顺序直接相乘（双精度），结果是 0 | `countCorpus` 的 `allPairsProduct`、`allPairsLog10` | 断言乘积为 0、对数和小于 −324，并重数语料对上 |
 | N13 | 小测一：每次 0.5、10 次里正好 5 次的概率 252/1024 ≈ 0.25 | `multinomial([5, 5], [0.5, 0.5])` | 断言 |
 
@@ -172,8 +172,8 @@ $y_i = wx_i + b + \varepsilon_i$，$\varepsilon_i$ 独立、都服从 $N(0, \sig
 | 哪里会错：似然不是旋钮的概率 | 21 |
 | 哪里会错：独立是假设，同一句里前后两字不独立 | 14 |
 | 小测一：平均 5 次，正好 5 次约 0.25；实验里抽 10 次只有 2 次 | 6、7、33、N3、N13 |
-| 小测三：0.3 × 0.3 = 0.09；相加会超过 1 | 12、34 |
+| 小测三：两次都抽中 0.3 × 0.3 = 0.09；至少一次为 0.51 | 12、34 |
 
 ### 推导 L：两两独立不等于几件事可以全乘（第 12 条）
 
-两次公平掷币，A = 第一次正面，B = 第二次正面，C = 两次相同。P(A) = P(B) = P(C) = 1/2；P(A,B) = P(A,C) = P(B,C) = 1/4，各自相乘也是 1/4，所以两两独立。三件同时发生只有两次都正面：P(A,B,C) = 1/4，而 P(A)P(B)P(C) = 1/8。
+用公平的币独立掷两次，A = 第一次正面，B = 第二次正面，C = 两次相同。P(A) = P(B) = P(C) = 1/2；P(A,B) = P(A,C) = P(B,C) = 1/4，各自相乘也是 1/4，所以两两独立。三件同时发生只有两次都正面：P(A,B,C) = 1/4，而 P(A)P(B)P(C) = 1/8。

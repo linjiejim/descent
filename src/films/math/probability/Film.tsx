@@ -155,7 +155,7 @@ export function knobAt(t: number, b: Beats, still = false) {
       { at: b.withKnob + 0.35, dur: 1.6, to: 1 },
       { at: b.likWord + 0.2, dur: 0.7, to: FILM_Q0 },
       // reaches 0.3 as 「零点三」 is said
-      { at: b.q03 - 0.45, dur: 0.9, to: Q_PEAK },
+      { at: b.q03 - 0.55, dur: 0.55, to: Q_PEAK },
       // the closing card: 「拧旋钮」, then 「先找到最高点」
       { at: b.lab2, dur: 0.8, to: 0.12 },
       { at: b.findPeak, dur: 1.0, to: Q_PEAK },
@@ -368,6 +368,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
   if (t < b.many - 0.5 || t > b.any + 1.6) return null
   const rowsO = during(t, b.many + 0.6, b.addUp + 0.3)
   const asProb = enter(t, b.distWord - 0.3, 0.5)
+  const showProb = asProb >= 0.5
   const barO = enter(t, b.isOne + 0.1, 0.3)
   // chapter 3 takes the bar down into its stack
   const leave3 = move(t, b.any, 1.0, still)
@@ -439,12 +440,9 @@ function ChapterTwo({ t, b, still }: StageProps) {
           <T x={9.5} y={ROW_Y(i)} size={i === ROWS.length - 1 ? 2.4 : 2.8} weight={600} anchor="end" color={r.c === "月" ? HIT_C : i === ROWS.length - 1 ? MUTED : FG} o={rowsO} scale={1 + 0.25 * (["年", "镜", "日"].includes(r.c) ? pulse(t, b.others + 0.2, 1) : 0)}>
             {r.c}
           </T>
-          <T x={bx(r.p) + 1.2} y={ROW_Y(i)} size={2.4} anchor="start" color={MUTED} o={rowsO * (1 - asProb)} className="tabular">
-            {r.n}
-          </T>
-          <T x={bx(r.p) + 1.2} y={ROW_Y(i)} size={2.4} anchor="start" color={r.c === "月" ? HIT_C : MUTED} o={rowsO * asProb} className="tabular">
-            {prob(r.p)}
-            {i === ROWS.length - 1 ? `（${MING_SHOWN.other.kinds} 种字）` : ""}
+          <T x={bx(r.p) + 1.2} y={ROW_Y(i)} size={2.4} anchor="start" color={showProb && r.c === "月" ? HIT_C : MUTED} o={rowsO} className="tabular">
+            {showProb ? prob(r.p) : r.n}
+            {showProb && i === ROWS.length - 1 ? `（${MING_SHOWN.other.kinds} 种字）` : ""}
           </T>
         </React.Fragment>
       ))}
@@ -458,7 +456,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
       ))}
       <Term x={76} y={30} word="分布" gloss="每一种可能，和它的概率" o={during(t, b.distWord, b.addUp)} scale={lerp(1.15, 1, spring(t, b.distWord))} />
       {/* the bar, labels */}
-      <StackLabels d={MING} y={bottom + 2.2} o={barO * during(t, b.isOne, b.ten - 0.2)} hit="月" />
+      <StackLabels d={MING} y={bottom + 2.2} o={barO * during(t, b.isOne, b.any - 0.6)} hit="月" />
       <T x={bx(0)} y={top - 2.4} size={2.4} color={MUTED} className="tabular" o={during(t, b.isOne, b.draw - 0.2)}>
         0
       </T>
@@ -779,7 +777,7 @@ function ChapterFour({ t, b, still }: StageProps) {
               {c}
             </T>
             <T x={x} y={y + 4.6} size={2.4} color={yue ? HIT_C : MUTED} className="tabular" o={facO * (yue ? 1 : facRest)}>
-              {knob(factor(q, c))}
+              {knob(factor(qd, c))}
             </T>
           </React.Fragment>
         )
@@ -801,12 +799,12 @@ function ChapterFour({ t, b, still }: StageProps) {
         不是「月」：1 − 旋钮 = {knob(1 - q)}
       </T>
       {/* the data, counted */}
-      <T x={50} y={30} size={3} o={during(t, b.six, b.twentyNums - 0.2)} className="tabular">
+      <T x={50} y={30} size={3} o={during(t, b.six, b.twentyNums - 0.6)} className="tabular">
         最前面 {FILM_N} 处：<span style={{ color: HIT_C, fontWeight: 600 }}>{k} 处「月」</span>，{miss} 处别的字
       </T>
       {/* the product */}
       <T x={50} y={30} size={3} o={formulaO} className="tabular">
-        <span style={{ opacity: enter(t, b.assume - 0.1, 0.3) }}>这串结果，假定互相独立：</span>
+        <span style={{ opacity: enter(t, b.assume - 0.1, 0.3) }}>这串「月／非月」结果（假定独立）：</span>
         {knob(qd)}
         {sup(k)} × {knob(1 - qd)}
         {sup(miss)} {L === -Infinity ? "=" : "≈"} <span style={{ color: LIK_C, fontWeight: 600 }}>{sci(L)}</span>

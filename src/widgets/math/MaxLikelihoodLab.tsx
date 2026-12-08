@@ -29,17 +29,18 @@ export function note(q: number, n: number): { tone: "neutral" | "good" | "bad"; 
   if (b.k === b.n && q === 1) return { tone: "good", text: `这 ${b.n} 处全是「月」：旋钮拧到 1，每一处都乘 1，似然是 1，最高。` }
   if (Math.abs(q - b.q) < 1e-9)
     return { tone: "good", text: `这就是最高点：统计出来的比例是 ${b.k} ÷ ${b.n} = ${peakAt(b.q)}，似然最高是 ${sci(b.log10)}。旋钮往哪边拧，似然都会变小。` }
-  if (Math.abs(q - b.q) < 0.005) {
-    const share = 10 ** (log10Likelihood(q, n) - b.log10)
+  const score = log10Likelihood(q, n)
+  const share = 10 ** (score - b.log10)
+  const tick = Math.round(q * 100)
+  if (score >= log10Likelihood((tick - 1) / 100, n) && score >= log10Likelihood((tick + 1) / 100, n)) {
     return {
       tone: "good",
-      text: `滑条上离最高点最近的一档。曲线真正的最高点在 ${b.k} ÷ ${b.n} ≈ ${peakAt(b.q)}，高 ${sci(b.log10)}；这一档的似然是 ${sci(log10Likelihood(q, n))}，是它的 ${(share * 100).toFixed(1)}%。再挪一档，似然会变小。`,
+      text: `这是滑条上似然最高的一档。曲线的最高点在 ${b.k} ÷ ${b.n} ≈ ${peakAt(b.q)}；这一档的似然是峰值的 ${(share * 100).toFixed(1)}%。`,
     }
   }
-  const r = log10Likelihood(q, n) - b.log10
   return {
     tone: "neutral",
-    text: `旋钮在 ${knob(q)}，比统计出来的比例 ${knob(b.q)} ${q > b.q ? "大" : "小"}：似然是 ${sci(log10Likelihood(q, n))}，只有最高点的 ${sci(r)}。`,
+    text: `旋钮在 ${knob(q)}，比统计出来的比例 ${peakAt(b.q)} ${q > b.q ? "大" : "小"}：似然是 ${sci(score)}，只有最高点的 ${sci(score - b.log10)}。`,
   }
 }
 
@@ -140,7 +141,7 @@ export function MaxLikelihoodLab() {
       actions={
         <Source
           kind="live"
-          detail={`数据是《全唐诗》${CORPUS.poems} 首五言绝句里，按诗集的顺序，每一处「明」后面接的字（同一句里，共 ${MING_N} 处），由 scripts/data/math/probability-corpus.ts 离线数出。模型只有一个旋钮：给「月」的概率；不是「月」就是 1 减去它。似然在你的浏览器里当场算（用对数计算，用科学记数法显示，所以 ${MING_N} 个数相乘也不会小到算不出）。`}
+          detail={`沿用实验一按句式筛出的 ${CORPUS.poems} 首诗，按诗集顺序记录每个「明」在同一句里后面接的字（共 ${MING_N} 处）。似然在浏览器里用对数计算，用科学记数法显示。`}
         />
       }
     >
@@ -148,7 +149,7 @@ export function MaxLikelihoodLab() {
         <div ref={box} className="flex flex-col gap-3">
           <figure className="m-0 min-w-0">
             <Curve q={q} n={n} width={width} />
-            <figcaption className="mt-1 text-caption text-muted-foreground">横轴是旋钮（模型给「月」的概率），竖线和圆点是现在的位置。似然的大小差得太多，纵轴以这一批数据的最高点为 1；要读实际数值，看下面的「现在的似然」和「最高点的似然」。滑条只有两位小数，最近的一档有时不正好是最高点，图上标的是真正的位置</figcaption>
+            <figcaption className="mt-1 text-caption text-muted-foreground">横轴是旋钮（模型给「月」的概率），竖线和圆点是现在的位置。纵轴以这一批数据的最高点为 1，实际数值见下方读数。滑条每次走 0.01，图上标的是曲线的峰位</figcaption>
           </figure>
           <figure className="m-0 min-w-0">
             <Cells n={n} q={q} width={width} />
@@ -169,7 +170,7 @@ export function MaxLikelihoodLab() {
         <Readout label="其中是「月」的" value={`${k} 处`} color={HIT_C} sub={`共 ${b.n} 处`} />
         <Readout label="统计出来的比例" value={peakAt(b.q)} sub={`${k} ÷ ${b.n}`} />
         <Readout label="现在的似然" value={sci(log10Likelihood(q, n))} color={KNOB_C} />
-        <Readout label="最高点的似然" value={sci(b.log10)} color={LIK_C} sub={`旋钮在 ${peakAt(b.q)}`} />
+        <Readout label="最高点的似然" value={sci(b.log10)} color={LIK_C} sub={`峰位 ${k} ÷ ${b.n}`} />
       </LabReadouts>
       <LabNote tone={nt.tone}>{nt.text}</LabNote>
     </Lab>

@@ -208,7 +208,7 @@ describe("the likelihood", () => {
     for (let n = 2; n <= MING_N; n++) expect(best(n).log10).toBeLessThanOrEqual(best(n - 1).log10 + 1e-12)
   })
 
-  it("the first ten have only one 「月」 (the text's 「估出来的会偏」); all 195 peak at 0.29", () => {
+  it("the first ten have only one 「月」; all 195 peak at 56 / 195", () => {
     expect(hits(FEW_N)).toBe(1)
     expect(best(FEW_N).q).toBe(0.1)
     expect(best(MING_N).q).toBe(56 / 195)
@@ -234,6 +234,13 @@ describe("the likelihood", () => {
 })
 
 describe("the experiments", () => {
+  it("marks the better slider step when the curve peaks halfway between two steps", () => {
+    for (const [n, lower, upper] of [[8, 0.12, 0.13], [32, 0.37, 0.38]]) {
+      expect(likNote(lower, n).tone).toBe("neutral")
+      expect(likNote(upper, n).text).toContain("滑条上似然最高的一档")
+    }
+  })
+
   it("say the state in words without NaN, everywhere", () => {
     for (const c of CHOSEN)
       for (const dir of DIRS)

@@ -113,7 +113,7 @@ export function NeighborLab() {
       actions={
         <Source
           kind="live"
-          detail={`数据是《全唐诗》电子语料里的 ${CORPUS.poems} 首五言绝句（课程的诗歌语料，public/data/corpus/tang-wujue.json）。「五言绝句」是脚本按句式筛的：两个由逗号隔开的五字对句，繁体转简体后按文字去重，没有逐首核对格律。只数同一句里挨着的两个字。计数由 scripts/data/math/probability-corpus.ts 离线数好，概率（次数 ÷ 总数）和抽字都在你的浏览器里当场算：抽字用课程引擎的随机数（种子固定，同一个设置每次都是同一组结果），和小 GPT 接下一个字时抽字用的是同一个函数。`}
+          detail={`数据是从《全唐诗》电子语料中按句式筛出的 ${CORPUS.poems} 首诗（public/data/corpus/tang-wujue.json）。每首有两对五字句，每对内部用逗号隔开。繁转简后按文字去重，未逐首核对格律。只数同一句里挨着的两个字，由 scripts/data/math/probability-corpus.ts 离线计数。概率（次数 ÷ 总数）和抽字都在浏览器里当场算。这里用固定种子的伪随机数模拟独立抽取，抽字和小 GPT 用同一个函数。`}
         />
       }
     >
