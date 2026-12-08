@@ -1,4 +1,4 @@
-import { DATA_RECIPE, HONEST, RADII, REPORT, ROWS, SPLITS, coinFlipPick, outsideBumps, scores, seenInTraining, type Model } from "./tvt"
+import { DATA_RECIPE, HONEST, RADII, REPORT, ROWS, SPLITS, coinFlipPick, outsideBumps, outsideFlipped, scores, seenInTraining, type Model } from "./tvt"
 import { ALARM_GOAL, ALARM_RECIPE, ALL_GOOD, THRESHOLD, countsAt, ratesOf } from "./tvt-alarm"
 import { num, pct, pct0 } from "./tvt-format"
 import { useModels } from "./tvt-store"
@@ -37,6 +37,8 @@ export function plainValues(): Record<string, string> {
     goalPrecision: pct0(ALARM_GOAL.precision),
     smallest: num(RADII[0]),
     outsideSmallest: pct(outsideBumps(REPORT.mode, RADII[0])),
+    outsideCount: String(outsideFlipped(REPORT.mode, RADII[0]).outside),
+    outsideFlipped: String(outsideFlipped(REPORT.mode, RADII[0]).flipped),
     fresh: String(DATA_RECIPE.fresh),
   }
 }

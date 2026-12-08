@@ -23,6 +23,7 @@ import {
   engineLogits,
   logits,
   outsideBumps,
+  outsideFlipped,
   pickByValidation,
   scores,
   seenInTraining,
@@ -122,6 +123,9 @@ describe("the classifier", () => {
     // new samples: at the smallest radius 64.6% of them sit outside every bump (all below a tenth of the peak)
     expect(outsideBumps(REPORT.mode, RADII[0])).toBeCloseTo(0.646, 3)
     expect(values().outsideSmallest).toBe("64.6%")
+    // of those 1,293 points, 60 already have a score on the other side of b (facts #33)
+    expect(outsideFlipped(REPORT.mode, RADII[0])).toEqual({ outside: 1293, flipped: 60 })
+    expect(values().outsideFlipped).toBe("60")
     expect(outsideBumps(REPORT.mode, RADII[0])).toBeGreaterThan(outsideBumps(REPORT.mode, REPORT.radius))
     // the leak changed the ranking, not just the level: the shuffled split's pick is among the worst honestly
     const honestAtReport = item.find((x) => x.radius === REPORT.radius)!.scores.val

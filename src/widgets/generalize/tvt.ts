@@ -245,6 +245,31 @@ export function outsideBumps(mode: SplitMode, radius: number, level = 0.1): numb
   return out / FRESH.length
 }
 
+/**
+ * Among the new samples outside every bump (see `outsideBumps`), how many have a score whose sign differs from the
+ * sign of b: there the sum of the many small bump terms has already pushed the score to the other side.
+ */
+export function outsideFlipped(mode: SplitMode, radius: number, level = 0.1): { outside: number; flipped: number } {
+  const m = trainModel(mode, radius)
+  const f = bumps(
+    FRESH.map((r) => r.x),
+    m.centers,
+    radius,
+  )
+  const z = logits(m, FRESH.map((r) => r.x))
+  const n = m.w.length
+  let outside = 0
+  let flipped = 0
+  for (let i = 0; i < FRESH.length; i++) {
+    let mx = 0
+    for (let j = 0; j < n; j++) mx = Math.max(mx, f[i * n + j])
+    if (mx >= level) continue
+    outside++
+    if (z[i] > 0 !== m.b > 0) flipped++
+  }
+  return { outside, flipped }
+}
+
 /** The model's score (a logit) for each point: above 0 means kind 1. */
 export function logits(m: Model, xs: readonly (readonly [number, number])[]): Float32Array {
   const f = bumps(xs, m.centers, m.radius)
