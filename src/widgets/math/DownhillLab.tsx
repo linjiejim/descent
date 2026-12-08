@@ -38,13 +38,13 @@ export function note(x: number, dist: number): { tone: "neutral" | "good" | "war
     if (flat?.lowest) return { tone: "good", text: `导数是 0，切线是平的，从导数看不出哪边是下坡，「${DIST_LABEL}」也就用不上。往左右各挪一点点，都变高：这里是谷底，也是整条曲线最低的地方。` }
     return { tone: "warn", text: `导数是 0，切线是平的，从导数看不出哪边是下坡，「${DIST_LABEL}」也就用不上。往左右各挪一点点，都变高：这里是谷底，可左边的谷底更低。它是一个局部最低点。` }
   }
-  const head = `导数 ${f3(m.slope)}，下坡在${side(m.dir)}边。`
+  const head = `导数 ${f3(m.slope)}，起步往${side(m.dir)}。`
   if (dist === 0) return { tone: "neutral", text: `${head}现在挪的距离是 0，拖一下「${DIST_LABEL}」。` }
   const move = `往${side(m.dir)}挪 ${fx(dist)}：按导数估，${fChange(m.estimate)}；`
   if (m.actual > 0) return { tone: "bad", text: `${head}${move}实际反而${fChange(m.actual)}。这一步越过了谷底，落到了对面的坡上。` }
   const gap = Math.abs(m.actual - m.estimate)
-  if (gap <= 0.1 * Math.abs(m.estimate) + 0.002) return { tone: "good", text: `${head}${move}实际${fChange(m.actual)}，差得不多：挪得近，切线和曲线贴得紧。` }
-  if (Math.abs(m.actual) < Math.abs(m.estimate)) return { tone: "neutral", text: `${head}${move}${m.actual === 0 ? "实际不变" : `实际只${fChange(m.actual)}`}：落点在切线估算的上方，估算降多了。` }
+  if (gap <= 0.1 * Math.abs(m.estimate) + 0.002) return { tone: "good", text: `${head}${move}实际${fChange(m.actual)}，两者差得不多。` }
+  if (Math.abs(m.actual) < Math.abs(m.estimate)) return { tone: "neutral", text: `${head}${move}实际${fChange(m.actual)}：落点在切线估算的上方，估算降多了。` }
   return { tone: "neutral", text: `${head}${move}实际${fChange(m.actual)}，比估算还多：落点在切线估算的下方。` }
 }
 

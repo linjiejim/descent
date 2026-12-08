@@ -211,11 +211,12 @@ describe("哪边是下坡", () => {
 
   it("the notes say what the numbers say, everywhere on the sliders", () => {
     expect(downNote(DOWNHILL_START.x, DOWNHILL_START.dist).text).toContain("反而升高 0.554")
-    expect(downNote(DOWNHILL_START.x, DOWNHILL_START.dist).text).toContain("下坡在左边")
+    expect(downNote(DOWNHILL_START.x, DOWNHILL_START.dist).text).toContain("起步往左")
     expect(downNote(-1.25, 0.5).text).toContain("整条曲线最低")
     expect(downNote(0.25, 0.5).text).toContain("山顶")
     expect(downNote(1.25, 0.5).text).toContain("局部最低点")
     expect(downNote(-1.5, 0.05).text).toContain("差得不多")
+    expect(downNote(-0.5, 0.6).text).toContain("两者差得不多")
     // every flat point names the slider as the page labels it, never a leftover placeholder
     for (const x of [-1.25, 0.25, 1.25]) expect(downNote(x, 0.5).text).toContain("「往下坡挪多远」")
     for (const x of GRID) for (const d of DISTS) expect(downNote(x, d).text).not.toContain("${")
@@ -256,6 +257,8 @@ describe("挪一点点，看斜率", () => {
     }
     expect(endsOutside(SQUARE, 1, 1)).toBe(false)
     expect(endsOutside(SQUARE, 2, 1)).toBe(true)
+    expect(endsOutside(HILLS, -2, 0.5)).toBe(true)
+    expect(slopeNote(HILLS, -2, 1).text).toContain("继续缩小")
   })
 
   it("the zoomed box keeps both secants' far ends in view once it is smaller than the whole picture, and shrinks with h", () => {

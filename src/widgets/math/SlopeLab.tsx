@@ -100,7 +100,7 @@ export function note(c: Curve, x: number, h: number): { tone: "neutral" | "good"
   }
   const gap = Math.abs(sR - sL)
   if (gap >= 0.05)
-    return { tone: "neutral", text: `挪 ${fx(h)}：往右的割线斜率 ${f3(sR)}，从左边来的 ${f3(sL)}，还差 ${f3(gap)}。把挪的距离缩小，看它们往哪个数靠。${endsOutside(c, x, h) ? "有一个割点在放大框外，没画出来，缩小一格就能看到。" : ""}` }
+    return { tone: "neutral", text: `挪 ${fx(h)}：往右的割线斜率 ${f3(sR)}，从左边来的 ${f3(sL)}，还差 ${f3(gap)}。把挪的距离缩小，看它们往哪个数靠。${endsOutside(c, x, h) ? "有割点在放大框外。继续缩小挪的距离，直到两点都进框。" : ""}` }
   const flat = d !== null && Math.abs(d) <= FLAT
   const straight = (bendInBox(c, x, h) ?? 1) < STRAIGHT
   return {
@@ -208,7 +208,7 @@ export function SlopeLab() {
             <figure className="m-0 min-w-0">
               <Zoom c={c} x={x} h={h} />
               <figcaption className="mt-1 text-caption text-muted-foreground">
-                放大看：<span style={{ color: RIGHT_C }}>往右挪 h 的割线</span>、<span style={{ color: LEFT_C }}>左点到站点的割线</span>{st.d !== null && <>、<span style={{ color: SLOPE_C }}>切线（虚线）</span></>}
+                放大看：<span style={{ color: RIGHT_C }}>站点到右点的割线</span>、<span style={{ color: LEFT_C }}>左点到站点的割线</span>{st.d !== null && <>、<span style={{ color: SLOPE_C }}>切线（虚线）</span></>}
               </figcaption>
             </figure>
           </div>
