@@ -61,6 +61,7 @@ describe("the data and the two splits", () => {
     expect(seenInTraining("item", "val")).toEqual([])
     expect(seenInTraining("item", "test")).toEqual([])
     expect(values().seenVal).toBe("81")
+    expect(values().seenTest).toBe("78")
     expect(values().valRows).toBe("90")
   })
 
@@ -211,8 +212,8 @@ describe("the experiments", () => {
     expect(judge("item", HONEST.radius, { row: [], item: [0.2, HONEST.radius] }, HONEST.radius)).toMatchObject({ once: false, ready: false, reused: true })
     // a test on the leaky split does not count against the honest test set
     expect(judge("item", HONEST.radius, { row: [REPORT.radius], item: [HONEST.radius] }, HONEST.radius)).toMatchObject({ once: true, ready: true })
-    // tested another radius once: the goal wants the validation pick, the card still saves what was tested
-    expect(judge("item", 0.2, { row: [], item: [0.2] }, HONEST.radius)).toMatchObject({ once: false, ready: true })
+    // tested another radius once: the goal wants the validation pick, and the card only takes the same model
+    expect(judge("item", 0.2, { row: [], item: [0.2] }, HONEST.radius)).toMatchObject({ once: false, ready: false })
   })
 
   it("the leak lab: fix the split, pick 0.6, test once, and the model can be kept", () => {

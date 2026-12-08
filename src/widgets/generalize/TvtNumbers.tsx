@@ -21,6 +21,7 @@ export function plainValues(): Record<string, string> {
     rows: String(ROWS.length),
     valRows: String(SPLITS.row.val.length),
     seenVal: String(seenInTraining("row", "val").length),
+    seenTest: String(seenInTraining("row", "test").length),
     reportRadius: num(REPORT.radius),
     honestRadius: num(HONEST.radius),
     coinN: String(coin.valAcc.length),

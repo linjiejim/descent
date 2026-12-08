@@ -1,10 +1,10 @@
 import { trace } from "@/lab/colors"
-import { ALARM_VAL, ALL_GOOD, countsAt, ratesOf, valProbs, alarmModel } from "@/widgets/generalize/tvt-alarm"
+import { ALARM_GOAL, ALARM_VAL, ALL_GOOD, countsAt, ratesOf, valProbs, alarmModel } from "@/widgets/generalize/tvt-alarm"
 import { FRESH, RADII, REPORT, ROWS, SPLITS, coinFlipPick, logits, scores, trainModel, truth, type Model } from "@/widgets/generalize/tvt"
 import { pct0 } from "@/widgets/generalize/tvt-format"
 import { KIND_COLORS, SEEN_COLOR } from "@/widgets/generalize/tvt-plots"
 import { BAD_COLOR, GOOD_COLOR, ALARM_COLOR, LAB_TITLE as ALARM_TITLE } from "@/widgets/generalize/AlarmLab"
-import { LAB_TITLE as LEAK_TITLE, TEST_BUTTON } from "@/widgets/generalize/LeakLab"
+import { LAB_TITLE as LEAK_TITLE, SEEN_SWITCH, SPLIT_LABELS, TEST_BUTTON } from "@/widgets/generalize/LeakLab"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, clamp01, easeInOut, enter, lerp, pulse, spring, type LessonFilmDef, type StageProps } from "../../kit"
 import audio from "./audio.mp3"
@@ -12,7 +12,7 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 怎么算学会了, 3 min 34 s (draft timing, no voice yet), five chapters. The lesson's own data carries the film: the
+ * 怎么算学会了, 4 min 4 s (draft timing, no voice yet), five chapters. The lesson's own data carries the film: the
  * 450 rows (150 samples measured three times) on the plane, the report's classifier (rows shuffled, radius 0.07)
  * behind them; then the same rows as a table cut into three parts; the parts of the second experiment; the plane
  * again for the leak.
@@ -35,8 +35,8 @@ import timing from "./timing.json"
  * 4 数据泄漏                  a cut: the plane again, the report's training rows and validation rows
  *   数据泄漏 (Term) → one sample, magnified in an inset (its three rows a few thousandths apart) → tags 训练 训练
  *   验证 (the report's shuffle) → the classifier's island round the two training rows covers the validation row:
- *   白送 → the report card: 验证 97.8% against 新样本 79% → three more ways to leak, one after another → a web page with
- *   a test question in it, 数据污染 (Term).
+ *   白送 → the report is named, its numbers are left to the page (the prediction is about them) → three more ways to
+ *   leak, one after another → a web page with a test question in it, then taken into the training data: 数据污染 (Term).
  * 5 接下来动手做什么          carried by the plane: bubbles round every training row, the radius shrinking to the
  *   report's, the islands back → the closing card (fade): the two experiments by their titles on the page, their
  *   steps, what to watch.
@@ -283,16 +283,28 @@ function ChapterOne({ t, b }: StageProps) {
         灵活的模型能把训练数据<span style={{ fontWeight: 600 }}>背下来</span>
       </T>
       <T x={60} y={32.5} size={2.6} anchor="start" color={MUTED} o={during(t, b.noise - 0.1, b.unseen - 0.2)}>
-        连噪声也背了：圈出的点，
+        连少见类别也背了：
       </T>
       <T x={60} y={36.5} size={2.6} anchor="start" color={MUTED} o={during(t, b.noise - 0.1, b.unseen - 0.2)}>
-        在那一带是少见的类别，照样判对
+        圈出的点在那一带
+      </T>
+      <T x={60} y={40.5} size={2.6} anchor="start" color={MUTED} o={during(t, b.noise - 0.1, b.unseen - 0.2)}>
+        本来少见，照样判对
+      </T>
+      <T x={60} y={44} size={2.4} anchor="start" color={MUTED} o={enter(t, 1.2, 0.5) * gone}>
+        一个点是一条记录，颜色是真实类别
+      </T>
+      <T x={60} y={48} size={2.4} anchor="start" color={MUTED} o={enter(t, b.notSure + 0.3, 0.5) * gone}>
+        背景的颜色是分类器的判断
       </T>
       <T x={60} y={27} size={2.8} anchor="start" weight={600} o={enter(t, b.unseen - 0.1, 0.4) * (1 - enter(t, b.three - 0.4, 0.4))}>
         拿没见过的数据去考
       </T>
       <T x={60} y={32.5} size={2.6} anchor="start" color={MUTED} o={enter(t, b.unseen + 1.2, 0.4) * (1 - enter(t, b.three - 0.4, 0.4))}>
-        空心菱形是新样本，<span style={{ color: WRONG }}>叉</span>是分错的
+        空心菱形：另抽的模拟新样本
+      </T>
+      <T x={60} y={36.5} size={2.6} anchor="start" color={MUTED} o={enter(t, b.unseen + 1.2, 0.4) * (1 - enter(t, b.three - 0.4, 0.4))}>
+        <span style={{ color: WRONG }}>叉</span>：分错的
       </T>
     </>
   )
@@ -349,14 +361,14 @@ function ChapterTwo({ t, b, still }: StageProps) {
   const fly = move(t, b.three + 0.1, 1.6, still)
   const cut = move(t, b.split, 1.2, still)
   const lift = move(t, b.byHand - 0.4, 1.2, still)
-  const tableO = 1 - enter(t, b.coinFlip - 0.4, 0.5)
+  const tableO = 1 - enter(t, b.extreme - 0.2, 0.4)
   const v = PLANE_L
   const termAt = [b.trainSet, b.valSet, b.testSet]
-  const mapsO = enter(t, b.each - 0.2, 0.5) * (1 - enter(t, b.coinFlip - 0.4, 0.5))
+  const mapsO = enter(t, b.each - 0.2, 0.5) * (1 - enter(t, b.extreme - 0.2, 0.4))
   const bars = move(t, b.compare - 0.1, 1, still)
   const sweep = mapsO > 0.002 ? RADII.map((r) => scores(trainModel(REPORT.mode, r)).val) : null
   const best = sweep ? sweep.reduce((bi, v2, i) => (v2 > sweep[bi] || (v2 === sweep[bi] && i > bi) ? i : bi), 0) : -1
-  const coinO = enter(t, b.coinFlip, 0.5) * out
+  const coinO = enter(t, b.extreme + 0.4, 0.5) * out
   const coinBars = move(t, b.hundred - 0.1, 1.4, still)
   const pick = move(t, b.pickTop, 1, still)
   const testBar = move(t, b.onTest, 0.9, still)
@@ -453,9 +465,9 @@ function ChapterTwo({ t, b, still }: StageProps) {
         有多灵活
       </T>
       <T x={38} y={46} size={2.4} color={MUTED} o={during(t, b.byHand, b.each - 0.3)}>
-        要人来定
+        在训练外面选
       </T>
-      <Term x={75} y={31} word="超参数" gloss="训练前要人来定的设置" o={during(t, b.hyperWord - 0.1, b.each - 0.3)} />
+      <Term x={75} y={31} word="超参数" gloss="不是训练学出来的设置" o={during(t, b.hyperWord - 0.1, b.each - 0.3)} />
       <T x={8.5} y={BAR.base} size={2.4} anchor="end" color={MUTED} o={mapsO * bars} className="tabular">
         80%
       </T>
@@ -463,22 +475,25 @@ function ChapterTwo({ t, b, still }: StageProps) {
         100%
       </T>
       <T x={50} y={51.5} size={2.4} color={MUTED} o={during(t, b.compare, b.raise - 0.3) * mapsO}>
-        七个模型，柱子是各自在验证集上的准确率
+        这份报告按行分，七个模型的验证准确率；0.04 与 0.07 并列，取半径大的
       </T>
       <T x={50} y={51.5} size={2.6} weight={600} color={WRONG} o={enter(t, b.raise - 0.1, 0.4) * mapsO}>
-        挑中的那个：分数往往偏高
+        挑中的分数往往偏高：这是挑选的偏差，和副本是两件事
       </T>
-      <T x={STRIP.centers[2] + 4.5} y={(STRIP.y0 + STRIP_BOTTOM) / 2} size={2.4} anchor="start" color={TEST_C} o={during(t, b.once - 0.1, b.coinFlip - 0.4)}>
+      <T x={STRIP.centers[2] + 4.5} y={(STRIP.y0 + STRIP_BOTTOM) / 2} size={2.4} anchor="start" color={TEST_C} o={during(t, b.once - 0.1, b.extreme - 0.2)}>
         锁起来，最后只用一次
       </T>
-      <T x={50} y={11} size={3} weight={600} o={during(t, b.coinFlip - 0.1, b.rare - 0.6)}>
-        标签全靠抛硬币：没有规律可学
+      <T x={50} y={11} size={3} weight={600} o={during(t, b.extreme + 0.1, b.rare - 0.6)}>
+        类别全靠抛硬币：没有规律可学
       </T>
-      <T x={50} y={51.5} size={2.4} color={MUTED} o={coinO * enter(t, b.hundred, 0.4)} className="tabular">
-        {COIN.valAcc.length} 个随手造的分类器，柱子是验证集上答对的比例；虚线是瞎猜的 50%
+      <T x={50} y={51.5} size={2.4} color={MUTED} o={coinO * enter(t, b.hundred, 0.4) * (1 - enter(t, b.pickTop, 0.4))} className="tabular">
+        {COIN.valAcc.length} 个随手造的分类器，每根柱子是它在验证集上的成绩；虚线是瞎猜的 50%
+      </T>
+      <T x={50} y={51.5} size={2.4} color={MUTED} o={coinO * enter(t, b.pickTop + 0.2, 0.4)}>
+        左：{COIN.valAcc.length} 个候选的验证成绩；右：入选的那个，在验证集和测试集上
       </T>
       <T x={(PANEL.val + PANEL.test) / 2} y={19} size={2.6} color={MUTED} o={coinO * enter(t, b.pickTop, 0.4)}>
-        挑中的那个
+        入选的那个
       </T>
       <T x={PANEL.val} y={coinY(COIN.bestVal) - 2.6} size={3.2} weight={600} color={VAL_C} o={coinO * enter(t, b.best67 - 0.1, 0.3)} scale={spring(t, b.best67 - 0.1)}>
         验证 {pct0(COIN.bestVal)}
@@ -547,7 +562,7 @@ function ChapterThree({ t, b, still }: StageProps) {
           {BAD_PTS.map((p, i) => {
             const flash = Math.max(pulse(t, b.none + (i % 10) * 0.05, 0.9), pulse(t, b.few + (i % 10) * 0.05, 0.9))
             const caught = lineO > 0.5 && pBad[ALARM_VAL.indexOf(p)] >= th
-            return <circle key={i} cx={fx(pvx(p.x[0]))} cy={fx(pvy(p.x[1]))} r={0.62 + 0.5 * flash} fill={BAD_COLOR} stroke={caught ? FG : "none"} strokeWidth={0.18} />
+            return <circle key={i} cx={fx(pvx(p.x[0]))} cy={fx(pvy(p.x[1]))} r={0.42 + 0.5 * flash} fill={BAD_COLOR} stroke={caught ? FG : "none"} strokeWidth={0.18} />
           })}
         </g>
         {/* recall and precision as bars while the threshold slides (no numbers: the experiment's goal asks for them) */}
@@ -563,26 +578,29 @@ function ChapterThree({ t, b, still }: StageProps) {
           ))}
         </g>
       </Svg>
-      <T x={55} y={12} size={3} anchor="start" className="tabular" o={o * enter(t, b.parts - 0.1, 0.4) * (1 - enter(t, b.recall - 0.3, 0.4))}>
-        {ALARM_VAL.length} 个零件，<span style={{ color: BAD_COLOR, fontWeight: 600, opacity: enter(t, b.five - 0.1, 0.4) }}>次品只占 {pct0(ALARM_VAL.filter((p) => p.y).length / ALARM_VAL.length)}</span>
+      <T x={55} y={9} size={3} anchor="start" className="tabular" o={o * enter(t, b.parts - 0.1, 0.4) * (1 - enter(t, b.recall - 0.3, 0.4))}>
+        {ALARM_VAL.length} 个零件
       </T>
-      <T x={55} y={24} size={3} anchor="start" weight={600} color={BAD_COLOR} o={o * during(t, b.few - 0.1, b.recallWord - 0.2)}>
-        盯住少的那一类：次品
+      <T x={55} y={13.5} size={3} anchor="start" className="tabular" o={o * enter(t, b.five - 0.1, 0.4) * (1 - enter(t, b.recall - 0.3, 0.4))}>
+        <span style={{ color: BAD_COLOR, fontWeight: 600 }}>{ALARM_VAL.filter((p) => p.y).length} 个次品，只占 {pct0(ALARM_VAL.filter((p) => p.y).length / ALARM_VAL.length)}</span>
+      </T>
+      <T x={55} y={24} size={3} anchor="start" weight={600} color={BAD_COLOR} o={o * during(t, b.recall + 0.2, b.recallWord - 0.2)}>
+        这回的任务：抓次品
       </T>
       <T x={55} y={19} size={2.8} anchor="start" o={o * during(t, b.allOk - 0.1, b.recall - 0.3)}>
         全判成<span style={{ color: GOOD_COLOR, fontWeight: 600 }}>合格</span>
       </T>
-      <Term x={55} y={27} anchor="start" word={`准确率 ${pct0(allGood.accuracy)}`} gloss="判对的占全部的多少" o={o * during(t, b.accWord - 0.1, b.recall - 0.3)} />
+      <Term x={55} y={27} anchor="start" word={t >= b.acc95 - 0.1 ? `准确率 ${pct0(allGood.accuracy)}` : "准确率"} gloss="判对的占全部的多少" o={o * during(t, b.accWord - 0.1, b.recall - 0.3)} />
       <T x={55} y={38} size={3} anchor="start" weight={600} color={BAD_COLOR} o={o * during(t, b.none - 0.1, b.recall - 0.3)}>
         一个次品都没抓到
       </T>
-      <Term x={55} y={13} anchor="start" size={3.6} word="召回率" color={BAD_COLOR} gloss="真的次品里，被抓出来的占多少" o={o * enter(t, b.recallWord - 0.1, 0.4) * (1 - enter(t, b.prob - 0.3, 0.4))} />
-      <Term x={55} y={24} anchor="start" size={3.6} word="精确率" color={ALARM_COLOR} gloss="被判成次品的里面，真是次品的占多少" o={o * enter(t, b.precWord - 0.1, 0.4) * (1 - enter(t, b.prob - 0.3, 0.4))} />
+      <Term x={55} y={13} anchor="start" size={3.6} word="召回率" color={BAD_COLOR} gloss="被抓出的 ÷ 全部真次品" o={o * enter(t, b.recallWord - 0.1, 0.4) * (1 - enter(t, b.prob - 0.3, 0.4))} />
+      <Term x={55} y={24} anchor="start" size={3.6} word="精确率" color={ALARM_COLOR} gloss="真次品 ÷ 所有报警的" o={o * enter(t, b.precWord - 0.1, 0.4) * (1 - enter(t, b.prob - 0.3, 0.4))} />
       <T x={55} y={13} size={2.8} anchor="start" o={o * enter(t, b.prob - 0.1, 0.4)}>
-        是次品的概率 ≥ <span style={{ color: ALARM_COLOR, fontWeight: 600 }}>阈值</span>，就报警
+        是次品的概率 ≥ 报警门槛，就报警
       </T>
       <T x={55} y={19} size={2.8} anchor="start" className="tabular" o={o * enter(t, b.threshold, 0.4)}>
-        阈值 <span style={{ color: ALARM_COLOR, fontWeight: 600 }}>{th.toFixed(2)}</span>
+        门槛叫<span style={{ color: ALARM_COLOR, fontWeight: 600 }}>阈值</span>：{th.toFixed(2)}
       </T>
       <T x={55} y={26.5} size={2.6} anchor="start" color={MUTED} o={o * enter(t, b.alarm, 0.4)}>
         <span style={{ color: ALARM_COLOR }}>黄色区域</span>里的零件报警
@@ -593,8 +611,14 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={64.5} y={44} size={2.6} anchor="end" color={ALARM_COLOR} o={o * barsO}>
         精确率
       </T>
-      <T x={66} y={50} size={2.6} anchor="start" weight={600} o={o * enter(t, b.cost - 0.1, 0.4)}>
-        哪种错更贵，就往哪边偏
+      <T x={66} y={40.5} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.lower + 1.8, 0.4)}>
+        只演示报警变多的代价
+      </T>
+      <T x={55} y={50} size={2.4} anchor="start" weight={600} o={o * enter(t, b.cost - 0.1, 0.4)}>
+        漏掉更贵看召回率；要报警可信看精确率
+      </T>
+      <T x={55} y={45} size={2.2} anchor="start" color={MUTED} o={o * during(t, b.parts, b.lower - 0.3)}>
+        <span style={{ color: BAD_COLOR }}>红点</span>是次品，<span style={{ color: GOOD_COLOR }}>蓝点</span>是合格品
       </T>
     </>
   )
@@ -622,13 +646,11 @@ function ChapterFour({ t, b }: StageProps) {
   const islandO = enter(t, b.ifMemo - 0.2, 0.6)
   const giftO = enter(t, b.gift - 0.1, 0.4)
   const m = report()
-  const s = reportScores()
   const [ax, ay] = at(v, ZOOM.x0, ZOOM.y0)
-  const cardO = during(t, b.rep - 0.1, b.prep - 0.3)
   const ways = [
-    { at: b.prep, text: "用全部数据做预处理" },
+    { at: b.prep, text: "用验证、测试数据算均值" },
     { at: b.after, text: "用了事后才有的特征" },
-    { at: b.time, text: "把有先后的数据打乱了再分" },
+    { at: b.time, text: "预测未来：用未来数据训练" },
   ]
   const waysO = 1 - enter(t, b.web - 0.4, 0.4)
   const webO = during(t, b.web - 0.2, b.bumps - 0.2)
@@ -697,18 +719,11 @@ function ChapterFour({ t, b }: StageProps) {
       <T x={76} y={45.5} size={2.8} weight={600} color={SEEN_COLOR} o={insetO * ch * giftO}>
         背下了它们，这一题白送
       </T>
-      {/* the report card */}
-      <T x={60} y={14} size={2.6} anchor="start" color={MUTED} o={cardO * ch}>
+      <T x={60} y={14} size={2.6} anchor="start" color={MUTED} o={ch * during(t, b.rep - 0.1, b.prep - 0.3)}>
         那份报告：按行随机分
       </T>
-      <T x={60} y={22} size={3} anchor="start" o={cardO * ch * enter(t, b.v978 - 0.1, 0.3)}>
-        验证准确率 <span className="tabular" style={{ fontWeight: 600, fontSize: "1.4em", color: VAL_C }}>{(s.val * 100).toFixed(1)}%</span>
-      </T>
-      <T x={60} y={31} size={3} anchor="start" o={cardO * ch * enter(t, b.f79 - 0.1, 0.3)}>
-        新样本 <span className="tabular" style={{ fontWeight: 600, fontSize: "1.4em", color: WRONG }}>{pct0(s.fresh)}</span>
-      </T>
-      <T x={60} y={37} size={2.4} anchor="start" color={MUTED} o={cardO * ch * enter(t, b.f79 + 0.3, 0.3)}>
-        新样本：三份里都没有的样本
+      <T x={60} y={20} size={2.8} anchor="start" o={ch * during(t, b.rep + 1.5, b.prep - 0.3)}>
+        分数是真是假，留给实验去查
       </T>
       {ways.map((w, i) => (
         <T key={i} x={60} y={16 + i * 7} size={2.8} anchor="start" o={enter(t, w.at - 0.15, 0.3) * waysO * ch} dy={(1 - spring(t, w.at - 0.15)) * 1.5}>
@@ -729,12 +744,15 @@ function ChapterFour({ t, b }: StageProps) {
         </g>
       </Svg>
       <T x={77} y={9} size={2.4} color={MUTED} o={webO * ch}>
-        网上的一页
+        网上的一页：有测试题
       </T>
       <T x={82} y={23.5} size={2.4} anchor="start" weight={600} color={SEEN_COLOR} o={webO * ch * enter(t, b.mixed, 0.4)}>
         测试题
       </T>
-      <Term x={77} y={42} word="数据污染" gloss="测试题混进了训练数据" o={webO * ch * enter(t, b.contam - 0.1, 0.4)} />
+      <T x={77} y={36} size={2.4} color={SEEN_COLOR} o={webO * ch * enter(t, b.mixed, 0.4)}>
+        被收进训练数据，才算污染
+      </T>
+      <Term x={77} y={42} word="数据污染" gloss="测试题被收进了训练数据" o={webO * ch * enter(t, b.contam - 0.1, 0.4)} />
     </>
   )
 }
@@ -748,31 +766,45 @@ function ChapterFive({ t, b, still }: StageProps) {
   const o = enter(t, b.bumps - 0.2, 0.6)
   const textO = o * (1 - enter(t, b.todo1 - 0.4, 0.4))
   const shrink = move(t, b.small, 1.6, still)
-  const r = lerp(0.35, REPORT.radius, shrink)
+  // two real steps of the experiment's slider, not a continuous squeeze: 0.35 → 0.2 → 0.12 → 0.07
+  const steps4 = [0.35, 0.2, 0.12, 0.07]
+  const r = steps4[Math.min(3, Math.floor(shrink * 4))]
+  const alarmO = enter(t, b.alarmLab - 0.3, 0.5)
+  const m = trainModel(REPORT.mode, r)
   const islands = enter(t, b.hug, 0.6)
   const bubbles = 1 - enter(t, b.todo1 - 0.3, 0.6)
+  const bubbleRows = TRIPLE.train
   const card = enter(t, b.todo1 - 0.1, 0.6)
-  const m = report()
   const steps = [
-    { at: b.find, text: "找出泄漏" },
-    { at: b.fix, text: "修好划分" },
+    { at: b.find, text: `打开「${SEEN_SWITCH}」，找出泄漏` },
+    { at: b.fix, text: `改成「${SPLIT_LABELS.item}」` },
     { at: b.pick, text: "只看验证集挑半径" },
-    { at: b.once2, text: TEST_BUTTON },
-    { at: b.save, text: "存成「我的模型」里的分类器" },
+    { at: b.once2, text: `点「${TEST_BUTTON}」` },
+    { at: b.save, text: "存为我的模型" },
   ]
   return (
     <>
       <Svg>
-        <g opacity={o}>
+        <g opacity={alarmO}>
+          <g transform="translate(58.25 10.4) scale(0.75)">
+            <rect x={PV.x0} y={PV.y0} width={PV.s} height={PV.s} fill="none" stroke="var(--border)" strokeWidth={0.25} />
+            <path d={alarmPath(0.1)} fill={ALARM_COLOR} fillOpacity={0.16} stroke={ALARM_COLOR} strokeWidth={0.4} />
+            <path d={GOOD_D} stroke={GOOD_COLOR} strokeWidth={0.9} strokeLinecap="round" opacity={0.4} />
+            {BAD_PTS.map((p, i) => (
+              <circle key={i} cx={fx(pvx(p.x[0]))} cy={fx(pvy(p.x[1]))} r={0.5} fill={BAD_COLOR} />
+            ))}
+          </g>
+        </g>
+        <g opacity={o * (1 - alarmO)}>
           <Frame v={v} o={1} />
           <Regions v={v} m={m} o={islands} />
           <clipPath id="tvt-plane">
             <rect x={v.cx + LO * v.k} y={v.cy - HI * v.k} width={(HI - LO) * v.k} height={(HI - LO) * v.k} />
           </clipPath>
           <g clipPath="url(#tvt-plane)" fill="none" strokeWidth={0.14} opacity={bubbles}>
-            {split.train.map((i) => {
+            {bubbleRows.map((i) => {
               const [x, y] = at(v, ROWS[i].x[0], ROWS[i].x[1])
-              return <circle key={i} cx={fx(x)} cy={fx(y)} r={fx(r * v.k)} stroke={KIND_COLORS[ROWS[i].y]} strokeOpacity={0.4} />
+              return <circle key={i} cx={fx(x)} cy={fx(y)} r={fx(r * v.k)} strokeWidth={0.3} stroke={KIND_COLORS[ROWS[i].y]} strokeOpacity={0.9} />
             })}
           </g>
           <Dots v={v} rows={split.train} o={1} r={lerp(0.55, 0.42, toCard)} />
@@ -788,11 +820,14 @@ function ChapterFive({ t, b, still }: StageProps) {
       <T x={58} y={24} size={2.8} anchor="start" className="tabular" o={textO * enter(t, b.radius - 0.1, 0.4)}>
         半径 <span style={{ color: VAL_C, fontWeight: 600 }}>{r.toFixed(2)}</span>
       </T>
+      <T x={58} y={27.6} size={2.2} anchor="start" color={MUTED} o={textO * enter(t, b.radius - 0.1, 0.4)}>
+        圆：一个鼓包的影响范围
+      </T>
       <T x={58} y={31} size={2.8} anchor="start" o={textO * enter(t, b.small - 0.1, 0.4)}>
-        半径越小，
+        半径小的话，
       </T>
       <T x={58} y={35.5} size={2.8} anchor="start" o={textO * enter(t, b.hug - 0.1, 0.4)}>
-        越能贴着每个点背下来
+        在这批数据上更容易贴着点背
       </T>
       {/* the closing card */}
       <T x={5} y={10} size={2.8} anchor="start" weight={600} o={card * enter(t, b.diag - 0.2, 0.4)}>
@@ -816,10 +851,16 @@ function ChapterFive({ t, b, still }: StageProps) {
         {ALARM_TITLE}
       </T>
       <T x={8.6} y={48.6} size={2.6} anchor="start" o={card * enter(t, b.watch - 0.2, 0.4)}>
-        拖动阈值，盯住<span style={{ color: BAD_COLOR, fontWeight: 600 }}>召回率</span>和<span style={{ color: ALARM_COLOR, fontWeight: 600 }}>精确率</span>
+        拖动阈值：<span style={{ color: BAD_COLOR, fontWeight: 600 }}>召回率</span> ≥ {pct0(ALARM_GOAL.recall)}
       </T>
-      <T x={77} y={50.5} size={2.4} color={MUTED} o={card}>
+      <T x={8.6} y={52.6} size={2.6} anchor="start" o={card * enter(t, b.p30 - 0.2, 0.4)}>
+        <span style={{ color: ALARM_COLOR, fontWeight: 600 }}>精确率</span> ≥ {pct0(ALARM_GOAL.precision)}，别只看准确率
+      </T>
+      <T x={77} y={50.5} size={2.4} color={MUTED} o={card * (1 - alarmO)}>
         报告里的分类器：半径 {REPORT.radius}
+      </T>
+      <T x={77} y={50.5} size={2.4} color={MUTED} o={alarmO}>
+        验证集的零件，黄色是报警区
       </T>
     </>
   )
@@ -829,8 +870,8 @@ export const film: LessonFilmDef = {
   title: "怎么算学会了",
   audio,
   timing,
-  // the report on the plane: validation 97.8% against new samples 79%
-  poster: timing.beats.f79 + 1,
+  // the magnified sample: two rows in training, one in validation, the answer given away
+  poster: timing.beats.gift + 1,
   Stage,
   chapters: CHAPTERS,
 }

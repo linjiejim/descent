@@ -109,7 +109,7 @@ export function AlarmLab() {
       text: `召回率不低于 ${pct0(ALARM_GOAL.recall)}，同时精确率不低于 ${pct0(ALARM_GOAL.precision)}`,
       met,
       status: `现在召回率 ${pct(r.recall)}，精确率 ${pctOrDash(r.precision)}`,
-      hint: "从 0.5 往下拖：召回率会涨，精确率会掉。在两个都过线的地方停下；差一点时用键盘方向键一格一格挪。",
+      hint: "往下拖，召回率不会降；精确率这段总体往下，有的格会回升。在两个都过线的地方停下；差一点时用键盘方向键一格一格挪。",
     },
   ]
   const tone = c.tp + c.fp === 0 ? "bad" : r.recall < 0.5 ? "warn" : met ? "good" : "neutral"
@@ -125,7 +125,7 @@ export function AlarmLab() {
       actions={
         <Source
           kind="live"
-          detail={`零件的两个读数用固定随机种子生成：训练集、验证集各 ${ALARM_RECIPE.n} 个，次品各占 ${pct(ALARM_RECIPE.rate)}。模型是逻辑回归（Linear + bceWithLogits + AdamW，${ALARM_RECIPE.steps} 步），在训练集上当场训练；这里的数都在验证集上数。阈值是要挑的设置，所以在验证集上挑；挑定以后，最终的数要在测试集上评一次。`}
+          detail={`零件的两个读数用固定随机种子生成：训练集、验证集各 ${ALARM_RECIPE.n} 个，次品各占 ${pct(ALARM_RECIPE.rate)}。模型是逻辑回归（Linear + bceWithLogits + AdamW，${ALARM_RECIPE.steps} 步），在训练集上当场训练；这里的数都在验证集上数。阈值是训练之后选的设置，所以在验证集上选。本练习只做到验证集；真要部署，挑定以后还要在测试集上评一次。`}
         />
       }
     >

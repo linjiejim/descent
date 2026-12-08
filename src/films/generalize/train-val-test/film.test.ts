@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest"
 import { LAB_TITLE as ALARM_TITLE } from "@/widgets/generalize/AlarmLab"
-import { LAB_TITLE as LEAK_TITLE, TEST_BUTTON } from "@/widgets/generalize/LeakLab"
+import { LAB_TITLE as LEAK_TITLE, SEEN_SWITCH, SPLIT_LABELS, TEST_BUTTON } from "@/widgets/generalize/LeakLab"
 import { HONEST, REPORT, ROWS, SPLITS, logits, trainModel, truth } from "@/widgets/generalize/tvt"
 import { pct, pct0 } from "@/widgets/generalize/tvt-format"
 import { TRIPLE, film, filmNumbers } from "./Film"
@@ -66,11 +66,11 @@ describe("怎么算学会了 film: what it says is what it shows", () => {
     expect(line("lazy").caption).toContain("95%")
   })
 
-  it("the report: validation 97.8%, new samples 79%", () => {
+  it("the report's numbers stay on the page: the film names the report but gives neither 97.8% nor 79%", () => {
     expect(pct(n.reportVal)).toBe("97.8%")
-    expect(line("report").caption).toContain("97.8%")
     expect(pct0(n.reportFresh)).toBe("79%")
-    expect(line("report").caption).toContain("79%")
+    expect(all).not.toMatch(/97|九十七|79|七十九/)
+    expect(line("report").text).toContain("那份报告")
     expect(n.reportRadius).toBe(REPORT.radius)
   })
 
@@ -91,11 +91,15 @@ describe("怎么算学会了 film: what it says is what it shows", () => {
   it("names the experiments, the button and the steps as the page does", () => {
     expect(LEAK_TITLE).toBe("一份好得可疑的报告")
     expect(line("todo1").text).toContain("诊断那份报告")
-    expect(line("todo1").text).toContain(TEST_BUTTON)
+    expect(line("todo1").text).toContain(SEEN_SWITCH)
+    expect(line("todo1b").text).toContain(SPLIT_LABELS.item)
+    expect(line("todo1c").text).toContain(TEST_BUTTON)
     expect(ALARM_TITLE).toContain("抓次品")
     expect(ALARM_TITLE).toContain("别只看准确率")
     expect(line("todo2").text).toContain("抓次品")
     expect(line("todo2").text).toContain("别只看准确率")
+    expect(line("todo2").caption).toContain("80%")
+    expect(line("todo2").caption).toContain("30%")
   })
 
   it("does not answer the prediction: no honest radius, nothing about which radius wins once the split is fixed", () => {
@@ -103,9 +107,9 @@ describe("怎么算学会了 film: what it says is what it shows", () => {
     expect(all).not.toContain("排名")
   })
 
-  it("the poster is the report card", () => {
+  it("the poster is the magnified sample, once the model has it memorised", () => {
     const b = film.timing.beats
-    expect(film.poster).toBeGreaterThan(b.f79)
+    expect(film.poster).toBeGreaterThan(b.gift)
     expect(film.poster).toBeLessThan(b.prep)
   })
 })
