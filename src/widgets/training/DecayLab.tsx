@@ -1,7 +1,6 @@
 import * as React from "react"
 import { Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, SliderField, Source } from "@/lab"
-import { f3 } from "@/widgets/fit/format"
-import { DECAY, DECAY_NAMES, decayRun } from "./optimizers"
+import { DECAY, DECAY_NAMES, decayRun, fEnd } from "./optimizers"
 import { DECAY_COLORS } from "./palette"
 
 /*
@@ -21,11 +20,11 @@ export function decayNote(sigma: number): { l2: number; decoupled: number; tone:
   const a = l2[l2.length - 1]
   const c = dec[dec.length - 1]
   const s = fSigma(sigma)
-  const tail = `AdamW 那条缩到 ${f3(c)}，σ 怎么拖它都不变。`
+  const tail = `AdamW 那条缩到 ${fEnd(c)}，σ 怎么拖终点都一样。`
   let text: string
-  if (a > 1.5 * c) text = `梯度大小 ${s}：加进梯度的衰减，被除以梯度通常的大小（约 ${s}），${DECAY.steps} 步后 w 只缩到 ${f3(a)}。${tail}`
-  else if (a < c / 1.5) text = `梯度大小 ${s}：加进梯度的衰减被除以一个很小的数，反而放大到每步约一个学习率，w 很快缩到 ${f3(a)}。${tail}`
-  else text = `梯度大小 ${s}：两种做法差不多（${f3(a)} 和 ${f3(c)}）。梯度通常的大小接近 1 时，除以它几乎不改变衰减。`
+  if (a > 1.5 * c) text = `梯度大小 ${s}：衰减那一项和梯度一起被除，分母是合并后的梯度的历史尺度（这一档里大致是 ${s}），${DECAY.steps} 步后 w 只缩到 ${fEnd(a)}。${tail}`
+  else if (a < c / 1.5) text = `梯度大小 ${s}：衰减那一项被除以一个很小的数，被放大了，${DECAY.steps} 步后 w 缩到 ${fEnd(a)}（靠近 0 以后仍会小幅晃动）。${tail}`
+  else text = `梯度大小 ${s}：两种做法差不多（${fEnd(a)} 和 ${fEnd(c)}）。这一档里分母接近 1，除以它几乎不改变衰减。`
   return { l2: a, decoupled: c, tone: Math.abs(a - c) > 0.1 ? "warn" : "neutral", text }
 }
 
@@ -38,7 +37,7 @@ export function DecayLab() {
   return (
     <Lab
       title="权重衰减放在哪"
-      hint="拖动这个权重的梯度大小，看两种做法各把它缩了多少。"
+      hint="学习率和衰减系数不变，拖动的是这个权重的梯度大小。看两种做法各把它缩了多少。"
       onReset={() => setSigma(DECAY.sigma.initial)}
       actions={
         <Source
@@ -51,7 +50,7 @@ export function DecayLab() {
         <Plot
           height={200}
           hover={false}
-          ariaLabel={`权重 w 随步数：加进梯度的一条到 ${f3(n.l2)}，AdamW 到 ${f3(n.decoupled)}`}
+          ariaLabel={`权重 w 随步数：加进梯度的一条到 ${fEnd(n.l2)}，AdamW 到 ${fEnd(n.decoupled)}`}
           x={{ min: 0, max: DECAY.steps, label: "步数" }}
           y={{ min: 0, max: 1.05, label: "权重 w", ticks: [0, 0.5, 1] }}
           series={[
@@ -59,14 +58,14 @@ export function DecayLab() {
             { points: pts(runs.decoupled), color: DECAY_COLORS.decoupled, label: DECAY_NAMES.decoupled },
           ]}
         />
-        <p className="m-0 mt-1 text-caption text-muted-foreground">权重 w 从 1 出发。两条线用的是同一串梯度，只差衰减放在哪。</p>
+        <p className="m-0 mt-1 text-caption text-muted-foreground">权重 w 从 1 出发。梯度是人为构造的：一正一负，平均为零。两条线用同一串梯度、同样的学习率 0.01 和衰减系数 0.1，只差衰减放在哪。</p>
       </LabStage>
       <LabControls columns={1}>
         <SliderField label="这个权重的梯度大小 σ" value={sigma} onChange={setSigma} min={DECAY.sigma.min} max={DECAY.sigma.max} log format={fSigma} />
       </LabControls>
       <LabReadouts>
-        <Readout label={`${DECAY.steps} 步后，${DECAY_NAMES.l2}`} value={f3(n.l2)} color={DECAY_COLORS.l2} />
-        <Readout label={`${DECAY.steps} 步后，${DECAY_NAMES.decoupled}`} value={f3(n.decoupled)} color={DECAY_COLORS.decoupled} />
+        <Readout label={`${DECAY.steps} 步后，${DECAY_NAMES.l2}`} value={fEnd(n.l2)} color={DECAY_COLORS.l2} />
+        <Readout label={`${DECAY.steps} 步后，${DECAY_NAMES.decoupled}`} value={fEnd(n.decoupled)} color={DECAY_COLORS.decoupled} />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>
     </Lab>

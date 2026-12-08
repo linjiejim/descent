@@ -3,7 +3,7 @@ import { trace } from "@/lab/colors"
 import { BEST, LANDSCAPE, STARTS } from "@/widgets/fit/descent"
 import { f3, fLoss, fLr } from "@/widgets/fit/format"
 import { LEVELS, clipSegment } from "@/widgets/fit/plots"
-import { BAR, DECAY, FILM_SETTINGS, adamDefaultFastest, decayRun, firstStep, gdFastest, momentumGoal, optimize, type OptPoint } from "@/widgets/training/optimizers"
+import { BAR, HORIZON, DECAY, FILM_SETTINGS, adamDefaultFastest, decayRun, firstStep, gdFastest, momentumGoal, optimize, type OptPoint } from "@/widgets/training/optimizers"
 import { DECAY_COLORS, METHOD_COLORS } from "@/widgets/training/palette"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, clamp01, easeInOut, enter, lerp, pulse, spring, type LessonFilmDef, type StageProps } from "../../kit"
@@ -17,7 +17,7 @@ import timing from "./timing.json"
  * again, the frame stays put); the right half holds the words, a formula or a chart of how far the loss is from its
  * lowest value. Chapter 4 swaps the map for the second experiment's curves of one weight.
  *
- * 1 一个学习率不够用
+ * 1 梯度下降：一个学习率   (the axes are named: 斜率 w across, 截距 b up; 稳定 = under the target line to step 400)
  *   the map draws in → 狭长的山谷: two arrows through the bottom, across (弯得很急) and along (弯得很缓) → 一个学习率,
  *   共用 → gradient descent at 0.26 zigzags across (大了), at 0.03 crawls along (小了) → both fade, A pulses, the
  *   fastest fixed rate walks from A while its curve falls on the chart to the target line: 42 步 →
@@ -27,15 +27,17 @@ import timing from "./timing.json"
  *   in on the first steps of momentum at 0.1 / 0.6, each step drawn with the step gradient descent would take from
  *   there, dashed: the dashed ones swing across, the real ones turn along (时正时负 / 越攒越大) → the window opens,
  *   gradient descent at 0.1 dashed beside it, their curves on the chart: 104 步 and 35 步 (glass) →
- *   the chart goes, a run at 0.95 overshoots the bottom and circles (knock).
+ *   the chart holds 1.5 s+ after 35 步 (a gap on the line), then goes; a run at 0.95 overshoots the bottom and circles
+ *   (knock), its readout gone before 第二种 begins.
  * 3 Adam：每个参数一个步长    carried by the map, which stays; the right half clears for the Term
  *   the two averages and the division, line by line → the window closes in on A: gradient descent's first step and
  *   Adam's, as arrows, and as bars (0.589 / 0.158 against 0.100 / 0.100) → the window opens, Adam walks at 0.1, its
  *   steps as bars under the learning rate → the chart again: Adam with the paper's coefficients at its fastest
  *   rate, 67 步, against gradient descent's 42.
- * 4 AdamW：衰减单独做         a cut to the second experiment (the chapter changes, so a fade)
+ * 4 AdamW：衰减单独做         a cross-fade in the gap before 训练时 (the map goes as the axes come), the second experiment
  *   a weight at 1 with an arrow down (往零拉) → 做法一 加进梯度 → in Adam it is divided too: the L2 curve at σ = 10
- *   barely sinks → 做法二 AdamW: the decoupled curve sinks → their ends, 0.80 and 0.13 → GPT.
+ *   barely sinks → 做法二 AdamW: the decoupled curve sinks → their ends, 0.80 and 0.13 → GPT. The curves draw only
+ *   while 「实验里…大小是十…零点八…零点一三」 is said, after the condition label is up.
  * 5 接下来动手做什么          the closing card (fade): the two experiments by their titles, the three goals, what to
  *   watch; the map, small, on the right.
  *
@@ -177,11 +179,11 @@ function MapLayer({ F, v, o }: { F: Box; v: View; o: number }) {
           {inside && <path d={`M${fx(bx - s)} ${fx(by - s)}L${fx(bx + s)} ${fx(by + s)}M${fx(bx - s)} ${fx(by + s)}L${fx(bx + s)} ${fx(by - s)}`} stroke={FG} strokeWidth={0.35} />}
         </g>
       </Svg>
-      <T x={F.x + F.w - 1.6} y={F.y + F.h - 1.8} size={2.4} font="var" color={MUTED} o={o}>
-        w
+      <T x={F.x + F.w - 1} y={F.y + F.h - 1.8} size={2.4} anchor="end" color={MUTED} o={o}>
+        斜率 <span style={{ fontStyle: "italic" }}>w</span>
       </T>
-      <T x={F.x + 1.6} y={F.y + 2} size={2.4} font="var" color={MUTED} o={o}>
-        b
+      <T x={F.x + F.w - 1} y={F.y + 2} size={2.4} anchor="end" color={MUTED} o={o}>
+        截距 <span style={{ fontStyle: "italic" }}>b</span>
       </T>
     </>
   )
@@ -277,7 +279,7 @@ const TICKS: [number, string][] = [
   [1e-6, "10⁻⁶"],
 ]
 
-function ChartAxes({ c, o, title }: { c: Chart; o: number; title: React.ReactNode }) {
+function ChartAxes({ c, o, title, barLabel }: { c: Chart; o: number; title: React.ReactNode; barLabel?: React.ReactNode }) {
   if (o <= 0.002) return null
   const barY = cy(c, BAR - LMIN)
   return (
@@ -295,6 +297,9 @@ function ChartAxes({ c, o, title }: { c: Chart; o: number; title: React.ReactNod
       ))}
       <T x={c.x0} y={c.y0 - 3} size={2.4} anchor="start" color={MUTED} o={o}>
         {title}
+      </T>
+      <T x={c.x0 + 1} y={cy(c, BAR - LMIN) - 1.8} size={2.4} anchor="start" color={MUTED} o={o}>
+        {barLabel ?? "目标线"}
       </T>
       <T x={c.x1} y={c.y1 + 2.4} size={2.4} anchor="end" color={MUTED} o={o}>
         <span className="tabular">{c.n}</span> 步
@@ -342,7 +347,7 @@ function viewAt(t: number, b: Beats, still: boolean): View {
 
 function Stage({ t, b, still }: StageProps) {
   const v = viewAt(t, b, still)
-  const mapO = enter(t, 0.2, 0.8) * (1 - enter(t, b.wd1 - 0.3, 0.6))
+  const mapO = enter(t, 0.2, 0.8) * (1 - enter(t, b.wd1 - 0.9, 0.5))
   return (
     <>
       <MapLayer F={FRAME} v={v} o={mapO} />
@@ -395,9 +400,9 @@ function ChapterOne({ t, b, v, still }: SceneProps) {
   const runsOut = 1 - enter(t, b.fromA, 0.5)
   const zig = walk(t, b.big, b.big + 2.4, 30)
   const crawl = walk(t, b.small, b.small + 3, 150)
-  const bestUpto = walk(t, b.near, b.s42, BEST_GD.steps) + move(t, b.s42 + 0.2, 1.2, still) * (CHART.n - BEST_GD.steps)
+  const bestUpto = walk(t, b.run, b.s42, BEST_GD.steps) + move(t, b.s42 + 0.2, 1.2, still) * (CHART.n - BEST_GD.steps)
   const chartO = during(t, b.fromA + 0.2, b.optWord - 0.3)
-  const bestO = enter(t, b.near - 0.2, 0.3) * (1 - 0.65 * enter(t, b.optWord, 0.5)) * (1 - enter(t, b.momWord, 0.6))
+  const bestO = enter(t, b.run - 0.2, 0.3) * (1 - 0.65 * enter(t, b.optWord, 0.5)) * (1 - enter(t, b.momWord, 0.6))
   const named = 1 - enter(t, b.momWord - 0.1, 0.4)
   const [kx, ky] = crossAt(CHART, BEST_GD.steps)
   const k42 = spring(t, b.s42)
@@ -413,8 +418,14 @@ function ChapterOne({ t, b, v, still }: SceneProps) {
       <T x={RX} y={15} size={4} anchor="start" weight={600} o={enter(t, b.valley, 0.5) * titles}>
         狭长的山谷
       </T>
+      <T x={RX} y={32} size={2.6} anchor="start" color={MUTED} o={enter(t, b.valley, 0.5) * titles}>
+        图上每个点是一条直线
+      </T>
+      <T x={RX} y={36.2} size={2.6} anchor="start" color={MUTED} o={enter(t, b.axes, 0.5) * titles}>
+        横轴：斜率 <span style={{ fontStyle: "italic" }}>w</span>，纵轴：截距 <span style={{ fontStyle: "italic" }}>b</span>
+      </T>
       <T x={RX} y={22} size={2.8} anchor="start" color={ACROSS_C} o={enter(t, b.across, 0.5) * titles}>
-        横着：弯得很急
+        斜着的两个方向，横着：弯得很急
       </T>
       <T x={RX} y={27} size={2.8} anchor="start" color={ALONG_C} o={enter(t, b.along, 0.5) * titles}>
         顺着：弯得很缓
@@ -439,11 +450,18 @@ function ChapterOne({ t, b, v, still }: SceneProps) {
       <StartA v={v} o={enter(t, b.big - 0.4, 0.4) * named} pulseAt={b.fromA} t={t} />
       {/* the fastest fixed rate, on the map and on the chart */}
       <RunLine F={FRAME} v={v} pts={RUN.best.points} upto={bestUpto} color={GD_C} o={bestO} />
-      <ChartAxes c={CHART} o={chartO} title="离最低的损失还差多少（对数刻度）" />
-      <T x={CHART.x1} y={cy(CHART, BAR - LMIN) - 1.8} size={2.4} anchor="end" color={MUTED} o={chartO * enter(t, b.near, 0.4)}>
-        目标线 <span className="tabular">{fLoss(BAR)}</span>（最低 <span className="tabular">{fLoss(LMIN)}</span>）
+      <ChartAxes
+        c={CHART}
+        o={chartO}
+        title="损失离最低值还差多少（对数刻度）"
+      />
+      <T x={RX} y={46} size={2.4} anchor="start" color={MUTED} o={chartO * enter(t, b.run, 0.4)}>
+        目标线：损失 <span className="tabular">{fLoss(BAR)}</span>，比最低高约 <span className="tabular">0.001</span>
       </T>
-      <ChartLine c={CHART} pts={RUN.best.points} upto={bestUpto} color={GD_C} o={chartO * enter(t, b.near - 0.2, 0.3)} />
+      <T x={RX} y={50} size={2.4} anchor="start" color={MUTED} o={chartO * enter(t, b.run + 0.3, 0.4)}>
+        稳定＝降到线下，到第 <span className="tabular">{HORIZON}</span> 步都不回去
+      </T>
+      <ChartLine c={CHART} pts={RUN.best.points} upto={bestUpto} color={GD_C} o={chartO * enter(t, b.run - 0.2, 0.3)} />
       <T x={kx} y={ky + 4.6} size={4} weight={600} color={GD_C} o={chartO * enter(t, b.s42, 0.3)} scale={0.8 + 0.2 * k42}>
         <span className="tabular">{BEST_GD.steps}</span> 步
       </T>
@@ -478,16 +496,16 @@ function ChapterTwo({ t, b, v, still }: SceneProps) {
   const coef = pulse(t, b.coefWord, 1)
   // the first steps, close up
   const close = during(t, b.mom3 + 0.2, b.mom4 + 0.3)
-  const momUpto = walk(t, b.flip - 0.2, b.grow + 0.8, 10) + move(t, b.less + 0.3, 1.6, still) * (RUN.mom.points.length - 11)
+  const momUpto = walk(t, b.flip - 0.2, b.grow + 0.8, 10) + move(t, b.faster + 0.3, 1.6, still) * (RUN.mom.points.length - 11)
   const stepO = (k: number) => enter(t, b.flip - 0.2 + ((b.grow + 0.8 - b.flip + 0.2) * (k - 0.6)) / 10, 0.3) * close
   // the whole runs and their curves
   const C2: typeof CHART = { ...CHART, n: 120 }
-  const chartO = during(t, b.less + 0.3, b.mom5 - 0.2)
+  const chartO = during(t, b.faster + 0.3, b.mom5 - 0.2)
   const gdUpto = walk(t, b.g104 - 1.2, b.g104 + 0.2, steps(RUN.gd01))
   const momChart = walk(t, b.m06, b.s35, steps(RUN.mom))
   const runsO = enter(t, b.flip - 0.3, 0.4) * (1 - enter(t, b.mom5, 0.5))
   const wob = walk(t, b.overshoot - 0.3, b.settle + 0.6, Math.min(RUN.wobble.points.length - 1, steps(RUN.wobble) + 10))
-  const wobO = enter(t, b.overshoot - 0.4, 0.4) * (1 - enter(t, b.adamWord, 0.5))
+  const wobO = enter(t, b.overshoot - 0.4, 0.4) * (1 - enter(t, b.adam1 - 0.4, 0.4))
   const [gx104, gy104] = crossAt(C2, steps(RUN.gd01))
   const [mx35, my35] = crossAt(C2, steps(RUN.mom))
   const lr = RUN.mom.settings.lr
@@ -508,10 +526,10 @@ function ChapterTwo({ t, b, v, still }: SceneProps) {
         ＋ 这一步的梯度
       </T>
       <T x={RX} y={35} size={2.8} anchor="start" weight={600} o={ruleO(b.vel - 0.1)}>
-        ＝ 新的速度
+        ＝ 新的速度（带着方向）
       </T>
       <T x={RX} y={41.5} size={2.8} anchor="start" o={ruleO(b.stepLen - 0.1)}>
-        一步 ＝ 学习率 × 速度
+        参数 ← 参数 − 学习率 × 速度
       </T>
       <T x={RX} y={47} size={2.6} anchor="start" color={MOM_C} o={ruleO(b.coefWord - 0.1)} scale={1 + 0.06 * coef}>
         动量系数：打几折
@@ -538,13 +556,13 @@ function ChapterTwo({ t, b, v, still }: SceneProps) {
         动量实际走的一步
       </T>
       <T x={RX} y={38} size={2.8} anchor="start" color={ACROSS_C} o={during(t, b.cancel - 0.1, b.mom4)}>
-        横着：时正时负，大半抵消
+        横着：时正时负，会抵消一部分
       </T>
       <T x={RX} y={43} size={2.8} anchor="start" color={ALONG_C} o={during(t, b.same - 0.1, b.mom4)}>
-        顺着：方向不变，越攒越大
+        顺着：方向不变，叠加起来
       </T>
       {/* the two whole runs, and their curves */}
-      <ChartAxes c={C2} o={chartO} title={<>学习率 <span className="tabular">{fLr(lr)}</span>：离最低的损失还差多少</>} />
+      <ChartAxes c={C2} o={chartO} title={<>学习率 <span className="tabular">{fLr(lr)}</span>：损失离最低值还差多少</>} />
       <ChartLine c={C2} pts={RUN.gd01.points} upto={gdUpto} color={GD_C} dashed o={chartO} />
       <ChartLine c={C2} pts={RUN.mom.points} upto={momChart} color={MOM_C} o={chartO * enter(t, b.m06 - 0.2, 0.3)} />
       <T x={Math.min(gx104, 86)} y={gy104 + 4.2} size={2.8} color={GD_C} o={chartO * enter(t, b.g104, 0.3)}>
@@ -559,20 +577,20 @@ function ChapterTwo({ t, b, v, still }: SceneProps) {
       {/* too much: a run that overshoots and circles */}
       <RunLine F={FRAME} v={v} pts={RUN.wobble.points} upto={wob} color={MOM_C} o={wobO} width={0.32} />
       <StartA v={v} o={wobO} t={t} />
-      <T x={RX} y={16} size={3.2} anchor="start" weight={600} o={during(t, b.extra - 0.1, b.adamWord - 0.3)}>
+      <T x={RX} y={16} size={3.2} anchor="start" weight={600} o={during(t, b.extra - 0.1, b.adam1 - 0.1)}>
         代价：多一个要选的数
       </T>
-      <T x={RX} y={24} size={2.8} anchor="start" color={MOM_C} o={during(t, b.tooBig - 0.2, b.adamWord - 0.3)}>
+      <T x={RX} y={24} size={2.8} anchor="start" color={MOM_C} o={during(t, b.tooBig - 0.2, b.adam1 - 0.1)}>
         动量系数 <span className="tabular">{FILM_SETTINGS.wobble.beta}</span>
         <span style={{ color: MUTED }}>
           （学习率 <span className="tabular">{fLr(FILM_SETTINGS.wobble.lr)}</span>）
         </span>
       </T>
-      <T x={RX} y={29} size={2.8} anchor="start" o={during(t, b.overshoot, b.adamWord - 0.3)}>
-        冲过谷底，来回晃好几回
+      <T x={RX} y={29} size={2.8} anchor="start" o={during(t, b.overshoot, b.adam1 - 0.1)}>
+        这一组：冲过谷底，来回晃
       </T>
-      <T x={RX} y={34} size={2.6} anchor="start" color={MUTED} o={during(t, b.settle, b.adamWord - 0.3)}>
-        第 <span className="tabular">{steps(RUN.wobble)}</span> 步起才停稳在目标线以下
+      <T x={RX} y={34} size={2.6} anchor="start" color={MUTED} o={during(t, b.settle, b.adam1 - 0.1)}>
+        第 <span className="tabular">{steps(RUN.wobble)}</span> 步起才稳定在线下
       </T>
     </>
   )
@@ -586,13 +604,14 @@ function ChapterThree({ t, b, v }: SceneProps) {
   const termO = during(t, b.adamWord, b.exact)
   // the first step from A, close up
   const firstO = during(t, b.lr01 - 0.3, b.adam6 + 0.2)
+  const lrLabelO = during(t, b.lr01 - 0.1, b.adam6)
   const [ax0, ay0] = at(FRAME, v, A.w, A.b)
   const gdEnd = at(FRAME, v, RUN.gd01.points[1].w, RUN.gd01.points[1].b)
   const adEnd = at(FRAME, v, RUN.adam01.points[1].w, RUN.adam01.points[1].b)
   const gdGrow = spring(t, b.lr01 + 0.2)
   const adGrow = spring(t, b.adamBoth)
   const barsO = during(t, b.gdW - 0.3, b.adam6)
-  const BAR_X = 63
+  const BAR_X = 66
   const BAR_K = 38 // stage units per unit of step
   const bar = (y: number, len: number, color: string, o: number, grow: number, label: string) => (
     <>
@@ -612,16 +631,16 @@ function ChapterThree({ t, b, v }: SceneProps) {
   const lr = RUN.adam01.settings.lr
   const shownSteps = Math.min(STRIP.n, Math.floor(adamUpto))
   // the fastest Adam with the paper's coefficients, against the fastest gradient descent
-  const C3: typeof CHART = { ...CHART, n: 80 }
-  const c3O = during(t, b.adam7 + 0.2, b.wd1 - 0.4)
+  const C3: typeof CHART = { ...CHART, n: 100 }
+  const c3O = during(t, b.adam7 + 0.2, b.wd1 - 0.9)
   const fastUpto = walk(t, b.defaults, b.s67, steps(RUN.adamFast))
   const gdUpto = walk(t, b.notAlways + 0.2, b.defaults, steps(RUN.best))
   const [ax67, ay67] = crossAt(C3, steps(RUN.adamFast))
   const [ax42, ay42] = crossAt(C3, steps(RUN.best))
-  const mapRunsO = enter(t, b.adam7 + 0.2, 0.4) * (1 - enter(t, b.wd1 - 0.4, 0.4))
+  const mapRunsO = enter(t, b.adam7 + 0.2, 0.4) * (1 - enter(t, b.wd1 - 0.9, 0.4))
   return (
     <>
-      <Term x={76} y={15.5} word="Adam" gloss="每个参数一个步长" color={ADAM_C} o={termO} scale={0.85 + 0.15 * spring(t, b.adamWord)} />
+      <Term x={76} y={15.5} word="Adam" gloss="按参数调步子：每个参数单独定" color={ADAM_C} o={termO} scale={0.85 + 0.15 * spring(t, b.adamWord)} />
       <T x={RX} y={26} size={2.8} anchor="start" o={rule(b.mAvg - 0.1)}>
         ① 梯度的平均<span style={{ color: MUTED, opacity: enter(t, b.likeMom - 0.1, 0.4) }}>，相当于动量</span>
       </T>
@@ -629,37 +648,37 @@ function ChapterThree({ t, b, v }: SceneProps) {
         ② 梯度平方的平均，开根号
       </T>
       <T x={RX} y={35.2} size={2.6} anchor="start" color={MUTED} o={rule(b.rms - 0.1)}>
-        ≈ 这个参数的梯度通常有多大
+        ≈ 这个参数近来的梯度通常有多大
       </T>
       <T x={RX} y={41.5} size={2.8} anchor="start" weight={600} o={rule(b.divide - 0.1)}>
-        一步 ＝ <span style={{ color: ADAM_C, opacity: 0.55 + 0.45 * (1 - pulse(t, b.timesLr, 0.9)) }}>学习率</span> × ① ÷ ②
+        参数 ← 参数 − <span style={{ color: ADAM_C, opacity: 0.55 + 0.45 * (1 - pulse(t, b.timesLr, 0.9)) }}>学习率</span> × ① ÷ ②
       </T>
       <T x={RX} y={47} size={2.6} anchor="start" color={MUTED} o={rule(b.bigDiv - 0.1)}>
-        梯度大，被除得多<span style={{ opacity: enter(t, b.smallDiv - 0.1, 0.4) }}>；梯度小，被除得少</span>
+        近来梯度大，被除得多<span style={{ opacity: enter(t, b.smallDiv - 0.1, 0.4) }}>；小，被除得少</span>
       </T>
       {/* the first step from A */}
       <T x={76} y={13.5} size={3} weight={600} o={during(t, b.exact, b.adam6)}>
-        第一步，每个参数
+        第一步，梯度不太小时，
       </T>
       <T x={76} y={17.8} size={3} weight={600} o={during(t, b.exact + 0.4, b.adam6)}>
-        都正好挪一个<span style={{ color: ADAM_C }}>学习率</span>
+        每个参数约挪一个<span style={{ color: ADAM_C }}>学习率</span>
       </T>
       <StartA v={v} o={during(t, b.exact, b.adam6 + 0.2)} t={t} />
       <Arrow x1={ax0} y1={ay0} x2={lerp(ax0, gdEnd[0], gdGrow)} y2={lerp(ay0, gdEnd[1], gdGrow)} color={GD_C} o={firstO} width={0.4} />
       <Arrow x1={ax0} y1={ay0} x2={lerp(ax0, adEnd[0], adGrow)} y2={lerp(ay0, adEnd[1], adGrow)} color={ADAM_C} o={firstO * enter(t, b.adamBoth - 0.1, 0.2)} width={0.45} h={1} />
-      <T x={RX} y={24} size={2.6} anchor="start" color={MUTED} o={barsO}>
+      <T x={RX} y={24} size={2.6} anchor="start" color={MUTED} o={lrLabelO}>
         学习率 <span className="tabular">{fLr(lr)}</span>，第一步挪了多远
       </T>
-      <T x={RX} y={29.2} size={2.8} anchor="start" font="var" o={barsO}>
-        w
+      <T x={RX} y={30.6} size={2.6} anchor="start" o={barsO}>
+        斜率 <span style={{ fontStyle: "italic" }}>w</span>
       </T>
-      <T x={RX} y={36.6} size={2.8} anchor="start" font="var" o={barsO}>
-        b
+      <T x={RX} y={38} size={2.6} anchor="start" o={barsO}>
+        截距 <span style={{ fontStyle: "italic" }}>b</span>
       </T>
-      {bar(28.2, GD_FIRST.dw, GD_C, barsO, enter(t, b.gdW - 0.1, 0.6), f3(GD_FIRST.dw))}
-      {bar(35.6, GD_FIRST.db, GD_C, barsO, enter(t, b.gdB - 0.1, 0.6), f3(GD_FIRST.db))}
-      {bar(30.6, ADAM_FIRST.dw, ADAM_C, barsO, enter(t, b.adamBoth - 0.1, 0.6), f3(ADAM_FIRST.dw))}
-      {bar(38, ADAM_FIRST.db, ADAM_C, barsO, enter(t, b.adamBoth - 0.1, 0.6), f3(ADAM_FIRST.db))}
+      {bar(29.4, GD_FIRST.dw, GD_C, barsO, enter(t, b.gdW - 0.1, 0.6), f3(GD_FIRST.dw))}
+      {bar(36.8, GD_FIRST.db, GD_C, barsO, enter(t, b.gdB - 0.1, 0.6), f3(GD_FIRST.db))}
+      {bar(31.8, ADAM_FIRST.dw, ADAM_C, barsO, enter(t, b.adamBoth - 0.1, 0.6), f3(ADAM_FIRST.dw))}
+      {bar(39.2, ADAM_FIRST.db, ADAM_C, barsO, enter(t, b.adamBoth - 0.1, 0.6), f3(ADAM_FIRST.db))}
       <Swatch x={RX} y={44} color={GD_C} o={barsO} />
       <T x={RX + 4.4} y={44} size={2.6} anchor="start" o={barsO}>
         梯度下降
@@ -675,10 +694,10 @@ function ChapterThree({ t, b, v }: SceneProps) {
       <RunLine F={FRAME} v={v} pts={RUN.adam01.points} upto={adamUpto} color={ADAM_C} o={adamO} width={0.36} />
       <StartA v={v} o={adamO} t={t} />
       <T x={RX} y={18} size={2.6} anchor="start" o={during(t, b.bound - 0.2, b.adam7)}>
-        论文：之后每步大致不超过学习率
+        这次从 A 出发，前 30 步
       </T>
       <T x={RX} y={24} size={2.8} anchor="start" weight={600} o={during(t, b.serve - 0.1, b.adam7)}>
-        梯度大小差很远的参数，
+        梯度大小差得很远的参数，
       </T>
       <T x={RX} y={28.2} size={2.8} anchor="start" weight={600} o={during(t, b.serve + 0.2, b.adam7)}>
         可以共用一个学习率
@@ -706,7 +725,7 @@ function ChapterThree({ t, b, v }: SceneProps) {
         学习率
       </T>
       <T x={STRIP.x0} y={STRIP.y1 + 2.4} size={2.4} anchor="start" color={MUTED} o={stripO}>
-        前 <span className="tabular">{STRIP.n}</span> 步：深 w、浅 b
+        前 <span className="tabular">{STRIP.n}</span> 步：深色斜率 w、浅色截距 b
       </T>
       {/* not faster everywhere */}
       <RunLine F={FRAME} v={v} pts={RUN.best.points} upto={gdUpto} color={GD_C} dashed o={mapRunsO} width={0.28} dot={false} />
@@ -716,6 +735,9 @@ function ChapterThree({ t, b, v }: SceneProps) {
         不是哪里都更快
       </T>
       <ChartAxes c={C3} o={c3O} title="" />
+      <T x={C3.x0 + 3} y={C3.y1 + 2.4} size={2.4} anchor="start" color={MUTED} o={c3O}>
+        纵轴：损失的差
+      </T>
       <ChartLine c={C3} pts={RUN.best.points} upto={gdUpto} color={GD_C} dashed o={c3O} />
       <ChartLine c={C3} pts={RUN.adamFast.points} upto={fastUpto} color={ADAM_C} o={c3O * enter(t, b.defaults - 0.2, 0.3)} />
       <T x={ax42} y={ay42 + 4.2} size={2.6} color={GD_C} o={c3O * enter(t, b.defaults - 0.3, 0.4)}>
@@ -725,17 +747,17 @@ function ChapterThree({ t, b, v }: SceneProps) {
         <span className="tabular">{steps(RUN.adamFast)}</span> 步
       </T>
       <T x={RX} y={46.6} size={2.4} anchor="start" color={ADAM_C} o={c3O * enter(t, b.defaults, 0.4)}>
-        Adam：β1 0.9、β2 0.999
+        论文推荐的两个系数：β1 0.9、β2 0.999
       </T>
       <T x={RX} y={50.2} size={2.4} anchor="start" color={ADAM_C} o={c3O * enter(t, b.defaults + 0.3, 0.4)}>
-        论文推荐的值；最快的学习率 <span className="tabular">{FILM_NUMBERS.adamFast.lr}</span>
+        本实验的学习率：<span className="tabular">{FILM_NUMBERS.adamFast.lr}</span>（滑条上最快）
       </T>
     </>
   )
 }
 
 // ── 4 AdamW：衰减单独做 ───────────────────────────────────────────────────────
-const DC = { x0: 9, x1: 44, y0: 12, y1: 46, n: DECAY.steps }
+const DC = { x0: 9, x1: 40, y0: 12, y1: 46, n: DECAY.steps }
 const dx = (k: number) => DC.x0 + (k / DC.n) * (DC.x1 - DC.x0)
 const dy = (w: number) => DC.y1 - (w / 1.05) * (DC.y1 - DC.y0)
 
@@ -756,11 +778,12 @@ function DecayLine({ ws, upto, color, o }: { ws: number[]; upto: number; color: 
 }
 
 function ChapterFour({ t, b }: StageProps) {
-  if (t < b.wd1 - 0.6 || t > b.todo1 + 1) return null
-  const all = enter(t, b.wd1, 0.6) * (1 - enter(t, b.todo1 - 0.3, 0.5))
+  if (t < b.wd1 - 1 || t > b.todo1 + 1) return null
+  const all = enter(t, b.wd1 - 0.6, 0.6) * (1 - enter(t, b.todo1 - 0.3, 0.5))
   const pull = during(t, b.pull - 0.1, b.weaker)
-  const l2Upto = walk(t, b.weaker - 0.2, b.weaker + 2.4, DECAY.steps)
-  const wUpto = walk(t, b.ratio - 0.1, b.ratio + 2.4, DECAY.steps)
+  // the curves draw while the numbers are said: the L2 one up to 「零点八」, then AdamW's up to 「零点一三」
+  const l2Upto = walk(t, b.ten + 0.3, b.l2End - 0.2, DECAY.steps)
+  const wUpto = walk(t, b.l2End + 0.3, b.wEnd - 0.2, DECAY.steps)
   const one = (beat: number, z: number) => during(t, beat, z) * all
   const endL2 = DECAY_L2[DECAY.steps]
   const endW = DECAY_W[DECAY.steps]
@@ -779,8 +802,8 @@ function ChapterFour({ t, b }: StageProps) {
       ))}
       <T x={DC.x0} y={DC.y0 - 3} size={2.4} anchor="start" color={MUTED} o={all}>
         权重 <span style={{ fontStyle: "italic" }}>w</span>
-        <span style={{ opacity: enter(t, b.ten - 0.1, 0.4) }}>
-          ：梯度一正一负、大小 <span className="tabular">{DECAY.sigma.initial}</span>，从 <span className="tabular">{DECAY.w0}</span> 出发
+        <span style={{ opacity: enter(t, b.exp - 0.1, 0.4) }}>
+          ：构造的梯度，一正一负、大小 <span className="tabular">{DECAY.sigma.initial}</span>，从 <span className="tabular">{DECAY.w0}</span> 出发；学习率 <span className="tabular">{DECAY.lr}</span>，衰减系数 <span className="tabular">{DECAY.wd}</span>
         </span>
       </T>
       <T x={DC.x0} y={DC.y1 + 2.4} size={2.4} anchor="start" color={FAINT} o={all} className="tabular">
@@ -809,7 +832,10 @@ function ChapterFour({ t, b }: StageProps) {
         Adam 里：跟着梯度一起被除
       </T>
       <T x={RX} y={39} size={2.6} anchor="start" color={MUTED} o={one(b.weaker - 0.2, b.adamw)}>
-        梯度通常越大，这一拉越弱
+        后面的实验里：梯度大，这一拉弱
+      </T>
+      <T x={RX} y={43.5} size={2.4} anchor="start" color={MUTED} o={one(b.into + 0.6, b.adamw)}>
+        （L2：损失里加一项权重的平方）
       </T>
       {/* 做法二: AdamW */}
       <T x={RX} y={25.5} size={2.8} anchor="start" weight={600} color={W_C} o={one(b.adamwWord - 0.1, b.todo1)}>
@@ -819,14 +845,14 @@ function ChapterFour({ t, b }: StageProps) {
         <span style={{ fontStyle: "italic" }}>w</span> × (1 − 学习率 × 衰减系数)
       </T>
       <T x={RX} y={34.5} size={2.6} anchor="start" color={MUTED} o={one(b.noMatter - 0.2, b.todo1)}>
-        每个参数同一个比例，不管梯度多大
+        同样设置的参数，缩的比例一样
       </T>
       <DecayLine ws={DECAY_L2} upto={l2Upto} color={L2_C} o={all} />
       <DecayLine ws={DECAY_W} upto={wUpto} color={W_C} o={all} />
-      <T x={dx(DECAY.steps) - 1} y={dy(endL2) - 2.6} size={2.6} anchor="end" color={L2_C} o={all * enter(t, b.weaker + 1, 0.4)}>
+      <T x={dx(DECAY.steps) + 1.2} y={dy(endL2) + 3.4} size={2.4} anchor="start" color={L2_C} o={all * enter(t, b.l2End - 0.1, 0.3)}>
         加进梯度
       </T>
-      <T x={dx(DECAY.steps) - 1} y={dy(endW) - 2.6} size={2.6} anchor="end" color={W_C} o={all * enter(t, b.ratio + 1, 0.4)}>
+      <T x={dx(DECAY.steps) + 1.2} y={dy(endW) + 3.4} size={2.4} anchor="start" color={W_C} o={all * enter(t, b.wEnd - 0.1, 0.3)}>
         AdamW
       </T>
       <T x={dx(DECAY.steps) + 1.2} y={dy(endL2)} size={3.2} anchor="start" weight={600} color={L2_C} o={all * enter(t, b.l2End - 0.1, 0.3)} className="tabular">
@@ -845,7 +871,7 @@ function ChapterFour({ t, b }: StageProps) {
 // ── 5 接下来动手做什么 ───────────────────────────────────────────────────────
 function ChapterFive({ t, b }: StageProps) {
   if (t < b.todo1 - 0.5) return null
-  const card = enter(t, b.todo1, 0.6)
+  const card = enter(t, b.todo1 - 0.2, 0.6)
   const row = (beat: number) => card * enter(t, beat - 0.2, 0.4)
   const lx = 5
   const ix = 8.6
@@ -869,7 +895,7 @@ function ChapterFive({ t, b }: StageProps) {
       <T x={FRAME_END.x} y={FRAME_END.y + FRAME_END.h + 2.8} size={2.4} anchor="start" color={MUTED} o={card}>
         <span style={{ color: GD_C }}>梯度下降</span> · <span style={{ color: MOM_C }}>动量</span> · <span style={{ color: ADAM_C }}>Adam</span>
       </T>
-      <T x={lx} y={11.5} size={2.8} anchor="start" weight={600} o={row(b.exp1)}>
+      <T x={lx} y={11.5} size={2.8} anchor="start" weight={600} o={row(b.todo1 + 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           1
         </span>
@@ -885,10 +911,10 @@ function ChapterFive({ t, b }: StageProps) {
         ① 动量：<span className="tabular">{momentumGoal()}</span> 步以内稳定在目标线以下
       </T>
       <T x={ix} y={27.6} size={2.4} anchor="start" o={row(b.goals + 0.4)}>
-        ② 加了动量，反而比同一个学习率的梯度下降慢
+        ② 加了动量反而更慢（两边都要稳定）
       </T>
       <T x={ix} y={31.4} size={2.4} anchor="start" o={row(b.goals + 0.8)}>
-        ③ Adam：梯度下降发散的学习率，它照样停稳
+        ③ 梯度下降发散的学习率，Adam 照样停稳
       </T>
       <T x={ix} y={36} size={2.4} anchor="start" weight={600} o={row(b.watchPath)}>
         盯住：路径有没有来回跳，
@@ -896,7 +922,7 @@ function ChapterFive({ t, b }: StageProps) {
       <T x={ix} y={39.8} size={2.4} anchor="start" weight={600} o={row(b.watchStep)}>
         第一步每个参数各挪了多远
       </T>
-      <T x={lx} y={45.5} size={2.8} anchor="start" weight={600} o={row(b.exp2)}>
+      <T x={lx} y={45.5} size={2.8} anchor="start" weight={600} o={row(b.todo1 + 1.2)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           2
         </span>

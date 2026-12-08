@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Challenge, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, Segmented, SliderField, Source, type Goal } from "@/lab"
-import { LANDSCAPE, N, STARTS } from "@/widgets/fit/descent"
+import { DIVERGED_LOSS, LANDSCAPE, N, STARTS } from "@/widgets/fit/descent"
 import { f3, fLoss, fLr } from "@/widgets/fit/format"
 import { LossMap, MAP_FRAME, clampPx, clippedPath, mapBox, scales } from "@/widgets/fit/plots"
 import {
@@ -93,7 +93,7 @@ export function note(s: Settings, run: OptRun, ghost: OptRun): { tone: "neutral"
       text: `动量，学习率 ${lr}、动量系数 ${fBeta(s.beta)}：第一步和梯度下降一模一样，之后速度一边打折一边加上新的梯度。${where}${versus}`,
     }
   }
-  const stepText = step ? `第一步 w 挪了 ${f3(step.dw)}，b 挪了 ${f3(step.db)}，都是学习率那么大，虽然这里两个梯度差了 ${(Math.abs(run.points[0].gw) / Math.abs(run.points[0].gb)).toFixed(1)} 倍。` : ""
+  const stepText = step ? `第一步斜率 w 挪了 ${f3(step.dw)}，截距 b 挪了 ${f3(step.db)}，都约是学习率那么大，虽然这里两个梯度差了 ${(Math.abs(run.points[0].gw) / Math.abs(run.points[0].gb)).toFixed(1)} 倍。` : ""
   return { tone: run.settled === null ? "warn" : "neutral", text: `Adam，学习率 ${lr}、β1 ${fBeta(s.beta)}：${stepText}${where}${versus}` }
 }
 
@@ -193,10 +193,10 @@ export function ValleyLab() {
     },
     {
       id: "past-line",
-      text: `用 Adam：选一个让梯度下降发散的学习率（大于 ${T}），Adam 照样稳定在目标线以下`,
+      text: `用 Adam：选一个学习率，大到同一个学习率的梯度下降在 ${HORIZON} 步里发散（损失冲过 ${DIVERGED_LOSS}），Adam 照样稳定在目标线以下`,
       met: j.pastLine,
       status: s.method !== "adam" ? "现在选的不是 Adam" : `现在：学习率 ${fLr(s.lr)}，梯度下降${settledText(ghost)}，Adam${settledText(run)}`,
-      hint: `把学习率拖过 ${T}：虚线（梯度下降）发散，看 Adam 那条怎样。动量系数用 0.9 就行。`,
+      hint: `刚过 ${T} 时虚线（梯度下降）还没冲出去，要再大一点：从 0.266 试起，动量系数用 0.9。`,
     },
   ]
 
@@ -222,13 +222,13 @@ export function ValleyLab() {
                 <StartMark />
               </LossMap>
               <figcaption className="mt-1 text-caption text-muted-foreground">
-                损失等高线（叉是最低点）。实线是{METHOD_NAMES[s.method]}走过的路{s.method === "gd" ? "" : "，虚线是同一个学习率的梯度下降"}，点是前 40 步。
+                损失等高线（叉是最低点），横轴是斜率 w，纵轴是截距 b，图上每个点是一条直线。实线是{METHOD_NAMES[s.method]}走过的路{s.method === "gd" ? "；切到动量或 Adam，会多出一条虚线，是同一个学习率的梯度下降" : "，虚线是同一个学习率的梯度下降"}，点是前 40 步。
               </figcaption>
             </figure>
             <figure className="m-0 min-w-0">
               <GapChart s={s} run={run} ghost={ghost} />
               <figcaption className="mt-1 text-caption text-muted-foreground">
-                离最低的损失（{fLoss(LANDSCAPE.minLoss)}）还差多少，纵轴是对数刻度。虚的横线是目标线 {fLoss(BAR)}：降到它以下、之后不再回去，才算稳定。
+                离最低的损失（{fLoss(LANDSCAPE.minLoss)}）还差多少，纵轴是对数刻度。虚的横线是目标线：损失 {fLoss(BAR)}（比最低值高约 0.001）。降到它以下，并且到第 {HORIZON} 步都不再回去，才算稳定。
               </figcaption>
             </figure>
           </div>
@@ -253,8 +253,8 @@ export function ValleyLab() {
       <LabReadouts>
         <Readout label={`${METHOD_NAMES[s.method]}：稳定在线下`} value={settledText(run)} color={METHOD_COLORS[s.method]} />
         <Readout label="梯度下降，同一个学习率" value={s.method === "gd" ? "—" : settledText(ghost)} sub={s.method === "gd" ? "现在选的就是它" : undefined} />
-        <Readout label="第一步 w 挪了" value={step ? f3(step.dw) : "—"} />
-        <Readout label="第一步 b 挪了" value={step ? f3(step.db) : "—"} />
+        <Readout label="第一步斜率 w 挪了" value={step ? f3(step.dw) : "—"} />
+        <Readout label="第一步截距 b 挪了" value={step ? f3(step.db) : "—"} />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>
       <Challenge id={CHALLENGE_ID} onRestart={reset} goals={goals} />

@@ -406,3 +406,55 @@ describe("the experiments never show garbage", () => {
     expect(mse(m.forward(tensor(XS, [N, 1])), YS).item()).toBeGreaterThan(0)
   })
 })
+
+describe("review fixes (docs/reviews/training/optimizers.md, 修订)", () => {
+  it("the third goal's runs: 0.264 passes the line but has not blown up in 400 steps, 0.266 has and Adam settles", () => {
+    expect(0.264).toBeGreaterThan(LANDSCAPE.threshold)
+    expect(optimize({ method: "gd", lr: 0.264, beta: 0 }).diverged).toBe(false)
+    expect(optimize({ method: "gd", lr: 0.266, beta: 0 }).diverged).toBe(true)
+    const a = optimize({ method: "adam", lr: 0.266, beta: 0.9 })
+    expect(a.diverged).toBe(false)
+    expect(a.settled).not.toBeNull()
+  })
+
+  it("Adam's step is not bounded by 3.16 learning rates: a long-zero then a gradient of 1 moves it 3.95", () => {
+    const w = param(new Float32Array([0]), [1], "w")
+    const opt = new AdamW([w], { lr: 0.1, weightDecay: 0 })
+    let last = 0
+    for (let t = 0; t < 2000; t++) {
+      w.g()[0] = t >= 1998 ? 1 : 0
+      const before = w.data[0]
+      opt.step()
+      last = Math.abs(w.data[0] - before)
+    }
+    expect(last / 0.1).toBeGreaterThan(3.9)
+    expect(last / 0.1).toBeLessThan(4.0)
+  })
+
+  it("the small end of the decay run is said as 小于 0.001, not 0.000", () => {
+    expect(optValue("smallL2")).toBe("小于 0.001")
+    expect(decayNote(0.1).text).not.toContain("0.000")
+  })
+
+  it("the decay curves: without decay the weight still moves; 0.999^2000 is not the AdamW end", () => {
+    const end = decayRun(10, "decoupled")[DECAY.steps]
+    expect(0.999 ** 2000).toBeCloseTo(0.1352, 3)
+    expect(end).toBeCloseTo(0.1330, 3)
+    const w = param(new Float32Array([1]), [1], "w")
+    const opt = new AdamW([w], { lr: DECAY.lr, weightDecay: 0 })
+    for (let t = 0; t < 2000; t++) {
+      w.g()[0] = t % 2 === 0 ? 10 : -10
+      opt.step()
+    }
+    expect(w.data[0]).toBeGreaterThan(0.97)
+    expect(w.data[0]).toBeLessThan(0.99)
+  })
+
+  it("the prediction: 0.3 is the constant-gradient factor, but the current gradient on step 4 is far smaller than the velocity", () => {
+    const run = optimize(DEFAULTS)
+    const v = velocities(run)
+    const g4 = acrossAlong(run.points[3].gw, run.points[3].gb).across
+    const v4 = acrossAlong(v[3].vw, v[3].vb).across
+    expect(Math.abs(v4)).toBeGreaterThan(10 * Math.abs(g4))
+  })
+})

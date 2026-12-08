@@ -29,7 +29,7 @@ describe("优化器 film: chapter 1, one learning rate", () => {
     for (let i = 1; i < zig.length; i++) expect(Math.sign(zig[i])).toBe(-Math.sign(zig[i - 1]))
   })
 
-  it("「学习率怎么选，最快也要 42 步」, the same 42 梯度下降 finds, and no fixed rate does better", () => {
+  it("「在滑条上，最快也要 42 步」, the same 42 梯度下降 finds, and no fixed rate does better", () => {
     expect(gdFastest()).toEqual(fastestFromA())
     expect(FILM_NUMBERS.best.steps).toBe(42)
     expect(line("best").caption).toContain("42 步")
@@ -89,7 +89,7 @@ describe("优化器 film: chapter 3, Adam", () => {
     expect(FILM_SETTINGS.adam01.lr).toBe(FILM_SETTINGS.gd01.lr)
   })
 
-  it("「之后步子也大致不超过学习率」: no step of the run the film draws is longer than the rate", () => {
+  it("「这次前三十步，每个参数每一步都没超过学习率」: no step of the run the film draws is longer than the rate (an observation about this run, not the paper's bound)", () => {
     const run = FILM_NUMBERS.runs.adam01
     const lr = run.settings.lr
     for (let i = 1; i < run.points.length; i++) {
@@ -98,7 +98,7 @@ describe("优化器 film: chapter 3, Adam", () => {
     }
   })
 
-  it("「两个平均各打几折用论文推荐的值，实验里的学习率怎么选，也要 67 步」, over the whole slider", () => {
+  it("「两个平均用论文推荐的值，在滑条上选学习率，最快也要 67 步」, over the whole slider", () => {
     expect(adamDefaultFastest().steps).toBe(67)
     expect(FILM_NUMBERS.adamFast.steps).toBe(67)
     expect(line("adam7").caption).toContain("67 步")
@@ -108,7 +108,7 @@ describe("优化器 film: chapter 3, Adam", () => {
 })
 
 describe("优化器 film: chapter 4, weight decay", () => {
-  it("「一个梯度大小是 10 的权重，从 1 出发，2000 步后，加进梯度的那种只缩到 0.80，AdamW 缩到 0.13」", () => {
+  it("「构造的梯度大小是 10，从 1 出发，2000 步后，加进梯度的那种只缩到 0.80，AdamW 缩到 0.13」", () => {
     expect(FILM_NUMBERS.decay.sigma).toBe(10)
     expect(DECAY.w0).toBe(1)
     expect(DECAY.steps).toBe(2000)

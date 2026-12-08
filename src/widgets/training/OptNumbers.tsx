@@ -10,6 +10,7 @@ import {
   MOMENTUM_THEORY,
   momentumGoal,
   decayRun,
+  fEnd,
   firstStep,
   momentumLimit,
   optimize,
@@ -86,6 +87,7 @@ function values(): Record<string, string> {
     bigL2: end(DECAY.sigma.initial, "l2"),
     bigW: end(DECAY.sigma.initial, "decoupled"),
     smallSigma: String(SMALL_SIGMA),
+    smallL2: fEnd(decayRun(SMALL_SIGMA, "l2")[DECAY.steps]),
   }
   return cache
 }

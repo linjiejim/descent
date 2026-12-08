@@ -14,6 +14,7 @@
  * optimizers.md. Tests: src/widgets/training/optimizers.test.tsx.
  */
 import { AdamW, Linear, SGD, mse, param, rng, tensor, type Optimizer } from "@/engine"
+import { f3 } from "@/widgets/fit/format"
 import { DIVERGED_LOSS, GOALS, LANDSCAPE, LR_RANGE, N, STARTS, XS, YS, sliderValues } from "@/widgets/fit/descent"
 
 // ---------- experiment 1: three ways down the same valley ----------
@@ -235,6 +236,9 @@ export function decayRun(sigma: number, mode: DecayMode, steps: number = DECAY.s
   }
   return out
 }
+
+/** A weight at the end of a decay run: a small non-zero value is said so, not shown as 0.000. */
+export const fEnd = (v: number) => (v > 0 && v < 0.001 ? "小于 0.001" : f3(v))
 
 /** AdamW's decay alone, step by step: w·(1 − lr·wd)ᵗ. What the decoupled curve follows, whatever σ is. */
 export const decoupledShrink = (t: number) => DECAY.w0 * (1 - DECAY.lr * DECAY.wd) ** t
