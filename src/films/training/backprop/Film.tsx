@@ -751,10 +751,10 @@ function ChapterFour({ t, b, still }: StageProps) {
         理论上的运算计数：算全部偏导
       </T>
       <T x={RX} y={16} size={3} weight={600} o={during(t, b.twoThree, costEnd)}>
-        只是算一遍损失的固定几倍
+        有上限：算一遍损失的几倍
       </T>
       <T x={RX} y={21.5} size={2.6} color={MUTED} o={during(t, b.notGrow, costEnd)}>
-        参数再多，这个倍数也不涨
+        这个倍数不随参数个数涨
       </T>
     </>
   )
