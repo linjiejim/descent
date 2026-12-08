@@ -645,6 +645,9 @@ function ChapterThree({ t, b, v }: SceneProps) {
   return (
     <>
       <Term x={76} y={15.5} word="Adam" gloss="按参数调步子：每个参数单独定" color={ADAM_C} o={termO} scale={0.85 + 0.15 * spring(t, b.adamWord)} />
+      <T x={RX} y={22.8} size={2.2} anchor="start" color={MUTED} o={rule(b.mAvg - 0.1)}>
+        两个平均，都是修正后的
+      </T>
       <T x={RX} y={26} size={2.8} anchor="start" o={rule(b.mAvg - 0.1)}>
         ① 梯度的平均<span style={{ color: MUTED, opacity: enter(t, b.likeMom - 0.1, 0.4) }}>，相当于动量</span>
       </T>
@@ -654,15 +657,15 @@ function ChapterThree({ t, b, v }: SceneProps) {
       <T x={RX} y={35.2} size={2.6} anchor="start" color={MUTED} o={rule(b.rms - 0.1)}>
         ≈ 这个参数近来的梯度通常有多大
       </T>
-      <T x={RX} y={41.5} size={2.8} anchor="start" weight={600} o={rule(b.divide - 0.1)}>
-        参数 ← 参数 − <span style={{ color: ADAM_C, opacity: 0.55 + 0.45 * (1 - pulse(t, b.timesLr, 0.9)) }}>学习率</span> × ① ÷ ②
+      <T x={RX} y={41.5} size={2.6} anchor="start" weight={600} o={rule(b.divide - 0.1)}>
+        参数 ← 参数 − <span style={{ color: ADAM_C, opacity: 0.55 + 0.45 * (1 - pulse(t, b.timesLr, 0.9)) }}>学习率</span> × ① ÷ (② ＋ ε)
       </T>
       <T x={RX} y={47} size={2.6} anchor="start" color={MUTED} o={rule(b.bigDiv - 0.1)}>
         近来梯度大，被除得多<span style={{ opacity: enter(t, b.smallDiv - 0.1, 0.4) }}>；小，被除得少</span>
       </T>
       {/* the first step from A */}
       <T x={76} y={13.5} size={3} weight={600} o={during(t, b.exact, b.adam6)}>
-        第一步，梯度不太小时，
+        第一步，梯度比 ε 大得多时，
       </T>
       <T x={76} y={17.8} size={3} weight={600} o={during(t, b.exact + 0.4, b.adam6)}>
         每个参数约挪一个<span style={{ color: ADAM_C }}>学习率</span>
