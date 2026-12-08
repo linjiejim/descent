@@ -42,7 +42,7 @@ describe("导数 film: what it says is what it shows", () => {
   it("the derivative of y = x² is 2x, and the point sweeps the curve while the narration says so", () => {
     expect(line("fn").caption).toContain("2x")
     for (const x of [-1.5, -1, 0, 0.5, 1, 1.5]) expect(SQUARE.d(x)).toBe(2 * x)
-    expect(pointAt(b.every + 2.1, b)).toBeCloseTo(-1.5, 6)
+    expect(pointAt(b.every + 1.8, b)).toBeCloseTo(-1.5, 6)
     expect(pointAt(b.double + 0.3, b)).toBeGreaterThan(1)
     expect(pointAt(b.sign, b)).toBeCloseTo(FILM_X, 9)
   })
@@ -77,7 +77,8 @@ describe("导数 film: what it says is what it shows", () => {
     for (let i = 1; i < w.length; i++) expect(HILLS.f(w[i])).toBeLessThan(HILLS.f(w[i - 1]))
     expect(Math.abs(w.at(-1)! - 1.25)).toBeLessThan(0.01)
     // the point is in the right valley (exactly) when the narration says the tangent is flat there, on the hilltop at 「山顶」
-    expect(pointAt(b.flatT + 0.4, b)).toBe(1.25)
+    expect(Math.abs(pointAt(b.flatT - 0.1, b) - 1.25)).toBeLessThan(0.01)
+    expect(pointAt(b.zero, b)).toBe(1.25)
     expect(HILLS.d(pointAt(b.zero, b))).toBe(0)
     expect(pointAt(b.hilltop, b)).toBeCloseTo(0.25, 6)
     expect(pointAt(b.reach + 0.6, b)).toBeCloseTo(1.25, 6)

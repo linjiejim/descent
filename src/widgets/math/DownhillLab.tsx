@@ -34,9 +34,9 @@ export function note(x: number, dist: number): { tone: "neutral" | "good" | "war
   const m = downhillMove(HILLS, x, dist)
   const flat = flatAt(x)
   if (m.dir === 0) {
-    if (flat?.kind === "hill") return { tone: "warn", text: "导数是 0，切线是平的，从导数看不出哪边是下坡，「${DIST_LABEL}」也就用不上。可这里是山顶：往两边挪都变低。导数为 0，不一定是谷底。" }
-    if (flat?.lowest) return { tone: "good", text: `导数是 0，切线是平的，从导数看不出哪边是下坡，「${DIST_LABEL}」也就用不上。往两边挪都变高：这里是谷底，也是整条曲线最低的地方。` }
-    return { tone: "warn", text: `导数是 0，切线是平的，从导数看不出哪边是下坡，「${DIST_LABEL}」也就用不上。往两边挪都变高：这里是谷底，可左边的谷底更低。它是一个局部最低点。` }
+    if (flat?.kind === "hill") return { tone: "warn", text: `导数是 0，切线是平的，从导数看不出哪边是下坡，「${DIST_LABEL}」也就用不上。可这里是山顶：往左右各挪一点点，都变低。导数为 0，不一定是谷底。` }
+    if (flat?.lowest) return { tone: "good", text: `导数是 0，切线是平的，从导数看不出哪边是下坡，「${DIST_LABEL}」也就用不上。往左右各挪一点点，都变高：这里是谷底，也是整条曲线最低的地方。` }
+    return { tone: "warn", text: `导数是 0，切线是平的，从导数看不出哪边是下坡，「${DIST_LABEL}」也就用不上。往左右各挪一点点，都变高：这里是谷底，可左边的谷底更低。它是一个局部最低点。` }
   }
   const head = `导数 ${f3(m.slope)}，下坡在${side(m.dir)}边。`
   if (dist === 0) return { tone: "neutral", text: `${head}现在挪的距离是 0，拖一下「${DIST_LABEL}」。` }
@@ -44,8 +44,8 @@ export function note(x: number, dist: number): { tone: "neutral" | "good" | "war
   if (m.actual > 0) return { tone: "bad", text: `${head}${move}实际反而${fChange(m.actual)}。这一步越过了谷底，落到了对面的坡上。` }
   const gap = Math.abs(m.actual - m.estimate)
   if (gap <= 0.1 * Math.abs(m.estimate) + 0.002) return { tone: "good", text: `${head}${move}实际${fChange(m.actual)}，差得不多：挪得近，切线和曲线贴得紧。` }
-  if (Math.abs(m.actual) < Math.abs(m.estimate)) return { tone: "neutral", text: `${head}${move}实际只${fChange(m.actual)}：这一段曲线往上弯，估算降多了。` }
-  return { tone: "neutral", text: `${head}${move}实际${fChange(m.actual)}，比估算还多：这一段曲线往下弯。` }
+  if (Math.abs(m.actual) < Math.abs(m.estimate)) return { tone: "neutral", text: `${head}${move}${m.actual === 0 ? "实际不变" : `实际只${fChange(m.actual)}`}：落点在切线估算的上方，估算降多了。` }
+  return { tone: "neutral", text: `${head}${move}实际${fChange(m.actual)}，比估算还多：落点在切线估算的下方。` }
 }
 
 function Curve({ x, dist, w }: { x: number; dist: number; w: number }) {
@@ -103,10 +103,10 @@ function Slope({ x, w }: { x: number; w: number }) {
     <svg viewBox={`0 0 ${BOTTOM.W} ${BOTTOM.H}`} className="block h-auto w-full" role="img" aria-label={`导数的曲线；站在 x = ${fx(x)}，导数 ${f3(d)}`}>
       <Axes s={s} xs={[-2, -1, 0, 1, 2]} ys={[-4, 0, 4]} />
       <text x={s.left + 6} y={s.top + 14} textAnchor="start" fontSize={12} fill="var(--muted-foreground)">
-        导数为正：往左是下坡
+        导数为正：往左挪一小步会变低
       </text>
       <text x={s.right - 6} y={s.bottom - 7} textAnchor="end" fontSize={12} fill="var(--muted-foreground)">
-        导数为负：往右是下坡
+        导数为负：往右挪一小步会变低
       </text>
       <path d={segPath(x, BOTTOM.y[0], x, BOTTOM.y[1], s)} stroke={POINT_C} strokeWidth={1} opacity={0.5} />
       <path d={curvePath((v) => HILLS.d(v)!, BOTTOM.x[0], BOTTOM.x[1], s, 400)} stroke={SLOPE_C} strokeWidth={2.25} fill="none" />
@@ -128,7 +128,7 @@ export function DownhillLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖「站在哪」，盯住下面导数的正负和它为 0 的三个地方；再拖「往下坡挪多远」，比一比估算和实际。"
+      hint="拖「站在哪」，盯住下面导数的正负和它为 0 的三个地方；再拖「往下坡挪多远」，比一比估算变化和实际变化。"
       onReset={() => {
         setX(DOWNHILL_START.x)
         setDist(DOWNHILL_START.dist)
@@ -136,7 +136,7 @@ export function DownhillLab() {
       actions={
         <Source
           kind="live"
-          detail="起伏的曲线写在组件里，它的导数是 (x + 1.25)(x − 0.25)(x − 1.25)，导数为 0 的三处都在滑条的格子上。导数、估算（导数 × 挪的距离）和实际的变化，都在你的浏览器里当场算。"
+          detail="起伏的曲线写在组件里，它的导数是 (x + 1.25)(x − 0.25)(x − 1.25)，导数为 0 的三处都在滑条的格子上。导数、估算变化（导数 × 横坐标的变化）和实际变化，都在你的浏览器里当场算。"
         />
       }
     >
@@ -145,7 +145,7 @@ export function DownhillLab() {
         <figure className="m-0 min-w-0">
           <Curve x={x} dist={dist} w={w} />
           <figcaption className="mt-1 text-caption text-muted-foreground">
-            起伏的曲线：<span style={{ color: SLOPE_C }}>虚线是切线</span>，挪到的地方，<span style={{ color: SLOPE_C }}>空心圈是按导数估的高度</span>，<span style={{ color: CURVE_C }}>实心点是曲线真正的高度</span>；小圆圈是导数为 0 的三处
+            起伏的曲线：<span style={{ color: SLOPE_C }}>虚线是切线</span>，挪到的地方，<span style={{ color: SLOPE_C }}>空心圈是按导数估的高度</span>（估算变化 = 导数 × 横坐标的变化，往右为正、往左为负；估的高度低于图框时，在底边用小三角标出），<span style={{ color: CURVE_C }}>实心点是曲线真正的高度</span>；小圆圈是导数为 0 的三处
           </figcaption>
         </figure>
         <figure className="m-0 mt-3 min-w-0">
@@ -160,9 +160,9 @@ export function DownhillLab() {
       </LabControls>
       <LabReadouts>
         <Readout label="导数" value={f3(m.slope)} color={SLOPE_C} />
-        <Readout label="下坡在" value={m.dir === 0 ? "看不出" : `${side(m.dir)}边`} color={DOWN_C} />
-        <Readout label="估算：导数 × 挪的距离" value={m.dir === 0 || dist === 0 ? "—" : fChange(m.estimate)} color={SLOPE_C} />
-        <Readout label="实际" value={m.dir === 0 || dist === 0 ? "—" : fChange(m.actual)} color={m.actual > 0 ? UP_C : CURVE_C} />
+        <Readout label="起步方向" value={m.dir === 0 ? "看不出" : `往${side(m.dir)}`} color={DOWN_C} sub={m.dir === 0 ? undefined : "挪一小步会变低的一边"} />
+        <Readout label="估算变化" value={m.dir === 0 || dist === 0 ? "—" : fChange(m.estimate)} color={SLOPE_C} />
+        <Readout label="实际变化" value={m.dir === 0 || dist === 0 ? "—" : fChange(m.actual)} color={m.actual > 0 ? UP_C : CURVE_C} />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>
     </Lab>

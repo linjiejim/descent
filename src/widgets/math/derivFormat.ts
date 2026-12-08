@@ -19,10 +19,14 @@ export const f2 = (v: number) => (Math.abs(v) < 0.005 ? "0.00" : fixed(v, 2))
 /** A slope the way the readouts show it (f3), or 没有 where there is no derivative. */
 export const fSlope = (v: number | null) => (v === null || !Number.isFinite(v) ? "没有" : f3(v))
 
-/** A change in height in words: 降 0.527, 升高 0.554, 不变. */
+/**
+ * A change in height in words: 降 0.527, 升高 0.554. 不变 only for a change of exactly 0; one too small to show is
+ * said so with its direction (降不到 0.001), not reported as no change.
+ */
 export const fChange = (v: number, digits = 3) => {
+  if (v === 0) return "不变"
   const m = digits === 2 ? f2(Math.abs(v)) : f3(Math.abs(v))
-  if (Number(m.replace("−", "-")) === 0) return "不变"
+  if (Number(m.replace("−", "-")) === 0) return `${v < 0 ? "降" : "升高"}不到 ${digits === 2 ? "0.01" : "0.001"}`
   return v < 0 ? `降 ${m}` : `升高 ${m}`
 }
 

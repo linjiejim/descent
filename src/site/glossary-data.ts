@@ -128,9 +128,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end math/matrices ----
   // ---- 预备 数学补给（math）· derivatives ----
   { term: "斜率", en: "Slope", text: "直线往右挪一段时升高了多少，除以挪的距离。为正时往右上斜，为负时往右下斜，为 0 时是水平的。", lesson: "math/derivatives" },
-  { term: "割线", en: "Secant line", text: "曲线上两点的连线。它的斜率是这两点之间函数值的变化 ÷ 横坐标的变化。", lesson: "math/derivatives" },
-  { term: "导数", en: "Derivative", text: "函数在一点的变化率：挪 h，函数值的变化 ÷ h，h 从两边趋于 0 时挤向的那个数，也就是切线的斜率。为负时往右挪一点点函数值变小，为正时往左挪一点点变小。", lesson: "math/derivatives" },
-  { term: "切线", en: "Tangent line", text: "过曲线上一点、斜率等于这一点导数的直线。挪得足够近时，那一小段曲线几乎和它重合；挪远了，曲线会离开它。", lesson: "math/derivatives" },
-  { term: "局部最低点", en: "Local minimum", text: "比附近都低、但不一定是整条曲线最低的点。光滑曲线在这里导数为 0；可导数为 0 的点也可能是山顶，或者只是平一下。", lesson: "math/derivatives" },
+  { term: "割线", en: "Secant line", text: "曲线上两点的连线。它的斜率是这两点之间函数值的变化 ÷ 横坐标的变化，往下走时是负的。", lesson: "math/derivatives" },
+  { term: "导数", en: "Derivative", text: "函数在一点的变化率：挪 h，函数值的变化 ÷ h，h 从两边趋于 0 时，两个比值挤向同一个数，这个数才是导数，也就是切线的斜率。导数不是 0 时：为负，往右挪一点点函数值变小；为正，往左挪一点点变小。", lesson: "math/derivatives" },
+  { term: "切线", en: "Tangent line", text: "过曲线上一点、斜率等于这一点导数的直线（这里只讲导数是一个有限数的点）。挪得足够近时，那一小段曲线几乎和它重合；挪远了，曲线可能离开它。", lesson: "math/derivatives" },
+  { term: "局部最低点", en: "Local minimum", text: "不比附近的点高、但不一定是整条曲线最低的点。在区间内部、可导的地方，导数是 0；可导数为 0 的点也可能是山顶，或者只是平一下。", lesson: "math/derivatives" },
   // ---- end math/derivatives ----
 ]

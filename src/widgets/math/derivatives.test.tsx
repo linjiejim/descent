@@ -36,7 +36,7 @@ import {
   snapX,
   walkDownhill,
 } from "./derivatives"
-import { STRAIGHT, SlopeLab, bendInBox, note as slopeNote, zoomBox } from "./SlopeLab"
+import { STRAIGHT, SlopeLab, bendInBox, endsOutside, note as slopeNote, zoomBox } from "./SlopeLab"
 
 afterEach(cleanup)
 
@@ -216,6 +216,12 @@ describe("哪边是下坡", () => {
     expect(downNote(0.25, 0.5).text).toContain("山顶")
     expect(downNote(1.25, 0.5).text).toContain("局部最低点")
     expect(downNote(-1.5, 0.05).text).toContain("差得不多")
+    // every flat point names the slider as the page labels it, never a leftover placeholder
+    for (const x of [-1.25, 0.25, 1.25]) expect(downNote(x, 0.5).text).toContain("「往下坡挪多远」")
+    for (const x of GRID) for (const d of DISTS) expect(downNote(x, d).text).not.toContain("${")
+    // a change too small to show is not called no change; 1.3 moving 0.1 is down by about 0.0003
+    expect(downNote(1.3, 0.1).text).toContain("降不到 0.001")
+    expect(downNote(1.3, 0.1).text).not.toContain("不变")
     for (const x of GRID) for (const d of DISTS) expect(downNote(x, d).text).not.toMatch(/NaN|undefined|Infinity/)
   })
 
@@ -238,6 +244,18 @@ describe("挪一点点，看斜率", () => {
     expect(SLOPE_START).toEqual({ curve: "square", x: 1, h: 1 })
     expect(H_STEPS).toContain(SLOPE_START.h)
     expect(H_STEPS).toEqual(expect.arrayContaining([1, 0.1, 0.01, 0.001]))
+  })
+
+  it("as it opens (y = x² at 1, moving 1) both secants' far ends, (0, 0) and (2, 4), are inside the zoomed box", () => {
+    const b = zoomBox(SQUARE, SLOPE_START.x, SLOPE_START.h)
+    for (const end of [SLOPE_START.x + SLOPE_START.h, SLOPE_START.x - SLOPE_START.h]) {
+      expect(end).toBeGreaterThanOrEqual(b.x[0])
+      expect(end).toBeLessThanOrEqual(b.x[1])
+      expect(SQUARE.f(end)).toBeGreaterThanOrEqual(b.y[0])
+      expect(SQUARE.f(end)).toBeLessThanOrEqual(b.y[1])
+    }
+    expect(endsOutside(SQUARE, 1, 1)).toBe(false)
+    expect(endsOutside(SQUARE, 2, 1)).toBe(true)
   })
 
   it("the zoomed box keeps both secants' far ends in view once it is smaller than the whole picture, and shrinks with h", () => {
@@ -277,10 +295,10 @@ describe("挪一点点，看斜率", () => {
   it("the notes: far apart, then close in on the derivative; flat at the hilltop; a corner at 0", () => {
     expect(slopeNote(SQUARE, 1, 1).text).toContain("还差 2")
     expect(slopeNote(SQUARE, 1, 0.01).text).toContain("都挨着导数 2")
-    expect(slopeNote(HILLS, 0.25, 0.001).text).toContain("放大看是一段平的")
+    expect(slopeNote(HILLS, 0.25, 0.001).text).toContain("切线是水平的")
     expect(slopeNote(CORNER, 0, 0.001).text).toContain("没有导数")
     expect(slopeNote(CORNER, 0.5, 1).text).toContain("跨过了 0 处的尖角")
-    expect(slopeNote(CORNER, 1, 0.5).text).toContain("这一段是直的")
+    expect(slopeNote(CORNER, 1, 0.5).text).toContain("同一段直线上")
     for (const c of CURVES) for (const x of GRID) for (const h of H_STEPS) expect(slopeNote(c, x, h).text).not.toMatch(/NaN|undefined|Infinity/)
   })
 })
@@ -341,6 +359,9 @@ describe("the experiments render and survive their controls", () => {
     expect(f3(-0.52734375)).toBe("−0.527")
     expect(f3(1e-9)).toBe("0")
     expect(fChange(0.4)).toBe("升高 0.4")
+    expect(fChange(0)).toBe("不变")
+    expect(fChange(-0.000292)).toBe("降不到 0.001")
+    expect(fChange(0.0001)).toBe("升高不到 0.001")
     expect(fChange(-0.19)).toBe("降 0.19")
   })
 })

@@ -36,7 +36,22 @@ export function zoomBox(c: Curve, x: number, h: number) {
   // wide enough that both ends of the secants are in the box (with a margin), at least ±1.5h
   const w = Math.min(xSpan / 2, h * Math.max(1.5, (1.25 * steep) / k))
   const y0 = c.f(x)
-  return { x: [x - w, x + w] as [number, number], y: [y0 - w * k, y0 + w * k] as [number, number], w, zoom: xSpan / (2 * w) }
+  // the box is as tall as its proportions make it; slide it up or down (keeping your point inside) so that both
+  // secants' far ends are in it when they fit
+  const half = w * k
+  const ends = [y0, c.f(x + h), c.f(x - h)]
+  const pad = 0.12 * half
+  const lo = Math.min(...ends) - pad
+  const hi = Math.max(...ends) + pad
+  let cy = y0
+  if (hi - lo <= 2 * half) cy = Math.min(Math.max(y0, hi - half), lo + half)
+  return { x: [x - w, x + w] as [number, number], y: [cy - half, cy + half] as [number, number], w, zoom: xSpan / (2 * w) }
+}
+
+/** Is one of the two secants' far ends outside the zoomed box (so it is not drawn)? */
+export function endsOutside(c: Curve, x: number, h: number): boolean {
+  const b = zoomBox(c, x, h)
+  return [x + h, x - h].some((u) => u < b.x[0] || u > b.x[1] || c.f(u) < b.y[0] || c.f(u) > b.y[1])
 }
 
 /**
@@ -81,17 +96,17 @@ export function note(c: Curve, x: number, h: number): { tone: "neutral" | "good"
       }
     if (Math.abs(x) < h)
       return { tone: "neutral", text: `挪 ${fx(h)}，有一条割线跨过了 0 处的尖角，斜率是 ${f3(Math.abs(x) < h && x > 0 ? sL : sR)}。把挪的距离缩到不超过 ${fx(Math.abs(x))}，两条割线的斜率都是 ${f3(d!)}，就是这里的导数。` }
-    return { tone: "neutral", text: `这一段是直的：挪多远，两条割线的斜率都是 ${f3(d!)}，就是这里的导数。站到 0 看看尖角。` }
+    return { tone: "neutral", text: `现在两条割线都留在同一段直线上，斜率都是 ${f3(d!)}，就是这里的导数；只要没跨过尖角，读数就是它。站到 0 看看尖角。` }
   }
   const gap = Math.abs(sR - sL)
   if (gap >= 0.05)
-    return { tone: "neutral", text: `挪 ${fx(h)}：往右的割线斜率 ${f3(sR)}，从左边来的 ${f3(sL)}，还差 ${f3(gap)}。把挪的距离缩小，看它们往哪个数靠。` }
+    return { tone: "neutral", text: `挪 ${fx(h)}：往右的割线斜率 ${f3(sR)}，从左边来的 ${f3(sL)}，还差 ${f3(gap)}。把挪的距离缩小，看它们往哪个数靠。${endsOutside(c, x, h) ? "有一个割点在放大框外，没画出来，缩小一格就能看到。" : ""}` }
   const flat = d !== null && Math.abs(d) <= FLAT
   const straight = (bendInBox(c, x, h) ?? 1) < STRAIGHT
   return {
     tone: "good",
     text: `挪 ${fx(h)}：两条割线的斜率 ${f3(sR)} 和 ${f3(sL)}，都挨着导数 ${f3(d!)}。${
-      straight ? `放大 ${fZoom(zoom)} 倍，这一小段曲线几乎是直的。${flat ? "导数是 0：放大看是一段平的。" : ""}` : `放大 ${fZoom(zoom)} 倍，曲线还看得出弯，再把挪的距离缩小。`
+      straight ? `放大 ${fZoom(zoom)} 倍，这一小段曲线看起来几乎是直的。${flat ? "导数是 0：这一点的切线是水平的。" : ""}` : `放大 ${fZoom(zoom)} 倍，曲线还看得出弯，再把挪的距离缩小。`
     }`,
   }
 }
@@ -162,6 +177,9 @@ export function SlopeLab() {
   const h = H_STEPS[k]
   const st = slopeState(c, x, h)
   const n = note(c, x, h)
+  const zb = zoomBox(c, x, h)
+  const fv = FULL_VIEW[c.id]
+  const boxClipped = zb.x[0] < fv.x[0] || zb.x[1] > fv.x[1] || zb.y[0] < fv.y[0] || zb.y[1] > fv.y[1]
   return (
     <Lab
       title={LAB_TITLE}
@@ -174,7 +192,7 @@ export function SlopeLab() {
       actions={
         <Source
           kind="live"
-          detail="三条曲线写在组件里：平方曲线 y = x²、起伏的曲线（导数是 (x + 1.25)(x − 0.25)(x − 1.25)）、折线 y = |x|。两条割线的斜率在你的浏览器里当场算：函数值的变化 ÷ 挪的距离，只用曲线本身；导数按公式算（平方曲线是 2x）。"
+          detail="三条曲线写在组件里：平方曲线 y = x²、起伏的曲线（导数是 (x + 1.25)(x − 0.25)(x − 1.25)）、折线 y = |x|。两条割线的斜率在你的浏览器里当场算：函数值的变化 ÷ 横坐标的变化，只用曲线本身；导数按公式算（平方曲线是 2x）。"
         />
       }
     >
@@ -184,13 +202,13 @@ export function SlopeLab() {
             <figure className="m-0 min-w-0">
               <Full c={c} x={x} h={h} />
               <figcaption className="mt-1 text-caption text-muted-foreground">
-                {c.name}（{c.formula}）；方框里的这一块，在「放大看」里放大
+                {c.name}（{c.formula}）；方框里的这一块，在「放大看」里放大{boxClipped ? "（方框超出这张图，只画到图的边）" : ""}
               </figcaption>
             </figure>
             <figure className="m-0 min-w-0">
               <Zoom c={c} x={x} h={h} />
               <figcaption className="mt-1 text-caption text-muted-foreground">
-                放大看：<span style={{ color: RIGHT_C }}>往右挪 h 的割线</span>、<span style={{ color: LEFT_C }}>从左边挪来的割线</span>、<span style={{ color: SLOPE_C }}>切线（虚线）</span>
+                放大看：<span style={{ color: RIGHT_C }}>往右挪 h 的割线</span>、<span style={{ color: LEFT_C }}>左点到站点的割线</span>{st.d !== null && <>、<span style={{ color: SLOPE_C }}>切线（虚线）</span></>}
               </figcaption>
             </figure>
           </div>

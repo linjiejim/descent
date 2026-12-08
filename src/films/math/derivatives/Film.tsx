@@ -11,7 +11,7 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 导数, about 3 min 41 s (draft timing), six chapters. One plane carries the film: a curve on the left two thirds of
+ * 导数, about 4 min 10 s (draft timing), six chapters. One plane carries the film: a curve on the left two thirds of
  * the stage, a point standing on it, and the arithmetic on the right. The plane is a camera on the data: zooming is
  * done by narrowing the x and y ranges and redrawing, so lines stay thin at a thousand times. Two curves take turns,
  * morphing into each other: the lesson's 起伏的曲线 (its second experiment) and y = x² (its first experiment's default).
@@ -19,7 +19,7 @@ import timing from "./timing.json"
  * 1 站在一点，往哪边走       the plane fades in with the hills curve drawn left to right (函数, 函数值 on the axes);
  *   a point lands on its right slope; two arrows, left and right, and a question mark (变低？) → the axis names turn
  *   into 旋钮 / 错了多少 for 「后面训练模型」 and back → 导数 (Term) on the right.
- * 2 导数：挪一点点的斜率     carried by the curve, which morphs into y = x², and the point, which slides to 1
+ * 2 导数：割线挤向切线     carried by the curve, which morphs into y = x², and the point, which slides to 1
  *   挪 1 to 2: the run and the rise drawn as legs (挪 1, 涨 3), the secant through both points; 3 ÷ 1 = 3; 斜率 and
  *   割线 (Terms) → the camera zooms in tenfold, then a hundredfold, as the far point slides to 1.1 and 1.01; a table
  *   on the right fills row by row (3, 2.1, 2.01) → the camera backs off to tenfold for the left-hand secants (1.9),
@@ -31,7 +31,7 @@ import timing from "./timing.json"
  *   tips the other way, the arrows swap → the rule (反着导数的正负) lands on the right → 变化 ≈ 导数 × 挪的距离, and
  *   不是有多高 with a ghost of the point at the same height on the other side → back at 1, the camera zooms in on a
  *   step of 0.1 to the left: the estimate on the tangent and the curve, side by side (−0.2, −0.19).
- * 4 只在脚下准               carried by the camera, which pulls out on the same step made five times longer
+ * 4 只管脚下，不管远处     carried by the camera, which pulls out on the same step made five times longer
  *   the tangent reaches 0 at 0.5, the curve is at 0.25: the two drops as bars, −1 against −0.75, the gap marked →
  *   只说明脚下 → a second curve (grey, dashed) slides in through the same point with the same tangent, its valley
  *   at −1, both valleys ringed → the rule for small steps, and 梯度下降 named.
@@ -159,7 +159,7 @@ export function pointAt(t: number, b: Beats, still = false): number {
   // chapter 5: the walk, one hop every 0.25 s from 「一小步一小步」
   if (t >= b.walk && t < b.notAlways - 0.3) {
     const k = (t - b.walk) / 0.25
-    if (k >= WALK.length - 1) return lerp(WALK[WALK.length - 1], LOCAL.x, move(t, b.walk + 0.25 * (WALK.length - 1), 0.4, still))
+    if (k >= WALK.length - 1) return lerp(WALK[WALK.length - 1], LOCAL.x, move(t, Math.max(b.walk + 0.25 * (WALK.length - 1) + 0.3, b.flatT - 0.5), 0.7, still))
     const i = Math.floor(k)
     return still ? WALK[i] : lerp(WALK[i], WALK[i + 1], easeInOut((k - i) / 0.6))
   }
@@ -169,8 +169,8 @@ export function pointAt(t: number, b: Beats, still = false): number {
     [
       { at: b.simplest - 0.3, dur: 1.4, to: FILM_X },
       // 2: the sweep of 「每一点都有导数」
-      { at: b.every + 0.2, dur: 1.8, to: -1.5 },
-      { at: b.every + 2.2, dur: 2.2, to: 1.5 },
+      { at: b.every + 0.2, dur: 1.6, to: -1.5 },
+      { at: b.every + 1.8, dur: 1.8, to: 1.5 },
       { at: b.double + 0.4, dur: 1.0, to: FILM_X },
       // 3: to −1 and back
       { at: b.atNeg - 0.2, dur: 1.0, to: FILM_NEG_X },
@@ -448,7 +448,7 @@ function ChapterOne({ t, b, v, f, px }: Scene) {
       <T x={RC} y={42.5} size={3} weight={600} color={MUTED} o={ask * enter(t, b.lower - 0.2, 0.3)}>
         哪边变低？
       </T>
-      <Term x={RC} y={20} word="函数" gloss="一个数进去，算出另一个数" size={4} o={during(t, b.fnWord - 0.1, b.train - 0.3)} scale={lerp(1.15, 1, spring(t, b.fnWord))} />
+      <Term x={RC} y={20} word="函数" gloss="一个数进去，按规则出一个数" size={4} o={during(t, b.fnWord - 0.1, b.train - 0.3)} scale={lerp(1.15, 1, spring(t, b.fnWord))} />
       <T x={RC} y={33} size={2.6} color={MUTED} o={during(t, b.stand, b.train - 0.3)}>
         站在一点上
       </T>
@@ -456,16 +456,19 @@ function ChapterOne({ t, b, v, f, px }: Scene) {
         往左挪，还是往右挪？
       </T>
       <T x={RC} y={20} size={2.8} weight={600} o={during(t, b.train, b.name - 0.2)}>
-        训练模型的每一步
+        后面训练模型时
       </T>
       <T x={RC} y={26} size={2.6} color={MUTED} o={during(t, b.which - 0.3, b.name - 0.2)}>
-        旋钮往哪边拧，错得更少？
+        每个旋钮往哪边拧，损失会变小？
       </T>
       <T x={RC} y={18} size={2.6} color={MUTED} o={during(t, b.oneStep - 0.2, b.square - 0.4)}>
         往哪边挪一小步会变低
       </T>
       <T x={RC} y={22.5} size={2.6} color={MUTED} o={during(t, b.foot - 0.2, b.square - 0.4)}>
         只看脚下这一点
+      </T>
+      <T x={RC} y={27.5} size={2.4} color={MUTED} o={during(t, b.notZero0 - 0.2, b.square - 0.4)}>
+        导数不是 0 时才答得出
       </T>
       <Term x={RC} y={33} word="导数" gloss="回答它的工具" color={SLOPE_C} size={4.6} o={during(t, b.derivName - 0.1, b.square - 0.4)} scale={lerp(1.2, 1, spring(t, b.derivName))} />
     </>
@@ -503,20 +506,24 @@ function ChapterTwo({ t, b, v, d, px }: Scene) {
       <T x={s.sx(px + 1) + 1.2} y={s.sy((FILM_NUMBERS.y + FILM_NUMBERS.step1.y) / 2)} size={2.6} weight={600} color={RIGHT_C} anchor="start" o={during(t, b.rise3 - 0.2, b.near - 0.2)} className="tabular">
         涨 {fx(FILM_NUMBERS.step1.rise)}
       </T>
+      {/* the new point's coordinates, with the narration's 「到二，函数值是四」 */}
+      <T x={s.sx(FILM_NUMBERS.step1.to) - 1.6} y={s.sy(FILM_NUMBERS.step1.y) - 2.6} size={2.6} weight={600} color={RIGHT_C} anchor="end" o={during(t, b.to2 - 0.1, b.near - 0.2)} className="tabular">
+        ({fx(FILM_NUMBERS.step1.to)}, {fx(FILM_NUMBERS.step1.y)})
+      </T>
       <T x={RC} y={28} size={3.2} weight={600} o={during(t, b.div, b.near - 0.4)} className="tabular">
         涨 {fx(FILM_NUMBERS.step1.rise)} ÷ 挪 {fx(1)} = <span style={{ color: RIGHT_C, display: "inline-block", transform: `scale(${lerp(1.3, 1, spring(t, b.is3))})` }}>{FILM_NUMBERS.right[0]}</span>
       </T>
       <Term x={RC} y={36} word="斜率" gloss="涨的 ÷ 挪的" size={3.4} o={during(t, b.slopeWord - 0.1, b.near - 0.4)} />
-      <Term x={RC} y={45} word="割线" gloss="两点的连线" color={RIGHT_C} size={3.4} o={during(t, b.secantWord - 0.1, b.near - 0.4)} />
+      <Term x={RC} y={45} word="割线" gloss="两点的连线，它的斜率就是涨的 ÷ 挪的" color={RIGHT_C} size={3.4} o={during(t, b.secantWord - 0.1, b.near - 0.4)} />
       {/* the table: how far, to the right, from the left */}
       <T x={ROWS.cols[0]} y={ROWS.y0 - 5} size={2.4} color={MUTED} o={tableO}>
         挪多远
       </T>
       <T x={ROWS.cols[1]} y={ROWS.y0 - 5} size={2.4} color={RIGHT_C} o={tableO}>
-        往右
+        往右割线
       </T>
       <T x={ROWS.cols[2]} y={ROWS.y0 - 5} size={2.4} color={LEFT_C} o={tableO * enter(t, b.fromLeft - 0.2, 0.3)}>
-        从左边
+        从左割线
       </T>
       {rows.map((r, i) => (
         <React.Fragment key={i}>
@@ -536,20 +543,23 @@ function ChapterTwo({ t, b, v, d, px }: Scene) {
       <T x={(ROWS.cols[1] + ROWS.cols[2]) / 2} y={ROWS.y0 + 3 * ROWS.dy + 0.6} size={3.4} weight={600} color={SLOPE_C} o={tableO * enter(t, b.squeeze, 0.4)} className="tabular" scale={lerp(1.3, 1, spring(t, b.two))}>
         → {FILM_NUMBERS.d}
       </T>
-      <Term x={RC} y={14} word="导数" gloss="两边挤向的那个数" color={SLOPE_C} size={3.8} o={during(t, b.derivWord - 0.1, b.extend) * out} scale={lerp(1.15, 1, spring(t, b.derivWord))} />
+      <Term x={RC} y={14} word="导数" gloss="两边都挤向的那个数" color={SLOPE_C} size={3.8} o={during(t, b.derivWord - 0.1, b.extend) * out} scale={lerp(1.15, 1, spring(t, b.derivWord))} />
       <T x={RC} y={47.5} size={2.6} color={MUTED} o={during(t, b.rate - 0.1, b.straight - 0.3)}>
         也叫这一点的变化率
       </T>
       {/* the tangent */}
       <T x={RC} y={22} size={2.8} weight={600} o={during(t, b.straight - 0.2, b.extend + 0.2)}>
-        放大看：几乎是直的
+        放大看：看起来几乎是直的
       </T>
-      <Term x={RC} y={24} word="切线" gloss="把那一小段延长" color={SLOPE_C} size={3.8} o={during(t, b.tangentWord - 0.1, b.every - 0.2)} scale={lerp(1.15, 1, spring(t, b.tangentWord))} />
+      <Term x={RC} y={24} word="切线" gloss="过这一点、斜率是导数的直线" color={SLOPE_C} size={3.8} o={during(t, b.tangentWord - 0.1, b.every - 0.2)} scale={lerp(1.15, 1, spring(t, b.tangentWord))} />
       <T x={RC} y={36} size={3} weight={600} o={during(t, b.isSlope - 0.2, b.every - 0.2)}>
         导数 = 切线的斜率
       </T>
       {/* every point has one: 2x */}
-      <T x={RC} y={22} size={3.2} weight={600} o={during(t, b.every, b.sign - 0.3)}>
+      <T x={RC} y={17} size={2.6} color={MUTED} o={during(t, b.every - 0.3, b.sign - 0.3)}>
+        在这条 y = x² 上
+      </T>
+      <T x={RC} y={22.5} size={3.2} weight={600} o={during(t, b.every - 0.3, b.sign - 0.3)}>
         每一点都有导数
       </T>
       <T x={RC} y={30} size={3} weight={600} color={SLOPE_C} o={during(t, b.double - 0.3, b.sign - 0.3)}>
@@ -614,6 +624,9 @@ function ChapterThree({ t, b, v, f, px }: Scene) {
       <T x={RC} y={23} size={2.8} color={DOWN_C} o={during(t, b.rDown - 0.2, b.rule - 0.2)}>
         往右挪一点点：变小
       </T>
+      <T x={RC} y={13.5} size={2.4} color={MUTED} o={during(t, b.whichWay - 0.2, b.size - 0.2)}>
+        导数不是 0 时
+      </T>
       <T x={RC} y={18} size={3} weight={600} o={during(t, b.whichWay - 0.2, b.size - 0.2)}>
         往哪边走会变小？
       </T>
@@ -621,25 +634,28 @@ function ChapterThree({ t, b, v, f, px }: Scene) {
         反着导数的正负走
       </T>
       <T x={RC} y={16} size={2.8} weight={600} o={during(t, b.steep - 0.2, b.far - 0.3)}>
-        导数的大小：有多陡
+        导数离 0 越远，越陡
       </T>
       <T x={RC} y={21} size={2.6} color={MUTED} o={during(t, b.notHeight - 0.2, b.example - 0.3)}>
-        不是有多高
+        和曲线有多高无关
       </T>
       <T x={RC} y={25.5} size={2.4} color={MUTED} o={during(t, b.notHeight + 0.3, b.example - 0.3)} className="tabular">
         x = ±1 一样高，导数 {FILM_NUMBERS.d} 和 {FILM_NUMBERS.neg.d}
       </T>
-      <T x={RC} y={31} size={2.8} weight={600} o={during(t, b.est - 0.2, b.far - 0.3)}>
-        变化 ≈ 导数 × 挪的距离
+      <T x={RC} y={31} size={2.4} weight={600} o={during(t, b.est - 0.2, b.far - 0.3)}>
+        变化 ≈ 导数 × 横坐标的变化
+      </T>
+      <T x={RC} y={34.6} size={2.4} color={MUTED} o={during(t, b.signed - 0.2, b.far - 0.3)}>
+        往右为正，往左为负
       </T>
       <T x={RC} y={38} size={2.6} o={ex * enter(t, b.left01 - 0.2, 0.3)} className="tabular">
         往左挪 {fx(-FILM_NEAR)}
       </T>
-      <T x={RC} y={43} size={2.8} weight={600} color={SLOPE_C} o={ex * enter(t, b.est02 - 0.3, 0.3)} className="tabular">
-        估算 {FILM_NUMBERS.d} × ({fx(FILM_NEAR)}) = {FILM_NUMBERS.near.est}
+      <T x={RC} y={43} size={2.5} weight={600} color={SLOPE_C} o={ex * enter(t, b.est02 - 0.3, 0.3)} className="tabular">
+        估算变化 {FILM_NUMBERS.d} × ({fx(FILM_NEAR)}) = {FILM_NUMBERS.near.est}
       </T>
-      <T x={RC} y={48} size={2.8} weight={600} color={CURVE_C} o={ex * enter(t, b.act019 - 0.3, 0.3)} className="tabular">
-        实际 {FILM_NUMBERS.near.act}
+      <T x={RC} y={48} size={2.5} weight={600} color={CURVE_C} o={ex * enter(t, b.act019 - 0.3, 0.3)} className="tabular">
+        实际变化 {FILM_NUMBERS.near.act}
       </T>
     </>
   )
@@ -683,16 +699,16 @@ function ChapterFour({ t, b, v }: Scene) {
         谷底在 0
       </T>
       <T x={RC} y={14} size={2.8} weight={600} o={during(t, b.onlyNear - 0.3, b.local - 0.3)}>
-        只在挪得近时准
+        近处有保证，远了可能不准
       </T>
       <T x={RC} y={21} size={2.6} o={during(t, b.left05 - 0.2, b.local - 0.3)} className="tabular">
         往左挪 {fx(-FILM_FAR)}
       </T>
       <T x={RC} y={26.5} size={2.8} weight={600} color={SLOPE_C} o={during(t, b.est1 - 0.3, b.local - 0.3)} className="tabular">
-        估算 {FILM_NUMBERS.far.est}，降到 {FILM_NUMBERS.far.to}
+        估算变化 {FILM_NUMBERS.far.est}，落到 {FILM_NUMBERS.far.to}
       </T>
       <T x={RC} y={32} size={2.8} weight={600} color={CURVE_C} o={during(t, b.act075 - 0.3, b.local - 0.3)} className="tabular">
-        实际 {FILM_NUMBERS.far.act}
+        实际变化 {FILM_NUMBERS.far.act}
       </T>
       <T x={RC} y={38} size={2.6} o={during(t, b.worse - 0.4, b.local - 0.3)} className="tabular">
         挪 {fx(-FILM_NEAR)}：差 {FILM_NUMBERS.near.gap}
@@ -707,7 +723,7 @@ function ChapterFour({ t, b, v }: Scene) {
         导数只说明脚下
       </T>
       <T x={RC} y={19.5} size={2.6} color={MUTED} o={during(t, b.onlyFoot + 0.3, b.small - 0.3)}>
-        哪边低、有多陡
+        不是 0 时：哪边低、有多陡
       </T>
       <T x={RC} y={25} size={2.6} color={MUTED} o={during(t, b.whereBottom - 0.2, b.small - 0.3)}>
         谷底在哪、离多远：没有
@@ -737,7 +753,7 @@ function ChapterFour({ t, b, v }: Scene) {
         步子大了：不保证
       </T>
       <T x={RC} y={40} size={2.6} color={MUTED} o={during(t, b.gd - 0.2, b.flat - 0.3)}>
-        梯度下降也这样走
+        梯度下降：反着导数小步走
       </T>
     </>
   )
@@ -753,6 +769,13 @@ function ChapterFive({ t, b, v, f, d, px }: Scene) {
   const up = during(t, b.bothUp - 0.3, b.notAlways - 0.2)
   const down = during(t, b.hilltop + 0.2, b.localMin - 0.2)
   const labels = during(t, b.twoValleys - 0.2, b.labs - 0.5)
+  // 「只是平一下」: y = x³ at 0, flat there and still rising on both sides
+  const level = during(t, b.levelOff - 0.2, b.localMin - 0.3)
+  const CW = { cx: RC, cy: 40, w: 10, h: 7 }
+  const cubicPath = Array.from({ length: 41 }, (_, i) => {
+    const u = -1 + i / 20
+    return `${i ? "L" : "M"}${n2(CW.cx + u * CW.w)} ${n2(CW.cy - u * u * u * CW.h)}`
+  }).join("")
   const k = d(px)
   // the bowl, on the right
   const bowl = during(t, b.bowlShape - 0.3, b.labs - 0.5)
@@ -778,6 +801,11 @@ function ChapterFive({ t, b, v, f, d, px }: Scene) {
           <circle cx={s.sx(LOW.x)} cy={s.sy(LOW.y)} r={1.1} fill="none" stroke={CURVE_C} strokeWidth={0.3} />
           <circle cx={s.sx(LOCAL.x)} cy={s.sy(LOCAL.y)} r={1.1} fill="none" stroke={POINT_C} strokeWidth={0.3} />
         </g>
+        <g opacity={level}>
+          <path d={cubicPath} stroke={CURVE_C} strokeWidth={0.5} fill="none" />
+          <path d={`M${CW.cx - 6} ${CW.cy}H${CW.cx + 6}`} stroke={SLOPE_C} strokeWidth={0.4} strokeDasharray="1.2 0.7" />
+          <circle cx={CW.cx} cy={CW.cy} r={0.9} fill={POINT_C} />
+        </g>
         <g opacity={bowl}>
           <path d={bowlPath} stroke={CURVE_C} strokeWidth={0.5} fill="none" />
           <path d={`M${BW.cx - 5} ${BW.cy}H${BW.cx + 5}`} stroke={SLOPE_C} strokeWidth={0.4} strokeDasharray="1.2 0.7" />
@@ -786,6 +814,9 @@ function ChapterFive({ t, b, v, f, d, px }: Scene) {
       </Svg>
       <T x={s.sx(LOW.x)} y={s.sy(LOW.y) + 3.6} size={2.6} weight={600} color={CURVE_C} o={labels * enter(t, b.notLowest - 0.4, 0.4)}>
         整条曲线最低
+      </T>
+      <T x={s.sx(LOW.x)} y={s.sy(LOW.y) + 6.9} size={2.4} color={CURVE_C} o={labels * enter(t, b.localWord - 0.1, 0.4)}>
+        也是局部最低点
       </T>
       <Term x={s.sx(LOCAL.x)} y={s.sy(LOCAL.y) + 4} word="局部最低点" gloss="比附近都低" color={POINT_C} size={2.8} o={labels * enter(t, b.localWord - 0.1, 0.4)} scale={lerp(1.15, 1, spring(t, b.localWord))} />
       <T x={RC} y={16} size={2.8} weight={600} o={during(t, b.walk - 0.2, b.top - 0.3) * out}>
@@ -797,14 +828,20 @@ function ChapterFive({ t, b, v, f, d, px }: Scene) {
       <T x={RC} y={30} size={3.4} weight={600} color={SLOPE_C} o={during(t, b.zero - 0.2, b.top - 0.3)}>
         导数 = 0：切线放平
       </T>
-      <T x={RC} y={36} size={2.8} color={UP_C} o={during(t, b.bothUp - 0.2, b.top - 0.3)}>
-        往两边都变高：谷底
+      <T x={RC} y={36} size={2.6} color={UP_C} o={during(t, b.bothUp - 0.2, b.top - 0.3)}>
+        左右各挪一点点都变高：谷底
+      </T>
+      <T x={RC} y={42} size={2.4} color={MUTED} o={during(t, b.zero - 0.2, b.top - 0.3)} className="tabular">
+        点放到谷底 {fx(LOCAL.x)}：导数正好是 0
       </T>
       <T x={RC} y={16} size={3} weight={600} o={during(t, b.notAlways - 0.2, b.localMin - 0.3)}>
         导数为 0，不一定是谷底
       </T>
       <T x={RC} y={23} size={2.8} color={DOWN_C} o={during(t, b.hilltop - 0.2, b.localMin - 0.3)}>
         山顶：切线也是平的
+      </T>
+      <T x={RC} y={29.5} size={2.6} color={MUTED} o={level}>
+        也有：只是平一下，两边仍往上
       </T>
       <T x={RC} y={16} size={2.8} weight={600} o={during(t, b.twoValleys - 0.2, b.bowl - 0.3)}>
         两个谷底，导数都是 0
@@ -819,10 +856,10 @@ function ChapterFive({ t, b, v, f, d, px }: Scene) {
         导数为 0 处就是最低点
       </T>
       <T x={RC} y={42} size={2.6} color={MUTED} o={bowl * enter(t, b.fit - 0.2, 0.4)}>
-        后面拟合直线
+        后面用均方误差拟合直线
       </T>
       <T x={RC} y={46} size={2.6} color={MUTED} o={bowl * enter(t, b.fit - 0.2, 0.4)}>
-        也这样解出最好的那条
+        两个旋钮的变化率都为 0
       </T>
     </>
   )
@@ -850,9 +887,10 @@ function ChapterSix({ t, b, still }: Scene) {
   if (t < b.todo1 - 0.4) return null
   const card = enter(t, b.todo1 + 0.1, 0.5)
   // picture 1: y = x² at 1, its secants closing in; then the corner of |x|
-  const one = during(t, b.labs - 0.1, b.lab2 - 0.3)
+  const one = during(t, b.todo1 - 0.2, b.lab2 - 0.3, 0.6, 0.4)
   const sq = 1 - enter(t, b.corner - 0.4, 0.5)
-  const h = track(t, 1, [{ at: b.shrink - 0.2, dur: 1.0, to: 0.3 }, { at: b.shrink + 0.9, dur: 1.0, to: 0.1 }], still)
+  // the experiment's own steps, from 1 down: 0.5, 0.2, 0.1
+  const h = track(t, 1, [{ at: b.shrink - 0.2, dur: 0.6, to: 0.5 }, { at: b.shrink + 0.5, dur: 0.6, to: 0.2 }, { at: b.shrink + 1.2, dur: 0.6, to: 0.1 }], still)
   const box1 = { x0: MINI.x0, x1: MINI.x1, y0: MINI.y0 + 2, y1: MINI.y1 - 2 }
   const sqM = miniPath(SQUARE.f, [-0.4, 2.1], [-0.3, 4.6], box1)
   const cnM = miniPath(CORNER.f, [-1.6, 1.6], [-0.4, 1.8], box1)
@@ -871,6 +909,8 @@ function ChapterSix({ t, b, still }: Scene) {
           <path d={sqM.d} stroke={CURVE_C} strokeWidth={0.55} fill="none" />
           <path d={secant(sqM, 1, 1, rightSlope(SQUARE.f, 1, h), [0.2, 1.9])} stroke={RIGHT_C} strokeWidth={0.35} />
           <path d={secant(sqM, 1, 1, leftSlope(SQUARE.f, 1, h), [0.2, 1.9])} stroke={LEFT_C} strokeWidth={0.35} />
+          <circle cx={sqM.sx(1 + h)} cy={sqM.sy(SQUARE.f(1 + h))} r={0.7} fill={RIGHT_C} />
+          <circle cx={sqM.sx(1 - h)} cy={sqM.sy(SQUARE.f(1 - h))} r={0.7} fill={LEFT_C} />
           <circle cx={sqM.sx(1)} cy={sqM.sy(1)} r={0.9} fill={POINT_C} />
         </g>
         <g opacity={one * (1 - sq)}>
@@ -908,7 +948,7 @@ function ChapterSix({ t, b, still }: Scene) {
         {LAB1}
       </T>
       <T x={X + 3.6} y={14.8} size={2.4} anchor="start" color={MUTED} o={rowO(b.shrink)}>
-        把挪的距离一格格缩小
+        把「挪多远」一格格缩小
       </T>
       <T x={X + 3.6} y={19.2} size={2.6} anchor="start" o={rowO(b.watchSecants)}>
         盯住两条割线的斜率
