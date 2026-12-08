@@ -24,7 +24,7 @@ import timing from "./timing.json"
  * 1 全课的地图
  *   the road draws itself, dot by dot, from 序章 to 前沿; tags at the line's lesson (一条直线) and Agent's chapter →
  *   120 节 · 25 章 · 8 个阶段 land one by one top right (the dots pulse, the chapters' outlines come in, the numerals
- *   一…八 pop over their stages) → the map dims under one lesson card: 10 分钟 (110 of 120), 片子 → 实验 → 小测 →
+ *   一…八 pop over their stages) → the map dims under one lesson card: 10 分钟 (most of the 120, counted from the catalogue), 片子 → 实验 → 小测 →
  *   the card goes, the rule comes in under the map → 注意力 is picked; arrows go back to the four chapters it uses,
  *   one per stage, all of them earlier on the road.
  * 2 先学会「学」               carried by the map, which folds down into a strip along the bottom (every dot glides)

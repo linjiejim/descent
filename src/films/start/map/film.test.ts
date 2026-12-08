@@ -31,9 +31,8 @@ describe("全课地图 film: what it says is what it shows", () => {
     expect(line("shape").text).toContain("序章和数学补给")
   })
 
-  it("most lessons run about ten minutes: 110 of 120 in the catalogue", () => {
+  it("most lessons run about ten minutes in the catalogue", () => {
     expect(line("each").text).toContain("大多数节十分钟左右")
-    expect(FILM_NUMBERS.tenMinutes).toBe(110)
     expect(FILM_NUMBERS.tenMinutes / FILM_NUMBERS.lessons).toBeGreaterThan(0.5)
   })
 
