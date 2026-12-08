@@ -16,7 +16,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end fit/model ----
   // ---- 1.1 模型、损失与梯度下降（fit）· loss ----
   { term: "误差", en: "Error", text: "一个数据点上，模型的预测减去真实值（ŷ − y）。直线比点高时是正的，比点低时是负的。", lesson: "fit/loss" },
-  { term: "损失", en: "Loss", text: "把模型在一批数据上错了多少合成的一个数，越小越好。训练就是去找让它尽量小的参数。", lesson: "fit/loss" },
+  { term: "损失", en: "Loss", text: "衡量模型错了多少的数，越小越好。比如一个点的平方损失是预测减真实值再平方。把整批点的平方损失取平均，就是均方误差。训练时用损失来决定参数怎么调。", lesson: "fit/loss" },
   { term: "均方误差", en: "Mean squared error, MSE", text: "每个误差先平方再求平均：(1/n)Σ(ŷᵢ − yᵢ)²。不会正负抵消；一个误差变成两倍，它这一项变成四倍，所以对离得远的点很敏感。", lesson: "fit/loss" },
   { term: "平均绝对误差", en: "Mean absolute error, MAE", text: "每个误差先取绝对值再求平均：(1/n)Σ|ŷᵢ − yᵢ|。一个误差变成两倍，它这一项只变成两倍。离得很远的点不会像在均方误差里那样被平方放大；本课的实验里，一个点往下挪过一段以后，这种损失下最好的直线就不再动。", lesson: "fit/loss" },
   { term: "损失地形", en: "Loss landscape", text: "把每一组参数的损失画出来得到的「地形」。两个参数时可以画成等高线图，最低处叫谷底，是这种损失下最好的参数。", lesson: "fit/loss" },
@@ -78,12 +78,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "动量", en: "Momentum", text: "不只看这一步的梯度，还带着前面几步的：新的速度 = 动量系数 × 上一步的速度 + 这一步的梯度，参数每步减去学习率 × 速度。速度带着方向：同号的梯度叠加，变号的会抵消一部分。", lesson: "training/optimizers" },
   { term: "动量系数", en: "Momentum coefficient, β", text: "每一步给上一步的速度打几折。本课滑条可选 0 到 0.99，0 就是没有动量。系数选大后，有的设置会冲过谷底、来回晃很久。", lesson: "training/optimizers" },
   { term: "Adam", en: "Adam", text: "按参数调步子的优化器。每个参数都用近期带正负号的梯度算平均，再按近期的梯度尺度调整更新。2014 年由 Kingma 和 Ba 提出。", lesson: "training/optimizers" },
-  { term: "AdamW", en: "AdamW", text: "把权重衰减从梯度里拿出来单独做的 Adam：每一步先把要衰减的参数乘上 1 − 学习率 × 衰减系数，再做 Adam 的更新（2017 年 Loshchilov 和 Hutter 提出）。本课程训练小 GPT 用它。", lesson: "training/optimizers" },
-  { term: "权重衰减", en: "Weight decay", text: "每一步把参数往零拉一点，抑制权重变大。放进梯度里（L2 正则化）时，在 Adam 里会跟着梯度一起被除；单独做（AdamW）则对同样设置的参数按同一个比例缩。", lesson: "training/optimizers" },
-  { term: "L2 正则化", en: "L2 regularization", text: "在损失里加一项 λ/2 乘参数的平方和，它的梯度是 λ 乘参数，相当于把权重衰减加进梯度。用不带动量的梯度下降时，和单独做权重衰减是一回事；用 Adam 时不是。", lesson: "training/optimizers" },
+  { term: "AdamW", en: "AdamW", text: "在 Adam 的梯度更新之外单独做权重衰减的优化器：每一步先把要衰减的参数乘上 1 − 学习率 × 衰减系数，再做 Adam 的更新（2017 年 Loshchilov 和 Hutter 提出）。本课程训练小 GPT 用它。", lesson: "training/optimizers" },
+  { term: "L2 正则化", en: "L2 regularization", text: "在损失里加一项 λ/2 乘参数的平方和，它给参与惩罚的参数各加一项梯度，大小和符号由 λ 乘该参数决定。用不带动量的梯度下降时，这和直接做权重衰减等价。用 Adam 时，两者通常给出不同的更新。", lesson: "training/optimizers" },
   // ---- end training/optimizers ----
   // ---- 2.2 把网络训练起来（training）· deep-nets ----
-  { term: "开训前体检", en: "Pre-training checkup", text: "训练开始前，对还没训练的网络走一趟前向、一趟反向，量每层输出和梯度的大小（均方根），看首尾的比值有没有极端的变小或变大。它只量开训前一次的大小，比值不极端不保证训得动。", lesson: "training/deep-nets" },
+  { term: "开训前体检", en: "Pre-training checkup", text: "训练开始前，对还没训练的网络走一趟前向、一趟反向，量每个隐藏层的输出，以及损失对该层输出的梯度。两种大小都取均方根，看首尾的比值有没有极端的变小或变大。它只量开训前一次的大小，比值不极端不保证训得动。", lesson: "training/deep-nets" },
   { term: "梯度消失", en: "Vanishing gradient", text: "梯度往前面的层或更早的时间步回传时，沿途的变化率连乘，可能把梯度缩得很小。前面的层因此很难学到东西，循环网络也可能难以学到相隔很远的输入之间的联系。", lesson: "training/deep-nets" },
   { term: "梯度爆炸", en: "Exploding gradient", text: "梯度往前面的层或更早的时间步回传时，沿途的变化率连乘，可能把梯度放得很大。梯度过大可能让参数一步挪得太远，甚至造成数值溢出。参数实际挪多远，还取决于学习率和优化器。", lesson: "training/deep-nets" },
   { term: "初始化", en: "Initialization", text: "训练开始前给权重取的初始值，通常是随机数，用标准差说它有多散。在刚开训的估算里，标准差大致决定每层把输出的大小放大或缩小多少。", lesson: "training/deep-nets" },
@@ -154,7 +153,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end math/logs-entropy ----
   // ---- 预备 数学补给（math）· statistics ----
   { term: "总体", en: "Population", text: "想知道的那一整类东西（可以大到测不完），比如某一类题的全部。总体上的那个数（比如模型在这类题上的正确率）叫真值。", lesson: "math/statistics" },
-  { term: "样本", en: "Sample", text: "从总体里抽出来、真正测了的那一部分，比如考了的 100 道题。", lesson: "math/statistics" },
+  { term: "样本", en: "Sample", text: "在统计里，样本可以指从总体抽出的一批，例如考了的 100 道题。在机器学习课里，一个样本也可以指其中一个实例，例如一件测了三次的零件。三行测量记录可以属于同一个样本。", lesson: "math/statistics" },
   { term: "估计", en: "Estimate", text: "在样本上算出来、用来推断总体的数，比如 100 道题上的正确率。换一批样本，估计可能会变。", lesson: "math/statistics" },
   { term: "标准误", en: "Standard error, SE", text: "估计的标准差。照同样的做法反复抽样，标准误量的是估计一般散开多少。等机会、独立地抽 n 道题，正确率的标准误是 √(p(1−p)/n)，p 是真实正确率。p 不变时，题数变成 4 倍，标准误减半。", lesson: "math/statistics" },
   { term: "置信区间", en: "Confidence interval, CI", text: "从样本算出的范围。反复抽样，用同一种方法画区间，长期覆盖真值的比例是这种方法的置信水平。课上用的近似画法是估计 ± 1.96 个估算的标准误，抽法没有偏差、估计的分布接近钟形时，覆盖率约为 95%。", lesson: "math/statistics" },
@@ -168,16 +167,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "维度灾难", en: "Curse of dimensionality", text: "维度高了带来的各种麻烦的统称。比如点数固定、每个点和查询点的坐标都各自独立抽标准正态时，维度越高，最远距离除以最近距离越容易接近 1。", lesson: "math/high-dimensions" },
   // ---- end math/high-dimensions ----
   // ---- 1.3 不一定要神经网络（classic）· which-model ----
-  { term: "表格数据", en: "Tabular data", text: "一张表：每行一个对象（一个会员、一笔订单），每列一个有含义的量（月费、登录天数）。本课按输入的结构来分：像年龄、月费这样各列各有含义的是表格数据；逐时刻录下的振动值，每一列只是第几个时刻，算原始数据。2022 年的一项基准研究里，中等规模的表格数据上，它试的树模型集成总体领先于它试的神经网络，但结论在变。", lesson: "classic/which-model" },
   { term: "基线", en: "Baseline", text: "先用简单的模型（比如线性模型）定下的成绩，给更复杂的模型一个对照。复杂模型的好处，要和它多出来的代价放在一起看。", lesson: "classic/which-model" },
-  { term: "特征工程", en: "Feature engineering", text: "人来挑选或设计，从原始数据里算出有用的量（比如一段波形里相邻两点的差各自平方、再加起来），再交给模型。深度学习之前的一种常见做法；神经网络能直接从原始数据里学出特征，两种做法也可以并用。", lesson: "classic/which-model" },
   // ---- end classic/which-model ----
   // ---- 2.1 从神经元到网络（neurons）· nonlinearity ----
   { term: "线性层", en: "Linear layer", text: "乘一个矩阵、再加一串数（偏置）的一层，PyTorch 里叫 nn.Linear；严格的数学叫法是仿射变换。层与层之间不加激活函数时，几层线性层可以先把矩阵乘起来、偏置合起来，合成一层。", lesson: "neurons/nonlinearity" },
   { term: "非线性", en: "Nonlinearity", text: "写不成「乘一个矩阵、再加一串数」（本课把这样的一层叫线性层，严格说是仿射变换）的函数；一个数进、一个数出时，就是图拐了弯的函数。层与层之间放一个非线性的激活函数，网络就能算出一层线性层算不出的函数。", lesson: "neurons/nonlinearity" },
-  { term: "ReLU", en: "Rectified linear unit", text: "修正线性单元，常用的激活函数 max(0, z)：小于等于 0 的数变成 0，正数原样放过。两段都是直的，在 0 处拐了个弯，整体不是一条直线，所以是非线性的。", lesson: "neurons/nonlinearity" },
   { term: "仿射变换", en: "Affine transformation", text: "先乘一个矩阵、再加一串数：x ↦ Wx + b。网格线照样不弯；b 不是 0 时，原点挪到了 b。两个仿射变换连着做，还是一个仿射变换。", lesson: "neurons/nonlinearity" },
-  { term: "万能近似定理", en: "Universal approximation theorem", text: "输出层是线性的、至少一层隐藏层用了 sigmoid 或 ReLU 这类激活函数的前馈网络，对每个想要的精度，只要隐藏单元够多，就能把有界闭区域上的连续函数逼近到这个精度。它只说这样一组权重存在，不说训练找得到，也不说要多少单元。", lesson: "neurons/nonlinearity" },
+  { term: "万能近似定理", en: "Universal approximation theorem", text: "给定一个闭且有界的区域、上面的连续函数和想要的精度，一层足够宽的隐藏层就能把最大误差压到这个精度以内。隐藏单元带偏置，使用 sigmoid 或 ReLU，输出层将它们的结果线性相加。定理保证这样的权重存在，训练能否找到、需要多少神经元，要另外判断。", lesson: "neurons/nonlinearity" },
   // ---- end neurons/nonlinearity ----
   // ---- 序章（start）· play ----
   { term: "语言模型", en: "Language model, LM", text: "用概率描述文本的模型。本课的模型根据前文给下一个字符算概率，每个汉字、标点或换行各算一个 token，所有候选的概率加起来是 100%。GPT 这类模型也能逐个接 token 来生成文字。还有一种做法是结合左右文，预测被遮住的位置。", lesson: "start/play" },
@@ -187,14 +183,14 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "分数", en: "Logit", text: "分类模型在 softmax 之前给每一类算出的数，可正可负，也没有上限，所以还不是概率。本课的模型选分数最高的一类；概率只取决于分数之间差多少。", lesson: "generalize/classification" },
   { term: "softmax", en: "Softmax", text: "把一组分数变成概率：以 e 为底、分数当指数，再除以它们的总和。结果都是正数，加起来等于 1，大小顺序不变；所有分数加同一个数，结果不变；一类比另一类分数高 1，概率就是对方的 e ≈ 2.7 倍。", lesson: "generalize/classification" },
   { term: "交叉熵损失", en: "Cross-entropy loss", text: "分类模型训练用的损失。每个样本只有一个正确类时，只看这一类分到的概率 p，损失是 −ln p；本课训练再对所有样本取平均。p 为 1 时是 0，p 越接近 0 越大，没有上限：给正确类的概率越低，损失越大。", lesson: "generalize/classification" },
-  { term: "准确率", en: "Accuracy", text: "分对的样本占全部样本的比例。它随参数一级一级地变，平的地方梯度是 0，给不出方向，所以本课用交叉熵训练，用准确率看成绩。", lesson: "generalize/classification" },
+  { term: "准确率", en: "Accuracy", text: "分对的样本占全部样本的比例。参数只挪一点、各样本的判定都不变时，准确率也不变，梯度给不出更新方向。评估时还要看各类的表现：次品只占 5% 时，全判合格也有 95% 的准确率。", lesson: "generalize/classification" },
   { term: "校准", en: "Calibration", text: "模型给出的概率和实际的对错对不对得上：选中的那一类概率是 0.9 的那些预测，是不是真对了约九成。要拿没参与训练、和要用的场景相近的数据去量；概率高不等于校准得好。", lesson: "generalize/classification" },
   // ---- end generalize/classification ----
   // ---- 1.2 分类与泛化（generalize）· decision-boundary ----
   { term: "决策边界", en: "Decision boundary", text: "分类模型判的类别从一类换成另一类的地方。本课只有两类、判分数高的那一类：边界上两类分数一样高，概率各一半。分数是输入的加权和、两类权重有差别时，边界是一条直线（输入多于两个时是一个平的面）。", lesson: "generalize/decision-boundary" },
   { term: "线性可分", en: "Linearly separable", text: "一份数据能用一条直线（输入多于两个时是一个平的面）把两类完全分开。不是线性可分的数据，只画得出直线的模型训练再久也分不开。", lesson: "generalize/decision-boundary" },
   { term: "特征", en: "Feature", text: "模型拿到的那几个数。可以是原样的输入，也可以从输入算出来，比如 x₁²、x₁x₂。本课的模型里，每类的分数对特征做加权求和；在特征里平的边界，回到原来的输入上可以是弯的。", lesson: "generalize/decision-boundary" },
-  { term: "特征工程", en: "Feature engineering", text: "由人来想、来算给模型的特征。好特征没有通用的配方，往往要先了解数据；神经网络把这一步交给训练，前面几层的输出常被看成学出来的特征。", lesson: "generalize/decision-boundary" },
+  { term: "特征工程", en: "Feature engineering", text: "由人挑选或设计模型使用的特征。比如给圆环数据加上到圆心的距离平方，让内外两圈更容易分开。手工设计的特征也可以和神经网络学出来的特征一起用。", lesson: "generalize/decision-boundary" },
   // ---- end generalize/decision-boundary ----
   // ---- 1.2 分类与泛化（generalize）· overfitting ----
   { term: "泛化", en: "Generalization", text: "在同类新数据上也做得好。最终打分时，用一份没参与拟合或挑选模型的数据。", lesson: "generalize/overfitting" },
@@ -207,7 +203,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "方差", en: "Variance", text: "在偏差-方差的拆分里，固定同一个输入，换训练数据重新拟合。每次预测与平均预测的差先平方，再对各批取平均。", lesson: "generalize/regularization" },
   { term: "偏差-方差权衡", en: "Bias–variance trade-off", text: "用平方误差、对很多批训练数据求平均时，平均测试均方误差 = 噪声方差 + 偏差² + 方差。容量变大，偏差往往变小、方差往往变大，测试误差常常先降后升，呈 U 形。", lesson: "generalize/regularization" },
   { term: "正则化", en: "Regularization", text: "为了让模型在新数据上的误差更小（而不是训练误差更小），对训练方法做的改动。很常用的一种是在损失里加上「系数 × 权重平方和」。", lesson: "generalize/regularization" },
-  { term: "权重衰减", en: "Weight decay", text: "每次更新时，把旧权重乘一个小于 1 的正数，再加优化器按旧权重算出的更新量。用普通梯度下降时，它等价于在损失里加「系数 × 权重平方和」（L2 正则化）。用 Adam 时，两者一般不同。", lesson: "generalize/regularization" },
+  { term: "权重衰减", en: "Weight decay", text: "每一步把旧权重往零缩一点。用普通梯度下降时，单独缩权重和在损失里加权重平方和罚项（L2 正则化）等价。用 Adam 时，两种更新一般不同；AdamW 把缩权重这一步单独做。", lesson: "generalize/regularization" },
   { term: "插值阈值", en: "Interpolation threshold", text: "模型刚好大到能穿过每一个训练点的地方。本课用的两组训练点上，关掉正则化时，阈值在特征数等于训练点数处。", lesson: "generalize/regularization" },
   { term: "双下降", en: "Double descent", text: "模型从小加到很大时，测试误差随大小的曲线先降、再升、又降。本课的实验里，第二次下降从插值阈值开始；别的模型上不一定从阈值开始。线性模型和随机特征模型上有数学分析；深度网络上多次被实验看到，但为什么出现还没有定论，也不是每次都出现。", lesson: "generalize/regularization" },
   // ---- end generalize/regularization ----
@@ -217,7 +213,6 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "测试集", en: "Test set", text: "一开始就留出来锁住的一份数据，等模型和超参数都定下以后只评一次，报告最后的成绩。拿它的分数做过决定，它就成了又一个验证集，挑中的分数往往偏乐观。", lesson: "generalize/train-val-test" },
   { term: "超参数", en: "Hyperparameter", text: "不是训练学出来的、要在训练外面选的设置，比如学习率、模型有多灵活。常在验证集上比较几组，挑一组。", lesson: "generalize/train-val-test" },
   { term: "数据泄漏", en: "Data leakage", text: "拿预测时不可用的信息来建模，或用真实任务里没有的线索来评估。比如拿测试数据算标准化用的均值，或在评估新个体时让同一个人的记录跨训练集和测试集。评估出的分数可能虚高。", lesson: "generalize/train-val-test" },
-  { term: "准确率", en: "Accuracy", text: "判对的占全部的比例。一类很少时会骗人：次品只占 5%，全判合格的准确率也有 95%。", lesson: "generalize/train-val-test" },
   { term: "召回率", en: "Recall", text: "真正属于某一类（比如次品）的里面，被模型找出来的占多少：抓到的 ÷（抓到的＋漏掉的），分母是全部真次品。漏掉的代价大时盯住它。", lesson: "generalize/train-val-test" },
   { term: "精确率", en: "Precision", text: "被模型判成某一类（比如次品）的里面，真是这一类的占多少：抓到的 ÷（抓到的＋冤枉的），分母是所有报警的；一个都没报警时没有定义。想让每次报警更可信时盯住它。", lesson: "generalize/train-val-test" },
   { term: "混淆矩阵", en: "Confusion matrix", text: "把预测按「真实是哪一类」和「判成哪一类」分格计数的表。两类时四格：抓到的 TP、冤枉的 FP、漏掉的 FN、判对的反例 TN。", lesson: "generalize/train-val-test" },
@@ -225,22 +220,21 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end generalize/train-val-test ----
   // ---- 2.1 从神经元到网络（neurons）· depth ----
   { term: "宽度", en: "Width", text: "一层里神经元的个数。输入是平面上的点时，第一层的每个 ReLU 神经元最多留一道直折痕。折痕可以重合，也可以落在画外。", lesson: "neurons/depth" },
-  { term: "深度", en: "Depth", text: "输入和输出之间有几层神经元（这门课数隐藏层；有的书把输出层也算进去）。后面的层在前面层折过的空间上再折；2014 年的论文证明，输入个数固定时，有一种搭法让能切出的块数随层数按指数增长。2019 年的论文证明，在论文的假设下，初始化时平均的块数不随层数爆炸；他们的训练实验里块数也远没有指数增长。", lesson: "neurons/depth" },
+  { term: "深度", en: "Depth", text: "《宽度与深度》用隐藏层的层数表示网络深度。《为什么要非线性》的实验数所有线性层，包含输出层。后面的层在前面层折过的空间上再折；2014 年的论文证明，输入个数固定时，有一种搭法让能切出的块数随层数按指数增长。2019 年的论文证明，在论文的假设下，初始化时平均的块数不随层数爆炸；他们的训练实验里块数也远没有指数增长。", lesson: "neurons/depth" },
   { term: "折痕", en: "Bent hyperplane", text: "这门课的叫法：一个 ReLU 神经元的加权求和正好等于零的那些输入，两侧一边输出 0、一边原样输出。输入是平面上的点时，第一层的折痕是直线；后面各层的折痕画回输入平面上，只在碰到前面层的折痕时才可能拐弯。", lesson: "neurons/depth" },
   { term: "线性区域", en: "Linear region", text: "ReLU 网络的输出沿用同一个平面（一次函数）、连成一片的最大一块输入。折痕把输入空间切成很多开关状态相同的块。分界线穿过块内部时是直的。", lesson: "neurons/depth" },
-  { term: "万能近似定理", en: "Universal approximation theorem", text: "一层隐藏层只要神经元够多，就能在任意给定的闭且有界的区域上，把任何连续函数的最大误差压到任意小；有偏置、输出线性相加的单隐藏层 ReLU 网络也适用。它不保证要多少个神经元，也不保证训练找得到那组权重。", lesson: "neurons/depth" },
   // ---- end neurons/depth ----
   // ---- 2.2 把网络训练起来（training）· autograd ----
   { term: "计算图", en: "Computational graph", text: "把一次计算拆成一小步一小步：每一步是一个节点，谁的结果送给谁就连一条箭头。课程的引擎前向时边算边记，记下的是这一次实际算过的步骤。", lesson: "training/autograd" },
   { term: "前向", en: "Forward pass", text: "顺着计算图的箭头，从输入开始一步一步把数算出来，直到损失。反向要用前向留下的信息：本课的引擎存下每条箭头的局部导数，别的实现也可以到反向时重算。", lesson: "training/autograd" },
-  { term: "局部导数", en: "Local derivative, local gradient", text: "计算图里一小步的输出对它某个输入的偏导：这个输入挪一点点，这一步的结果变多快。和节点的梯度不同：梯度是损失对这个节点的偏导。加法对每个输入是 1，乘法是另一个输入的值，tanh 是 1 减输出的平方。", lesson: "training/autograd" },
+  { term: "局部导数", en: "Local derivative, local gradient", text: "计算图里一小步的输出对它某个输入的偏导：这个输入挪一点点，这一步的结果变多快。在《计算图》的标量例子里，箭头上的局部导数只看这一步。节点旁的梯度是损失对这个节点的偏导。把损失对各个参数的偏导排在一起，就是参数的梯度向量。加法对每个输入是 1，乘法是另一个输入的值，tanh 是 1 减输出的平方。", lesson: "training/autograd" },
   { term: "反向", en: "Backward pass", text: "从损失（对自己的导数是 1）出发，倒着走计算图：每个节点把收到的数，沿它的每条箭头，分别乘上这条箭头的局部导数，送给前一步；一个节点的结果被几处用到，就把几份加起来。走一遍，图里每个节点的梯度都有了。", lesson: "training/autograd" },
   { term: "自动求导", en: "Automatic differentiation, autograd", text: "也叫自动微分，做法不止一种。这里讲的是反向模式：前向时把计算记成计算图（本课的标量引擎还顺手算好局部导数），再从一个损失出发反向一遍，得到损失对图里所有参数的梯度。算出的是这一组数上的导数值：没有挪一点点的步长误差，只剩计算机的舍入；不是公式。", lesson: "training/autograd" },
   { term: "截断误差", en: "Truncation error", text: "把参数挪 h 来估导数时，因为 h 不是真的为 0 带来的误差：量到的是一小段的平均变化率。h 越大越明显；对平滑函数的单边估计，大约和 h 成正比。", lesson: "training/autograd" },
   { term: "舍入误差", en: "Round-off error", text: "计算机的数只有有限位（双精度约 15 到 17 位有效数字）带来的误差。挪 h 估导数时，h 太小，两次的损失只差在最后几位，相减再除以 h 会把它放大。", lesson: "training/autograd" },
   // ---- end training/autograd ----
   // ---- 1.3 不一定要神经网络（classic）· trees ----
-  { term: "表格数据", en: "Tabular data", text: "一张表：每一排是一条记录，每一列记一种信息（比如年龄、收入）。做预测时，先指定要预测的目标列，其余的列是输入特征；本课的表是前两列输入、最后一列类别。", lesson: "classic/trees" },
+  { term: "表格数据", en: "Tabular data", text: "每行是一条记录，各列分别记不同性质的信息，比如年龄、收入。预测时，指定要预测的那列，其余供模型使用的列是输入特征。逐时刻记录的振动值即使排成表，各列也只是同一种信号在不同时刻的读数；本课程在比较模型时把它当作原始信号。", lesson: "classic/trees" },
   { term: "决策树", en: "Decision tree", text: "由一串是非题组成的模型。本课的树每个节点拿一个特征和一个数比（小于等于往左，大于往右），直到落进一片叶子；两个特征画成横纵坐标时，每一刀都横平竖直，平面被切成一块块矩形，每块给一个答案。常用的 CART 一刀刀贪心挑切口，不保证整棵树最好；也有用多列组合斜着切的树。", lesson: "classic/trees" },
   { term: "叶子", en: "Leaf", text: "决策树最底下、不再往下问的节点。分类树的叶子判成它里面训练样本最多的那一类。", lesson: "classic/trees" },
   { term: "基尼不纯度", en: "Gini impurity", text: "量一组样本混得有多杂的数：Σ p_k(1 − p_k)，p_k 是第 k 类所占的比例。全是同一类时是 0，两类各占一半时最大（0.5）。决策树挑让两边按点数加权后不纯度最小的那一刀。", lesson: "classic/trees" },
@@ -268,6 +262,6 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "激活函数", en: "Activation function", text: "神经元在加权求和之后过的那道门：一个函数，只看加权求和这一个数，比如阶跃、sigmoid、ReLU。如果每个神经元都只做加权求和，接得再多，每个输出也都是原输入的一个加权求和。", lesson: "neurons/neuron" },
   { term: "阶跃函数", en: "Step function", text: "一种像开关的激活函数。本课约定加权求和大于 0 时输出 1，其余情况输出 0。它的导数在 0 处没有定义，别处都是 0，所以直接拿它反传，这条路径的梯度指不出往哪拧。", lesson: "neurons/neuron" },
   { term: "sigmoid", en: "Sigmoid, logistic function", text: "一种激活函数：σ(z) = 1/(1 + e^−z)，把任何数压到 0 和 1 之间（取不到 0 和 1），加权求和是 0 时正好 0.5，处处有不为 0 的斜率。", lesson: "neurons/neuron" },
-  { term: "ReLU", en: "Rectified linear unit", text: "一种激活函数（修正线性单元）：max(0, z)，负数变成 0，正数原样通过。加权求和大于 0 的一侧斜率是 1，小于 0 的一侧是 0。", lesson: "neurons/neuron" },
+  { term: "ReLU", en: "Rectified linear unit", text: "一种激活函数，中文叫修正线性单元，公式是 max(0, z)。输入小于等于 0 时输出 0，正数原样通过。负半边的斜率是 0，正半边是 1，在 0 处有折点。", lesson: "neurons/neuron" },
   // ---- end neurons/neuron ----
 ]
