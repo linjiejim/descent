@@ -23,20 +23,25 @@ export function summary(b: number, n: number, sampling: Sampling) {
   const rows = batch(b, n, sampling)
   const half = rows.reduce((s, r) => s + Z95 * r.se, 0) / rows.length
   const mean = rows.reduce((s, r) => s + r.est, 0) / rows.length
-  return { rows, covered: coverage(rows), half, mean }
+  // exams with 5 or fewer right (or wrong) answers: below the textbook's own bar for this interval
+  const thin = rows.filter((r) => r.right <= 5 || n - r.right <= 5).length
+  return { rows, covered: coverage(rows), half, mean, thin }
 }
 
+/** A word for exams too lopsided for the ±1.96 rule (5 or fewer right or wrong), when the batch has any. */
+const warn = (s: { thin: number }) => (s.thin > 0 ? `其中 ${s.thin} 次考试答对或答错的题不到 6 道，这样画的线只是粗略的近似。` : "")
+
 /** The plain-words reading. Exported for the tests. */
-export function note(n: number, sampling: Sampling, s: ReturnType<typeof summary>): { tone: "neutral" | "warn" | "bad"; text: string } {
+export function note(n: number, sampling: Sampling, s: ReturnType<typeof summary>, b = 1): { tone: "neutral" | "warn" | "bad"; text: string } {
   const truth = pct(TRUE_P)
   if (sampling === "random")
     return {
       tone: "neutral",
-      text: `随机抽，每次 ${n} 道：区间平均 ±${pts(s.half)} 个百分点，100 个里 ${s.covered} 个盖住了真实正确率 ${truth}。把题数拉大，区间变窄，盖住的仍是 90 多个。`,
+      text: `随机抽，每次 ${n} 道：区间平均半宽 ${pts(s.half)} 个百分点，100 个里 ${s.covered} 个盖住了真实正确率 ${truth}。把题数拉大，区间平均变窄，盖住的仍是 90 多个。${warn(s)}${b === 0 && n === 100 ? "这一批是挑来演示的，点「再考一百次」看别的批。" : ""}`,
     }
-  const head = `偏向简单题，每次 ${n} 道：一百个估计平均 ${pct1(s.mean)}，整体偏高。区间平均 ±${pts(s.half)} 个百分点，100 个里 ${s.covered} 个盖住真实正确率 ${truth}。`
+  const head = `偏向简单题，每次 ${n} 道：一百个估计平均 ${pct1(s.mean)}，整体偏高。区间平均半宽 ${pts(s.half)} 个百分点，100 个里 ${s.covered} 个盖住真实正确率 ${truth}。${warn(s)}`
   if (s.covered >= 80) return { tone: "warn", text: `${head}题少时区间宽，偏差藏在里面。把题数拉大看看。` }
-  return { tone: "bad", text: `${head}题越多，区间越窄，越稳地错过：加题救不回来。` }
+  return { tone: "bad", text: `${head}题越多，区间平均越窄，越集中到偏高的位置，越难盖住：加题救不回来。` }
 }
 
 function Rows({ rows }: { rows: Interval[] }) {
@@ -85,7 +90,7 @@ export function IntervalsLab() {
   const [sampling, setSampling] = React.useState<Sampling>("random")
   const [b, setB] = React.useState(0)
   const s = summary(b, n, sampling)
-  const nt = note(n, sampling, s)
+  const nt = note(n, sampling, s, b)
   const idx = Math.max(0, INTERVAL_N_STEPS.indexOf(n as (typeof INTERVAL_N_STEPS)[number]))
   const reset = () => {
     setN(DEFAULT_N)
@@ -100,14 +105,14 @@ export function IntervalsLab() {
       actions={
         <Source
           kind="live"
-          detail={`题库是设定出来的：简单题、难题各占一半，模型答对的机会是 ${pct(POOL.easyP)} 和 ${pct(POOL.hardP)}，所以真实正确率是 ${pct(TRUE_P)}。随机抽时每道题答对的机会是 ${pct(rightChance("random"))}；偏向简单题时简单题占 ${pct(LEAN_EASY_SHARE)}，答对的机会变成 ${pct(rightChance("easy"))}。每次考试答对几道按二项分布在你的浏览器里当场抽（种子 ${SEED}，和上一个实验是同一批考试），区间只用这一次考试的结果算：正确率 ± 1.96 × √(正确率 × 错误率 ÷ 题数)。`}
+          detail={`题库是设定出来的：简单题、难题各占一半，模型答对的机会是 ${pct(POOL.easyP)} 和 ${pct(POOL.hardP)}，所以真实正确率是 ${pct(TRUE_P)}。随机抽时每道题答对的机会是 ${pct(rightChance("random"))}；偏向简单题时简单题占 ${pct(LEAN_EASY_SHARE)}，答对的机会变成 ${pct(rightChance("easy"))}。每次考试答对几道按二项分布在你的浏览器里当场抽（种子 ${SEED}，和上一个实验共用同一组随机数：两边设置相同时，同编号的考试就是同一场）。第 1 批是挑来演示的：试过几个种子，选了 100 道时正好 95 个盖住的一批，别的批各不相同。区间只用这一次考试的结果算：正确率 ± 1.96 × √(正确率 × 错误率 ÷ 题数)。`}
         />
       }
     >
       <LabStage>
         <Rows rows={s.rows} />
         <p className="m-0 mt-1 text-caption text-muted-foreground">
-          每一排是一次考试：点是这次的正确率，线是它的 95% 置信区间。<span style={{ color: COVER_C }}>盖住</span>虚线的和<span style={{ color: MISS_C }}>没盖住</span>的分两种颜色（超出画面的部分画到边上）。
+          每一排是一次考试：点是这次的正确率，线是它的 95% 置信区间（近似画法）。<span style={{ color: COVER_C }}>盖住</span>虚线的和<span style={{ color: MISS_C }}>没盖住</span>的分两种颜色（超出画面的部分画到边上）。
         </p>
       </LabStage>
       <LabControls columns={2}>
@@ -123,7 +128,7 @@ export function IntervalsLab() {
       </LabControls>
       <LabReadouts>
         <Readout label="盖住真实正确率" value={`${s.covered} / 100`} color={COVER_C} />
-        <Readout label="区间平均宽" value={`±${pts(s.half)} 个百分点`} />
+        <Readout label="区间平均半宽" value={`${pts(s.half)} 个百分点`} sub="往两边各伸这么远" />
         <Readout label="一百个估计的平均" value={pct1(s.mean)} color={EST_C} sub={`真实正确率 ${pct(TRUE_P)}`} />
       </LabReadouts>
       <LabNote tone={nt.tone}>{nt.text}</LabNote>

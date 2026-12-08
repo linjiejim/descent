@@ -13,7 +13,7 @@ import { DEFAULT_N, EXAMS, N_STEPS, P_RANGE, SEED, TRUE_P, examCount, histogram,
 
 export const LAB_TITLE = "同一个模型，考一千次"
 export const N_LABEL = "每次考几道题"
-export const P_LABEL = "真实正确率（只有模拟里知道）"
+export const P_LABEL = "模拟设定的真实正确率"
 export const NEXT_LABEL = "换一次考试看看"
 
 /** Colours, shared with the second experiment and the film. */
@@ -98,14 +98,14 @@ export function SpreadLab() {
       actions={
         <Source
           kind="live"
-          detail={`题库是设定出来的：真实正确率由滑条定（打开时是 ${pct(TRUE_P)}），题多到可以当成考不完，所以随机抽的每道题答对的机会都是它、互不相关。每次考试答对几道，按二项分布在你的浏览器里当场抽（一次考试一个带种子的随机数，种子 ${SEED}）；一千次考试的分布、标准差和标准误都是当场算的。`}
+          detail={`题库是设定出来的：真实正确率由滑条定（打开时是 ${pct(TRUE_P)}），题多到可以当成考不完，所以随机抽的每道题答对的机会都是它，各题相互独立。每次考试答对几道，按二项分布在你的浏览器里当场抽（一次考试一个带种子的伪随机数，种子 ${SEED}；把各场考试当成互相独立，是这个模拟的设定）；一千次考试的分布、标准差和标准误都是当场算的。`}
         />
       }
     >
       <LabStage>
         <Hill n={n} p={p} which={which} />
         <p className="m-0 mt-1 text-caption text-muted-foreground">
-          蓝色柱子：一千次考试的正确率各落在哪；浅色带：真实正确率 ±1 个标准误；<span style={{ color: THIS_C }}>▲</span> 这一次考试
+          蓝色柱子：柱越高，落在这里的考试越多；浅色带：真实正确率两边各 1 个标准误；<span style={{ color: THIS_C }}>▲</span> 这一次考试
         </p>
       </LabStage>
       <LabControls columns={2}>
@@ -121,7 +121,7 @@ export function SpreadLab() {
         <Readout label="这一次答对" value={`${right} / ${n}（${pct(mine)}）`} color={THIS_C} sub={`第 ${which + 1} 次考试`} />
         <Readout label="实测：一千个估计散开多少" value={`${pts(s.sd)} 个百分点`} color={EST_C} sub="它们的标准差" />
         <Readout label="标准误（算式）" value={`${pts(s.se)} 个百分点`} color={SE_C} sub="√(真实正确率 × 错误率 ÷ 题数)" />
-        <Readout label="只用这一次算" value={`${pts(standardError(mine, n))} 个百分点`} color={THIS_C} sub="把这一次的正确率代进算式" />
+        <Readout label="只用这一次算" value={`${pts(standardError(mine, n))} 个百分点`} color={THIS_C} sub={right === 0 || right === n ? "代进算式，得 0：全对或全错时不能当真" : "把这一次的正确率代进算式"} />
       </LabReadouts>
       <LabNote>{note(n, p)}</LabNote>
     </Lab>

@@ -29,8 +29,9 @@ import timing from "./timing.json"
  *   a small table on the left fills as the hill narrows: every exam slides from its 100-question estimate to its
  *   400-question one (题数 under the root flashes) → 2.3 → on to 1600, 1.1 → the formula: 题数 flashes, a chip
  *   「题库有多大」 comes up against it and is struck out.
- * 4 置信区间                  carried by exam 0: the hill folds back to 100 questions and fades round exam 0's dot
- *   while the axis narrows to the left; the dot rises and grows its interval, ±1 standard error, then ±1.96 →
+ * 4 置信区间                  carried by exam 0: the hill folds back to 100 questions, its band widens to ±1.96 standard
+ *   errors (中间约 95%, 钟形) → the hill fades round exam 0's dot while the axis narrows to the left; the dot rises and
+ *   grows its interval, ±1 standard error, then ±1.96 →
  *   95% 置信区间 (Term), 74% ± 8.6, 65.4% to 82.6% → the interval drops into the top row of a stack of the hundred
  *   exams' intervals; they colour by whether they cover 70% → 95 / 5 on the right → all but exam 0 fade and the
  *   true accuracy turns into a question mark.
@@ -72,7 +73,7 @@ const STACKS = {
 
 /** For the tests: what the picture shows next to what the narration says. */
 export const FILM_NUMBERS = {
-  exam0: { right: EXAM0.right, n: N0, est: pct(EXAM0.est), seOwn: pts(EXAM0.se), half: pts(Z95 * EXAM0.se), lo: pct1(EXAM0.lo), hi: pct1(EXAM0.hi) },
+  exam0: { right: EXAM0.right, n: N0, est: pct(EXAM0.est), seOwn: pts(EXAM0.se), seRaw: EXAM0.se.toFixed(3), half: pts(Z95 * EXAM0.se), lo: pct1(EXAM0.lo), hi: pct1(EXAM0.hi) },
   otherExams: GRID_EXAMS.slice(1).map((e) => e.right),
   truth: pct(TRUE_P),
   se: { 100: pts(se(100)), 400: pts(se(400)), 1600: pts(se(1600)) },
@@ -106,7 +107,7 @@ export function hillAt(t: number, b: Beats, still = false): { from: number; to: 
   const steps: { at: number; dur: number; to: number }[] = [
     { at: b.q400 - 0.2, dur: 1.4, to: 400 },
     { at: b.halfAgain - 0.2, dur: 1.2, to: 1600 },
-    { at: b.ci - 0.2, dur: 1.2, to: 100 },
+    { at: b.bell - 0.2, dur: 1.2, to: 100 },
   ]
   let from: number = HILL_NS[0]
   for (const s of steps) {
@@ -271,15 +272,17 @@ const STACK_BOTTOM = 44
 const rowY = (k: number) => STACK_TOP + ((k + 0.5) * (STACK_BOTTOM - STACK_TOP)) / 100
 
 /** The hundred intervals at a moment: random, then leaning easy at 100, 400 and 1600 questions (chapter 5). Exported for the tests. */
-export function stackAt(t: number, b: Beats, still = false): { rows: Interval[]; n: number; sampling: Sampling } {
+export function stackAt(t: number, b: Beats, still = false): { rows: Interval[]; n: number; sampling: Sampling; settled: { rows: Interval[]; n: number; sampling: Sampling } } {
   const keys: { at: number; dur: number; rows: Interval[]; n: number; sampling: Sampling }[] = [
     { at: b.noUse - 0.3, dur: 1.2, rows: STACKS.easy100, n: 100, sampling: "easy" },
     { at: b.narrower - 0.3, dur: 1.2, rows: STACKS.easy400, n: 400, sampling: "easy" },
-    { at: b.miss, dur: 1.4, rows: STACKS.easy1600, n: 1600, sampling: "easy" },
+    { at: b.inSim - 0.2, dur: 1.2, rows: STACKS.easy1600, n: 1600, sampling: "easy" },
   ]
   let rows = STACKS.random
   let n = 100
   let sampling: Sampling = "random"
+  // the last picture that has come to rest: the count and the title follow it, not the rows halfway between two
+  let settled: { rows: Interval[]; n: number; sampling: Sampling } = { rows, n, sampling }
   for (const key of keys) {
     const k = move(t, key.at, key.dur, still)
     if (k <= 0) break
@@ -287,6 +290,7 @@ export function stackAt(t: number, b: Beats, still = false): { rows: Interval[];
       rows = key.rows
       n = key.n
       sampling = key.sampling
+      settled = { rows, n, sampling }
       continue
     }
     rows = rows.map((r, i) => {
@@ -299,7 +303,7 @@ export function stackAt(t: number, b: Beats, still = false): { rows: Interval[];
     sampling = key.sampling
     break
   }
-  return { rows, n, sampling }
+  return { rows, n, sampling, settled }
 }
 
 function Stack({ ax, rows, o, grow, colour, dim, top = STACK_TOP, bottom = STACK_BOTTOM, width = 0.24 }: { ax: Axis; rows: Interval[]; o: number; grow: (k: number) => number; colour: number; dim?: (k: number) => number; top?: number; bottom?: number; width?: number }) {
@@ -318,6 +322,8 @@ function Stack({ ax, rows, o, grow, colour, dim, top = STACK_TOP, bottom = STACK
           <g key={r.i} opacity={(dim ? dim(k) : 1) * Math.min(1, g * 2)}>
             <path d={`M${fx(x1)} ${fx(y(k))}H${fx(Math.max(x2, x1 + 0.2))}`} stroke={c} strokeWidth={width} strokeLinecap="round" opacity={r.covers ? 0.75 : 1} />
             <circle cx={fx(cx)} cy={fx(y(k))} r={width * 1.3} stroke="none" fill={c} />
+            {r.lo < LO - 1e-9 && <path d={`M${fx(X(ax, LO) + 0.45)} ${fx(y(k) - 0.4)}l-0.45 0.4l0.45 0.4`} stroke={c} strokeWidth={width * 0.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />}
+            {r.hi > HI + 1e-9 && <path d={`M${fx(X(ax, HI) - 0.45)} ${fx(y(k) - 0.4)}l0.45 0.4l-0.45 0.4`} stroke={c} strokeWidth={width * 0.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />}
           </g>
         )
       })}
@@ -327,7 +333,9 @@ function Stack({ ax, rows, o, grow, colour, dim, top = STACK_TOP, bottom = STACK
 
 // ── the stage ────────────────────────────────────────────────────────────────
 /** Chapter 5's pool takes the stack's place (and the axis's) while it sorts itself and the draw leans. */
-const poolPhase = (t: number, b: Beats) => during(t, b.tilt - 0.4, b.noUse - 0.6, 0.6, 0.6)
+const poolPhase = (t: number, b: Beats) => during(t, b.tilt - 0.4, b.noUse - 0.9, 0.6, 0.5)
+/** The stack and the axis wait until the pool has gone (one picture at a time, no cross-fade over the same ground). */
+const poolHold = (t: number, b: Beats) => Math.max(during(t, b.tilt - 1.2, b.noUse - 0.3, 0.5, 0.4), poolPhase(t, b))
 
 interface Scene extends StageProps {
   ax: Axis
@@ -343,7 +351,7 @@ function Stage({ t, b, still }: StageProps) {
   return (
     <>
       <ChapterOne {...s} />
-      <AxisLine ax={s.ax} o={enter(t, b.thousand - 0.2, 0.5) * (1 - enter(t, b.todo1 - 0.8, 0.5)) * (1 - poolPhase(t, b))} />
+      <AxisLine ax={s.ax} o={enter(t, b.thousand - 0.2, 0.5) * (1 - enter(t, b.todo1 - 0.8, 0.5)) * (1 - poolHold(t, b))} />
       <HillScene {...s} />
       <StackScene {...s} />
       <ChapterFive {...s} />
@@ -403,7 +411,7 @@ function ChapterOne({ t, b, still }: Scene) {
               <g key={k} opacity={appear}>
                 <rect x={fx(x)} y={fx(y)} width={fx(G_CELL * (step / G_STEP))} height={fx(G_CELL * (step / G_STEP))} rx={0.3} fill="none" stroke={MUTED} strokeWidth={0.14} opacity={1 - fold} />
                 {(before || fly >= 1) && <rect x={fx(px)} y={fx(py)} width={fx(size)} height={fx(size)} rx={0.3} stroke="none" fill={EST_C} opacity={lit * (before ? 1 - emptied : 1)} />}
-                {!before && fly < 1 && <rect x={fx(px)} y={fx(py)} width={fx(size)} height={fx(size)} rx={0.3} fill={right ? EST_C : "none"} stroke={right ? "none" : MUTED} strokeWidth={0.14} opacity={Math.min(1, fly * 4) * (fly > 0 ? 1 : 0)} />}
+                {!before && fly < 1 && <rect x={fx(px)} y={fx(py)} width={fx(size)} height={fx(size)} rx={0.3} fill="none" stroke={MUTED} strokeWidth={0.14} opacity={Math.min(1, fly * 4) * (fly > 0 ? 1 : 0)} />}
               </g>
             )
           })}
@@ -429,6 +437,9 @@ function ChapterOne({ t, b, still }: Scene) {
       <T x={25} y={48.5} size={2.6} color={MUTED} o={during(t, b.endless, b.sample, 0.4, 0.4)}>
         多到考不完
       </T>
+      <T x={25} y={48.5} size={2.4} color={MUTED} o={during(t, b.sample, b.newBatch - 0.3, 0.4, 0.4)}>
+        题库的一角 · 抽样示意
+      </T>
       <Term x={25} y={10} word="总体" gloss="想知道的那一整类" size={4} o={during(t, b.popWord, b.newBatch - 0.3)} scale={lerp(1.15, 1, spring(t, b.popWord))} />
       {/* 样本 */}
       <Term x={63} y={10} word="样本" gloss="抽出来、真正考了的" size={4} o={during(t, b.sampleWord, b.newBatch - 0.3)} scale={lerp(1.15, 1, spring(t, b.sampleWord))} />
@@ -445,7 +456,7 @@ function ChapterOne({ t, b, still }: Scene) {
         真实正确率 <span style={{ color: EST_C }}>{pct(TRUE_P)}</span>
       </T>
       <T x={25} y={48.5} size={2.6} color={MUTED} o={during(t, b.sim, b.thousand - 0.3)}>
-        只有模拟里知道
+        模拟里设定的
       </T>
     </>
   )
@@ -458,9 +469,11 @@ function HillScene({ t, b, still, ax }: Scene) {
   const m = 1 + (EXAMS - 1) * move(t, b.thousand + 0.5, Math.max(1, b.pile - b.thousand), still) ** 1.6
   // the hill fades round exam 0 for 「这一次」 and as chapter 4 takes exam 0 out of it
   const dimOnce = during(t, b.onlyOnce, b.more - 0.2, 0.5, 0.5)
-  const o = enter(t, b.thousand, 0.5) * (1 - enter(t, b.ci + 1.0, 0.8))
-  const band = bandSe(hill)
-  const bandO = enter(t, b.howFar, 0.5) * (1 - enter(t, b.ci + 0.6, 0.6))
+  const o = enter(t, b.thousand, 0.5) * (1 - enter(t, b.range - 0.3, 0.8))
+  // the band is ±1 standard error; for 「中间约 95%」 it widens to ±1.96
+  const wide = move(t, b.mid95 - 0.3, 0.8, still)
+  const band = bandSe(hill) * (1 + (Z95 - 1) * wide)
+  const bandO = enter(t, b.howFar, 0.5) * (1 - enter(t, b.range - 0.5, 0.6))
   const bandPulse = pulse(t, b.seWord, 1.0)
   const lit = (lo: number) => {
     const mid = lo + 0.005
@@ -471,17 +484,17 @@ function HillScene({ t, b, still, ax }: Scene) {
   const truthO = enter(t, b.thousand, 0.5) * (1 - enter(t, b.todo1 - 0.8, 0.5)) * (1 - during(t, b.notKnown - 0.3, b.luck, 0.5, 0.5))
   const n = hill.k > 0.5 ? hill.to : hill.from
   // exam 0's own mark under the axis
-  const thisO = during(t, b.onlyOnce, b.more - 0.2) + enter(t, b.ci + 0.4, 0.4)
+  const thisO = during(t, b.onlyOnce, b.more - 0.2) + enter(t, b.bell + 0.4, 0.4)
   const HILL_H = 27
   return (
     <>
       <Svg>
         <rect x={fx(X(ax, TRUE_P - band))} y={AXIS_Y - HILL_H - 2} width={fx(X(ax, TRUE_P + band) - X(ax, TRUE_P - band))} height={HILL_H + 2} stroke="none" fill={SE_C} opacity={bandO * (0.18 + 0.2 * bandPulse)} />
         <Hill ax={ax} hill={hill} m={m} base={AXIS_Y} h={HILL_H} o={o * (1 - 0.75 * dimOnce)} lit={lit} />
-        <path d={`M${fx(X(ax, TRUE_P))} ${AXIS_Y}V${t < b.ci ? 11.5 : 7.5}`} stroke={TRUTH_C} strokeWidth={0.2} strokeDasharray="0.7 0.5" opacity={truthO} />
-        <path d={`M${fx(X(ax, EXAM0.est))} ${AXIS_Y + 0.4}l-0.9 1.6h1.8z`} stroke="none" fill={THIS_C} opacity={Math.min(1, thisO) * (1 - enter(t, b.ci + 1.2, 0.4))} />
+        <path d={`M${fx(X(ax, TRUE_P))} ${AXIS_Y}V${t < b.range ? 11.5 : 7.5}`} stroke={TRUTH_C} strokeWidth={0.2} strokeDasharray="0.7 0.5" opacity={truthO} />
+        <path d={`M${fx(X(ax, EXAM0.est))} ${AXIS_Y + 0.4}l-0.9 1.6h1.8z`} stroke="none" fill={THIS_C} opacity={Math.min(1, thisO) * (1 - enter(t, b.range + 0.1, 0.4))} />
       </Svg>
-      <T x={X(ax, TRUE_P)} y={9.6} size={2.6} o={truthO * (1 - enter(t, b.ci - 0.3, 0.3))} className="tabular">
+      <T x={X(ax, TRUE_P)} y={9.6} size={2.6} o={truthO * (1 - enter(t, b.range - 0.3, 0.3))} className="tabular">
         真实正确率 {pct(TRUE_P)}
       </T>
       <T x={76} y={14} size={2.8} color={MUTED} o={during(t, b.thousand + 0.2, b.howFar - 0.2)} className="tabular">
@@ -491,6 +504,12 @@ function HillScene({ t, b, still, ax }: Scene) {
         一座山
       </T>
       <Term x={20} y={18} word="标准误" gloss="估计一般散开多少" color={SE_C} size={4} o={during(t, b.seWord, b.more - 0.4)} scale={lerp(1.15, 1, spring(t, b.seWord))} />
+      <T x={X(ax, TRUE_P)} y={14.5} size={2.4} color={SE_C} o={during(t, b.howFar, b.formula) * (1 - wide)} className="tabular">
+        {pct(TRUE_P)}两边各 1 个标准误
+      </T>
+      <T x={X(ax, TRUE_P)} y={14.5} size={2.6} weight={600} o={during(t, b.mid95 - 0.1, b.range - 0.4)} className="tabular">
+        中间约 95%
+      </T>
       <Formula t={t} b={b} />
       <SeTable t={t} b={b} n={n} />
       <T x={X(ax, EXAM0.est)} y={AXIS_Y + 6.2} size={2.6} weight={600} color={THIS_C} o={during(t, b.onlyOnce + 0.3, b.more - 0.2)} className="tabular">
@@ -502,13 +521,16 @@ function HillScene({ t, b, still, ax }: Scene) {
 
 /** The formula on the right, chapters 2 and 3. */
 function Formula({ t, b }: Pick<Scene, "t" | "b">) {
-  const o = during(t, b.formula - 0.2, b.ci - 0.3)
+  const o = during(t, b.formula - 0.2, b.bell - 0.3)
   if (o <= 0.002) return null
   const piece = (at: number) => ({ opacity: enter(t, at - 0.15, 0.3) })
   const nFlash = Math.max(pulse(t, b.under, 1.2), pulse(t, b.noPool, 1.2))
   const X0 = 78
   return (
     <>
+      <T x={X0} y={9.5} size={2.4} color={MUTED} o={o * enter(t, b.indep - 0.1, 0.4)}>
+        每道题随机、独立地抽
+      </T>
       <T x={X0} y={13} size={2.8} weight={600} o={o} className="tabular">
         <span style={piece(b.root)}>√(</span>
         <span style={piece(b.rate)}>正确率</span>
@@ -525,23 +547,29 @@ function Formula({ t, b }: Pick<Scene, "t" | "b">) {
       <T x={X0} y={24} size={3.4} weight={600} color={SE_C} o={o * enter(t, b.se46 - 0.1, 0.4) * (1 - enter(t, b.more - 0.2, 0.4))} className="tabular" scale={lerp(1.25, 1, spring(t, b.se46))}>
         = {FILM_NUMBERS.se[100]} 个百分点
       </T>
-      <T x={X0} y={30} size={2.6} color={THIS_C} o={o * during(t, b.plug74 - 0.2, b.more - 0.2)} className="tabular">
-        √({EXAM0.est} × {Math.round((1 - EXAM0.est) * 100) / 100} ÷ {N0}) ≈ <span style={{ fontWeight: 600 }}>{FILM_NUMBERS.exam0.seOwn}</span>
+      <T x={19} y={36} size={2.4} color={MUTED} o={o * during(t, b.ppWord, b.more - 0.2)} className="tabular">
+        70% 到 74%，差 4 个百分点
       </T>
-      <T x={X0} y={34.5} size={2.6} color={MUTED} o={o * during(t, b.close, b.more - 0.2)}>
-        和 {FILM_NUMBERS.se[100]} 相去不远
+      <T x={X0} y={30} size={2.6} color={THIS_C} o={o * during(t, b.plug74 - 0.2, b.more - 0.2)} className="tabular">
+        √({EXAM0.est} × {Math.round((1 - EXAM0.est) * 100) / 100} ÷ {N0}) ≈ {FILM_NUMBERS.exam0.seRaw}
+      </T>
+      <T x={X0} y={34.5} size={2.6} color={THIS_C} o={o * during(t, b.plug74 - 0.2, b.more - 0.2)} className="tabular">
+        即 <span style={{ fontWeight: 600 }}>{FILM_NUMBERS.exam0.seOwn} 个百分点</span>
+      </T>
+      <T x={X0} y={39} size={2.6} color={MUTED} o={o * during(t, b.close, b.more - 0.2)}>
+        和 {FILM_NUMBERS.se[100]} 个百分点相去不远
       </T>
       {/* 3: what the formula leaves out */}
-      <T x={X0} y={21} size={2.8} weight={600} o={o * during(t, b.noPool, b.ci - 0.3)}>
+      <T x={X0} y={21} size={2.8} weight={600} o={o * during(t, b.noPool, b.bell - 0.3)}>
         <span style={{ textDecoration: "line-through", textDecorationThickness: "0.12em" }}>题库有多大</span>
       </T>
-      <T x={X0} y={26.5} size={2.6} color={MUTED} o={o * during(t, b.noPool + 0.3, b.ci - 0.3)}>
+      <T x={X0} y={26.5} size={2.6} color={MUTED} o={o * during(t, b.noPool + 0.3, b.bell - 0.3)}>
         算式里只有正确率和题数
       </T>
-      <T x={X0} y={31.5} size={2.6} color={MUTED} o={o * during(t, b.bigger, b.ci - 0.3)}>
+      <T x={X0} y={31.5} size={2.6} color={MUTED} o={o * during(t, b.bigger, b.bell - 0.3)}>
         题库比样本大得多时
       </T>
-      <T x={X0} y={35.5} size={2.6} color={MUTED} o={o * during(t, b.same, b.ci - 0.3)}>
+      <T x={X0} y={35.5} size={2.6} color={MUTED} o={o * during(t, b.same, b.bell - 0.3)}>
         几乎不起作用
       </T>
     </>
@@ -550,7 +578,7 @@ function Formula({ t, b }: Pick<Scene, "t" | "b">) {
 
 /** Chapter 3's table on the left: questions per exam and the standard error, a row each time the hill narrows. */
 function SeTable({ t, b, n }: Pick<Scene, "t" | "b"> & { n: number }) {
-  const o = during(t, b.moreQ, b.ci - 0.2)
+  const o = during(t, b.moreQ, b.bell - 0.2)
   if (o <= 0.002) return null
   const rows = [
     { n: 100, at: b.moreQ + 0.2 },
@@ -578,7 +606,7 @@ function SeTable({ t, b, n }: Pick<Scene, "t" | "b"> & { n: number }) {
           </React.Fragment>
         )
       })}
-      <T x={18} y={37} size={2.6} color={MUTED} o={o * during(t, b.times4, b.ci - 0.2)}>
+      <T x={18} y={37} size={2.6} color={MUTED} o={o * during(t, b.times4, b.bell - 0.2)}>
         题数 ×4，标准误 ÷2
       </T>
     </>
@@ -587,34 +615,36 @@ function SeTable({ t, b, n }: Pick<Scene, "t" | "b"> & { n: number }) {
 
 // ── 4 置信区间 (and the stack into chapter 5) ──────────────────────────────────
 function StackScene({ t, b, still, ax }: Scene) {
-  if (t < b.ci - 0.5 || t > b.todo1 + 0.5) return null
+  if (t < b.bell - 0.5 || t > b.todo1 + 0.5) return null
   const out = 1 - enter(t, b.todo1 - 0.6, 0.5)
   // the single interval: exam 0's dot rises out of the hill, grows ±1 standard error, then ±1.96
-  const rise = move(t, b.ci + 1.2, 0.9, still)
+  const rise = move(t, b.range - 0.2, 0.9, still)
   const one = move(t, b.both, 0.8, still)
   const full = move(t, b.z196 - 0.1, 0.8, still)
   const halfNow = lerp(0, EXAM0.se, one) + (Z95 - 1) * EXAM0.se * full
   // into the top row of the stack
   const toRow = move(t, b.method, 1.0, still)
   const y0 = lerp(lerp(AXIS_Y, 28, rise), rowY(0), toRow)
-  const singleO = enter(t, b.ci + 1.2, 0.3) * (1 - enter(t, b.method + 0.9, 0.2))
+  const singleO = enter(t, b.range - 0.2, 0.3) * (1 - enter(t, b.method + 0.9, 0.2))
   const x = X(ax, EXAM0.est)
   const xl = X(ax, EXAM0.est - halfNow)
   const xr = X(ax, EXAM0.est + halfNow)
   // the stack: rows come in for 「反复随机抽样」, colour at 「盖住真实正确率」
   const st = stackAt(t, b, still)
   const growAt = (k: number) => (k === 0 ? b.method + 0.9 : b.repeat + (k / 100) * 1.6)
-  const colour = move(t, b.cover - 0.2, 0.6, still)
-  const stackO = enter(t, b.method + 0.9, 0.2) * (1 - poolPhase(t, b)) * out
+  // green and red from 「盖住真实正确率」 until it is one interval in your hand (no colour then: you can't tell); back with the pool's departure
+  const colour = Math.max(move(t, b.cover - 0.2, 0.6, still) * (1 - move(t, b.single - 0.3, 0.4, still)), move(t, b.noUse - 0.4, 0.3, still))
+  const stackO = enter(t, b.method + 0.9, 0.2) * (1 - poolHold(t, b)) * out
   const dimOthers = during(t, b.single - 0.4, b.luck, 0.5, 0.5)
   const missFlash = pulse(t, b.miss5, 1.2)
-  const covered = coverage(st.rows)
-  const counterO = (during(t, b.hit95 - 0.3, b.single - 0.4) + during(t, b.noUse - 0.2, b.todo1 - 0.6)) * out
-  const truthO = enter(t, b.ci + 1.0, 0.5) * (1 - during(t, b.notKnown - 0.3, b.luck, 0.5, 0.5)) * (1 - poolPhase(t, b)) * out
+  const covered = coverage(st.settled.rows)
+  const clamped = st.rows.some((r) => r.lo < LO - 1e-9 || r.hi > HI + 1e-9)
+  const counterO = (during(t, b.hit95 + 0.1, b.single - 0.4) + during(t, b.noUse - 0.2, b.todo1 - 0.6)) * out
+  const truthO = enter(t, b.range + 0.2, 0.5) * (1 - during(t, b.single - 0.3, b.luck, 0.4, 0.5)) * (1 - poolHold(t, b)) * out
   return (
     <>
       <Svg>
-        <path d={`M${fx(X(ax, TRUE_P))} ${AXIS_Y}V${STACK_TOP - 1.5}`} stroke={TRUTH_C} strokeWidth={0.2} strokeDasharray="0.7 0.5" opacity={t > b.ci + 1.4 ? truthO : 0} />
+        <path d={`M${fx(X(ax, TRUE_P))} ${AXIS_Y}V${STACK_TOP - 1.5}`} stroke={TRUTH_C} strokeWidth={0.2} strokeDasharray="0.7 0.5" opacity={t > b.range + 0.4 ? truthO : 0} />
         {/* the single interval */}
         <g opacity={singleO}>
           <path d={`M${fx(xl)} ${fx(y0)}H${fx(xr)}`} stroke={THIS_C} strokeWidth={lerp(1.2, 0.24, toRow)} strokeLinecap="round" />
@@ -636,13 +666,10 @@ function StackScene({ t, b, still, ax }: Scene) {
       </Svg>
       {/* the single interval's labels */}
       <T x={x} y={y0 - 3.4} size={3} weight={600} color={THIS_C} o={singleO * during(t, b.this74 - 0.1, b.method)} className="tabular">
-        {FILM_NUMBERS.exam0.est} ± {FILM_NUMBERS.exam0.half}
+        {FILM_NUMBERS.exam0.est} ± {FILM_NUMBERS.exam0.half} 个百分点
       </T>
       <T x={(x + xr) / 2} y={y0 + 3.2} size={2.4} color={MUTED} o={singleO * during(t, b.both + 0.4, b.ciWord - 0.2)} className="tabular">
         {full > 0.5 ? "1.96 个标准误" : "1 个标准误"}
-      </T>
-      <T x={(x + xl) / 2} y={y0 + 3.2} size={2.4} color={MUTED} o={singleO * during(t, b.two, b.ciWord - 0.2)}>
-        约 2 个
       </T>
       <T x={xl} y={y0 + 3.4} size={2.8} weight={600} o={singleO * during(t, b.lo - 0.1, b.method)} className="tabular">
         {FILM_NUMBERS.exam0.lo}
@@ -651,10 +678,10 @@ function StackScene({ t, b, still, ax }: Scene) {
         {FILM_NUMBERS.exam0.hi}
       </T>
       <Term x={58} y={15} word="95% 置信区间" gloss="估计 ± 1.96 个标准误" color={THIS_C} size={4} o={during(t, b.ciWord, b.method)} scale={lerp(1.15, 1, spring(t, b.ciWord))} />
-      <T x={X(ax, TRUE_P)} y={STACK_TOP - 3.2} size={2.6} o={t > b.ci + 1.4 ? truthO * (1 - during(t, b.notKnown - 0.3, b.luck, 0.3, 0.5)) : 0} className="tabular">
+      <T x={X(ax, TRUE_P)} y={STACK_TOP - 3.2} size={2.6} o={t > b.range + 0.4 ? truthO * (1 - during(t, b.single - 0.3, b.luck, 0.3, 0.5)) : 0} className="tabular">
         真实正确率 {pct(TRUE_P)}
       </T>
-      <T x={X(ax, TRUE_P)} y={5.8} size={3} weight={600} o={during(t, b.notKnown - 0.3, b.luck, 0.5, 0.5)}>
+      <T x={X(ax, TRUE_P)} y={5.8} size={3} weight={600} o={during(t, b.single - 0.3, b.luck, 0.5, 0.5)}>
         真实正确率：？
       </T>
       {/* the right column */}
@@ -668,7 +695,19 @@ function StackScene({ t, b, still, ax }: Scene) {
         长远看约 95% 盖住
       </T>
       <T x={86} y={19.5} size={2.6} color={MUTED} o={counterO}>
-        {st.sampling === "random" ? `随机抽 · 每次 ${st.n} 道` : `${SAMPLING_LABEL.easy} · ${st.n} 道`}
+        {st.settled.sampling === "random" ? `随机抽 · 每次 ${st.settled.n} 道` : `${SAMPLING_LABEL.easy} · ${st.settled.n} 道`}
+      </T>
+      <T x={86} y={54} size={2.2} color={MUTED} o={counterO}>
+        本批模拟
+      </T>
+      <T x={86} y={47.5} size={2.2} color={MUTED} o={during(t, b.hit95 - 0.3, b.single - 0.4) * out}>
+        挑来演示的一批
+      </T>
+      <T x={86} y={50.5} size={2.2} color={MUTED} o={during(t, b.hit95 - 0.3, b.single - 0.4) * out}>
+        别的批各不相同
+      </T>
+      <T x={40} y={53.5} size={2.2} color={MUTED} o={enter(t, b.cover, 0.4) * (clamped ? 1 : 0) * (1 - poolHold(t, b)) * out}>
+        小箭头：线伸出了轴，只画到轴边
       </T>
       <T x={86} y={26.5} size={6} weight={600} color={COVER_C} o={counterO} className="tabular" scale={lerp(1.2, 1, spring(t, b.hit95))}>
         {covered}
@@ -697,8 +736,11 @@ function ChapterFive({ t, b, still }: Scene) {
   if (t < b.luck - 0.5 || t > b.todo1 + 0.5) return null
   const pool = poolPhase(t, b)
   const sort = move(t, b.easyHard, 1.4, still)
-  const bar = during(t, b.lean - 0.3, b.noUse - 0.6)
-  const share = lerp(POOL.easyShare, LEAN_EASY_SHARE, move(t, b.lean, 0.8, still))
+  const bar = during(t, b.lean - 0.3, b.noUse - 1.0)
+  const leanK = move(t, b.lean, 0.8, still)
+  const share = lerp(POOL.easyShare, LEAN_EASY_SHARE, leanK)
+  // the number waits for the bar to stop: 50% until halfway, then 65%, dimmed while it moves
+  const shareO = clamp01(Math.abs(2 * leanK - 1) * 1.6)
   const out = 1 - enter(t, b.todo1 - 0.6, 0.5)
   const easyX = P_X0 + 6 * P_GAP
   const hardX = P_X0 + 19 * P_GAP + 1.4
@@ -718,9 +760,9 @@ function ChapterFive({ t, b, still }: Scene) {
       <T x={86} y={15} size={2.8} weight={600} o={during(t, b.chance, b.biasWord - 0.2) * out}>
         抽到哪些题的运气
       </T>
-      <Term x={86} y={11} word="抽样偏差" gloss="抽题本身就偏了" color={MISS_C} size={3.8} o={during(t, b.biasWord, b.todo1 - 0.6)} scale={lerp(1.15, 1, spring(t, b.biasWord))} />
+      <Term x={86} y={11} word="抽样偏差" gloss="抽到的机会和答对有关" color={MISS_C} size={3.8} o={during(t, b.biasWord, b.todo1 - 0.6)} scale={lerp(1.15, 1, spring(t, b.biasWord))} />
       <T x={86} y={21} size={2.6} color={MUTED} o={during(t, b.shift, b.tilt - 0.3)}>
-        估计整体偏向一边
+        估计平均偏向一边
       </T>
       {/* the pool's halves */}
       <T x={easyX} y={13.5} size={2.8} weight={600} o={pool * enter(t, b.easyHard + 0.4, 0.4)}>
@@ -729,28 +771,31 @@ function ChapterFive({ t, b, still }: Scene) {
       <T x={hardX} y={13.5} size={2.8} weight={600} o={pool * enter(t, b.easyHard + 0.4, 0.4)}>
         难题
       </T>
-      <T x={easyX} y={47.5} size={2.6} color={EST_C} o={pool * enter(t, b.halfHalf, 0.4)} className="tabular">
+      <T x={easyX} y={47.5} size={2.6} color={EST_C} o={pool * enter(t, b.hr, 0.4)} className="tabular">
         答对 {FILM_NUMBERS.pool.easyP}
       </T>
-      <T x={hardX} y={47.5} size={2.6} color={EST_C} o={pool * enter(t, b.halfHalf, 0.4)} className="tabular">
+      <T x={hardX} y={47.5} size={2.6} color={EST_C} o={pool * enter(t, b.hr, 0.4)} className="tabular">
         答对 {FILM_NUMBERS.pool.hardP}
       </T>
       <T x={(easyX + hardX) / 2} y={51.5} size={2.6} color={MUTED} o={pool * enter(t, b.halfHalf, 0.4)}>
         各占一半
       </T>
       <T x={87} y={27.5} size={2.6} color={MUTED} o={bar}>
-        抽到的题
+        抽中简单题的机会
       </T>
-      <T x={77 + 10 * share} y={37.5} size={2.6} weight={600} color={EST_C} o={bar} className="tabular">
-        简单 {pct(share)}
+      <T x={77 + 10 * share} y={37.5} size={2.6} weight={600} color={EST_C} o={bar * shareO} className="tabular">
+        简单 {pct(leanK < 0.5 ? POOL.easyShare : LEAN_EASY_SHARE)}
       </T>
-      <T x={86} y={44} size={2.6} color={MUTED} o={bar * enter(t, b.to76 - 0.3, 0.4)}>
+      <T x={86} y={41.5} size={2.4} color={MUTED} o={bar * enter(t, b.to76 - 0.6, 0.4)}>
         每道题答对的机会
       </T>
-      <T x={86} y={49.5} size={4.4} weight={600} color={MISS_C} o={bar * enter(t, b.to76 - 0.1, 0.4)} className="tabular" scale={lerp(1.25, 1, spring(t, b.to76))}>
+      <T x={86} y={45.5} size={2.1} color={MUTED} o={bar * enter(t, b.to76 - 0.4, 0.4)} className="tabular">
+        {LEAN_EASY_SHARE} × {POOL.easyP} + {Math.round((1 - LEAN_EASY_SHARE) * 100) / 100} × {POOL.hardP}
+      </T>
+      <T x={86} y={51} size={4.4} weight={600} color={MISS_C} o={bar * enter(t, b.to76 - 0.1, 0.4)} className="tabular" scale={lerp(1.25, 1, spring(t, b.to76))}>
         {FILM_NUMBERS.easy.p}
       </T>
-      <T x={86} y={49.5} size={2.8} weight={600} color={MISS_C} o={during(t, b.none, b.todo1 - 0.6)}>
+      <T x={86} y={51} size={2.8} weight={600} color={MISS_C} o={during(t, b.none, b.todo1 - 0.6)}>
         一个都没盖住
       </T>
     </>
@@ -805,6 +850,9 @@ function ChapterSix({ t, b, still }: Scene) {
       </T>
       <T x={6} y={45.5} size={2.5} color={SE_C} o={left * enter(t, b.watchSe - 0.2, 0.4)} anchor="start">
         盯住标准误：题数 ×4 时减到多少
+      </T>
+      <T x={6} y={50} size={2.5} o={left * enter(t, b.toHalf - 0.2, 0.4)} anchor="start">
+        再把「真实正确率」拖向 50%，山变宽
       </T>
       <T x={54} y={11} size={3} weight={600} o={right} anchor="start">
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>

@@ -1,5 +1,5 @@
 import { pct, pct1, pts, pts2 } from "./stat-format"
-import { DEFAULT_N, TRUE_P, Z95, batch, coverage, exactCoverage, exam, rightChance, standardError } from "./statistics"
+import { DEFAULT_N, TRUE_P, Z95, batch, countPmf, coverage, exactCoverage, exam, intervalOf, rightChance, standardError } from "./statistics"
 
 /*
  * Numbers the math/statistics text quotes, computed from the same simulation as the experiments and the film, so the
@@ -16,6 +16,13 @@ export function normalCdf(z: number): number {
 
 /** The finite-population correction √((N − n)/(N − 1)). */
 export const fpc = (pool: number, n: number) => Math.sqrt((pool - n) / (pool - 1))
+
+/** Exactly, from the binomial: how often the ±1.96 interval covers a true accuracy `p` when an exam has n questions (the true accuracy is not always 70%). */
+export function exactCoverageAt(n: number, p: number): number {
+  let s = 0
+  for (let k = 0; k <= n; k++) if (intervalOf(0, k, n, Z95, p).covers) s += countPmf(n, p, k)
+  return s
+}
 
 let cache: Record<string, string> | null = null
 
@@ -50,6 +57,7 @@ function values(): Record<string, string> {
     se400work: `√(${TRUE_P} × ${Math.round((1 - TRUE_P) * 100) / 100} ÷ 400) ≈ ${pts2(se(400))}`,
     exactCov100: pct1(exactCoverage(100)),
     exactCov50: pct1(exactCoverage(50)),
+    waldLow: pct1(exactCoverageAt(200, 0.04)),
     easyP: pct(rightChance("easy")),
     easyCov25: String(coverage(batch(0, 25, "easy"))),
     easyCov100: String(coverage(batch(0, 100, "easy"))),

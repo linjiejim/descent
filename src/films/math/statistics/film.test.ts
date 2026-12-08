@@ -38,7 +38,11 @@ describe("抽样与估计 film: what it says is what it shows", () => {
     expect(FILM_NUMBERS.se[100]).toBe("4.6")
     expect(FILM_NUMBERS.se[100]).toBe(statValue("se100"))
     expect(FILM_NUMBERS.exam0.seOwn).toBe("4.4")
-    expect(line("once").caption).toContain("这一次的 74% 代进去，算出约 4.4")
+    expect(line("once").caption).toContain("这一次的 74% 代进去：约 4.4 个百分点")
+    // 0.0439 is 4.4 percentage points: the screen says both, so the unit is never left off
+    expect(FILM_NUMBERS.exam0.seRaw).toBe("0.044")
+    expect(line("formula").caption).toContain("每道题随机、独立地抽")
+    expect(line("pp").caption).toContain("70 到 74，差 4 个百分点")
   })
 
   it("four times the questions, half the error: 400 → 2.3, then 1600; and the hill is at those counts when they are named", () => {
@@ -46,7 +50,8 @@ describe("抽样与估计 film: what it says is what it shows", () => {
     expect(FILM_NUMBERS.se[400]).toBe("2.3")
     expect(line("four").caption).toContain("考 400 道")
     expect(line("four").caption).toContain("约 2.3 个百分点")
-    expect(line("sixteen").caption).toContain("1600 道")
+    expect(line("four").caption).toContain("真实正确率不变")
+    expect(line("four").caption).toContain("想再减一半，就要 1600 道")
     expect(standardError(TRUE_P, 1600) * 2).toBeCloseTo(standardError(TRUE_P, 400), 12)
     expect(hillAt(b.more, b)).toEqual({ from: 100, to: 100, k: 0 })
     const at = (t: number) => {
@@ -63,8 +68,12 @@ describe("抽样与估计 film: what it says is what it shows", () => {
     expect(FILM_NUMBERS.exam0.half).toBe("8.6")
     expect(FILM_NUMBERS.exam0.lo).toBe("65.4%")
     expect(FILM_NUMBERS.exam0.hi).toBe("82.6%")
-    expect(line("ciTerm").caption).toContain("这一次是 74%，加减 8.6，从 65.4% 到 82.6%")
+    expect(line("ciTerm").caption).toContain("这一次是 74%，加减 8.6 个百分点，从 65.4% 到 82.6%")
+    expect(line("ci").caption).toContain("近似画法")
     expect(line("ci").caption).toContain("1.96 个")
+    // the bell: about 95% of the hill lies within 2 standard errors, said before the interval is drawn
+    expect(line("bell").caption).toContain("中间约 95%")
+    expect(b.bell).toBeLessThan(b.ci)
   })
 
   it("the hundred intervals: 95 cover, 5 miss, as said; the counter shows them at that beat", () => {
@@ -80,11 +89,17 @@ describe("抽样与估计 film: what it says is what it shows", () => {
     expect(line("tilt").text).toContain("各占一半")
     expect(FILM_NUMBERS.easy.share).toBe("65%")
     expect(FILM_NUMBERS.easy.p).toBe("76%")
-    expect(line("tilt").caption).toContain("占了 65%，估计就往 76% 偏")
+    expect(line("tilt").caption).toContain("简单题答对 90%，难题答对一半")
+    expect(line("tilt2").caption).toContain("简单题占了 65%，一道题答对的机会，就成了 76%")
     expect(LEAN_EASY_SHARE * POOL.easyP + (1 - LEAN_EASY_SHARE) * POOL.hardP).toBeCloseTo(0.76, 12)
     expect(FILM_NUMBERS.easy.covered1600).toBe(0)
     expect(line("worse").caption).toContain("1600 道题，100 个区间一个都没盖住")
+    // the count and the title stay with the picture at rest while the intervals move to the next question count
+    const mid = stackAt(b.inSim + 0.4, b)
+    expect(mid.settled.n).toBe(400)
+    expect(coverage(mid.settled.rows)).toBe(FILM_NUMBERS.easy.covered400)
     const end = stackAt(b.none, b)
+    expect(end.settled.n).toBe(1600)
     expect(end.n).toBe(1600)
     expect(end.sampling).toBe("easy")
     expect(coverage(end.rows)).toBe(0)

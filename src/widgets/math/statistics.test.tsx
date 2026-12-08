@@ -273,3 +273,29 @@ describe("the experiments render and survive their controls", () => {
     expect(container.textContent).toContain("第 1 批")
   })
 })
+
+describe("what the experiments and the text say about the edges of the ±1.96 rule", () => {
+  it("a 200-question exam at 4% right (8 expected wrong-way answers, past the textbook's bar of 5) still covers well under 95% of the time", () => {
+    expect(statValue("waldLow")).toBe("89.8%")
+  })
+
+  it("the second experiment counts the exams too lopsided for the rule, and says so in its note", () => {
+    expect(summary(0, 25, "random").thin).toBe(21)
+    expect(summary(0, 25, "easy").thin).toBe(42)
+    expect(intervalNote(25, "random", summary(0, 25, "random")).text).toContain("其中 21 次考试答对或答错的题不到 6 道")
+    expect(intervalNote(100, "random", summary(0, 100, "random"), 0).text).toContain("挑来演示")
+    expect(intervalNote(100, "random", summary(1, 100, "random"), 1).text).not.toContain("挑来演示")
+  })
+
+  it("the first experiment's one-exam standard error says what a 0 means when the exam is all right or all wrong", () => {
+    const { container } = render(<SpreadLab />)
+    const slider = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="range"]'))[1]
+    fireEvent.change(slider, { target: { value: String(P_RANGE.max) } })
+    const first = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="range"]'))[0]
+    fireEvent.change(first, { target: { value: "0" } })
+    // 10 questions at 95%: exam 0 is all right
+    expect(container.textContent).toContain("10 / 10")
+    expect(container.textContent).toContain("全对或全错时不能当真")
+  })
+})
+
