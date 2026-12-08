@@ -10,7 +10,7 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 深了为什么难训, 3 min 42 s (draft timing, not voiced), six chapters. Every bar and curve on screen is the lesson's own:
+ * 深了为什么难训, six chapters. Every bar and curve on screen is the lesson's own:
  * the per-layer sizes are deep-nets.ts's checkup() of a real network, the curves are the three records' recorded losses.
  * The only things that are not measured are the arithmetic of chapter 1 (every layer × 0.9, × 1.1: just a product),
  * the layer boxes and the sketch of the unit row in chapter 4 (marked as sketches), and the in-between frames of
@@ -23,9 +23,9 @@ import timing from "./timing.json"
  *   as the arrow runs (std 0.1: smaller each step back, 梯度消失), then the same bars glide to std 0.5 (bigger each step
  *   back, 梯度爆炸).
  * 3 初始化：管开头     carried by the bar chart, which now shows the output sizes: std glides 0.1 → 0.5 → 0.25 and the bars
- *   follow (real checkups at those three stds); the formula and 0.25 come in over it; the bars dim at 没有这个保证.
+ *   follow (a real checkup at each displayed std); the formula and 0.25 come in over it; the bars dim at 没有这个保证.
  * 4 归一化：管全程     the chart gives way to three boxes (加权求和 → 归一化 → ReLU), the 归一化 box lights up; the row of 32
- *   units under it is 一个点；then the chart returns: std 0.5 plain (growing) glides into std 0.5 normalized (flat at 1);
+ *   units under it is 一个点；then the chart returns: std 0.5 plain (growing) glides into std 0.5 normalized (near 1);
  *   the chart fades into two cards (the old explanation, the 2018 study) and the 层归一化 line.
  * 5 残差连接：改结构    the boxes of one layer (输入 → 改动 → +), the skip path drawn over them, the gradient's way back
  *   under them; then 152 层 and the hypothesis, the three ticks of the degradation problem, and 大小正常 ≠ 训得动.
@@ -60,9 +60,8 @@ const LAYERS = 20
 /** A real checkup of the 20-layer plain net at a std (to the slider's 0.01), cached: the bars that glide between two stds are measured at every std the screen shows. */
 const plainCache = new Map<number, ReturnType<typeof checkup>>()
 const plainCk = (std: number) => {
-  const k = Math.round(std * 100) / 100
-  let c = plainCache.get(k)
-  if (!c) plainCache.set(k, (c = checkup(plain(LAYERS, k))))
+  let c = plainCache.get(std)
+  if (!c) plainCache.set(std, (c = checkup(plain(LAYERS, std))))
   return c
 }
 /** Progress 0 → 1 over [at, at + dur]; with reduced motion (still) it just steps at `at`. */
@@ -182,10 +181,10 @@ function ChapterOne({ t, b, still }: StageProps) {
   const gl = mkGlide(still)
   const pl = mkPulse(still)
   const boxes = Array.from({ length: 7 }, (_, i) => 14 + i * 12)
-  const a = during(t, 0.3, b.compound - 0.2, 0.5, 0.5)
+  const a = during(t, 0.3, b.nine - 0.35, 0.5, 0.5)
   const fwd = gl(t, b.forward - 0.2, 1.4)
   const back = gl(t, b.backward - 0.2, 1.4)
-  const panel = during(t, b.compound - 0.1, b.vanish - 0.5, 0.5, 0.5)
+  const panel = during(t, b.nine - 0.45, b.vanish - 0.5, 0.5, 0.5)
   const pDown = gl(t, b.nine - 0.3, b.tenth - b.nine + 0.4)
   const pUp = gl(t, b.eleven - 0.3, b.seven - b.eleven + 0.6)
   const U = 3.9
@@ -270,9 +269,10 @@ function ChapterTwo({ t, b, still }: StageProps) {
   const draw = gl(t, b.tiny - 0.2, 2.6)
   const toBig = gl(t, b.moreOne - 0.2, 1.4)
   // the bars are a real checkup at the std on screen (0.1 → 0.5, to the slider's 0.01)
-  const std = lerp(0.1, 0.5, toBig)
+  const std = Number(lerp(0.1, 0.5, toBig).toFixed(2))
   const vals = plainCk(std).gradRel
   const atEnd = toBig < 0.02 || toBig > 0.98
+  const footer = t < b.init ? show * enter(t, b.tiny, 0.4) : 0
   return (
     <>
       <RefLine x0={CH_X0} x1={CH_X1} yRef={CH_Y} o={show} />
@@ -287,10 +287,10 @@ function ChapterTwo({ t, b, still }: StageProps) {
         第 {LAYERS} 层
       </T>
       
-      <T x={50} y={50.2} size={2.4} color={MUTED} o={show * enter(t, b.tiny, 0.4)}>
+      <T x={50} y={50.2} size={2.4} color={MUTED} o={footer}>
         体检实测：{LAYERS} 个隐藏层的普通网络，标准差 {std.toFixed(2)}；对数刻度，最后一层 = 1
       </T>
-      <T x={50} y={52.9} size={2.4} color={MUTED} o={show * enter(t, b.tiny, 0.4)}>
+      <T x={50} y={52.9} size={2.4} color={MUTED} o={footer}>
         {atEnd ? "红色三角：超出刻度，画到边上" : "标准差在变，每一刻都是现算的体检"}
       </T>
       {/* 梯度消失 */}
@@ -320,7 +320,7 @@ function ChapterThree({ t, b, still }: StageProps) {
   // the chart of output sizes, which the std walks: 0.1 → 0.5 (the proportion), then to the He value
   const toBig = gl(t, b.stdWord - 0.1, 3.0)
   const toHe = gl(t, b.formula - 0.2, 1.8)
-  const std = lerp(lerp(0.1, 0.5, toBig), HE_STD, toHe)
+  const std = Number(lerp(lerp(0.1, 0.5, toBig), HE_STD, toHe).toFixed(2))
   // a real checkup at the std on screen
   const outs = plainCk(std).outRel
   const moving = (toBig > 0.02 && toBig < 0.98) || (toHe > 0.02 && toHe < 0.98) ? 1 : 0
@@ -336,8 +336,8 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={CH_X1} y={CH_Y + CH_H + 3.6} size={2.4} anchor="end" color={MUTED} o={show * draw}>
         第 {LAYERS} 层
       </T>
-      <T x={50} y={50.2} size={2.4} color={MUTED} o={show * draw}>
-        体检实测：{LAYERS} 个隐藏层的普通网络；每层输出的大小，第 1 层 = 1，对数刻度
+      <T x={50} y={50.2} size={2.4} color={MUTED} o={t < b.init ? 0 : show * draw}>
+        实测：{LAYERS} 个隐藏层，标准差 {std.toFixed(2)}；输出大小，第 1 层 = 1，对数刻度
       </T>
       <T x={50} y={52.9} size={2.4} color={MUTED} o={show * draw * moving}>
         标准差在变，每一刻都是现算的体检
@@ -375,9 +375,10 @@ function ChapterFour({ t, b, still }: StageProps) {
   const lit = enter(t, b.normWord, 0.4)
   const units = during(t, b.lnWord - 0.1, b.fixed - 0.3, 0.5, 0.5)
   const chart = during(t, b.fixed - 0.1, b.why - 0.3, 0.5, 0.5)
-  const flat = gl(t, b.fixedSize - 0.4, 1.6)
+  const flat = gl(t, b.fixedSize - 1.2, 1.2)
+  const between = flat > 0 && flat < 1
   const outs = mixAll(CK.big.outRel, CK.bigNorm.outRel, flat)
-  const why1 = during(t, b.why - 0.1, b.firstView - 0.7, 0.5, 0.4)
+  const why1 = during(t, b.why - 0.1, b.firstView - 0.25, 0.5, 0.4)
   const cards = during(t, b.firstView - 0.3, b.res - 0.4, 0.5, 0.5)
   const dots = Array.from({ length: WIDTH }, (_, i) => 20 + i * (60 / (WIDTH - 1)))
   const boxX = [22, 50, 78]
@@ -416,19 +417,16 @@ function ChapterFour({ t, b, still }: StageProps) {
       <RefLine x0={CH_X0} x1={CH_X1} yRef={CH_Y} o={chart} />
       <LogBars values={outs} x0={CH_X0} x1={CH_X1} yRef={CH_Y} hMax={CH_H} color={flat < 0.5 ? OUT_C : NORM_C} o={chart} />
       <T x={8} y={9} size={3} anchor="start" weight={600} o={chart * enter(t, b.anySize - 0.2, 0.4)}>
-        每层权重的标准差 <span className="tabular" style={{ color: RES_C }}>0.5</span>
+        隐藏层权重的标准差 <span className="tabular" style={{ color: RES_C }}>0.5</span>
       </T>
       <T x={8} y={14} size={2.8} anchor="start" color={MUTED} o={chart * enter(t, b.anySize - 0.2, 0.4)}>
-        归一化：{flat < 0.5 ? "关" : "开"}
+        归一化：{between ? "从关到开" : flat === 0 ? "关" : "开"}
       </T>
       <T x={92} y={11} size={3.2} anchor="end" weight={600} color={NORM_C} o={chart * enter(t, b.fixedSize, 0.4)} className="tabular">
         第 {LAYERS} 层：{fRatio(CK.bigNorm.outRel[LAYERS - 1])}
       </T>
       <T x={50} y={50.2} size={2.4} color={MUTED} o={chart}>
-        体检实测：{LAYERS} 个隐藏层，每层输出的大小，第 1 层 = 1，对数刻度
-      </T>
-      <T x={50} y={52.9} size={2.4} color={MUTED} o={chart * (flat > 0.02 && flat < 0.98 ? 1 : 0)}>
-        中间一段是两次实测之间的过渡（示意）
+        {between ? "两次体检之间的过渡（示意）" : "体检实测"}：{LAYERS} 个隐藏层的输出大小，第 1 层 = 1，对数刻度
       </T>
       {/* 为什么有效 */}
       <Svg>
@@ -457,7 +455,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         </T>
       ))}
       <T x={50} y={44.5} size={3.2} weight={600} color={WARN_C} o={cards * enter(t, b.notSure - 0.3, 0.4)}>
-        还没有定论：层归一化是哪一种，没有把握说
+        这两项研究还解释不了本课的层归一化
       </T>
       <T x={50} y={50} size={2.4} color={MUTED} o={cards * enter(t, b.disputed, 0.4)}>
         左：Ioffe 和 Szegedy，2015　右：Santurkar 等人，2018
@@ -577,7 +575,7 @@ const curvePath = (losses: (number | null)[], x0: number, w: number, top: number
   return pts.join("")
 }
 
-function ChapterSix({ t, b }: StageProps) {
+function ChapterSix({ t, b, still }: StageProps) {
   const show = enter(t, b.todo - 0.2, 0.6)
   const top = 28
   const h = 13
@@ -609,7 +607,7 @@ function ChapterSix({ t, b }: StageProps) {
       </T>
       <Svg>
         {RECORD_IDS.map((id, i) => {
-          const p = enter(t, b.three + i * 0.35, 0.8)
+          const p = still ? 1 : enter(t, b.three + i * 0.35, 0.8)
           return (
             <g key={id} opacity={enter(t, b.three + i * 0.35 - 0.1, 0.4)}>
               <path d={`M${xs[i]} ${top}V${top + h}H${xs[i] + w}`} stroke={MUTED} strokeWidth={0.25} fill="none" />
@@ -641,7 +639,7 @@ function ChapterSix({ t, b }: StageProps) {
       <T x={50} y={52.2} size={3} weight={600} o={enter(t, b.watchBars - 0.2, 0.4)}>
         盯住：<span style={{ color: OUT_C }}>体检里每层的大小</span>
         <span style={{ opacity: enter(t, b.watchCurve - 0.1, 0.4) }}>
-          ；你这次的<span style={{ color: WARN_C }}>曲线</span>有没有向下越过 {GOAL_LOSS}
+          ，你这次的<span style={{ color: WARN_C }}>曲线</span>最后有没有停在 {GOAL_LOSS} 下方
         </span>
       </T>
     </>

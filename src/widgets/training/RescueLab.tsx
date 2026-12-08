@@ -84,7 +84,7 @@ export function RescueLab() {
   const j = judge(started, run.losses, run.diverged, done)
   const last = run.losses.length ? run.losses[run.losses.length - 1] : null
   const n = rescueNote({ record: id, settings: s, status: run.status, losses: run.losses, diverged: run.diverged })
-  const statusFor = (rid: RecordId) => (started?.id === rid && done ? (run.diverged ? "这一次发散了" : `这一次第 400 步的损失 ${fLoss(finalLoss(run.losses, run.diverged))}，改了 ${changes(RECORDS[rid], started.settings).length} 项`) : "还没有救活的一次")
+  const statusFor = (rid: RecordId) => (started?.id === rid && done ? (run.diverged ? "这一次发散了" : `这一次第 ${STEPS} 步的损失 ${fLoss(finalLoss(run.losses, run.diverged))}，改了 ${changes(RECORDS[rid], started.settings).length} 项`) : "还没有救活的一次")
 
   const goals: Goal[] = [
     { id: "one", text: `救活记录一：只改一项设置，最多训练 ${STEPS} 步，第 ${STEPS} 步的损失低于 ${GOAL_LOSS}`, met: j.one, status: statusFor("one"), hint: "先看记录一的体检：第 20 层的输出只有第 1 层的几万分之一，梯度也是越往前越小。有两项设置能把它拉回来。" },
@@ -105,7 +105,7 @@ export function RescueLab() {
           <figure className="m-0 min-w-0">
             <LossPlot record={recorded.losses} mine={run.losses} recordLabel={`${rec.label}原来的曲线`} />
             <figcaption className="mt-1 text-caption text-muted-foreground">
-              损失（纵轴是对数刻度）。灰色虚线是这份记录原来的曲线，实线是你这一次的；横线 {GOAL_LOSS} 是目标，0.693 是对每个点都说五五开的模型的损失。超出纵轴的点画在上边线，不是数的点不画（曲线在那一步断掉）。
+              损失（纵轴是对数刻度）。横线 {GOAL_LOSS} 是目标，0.693 是对每个点都说五五开的模型的损失。越界的读数贴在纵轴的上边或下边，非有限的读数让曲线在那一步断掉。
             </figcaption>
           </figure>
           <div className="mt-4">

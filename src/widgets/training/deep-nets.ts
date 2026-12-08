@@ -31,7 +31,7 @@ export const LR = 0.05
 export const STEPS = 400
 /** One seed for the weights of every record and every retraining, so a change of setting is the only change. */
 export const SEED = 4
-/** A run is rescued when its loss after STEPS steps is below this. */
+/** A run is rescued when its STEPS-th loss reading, taken before that step's update, is below this. */
 export const GOAL_LOSS = 0.1
 /** ln 2: the loss of a model that says 50/50 for every point, i.e. has learned nothing about the rings. */
 export const CHANCE_LOSS = Math.log(2)
