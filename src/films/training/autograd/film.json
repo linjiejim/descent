@@ -1,0 +1,72 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    { "at": "hook", "title": "为什么要自动求导", "why": "参数一多，手推不过来，挨个挪一挪又太慢" },
+    { "at": "neuron", "title": "计算图：拆成小步", "why": "前向边算边记，记下的是这一次走过的步骤" },
+    { "at": "local", "title": "局部导数：只管自己", "why": "每一小步的导数是现成的，算完顺手写在箭头上" },
+    { "at": "start", "title": "反向：从损失往回乘", "why": "走一遍，所有参数的梯度都有了" },
+    { "at": "twice", "title": "用了两次：加起来", "why": "一个数被用几次，就有几份梯度要相加" },
+    { "at": "todo1", "title": "接下来动手做什么", "why": "推一遍前向和反向，再换写法、挪参数核对" }
+  ],
+  "lines": [
+    { "id": "hook", "text": "梯度下降每走一步，都要用到梯度：只动一个参数，损失变多快，是偏导；每个参数的偏导排在一起，就是梯度。", "beats": { "gdRule": "梯度下降", "gradW": "用到梯度", "eachP": "每个参数" } },
+    { "id": "byhand", "text": "用均方误差拟合直线时，两个参数的偏导，式子是手推出来的。", "beats": { "twoP": "两个参数", "twoF": "式子", "hand": "手推" } },
+    { "id": "many", "text": "神经网络的参数可以成千上万，甚至上亿个，手推又慢又容易出错。", "beats": { "layers": "神经网络", "millions": "成千上万", "billions": "甚至上亿", "slow": "又慢又容易出错" } },
+    { "id": "nudge", "text": "最直接的办法：把一个参数挪一点点，重算一遍损失，看变了多少。", "beats": { "moveP": "挪一点点", "recompute": "重算一遍损失", "diff": "变了多少" } },
+    { "id": "count", "text": "可有多少个参数，就要多算多少遍，算出来的还只是近似。", "beats": { "perP": "有多少个参数", "times": "多算多少遍", "approx": "只是近似" } },
+    { "id": "name", "text": "深度学习框架常用的办法：把计算记成一张图，从一个损失往回走一遍，图里参与求导的参数就都有了梯度。这叫反向模式的自动求导。", "beats": { "frame": "深度学习框架", "graph1": "记成一张图", "back1": "往回走一遍", "allG": "参与求导的参数", "auto": "自动求导" }, "gapAfter": 0.9 },
+
+    { "id": "neuron", "text": "拿一个神经元来看：输入乘上权重，加上偏置，再过一道双曲正切，压成负一到一的数，就是预测。", "caption": "拿一个神经元来看：输入乘上权重，加上偏置，再过一道 tanh（双曲正切），压成 −1 到 1 的数，就是预测。", "beats": { "input": "输入", "weight": "乘上权重", "bias": "加上偏置", "tanh": "双曲正切", "range": "负一到一", "pred": "就是预测" } },
+    { "id": "lossLine", "text": "预测减去目标是误差，误差的平方就是损失。", "beats": { "target": "减去目标", "err": "误差", "square": "平方", "lossW": "损失" } },
+    { "id": "graph", "text": "每一小步画成一个节点，谁的结果送给谁，就连一条箭头。这张图叫计算图。", "beats": { "nodeW": "节点", "arrowW": "连一条箭头", "cg": "计算图" } },
+    { "id": "fwd", "text": "顺着箭头，一步一步把数算出来，这一遍叫前向。", "beats": { "along": "顺着箭头", "fwdWord": "前向" } },
+    { "id": "record", "text": "课程的引擎边算边记：每个数是哪一步、用哪几个数算出来的。记下的，是这一次实际算过的步骤。", "beats": { "logW": "边算边记", "whichStep": "哪一步", "usedNums": "哪几个数", "actual": "实际算过" }, "gapAfter": 0.9 },
+
+    { "id": "local", "text": "本例每一小步都很简单，求导规则是现成的：某个输入挪一点点，这一步的结果变多快。这叫局部导数。", "beats": { "simple": "很简单", "ready": "现成的", "nudgeIn": "某个输入挪一点点", "howFast": "变多快", "localWord": "局部导数" } },
+    { "id": "addRule", "text": "加法，对每个输入都是一。", "beats": { "addW": "加法", "addOne": "都是一" } },
+    { "id": "mulRule", "text": "乘法，对一个输入，就是另一个输入的值。", "beats": { "mulW": "乘法", "otherVal": "另一个输入的值" } },
+    { "id": "tanhRule", "text": "双曲正切的局部导数，是一减去输出的平方。", "caption": "tanh 的局部导数，是 1 减去输出的平方。", "beats": { "tanhW": "双曲正切", "oneMinus": "一减去输出的平方" } },
+    { "id": "powRule", "text": "平方的局部导数，是两倍的输入。", "beats": { "powW": "平方", "twice2": "两倍的输入" } },
+    { "id": "edges", "text": "引擎算到哪一步，就顺手把局部导数算好，写在箭头上。", "beats": { "stepAt": "算到哪一步", "onArrow": "写在箭头上" } },
+    { "id": "alone", "text": "每一步只管自己，用不着知道整张图长什么样。", "beats": { "selfOnly": "只管自己", "wholeG": "整张图" }, "gapAfter": 0.9 },
+
+    { "id": "start", "text": "求导从损失开始。损失变多少，它自己就变多少，所以对自己的导数是一。", "beats": { "fromL": "从损失开始", "oneL": "是一" } },
+    { "id": "sweep", "text": "然后倒着走：每个节点把收到的数，沿每条箭头，分别乘上它的局部导数，送给前一个节点。", "beats": { "backward": "倒着走", "got": "收到的数", "timesLocal": "分别乘上它的局部导数", "sendPrev": "送给前一个节点" } },
+    { "id": "reach", "text": "一路送到权重，路上的局部导数全乘在了一起，得到负一点六九二。", "caption": "一路送到权重，路上的局部导数全乘在了一起，得到 −1.692。", "beats": { "toW": "送到权重", "allTimes": "全乘在了一起", "wValue": "负一点六九二" } },
+    { "id": "mean", "text": "它说的是权重挪一点点，损失变多快。负号说明，权重往大挪一点，损失会变小。", "beats": { "meanW": "权重挪一点点", "minus": "负号", "bigger": "权重往大挪" } },
+    { "id": "chain", "text": "这就是链式法则，只是交给机器一步一步做。这一遍叫反向。", "beats": { "chainW": "链式法则", "machine": "交给机器", "bwdWord": "反向" } },
+    { "id": "once", "text": "反向走一遍，图里每个节点的梯度都有了。按运算次数，标准的反向求导至多用前向的几倍，不必每个参数各算一遍。", "beats": { "everyNode": "每个节点", "costW": "运算次数", "fewTimes": "至多用前向的几倍", "moreP": "每个参数各算一遍" }, "gapAfter": 0.9 },
+
+    { "id": "twice", "text": "还有一种情况：同一个节点的结果，接到两个输入。独立的小例子：s 等于 a 加 a，a 是三。", "caption": "还有一种情况：同一个节点的结果，接到两个输入。独立的小例子：s = a + a，a 是 3。", "beats": { "usedTwice": "接到两个输入", "aPlusA": "a 加 a", "aIs3": "a 是三" } },
+    { "id": "two", "text": "a 有两条箭头通向加法，局部导数都是一。反向时，两条路各送回一份。", "beats": { "twoArrows": "两条箭头", "bothOne": "都是一", "eachBack": "各送回一份" } },
+    { "id": "sum", "text": "两份要加起来，a 的梯度是二。只留一份，这里就算错了。", "caption": "两份要加起来，a 的梯度是 2。只留一份，这里就算错了。", "beats": { "addUp": "加起来", "gradTwo": "梯度是二", "keepOne": "只留一份" } },
+    { "id": "exact", "text": "算出的是这一组数上的导数，只有计算机的舍入，没有挪一点点那样的近似。", "beats": { "thisSet": "这一组数", "rounding": "舍入", "notApprox": "近似" } },
+    { "id": "notFormula", "text": "它也不是公式：这里换一组数，就要重新前向、反向。", "beats": { "notF": "不是公式", "newSet": "换一组数", "redo": "重新前向" } },
+    { "id": "memory", "text": "这个引擎把每条箭头的局部导数存着，留给反向用。这要占用内存。", "beats": { "costMem": "这个引擎", "store": "存着", "forBack": "留给反向" }, "gapAfter": 0.9 },
+
+    { "id": "todo1", "text": "下面，你来一步一步推这个神经元：先前向五步，再反向五步。", "beats": { "youPush": "一步一步推", "f5": "前向五步", "b5": "反向五步" } },
+    { "id": "todo2", "text": "盯住箭头上的局部导数，和每个节点收到了什么。", "beats": { "watchLocal": "局部导数", "watchGot": "收到了什么" } },
+    { "id": "todo3", "text": "然后切换平方的写法，看误差用了两次时怎么算。最后挪一点点来核对：选权重，拖动步长，比较两个读数。步长太大太小都会差。", "caption": "然后切换平方的写法，看误差用了两次时怎么算。最后挪一点点来核对：选 w，拖动 h，比较两个读数。h 太大太小都会差。", "beats": { "toggle": "切换平方的写法", "errTwice": "用了两次", "nudgeLab": "挪一点点来核对", "checkG": "比较两个读数", "stepSize": "步长太大" } }
+  ],
+  "sfx": [
+    { "at": "hook", "offset": -0.5, "kind": "thump", "send": 0.3 },
+    { "at": "slow", "kind": "knock", "f": 180 },
+    { "at": "approx", "kind": "knock", "f": 160 },
+    { "at": "auto", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "cg", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "fwdWord", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "localWord", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "otherVal", "offset": 0.3, "kind": "air", "dur": 0.8, "f0": 300, "f1": 2000, "send": 0.5 },
+    { "at": "oneL", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "wValue", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "bwdWord", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "gradTwo", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "keepOne", "kind": "knock", "f": 150 },
+    { "at": "todo1", "offset": -0.3, "kind": "air", "dur": 0.8, "f0": 2000, "f1": 300, "send": 0.5 },
+    { "at": "nudgeLab", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "send": 0.6 }
+  ]
+}

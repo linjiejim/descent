@@ -232,4 +232,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "线性区域", en: "Linear region", text: "ReLU 网络的输出沿用同一个平面（一次函数）、连成一片的最大一块输入。折痕把输入空间切成很多开关状态相同的块。分界线穿过块内部时是直的。", lesson: "neurons/depth" },
   { term: "万能近似定理", en: "Universal approximation theorem", text: "一层隐藏层只要神经元够多，就能在任意给定的闭且有界的区域上，把任何连续函数的最大误差压到任意小；有偏置、输出线性相加的单隐藏层 ReLU 网络也适用。它不保证要多少个神经元，也不保证训练找得到那组权重。", lesson: "neurons/depth" },
   // ---- end neurons/depth ----
+  // ---- 2.2 把网络训练起来（training）· autograd ----
+  { term: "计算图", en: "Computational graph", text: "把一次计算拆成一小步一小步：每一步是一个节点，谁的结果送给谁就连一条箭头。课程的引擎前向时边算边记，记下的是这一次实际算过的步骤。", lesson: "training/autograd" },
+  { term: "前向", en: "Forward pass", text: "顺着计算图的箭头，从输入开始一步一步把数算出来，直到损失。反向要用前向留下的信息：本课的引擎存下每条箭头的局部导数，别的实现也可以到反向时重算。", lesson: "training/autograd" },
+  { term: "局部导数", en: "Local derivative, local gradient", text: "计算图里一小步的输出对它某个输入的偏导：这个输入挪一点点，这一步的结果变多快。和节点的梯度不同：梯度是损失对这个节点的偏导。加法对每个输入是 1，乘法是另一个输入的值，tanh 是 1 减输出的平方。", lesson: "training/autograd" },
+  { term: "反向", en: "Backward pass", text: "从损失（对自己的导数是 1）出发，倒着走计算图：每个节点把收到的数，沿它的每条箭头，分别乘上这条箭头的局部导数，送给前一步；一个节点的结果被几处用到，就把几份加起来。走一遍，图里每个节点的梯度都有了。", lesson: "training/autograd" },
+  { term: "自动求导", en: "Automatic differentiation, autograd", text: "也叫自动微分，做法不止一种。这里讲的是反向模式：前向时把计算记成计算图（本课的标量引擎还顺手算好局部导数），再从一个损失出发反向一遍，得到损失对图里所有参数的梯度。算出的是这一组数上的导数值：没有挪一点点的步长误差，只剩计算机的舍入；不是公式。", lesson: "training/autograd" },
+  { term: "截断误差", en: "Truncation error", text: "把参数挪 h 来估导数时，因为 h 不是真的为 0 带来的误差：量到的是一小段的平均变化率。h 越大越明显；对平滑函数的单边估计，大约和 h 成正比。", lesson: "training/autograd" },
+  { term: "舍入误差", en: "Round-off error", text: "计算机的数只有有限位（双精度约 15 到 17 位有效数字）带来的误差。挪 h 估导数时，h 太小，两次的损失只差在最后几位，相减再除以 h 会把它放大。", lesson: "training/autograd" },
+  // ---- end training/autograd ----
 ]
