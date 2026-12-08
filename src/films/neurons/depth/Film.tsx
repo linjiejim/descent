@@ -995,10 +995,10 @@ function ChapterFour({ t, b }: StageProps) {
       {/* 2019 */}
       <T x={50} y={44} size={2.6} color={FG} o={cardO} className="tabular">
         <span style={{ fontWeight: 600 }}>2019 年，Hanin 和 Rolnick：</span>
-        <span style={{ opacity: enter(t, b.average - 0.3, 0.4) }}>常见的初始化下，平均块数有个上限</span>
+        <span style={{ opacity: enter(t, b.total - 0.3, 0.4) }}>在论文的假设下，初始化时</span>
       </T>
-      <T x={50} y={48} size={2.6} color={FG} o={cardO * enter(t, b.total - 0.3, 0.4)}>
-        输入个数固定时<span style={{ opacity: enter(t, b.notDepth - 0.3, 0.4) }}>，上限里没有层数</span>
+      <T x={50} y={48} size={2.6} color={FG} o={cardO * enter(t, b.average - 0.3, 0.4)}>
+        平均的块数<span style={{ opacity: enter(t, b.notDepth - 0.3, 0.4) }}>不随层数爆炸</span>
       </T>
       <T x={50} y={52} size={2.4} color={MUTED} o={cardO * enter(t, b.afterTrain - 0.3, 0.4)}>
         他们的训练实验里，块数也远没有指数增长

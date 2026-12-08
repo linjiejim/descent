@@ -71,6 +71,9 @@ const area = (pts: Pt[]) => {
   return Math.abs(s) / 2
 }
 
+/** The plane a·x + b·y + d is zero everywhere (so it has no line to cut along). */
+const isZero = (a: number, b: number, d: number) => Math.abs(a) + Math.abs(b) + Math.abs(d) <= 1e-12
+
 /**
  * Cut a convex polygon by the line a·x + b·y + d = 0. Returns the part where it is ≥ 0, the part where it is ≤ 0
  * (either may be empty) and the cut itself when the line crosses the inside.
@@ -148,6 +151,12 @@ export function partition(layers: Layer[], box: Box, minArea?: number): Partitio
         const a = w.P[o * 2]
         const b = w.P[o * 2 + 1]
         const d = w.q[o]
+        // a pre-activation that is zero everywhere on this piece (a = b = d = 0) never switches: the neuron stays
+        // off here, there is nothing to cut and no crease to draw
+        if (isZero(a, b, d)) {
+          next.push({ pts: w.pts, P: w.P, q: w.q, on: w.on.slice() })
+          continue
+        }
         const { pos, neg, seg } = cut(w.pts, a, b, d)
         const posOk = pos.length >= 3 && area(pos) > tiny
         const negOk = neg.length >= 3 && area(neg) > tiny
@@ -190,12 +199,20 @@ export function partition(layers: Layer[], box: Box, minArea?: number): Partitio
   return { pieces, creases }
 }
 
-/** The part of the decision boundary (output = 0) inside each piece: one straight segment per piece it crosses. */
+/**
+ * The part of the decision boundary (output = 0) inside each piece: one straight segment per piece it crosses.
+ * Two degenerate cases are handled on purpose. A piece whose output is zero everywhere has no boundary line (it is
+ * all class 0). A piece that lies wholly on the class 1 side with output 0 along one of its edges (the line runs
+ * along the edge shared with a class 0 neighbour) draws that edge.
+ */
 export function boundary(pieces: Piece[]): [Pt, Pt][] {
   const segs: [Pt, Pt][] = []
   for (const p of pieces) {
+    if (isZero(p.gx, p.gy, p.c)) continue
     const { seg, pos, neg } = cut(p.pts, p.gx, p.gy, p.c)
-    if (seg && pos.length >= 3 && neg.length >= 3) segs.push(seg)
+    if (!seg) continue
+    if (pos.length >= 3 && neg.length >= 3) segs.push(seg)
+    else if (pos.length >= 3 && neg.length < 3) segs.push(seg)
   }
   return segs
 }
@@ -205,6 +222,10 @@ export function sides(pieces: Piece[]): { one: Pt[][]; zero: Pt[][] } {
   const one: Pt[][] = []
   const zero: Pt[][] = []
   for (const p of pieces) {
+    if (isZero(p.gx, p.gy, p.c)) {
+      zero.push(p.pts)
+      continue
+    }
     const { pos, neg } = cut(p.pts, p.gx, p.gy, p.c)
     if (pos.length >= 3) one.push(pos)
     if (neg.length >= 3) zero.push(neg)

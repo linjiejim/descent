@@ -10,7 +10,7 @@ import { SWEEPS, SEEDS, keyOf, sweep } from "../../../scripts/data/neurons/depth
 import { SWEEP_RESULTS, SWEEP_SEEDS } from "./depth-sweeps"
 import { depthNumbers, depthValue } from "./DepthNumbers"
 import { FOLDS, foldNet, foldPieces, pieces, sample, wideNet, widePieces } from "./fold"
-import { forward2, partition, type Layer } from "./regions"
+import { boundary, forward2, partition, sides, type Layer } from "./regions"
 import { DEFAULTS, DepthLab, note } from "./DepthLab"
 import { FoldLab, fold } from "./FoldLab"
 
@@ -79,6 +79,48 @@ describe("the pieces are exactly where the network is flat", () => {
   it("Montúfar et al.'s bound for four layers of 8 on two inputs: (4²)³ × 37 = 151552", () => {
     expect(montufarPieces([8, 8, 8, 8])).toBe(151552)
     expect(montufarPieces([8])).toBe(maxPiecesOneLayer(8))
+  })
+})
+
+describe("degenerate networks are drawn right", () => {
+  const BOX = { x0: -1, x1: 1, y0: -1, y1: 1 }
+  const unit = (W: number[], b: number[], nIn: number, nOut: number): Layer => ({ W, b, nIn, nOut })
+  const areaOf = (pts: [number, number][]) =>
+    Math.abs(pts.reduce((s, [x1, y1], i) => s + x1 * pts[(i + 1) % pts.length][1] - pts[(i + 1) % pts.length][0] * y1, 0)) / 2
+
+  it("a hidden neuron that is zero everywhere does not split the box or draw a crease", () => {
+    const part = partition([unit([0, 0, 1, 0], [0, 0], 2, 2), unit([1, 1], [0.5], 2, 1)], BOX)
+    // only the second neuron (relu(x)) cuts: two pieces, one crease, covering the whole box
+    expect(part.pieces).toHaveLength(2)
+    expect(part.creases).toHaveLength(1)
+    expect(part.creases[0].neuron).toBe(1)
+    expect(part.pieces.reduce((s, p) => s + areaOf(p.pts), 0)).toBeCloseTo(4, 9)
+  })
+
+  it("f = relu(x): the boundary is the line x = 0, and the all-zero half is all class 0", () => {
+    const part = partition([unit([1, 0], [0], 2, 1), unit([1], [0], 1, 1)], BOX)
+    const edge = boundary(part.pieces)
+    expect(edge).toHaveLength(1)
+    for (const [a, b] of edge) {
+      expect(a[0]).toBeCloseTo(0, 9)
+      expect(b[0]).toBeCloseTo(0, 9)
+    }
+    const { one, zero } = sides(part.pieces)
+    expect(one.reduce((s, q) => s + areaOf(q), 0)).toBeCloseTo(2, 9)
+    expect(zero.reduce((s, q) => s + areaOf(q), 0)).toBeCloseTo(2, 9)
+  })
+
+  it("f = relu(x) - relu(-x) = x: the true boundary x = 0 runs along the edge shared by two pieces", () => {
+    const part = partition([unit([1, 0, -1, 0], [0, 0], 2, 2), unit([1, -1], [0], 2, 1)], BOX)
+    const edge = boundary(part.pieces)
+    expect(edge).toHaveLength(1)
+    const [a, b] = edge[0]
+    expect(a[0]).toBeCloseTo(0, 9)
+    expect(b[0]).toBeCloseTo(0, 9)
+    expect(Math.abs(a[1] - b[1])).toBeCloseTo(2, 9)
+    const { one, zero } = sides(part.pieces)
+    expect(one.reduce((s, q) => s + areaOf(q), 0)).toBeCloseTo(2, 9)
+    expect(zero.reduce((s, q) => s + areaOf(q), 0)).toBeCloseTo(2, 9)
   })
 })
 
