@@ -10,6 +10,9 @@ export interface Loaded {
   untrained: Table
 }
 
+/** What the reader sees when the vectors do not load (the reason goes to the console, not the page). */
+export const LOAD_FAILED = "字向量没加载出来，可以刷新页面再试。"
+
 export type CharVecState = { status: "loading" } | { status: "error"; error: string } | ({ status: "ready" } & Loaded)
 
 export function loadedFrom(doc: CharVecDoc): Loaded {
@@ -38,7 +41,10 @@ export function useCharVec(): CharVecState {
     let live = true
     fetchCharVec().then(
       (l) => live && setState({ status: "ready", ...l }),
-      (e: unknown) => live && setState({ status: "error", error: e instanceof Error ? e.message : String(e) }),
+      (e: unknown) => {
+        console.error("char vectors failed to load", e)
+        if (live) setState({ status: "error", error: LOAD_FAILED })
+      },
     )
     return () => {
       live = false

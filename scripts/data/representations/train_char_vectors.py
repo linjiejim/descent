@@ -27,7 +27,7 @@ of 1310.4546 eq. 2, which is affordable with three thousand characters):
 
 The page compares directions only (cosine similarity, and the analogy arithmetic on vectors scaled to length 1, as
 Mikolov, Yih & Zweig 2013 do), so every vector is stored scaled to length 1, in 8 bits with its own scale
-(value = q × scale). Everything quoted below is computed from those stored vectors, the same numbers the page has.
+(value = q × scale); decoded, each row is scaled to length 1 again, because 8 bits leaves it slightly off. Everything quoted below is computed from those stored vectors, the same numbers the page has.
 
 The analogy questions (ANALOGIES) were written down before the first training run and are not tuned to its results.
 """
@@ -141,7 +141,8 @@ def quantise(m):
 
 
 def dequantise(q, scale):
-    return q.astype(np.float64) * scale.astype(np.float64)[:, None]
+    """Back from 8 bits, and scaled to length 1 again (8 bits leaves the length within 0.3% of 1; the page does the same)."""
+    return unit(q.astype(np.float64) * scale.astype(np.float64)[:, None])
 
 
 def neighbours(U, i, k):

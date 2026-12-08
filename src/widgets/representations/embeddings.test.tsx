@@ -31,7 +31,7 @@ describe("the stored vectors", () => {
   it("3048 characters × 64 numbers, every row of length 1", () => {
     expect(size(T)).toBe(N.vocab)
     expect(T.dim).toBe(64)
-    for (const i of [0, 1, 100, 1000, 3047]) expect(Math.abs(cosOf(T, i, i) - 1)).toBeLessThan(0.01)
+    for (let i = 0; i < size(T); i += 97) expect(Math.abs(cosOf(T, i, i) - 1)).toBeLessThan(1e-9)
     for (let i = 0; i < size(U0); i += 97) expect(Math.abs(cosOf(U0, i, i) - 1)).toBeLessThan(1e-9)
   })
 

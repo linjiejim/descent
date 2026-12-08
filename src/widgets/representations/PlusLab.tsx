@@ -3,7 +3,7 @@ import { cn } from "jim-learn/kit/lib"
 import { ControlField, Input, Lab, LabControls, LabNote, LabStage, Segmented, Source, SwitchField, trace } from "@/lab"
 import { closest, offsetVec, rankIn, row, type CharVecDoc, type Hit, type Table } from "./charvec"
 import { f2 } from "./format"
-import { useCharVec, type Loaded } from "./useCharVec"
+import { LOAD_FAILED, useCharVec, type Loaded } from "./useCharVec"
 
 /*
  * 「字的加减」: Mikolov's analogy question on the Tang-poem character vectors. 甲 : 乙 :: 丙 : ?  is answered by the
@@ -112,7 +112,7 @@ export function Totals({ doc }: { doc: CharVecDoc }) {
         </tbody>
       </table>
       <p className="m-0 text-caption text-muted-foreground">
-        第一名是答案：不算问题里的三个字，乙 − 甲 + 丙 的最近的字正好是丁。只看离丙最近的字（不加不减）：{r.nearestOfThird} 道。
+        这张表固定按「乙 − 甲 + 丙」来数，不跟着上面的选项变：不让甲、乙、丙当答案，余弦最大的字正好是丁，算第一名是答案。「只看离丙最近的字」（不加不减）同样不让这三个字当答案：{r.nearestOfThird} 道。
       </p>
     </div>
   )
@@ -150,8 +150,8 @@ export function PlusLabView({ loaded }: { loaded: Loaded }) {
       }}
       actions={
         <Source
-          kind="precomputed"
-          detail={`字向量是离线训练好的（脚本 scripts/data/representations/train_char_vectors.py，种子 ${loaded.doc.seed}），上面的名单是你的浏览器当场用它们算的。下面的总表是脚本对 ${loaded.doc.report.questions} 道题算好的数；这些题是训练之前就写在脚本里的，没有按结果挑选。`}
+          kind="live"
+          detail={`上面的名单是你的浏览器当场算的，用的字向量是离线训练好的（脚本 scripts/data/representations/train_char_vectors.py，种子 ${loaded.doc.seed}）。下面的总表是预计算的固定结果：脚本对 ${loaded.doc.report.questions} 道题算好的数，不随上面的选项变；这些题是事先写在脚本里的，没有按结果挑选。`}
         />
       }
     >
@@ -221,8 +221,8 @@ export function PlusLab() {
   const s = useCharVec()
   if (s.status === "ready") return <PlusLabView loaded={s} />
   return (
-    <Lab title={LAB_TITLE} actions={<Source kind="precomputed" />}>
-      <LabNote tone={s.status === "error" ? "bad" : "neutral"}>{s.status === "error" ? s.error : "载入字向量…"}</LabNote>
+    <Lab title={LAB_TITLE} actions={<Source kind="live" />}>
+      <LabNote tone={s.status === "error" ? "bad" : "neutral"}>{s.status === "error" ? LOAD_FAILED : "载入字向量…"}</LabNote>
     </Lab>
   )
 }

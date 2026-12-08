@@ -20,25 +20,31 @@ import timing from "./timing.json"
  *
  * 1 字怎么变成数    four cards (春 山 酒 三) under 「一个字，怎么写成一串数字？」; question marks where the numbers
  *   should be (手写不行: 3048 characters, bottom line) → the slots fill with the run's random starting numbers (随机数)
- *   → 「字向量」 (Term): the same slots roll over to the trained numbers (carry: the numbers change in place);
- *   a bracket names 64 of them.
+ *   → the slots roll over to the trained numbers at 「大量的诗」 (carry: the numbers change in place; only the two
+ *   ends are the run's, the line in between is a sketch, and a note on screen says so) → 「字向量」 (Term) → a bracket
+ *   names 64 of them → one line: a character has one row of numbers, wherever it stands (同一串数).
  * 2 身边的字         the cards fade, the line 床前看月光 comes in cell by cell; 看 lights up (中间的看字), the two
  *   cells each side are outlined (各看两格, 床和前, 月和光), 「上下文窗口」 (Term); four arcs from 看 to the four
  *   others, each ends in a chip (看和床…); the chips glide together into 「172 万多对」 (carry: chips become the count).
- * 3 猜身边的字       fade. 春 → its vector → a row of 48 equal bars (the 3048 scores, all zero at the start of this
- *   run, so every probability is 1/3048); the bar for 风 (春's commonest neighbour) is the one to hit; 损失 is
- *   how little probability it got; an arrow runs back to the vector, whose numbers move a little (春's epoch-0
- *   numbers to its epoch-1 numbers); −ln(1/3048) = 8.02. The bars then become the loss chart (carry: the picture
- *   turns into the curve's axes): ten epoch averages, 6.30 at the end, the zero line far below (没有降到 0). Last:
+ * 3 猜身边的字       fade. 春 → its vector (the centre set) → a row of 48 equal bars (the 3048 scores of the other
+ *   set, all zero at the start of this run, so every probability is 1/3048); the bar for 风 (春's commonest
+ *   neighbour) is the answer; 损失 is how little probability it got; −ln(1/3048) = 8.02 (before any update); then an
+ *   arrow runs back to the vector, whose numbers move a little (春's epoch-0 numbers to its epoch-1 numbers). The
+ *   bars then become the loss chart (carry: the picture turns into the curve's axes): the first batch's loss, then
+ *   ten epoch averages (of the batches' mean losses), 6.30 at the end, the zero line far below. Last:
  *   春 and 秋 with their ten commonest neighbours each; the six they share light up (身边出现的字差不多).
- * 4 谁和谁近         fade. The 16 × 16 cosine table, 训练前 blank; at 训练一轮 it turns to four blocks, and at
- *   训练到十轮 the cells between groups dim (the snapshots 2, 5, 10 follow); the 春–秋 cell flashes while the
- *   number on the right goes −0.06 → 0.62; the number gives way to three lists of nearest characters.
- * 5 向量加减         fade. The sketch: 甲 → 乙 drawn, 丙 beside it with a dashed ？; the arrow 甲 → 乙 glides over to
- *   丙 and lands on the new point (乙 − 甲 + 丙); six other dots; the one nearest to it is 丁; the labels turn into
- *   the paper's example (男人 国王 女人 女王); the sketch gives way to 「304 道题」 (the questions were written
- *   before training).
- * 6 接下来动手做什么 fade. The two experiments by their titles on the page, and what to watch in each.
+ * 4 谁和谁近         fade. Two arrows from one point: same direction 1, a right angle 0, opposite −1. Then the 16 × 16
+ *   cosine table (a colour legend beside it), 训练前 blank; at 训练一轮 it turns to four blocks, and at 训练到十轮
+ *   the cells between groups fade (the snapshots 2, 5, 10 follow); while the number on the right goes −0.06 → 0.62
+ *   the table shows the same two moments (训练前, then 训练 10 轮) and the 春–秋 cell flashes; the number gives way
+ *   to three lists of nearest characters.
+ * 5 向量加减         fade. The sketch (a 2-D picture with an origin, marked 示意 all the way): vectors 甲, 乙, 丙 from the
+ *   origin; the shift 甲 → 乙 is the same-length arrow that glides over to 丙 and lands on the new point
+ *   (乙 − 甲 + 丙); six other dots; the one whose direction from the origin is closest to it (the one the cosine
+ *   picks, although another dot is nearer in plain distance) is 丁; the labels turn into the paper's example
+ *   (男人 国王 女人 女王); the sketch gives way to 「304 道题」 (written in advance).
+ * 6 接下来动手做什么 fade. The two experiments by their titles on the page (both appear at 「两个实验」), and what to
+ *   watch in each.
  *
  * Times come only from beats (b.*); film.test.ts checks the numbers the narration says against the data drawn.
  */
@@ -181,12 +187,14 @@ function ChapterOne({ t, b, still, o }: Scene) {
   const q = enter(t, b.oneChar - 0.2, 0.5)
   const unknown = enter(t, b.handNo, 0.4) * (1 - enter(t, b.rand - 0.2, 0.4))
   const filled = enter(t, b.rand, 0.5)
-  const mix = move(t, b.termWord - 0.2, 1.4, still)
+  const mix = move(t, b.poems - 0.2, 1.4, still)
   // the line above the cards: the count, then the poems, then the name
   const count = span(t, b.count - 0.2, b.idea + 0.8, 0.4, 0.4)
   const poems = span(t, b.poems - 0.2, b.termWord + 0.1, 0.4, 0.3)
-  const term = enter(t, b.termWord, 0.4)
-  const brace = enter(t, b.sixtyFour - 0.1, 0.5)
+  const same = enter(t, b.sameVec - 0.6, 0.5)
+  const term = enter(t, b.termWord, 0.4) * (1 - same)
+  const brace = enter(t, b.sixtyFour - 0.5, 0.5)
+  const note = enter(t, b.rand + 0.3, 0.5) * (1 - enter(t, b.termWord - 0.2, 0.4))
   return (
     <Scene o={o}>
       <T x={50} y={9} size={3.4} weight={600} o={a}>
@@ -208,12 +216,18 @@ function ChapterOne({ t, b, still, o }: Scene) {
         一个字，怎么写成一串数字？
       </T>
       <T x={50} y={15} size={3} color={MUTED} o={count} className="tabular">
-        唐诗里出现 10 次以上的字：{N.vocab} 个
+        这批五言诗里，出现 10 次以上的字：{N.vocab} 个
       </T>
       <T x={50} y={15} size={3} color={MUTED} o={poems}>
         用大量的诗，一点点改这些数
       </T>
-      <Term x={50} y={14} word="字向量" gloss="每个字一串数，改好以后的那一串" size={3.8} o={term} color={VEC_C} />
+      <Term x={50} y={14} word="字向量" gloss="用一串数表示一个字，也叫字嵌入" size={3.8} o={term} color={VEC_C} />
+      <T x={50} y={15} size={3} color={MUTED} o={same}>
+        在这个小模型里：同一个字，查到的永远是同一串数
+      </T>
+      <T x={50} y={18.8} size={2.4} color={FAINT} o={note}>
+        只画每个字的前 4 个数（已缩到长度 1）；中间的变化是示意
+      </T>
       {CARD_CHARS.map((ch, i) => {
         const o1 = enter(t, b.oneChar + 0.1 + i * 0.18, 0.5) * 1
         const x = CARD_X[i]
@@ -259,7 +273,7 @@ const CENTRE = 2
 function ChapterTwo({ t, b, still, o }: Scene) {
   if (o <= 0.002) return null
   const asked = enter(t, b.ctx + 0.2, 0.5)
-  const rowO = (i: number) => enter(t, b.poem + i * 0.35 - 0.1, 0.4)
+  const rowO = (i: number) => enter(t, b.line + 0.5 + i * 0.35, 0.4)
   const centre = enter(t, b.centre, 0.4)
   const each = enter(t, b.twoEach, 0.5)
   const bef = enter(t, b.before - 0.1, 0.4)
@@ -277,9 +291,9 @@ function ChapterTwo({ t, b, still, o }: Scene) {
       <T x={50} y={9.4} size={3.4} weight={600} o={asked * (1 - term)}>
         用每个字身边的字来改
       </T>
-      <Term x={50} y={9.4} word="上下文窗口" gloss="中间的字，前后各看两格" size={4} o={term * row} color={DATA_C} />
-      <T x={50} y={14.6} size={3} color={MUTED} o={enter(t, b.poem, 0.5) * (1 - term)}>
-        《静夜思》第一句
+      <Term x={50} y={9.4} word="上下文窗口" gloss="最多隔两个字配成对，只在这一句里数" size={4} o={term * row} color={DATA_C} />
+      <T x={50} y={14.6} size={3} color={MUTED} o={enter(t, b.line + 0.3, 0.5) * (1 - term)}>
+        《静夜思》第一句（这份语料里的字）
       </T>
       {LINE.map((ch, i) => {
         const inWin = i !== CENTRE
@@ -307,6 +321,9 @@ function ChapterTwo({ t, b, still, o }: Scene) {
       <T x={(LX[3] + LX[4]) / 2 + 3} y={38} size={2.6} color={NEAR_C} o={each * row * aft}>
         后面两格
       </T>
+      <T x={50} y={51.4} size={3} color={MUTED} o={enter(t, b.four, 0.4) * row} className="tabular">
+        4 个配对
+      </T>
       {/* the four chips glide together into the count */}
       {PAIR.map((i, k) => {
         const x = lerp(LX[i], 50, gather)
@@ -325,7 +342,7 @@ function ChapterTwo({ t, b, still, o }: Scene) {
         {Math.floor(N.pairs / 1e4)} 万多对
       </T>
       <T x={50} y={42.5} size={3} color={MUTED} o={enter(t, b.pairsAll + 0.6, 0.5)}>
-        每一对：一个字，和它身边的一个字
+        每一对：一个字，和同一句里身边的一个字
       </T>
     </Scene>
   )
@@ -347,9 +364,10 @@ function ChapterThree({ t, b, still, o }: Scene) {
   // the diagram: 春 → its vector → 48 bars; gone when the chart takes over
   const diag = (1 - enter(t, b.end - 0.2, 0.5)) * 1
   const task = enter(t, b.task + 0.2, 0.5)
-  const vec = enter(t, b.score - 0.1, 0.5)
-  const bars = enter(t, b.eachScore, 0.6)
-  const probs = enter(t, b.prob, 0.5)
+  const vec = enter(t, b.twoSets - 0.1, 0.5)
+  const bars = enter(t, b.eachScore - 0.3, 0.7)
+  const probs = enter(t, b.flat, 0.5)
+  const answer = enter(t, b.ans, 0.5)
   const hit = pulse(t, b.lossWord, 1.3)
   const lossO = enter(t, b.lossWord - 0.3, 0.5)
   const back = move(t, b.nudge - 0.4, 0.8, still)
@@ -359,7 +377,7 @@ function ChapterThree({ t, b, still, o }: Scene) {
     const z = gridVectors(S_ONE)[gridIndex("春")]
     return a.slice(0, 3).map((x, i) => f2(lerp(x, z[i], nudge)))
   })()
-  const start = enter(t, b.start8 - 0.1, 0.5)
+  const start = enter(t, b.start8 - 0.3, 0.5)
   // the chart
   const chart = enter(t, b.end - 0.1, 0.6)
   const drawn = move(t, b.end + 0.2, Math.max(0.8, b.sixThree - b.end), false)
@@ -385,35 +403,38 @@ function ChapterThree({ t, b, still, o }: Scene) {
           <Arrow x1={52.4} y1={25} x2={57.2} y2={25} color={FG} o={bars} width={0.4} h={1.4} />
           {/* the 48 bars: every character's score, all equal at the start of this run */}
           {Array.from({ length: BARS }, (_, i) => {
-            const p = clamp01((bars * BARS - i) / 4)
+            const p = clamp01((bars * (BARS + 4) - i) / 4)
             const on = i === TARGET_BAR
             return <rect key={i} x={BAR_X0 + i * BAR_DX} y={BAR_Y - 12 * p} width={0.6} height={12 * p} fill={on ? LOSS_C : FAINT} opacity={on ? 0.5 + 0.5 * Math.max(probs, hit) : 0.8} />
           })}
-          <Arrow x1={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y1={BAR_Y - 17} x2={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y2={BAR_Y - 13.6} color={LOSS_C} o={enter(t, b.guess, 0.5)} width={0.35} h={1.2} />
+          <Arrow x1={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y1={BAR_Y - 17} x2={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y2={BAR_Y - 13.6} color={LOSS_C} o={answer} width={0.35} h={1.2} />
           <Arrow x1={22} y1={40} x2={22} y2={33.4} color={LOSS_C} o={back} p={back} width={0.45} h={1.5} />
         </Svg>
         <T x={38} y={21.8} size={2.4} color={VEC_C} o={vec}>
-          春的 {N.dim} 个数
+          中心字那套，画前 3 个
+        </T>
+        <T x={38} y={30} size={2.4} color={LOSS_C} o={enter(t, b.nudge - 0.3, 0.4)}>
+          训练前 → 训练一轮后
         </T>
         <T x={38} y={27.4} size={2.8} weight={600} color={VEC_C} o={vec} className="tabular">
           {nums.join("  ")} …
         </T>
-        <T x={77} y={38.2} size={2.4} color={MUTED} o={bars}>
-          3048 个字，各一个分数（这里画 48 个）
+        <T x={74} y={38.2} size={2.4} color={MUTED} o={bars}>
+          另一套数，每个字出一个分数（画 48 根）
         </T>
-        <T x={77} y={42.4} size={2.8} color={MUTED} o={probs} className="tabular">
-          概率都是 1 / {N.vocab}
+        <T x={74} y={42.4} size={2.8} color={MUTED} o={probs} className="tabular">
+          开始：分数都是 0，概率都是 1/{N.vocab}
         </T>
         {/* the target bar: 风, the character that stands next to 春 most often */}
-        <T x={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y={BAR_Y - 19.6} size={3.8} weight={600} color={LOSS_C} o={enter(t, b.guess, 0.5)}>
-          风
+        <T x={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y={BAR_Y - 19.6} size={3.8} weight={600} color={LOSS_C} o={answer}>
+          答案：风
         </T>
         {/* 损失: how little it gave the right one, and the way back to the vector */}
         <T x={22} y={44.4} size={4.6} weight={600} color={LOSS_C} o={lossO} scale={1 + 0.1 * hit}>
           损失
         </T>
         <T x={22} y={50} size={2.5} color={MUTED} o={lossO}>
-          猜中它的概率越小，损失越大
+          分给风的概率越低，损失越大
         </T>
         <T x={25} y={36.4} size={2.5} anchor="start" color={LOSS_C} o={back}>
           梯度下降：改这些数
@@ -433,7 +454,7 @@ function ChapterThree({ t, b, still, o }: Scene) {
         </Svg>
         {[0, 5, 10].map((i) => (
           <T key={i} x={lx(i)} y={49.4} size={2.4} color={MUTED} className="tabular">
-            {i === 0 ? "开始" : `${i} 轮`}
+            {i === 0 ? "训练前第一批" : `第 ${i} 轮`}
           </T>
         ))}
         <T x={CH.x0 - 1.6} y={ly(0)} size={2.4} anchor="end" color={MUTED} className="tabular">
@@ -452,7 +473,7 @@ function ChapterThree({ t, b, still, o }: Scene) {
           没有降到 0
         </T>
         <T x={50} y={8.6} size={2.8} color={MUTED} o={chart}>
-          平均损失：每轮看完所有配对的平均
+          起点：训练前第一批；其后：每轮训练中各批损失的平均
         </T>
       </Scene>
       {/* 春 and 秋: the characters beside them */}
@@ -482,7 +503,7 @@ function ChapterThree({ t, b, still, o }: Scene) {
           两行里有 {FILM_NUMBERS.sharedContext.length} 个字一样
         </T>
         <T x={50} y={51.4} size={2.6} color={MUTED} o={enter(t, b.closeVec - 0.3, 0.5)}>
-          身边的字差不多，改出来的向量也就差不多
+          身边的字差不多，数往往也差不多
         </T>
       </Scene>
     </Scene>
@@ -502,6 +523,9 @@ export function snapshotAt(t: number, b: Beats): { from: number; to: number; k: 
     [b.r10 - 1.0, SNAPSHOT_EPOCHS.indexOf(2)],
     [b.r10 + 0.2, SNAPSHOT_EPOCHS.indexOf(5)],
     [b.r10 + 1.4, S_LAST],
+    // 春 and 秋: the table shows the two moments the number on the right names
+    [b.springAutumn - 0.4, S_FIRST],
+    [b.toVal - 0.5, S_LAST],
   ]
   let from = keys[0][1]
   let to = keys[0][1]
@@ -544,8 +568,33 @@ function ChapterFour({ t, b, still, o }: Scene) {
       <T x={50} y={22} size={3.8} weight={600} o={enter(t, b.cos, 0.5) * (1 - grid)}>
         训练完了，比两个字像不像，用余弦相似度
       </T>
-      <T x={50} y={32} size={4.4} weight={600} color={VEC_C} o={enter(t, b.cosUse, 0.5) * (1 - grid)}>
-        点积 ÷ 两个长度，只看方向
+      <T x={50} y={30} size={4} weight={600} color={VEC_C} o={enter(t, b.cosUse, 0.5) * (1 - grid)}>
+        点积 ÷（两个长度相乘），只看方向
+      </T>
+      {/* 两根箭头: the three readings of a cosine, two arrows from one point each */}
+      {(
+        [
+          { x: 24, a: [30, 42], at: b.sameDir, label: "同向：接近 1" },
+          { x: 50, a: [20, 110], at: b.rightAng, label: "直角：0" },
+          { x: 76, a: [30, 210], at: b.minusOne, label: "反向：−1" },
+        ] as const
+      ).map(({ x, a, at, label }) => {
+        const op = enter(t, at - 0.3, 0.5) * (1 - grid)
+        const tip = (deg: number): [number, number] => [x + 9 * Math.cos((deg * Math.PI) / 180), 47 - 9 * Math.sin((deg * Math.PI) / 180)]
+        return (
+          <React.Fragment key={label}>
+            <Svg>
+              <Arrow x1={x} y1={47} x2={tip(a[0])[0]} y2={tip(a[0])[1]} color={DATA_C} o={op} width={0.5} h={1.8} />
+              <Arrow x1={x} y1={47} x2={tip(a[1])[0]} y2={tip(a[1])[1]} color={SECOND_C} o={op} width={0.5} h={1.8} />
+            </Svg>
+            <T x={x} y={37} size={3.4} weight={600} o={op} className="tabular">
+              {label}
+            </T>
+          </React.Fragment>
+        )
+      })}
+      <T x={50} y={53} size={2.4} color={FAINT} o={enter(t, b.arrowW, 0.5) * (1 - grid)}>
+        两个向量都不能是零向量
       </T>
       {/* the 16 × 16 table */}
       <Svg>
@@ -576,7 +625,22 @@ function ChapterFour({ t, b, still, o }: Scene) {
         {label}
       </T>
       <T x={81} y={14} size={2.4} color={MUTED} o={grid * (1 - lists)}>
-        颜色越深，余弦相似度越大
+        颜色越浓，余弦相似度越大
+      </T>
+      <T x={81} y={17.4} size={2.4} color={FAINT} o={grid * (1 - lists)}>
+        （≤ 0 留白，灰色是同一个字）
+      </T>
+      {/* the colour key: 0 or less is blank, 0.85 or more is full; the diagonal (the same character) is grey */}
+      {[0, 0.2, 0.4, 0.6, 0.85].map((v, i) => (
+        <Svg key={v}>
+          <rect x={72.4 + i * 3.4} y={48} width={3} height={2.2} fill={VEC_C} opacity={grid * (1 - lists) * clamp01(v / 0.85)} stroke="var(--border)" strokeWidth={0.12} />
+        </Svg>
+      ))}
+      <T x={72.4} y={52.2} size={2.4} anchor="start" color={MUTED} o={grid * (1 - lists)} className="tabular">
+        ≤ 0
+      </T>
+      <T x={89.6} y={52.2} size={2.4} anchor="end" color={MUTED} o={grid * (1 - lists)} className="tabular">
+        ≥ 0.85
       </T>
       {/* 春 and 秋 */}
       <T x={81} y={26} size={6} weight={600} o={pair}>
@@ -625,33 +689,45 @@ function ChapterFour({ t, b, still, o }: Scene) {
 }
 
 // ── 5 向量加减 ───────────────────────────────────────────────────────────────
-const P = { jia: [14, 43], yi: [33, 17], bing: [50, 47] } as const
-const DING: readonly [number, number] = [P.bing[0] + P.yi[0] - P.jia[0], P.bing[1] + P.yi[1] - P.jia[1]]
-/** Six other characters, drawn as dots: a sketch, placed by hand. The nearest to 丁 is 丁's own dot. */
-const OTHERS: readonly (readonly [number, number])[] = [
-  [86, 40],
-  [56, 27],
-  [82, 12],
-  [92, 27],
-  [76, 50],
-  [40, 41],
+/** The sketch has an origin: every point is a vector from it, and the answer is picked by its direction from there. */
+export const ORIGIN: readonly [number, number] = [8, 52]
+const P = { jia: [24, 40], yi: [34, 20], bing: [58, 44] } as const
+export const DING: readonly [number, number] = [P.bing[0] + P.yi[0] - P.jia[0], P.bing[1] + P.yi[1] - P.jia[1]]
+/** The answer's dot: nearly the direction of 乙 − 甲 + 丙, shorter. */
+export const ANSWER_DOT: readonly [number, number] = [57, 28.8]
+/** A dot that stands nearer to 乙 − 甲 + 丙 in a straight line than the answer does, but points a different way. */
+export const DECOY_DOT: readonly [number, number] = [72, 32]
+/** Five more dots, placed by hand. */
+export const OTHERS: readonly (readonly [number, number])[] = [
+  [14, 18],
+  [44, 16],
+  [84, 46],
+  [38, 48],
+  [20, 30],
 ]
-const ANSWER_DOT: readonly [number, number] = [DING[0] + 1.6, DING[1] + 2.4]
 const EXAMPLE = { jia: "男人", yi: "国王", bing: "女人", ding: "女王" } as const
+
+/** Cosine of the angle between two points seen from the sketch's origin (the sketch is for the film's 余弦最大 test). */
+export function sketchCos(a: readonly [number, number], b: readonly [number, number]): number {
+  const [ax, ay] = [a[0] - ORIGIN[0], a[1] - ORIGIN[1]]
+  const [bx, by] = [b[0] - ORIGIN[0], b[1] - ORIGIN[1]]
+  return (ax * bx + ay * by) / Math.hypot(ax, ay) / Math.hypot(bx, by)
+}
 
 function ChapterFive({ t, b, still, o }: Scene) {
   if (o <= 0.002) return null
   const steps = [enter(t, b.paperW, 0.5), enter(t, b.plusMinus, 0.5), enter(t, b.analogy, 0.5)]
-  const sketch = enter(t, b.paperW, 0.6) * (1 - enter(t, b.ours - 0.2, 0.5))
+  const sketch = enter(t, b.paperW, 0.6) * (1 - enter(t, b.n304 - 0.4, 0.5))
   const ex = enter(t, b.king - 0.4, 0.5)
   const first = move(t, b.jiaYi, 0.8, false)
   const second = move(t, b.bingDing, 0.8, false)
-  const q = enter(t, b.findDing, 0.4) * (1 - enter(t, b.calc + 0.8, 0.4))
-  // 乙 − 甲 + 丙: the arrow 甲 → 乙 copied over to 丙
-  const glide = move(t, b.calc + 0.2, 1.4, still)
+  const shift = enter(t, b.shiftW - 0.2, 0.4)
+  const q = enter(t, b.findDing, 0.4) * (1 - enter(t, b.calc + 0.4, 0.4))
+  // 乙 − 甲 + 丙: the shift 甲 → 乙 carried over to 丙
+  const glide = move(t, b.carry, 1.4, still)
   const arrowFrom = [lerp(P.jia[0], P.bing[0], glide), lerp(P.jia[1], P.bing[1], glide)] as const
   const arrowTo = [lerp(P.yi[0], DING[0], glide), lerp(P.yi[1], DING[1], glide)] as const
-  const dot = enter(t, b.calc + 1.2, 0.4)
+  const dot = enter(t, b.calc, 0.4)
   const others = Math.max(enter(t, b.nearestChar - 0.3, 0.6), 0.55 * enter(t, b.paperW + 0.6, 0.8))
   const near = pulse(t, b.nearestChar + 0.2, 1.0)
   const pick = enter(t, b.asDing - 0.2, 0.4)
@@ -662,7 +738,8 @@ function ChapterFive({ t, b, still, o }: Scene) {
       {label(k, plain)}
     </T>
   )
-  const cnt = enter(t, b.ours + 0.1, 0.5)
+  const cnt = enter(t, b.n304 - 0.2, 0.5)
+  const [ox, oy] = ORIGIN
   return (
     <Scene o={o}>
       <T x={50} y={9} size={3.2} weight={600} o={Math.max(...steps) * (1 - enter(t, b.jiaYi - 0.3, 0.4))}>
@@ -673,11 +750,20 @@ function ChapterFive({ t, b, still, o }: Scene) {
       <Term x={50} y={9.6} word="类比题" gloss="甲对乙，就像丙对丁" size={3.8} o={enter(t, b.jiaYi - 0.3, 0.5) * (1 - enter(t, b.ours - 0.2, 0.4))} color={DATA_C} />
       <Scene o={sketch}>
         <Svg>
+          {/* the points as vectors from the origin */}
+          <Arrow x1={ox} y1={oy} x2={P.jia[0]} y2={P.jia[1]} color={DATA_C} o={0.5 * first} width={0.3} h={1.2} />
+          <Arrow x1={ox} y1={oy} x2={P.yi[0]} y2={P.yi[1]} color={SECOND_C} o={0.5 * first} width={0.3} h={1.2} />
+          <Arrow x1={ox} y1={oy} x2={P.bing[0]} y2={P.bing[1]} color={VEC_C} o={0.5 * second} width={0.3} h={1.2} />
+          {/* the shift 甲 → 乙, and its copy at 丙 */}
           <Arrow x1={P.jia[0]} y1={P.jia[1]} x2={P.yi[0]} y2={P.yi[1]} color={NEAR_C} p={first} width={0.65} h={2.2} o={1 - glide} />
           <Arrow x1={arrowFrom[0]} y1={arrowFrom[1]} x2={arrowTo[0]} y2={arrowTo[1]} color={NEAR_C} width={0.65} h={2.2} o={glide > 0 ? 1 : 0} />
           {/* the question: 丙 → ？ */}
           <Arrow x1={P.bing[0]} y1={P.bing[1]} x2={DING[0]} y2={DING[1]} color={MUTED} p={second} o={q * 0.8} width={0.4} h={1.6} dash="1 0.8" />
-          {OTHERS.map(([x, y], i) => (
+          {/* the candidates, and the directions the cosine compares */}
+          <Arrow x1={ox} y1={oy} x2={DING[0]} y2={DING[1]} color={NEAR_C} o={0.6 * dot * others} width={0.3} h={1.2} dash="1 0.8" />
+          <Arrow x1={ox} y1={oy} x2={ANSWER_DOT[0]} y2={ANSWER_DOT[1]} color={GOOD_C} o={0.8 * pick} width={0.35} h={1.2} />
+          <Arrow x1={ox} y1={oy} x2={DECOY_DOT[0]} y2={DECOY_DOT[1]} color={FAINT} o={0.6 * pick} width={0.25} h={1} dash="0.8 0.8" />
+          {[...OTHERS, DECOY_DOT].map(([x, y], i) => (
             <circle key={i} cx={x} cy={y} r={0.9} fill={FAINT} opacity={others} />
           ))}
           <circle cx={ANSWER_DOT[0]} cy={ANSWER_DOT[1]} r={1.2 + 0.8 * near} fill={GOOD_C} opacity={others} />
@@ -685,26 +771,36 @@ function ChapterFive({ t, b, still, o }: Scene) {
           <circle cx={P.jia[0]} cy={P.jia[1]} r={1.2} fill={DATA_C} opacity={first} />
           <circle cx={P.yi[0]} cy={P.yi[1]} r={1.2} fill={SECOND_C} opacity={first} />
           <circle cx={P.bing[0]} cy={P.bing[1]} r={1.2} fill={VEC_C} opacity={second} />
+          <circle cx={ox} cy={oy} r={0.7} fill={MUTED} opacity={first} />
         </Svg>
+        <T x={ox - 0.5} y={oy - 3.4} size={2.4} color={FAINT} o={first}>
+          原点
+        </T>
         {tag(P.jia[0] - 4.4, P.jia[1] + 1.6, "甲", "jia", DATA_C, first)}
         {tag(P.yi[0] - 4.4, P.yi[1] - 1.6, "乙", "yi", SECOND_C, first)}
         {tag(P.bing[0] + 4.6, P.bing[1] + 1.2, "丙", "bing", VEC_C, second)}
-        <T x={DING[0] + 3.4} y={DING[1] - 3} size={4.8} weight={600} color={t < b.asDing ? MUTED : GOOD_C} o={q + pick} scale={1 + 0.1 * near}>
-          {t < b.asDing ? "？" : label("ding", "丁")}
+        <T x={DING[0] + 3.4} y={DING[1] - 3} size={4.8} weight={600} color={MUTED} o={q + dot * (1 - pick)}>
+          ？
         </T>
-        <T x={(P.jia[0] + P.yi[0]) / 2 + 3.6} y={(P.jia[1] + P.yi[1]) / 2 + 4.4} size={2.8} color={NEAR_C} o={first * (1 - glide)}>
+        <T x={ANSWER_DOT[0] - 4.2} y={ANSWER_DOT[1] + 0.4} size={big(label("ding", "丁"))} weight={600} color={GOOD_C} o={pick} scale={1 + 0.1 * near}>
+          {label("ding", "丁")}
+        </T>
+        <T x={(P.jia[0] + P.yi[0]) / 2 + 3.6} y={(P.jia[1] + P.yi[1]) / 2 + 4.4} size={2.8} color={NEAR_C} o={first * (1 - shift) * (1 - glide)}>
           甲对乙
         </T>
-        <T x={DING[0] + 6.5} y={DING[1] + 7.4} size={2.8} color={NEAR_C} o={enter(t, b.calc + 1.0, 0.4)}>
+        <T x={(P.jia[0] + P.yi[0]) / 2 + 4.6} y={(P.jia[1] + P.yi[1]) / 2 + 4.4} size={2.8} color={NEAR_C} o={shift * (1 - glide)}>
+          一段位移
+        </T>
+        <T x={84} y={14.6} size={2.8} color={NEAR_C} o={enter(t, b.calc, 0.4)}>
           乙，减甲，加丙
         </T>
-        <T x={DING[0] + 10} y={DING[1] + 12.4} size={2.8} color={MUTED} o={enter(t, b.nearestChar - 0.3, 0.6)}>
-          离它最近的字，用余弦比
+        <T x={78} y={9.6} size={2.8} color={MUTED} o={enter(t, b.nearestChar - 0.3, 0.6)}>
+          其余的字里，余弦最大的那个
         </T>
-        <T x={50} y={52.4} size={2.6} color={MUTED} o={enter(t, b.paperW + 1.0, 0.5) * (1 - enter(t, b.jiaYi, 0.4))}>
-          示意：每个词是空间里的一个点
+        <T x={66} y={52.4} size={2.6} color={MUTED} o={enter(t, b.nearestChar + 0.4, 0.6)}>
+          余弦最大，就是夹角最小
         </T>
-        <T x={3} y={53} size={2.4} anchor="start" color={MUTED} o={ex}>
+        <T x={3} y={14} size={2.4} anchor="start" color={MUTED} o={enter(t, b.paperW + 0.6, 0.5)}>
           示意：二维草图，不是真实向量
         </T>
       </Scene>
@@ -712,7 +808,7 @@ function ChapterFive({ t, b, still, o }: Scene) {
         {N.questions} 道题
       </T>
       <T x={50} y={37} size={3.4} color={MUTED} o={cnt}>
-        训练之前就写好的类比题
+        事先写好的类比题
       </T>
       <T x={50} y={43} size={3.4} weight={600} o={enter(t, b.tryIt - 0.2, 0.5)}>
         在这份唐诗字向量上，拿它们试一试
@@ -732,7 +828,7 @@ function ChapterSix({ t, b, o }: Scene) {
   )
   return (
     <Scene o={o}>
-      <T x={L} y={10} size={4.6} anchor="start" weight={600} o={enter(t, b.lab1 - 0.2, 0.4)}>
+      <T x={L} y={10} size={4.6} anchor="start" weight={600} o={enter(t, b.two - 0.1, 0.4)}>
         {num(1)}
         {NEAR_TITLE}
       </T>
@@ -745,7 +841,7 @@ function ChapterSix({ t, b, o }: Scene) {
       <T x={L + 5} y={30} size={3.4} anchor="start" o={enter(t, b.cosVal - 0.2, 0.4)}>
         盯住：余弦相似度是多少
       </T>
-      <T x={L} y={38} size={4.6} anchor="start" weight={600} o={enter(t, b.lab2 - 0.2, 0.4)}>
+      <T x={L} y={38} size={4.6} anchor="start" weight={600} o={0.5 * enter(t, b.two - 0.1, 0.4) + 0.5 * enter(t, b.lab2 - 0.2, 0.4)}>
         {num(2)}
         {PLUS_TITLE}
       </T>

@@ -9,7 +9,7 @@ import { LAB_TITLE as NEAR } from "@/widgets/representations/NearLab"
 import { LAB_TITLE as PLUS, METHOD_LABEL } from "@/widgets/representations/PlusLab"
 import { f2 } from "@/widgets/representations/format"
 import { SNAPSHOT_EPOCHS, gridCos, gridIndex } from "@/widgets/representations/filmdata"
-import { CARD_CHARS, CARD_DIMS, FILM_NUMBERS, LOSS_POINTS, film, slotValues, snapshotAt } from "./Film"
+import { ANSWER_DOT, CARD_CHARS, CARD_DIMS, DECOY_DOT, DING, FILM_NUMBERS, LOSS_POINTS, OTHERS, film, sketchCos, slotValues, snapshotAt } from "./Film"
 import script from "./film.json"
 
 const b = film.timing.beats
@@ -55,8 +55,9 @@ describe("把意思变成坐标 film: what it says is what it shows", () => {
   it("the start loss −ln(1/3048) = 8.02, ten epochs down to 6.30, not zero", () => {
     expect(FILM_NUMBERS.startLoss).toBe("8.02")
     expect(FILM_NUMBERS.firstLoss).toBe("8.02")
-    expect(line("start").caption).toContain("8.02")
-    expect(line("start").text).toContain("八点零二")
+    expect(line("start2").caption).toContain("8.02")
+    expect(line("start2").text).toContain("八点零二")
+    expect(line("end").text).toContain("最后一轮训练中的平均损失")
     expect(FILM_NUMBERS.lastLoss).toBe("6.30")
     expect(line("end").caption).toContain("6.30")
     expect(line("end").text).toContain("六点三")
@@ -130,7 +131,21 @@ describe("把意思变成坐标 film: what it says is what it shows", () => {
     for (const c of "酿醉樽") expect(L["酒"].after.slice(0, 5).map(([x]) => x)).toContain(c)
   })
 
-  it("304 questions, written before training", () => {
+  it("the table shows epoch 0 while the number on the right says −0.06, epoch 10 when it says 0.62", () => {
+    expect(snapshotAt(b.fromVal + 0.3, b)).toEqual({ from: 0, to: 0, k: 0 })
+    expect(snapshotAt(b.toVal + 0.3, b)).toEqual({ from: 4, to: 4, k: 0 })
+  })
+
+  it("the sketch: from its origin the answer dot points the way 乙 − 甲 + 丙 does, a nearer dot does not, no other dot beats it", () => {
+    const best = sketchCos(DING, ANSWER_DOT)
+    expect(best).toBeGreaterThan(0.9999)
+    const dist = (p: readonly [number, number]) => Math.hypot(p[0] - DING[0], p[1] - DING[1])
+    expect(dist(DECOY_DOT)).toBeLessThan(dist(ANSWER_DOT))
+    expect(sketchCos(DING, DECOY_DOT)).toBeLessThan(best)
+    for (const p of OTHERS) expect(sketchCos(DING, p)).toBeLessThan(best)
+  })
+
+  it("304 questions, written in advance", () => {
     expect(FILM_NUMBERS.questions).toBe(304)
     expect(line("ours").caption).toContain("304 道题")
     expect(line("ours").text).toContain("三百零四道题")
@@ -147,6 +162,11 @@ describe("把意思变成坐标 film: what it says is what it shows", () => {
   it("the film's beats are in the order the narration says them", () => {
     const order = ["hook", "ctx", "task", "cos", "paper", "todo1"]
     for (let i = 1; i < order.length; i++) expect(b[order[i]]).toBeGreaterThan(b[order[i - 1]])
+    // the start (all equal, 8.02) is shown before the first update moves the numbers
+    expect(b.flat).toBeLessThan(b.start8)
+    expect(b.start8).toBeLessThan(b.nudge)
+    expect(b.ans).toBeLessThan(b.lossWord)
+    expect(b.carry).toBeLessThan(b.calc)
     expect(b.pair1).toBeLessThan(b.pair2)
     expect(b.pair3).toBeLessThan(b.pair4)
     expect(b.pair4).toBeLessThan(b.pairsAll)

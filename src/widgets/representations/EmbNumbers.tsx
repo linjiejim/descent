@@ -34,6 +34,7 @@ function values() {
     // 东西 : 南北
     eastWestRank: String(sp.rank),
     eastWestTop: chars(sp.top, 3),
+    eastWestFirst: sp.top[0][0],
     offsetMean: f2(N.offsetCosMean),
     randomMean: f2(N.randomOffsets.mean),
     randomSd: f2(N.randomOffsets.sd),

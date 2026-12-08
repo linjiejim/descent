@@ -3,7 +3,7 @@ import { f2 } from "./format"
 
 /*
  * What the film draws from the training run: the 16 characters of its similarity grid, their vectors at five points in
- * training (stored like the page's: length 1, 8 bits, value = q × scale), and the cosine similarity between every two.
+ * training (stored like the page's: length 1, 8 bits, value = q × scale, scaled to length 1 again when decoded), and the cosine similarity between every two.
  * The experiments' own functions (charvec.ts) work on the whole table; this is the same arithmetic on 16 rows.
  */
 
@@ -25,7 +25,11 @@ export function gridVectors(s: number): number[][] {
   const sb = bytes(snap.scale)
   const scale = new Float32Array(sb.buffer.slice(sb.byteOffset, sb.byteOffset + sb.byteLength))
   const D = FILM_DATA.dim
-  return GRID_CHARS.map((_, i) => Array.from({ length: D }, (_, k) => q[i * D + k] * scale[i]))
+  return GRID_CHARS.map((_, i) => {
+    const r = Array.from({ length: D }, (_, k) => q[i * D + k] * scale[i])
+    const n = Math.sqrt(r.reduce((s, x) => s + x * x, 0)) || 1
+    return r.map((x) => x / n)
+  })
 }
 
 const cache = new Map<number, number[][]>()

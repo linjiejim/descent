@@ -8,7 +8,8 @@ import { rng } from "@/engine"
  * file reproduces it.
  *
  * Every vector is stored scaled to length 1 (the page only ever compares directions), 8 bits each with its own scale:
- * value = q × scale.
+ * value = q × scale. Decoded, each row is scaled to length 1 again (8 bits leaves its length within 0.3% of 1), so a
+ * dot product is the cosine similarity; the script does the same.
  */
 
 export interface CharVecDoc {
@@ -74,7 +75,16 @@ export function trainedTable(doc: CharVecDoc): Table {
   const scale = new Float32Array(sb.buffer.slice(sb.byteOffset, sb.byteOffset + sb.byteLength))
   const V = Array.from(doc.chars).length
   const u = new Float64Array(V * doc.dim)
-  for (let i = 0; i < V; i++) for (let k = 0; k < doc.dim; k++) u[i * doc.dim + k] = q[i * doc.dim + k] * scale[i]
+  for (let i = 0; i < V; i++) {
+    let s = 0
+    for (let k = 0; k < doc.dim; k++) {
+      const x = q[i * doc.dim + k] * scale[i]
+      u[i * doc.dim + k] = x
+      s += x * x
+    }
+    const n = Math.sqrt(s) || 1
+    for (let k = 0; k < doc.dim; k++) u[i * doc.dim + k] /= n
+  }
   return { dim: doc.dim, chars: doc.chars, index: makeIndex(doc.chars), u }
 }
 
