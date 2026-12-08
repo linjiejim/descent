@@ -54,9 +54,9 @@ export function note(run: Run, part: Partition, running: boolean, shot: Shot = s
   const seen = new Set(part.creases.filter((c) => c.layer === 0).map((c) => c.neuron)).size
   const shape =
     run.depth === 1
-      ? `一层 ${run.width} 个神经元：最多 ${run.width} 道直的折痕（画面里看得到 ${seen} 道）`
+      ? `一层 ${run.width} 个神经元：最多 ${run.width} 道直折痕（画面里能看到 ${seen} 个神经元的折痕）`
       : `${run.depth} 层、每层 ${run.width} 个，共 ${neurons} 个神经元：第 1 层的折痕是直线，后面几层的折痕有可能在它们那里拐弯`
-  if (shot.step === 0) return { tone: "neutral", text: `${shape}，画面里切出 ${pieces} 块。现在的权重是随机的起点，还没训练：点「训练」。` }
+  if (shot.step === 0) return { tone: "neutral", text: `${shape}，画面里切出 ${pieces} 块。起点的权重和偏置是随机抽取的。还没训练，点「训练」开始。` }
   if (running) return { tone: "neutral", text: `训练中：第 ${shot.step} 步，分错 ${wrong} 个点，画面里 ${pieces} 块。` }
   if (!done(run)) return { tone: "neutral", text: `停在第 ${shot.step} 步，分错 ${wrong} 个点。点「继续」训完 ${TRAIN.steps} 步。` }
   const silent = silentNeurons(run)
@@ -169,7 +169,7 @@ export function DepthLab() {
       actions={
         <Source
           kind="live"
-          detail={`课程引擎当场训练：MLP（隐藏层用 ReLU，最后一层输出一个数，大于 0 算一类），${DATA.n} 个点全部一起算，二元交叉熵做损失，Adam 优化器，学习率 ${TRAIN.lr}，训练 ${TRAIN.steps} 步。点用固定种子 ${DATA.seed} 生成，起点 n 就是用种子 n 抽初始权重。折痕、块数和分界线由网络的权重逐个神经元做几何切分得到，不是采样；极小的块会丢掉，斜率相同的相邻段按容差合并。`}
+          detail={`课程引擎当场训练：MLP（隐藏层用 ReLU，最后一层输出一个数，大于 0 算一类），${DATA.n} 个点全部一起算，二元交叉熵做损失，Adam 优化器，学习率 ${TRAIN.lr}，训练 ${TRAIN.steps} 步。点用固定种子 ${DATA.seed} 生成，起点 n 就是用种子 n 抽初始权重和偏置。折痕、块数和分界线由网络的参数做几何切分得到，极小的块会丢掉。`}
         />
       }
     >

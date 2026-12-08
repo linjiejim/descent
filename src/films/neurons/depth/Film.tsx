@@ -15,12 +15,11 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 宽度与深度, about 3 min 37 s (draft timing), five chapters. The actor is a real network from the lesson's own code:
- * the course engine's MLP trained on the experiment's 月牙 points (depth.ts trainFull), cut exactly into its flat
- * pieces (regions.ts), so every crease and facet on screen is the network's.
+ * 宽度与深度, five chapters. The networks are the course engine's MLPs trained on the experiment's 月牙 points
+ * (depth.ts trainFull). The creases and facets come from geometrically partitioning the input (regions.ts).
  *
  * 1 一个神经元，一道折痕
- *   three boxes 线性 slide together into one (只等于一层) → a question → 加权求和 written out (two coordinates, each
+ *   three boxes 乘矩阵、加偏置 slide together into one (只等于一层) → a question → 加权求和 written out (two coordinates, each
  *   times a weight, plus a bias) → the ReLU graph: it is the side view of one
  *   neuron's output over the plane (the first-layer neuron of the 1×6 network whose crease runs nearest the middle),
  *   so its kink is the crease seen end-on; 小于零 lights the flat half, 原样输出 the ramp → the camera swings round
@@ -429,8 +428,11 @@ function ChapterOne({ t, b, still, v }: SceneProps) {
                   <rect x={x} y={14} width={14} height={14} rx={1.2} fill="var(--background)" stroke={MUTED} strokeWidth={0.35} opacity={boxes * (i === 1 ? 1 : 1 - 0.6 * merge)} />
                   {i < 2 && <Line a={[x0 + 14.5, 21]} b={[x0 + 19.5, 21]} color={FAINT} w={0.3} o={boxes * (1 - merge)} />}
                 </Svg>
-                <T x={x + 7} y={21} size={3} color={MUTED} o={boxes * (1 - merge)}>
-                  线性层
+                <T x={x + 7} y={19} size={2.6} color={MUTED} o={boxes * (1 - merge)}>
+                  乘矩阵
+                </T>
+                <T x={x + 7} y={23} size={2.6} color={MUTED} o={boxes * (1 - merge)}>
+                  加偏置
                 </T>
               </React.Fragment>
             )
@@ -447,10 +449,10 @@ function ChapterOne({ t, b, still, v }: SceneProps) {
         </>
       )}
 
-      <T x={50} y={22} size={4} weight={600} o={sumO}>
+      <T x={50} y={22} size={4} weight={600} o={sumO * enter(t, b.wsum - 0.2, 0.4)}>
         加权求和
       </T>
-      <T x={50} y={30} size={3} color={MUTED} o={sumO * enter(t, b.sumdef + 1.6, 0.5)}>
+      <T x={50} y={30} size={3} color={MUTED} o={sumO}>
         横坐标 × 权重 + 纵坐标 × 权重 + 偏置
       </T>
 
@@ -604,8 +606,14 @@ function ChapterTwo({ t, b, still, v }: SceneProps) {
       <T x={96} y={12} size={2.8} anchor="end" color={C1} o={during(t, b.plane, b.edge)}>
         每一块：一个平面
       </T>
+      <T x={3} y={44} size={2.6} anchor="start" color={MUTED} o={during(t, b.edge, b.segment)}>
+        输出大于 0 归一类
+      </T>
+      <T x={3} y={48} size={2.4} anchor="start" color={MUTED} o={during(t, b.edge, b.segment)}>
+        其余归另一类
+      </T>
       <T x={3} y={44} size={2.6} anchor="start" color={MUTED} o={during(t, b.segment, b.count)}>
-        每一块里的边界：一段直线
+        穿过块时是直线
       </T>
       <T x={3} y={48} size={2.4} anchor="start" color={FAINT} o={during(t, b.segment, b.count)}>
         拐弯都在折痕上
@@ -815,11 +823,10 @@ function ChapterThree({ t, b, still }: StageProps) {
       {/* the strip of paper */}
       <Svg>
         <g opacity={stripO}>
-          <rect x={STRIP.x0} y={stripY - SH * shrink} width={mid - STRIP.x0} height={2 * SH * shrink} fill={C2} fillOpacity={0.15} stroke={C2} strokeWidth={0.25} />
+          <rect x={STRIP.x0} y={stripY - SH * shrink} width={strips ? STRIP.x1 - STRIP.x0 : mid - STRIP.x0} height={2 * SH * shrink} fill={C2} fillOpacity={0.15} stroke={C2} strokeWidth={0.25} />
           {!strips && (
             <path d={`M${fx(mid)} ${fx(stripY - SH)}L${fx(rightEnd)} ${fx(stripY - SH - LIFT * Math.sin(Math.PI * fold))}L${fx(rightEnd)} ${fx(stripY + SH - LIFT * Math.sin(Math.PI * fold))}L${fx(mid)} ${fx(stripY + SH)}Z`} fill={C2} fillOpacity={0.15 + 0.1 * fold} stroke={C2} strokeWidth={0.25} />
           )}
-          {strips && <rect x={mid} y={stripY - SH * shrink} width={half} height={2 * SH * shrink} fill={C2} fillOpacity={0.15} stroke={C2} strokeWidth={0.25} />}
           {/* two dots that land on each other */}
           {!strips && (
             <>
@@ -920,7 +927,7 @@ function ChapterFour({ t, b }: StageProps) {
     const i = Math.min(segs - 1, Math.floor(u))
     return lerp(SMOOTH(i / segs), SMOOTH((i + 1) / segs), u - i)
   }
-  // the 64-piece saw
+  // the saw example, one fold fewer than the prediction asks about
   const sawO = during(t, b.save + 0.2, b.start - 0.2, 0.6, 0.5)
   const sawBox = { x0: 16, x1: 70, y0: 16, y1: 34 }
   // starts
@@ -963,13 +970,13 @@ function ChapterFour({ t, b }: StageProps) {
       <T x={CH.x0} y={CH.y0 - 3.5} size={2.6} anchor="start" color={MUTED} o={chartO}>
         能切出几块（两个输入）；纵轴每格乘 10
       </T>
-      <T x={CH.x1 + 1.5} y={chY(last.deep) + 0.2} size={2.6} anchor="start" color={C2} o={chartO * enter(t, b.most + 1.5, 0.5)}>
-        加深：按论文的构造，至少能达到
+      <T x={CH.x1 + 1.5} y={chY(last.deep) + 0.2} size={2.6} anchor="start" color={C2} o={chartO * enter(t, b.most - 0.2, 0.4)}>
+        每层 8 个，按构造至少能达到
       </T>
       <T x={CH.x1 + 1.5} y={chY(last.deep) + 8.2} size={2.4} anchor="start" color={MUTED} o={chartO * enter(t, b.fourByEight - 0.3, 0.4)}>
         32 个 = 4 层，每层 8 个
       </T>
-      <T x={CH.x1 + 1.5} y={chY(last.flat) + 0.2} size={2.6} anchor="start" color={C1} o={chartO * enter(t, b.slow, 0.5)}>
+      <T x={CH.x1 + 1.5} y={chY(last.flat) + 0.2} size={2.6} anchor="start" color={C1} o={chartO * enter(t, b.slow - 0.55, 0.4)}>
         加宽：全放一层，确切上限
       </T>
       <T x={CH.x1 + 1.5} y={chY(last.deep) + 4.2} size={3.4} anchor="start" color={C2} weight={600} o={chartO * enter(t, b.fifteenWan - 0.2, 0.3)} className="tabular">
@@ -1009,7 +1016,7 @@ function ChapterFour({ t, b }: StageProps) {
         虚线：一条连续曲线
       </T>
       <T x={66} y={26} size={2.8} anchor="start" color={C1} weight={600} o={fitO}>
-        段数多的折线，贴得更近
+        这三条，段越多越贴近
       </T>
       <T x={66} y={31} size={3.4} anchor="start" color={C1} weight={600} o={fitO} scale={0.94 + 0.06 * spring(t, fitIdx === 0 ? b.wideEnough : fitIdx === 1 ? b.bounded - 0.3 : b.anyFn - 0.3)} className="tabular">
         {segs} 段
@@ -1039,7 +1046,7 @@ function ChapterFour({ t, b }: StageProps) {
       </T>
 
       {/* starts */}
-      <Term x={50} y={13} word="起点" gloss="训练开始时随机给的那组权重" o={startO * during(t, b.startWord - 0.1, b.spiral - 0.5)} />
+      <Term x={50} y={13} word="起点" gloss="训练开始时随机给的权重和偏置" o={startO * during(t, b.startWord - 0.1, b.spiral - 0.5)} />
       <T x={50} y={13} size={2.8} color={MUTED} o={startO * enter(t, b.spiral + 0.1, 0.4)}>
         螺旋上，同样 16 个神经元，每个起点训练一次
       </T>
@@ -1132,9 +1139,12 @@ function ChapterFive({ t, b }: StageProps) {
         {dataset(GOALS.ring.data).name}：只用 {GOALS.ring.depth} 层，神经元有上限
       </T>
       <T x={5} y={28} size={2.6} anchor="start" color={MUTED} o={g(b.spiral2)} className="tabular">
-        {dataset(GOALS.spiral.data).name}：一共不超过 {GOALS.spiral.maxNeurons} 个，训完全对
+        {dataset(GOALS.spiral.data).name}：一共不超过 {GOALS.spiral.maxNeurons} 个
       </T>
-      <T x={5} y={32.5} size={2.6} anchor="start" weight={600} o={g(b.watch)}>
+      <T x={5} y={31.5} size={2.6} anchor="start" color={MUTED} o={g(b.allRight) * (1 - enter(t, b.watch, 0.4))}>
+        两关都要训完全对
+      </T>
+      <T x={5} y={32.5} size={2.6} anchor="start" weight={600} o={g(b.watch + 0.6)}>
         盯住折痕：第一层是直线，后面的可能拐弯
       </T>
       <T x={5} y={36.5} size={2.6} anchor="start" color={MUTED} o={g(b.reseed)}>
