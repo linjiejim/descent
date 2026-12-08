@@ -27,7 +27,7 @@ describe("高维空间的直觉 film: what it says is what it shows", () => {
   it("in two dimensions every angle is as likely: the formula is flat", () => {
     expect(angleShare(2, 0, 5)).toBeCloseTo(5 / 180, 9)
     expect(angleShare(2, 85, 90)).toBeCloseTo(5 / 180, 9)
-    expect(line("paper").caption).toContain("从 0° 到 180°，每个角度出现的机会都一样")
+    expect(line("paper").caption).toContain("从 0° 到 180°，一样宽的每一段，机会都一样")
   })
 
   it("「一百维，九成以上落在 80° 到 100° 之间」, by the sample on screen and by the formula", () => {
@@ -36,28 +36,28 @@ describe("高维空间的直觉 film: what it says is what it shows", () => {
     expect(angleShare(100, 80, 100)).toBeGreaterThan(0.9)
   })
 
-  it("「一千维，99% 以上，挤在 85° 到 95° 之间」, by the sample on screen and by the formula", () => {
-    expect(line("thousand").caption).toContain("99% 以上，挤在 85° 到 95° 之间")
-    expect(FILM_NUMBERS.band1000).toBe("99.2%")
-    expect(angleShare(1000, 85, 95)).toBeGreaterThan(0.99)
+  it("「一千维，这一批的每一对，都落在 80° 到 100° 之间」, by the sample on screen (the page's own band), and the formula agrees", () => {
+    expect(line("thousand").caption).toContain("这一批的每一对，都落在 80° 到 100° 之间")
+    expect(FILM_NUMBERS.band1000).toBe(PAIRS)
+    expect(angleShare(1000, 80, 100)).toBeGreaterThan(0.999)
   })
 
   it("chapter 2: squares add up to about 300, lengths about 17, the dot product's typical size about 17 = √300", () => {
     expect(WALK_DIM).toBe(300)
     expect(line("one").caption).toContain("各 300 个数")
-    expect(line("len").caption).toContain("300 个加起来大多在 300 上下，长度大多在 17 上下")
+    expect(line("len").caption).toContain("300 个加起来大多在 300 上下，再开根号，长度大多在 17 上下")
     expect(Math.abs(FILM_NUMBERS.sqEnd - 300)).toBeLessThan(50)
     expect(Math.round(FILM_NUMBERS.lenEnd)).toBe(18) // the one drawn first: 313, 17.7; 「大多」 is the bundle of 122 (widget tests)
     expect(Math.round(FILM_NUMBERS.typical)).toBe(17)
     expect(FILM_NUMBERS.root300.toFixed(1)).toBe("17.3")
-    expect(line("dotSize").caption).toContain("典型大小只有 17 左右，约是 √300，远小于 300")
+    expect(line("dotSize").caption).toContain("典型大小：17 左右，约是 √300，远小于 300")
     // the first pair's dot product, shown on screen, is inside the band
     expect(Math.abs(FILM_NUMBERS.dotEnd)).toBeLessThan(FILM_NUMBERS.typical)
   })
 
   it("17 ÷ (17 × 17) ≈ 0.06, and 1/√300 says the same", () => {
     expect(FILM_NUMBERS.cosWorked).toBe("0.06")
-    expect(line("cos").caption).toContain("17 ÷ (17 × 17) ≈ 0.06")
+    expect(line("cos").caption).toContain("典型的点积 17，除以 17 × 17，约 0.06")
     expect(typicalCos(300).toFixed(2)).toBe("0.06")
     expect(line("rule").caption).toContain("1/√维度")
   })

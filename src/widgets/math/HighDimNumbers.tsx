@@ -1,5 +1,5 @@
 import { groups } from "./DistanceLab"
-import { COS_MARK, DIRECTIONS, PAIRS, POINTS, almostSquareCount, angleOf, angleSample, angleShare, cosAbove, distanceSample, f1, f3, pct, typicalCos } from "./highdim"
+import { COS_MARK, DIRECTIONS, PAIRS, POINTS, almostSquareCount, angleOf, angleSample, angleShare, cosAbove, distanceSample, f1, f2, f3, pct, typicalCos } from "./highdim"
 
 /*
  * Numbers the math/high-dimensions text quotes, computed from the same functions and seeds as the experiments and the
@@ -11,6 +11,12 @@ export const QUIZ_DIM = 768
 export const QUIZ_COS = 0.15
 /** The example of the almost-square count in the <Deeper>. */
 export const PACK = { d: 1000, eps: 0.2 }
+
+/** Second-nearest ÷ nearest at 1000 dimensions, the default batch. */
+function second1000() {
+  const d = Array.from(distanceSample(1000, "random").dist).sort((a, b) => a - b)
+  return d[1] / d[0]
+}
 
 let cache: Record<string, string> | null = null
 
@@ -27,6 +33,7 @@ function values(): Record<string, string> {
     typ300: f3(typicalCos(300)),
     above300: pct(cosAbove(300, COS_MARK)),
     above300Sample: String(angleSample(300).above),
+    expect300: f1(PAIRS * cosAbove(300, COS_MARK)),
     band2: pct(angleShare(2, 80, 100)),
     band100: pct(angleShare(100, 80, 100)),
     // the biggest pair at 1000 dimensions, against the typical size
@@ -43,6 +50,7 @@ function values(): Record<string, string> {
     points: String(POINTS),
     ratio2: f1(distanceSample(2, "random").ratio),
     ratio1000: f1(distanceSample(1000, "random").ratio),
+    second1000: f2(second1000()),
     cluSame1000: pct(clu.sameMax),
     cluOther1000: pct(clu.otherMin),
     // room for almost-square directions

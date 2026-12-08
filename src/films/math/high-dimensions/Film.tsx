@@ -51,7 +51,7 @@ import timing from "./timing.json"
  *   half works the cosine: 17 ÷ (17 × 17) ≈ 0.06 → 1/√维度 → 乘积的平均, 抽样, 按平方根缩小.
  * 3 随机方向几乎正交         the chart gives way (fade, a chapter change) to the histogram, now large
  *   余弦 → 0 ⇔ 夹角 → 90° → the 2-D bars; they grow into 10, 100, 1000 dimensions as named (the experiment's samples):
- *   80°–100° shaded with its share, then 85°–95° → 正交 and 几乎正交 (Terms) → 读余弦拿随机方向当参照 → the
+ *   80°–100° shaded with its share, then all of them in it at 1000 → 正交 and 几乎正交 (Terms) → 读余弦拿随机方向当参照 → the
  *   histogram slides left; the right half compares, for 1000 dimensions, the most exactly-square directions (1000)
  *   with the guaranteed almost-square ones (22026), as bars → 有一种假说 (叠加), with its hedge on screen.
  * 4 远近分不开               a fade to 实验二's two-dimensional scatter: 400 points and the query
@@ -109,7 +109,8 @@ export const FILM_NUMBERS = {
   histDims: HIST_DIMS,
   hists: HISTS,
   band100: pct(bandShare(100, 80, 100)),
-  band1000: pct(bandShare(1000, 85, 95)),
+  /** How many of the 3160 pairs at 1000 dimensions lie between 80° and 100° (all of them). */
+  band1000: Array.from(angleSample(1000).cos).filter((c) => angleOf(c) >= 80 && angleOf(c) <= 100).length,
   sqEnd: SQ_END,
   lenEnd: Math.sqrt(SQ_END),
   dotEnd: W0.dot[WALK_DIM - 1],
@@ -129,6 +130,8 @@ type Beats = StageProps["b"]
 const move = (t: number, at: number, dur: number, still: boolean) => (still ? (t >= at + dur / 2 ? 1 : 0) : easeInOut((t - at) / dur))
 const during = (t: number, a: number, z: number, fin = 0.45, fout = 0.4) => Math.min(enter(t, a, fin), 1 - enter(t, z, fout))
 const fx = (v: number) => v.toFixed(2)
+/** True when a 0…1 transition is at rest at either end. */
+const settled = (x: number) => x < 0.001 || x > 0.999
 
 // ── small drawing parts ──────────────────────────────────────────────────────
 function head(x1: number, y1: number, x2: number, y2: number, h: number) {
@@ -292,7 +295,8 @@ function ChapterOne({ t, b, still }: StageProps) {
   const box: HistBox = { x0: gx(HIST1.x0), x1: gx(HIST1.x1), base: gy(HIST1.base), h: HIST1.h * scaleK, top: HIST1.top }
   const groupO = leave1
   const tip = (deg: number, r = c.r) => [c.cx + r * Math.cos((deg * Math.PI) / 180), c.cy - r * Math.sin((deg * Math.PI) / 180)] as const
-  const hookB = A_DEG + 90 * turn
+  const turn2 = move(t, b.zero0 + 0.5, Math.max(0.8, b.minus1 - b.zero0 - 0.3), still)
+  const hookB = A_DEG + 90 * turn + 90 * turn2
   // the current random pair
   let k = -1
   for (let i = 0; i < SHOWN_PAIRS; i++) if (t >= pairAt(i)) k = i
@@ -337,6 +341,9 @@ function ChapterOne({ t, b, still }: StageProps) {
       <T x={74} y={33.5} size={3} weight={600} color={DOT_C} o={hookO * enter(t, b.zero0, 0.4)} className="tabular">
         0：互相垂直
       </T>
+      <T x={74} y={39} size={3} weight={600} color={NEG_C} o={hookO * enter(t, b.minus1, 0.4)} className="tabular">
+        −1：方向相反
+      </T>
       {/* the pair's angle */}
       {k >= 0 && (
         <T x={c.cx} y={c.cy + c.r + 3.4} size={3} weight={600} o={pairO} className="tabular">
@@ -344,10 +351,10 @@ function ChapterOne({ t, b, still }: StageProps) {
         </T>
       )}
       <T x={(HIST1.x0 + HIST1.x1) / 2} y={13.5} size={2.8} weight={600} o={big ? enter(t, b.even, 0.5) * groupO : 0}>
-        每个角度的机会都一样
+        一样宽的每一段，机会都一样
       </T>
       <T x={(HIST1.x0 + HIST1.x1) / 2} y={17.2} size={2.4} color={MUTED} o={big ? enter(t, b.even + 0.3, 0.5) * groupO : 0} className="tabular">
-        {`${PAIRS} 对，每 ${BIN_DEG}° 一根柱子；虚线：按公式`}
+        {`一根柱子 ${BIN_DEG}°，越高越常见；虚线：公式`}
       </T>
       <T x={CARD.x} y={CARD.y + 6.2} size={2.4} color={MUTED} o={enter(t, b.intuition - 0.2, 0.4) * leave1}>
         纸上的直觉
@@ -372,7 +379,7 @@ function Unroll({ t, b, unroll }: StageProps & { unroll: number }) {
       </T>
       <Term x={60} y={21} word="高维空间" gloss="向量里的数很多：几十、几百、几千维" o={enter(t, b.hiTerm - 0.1, 0.4) * gone} />
       <T x={50} y={STRIP.y + 11} size={3} weight={600} o={enter(t, b.noPic, 0.4) * gone}>
-        画不出图
+        两根轴画不全
       </T>
     </>
   )
@@ -406,6 +413,14 @@ function runLine(c: ChartBox, run: Float64Array, upto: number, step = 3) {
   return d
 }
 
+/** The typical size of the running dot product after k numbers, ±TYPICAL·√(k/300): a wedge that widens as numbers are added. */
+function bandPath(c: ChartBox) {
+  const pts = Array.from({ length: 31 }, (_, i) => (i * WALK_DIM) / 30)
+  const up = pts.map((k) => `${fx(cx(c, k))} ${fx(cy(c, TYPICAL * Math.sqrt(k / WALK_DIM)))}`)
+  const down = pts.map((k) => `${fx(cx(c, k))} ${fx(cy(c, -TYPICAL * Math.sqrt(k / WALK_DIM)))}`).reverse()
+  return `M${up.join("L")}L${down.join("L")}Z`
+}
+
 function ChapterTwo({ t, b, still }: StageProps) {
   if (t < b.one || t > b.perp + 1.5) return null
   const out = 1 - enter(t, b.perp - 0.2, 0.6)
@@ -437,7 +452,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
   // the cursor on the rows while a line is drawing
   const cursorAt = t < b.mult ? sqDraw : dotDraw
   const cursorO = Math.max(during(t, b.climb - 0.4, b.sq300 + 0.1, 0.2, 0.3), during(t, b.addUp - 0.2, b.cancel + 0.5, 0.2, 0.3))
-  const ticks = zk > 0.5 ? [-40, -20, 0, 20, 40] : [0, 100, 200, 300, 400]
+  const ticks = (zk > 0.5 ? [-40, -20, 0, 20, 40] : [0, 100, 200, 300, 400]).filter((v) => v >= c.lo && v <= c.hi)
   const tickO = zk > 0.5 ? clamp01((zk - 0.5) * 4) : clamp01((0.5 - zk) * 4)
   const y300 = cy(c, 300)
   const show300 = clamp01((y300 - c.top + 1) / 2)
@@ -462,7 +477,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
           <path d={`M${fx(c.x0)} ${fx(c.top)}V${fx(c.bottom)}`} stroke={MUTED} strokeWidth={0.2} />
           <path d={`M${fx(c.x0)} ${fx(cy(c, 0))}H${fx(c.x1)}`} stroke={MUTED} strokeWidth={0.2} />
           {/* the ±typical band of the dot products */}
-          <rect x={c.x0} y={cy(c, TYPICAL)} width={c.x1 - c.x0} height={Math.max(0, cy(c, -TYPICAL) - cy(c, TYPICAL))} fill={DOT_C} stroke="none" opacity={0.16 * band} />
+          <path d={bandPath(c)} fill={DOT_C} stroke="none" opacity={0.16 * band} />
           {/* the 300 line, while it is on the chart */}
           <path d={`M${fx(c.x0)} ${fx(y300)}H${fx(c.x1)}`} stroke={SQ_C} strokeWidth={0.2} strokeDasharray="0.8 0.6" opacity={enter(t, b.sq300, 0.4) * show300} />
           <clipPath id="hd-chart">
@@ -492,7 +507,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
         向量二
       </T>
       <T x={50} y={STRIP.y + 2 * STRIP.h + 6} size={2.8} weight={600} o={out * during(t, b.mean0 - 0.2, b.lenQ - 0.4)}>
-        每个数随机抽：有正有负，平均是 0
+        每个数各自随机抽，同一个钟形分布：有正有负，长期平均 0
       </T>
       <T x={STRIP.x0 - 1.2} y={STRIP_UP.y + 6.8} size={2.4} anchor="end" color={SQ_C} o={out * sqRow}>
         平方
@@ -523,7 +538,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
         大多在 300 上下
       </T>
       <T x={LABEL_X} y={sqY + 7.2} size={2.6} anchor="start" weight={600} color={SQ_C} o={colO * enter(t, b.len17, 0.4) * show300}>
-        长度大多在 17 上下
+        开根号：长度约 17
       </T>
       {/* the label column: the dot product */}
       <T x={LABEL_X} y={dotY - 3.4} size={2.6} anchor="start" weight={600} color={DOT_C} o={colO * enter(t, b.cancel, 0.4)}>
@@ -548,8 +563,11 @@ function ChapterTwo({ t, b, still }: StageProps) {
       <T x={73} y={29} size={4.2} weight={600} o={cardO * enter(t, b.cos006 - 0.4, 0.3)} scale={0.9 + 0.1 * spring(t, b.cos006 - 0.4)} className="tabular">
         {`${Math.round(TYPICAL)} ÷ (${Math.round(FILM_NUMBERS.root300)} × ${Math.round(FILM_NUMBERS.root300)}) ≈ ${FILM_NUMBERS.cosWorked}`}
       </T>
-      <T x={73} y={36.5} size={3} color={MUTED} o={cardO * enter(t, b.anyDim, 0.4)}>
-        随机两个方向的余弦，典型大小
+      <T x={73} y={33.9} size={2.4} color={MUTED} o={cardO * enter(t, b.cos006 - 0.4, 0.3)}>
+        换很多对，典型的余弦大小
+      </T>
+      <T x={73} y={38} size={3} color={MUTED} o={cardO * enter(t, b.anyDim, 0.4)}>
+        均匀随机方向的余弦，典型大小
       </T>
       <T x={73} y={42.5} size={5} weight={600} color={BAR_C} o={cardO * enter(t, b.ruleIs - 0.2, 0.4)} scale={0.9 + 0.1 * spring(t, b.ruleIs - 0.2)}>
         ≈ 1/√维度
@@ -558,7 +576,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
         {`余弦 ≈ ${WALK_DIM} 个乘积的平均`}
       </T>
       <T x={73} y={51.6} size={2.6} color={MUTED} o={cardO * enter(t, b.sampling, 0.4)}>
-        像抽样：个数越多，波动按平方根缩小
+        独立重复抽样：波动按平方根缩小
       </T>
     </>
   )
@@ -586,17 +604,17 @@ function histStage(t: number, b: Beats, still: boolean) {
 const blend = (i: number, f: number) => HISTS[i].map((v, k) => lerp(v, HISTS[Math.min(HISTS.length - 1, i + 1)][k], f))
 
 function ChapterThree({ t, b, still }: StageProps) {
-  if (t < b.perp - 0.5 || t > b.dist + 1) return null
-  const out = 1 - enter(t, b.dist - 0.4, 0.6)
+  if (t < b.perp - 0.5 || t > b.dist + 1.4) return null
+  const out = 1 - enter(t, b.dist + 0.1, 0.6)
   const histO = enter(t, b.plot - 0.3, 0.6) * out
   const left = move(t, b.room - 0.2, 1.2, still)
   const box = lerpBox(HIST3, HIST3_LEFT, left)
   const { i, f } = histStage(t, b, still)
   const values = blend(i, f)
   const d = HIST_DIMS[f > 0.5 ? Math.min(HIST_DIMS.length - 1, i + 1) : i]
-  const band = t < b.band1000 - 0.2 ? [80, 100] : [85, 95]
+  const band = [80, 100]
   const bandO = enter(t, b.band100 - 0.2, 0.4) * (1 - 0.6 * left)
-  const bandLabel = t < b.band1000 - 0.2 ? `${band[0]}°–${band[1]}°：${FILM_NUMBERS.band100}` : `${band[0]}°–${band[1]}°：${FILM_NUMBERS.band1000}`
+  const bandLabel = t < b.band1000 - 0.2 ? `${band[0]}°–${band[1]}°：${FILM_NUMBERS.band100}` : `${band[0]}°–${band[1]}°：${PAIRS} 对全在`
   // a band's share is a number for one dimension: off as the bars leave 100, back with the 1000-dimension band
   const labelSwap = Math.min(enter(t, b.band100, 0.4) * (1 - enter(t, b.d1000 - 0.3, 0.2)) + enter(t, b.band1000, 0.4), 1)
   // before the bars: the axis, read both ways (angle below, cosine above)
@@ -640,20 +658,20 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={66} y={9.5} size={2.8} weight={600} o={out * enter(t, b.toZero, 0.4) * (1 - left) * (1 - enter(t, b.orthoTerm - 0.3, 0.4))}>
         余弦 → 0，就是夹角 → 90°
       </T>
-      <T x={84} y={15} size={4.2} weight={600} color={BAR_C} o={histO * (1 - left)} className="tabular">
+      <T x={84} y={15} size={4.2} weight={600} color={BAR_C} o={histO * (1 - left) * (f < 0.001 ? 1 : 0)} className="tabular">
         {`${d} 维`}
       </T>
-      <T x={hx(box, 112)} y={27} size={2.8} weight={600} anchor="start" color={BAND_C} o={histO * labelSwap * (1 - left)} className="tabular">
+      <T x={hx(box, 112)} y={27} size={2.8} weight={600} anchor="start" color={BAND_C} o={histO * labelSwap * (1 - left) * (f < 0.001 ? 1 : 0)} className="tabular">
         {bandLabel}
       </T>
       {/* 正交, 几乎正交 */}
-      <Term x={22} y={15} word="正交" gloss="点积为 0，互相垂直" size={4} o={out * enter(t, b.orthoTerm - 0.1, 0.4) * (1 - left)} />
+      <Term x={22} y={15} word="正交" gloss="非零向量点积为 0，互相垂直" size={4} o={out * enter(t, b.orthoTerm - 0.1, 0.4) * (1 - left)} />
       <Term x={22} y={25} word="几乎正交" gloss="余弦很接近 0" size={4} color={BAR_C} o={out * enter(t, b.nearTerm - 0.1, 0.4) * (1 - left)} />
       <T x={22} y={34.5} size={2.6} color={MUTED} o={out * enter(t, b.baseline - 0.2, 0.4) * (1 - left)}>
-        读高维的余弦：
+        读高维的余弦：均匀随机的方向
       </T>
       <T x={22} y={38} size={2.6} weight={600} o={out * enter(t, b.baseline, 0.4) * (1 - left)}>
-        拿随机方向当参照
+        是一个理想的参照
       </T>
       {/* room */}
       <T x={R.x0} y={11.5} size={3} weight={600} anchor="start" o={roomO} className="tabular">
@@ -669,7 +687,7 @@ function ChapterThree({ t, b, still }: StageProps) {
         几乎正交：至少
       </T>
       <T x={R.x0} y={34.6} size={2.4} anchor="start" color={MUTED} o={roomO * enter(t, b.loose + 0.3, 0.4)} className="tabular">
-        {`（两两余弦都小于 ${PACK.eps}）`}
+        {`（每对余弦的绝对值都小于 ${PACK.eps}）`}
       </T>
       <T x={R.x0 + R.w} y={26.4} size={3} weight={600} anchor="end" color={BAR_C} o={roomO * enter(t, b.farMore + 0.6, 0.4)} className="tabular">
         {`${PACK_N} 个`}
@@ -677,11 +695,17 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={R.x0} y={38.6} size={2.4} anchor="start" color={FAINT} o={roomO * enter(t, b.farMore + 1, 0.4)}>
         能证明的下界，算法见课文的细究
       </T>
-      <T x={R.x0} y={44.2} size={2.6} anchor="start" weight={600} o={out * enter(t, b.hyp - 0.2, 0.4)}>
-        有一种假说认为：神经网络
+      <T x={R.x0} y={42.6} size={2.6} anchor="start" color={MUTED} o={out * during(t, b.interp, b.hyp - 0.3, 0.4, 0.3)}>
+        特征变强：一层的输出沿某个方向变
       </T>
-      <T x={R.x0} y={47.8} size={2.6} anchor="start" weight={600} o={out * enter(t, b.hyp + 0.4, 0.4)}>
-        靠这一点，表示比维度更多的特征
+      <T x={R.x0} y={42.6} size={2.6} anchor="start" weight={600} o={out * enter(t, b.hyp - 0.2, 0.4)}>
+        有一种假说认为：神经网络靠
+      </T>
+      <T x={R.x0} y={45.9} size={2.6} anchor="start" weight={600} o={out * enter(t, b.hyp + 0.4, 0.4)}>
+        几乎正交的方向，表示比维度
+      </T>
+      <T x={R.x0} y={49.2} size={2.6} anchor="start" weight={600} o={out * enter(t, b.moreFeat - 0.2, 0.4)}>
+        更多的特征
       </T>
     </>
   )
@@ -689,7 +713,7 @@ function ChapterThree({ t, b, still }: StageProps) {
 
 /** The closing card's small histogram; the strip of chapter 4 shrinks to the same width under it. */
 const MINI: HistBox = { x0: 6, x1: 36, base: 24, h: 14, top: 0.55 }
-const to1000Of = (t: number, b: Beats, still: boolean) => move(t, b.d1000b, 1.4, still)
+const to1000Of = (t: number, b: Beats, still: boolean) => move(t, b.swapTo, 1.4, still)
 
 // ── 4 远近分不开 ──────────────────────────────────────────────────────────────
 /** The 2-D scatter, as large as fits: the farthest point from the query 18 units across, 18 up or down. */
@@ -705,7 +729,7 @@ const stripAt = (dist: Float64Array, far: number, k: number) => [lerp(STRIP4.x0,
 
 function ChapterFour({ t, b, still }: StageProps) {
   if (t < b.dist - 0.5) return null
-  const inO = enter(t, b.dist, 0.6)
+  const inO = enter(t, b.dist - 0.3, 0.6)
   // the scatter unrolls into the strip at 「到每个点的距离」
   const unroll = move(t, b.each - 0.2, 1.6, still)
   const to1000 = to1000Of(t, b, still)
@@ -721,7 +745,7 @@ function ChapterFour({ t, b, still }: StageProps) {
   // the rings follow the nearest and the farthest: the 2-D ones, then the 1000-D ones
   const nearK = to1000Of(t, b, still) > 0.5 ? D1000.nearestAt : near
   const farK = to1000Of(t, b, still) > 0.5 ? D1000.dist.findIndex((v) => v === D1000.farthest) : far2
-  const ringsO = enter(t, b.nearFar - 0.2, 0.4) * (1 - during(t, b.d1000b - 0.2, b.d1000b + 1.4, 0.2, 0.3)) * (1 - enter(t, b.clumpWord - 0.4, 0.3))
+  const ringsO = enter(t, b.nearFar - 0.2, 0.4) * (1 - during(t, b.swapTo - 0.2, b.swapTo + 1.4, 0.2, 0.3)) * (1 - enter(t, b.clumpWord - 0.4, 0.3))
   const dots = PLANE.points.map((p, k) => {
     const [ax, ay] = sc(p)
     const [bx, by] = stripAt(D2.dist, D2.farthest, k)
@@ -738,8 +762,8 @@ function ChapterFour({ t, b, still }: StageProps) {
   const qx = sx(lerp(SCATTER.cx, STRIP4.x0, unroll))
   const qy = sy(lerp(SCATTER.cy, (STRIP4.top + STRIP4.bottom) / 2, unroll))
   const axisO = unroll * inO * (1 - shrink)
-  const ratioText = to1000 < 0.5 ? `最远 ÷ 最近 = ${FILM_NUMBERS.ratio2} 倍` : `最远 ÷ 最近 = ${FILM_NUMBERS.ratio1000} 倍`
-  const ratioO = (enter(t, b.ratio2 - 0.3, 0.4) * (1 - enter(t, b.d1000b, 0.3)) + enter(t, b.ratio1000 - 0.3, 0.4)) * (1 - enter(t, b.clumpWord - 0.3, 0.4))
+  const ratioText = to1000 < 0.5 ? `这一把：最远 ÷ 最近 = ${FILM_NUMBERS.ratio2} 倍` : `这一把：最远 ÷ 最近 = ${FILM_NUMBERS.ratio1000} 倍`
+  const ratioO = (enter(t, b.ratio2 - 0.3, 0.4) * (1 - enter(t, b.swapTo, 0.3)) + enter(t, b.ratio1000 - 0.3, 0.4)) * (1 - enter(t, b.clumpWord - 0.3, 0.4))
   const sameO = toClu
   const lines = during(t, b.each - 0.4, b.each + 0.6, 0.3, 0.4)
   return (
@@ -793,21 +817,21 @@ function ChapterFour({ t, b, still }: StageProps) {
       <T x={Math.min(dots[farK][0], 92)} y={STRIP4.top - 2.6} size={2.4} weight={600} o={ringsO}>
         最远
       </T>
-      <T x={90} y={9} size={3.6} weight={600} anchor="end" color={BAR_C} o={inO * (1 - shrink)} className="tabular">
+      <T x={90} y={9} size={3.6} weight={600} anchor="end" color={BAR_C} o={inO * (1 - shrink) * (settled(to1000) && settled(toClu) ? 1 : 0)} className="tabular">
         {toClu > 0.5 ? `${1000} 维，成团` : to1000 > 0.5 ? "1000 维" : "2 维"}
       </T>
       <T x={56} y={14.5} size={3.4} weight={600} o={ratioO * (1 - shrink)} scale={0.9 + 0.1 * spring(t, to1000 < 0.5 ? b.ratio2 - 0.3 : b.ratio1000 - 0.3)} className="tabular">
         {ratioText}
       </T>
       <T x={46} y={31} size={3} weight={600} o={during(t, b.sqSum - 0.4, b.curse - 0.2)} className="tabular">
-        距离² = 1000 个正数相加
+        距离² = 1000 个独立的非负数相加
       </T>
       <Term x={46} y={30} word="维度灾难" gloss="维度高了带来的这类麻烦的统称" size={4.4} o={enter(t, b.curseTerm - 0.1, 0.4) * (1 - enter(t, b.clumpWord - 0.3, 0.4))} />
       <T x={56} y={14.5} size={3} weight={600} o={enter(t, b.clumpWord, 0.4) * (1 - shrink)} className="tabular">
         {`${LAYOUT_LABEL.clusters}，查询点落在其中一团`}
       </T>
       <T x={stripAt(DCLU.dist, DCLU.farthest, 0)[0]} y={STRIP4.top - 2.4} size={2.6} weight={600} color={SAME_C} o={enter(t, b.stillNear - 0.2, 0.4) * (1 - shrink)}>
-        查询点那一团：明显更近
+        这组点里，查询点那一团明显更近
       </T>
     </>
   )

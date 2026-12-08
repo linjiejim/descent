@@ -200,7 +200,21 @@ describe("实验二「最近和最远」", () => {
           expect(Number.isFinite(s.ratio)).toBe(true)
         }
     expect(distNote(distanceSample(1000, "random")).text).toContain("近不了多少")
-    expect(distNote(distanceSample(1000, "clusters")).text).toContain("分得很开")
+    expect(distNote(distanceSample(1000, "clusters")).text).toContain("两边的距离分开了")
+    expect(distNote(distanceSample(1000, "clusters")).text).toContain("挤在一起")
+  })
+
+  it("the clump note claims only what the distances show: overlap at 2 dimensions, a spread inside the clump where there is one", () => {
+    expect(distNote(distanceSample(2, "clusters")).text).toContain("有重叠")
+    // the default 5 dimensions: the two groups' distances are apart, yet inside the clump the farthest is several times the nearest
+    const s5 = distanceSample(5, "clusters")
+    const g5 = groups(s5)
+    if (g5.sameMax < g5.otherMin) {
+      expect(g5.sameRatio).toBeGreaterThan(3)
+      expect(distNote(s5).text).toContain("团里还分得开")
+    }
+    expect(hdValue("second1000")).toBe("1.01")
+    expect(hdValue("expect300")).toBe("0.8")
   })
 })
 
@@ -291,7 +305,7 @@ describe("the experiments render and survive their controls", () => {
         }
     }
     push(sliders()[0], String(DIMS.length - 1))
-    expect(container.textContent).toContain("分得很开")
+    expect(container.textContent).toContain("两边的距离分开了")
     fireEvent.click(screen.getByRole("radio", { name: "随机撒" }))
     expect(container.textContent).toContain("1.1 倍")
   })

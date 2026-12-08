@@ -157,9 +157,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "中心极限定理", en: "Central limit theorem", text: "每次从同一个总体里独立抽 n 个数求平均（方差有限），n 越大，平均值的分布越接近正态分布（钟形）。95% 置信区间里的 1.96 就是从正态分布来的。", lesson: "math/statistics" },
   // ---- end math/statistics ----
   // ---- 预备 数学补给（math）· high-dimensions ----
-  { term: "高维", en: "High-dimensional", text: "向量里的数很多：几十、几百、几千维。画不出图，纸上的一些直觉在这里不成立：随机两个方向几乎总是接近垂直，随机撒的点远近差不多。", lesson: "math/high-dimensions" },
-  { term: "正交", en: "Orthogonal", text: "两个向量的点积为 0，也就是互相垂直。d 维里两两正交的非零向量最多 d 个。", lesson: "math/high-dimensions" },
-  { term: "几乎正交", en: "Almost orthogonal", text: "两个向量的余弦相似度很接近 0，夹角接近 90°。高维里随机取的两个方向，绝大多数几乎正交：余弦的典型大小约 1/√d。允许这一点偏差，能放下的方向可以远多于维度。", lesson: "math/high-dimensions" },
-  { term: "维度灾难", en: "Curse of dimensionality", text: "维度高了带来的各种麻烦的笼统说法。其中一种：没有结构的随机点，最近的和最远的距离差不多，「最近的邻居」说明不了多少。", lesson: "math/high-dimensions" },
+  { term: "高维", en: "High-dimensional", text: "向量里的数很多：几十、几百、几千维。纸上的两根轴画不全这么多坐标，一些直觉在这里不成立：均匀随机的两个方向多半接近垂直，随机撒的点远近差不多。", lesson: "math/high-dimensions" },
+  { term: "正交", en: "Orthogonal", text: "两个非零向量的点积为 0，也就是互相垂直。d 维里两两正交的非零向量最多 d 个。", lesson: "math/high-dimensions" },
+  { term: "几乎正交", en: "Almost orthogonal", text: "两个非零向量的余弦相似度绝对值小于一个小数 ε，夹角离 90° 不远。高维里均匀随机取的两个方向，绝大多数几乎正交：余弦的典型大小约 1/√d，例如 1000 维的这一批里，每一对都在 80°–100° 之间。固定 ε，能放下的方向可以远多于维度。", lesson: "math/high-dimensions" },
+  { term: "维度灾难", en: "Curse of dimensionality", text: "维度高了带来的各种麻烦的笼统说法。其中一种：没有结构、各坐标独立抽的随机点，最近的和最远的距离比值趋向 1，「最近的邻居」说明不了多少。", lesson: "math/high-dimensions" },
   // ---- end math/high-dimensions ----
 ]

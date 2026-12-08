@@ -31,24 +31,28 @@ export const jitter = (k: number) => {
 /** Share of the farthest distance that each group sits within (clusters): the query's clump's farthest, the rest's nearest. */
 export function groups(s: DistanceSample) {
   let sameMax = 0
+  let sameMin = Infinity
   let otherMin = Infinity
   s.dist.forEach((x, k) => {
-    if (s.same[k]) sameMax = Math.max(sameMax, x)
-    else otherMin = Math.min(otherMin, x)
+    if (s.same[k]) {
+      sameMax = Math.max(sameMax, x)
+      sameMin = Math.min(sameMin, x)
+    } else otherMin = Math.min(otherMin, x)
   })
-  return { sameMax: sameMax / s.farthest, otherMin: otherMin / s.farthest }
+  return { sameMax: sameMax / s.farthest, otherMin: otherMin / s.farthest, sameRatio: sameMax / sameMin }
 }
 
 /** The plain-words reading. Exported for the tests. */
 export function note(s: DistanceSample): { tone: "neutral" | "warn" | "good"; text: string } {
   if (s.layout === "clusters") {
     const g = groups(s)
+    const where = `查询点那一团最远的约占最远距离的 ${pct(g.sameMax)}，别的团最近的约占 ${pct(g.otherMin)}`
     if (g.sameMax < g.otherMin)
       return {
         tone: "good",
-        text: `${s.d} 维，成团：查询点所在那一团都在最远距离的 ${pct(g.sameMax)} 以内，别的团都在 ${pct(g.otherMin)} 以外，分得很开。可团里谁最近，照样挤在一起分不太开。`,
+        text: `${s.d} 维，成团：${where}，两边的距离分开了。${g.sameRatio < 1.5 ? "可团里谁最近，照样挤在一起分不太开。" : `团里最远的是最近的 ${f1(g.sameRatio)} 倍，团里还分得开。`}`,
       }
-    return { tone: "neutral", text: `${s.d} 维，成团：维度太低，团和团还叠在一起，查询点那一团（彩色）和别的点混着。往高拖一拖。` }
+    return { tone: "neutral", text: `${s.d} 维，成团：${where}，两组到查询点的距离有重叠，查询点那一团（彩色）和别的点混着。往高拖一拖。` }
   }
   if (s.ratio < 1.5)
     return { tone: "warn", text: `${s.d} 维，随机撒：距离全挤在一起，最远的只是最近的 ${f1(s.ratio)} 倍。最近的邻居，比别的点近不了多少。` }
@@ -119,7 +123,7 @@ export function DistanceLab() {
       <LabStage>
         <Strip s={s} />
         <p className="mt-1 text-caption text-muted-foreground">
-          每个圆点是一个点，横着放在它到查询点的距离上；圈出来的是最近和最远的两个。{layout === "clusters" ? "彩色：和查询点同一团的。" : ""}
+          每个圆点是一个点，横着放在它到查询点的距离上，最远的当作 1（下面三项读数是原始距离）；上下错开只是为了看清。圈出来的是最近和最远的两个。{layout === "clusters" ? "彩色：和查询点同一团的。" : ""}
         </p>
       </LabStage>
       <LabReadouts>

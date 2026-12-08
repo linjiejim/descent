@@ -33,7 +33,7 @@ export const exactBins = (d: number) => Array.from({ length: BINS }, (_, i) => a
 export function note(s: AngleSample): string {
   const d = s.d
   if (d === 2)
-    return `2 维：柱子差不多一样高，0° 到 180° 每个角度的机会一样。夹角在 ${BAND[0]}°–${BAND[1]}° 之间的只占 ${pct(s.inBand)}。`
+    return `2 维：柱子差不多一样高，一样宽的每一段角度机会一样（柱子的小起伏是抽样的偶然）。夹角在 ${BAND[0]}°–${BAND[1]}° 之间的只占 ${pct(s.inBand)}。`
   if (d < 100)
     return `${d} 维：柱子往 90° 挤了，${pct(s.inBand)} 落在 ${BAND[0]}°–${BAND[1]}° 之间。余弦的典型大小 ${f3(s.typical)}，1/√${d} = ${f3(typicalCos(d))}。`
   return `${d} 维：几乎全挤在 90° 附近，${pct(s.inBand)} 落在 ${BAND[0]}°–${BAND[1]}° 之间；${PAIRS} 对里余弦超过 ${COS_MARK} 的有 ${s.above} 对。随机取的两个方向，绝大多数都几乎正交。`
@@ -90,14 +90,14 @@ export function AngleLab() {
       actions={
         <Source
           kind="live"
-          detail={`每次随机取 ${DIRECTIONS} 个方向：每个方向是 d 个数，每个数从标准正态分布抽（课程引擎的 rng，种子 ${ANGLE_SEED}，「换一批」种子加 1）。两两算余弦、换成夹角，一共 ${PAIRS} 对，都在你的浏览器里当场算。虚线是按公式算的：d 维里随机两个方向的夹角，密度和 sin 的 d − 2 次方成正比。`}
+          detail={`每次随机取 ${DIRECTIONS} 个方向：每个方向是 d 个数，每个数从标准正态分布抽（课程引擎的 rng，种子 ${ANGLE_SEED}，「换一批」种子加 1）。两两算余弦、换成夹角，一共 ${PAIRS} 对，都在你的浏览器里当场算。虚线是按公式算的：二维里每一段一样宽的角度机会一样；d 维里随机两个方向的夹角，密度和 sin 的 d − 2 次方成正比。`}
         />
       }
     >
       <LabStage>
         <Histogram s={s} />
         <p className="mt-1 text-caption text-muted-foreground">
-          柱子：这一批 {PAIRS} 对里，夹角落在每 {BIN_DEG}° 里的比例。虚线：按公式。浅色带：{BAND[0]}°–{BAND[1]}°。
+          柱子：这一批 {PAIRS} 对里，夹角落在每 {BIN_DEG}° 区间里的比例，越高，这段角度越常见。虚线：按公式。浅色带：{BAND[0]}°–{BAND[1]}°。「余弦的典型大小」：每个余弦平方、取平均、再开根号。
         </p>
       </LabStage>
       <LabReadouts>
