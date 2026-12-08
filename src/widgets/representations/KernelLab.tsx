@@ -33,7 +33,7 @@ export function note(patch: number[], sum: number, kernel: Kernel): { tone: "neu
   if (patch.every((v) => v === 0)) return { tone: "neutral", text: "窗口下面一点笔画也没有，九个乘积全是 0，结果是 0：核在空白的地方什么也「看不到」。" }
   const pos = patch.reduce((a, v, i) => a + Math.max(0, v * kernel[i]), 0)
   const neg = patch.reduce((a, v, i) => a + Math.max(0, -v * kernel[i]), 0)
-  if (Math.abs(sum) < 0.005 && pos > 0 && neg > 0) return { tone: "neutral", text: `窗口下面有笔画，正乘积的和（${f2(pos)}）和负乘积的绝对值之和（${f2(neg)}）几乎一样大，合计约等于 0。` }
+  if (Math.abs(sum) < 0.005 && pos > 0 && neg > 0) return { tone: "neutral", text: "窗口下面有笔画，乘积有正有负，合计四舍五入到两位小数是 0.00。" }
   if (ink < 0.02) return { tone: "neutral", text: `窗口下面的笔画很淡（最浓的格子灰度 ${f2(ink)}），乘积都很小，合计 ${f2(sum)}。` }
   if (Math.abs(sum) < 0.005) return { tone: "neutral", text: `窗口下面有笔画，但乘出来的数都很小，合计约等于 0（${f2(sum)}）。` }
   if (sum > 0) return { tone: "good", text: `结果是正的（${f2(sum)}）：正乘积的和（${f2(pos)}）比负乘积的绝对值之和（${f2(neg)}）大。` }

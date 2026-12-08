@@ -29,9 +29,9 @@ const dir = (dx: number, dy: number) => {
 }
 const blockDir = (n: { bx: number; by: number }) => {
   const parts: string[] = []
-  if (n.bx !== 0) parts.push(`${n.bx > 0 ? "右" : "左"} ${Math.abs(n.bx)} 块`)
-  if (n.by !== 0) parts.push(`${n.by > 0 ? "下" : "上"} ${Math.abs(n.by)} 块`)
-  return parts.length ? `挪 ${parts.join("、")}` : "不挪"
+  if (n.bx !== 0) parts.push(`往${n.bx > 0 ? "右" : "左"}挪 ${Math.abs(n.bx)} 块`)
+  if (n.by !== 0) parts.push(`往${n.by > 0 ? "下" : "上"}挪 ${Math.abs(n.by)} 块`)
+  return parts.length ? parts.join("、") : "留在原位"
 }
 const at = (r: number, c: number) => `（第 ${r + 1} 行第 ${c + 1} 列）`
 
@@ -42,7 +42,7 @@ export function note(rep: ShiftReport): { tone: "neutral" | "good" | "warn"; tex
   if (rep.aligned)
     return {
       tone: "good",
-      text: `${first}横竖挪的格数都是池化块宽的整数倍，池化图也是原来那张整体挪了（${rep.dx / 2}，${rep.dy / 2}）块，最大差 ${f3(rep.pooledGap ?? 0)}。`,
+      text: `${first}横竖挪的格数都是池化块宽的整数倍，原来的池化图${blockDir({ bx: rep.dx / 2, by: rep.dy / 2 })}就能对上，最大差 ${f3(rep.pooledGap ?? 0)}。`,
     }
   return {
     tone: "warn",
@@ -61,6 +61,7 @@ export function ShiftLab() {
   const norm = maxAbs(rep.base.map) || 1
   const normPooled = maxAbs(rep.base.pooled) || 1
   const n = note(rep)
+  const comparison = pooledNearest(rep)
   const unmoved = dx === 0 && dy === 0
 
   return (
@@ -76,7 +77,7 @@ export function ShiftLab() {
       actions={
         <Source
           kind="live"
-          detail={`图是 MNIST 测试集里的十张手写数字（scripts/data/representations/cnn.py 取出），挪动时空出来的地方补 0；每个数字挪 ${MAX_SHIFT} 格以内，笔画和它们的响应都不会出画面。卷积（补一圈 0）、池化（2 × 2 取最大）在你的浏览器里当场算，没有偏置、没有 ReLU。「学出来的」核来自同一个脚本训练的小网络（种子 ${NET.seed}）。`}
+          detail={`图是 MNIST 测试集里的十张手写数字（scripts/data/representations/cnn.py 取出）。横竖各挪 ${MAX_SHIFT} 格以内，笔画和响应都留在画面里，空出来的地方补 0。卷积的核每次挪一格，边上补一圈 0，点积后不加偏置，也不做 ReLU。最大池化每次跨 2 格，各取一个 2 × 2 块的最大值。两步都在浏览器里当场算。「学出来的」核来自同一个脚本训练的小网络（种子 ${NET.seed}）。`}
         />
       }
     >
@@ -121,7 +122,7 @@ export function ShiftLab() {
       <LabReadouts>
         <Readout label="灰度变化超过 0.1 的格子" value={`${rep.changedPixels} / ${TOTAL_PIXELS}`} sub="和没挪的图比，同一个位置，灰度取值 0–1" />
         <Readout label="特征图挪回来的差" value={f3(rep.mapGap)} color={KERNEL_C} sub="和原来那张的最大差" />
-        <Readout label="池化图对得上吗" value={rep.pooledGap === null ? `差 ${f3(pooledMismatch(rep))}` : f3(rep.pooledGap)} sub={rep.aligned ? "没挪的池化图整块挪后，最大差" : `和没挪的池化图${blockDir(pooledNearest(rep))}比，最大差`} />
+        <Readout label="池化图对得上吗" value={rep.pooledGap === null ? `差 ${f3(comparison.gap)}` : f3(rep.pooledGap)} sub={`原来的池化图${blockDir(comparison)}，再比最大差`} />
         <Readout label="特征图里的最大数值" value={f2(rep.best.value)} color={MARK_C} sub={`${at(rep.best.r, rep.best.c)}，没挪时 ${f2(rep.bestBase.value)}${at(rep.bestBase.r, rep.bestBase.c)}`} />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>

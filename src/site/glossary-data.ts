@@ -100,10 +100,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "类比题", en: "Analogy question", text: "甲对乙，就像丙对丁，已知甲、乙、丙求丁。词向量论文的做法是先把向量缩到一样长，算 乙 − 甲 + 丙，从其余的词里取余弦相似度最大的一个，当作对丁的猜测。灵不灵要拿一批事先写好的题去测。", lesson: "representations/embeddings" },
   // ---- end representations/embeddings ----
   // ---- 2.3 学到的表示（representations）· cnn ----
-  { term: "卷积", en: "Convolution", text: "把一个小核贴在图的每个位置，每处和它盖住的那一小块做点积，结果按位置排成一张新图。例：3 × 3 的核一次挪一格，边上补一圈 0，新图和原图一样大。PyTorch 等常用库把不翻核的互相关称为卷积。", lesson: "representations/cnn" },
+  { term: "卷积", en: "Convolution", text: "用小核在图上滑动，各处的结果排成一张新图。本课用 3 × 3 的核做点积，一次挪一格，边上补一圈 0，新图和原图一样大。PyTorch 等常用库把不翻核的互相关称为卷积。", lesson: "representations/cnn" },
   { term: "卷积核", en: "Kernel, filter", text: "卷积里贴在图上滑动的小表格，比如 3 × 3 个权重。在许多卷积网络里，这些权重由训练更新（本课的小网络用 Adam）；本课先手写几个，看一个核在找什么。", lesson: "representations/cnn" },
   { term: "特征图", en: "Feature map", text: "一个核在图的每个位置算出的结果，按位置排成的图。图挪了，特征图跟着挪同样的格数（本课逐格扫描，笔画和响应都留在画面里时）。", lesson: "representations/cnn" },
-  { term: "权重共享", en: "Weight sharing", text: "同一个核用在每个位置，用的是同一套权重：每个核的权重个数只由核的大小决定，和图多大无关。", lesson: "representations/cnn" },
-  { term: "最大池化", en: "Max pooling", text: "把图切成不重叠的小块（如 2 × 2），每块只留最大的数。本课的做法让行数和列数各减半，位置变粗；没有要学的权重。", lesson: "representations/cnn" },
+  { term: "权重共享", en: "Weight sharing", text: "同一个核滑到不同位置，用的都是同一套权重。本课在一张灰度图上用一个 3 × 3 的核，图再大也共用这 9 个权重。", lesson: "representations/cnn" },
+  { term: "最大池化", en: "Max pooling", text: "每个窗口取最大的数，没有要学的权重。本课用不重叠的 2 × 2 块，行数和列数各减半。", lesson: "representations/cnn" },
   // ---- end representations/cnn ----
 ]
