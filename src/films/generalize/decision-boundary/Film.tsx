@@ -36,7 +36,7 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 决策边界与特征, about 3 min 33 s (draft timing), five chapters. One actor carries the whole film: the 200 points,
+ * 决策边界与特征, about 4 min (draft timing), five chapters. One actor carries the whole film: the 200 points,
  * each keeping its index and its class from start to end (all three data sets put class i % 2 on point i). They are
  * the moons, glide into the ring, are lifted into 3D and set down again, glide into the spirals, spread into the
  * spiral features' plane, go back to the spirals, and end as the ring under the closing card. The plot (left,
@@ -47,8 +47,9 @@ import timing from "./timing.json"
  *   one moons point ringed; right, its two class scores (the trained model's own) → softmax → two probability bars
  *   → 判成 → its (x₁, x₂) → all 200 points come in, two classes → the plot is painted column by column, the class the
  *   model gives each spot → the boundary appears where the colours meet (Term 决策边界) → a point on it: s₀ = s₁,
- *   各 0.50 → the score as a weighted sum plus a constant → 是一条直线 → the training replays: the line from the
- *   seeded start to step 600 (the real snapshots), turning and sliding, 第 n 步 → 弯不了.
+ *   各 0.50 → the score as a weighted sum plus a constant, 权重 → the two scores subtracted: 权重有差别时 → 是一条直线
+ *   → the training replays: the line from the seeded start to step 600 (the real snapshots, blended between two of
+ *   them, so the label says 第 a → b 步 until it rests on one), turning and sliding → 弯不了.
  * 2 一条直线分不开          carried by the points: each glides from its moons spot to its ring spot
  *   three lines tried, each with its count of wrong points (better side) → the trained line, its sides, the wrong
  *   points ringed, 53.5% lands; 随便猜 50% → Term 线性可分, 这一份：不是 → 600 步 53.5%, 4000 步 53.5% → 只画得出直线.
@@ -56,11 +57,12 @@ import timing from "./timing.json"
  *   Term 特征; the chips x₁ x₂, then an empty third → one point: its radius drawn, 0.xx² + 0.xx² = 0.xx, the third
  *   chip fills → the camera tilts the plot into 3D and the points rise to x₁² + x₂² (air) on the bowl's rings →
  *   the trained plane (x₁, x₂, x₁² + x₂²) slides down between the low and the high, with the circle where it cuts
- *   the bowl; the formula with its third term → the camera tilts back to straight down: the same circle, now flat
- *   on the plot (glass) → 200 / 200.
+ *   the bowl; the formula with its third term → 特征里：边界是平的 (still in 3D) → the camera tilts back to straight
+ *   down: the same circle, now flat on the plot (glass) → 回到原来的平面：这次是圆 → 200 / 200.
  * 4 特征要对上形状          carried by the points: from the ring into the spirals
  *   the three second-degree chips → the trained boundary (a hyperbola here), the curve family named → 45.5%, wrong
- *   ringed → the drawing rule and the two spiral features → the points glide into the features' plane, one spiral
+ *   ringed (all gone at 「可如果知道」) → the drawing rule → θ − 3πr, one about 0 and one about π → the two spiral
+ *   features → the points glide into the features' plane, one spiral
  *   left, one right, the trained line between them → 200 / 200 → Term 特征工程, no recipe → back into the spirals:
  *   the 2nd- and 3rd-degree boundaries one after the other, bending more (no accuracy: the experiment has it) →
  *   noise, 过拟合 → a diagram (示意): inputs → 前面几层 → 学出来的特征 → 加权求和 → 类别.
@@ -416,9 +418,9 @@ function Backdrops({ t, b, pose, uid }: Scene) {
   const moonsShade = enter(t, b.everywhere, 0.2) * (1 - train) * (1 - enter(t, b.ring - 0.5, 0.5))
   const moonsLine = enter(t, b.meet - 0.1, 0.3) * (1 - train) * (1 - enter(t, b.ring - 0.5, 0.5))
   // chapter 2: the ring's trained line and its sides
-  const ringLine = during(t, b.trainedLine, b.feat - 0.2, 0.5, 0.6)
+  const ringLine = during(t, b.thisTime, b.feat - 0.2, 0.5, 0.6)
   // chapter 4: the spirals with three second-degree terms; later (「更高次」) the 2nd- then the 3rd-degree boundary
-  const quadO = during(t, b.quadAdd + 0.3, b.knowHow + 0.4, 0.6, 0.6)
+  const quadO = during(t, b.quadAdd + 0.3, b.ifKnow - 0.1, 0.6, 0.4)
   const bendQ = during(t, b.higher - 0.1, b.bendMore, 0.5, 0.4)
   const bendC = during(t, b.bendMore - 0.1, b.learn - 0.3, 0.5, 0.5)
   const featO = during(t, b.inFeat + 0.3, b.higher - 0.7, 0.6, 0.5)
@@ -454,7 +456,11 @@ function trainingNow(t: number, b: Beats) {
   const f = easeInOut(u - k)
   const A = MOON_SNAPS[k].m
   const B = MOON_SNAPS[k + 1].m
-  return { w1: lerp(A.w[0], B.w[0], f), w2: lerp(A.w[1], B.w[1], f), c: lerp(A.c, B.c, f), step: f > 0.5 ? MOON_SNAPS[k + 1].step : MOON_SNAPS[k].step }
+  // between two recorded snapshots the line is a blend of them: say the range, and the exact step only when it rests on one
+  const sa = MOON_SNAPS[k].step
+  const sb = MOON_SNAPS[k + 1].step
+  const label = f < 0.04 ? `第 ${sa} 步` : f > 0.96 ? `第 ${sb} 步` : `第 ${sa} → ${sb} 步`
+  return { w1: lerp(A.w[0], B.w[0], f), w2: lerp(A.w[1], B.w[1], f), c: lerp(A.c, B.c, f), label }
 }
 function TrainingLine({ t, b }: { t: number; b: Beats }) {
   const o = during(t, b.train - 0.1, b.ring - 0.5, 0.3, 0.5)
@@ -519,7 +525,7 @@ function Points({ t, b, pose }: Scene) {
   const ringWrong = fitOf(RING_LINE).wrong
   const quadWrong = fitOf(SPIRAL_Q).wrong
   const ringWrongO = during(t, b.acc - 0.3, b.feat - 0.2, 0.5, 0.5)
-  const quadWrongO = during(t, b.acc455 - 0.2, b.knowHow + 0.4, 0.4, 0.5)
+  const quadWrongO = during(t, b.acc455 - 0.2, b.ifKnow - 0.1, 0.4, 0.4)
   const in3d = t > b.height - 0.3 && t < b.spiral
   const { points } = dataset("circles")
   const low: number[] = []
@@ -664,10 +670,10 @@ function ChapterOne({ t, b }: Scene) {
     )
   }
   const [qx, qy] = toStage(FRAMES.moons, ON_LINE)
-  const eqO = during(t, b.equal - 0.2, b.wsum - 0.3, 0.4, 0.4)
-  const step = trainingNow(t, b).step
+  const eqO = during(t, b.equal - 0.2, b.eachClass - 0.3, 0.4, 0.3)
+  const stepLabel = trainingNow(t, b).label
   const trainO = during(t, b.train - 0.1, b.ring - 0.5, 0.4, 0.4)
-  const sumO = during(t, b.wsum - 0.3, b.train - 0.3, 0.4, 0.4)
+  const sumO = during(t, b.eachClass + 0.1, b.train - 0.3, 0.4, 0.4)
   return (
     <>
       {/* the model asked about one point: two scores, softmax, two probabilities, a class */}
@@ -704,7 +710,7 @@ function ChapterOne({ t, b }: Scene) {
         判成哪类，就涂哪类的颜色
       </T>
       {/* the boundary, and a point on it */}
-      <Term x={RX} y={17} word="决策边界" gloss="两种颜色的交界" o={during(t, b.bWord - 0.1, b.wsum - 0.3, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.bWord))} />
+      <Term x={RX} y={17} word="决策边界" gloss="两种颜色的交界" o={during(t, b.bWord - 0.1, b.eachClass - 0.3, 0.4, 0.3)} scale={lerp(1.15, 1, spring(t, b.bWord))} />
       <Svg>
         <circle cx={qx} cy={qy} r={1.3} fill="none" stroke={FG} strokeWidth={0.3} opacity={eqO} />
       </Svg>
@@ -714,7 +720,7 @@ function ChapterOne({ t, b }: Scene) {
       <T x={RX} y={34.5} size={3} weight={600} o={eqO} className="tabular">
         <span style={{ color: C0 }}>{FILM_NUMBERS.onLine.s0}</span> = <span style={{ color: C1 }}>{FILM_NUMBERS.onLine.s1}</span>
       </T>
-      <T x={RX} y={40} size={2.8} weight={600} o={during(t, b.half - 0.2, b.wsum - 0.3, 0.4, 0.4)} className="tabular">
+      <T x={RX} y={40} size={2.8} weight={600} o={during(t, b.half - 0.2, b.eachClass - 0.3, 0.4, 0.3)} className="tabular">
         概率各 0.50
       </T>
       {/* the score: a weighted sum plus a constant; two of them equal → a straight line */}
@@ -727,15 +733,21 @@ function ChapterOne({ t, b }: Scene) {
       <T x={RX} y={23.5} size={2.4} color={MUTED} o={sumO}>
         加权和，再加一个常数
       </T>
-      <T x={RX} y={31} size={2.6} o={during(t, b.lineWord - 1, b.train - 0.3, 0.4, 0.4)}>
-        两类分数一样高的地方
+      <T x={RX} y={27.5} size={2.4} color={MUTED} o={during(t, b.weight - 0.2, b.train - 0.3, 0.4, 0.4)}>
+        w₁、w₂ 是权重：各乘一个坐标
       </T>
-      <T x={RX} y={36.5} size={3.2} weight={600} o={during(t, b.lineWord - 0.1, b.train - 0.3, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.lineWord))}>
+      <T x={RX} y={33.5} size={2.4} color={MUTED} o={during(t, b.minus - 0.3, b.train - 0.3, 0.4, 0.4)}>
+        两类的分数相减，还是加权和
+      </T>
+      <T x={RX} y={38} size={2.4} o={during(t, b.lineWord - 1.4, b.train - 0.3, 0.4, 0.4)}>
+        权重有差别时，差为零的地方
+      </T>
+      <T x={RX} y={43.5} size={3.2} weight={600} o={during(t, b.lineWord - 0.1, b.train - 0.3, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.lineWord))}>
         是一条直线
       </T>
       {/* training replays */}
       <T x={RX} y={13} size={3} weight={600} o={trainO} className="tabular">
-        训练第 {step} 步
+        训练{stepLabel}
       </T>
       <T x={RX} y={18.5} size={2.6} color={MUTED} o={trainO}>
         改的是权重和常数
@@ -758,9 +770,9 @@ function ChapterTwo({ t, b }: Scene) {
   if (t < b.ring - 1 || t > b.feat + 1) return null
   const out = 1 - enter(t, b.feat - 0.3, 0.5)
   // three lines tried, one after another during 「放在哪」
-  const span = Math.max(1.2, b.trainedLine - b.anywhere - 0.2)
+  const span = Math.max(1.2, b.thisTime - b.anywhere - 0.2)
   const which = Math.min(2, Math.floor(clamp01((t - b.anywhere + 0.3) / span) * 3))
-  const trialsO = during(t, b.anywhere - 0.3, b.trainedLine - 0.1, 0.3, 0.3)
+  const trialsO = during(t, b.anywhere - 0.3, b.thisTime - 0.15, 0.3, 0.25)
   const tr = TRIALS[which]
   const fit = fitOf(RING_LINE)
   return (
@@ -771,12 +783,12 @@ function ChapterTwo({ t, b }: Scene) {
       <T x={RX} y={22} size={2.8} o={trialsO} className="tabular">
         这条线：分错 <span style={{ color: WRONG_COLOR, fontWeight: 600 }}>{tr.wrong}</span> 个
       </T>
-      <T x={RX} y={14} size={2.6} o={during(t, b.trainedLine - 0.2, b.sepWord - 0.3) * out}>
+      <T x={RX} y={14} size={2.6} o={during(t, b.thisTime, b.sepWord - 0.3) * out}>
         这一次训练出来的直线
       </T>
       <Score y={23} right={fit.right} o={during(t, b.acc - 0.2, b.sepWord - 0.3) * out} at={b.acc} t={t} color={WRONG_COLOR} />
       <T x={RX} y={35} size={2.6} color={MUTED} o={during(t, b.guess - 0.2, b.sepWord - 0.3) * out}>
-        随便猜：50.0%
+        每点随机二选一，平均 50%
       </T>
       <Term x={RX} y={17} word="线性可分" gloss="一条直线能完全分开" o={during(t, b.sepWord - 0.1, b.again - 0.3) * out} scale={lerp(1.15, 1, spring(t, b.sepWord))} />
       <T x={RX} y={31} size={3} weight={600} color={WRONG_COLOR} o={during(t, b.notSep - 0.1, b.again - 0.3) * out}>
@@ -828,7 +840,7 @@ function ChapterThree({ t, b, pose }: Scene) {
         从输入算出来
       </T>
       <T x={RX} y={35} size={3} o={exO} className="tabular">
-        <span style={{ color: NUM_C }}>{FILM_NUMBERS.example.x}</span>² + <span style={{ color: NUM_C }}>{FILM_NUMBERS.example.y}</span>²<span style={{ opacity: filled }}> = {FILM_NUMBERS.example.h}</span>
+        <span style={{ color: NUM_C }}>{FILM_NUMBERS.example.x}</span>² + <span style={{ color: NUM_C }}>{FILM_NUMBERS.example.y}</span>²<span style={{ opacity: filled }}> ≈ {FILM_NUMBERS.example.h}</span>
       </T>
       <T x={RX} y={40} size={2.4} color={MUTED} o={during(t, b.dist - 0.2, b.height - 0.2, 0.4, 0.4)}>
         离中心距离的平方
@@ -843,7 +855,7 @@ function ChapterThree({ t, b, pose }: Scene) {
       <T x={hiX + 1.5} y={hiY} size={2.6} anchor="start" weight={600} color={C0} o={during(t, b.high - 0.1, b.planeIn - 0.3, 0.4, 0.4)}>
         抬得高
       </T>
-      <T x={RX} y={12} size={3} weight={600} o={during(t, b.apart - 0.2, b.top - 0.3, 0.4, 0.4)}>
+      <T x={RX} y={12} size={3} weight={600} o={during(t, b.apart - 0.2, b.flatIn - 0.3, 0.4, 0.4)}>
         一块隔板隔开两类
       </T>
       <T x={RX} y={19} size={2.6} o={formulaO}>
@@ -859,14 +871,14 @@ function ChapterThree({ t, b, pose }: Scene) {
         多了一个特征
       </T>
       {/* from above: the circle */}
-      <T x={RX} y={13} size={3} weight={600} o={during(t, b.circle - 0.2, b.flatIn - 0.4, 0.4, 0.3) * out} scale={lerp(1.15, 1, spring(t, b.circle))}>
-        从上往下看：一个圆
-      </T>
-      <T x={RX} y={13} size={2.8} o={during(t, b.flatIn - 0.1, b.spiral - 0.3) * out}>
+      <T x={RX} y={12} size={3} weight={600} o={during(t, b.flatIn - 0.1, b.top - 0.3, 0.4, 0.4)}>
         特征里：边界是平的
       </T>
+      <T x={RX} y={13} size={3} weight={600} o={during(t, b.circle - 0.2, b.bentBack - 0.4, 0.4, 0.3) * out} scale={lerp(1.15, 1, spring(t, b.circle))}>
+        从上往下看：一个圆
+      </T>
       <T x={RX} y={18.5} size={2.8} o={during(t, b.bentBack - 0.2, b.spiral - 0.3) * out}>
-        回到原来的平面：弯了
+        回到原来的平面：这次是圆
       </T>
       <Score y={29} right={FILM_NUMBERS.radius.right} o={during(t, b.all200 - 0.2, b.spiral - 0.3) * out} at={b.all200} t={t} />
     </>
@@ -876,9 +888,10 @@ function ChapterThree({ t, b, pose }: Scene) {
 // ── 4 特征要对上形状 ─────────────────────────────────────────────────────────
 function ChapterFour({ t, b }: Scene) {
   if (t < b.spiral - 1 || t > b.todo1 + 1) return null
-  const chipsO = during(t, b.quadAdd - 0.2, b.knowHow - 0.3, 0.4, 0.4)
-  const conicO = during(t, b.conics - 0.6, b.knowHow - 0.3, 0.4, 0.4)
-  const knowO = during(t, b.knowHow - 0.2, b.feWord - 0.6, 0.4, 0.4)
+  const chipsO = during(t, b.quadAdd - 0.2, b.ifKnow - 0.1, 0.4, 0.3)
+  const conicO = during(t, b.conics - 0.6, b.ifKnow - 0.1, 0.4, 0.3)
+  const knowO = during(t, b.ifKnow + 0.2, b.subWord - 0.3, 0.4, 0.3)
+  const subO = during(t, b.subWord - 0.2, b.feWord - 0.6, 0.4, 0.4)
   const featO = during(t, b.inFeat + 0.6, b.higher - 0.7, 0.4, 0.4)
   const [axX, axY] = toStage(FEAT_FRAME, [0, 0])
   return (
@@ -891,22 +904,34 @@ function ChapterFour({ t, b }: Scene) {
           {n}
         </Chip>
       ))}
-      <T x={RX} y={25} size={2.4} color={MUTED} o={conicO}>
-        边界只能是这一类曲线：
+      <T x={RX} y={24} size={2.4} color={MUTED} o={conicO}>
+        边界是二次曲线：
       </T>
-      <T x={RX} y={29.5} size={2.6} o={conicO}>
+      <T x={RX} y={28.5} size={2.6} o={conicO}>
         圆、椭圆、抛物线、双曲线
       </T>
-      <Score y={38} right={FILM_NUMBERS.spiralQuad.right} o={during(t, b.acc455 - 0.2, b.knowHow - 0.3)} at={b.acc455} t={t} color={WRONG_COLOR} />
+      <T x={RX} y={33} size={2.4} color={MUTED} o={enter(t, b.acc455 - 1.6, 0.4) * conicO}>
+        这一次训练出来的是双曲线
+      </T>
+      <Score y={40} right={FILM_NUMBERS.spiralQuad.right} o={during(t, b.acc455 - 0.2, b.ifKnow - 0.1, 0.4, 0.3)} at={b.acc455} t={t} color={WRONG_COLOR} />
       {/* how the spirals were drawn, and the two features made from it */}
       <T x={RX} y={11} size={2.8} weight={600} o={knowO}>
         螺旋的画法
       </T>
       <T x={RX} y={15.5} size={2.4} color={MUTED} o={knowO}>
-        角度 = 3π × 离中心的距离
+        第一条：转的弧度 = 3π × 半径
       </T>
       <T x={RX} y={19} size={2.4} color={MUTED} o={knowO}>
-        另一条再多转半圈
+        另一条多转半圈
+      </T>
+      <T x={RX} y={22.5} size={2.4} color={MUTED} o={knowO}>
+        最后给每个点的位置加一点扰动
+      </T>
+      <T x={RX} y={12} size={3} o={subO} className="tabular">
+        每个点：θ − 3πr
+      </T>
+      <T x={RX} y={17.5} size={2.4} color={MUTED} o={during(t, b.zeroHalf - 0.2, b.feWord - 0.6, 0.4, 0.4)}>
+        一条约 0，另一条约 π（半圈）
       </T>
       <Chip x={RX} y={25} w={26} o={during(t, b.twoF - 0.2, b.feWord - 0.6, 0.4, 0.4)}>
         特征 1：cos(θ − 3πr)
@@ -914,36 +939,39 @@ function ChapterFour({ t, b }: Scene) {
       <Chip x={RX} y={30.5} w={26} o={during(t, b.twoF, b.feWord - 0.6, 0.4, 0.4)}>
         特征 2：sin(θ − 3πr)
       </Chip>
-      <T x={RX} y={35.5} size={2.4} color={MUTED} o={during(t, b.twoF + 0.3, b.feWord - 0.6, 0.4, 0.4)}>
-        θ 是角度，r 是离中心的距离
+      <T x={RX} y={35} size={2.4} color={MUTED} o={during(t, b.twoF + 0.3, b.feWord - 0.6, 0.4, 0.4)}>
+        θ、r：从点的坐标量出的
+      </T>
+      <T x={RX} y={38} size={2.4} color={MUTED} o={during(t, b.twoF + 0.3, b.feWord - 0.6, 0.4, 0.4)}>
+        角度（弧度）和离中心距离
       </T>
       <T x={PLOT.x + PLOT.w - 1} y={axY - 1.8} size={2.4} anchor="end" color={MUTED} o={featO}>
         特征 1
       </T>
-      <T x={axX + 1} y={PLOT.y + 2} size={2.4} anchor="start" color={MUTED} o={featO}>
+      <T x={axX - 1} y={PLOT.y + 2} size={2.4} anchor="end" color={MUTED} o={featO}>
         特征 2
       </T>
-      <T x={RX} y={42} size={2.8} weight={600} o={during(t, b.clump - 0.2, b.all200b - 0.3, 0.4, 0.3)}>
+      <T x={RX} y={44} size={2.8} weight={600} o={during(t, b.clump - 0.2, b.all200b - 0.3, 0.4, 0.3)}>
         一左一右，分到两边
       </T>
-      <Score y={42} right={FILM_NUMBERS.spiralFeat.right} o={during(t, b.all200b - 0.2, b.feWord - 0.6, 0.4, 0.4)} at={b.all200b} t={t} />
+      <Score y={44} right={FILM_NUMBERS.spiralFeat.right} o={during(t, b.all200b - 0.2, b.feWord - 0.6, 0.4, 0.4)} at={b.all200b} t={t} />
       {/* feature engineering */}
       <Term x={RX} y={14} word="特征工程" gloss="由人来想、来算特征" o={during(t, b.feWord - 0.1, b.higher - 0.5, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.feWord))} />
       <T x={RX} y={27} size={2.6} o={during(t, b.noRecipe - 0.2, b.higher - 0.5, 0.4, 0.4)}>
-        好特征没有现成的配方
+        好特征没有通用的配方
       </T>
       <T x={RX} y={32} size={2.6} o={during(t, b.knowData - 0.2, b.higher - 0.5, 0.4, 0.4)}>
         往往要先懂这份数据
       </T>
       {/* higher degrees: bends more, and may take the noise for a rule */}
       <T x={RX} y={13} size={2.6} o={during(t, b.higher - 0.2, b.learn - 0.3, 0.4, 0.4)}>
-        次数越高：二次 → 三次
+        加更高次的项：二次 → 三次
       </T>
       <T x={RX} y={19} size={3.2} weight={600} o={during(t, b.bendMore - 0.2, b.learn - 0.3, 0.4, 0.4)}>
-        边界越能弯
+        能选的边界更多
       </T>
       <T x={RX} y={26} size={2.6} o={during(t, b.noise - 0.4, b.learn - 0.3, 0.4, 0.4)}>
-        也越可能把噪声当成规律
+        也可能把噪声当成规律
       </T>
       <T x={RX} y={32} size={2.6} color={MUTED} o={during(t, b.nextLesson - 0.2, b.learn - 0.3, 0.4, 0.4)}>
         下一节：过拟合
@@ -958,11 +986,11 @@ function LearnDiagram({ t, b }: { t: number; b: Beats }) {
   const o = during(t, b.learn - 0.1, b.todo1 - 0.3, 0.5, 0.4)
   if (o <= 0.002) return null
   const boxes = [
-    { x: 11, w: 14, text: "x₁、x₂", at: b.learn },
-    { x: 31, w: 16, text: "前面几层", at: b.layers - 0.3 },
-    { x: 53, w: 19, text: "学出来的特征", at: b.layers + 0.3 },
-    { x: 75, w: 15, text: "加权求和", at: b.layers + 0.8 },
-    { x: 92, w: 10, text: "类别", at: b.layers + 1.2 },
+    { x: 9, w: 13, text: "x₁、x₂", at: b.learn },
+    { x: 26, w: 15, text: "前面几层", at: b.layers - 0.3 },
+    { x: 46, w: 19, text: "学出来的特征", at: b.layers + 0.3 },
+    { x: 68, w: 15, text: "各类的分数", at: b.layers + 0.8 },
+    { x: 89, w: 17, text: "分数最高的类", at: b.layers + 1.2 },
   ]
   const y = 28
   return (
@@ -1021,7 +1049,7 @@ function ChapterFive({ t, b }: Scene) {
         <circle cx={cx} cy={cy} r={r} fill="none" stroke={BOUNDARY_COLOR} strokeWidth={0.4} opacity={circleO} />
       </Svg>
       <T x={SMALL.x + SMALL.w / 2} y={SMALL.y + SMALL.h + 3.2} size={2.4} color={MUTED} o={circleO}>
-        隔板的高度 {f2(PLANE_START.c)}：从上往下看是这个圆
+        高度 {f2(PLANE_START.c)}、倾斜 {f2(PLANE_START.k)}：俯视是这个圆
       </T>
       <T x={x0} y={12} size={2.8} anchor="start" weight={600} o={card * enter(t, b.exp1 - 0.2, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
@@ -1033,7 +1061,7 @@ function ChapterFive({ t, b }: Scene) {
         拖「隔板的高度」和「隔板的倾斜」
       </T>
       <T x={x1} y={20.6} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.shapeQ - 0.2, 0.4)}>
-        从上往下看，边界是什么形状
+        看俯视图里，边界怎么变
       </T>
       <T x={x0} y={28} size={2.8} anchor="start" weight={600} o={card * enter(t, b.exp2 - 0.2, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>

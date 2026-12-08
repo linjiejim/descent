@@ -69,7 +69,7 @@ describe("决策边界与特征 film: what it says is what the lesson computes",
     expect(line("conic").caption).toContain("45.5%")
     expect(FILM_NUMBERS.spiralFeat.right).toBe(200)
     expect(FEATURE_SETS.spiral.names).toHaveLength(2)
-    expect(line("know").text).toContain("两个特征")
+    expect(line("make").text).toContain("两个特征")
     expect(line("clumps").text).toContain("两百个点全分对")
   })
 
@@ -86,9 +86,9 @@ describe("决策边界与特征 film: what it says is what the lesson computes",
     expect(Object.keys(DATASETS)).toHaveLength(3)
   })
 
-  it("leaves the page's two guesses open: no tilted plane's shape, no moons with curved features", () => {
-    // guess 1 asks what a tilted plane cuts, seen from above; guess 2 what second-degree terms do to the moons
-    expect(all).not.toMatch(/斜.{0,12}(圆|椭圆)/)
+  it("leaves the page's two guesses open: not where a tilt moves the circle, no moons with curved features", () => {
+    // guess 1 asks how the circle moves and grows when the plane tilts; guess 2 what second-degree terms do to the moons
+    expect(all).not.toMatch(/(斜|倾斜).{0,12}(圆心|半径)/)
     expect(all).not.toContain("月牙")
     expect(all).not.toContain("八十七")
   })

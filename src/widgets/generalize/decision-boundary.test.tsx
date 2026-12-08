@@ -306,7 +306,7 @@ describe("the experiments", () => {
       }
     for (const c of [PLANE_RANGE.c.min, 0.45, PLANE_RANGE.c.max])
       for (const k of [PLANE_RANGE.k.min, 0, PLANE_RANGE.k.max]) expect(liftNote({ c, k }).text).not.toMatch(/NaN|undefined|Infinity/)
-    expect(liftNote({ c: 0, k: 0 }).text).toContain("碗底下面")
+    expect(liftNote({ c: 0, k: 0 }).text).toContain("只在原点碰到碗底")
     expect(liftNote({ c: 0.45, k: 0 }).tone).toBe("good")
     expect(liftNote({ c: 0.45, k: 0.5 }).text).toContain("圆心挪到了 (0.25, 0)")
   })

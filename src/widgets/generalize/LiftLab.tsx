@@ -27,8 +27,12 @@ export function liftNote(p: Plane): { tone: "neutral" | "good" | "warn"; text: s
   const { labels } = dataset("circles")
   const innerOut = fit.wrong.filter((i) => labels[i] === 1).length
   const outerIn = fit.wrong.filter((i) => labels[i] === 0).length
-  const tilt = Math.abs(p.k) > 1e-9 ? `隔板斜了，俯视图里切出来的还是一个圆，只是圆心挪到了 (${fmt(p.k / 2)}, 0)。` : ""
-  if (!circle) return { tone: "warn", text: `隔板整个在碗底下面，没有一个点在它下面：${fit.n} 个点全判成外环，只分对 ${fit.right} 个。` }
+  const tilt = circle && Math.abs(p.k) > 1e-9 ? `隔板斜了：圆心挪到了 (${fmt(p.k / 2)}, 0)，半径也变了（不斜时是 ${fmt(Math.sqrt(p.c))}，现在是 ${fmt(circle.r)}）。` : ""
+  if (!circle) {
+    const touch = Math.abs(p.c + (p.k * p.k) / 4) < 1e-9
+    const why = touch ? "隔板只在原点碰到碗底，切不出圆" : "隔板整个在碗底下面，没有切到"
+    return { tone: "warn", text: `${why}，没有一个点在它下面：${fit.n} 个点全判成外环，只分对 ${fit.right} 个。` }
+  }
   if (fit.right === fit.n) return { tone: "good", text: `${fit.n} 个点全分对。侧视图里，隔板从内圈和外环之间穿过；俯视图里，切出来的圆把内圈整个围在里面。${tilt}` }
   const parts: string[] = []
   if (innerOut) parts.push(`内圈有 ${innerOut} 个点抬得比隔板高，落在圆外，被判成外环`)
@@ -82,8 +86,8 @@ function SideView({ p, wrong }: { p: Plane; wrong: Set<number> }) {
       <path d={cells[0]} fill={CLASS_COLOR[0]} fillOpacity={0.1} />
       <path d={cells[1]} fill={CLASS_COLOR[1]} fillOpacity={0.14} />
       <path d={bowl} fill="none" stroke="var(--muted-foreground)" strokeWidth={1.25} strokeDasharray="4 4" />
-      <text x={sx(1.18)} y={sy(1.18 * 1.18)} dx={8} textAnchor="start" fontSize={12} fill="var(--muted-foreground)">
-        x₂ = 0
+      <text x={PLOT.W - 6} y={16} textAnchor="end" fontSize={12} fill="var(--muted-foreground)">
+        虚线：碗的剖面 x₂ = 0
       </text>
       <path d={plane} fill="none" stroke={BOUNDARY_COLOR} strokeWidth={2} />
       {points.map(([a, b], i) => (
@@ -116,7 +120,7 @@ export function LiftLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖「隔板的高度」和「隔板的倾斜」：侧视图里，隔板是一条直线；俯视图里，它切出来的是什么？"
+      hint="拖「隔板的高度」（x₁ = 0 处的高度）和「隔板的倾斜」：侧视图里，隔板是一条直线；俯视图里，它切出来的边界怎么变？"
       onReset={reset}
       actions={
         <Source
@@ -130,11 +134,11 @@ export function LiftLab() {
           <div className="grid gap-4 @[34rem]:grid-cols-2">
             <figure className="m-0 min-w-0">
               <BoundaryPlot data="circles" frame={FRAMES.circles} cells={top} boundary={circlePath(p)} wrong={fit.wrong} label={circle ? `俯视图：切出来的边界是圆心 (${fmt(circle.cx)}, 0)、半径 ${fmt(circle.r)} 的圆` : "俯视图：隔板没切到任何点"} />
-              <figcaption className="mt-1 text-caption text-muted-foreground">俯视图（原来的平面）：黑线是隔板切出来的边界</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">俯视图（原来的平面）：实线是隔板切出来的边界。只画这个窗口里的部分，圆太大时会被裁掉</figcaption>
             </figure>
             <figure className="m-0 min-w-0">
               <SideView p={p} wrong={wrong} />
-              <figcaption className="mt-1 text-caption text-muted-foreground">侧视图：点抬到 x₁² + x₂² 的高度，黑线是隔板</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">侧视图：点抬到 x₁² + x₂² 的高度，实线是隔板；虚线是碗的中间剖面（x₂ = 0）。同样只画窗口里的部分</figcaption>
             </figure>
           </div>
           <p className="mt-2 text-caption text-muted-foreground">

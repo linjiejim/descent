@@ -23,19 +23,19 @@ export function featureNote(d: DatasetId, f: FeatureSetId): { tone: "neutral" | 
   const all = fit.right === fit.n
   const left = fit.n - fit.right
   if (f === "linear") {
-    if (d === "circles") return { tone: "warn", text: `边界是一条直线。内圈被外环围在中间，直线放在哪都切不开：这一次分对 ${pct(fit.accuracy)}，和随便猜差不多。` }
+    if (d === "circles") return { tone: "warn", text: `边界是一条直线。内圈被外环围在中间，直线放在哪都切不开：这一次分对 ${pct(fit.accuracy)}，和每点随机二选一的平均成绩（50%）差不多。` }
     if (d === "moons") return { tone: "neutral", text: `边界是一条直线，分对 ${pct(fit.accuracy)}。两个月牙的尖各伸进对方那一边，一条直线切不干净。` }
-    return { tone: "warn", text: `边界是一条直线，分对 ${pct(fit.accuracy)}，和随便猜差不多：直线两边都是两种点绕在一起。` }
+    return { tone: "warn", text: `边界是一条直线，分对 ${pct(fit.accuracy)}，和每点随机二选一的平均成绩（50%）差不多：直线两边都是两种点绕在一起。` }
   }
   if (f === "quad") {
     if (all) return { tone: "good", text: `加上二次项，边界弯成了一个圈，${fit.n} 个点全分对（只有 x₁、x₂ 时是 ${pct(lin.accuracy)}）。` }
     const drop = fit.accuracy < lin.accuracy ? `反而低了。交叉熵却从 ${fLoss(lin.loss)} 降到 ${fLoss(fit.loss)}：训练压低的是交叉熵，不是分错的个数。` : "几乎没变。"
-    return { tone: "neutral", text: `边界弯了，分对的比例 ${pct(lin.accuracy)} → ${pct(fit.accuracy)}，${drop}二次项弯出来的那一类曲线，在这份数据上帮不上忙。` }
+    return { tone: "neutral", text: `边界弯了，分对的比例 ${pct(lin.accuracy)} → ${pct(fit.accuracy)}，${drop}这一次训练，加二次项没有让分对的比例上去。` }
   }
   // cubic
   if (all && quad.right === quad.n) return { tone: "good", text: `还是全分对。这份数据用二次项就够了，多出来的 ${FEATURE_SETS.cubic.names.length - FEATURE_SETS.quad.names.length} 个三次项没有让分对的点变多。` }
-  if (fit.accuracy > 0.98) return { tone: "good", text: `加上三次项，边界多拐了一道弯，分对 ${pct(fit.accuracy)}，只剩 ${left} 个分错（只加二次项时是 ${pct(quad.accuracy)}）。` }
-  return { tone: "neutral", text: `加上三次项，边界能多拐几道弯，分对 ${pct(fit.accuracy)}（只加二次项时是 ${pct(quad.accuracy)}），还有 ${left} 个分错。` }
+  if (fit.accuracy > 0.98) return { tone: "good", text: `加上三次项，图里这条边界更贴住数据，分对 ${pct(fit.accuracy)}，只剩 ${left} 个分错（只加二次项时是 ${pct(quad.accuracy)}）。` }
+  return { tone: "neutral", text: `加上三次项，边界可选的形状更多，这一次分对 ${pct(fit.accuracy)}（只加二次项时是 ${pct(quad.accuracy)}），还有 ${left} 个分错。` }
 }
 
 /** The model as a formula: score difference = Σ weight · feature + constant, with the trained numbers. */
@@ -85,9 +85,9 @@ export function FeatureLab() {
           />
           <figcaption className="mt-1 text-caption text-muted-foreground">
             <ClassLegend data={d} />
-            <span className="mt-1 block">底色是模型在每个位置会判成的那一类，黑线是决策边界。</span>
+            <span className="mt-1 block">底色是模型在每个位置会判成的那一类，实线是决策边界。</span>
             <span className="mt-1 block">
-              模型算的：两类分数之差 = <span className="tabular">{formulaText(d, f)}</span>，大于 0 判成「{DATASETS[d].classes[1]}」。
+              两类分数之差 ≈ <span className="tabular">{formulaText(d, f)}</span>，大于 0 判成「{DATASETS[d].classes[1]}」。系数只留两位小数，图和读数用的是原始数值，照抄会差一点。
             </span>
           </figcaption>
         </figure>
@@ -102,9 +102,10 @@ export function FeatureLab() {
       </LabControls>
       <LabReadouts>
         <Readout label="特征个数" value={String(names.length)} />
-        <Readout label="分对" value={`${fit.right} / ${fit.n}`} />
-        <Readout label="交叉熵" value={fLoss(fit.loss)} />
+        <Readout label="分对（200 个训练点）" value={`${fit.right} / ${fit.n}`} />
+        <Readout label="交叉熵（200 个训练点）" value={fLoss(fit.loss)} />
       </LabReadouts>
+      <p className="m-0 text-caption text-muted-foreground">分对只看哪一类排第一；交叉熵看给正确那一类的概率，概率太低时扣得重。两列可以一降一升。</p>
       <LabNote tone={note.tone}>{note.text}</LabNote>
     </Lab>
   )
