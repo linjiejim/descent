@@ -35,7 +35,7 @@ export function note(data: DataKey, r: KRun, step: number): { tone: "neutral" | 
   const last = step === r.states.length - 1
   const { best } = bestOfStarts(data, r.k)
   if (s.phase === "start")
-    return { tone: "neutral", text: `起点：从数据里随手挑了 ${r.k} 个点当中心，还没有分组。往后拖一步，看每个点去找最近的中心。` }
+    return { tone: "neutral", text: `起点：从数据里随机挑了 ${r.k} 个点当中心，还没有分组。往后拖一步，看每个点去找最近的中心。` }
   if (s.phase === "move") {
     const before = r.states[step - 1].loss!
     return { tone: "neutral", text: `挪中心：每个中心挪到自己这一组的平均位置。分组没变，损失从 ${fLoss(before)} 降到 ${fLoss(s.loss!)}。` }
@@ -80,7 +80,7 @@ export function KMeansPicture({ data, r, step }: { data: DataKey; r: KRun; step:
     <svg viewBox={`0 0 ${W} ${W}`} className="block h-auto w-full" role="img" aria-label={`${DATA_LABEL[data]}，k = ${r.k}，${stepLabel(s, step)}，损失 ${s.loss === null ? "未分组" : fLoss(s.loss)}`}>
       <rect x={PAD} y={PAD} width={W - 2 * PAD} height={W - 2 * PAD} fill="none" stroke="var(--border)" />
       {edges.map((e) => (
-        <line key={`${e.a}-${e.b}`} x1={sc(e.seg[0][0])} y1={sy(e.seg[0][1])} x2={sc(e.seg[1][0])} y2={sy(e.seg[1][1])} stroke="var(--muted-foreground)" strokeWidth={1.25} strokeDasharray="5 4" />
+        <line key={`${e.a}-${e.b}`} x1={sc(e.seg[0][0])} y1={sy(e.seg[0][1])} x2={sc(e.seg[1][0])} y2={sy(e.seg[1][1])} stroke="var(--muted-foreground)" strokeWidth={1.25} strokeDasharray="5 4" opacity={s.phase === "move" ? 0.3 : 1} />
       ))}
       {s.groups &&
         pts.map((p, i) => {
@@ -144,7 +144,10 @@ export function KMeansLab() {
       <LabStage>
         <div className="mx-auto w-full max-w-[26rem]">
           <KMeansPicture data={data} r={r} step={shown} />
-          <p className="mt-1 text-caption text-muted-foreground">叉是中心，点的颜色是它所在的组；虚线是相邻两个中心之间的分界，细线连着每个点和它的中心</p>
+          <p className="mt-1 text-caption text-muted-foreground">
+            叉是聚类中心，点的颜色是它所在的组；虚线是相邻两个中心之间的分界，细线连着每个点和它的中心。
+            {s.phase === "move" ? "挪中心这一步：点的颜色还是上一次分组的，分界淡了，下一步分组才按新中心重分。" : ""}
+          </p>
         </div>
       </LabStage>
       <LabControls columns={2}>

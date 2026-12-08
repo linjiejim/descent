@@ -79,7 +79,8 @@ const GOOD = run("blobs", 3, GOOD_START)
 const BAD = run("blobs", 3, BAD_START)
 const K3 = bestOfStarts("blobs", 3)
 const BEST_K = [1, 2, 3, 4, 5, 6].map((k) => bestOfStarts("blobs", k).best)
-const SIX = BEST_K[5]
+/** Seconds between the k = 1…6 bars rising (and the square changing k with them). */
+const K_STEP = 0.25
 /** The whole cloud of blobs: its widest direction, for chapter 1's arrow. */
 const WHOLE = pca2(BLOBS)
 const WHOLE_MEAN = meanOf(BLOBS)
@@ -173,7 +174,8 @@ function kKeys(b: Beats): KKey[] {
   for (let i = 1; i < BAD.states.length; i++) keys.push({ at: b.runAgain + 0.3 + (i - 1) * 0.3, r: BAD, i, dur: 0.28 })
   // back to start 1's groups, then the best k = 6
   keys.push({ at: b.several, r: GOOD, i: GOOD.states.length - 1, dur: 0.6 })
-  keys.push({ at: b.moreCentres, r: SIX, i: SIX.states.length - 1, dur: 0.6 })
+  // k = 1…6 in step with the bars: the square shows the same k as the bar that has just risen
+  BEST_K.forEach((r, j) => keys.push({ at: b.moreCentres + j * K_STEP, r, i: r.states.length - 1, dur: 0.2 }))
   return keys
 }
 
@@ -326,6 +328,8 @@ function BlobsSquare({ t, b, still, k }: Scene) {
   const lines = k?.groups ? 0.28 + 0.5 * during(t, b.dist - 0.2, b.from - 0.6) : 0
   const edgesO = k?.groups && t < b.loss ? enter(t, b.border - 0.2, 0.5) : 0
   const edges = k?.centres && k.groups ? boundaries(k.centres) : []
+  // 「挪中心」: the points still wear the last grouping, so the boundaries drawn from the new centres are faded
+  const movingDim = k && k.r.states[k.i].phase === "move" ? 0.3 : 1
   // the three starting points light up at 「随手挑三个点」, before they are centres
   const pickO = during(t, b.pick3, b.centres + 0.3, 0.3, 0.3)
   const starts = GOOD.states[0].centres
@@ -340,7 +344,7 @@ function BlobsSquare({ t, b, still, k }: Scene) {
       <g opacity={on}>
         <Frame o={1} />
         {edges.map((e) => (
-          <path key={`${e.a}-${e.b}`} d={`M${fx(px(e.seg[0][0]))} ${fx(py(e.seg[0][1]))}L${fx(px(e.seg[1][0]))} ${fx(py(e.seg[1][1]))}`} stroke={MUTED} strokeWidth={e.a === BISECT.a && e.b === BISECT.b ? 0.25 + 0.3 * bis : 0.25} strokeDasharray="1 0.8" opacity={edgesO * (1 - own)} />
+          <path key={`${e.a}-${e.b}`} d={`M${fx(px(e.seg[0][0]))} ${fx(py(e.seg[0][1]))}L${fx(px(e.seg[1][0]))} ${fx(py(e.seg[1][1]))}`} stroke={MUTED} strokeWidth={e.a === BISECT.a && e.b === BISECT.b ? 0.25 + 0.3 * bis : 0.25} strokeDasharray="1 0.8" opacity={edgesO * (1 - own) * movingDim} />
         ))}
         {k?.groups &&
           k.centres &&
@@ -429,9 +433,9 @@ function ChapterOne({ t, b, still }: Scene) {
         ))}
       </Svg>
       <T x={58} y={14} size={3} weight={600} anchor="start" o={during(t, b.answer - 0.6, b.onlyData - 0.3)}>
-        每个点都配着正确答案
+        每个样本配着要预测的值
       </T>
-      <Term x={58} y={20} word="标签" gloss="数据配着的正确答案" anchor="start" size={3.6} o={during(t, b.label - 0.2, b.noLabel - 0.2)} scale={lerp(1.12, 1, spring(t, b.label))} />
+      <Term x={58} y={20} word="标签" gloss="样本配着的、要预测的值" anchor="start" size={3.6} o={during(t, b.label - 0.2, b.noLabel - 0.2)} scale={lerp(1.12, 1, spring(t, b.label))} />
       {["甲", "乙", "丙"].map((n, i) => (
         <T key={n} x={62.4 + i * 9} y={27} size={2.6} anchor="start" color={LABEL_C[i]} weight={600} o={during(t, b.label, b.noLabel)}>
           {n}
@@ -486,7 +490,7 @@ function ChapterTwo({ t, b, k }: Scene) {
         分几组，由你来定
       </T>
       <T x={58} y={36} size={2.6} anchor="start" o={during(t, b.pick3 - 0.1, b.twoSteps - 0.3)}>
-        从数据里随手挑 3 个点
+        随机挑 3 个点
       </T>
       <Term x={58} y={43} word="聚类中心" gloss="一组的代表点，画成叉" anchor="start" size={3.4} o={during(t, b.centres - 0.1, b.twoSteps - 0.3)} scale={lerp(1.12, 1, spring(t, b.centres))} />
       {/* the two steps */}
@@ -497,7 +501,7 @@ function ChapterTwo({ t, b, k }: Scene) {
         每个点跟离它最近的中心一组
       </T>
       <T x={58} y={22.4} size={2.5} anchor="start" o={steps * enter(t, b.straight - 0.2, 0.4)}>
-        分界：连线的垂直平分线，一条直线
+        每段分界：垂直平分线上
       </T>
       <T x={58} y={29.5} size={3.2} weight={600} anchor="start" o={steps * enter(t, b.second - 0.2, 0.4) * active("move")}>
         ② 挪中心
@@ -593,29 +597,29 @@ function ChapterThree({ t, b, still }: Scene) {
         挪：平均位置让它最小
       </T>
       <T x={67} y={16} size={2.8} anchor="start" weight={600} o={chartO * during(t, b.neverUp - 0.1, b.stuck - 0.2)}>
-        只降不升
+        有点换组，损失就严格降
       </T>
       <T x={67} y={20.5} size={2.5} anchor="start" color={MUTED} o={chartO * during(t, b.finite - 0.1, b.stuck - 0.2)}>
-        分法只有有限多种
+        分法有限
       </T>
       <T x={67} y={25} size={2.8} anchor="start" weight={600} color={trace.good} o={chartO * during(t, b.mustStop - 0.1, b.stuck - 0.2)} scale={lerp(1.12, 1, spring(t, b.mustStop))}>
-        一定会停
+        这一版一定会停
       </T>
       <T x={67} y={16} size={2.8} anchor="start" weight={600} o={chartO * enter(t, b.stuck + 0.1, 0.4)}>
         停下 = 两步都改不动
       </T>
       <T x={67} y={21} size={2.8} anchor="start" weight={600} color={LOST_C} o={chartO * enter(t, b.notLowest - 0.1, 0.4)}>
-        ≠ 损失最低
+        损失不一定最低
       </T>
       {/* start 3 */}
       <T x={58} y={13} size={3} weight={600} anchor="start" o={bad}>
-        换个起点（第 {BAD_START} 个）
+        换一套初始中心（第 {BAD_START} 个起点）
       </T>
       <T x={58} y={19} size={2.6} anchor="start" color={MUTED} o={bad * enter(t, b.split - 0.1, 0.4)}>
-        一团被劈成两半
+        下面那团被分成两组
       </T>
       <T x={58} y={24} size={2.6} anchor="start" color={MUTED} o={bad * enter(t, b.merge - 0.1, 0.4)}>
-        另两团合成了一组
+        上面两团并成一组
       </T>
       <T x={58} y={32} size={2.6} anchor="start" o={bad * enter(t, b.badLoss - 0.2, 0.4)}>
         停在
@@ -624,7 +628,7 @@ function ChapterThree({ t, b, still }: Scene) {
         {FILM_NUMBERS.bad}
       </T>
       <T x={58} y={39} size={2.6} anchor="start" color={MUTED} o={bad * enter(t, b.badLoss + 0.6, 0.4)} className="tabular">
-        刚才那次：{FILM_NUMBERS.to}
+        起点 {GOOD_START}：{FILM_NUMBERS.to}
       </T>
       <BadMarks t={t} b={b} o={bad} />
       {/* the ten starts */}
@@ -650,7 +654,7 @@ function ChapterThree({ t, b, still }: Scene) {
       </T>
       {/* k = 1…6 */}
       <T x={58} y={11} size={2.8} weight={600} anchor="start" o={kO}>
-        k 不能靠损失来挑
+        不能只挑损失最小的 k
       </T>
       <T x={58} y={15.5} size={2.5} anchor="start" color={MUTED} o={kO * enter(t, b.moreCentres - 0.3, 0.4)}>
         每个 k，十个起点里最低的损失
@@ -665,7 +669,7 @@ function ChapterThree({ t, b, still }: Scene) {
         values={FILM_NUMBERS.bestK}
         top={660}
         colors={() => LOSS_C}
-        show={(i) => enter(t, b.moreCentres + i * 0.25, 0.3)}
+        show={(i) => enter(t, b.moreCentres + i * K_STEP, 0.3)}
         labels={(i) => `k=${i + 1}`}
         o={kO}
       />
@@ -680,8 +684,11 @@ function ChapterThree({ t, b, still }: Scene) {
       <T x={93.5} y={44.2} size={2.4} color={MUTED} o={kO * zeroO} className="tabular">
         k={BLOBS.length}
       </T>
+      <T x={66} y={6.5} size={2.6} weight={600} color={MUTED} o={kO * (1 - during(t, b.own, b.digit - 0.3, 0.5, 0.4)) * enter(t, b.moreCentres, 0.2)} className="tabular">
+        左图：k = {Math.min(6, Math.max(1, 1 + Math.floor((t - b.moreCentres) / K_STEP + 0.4)))}
+      </T>
       <T x={78} y={50} size={2.6} anchor="middle" color={MUTED} o={kO * enter(t, b.own - 0.1, 0.4)}>
-        每个点自己当中心
+        理论上：每个点自己当中心
       </T>
       <Svg>
         <circle cx={93.5} cy={42} r={0.6} fill={trace.data} opacity={kO * zeroO} />
@@ -750,6 +757,7 @@ function CloudScene({ o, deg, collapse, colours, lines, residuals, stretch = 1, 
       <g opacity={o}>
         <Frame o={1} />
         <path d={`M${fx(SQ.cx - ux * reach)} ${fx(SQ.cy + uy * reach)}L${fx(SQ.cx + ux * reach)} ${fx(SQ.cy - uy * reach)}`} stroke={LINE_C} strokeWidth={0.4} opacity={lines} />
+        <circle cx={SQ.cx} cy={SQ.cy} r={0.9} fill="none" stroke={FG} strokeWidth={0.25} opacity={lines} />
         {pts.map((p, i) => {
           const sh = shadow(p, m, deg)
           const fpx = m[0] + ux * sh
@@ -807,7 +815,7 @@ function ChapterFour({ t, b, still }: Scene) {
         </g>
         <rect x={dx - 0.3} y={dy + ROW * cell - 0.2} width={SIZE * cell + 0.6} height={cell + 0.4} fill="none" stroke={LINE_C} strokeWidth={0.3} opacity={rowO} />
       </Svg>
-      <CloudScene o={cloudO} deg={deg} collapse={collapse} lines={lineO * shadowsO} residuals={residO} />
+      <CloudScene o={cloudO} deg={deg} collapse={collapse} lines={lineO * shadowsO} residuals={Math.max(residO, 0.5 * shadowsO)} />
       {/* the 7 back, shrinking into one point */}
       <Svg>
         <g opacity={back}>
@@ -820,7 +828,7 @@ function ChapterFour({ t, b, still }: Scene) {
         {SIZE} × {SIZE} 个格子
       </T>
       <T x={58} y={19} size={2.5} anchor="start" color={MUTED} o={during(t, b.grid + 0.3, b.fewerNums - 0.2)}>
-        每格一个数：0 是白，1 是最黑
+        每格一个数：0 背景，1 最浓
       </T>
       <T x={58} y={26} size={2.5} anchor="start" color={LINE_C} o={during(t, b.nums - 0.5, b.fewerNums - 0.2)}>
         第 {ROW + 1} 行：
@@ -841,7 +849,7 @@ function ChapterFour({ t, b, still }: Scene) {
         过平均位置画一条线
       </T>
       <T x={58} y={31} size={2.6} anchor="start" color={LINE_C} o={during(t, b.project, b.variance - 0.8)}>
-        每个点投影到线上
+        每个点沿垂线落到线上
       </T>
       {/* the variance bar: kept along the line, lost across it, always the same total */}
       <Term x={58} y={13} word="方差" gloss="离平均多远，平方，再平均" anchor="start" size={3.6} o={during(t, b.variance - 0.1, b.maxDir - 0.3)} scale={lerp(1.12, 1, spring(t, b.variance))} />
@@ -852,14 +860,17 @@ function ChapterFour({ t, b, still }: Scene) {
         线上投影的方差 {spread.toFixed(2)}
       </T>
       <T x={94} y={34.2} size={2.5} anchor="end" color={LOST_C} o={barO * enter(t, b.lostBit - 0.3, 0.4)} className="tabular">
-        丢掉的 {lostAcross(CLOUD, deg).toFixed(2)}
+        丢掉的（平方再平均） {lostAcross(CLOUD, deg).toFixed(2)}
       </T>
       <T x={58} y={34.2} size={2.4} anchor="start" color={MUTED} o={barO * during(t, b.variance + 0.5, b.lostBit - 0.4)} className="tabular">
         整条：所有方差 {total.toFixed(2)}
       </T>
       <Term x={58} y={41.5} word="第一主成分" gloss="方差最大的方向" anchor="start" size={3.6} color={LINE_C} o={during(t, b.pc1Word - 0.1, b.lostBit - 0.4)} scale={lerp(1.12, 1, spring(t, b.pc1Word))} />
       <T x={58} y={13} size={2.8} weight={600} anchor="start" o={during(t, b.oneNum, b.lostBit - 0.4)}>
-        每个点只记一个数：投影的位置
+        每个点只记一个数
+      </T>
+      <T x={58} y={17.6} size={2.4} anchor="start" color={MUTED} o={during(t, b.position - 0.1, b.lostBit - 0.4)}>
+        落点离平均位置多远
       </T>
       <T x={94} y={41.5} size={4.2} weight={600} anchor="end" color={KEEP_C} o={during(t, b.share94 - 0.1, b.lostBit - 0.4)} className="tabular" scale={lerp(1.2, 1, spring(t, b.share94))}>
         约 {FILM_NUMBERS.cloudShare}
@@ -867,8 +878,11 @@ function ChapterFour({ t, b, still }: Scene) {
       <T x={58} y={13} size={2.8} weight={600} anchor="start" color={LOST_C} o={during(t, b.lostBit - 0.2, b.pca - 0.4)}>
         丢掉的：点到线的那一小段
       </T>
+      <T x={58} y={17.6} size={2.4} anchor="start" color={MUTED} o={during(t, b.atMax - 2.2, b.pca - 0.4)}>
+        每段平方再平均
+      </T>
       <T x={58} y={42} size={2.8} weight={600} anchor="start" o={during(t, b.least - 0.1, b.pca - 0.4)}>
-        方差最大时，丢掉的最少
+        方差最大时，这个数最小
       </T>
       {/* 784 dimensions */}
       <T x={58} y={13} size={3} weight={600} anchor="start" o={during(t, b.point784 - 0.2, b.two - 0.3)} className="tabular">
@@ -889,10 +903,10 @@ function ChapterFour({ t, b, still }: Scene) {
         </T>
       ))}
       <T x={58} y={26} size={2.4} anchor="start" color={POS_C} o={compO * enter(t, b.inTurn + 1.2, 0.4)}>
-        蓝：沿这个方向走，这些格子变深
+        蓝：沿这个方向走，值变大
       </T>
       <T x={58} y={30} size={2.4} anchor="start" color={NEG_C} o={compO * enter(t, b.inTurn + 1.2, 0.4)}>
-        橙：这些格子变浅
+        橙：值变小
       </T>
       <Term x={76} y={43.5} word="主成分分析（PCA）" gloss="这些方向就叫主成分" size={3.6} o={during(t, b.pcaWord - 0.1, b.two - 0.3)} scale={lerp(1.12, 1, spring(t, b.pcaWord))} />
     </>
@@ -903,10 +917,6 @@ function ChapterFour({ t, b, still }: Scene) {
 const MAP = { mid: MAP_BOX.mid, k: (4 * SQ.s) / MAP_BOX.half }
 const mx = (v: number) => SQ.cx + (v - MAP.mid[0]) * MAP.k
 const my = (v: number) => SQ.cy - (v - MAP.mid[1]) * MAP.k
-const meanOfDigit = (label: number) => {
-  const ds = DIGITS.filter((d) => d.label === label)
-  return [ds.reduce((s, d) => s + d.coords[0], 0) / ds.length, ds.reduce((s, d) => s + d.coords[1], 0) / ds.length]
-}
 
 function ChapterFive({ t, b, still }: Scene) {
   if (t < b.two - 0.8 || t > b.todo1 + 0.5) return null
@@ -928,8 +938,7 @@ function ChapterFive({ t, b, still }: Scene) {
     f,
   )
   const pcaNow = pca2(pts)
-  const z = meanOfDigit(0)
-  const o1 = meanOfDigit(1)
+  const fNow = f >= STRETCH - 0.05 ? String(STRETCH) : f.toFixed(1)
   const careEnd = b.unitWord - 0.6
   const unitsEnd = b.todo1 - 0.6
   return (
@@ -946,11 +955,12 @@ function ChapterFive({ t, b, still }: Scene) {
           })}
         </g>
       </Svg>
-      <T x={mx(z[0])} y={my(z[1]) - 6} size={3.4} weight={600} color={ZERO_C} o={mapO * enter(t, b.zeroEnd - 0.1, 0.4)} scale={lerp(1.2, 1, spring(t, b.zeroEnd))}>
-        0
+      {/* the colours' key sits in the right half, not on the points: a label on a pile of same-coloured dots is hard to read */}
+      <T x={87.5} y={33.6} size={3} weight={600} color={ZERO_C} o={mapO * enter(t, b.zeroEnd - 0.1, 0.4)} scale={lerp(1.2, 1, spring(t, b.zeroEnd))}>
+        ● 0
       </T>
-      <T x={mx(o1[0])} y={my(o1[1]) - 6} size={3.4} weight={600} color={ONE_C} o={mapO * enter(t, b.oneEnd - 0.1, 0.4)} scale={lerp(1.2, 1, spring(t, b.oneEnd))}>
-        1
+      <T x={94} y={33.6} size={3} weight={600} color={ONE_C} o={mapO * enter(t, b.oneEnd - 0.1, 0.4)} scale={lerp(1.2, 1, spring(t, b.oneEnd))}>
+        ● 1
       </T>
       {/* the right half: two numbers each, the share kept, the colours' note, then the 7 rebuilt */}
       <T x={58} y={12} size={2.6} weight={600} anchor="start" o={panel(b.keep2 - 0.1)}>
@@ -965,41 +975,44 @@ function ChapterFive({ t, b, still }: Scene) {
       <Svg>
         <ShareBar x={58} y={25.6} w={36} share={kept(2)} o={panel(b.kept157 - 0.4)} />
       </Svg>
-      <T x={58} y={31} size={2.5} anchor="start" color={MUTED} o={panel(b.middle)}>
+      <T x={58} y={28.6} size={2.1} anchor="start" color={MUTED} o={panel(b.kept157 - 0.2)}>
+        测试图，按训练集的平均图算
+      </T>
+      <T x={58} y={33.6} size={2.5} anchor="start" color={MUTED} o={panel(b.middle)}>
         别的数字大多混在中间
       </T>
-      <T x={58} y={35} size={2.5} anchor="start" o={during(t, b.after - 0.1, b.moreDirs - 0.4)}>
-        颜色是后加的：PCA 没用标签
+      <T x={58} y={38} size={2.5} anchor="start" o={during(t, b.after - 0.1, b.moreDirs - 0.4)}>
+        颜色是后加的：算方向时没用标签
       </T>
       <Rebuilds t={t} b={b} o={during(t, b.moreDirs - 0.3, b.care - 0.2)} />
       {/* the warning */}
       <CloudScene o={warnO} points={pts} deg={pcaNow.deg} collapse={collapse} colours={classes > 0.5 && plain < 0.5 ? CLOUD_SIDE : undefined} lines={enter(t, b.care + 0.3, 0.5)} residuals={0} stretch={f} />
       <T x={58} y={13} size={2.8} weight={600} anchor="start" o={during(t, b.care + 0.1, careEnd)}>
-        方差最大 ≠ 你关心的
+        方差最大不一定是你关心的
       </T>
       <T x={58} y={19} size={2.5} anchor="start" color={MUTED} o={during(t, b.narrow - 0.2, careEnd)}>
-        假如两类沿窄的方向分开
+        假如两类沿窄的方向分开（例子）
       </T>
       <T x={58} y={24} size={2.5} anchor="start" color={LINE_C} o={during(t, b.onlyIt - 0.1, careEnd)}>
         只留第一主成分：都投到线上
       </T>
       <T x={58} y={30} size={3} weight={600} anchor="start" color={LOST_C} o={during(t, b.mixed - 0.1, careEnd)} scale={lerp(1.15, 1, spring(t, b.mixed))}>
-        两类混在一起
+        这个例子里，两类混在一起
       </T>
       <T x={58} y={13} size={2.8} weight={600} anchor="start" o={during(t, b.unitWord - 0.1, unitsEnd)}>
-        单位：第一个坐标 × {STRETCH}
+        单位：把第一个坐标乘上 {STRETCH}
       </T>
       <T x={58} y={19} size={2.5} anchor="start" color={MUTED} o={during(t, b.times10, unitsEnd)} className="tabular">
-        第一主成分和横轴的夹角 {Math.abs(pcaNow.deg).toFixed(1)}°
+        乘了 {fNow} 倍；与横轴夹角 {Math.abs(pcaNow.deg).toFixed(1)}°
       </T>
       <T x={58} y={23} size={2.4} anchor="start" color={MUTED} o={during(t, b.times10 + 0.6, unitsEnd)}>
-        （横竖同一比例，缩小了 {STRETCH} 倍来看）
+        （横竖同一比例，镜头缩小了 {fNow} 倍）
       </T>
       <T x={58} y={28} size={2.5} anchor="start" color={LINE_C} o={during(t, b.hug - 0.1, unitsEnd)}>
         几乎贴着那个坐标轴
       </T>
       <T x={58} y={35} size={2.8} weight={600} anchor="start" o={during(t, b.scale - 0.1, unitsEnd)}>
-        先把各个特征缩放到差不多大
+        只是单位的差别，就先缩放
       </T>
     </>
   )
@@ -1015,16 +1028,16 @@ function Rebuilds({ t, b, o }: { t: number; b: Beats; o: number }) {
   const at = (i: number) => b.moreDirs - 0.2 + i * ((b.likeOrig - b.moreDirs + 0.4) / (items.length - 1))
   return (
     <>
-      <T x={58} y={35} size={2.5} anchor="start" o={o * enter(t, b.moreDirs, 0.3)}>
+      <T x={58} y={37} size={2.5} anchor="start" o={o * enter(t, b.moreDirs, 0.3)}>
         用几个数还原：
       </T>
       <Svg>
         {items.map((it, i) => (
-          <Img key={it.name} pixels={it.px} x={58 + i * (w + gap)} y={37.6} cell={cell} o={o * enter(t, at(i), 0.3)} />
+          <Img key={it.name} pixels={it.px} x={58 + i * (w + gap)} y={38.6} cell={cell} o={o * enter(t, at(i), 0.3)} />
         ))}
       </Svg>
       {items.map((it, i) => (
-        <T key={it.name} x={58 + i * (w + gap) + w / 2} y={47.6} size={2.4} color={MUTED} o={o * enter(t, at(i), 0.3)} className="tabular">
+        <T key={it.name} x={58 + i * (w + gap) + w / 2} y={48.6} size={2.4} color={MUTED} o={o * enter(t, at(i), 0.3)} className="tabular">
           {it.name}
         </T>
       ))}

@@ -25,13 +25,13 @@ const OTHER_C = "var(--muted-foreground)"
 /** The plain-words state. Exported for the tests. */
 export function note(k: number): string {
   const share = kept(k)
-  return `每张图从 ${DIMS} 个数压成 ${k} 个，再按这 ${k} 个数还原。这 ${DIGITS.length} 张图的方差留下 ${pct1(share)}；丢掉的 ${pct1(1 - share)}，正是还原图和原图逐个像素之差的平方和占总量的比例。`
+  return `每张图从 ${DIMS} 个数压成 ${k} 个，再按这 ${k} 个数还原。这 ${DIGITS.length} 张图的方差（按训练图的平均图算）留下 ${pct1(share)}；丢掉的 ${pct1(1 - share)}，约等于还原图和原图逐个像素之差的平方和占总量的比例。`
 }
 
 /** The lit digit's sentence, under the map. Exported for the tests. */
 export function mapNote(lit: number | null): string {
-  if (lit === null) return "每个点是一张图：横坐标是它的第一个数，纵坐标是第二个数。用下面的滑条点亮一个数字，看它的图落在哪。"
-  return `亮着的是 ${PER_DIGIT} 张「${lit}」。颜色是按 MNIST 自带的答案后加的，算这两个数时没用到它。`
+  if (lit === null) return "每个点是一张图：横坐标是它的第一个数，纵坐标是第二个数。这张散点图固定用前两个数，不随「保留几个方向」变。用下面的滑条点亮一个数字，看它的图落在哪。"
+  return `亮着的是 ${PER_DIGIT} 张「${lit}」。这 ${DIGITS.length} 张图是按 MNIST 自带的答案每个数字各取前 ${PER_DIGIT} 张选出来的，颜色也按答案上；算方向和这两个数时没用到答案。`
 }
 
 function Map({ lit }: { lit: number | null }) {
@@ -94,7 +94,7 @@ export function DigitsLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖动「保留几个方向」，盯住保留的方差和一排还原的图；再点亮一个数字，看它的图在两个数的平面上落在哪。"
+      hint="拖动「保留几个方向」，它只改变「用几个数还原」那一排和下面的方差读数；再点亮一个数字，看它的图在前两个数的平面上落在哪。"
       onReset={() => {
         setK(K_DEFAULT)
         setLit(NONE)
@@ -123,7 +123,7 @@ export function DigitsLab() {
       </LabControls>
       <LabReadouts>
         <Readout label="每张图用几个数" value={`${k}`} sub={`原来 ${DIMS} 个`} />
-        <Readout label="保留的方差" value={pct1(share)} color={trace.good} sub={`这 ${DIGITS.length} 张图上`} />
+        <Readout label="保留的方差" value={pct1(share)} color={trace.good} sub={`这 ${DIGITS.length} 张图，按训练图平均图算`} />
         <Readout label="丢掉的方差" value={pct1(1 - share)} color={trace.error} />
       </LabReadouts>
       <LabNote>{note(k)}</LabNote>

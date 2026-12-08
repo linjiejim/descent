@@ -79,7 +79,7 @@ describe("没有标签也能学 film: what it says is what it shows", () => {
     // 「中心越多，能降到的损失越低」
     for (let i = 1; i < FILM_NUMBERS.bestK.length; i++) expect(FILM_NUMBERS.bestK[i]).toBeLessThan(FILM_NUMBERS.bestK[i - 1])
     // 「中心越多」 shows the best k = 6 grouping
-    const six = kAt(b.moreCentres + 0.7, b)!
+    const six = kAt(b.moreCentres + 5 * 0.25 + 0.3, b)!
     expect(six.r.k).toBe(6)
   })
 
@@ -104,7 +104,7 @@ describe("没有标签也能学 film: what it says is what it shows", () => {
   it("chapter 5: two numbers keep 15.7% of these 200 images' variance; one coordinate × 10 puts the component within 3° of it", () => {
     expect(FILM_NUMBERS.kept2).toBe(pct1(kept(2)))
     expect(FILM_NUMBERS.digits).toBe(DIGITS.length)
-    expect(line("two").caption).toContain(`这 ${DIGITS.length} 张图，留下了 ${FILM_NUMBERS.kept2} 的方差`)
+    expect(line("two").caption).toContain(`留下了 ${FILM_NUMBERS.kept2} 的方差`)
     expect(line("two").text).toContain("百分之十五点七")
     expect(Math.abs(FILM_NUMBERS.stretchedDeg)).toBeLessThan(3)
     expect(line("units").text).toContain("乘上十")
