@@ -34,8 +34,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 1.1 模型、损失与梯度下降（fit）· sgd ----
   { term: "小批量", en: "Mini-batch", text: "每一步只拿来算梯度的一小把数据，从全部数据里随机抽出。用它的梯度走一步，这一步的计算比把全部数据算一遍便宜得多。", lesson: "fit/sgd" },
   { term: "批大小", en: "Batch size", text: "一个小批量里有几条数据。批越大，算出的梯度越准；批只占数据集很小一部分时，大致只按批大小的平方根变准，每一步的计算却按批大小增加。", lesson: "fit/sgd" },
-  { term: "随机梯度下降", en: "Stochastic gradient descent, SGD", text: "每一步随机抽一小批数据，用它的梯度代替全部数据的梯度走一步。在同一个位置，单次抽的一批可能偏，所有抽法平均起来正好是全部数据的梯度。", lesson: "fit/sgd" },
-  { term: "轮", en: "Epoch", text: "把全部训练数据完整用过一遍。保留不足一批的尾批时，一轮走 n/B 向上取整的步数；本课的批大小都整除 12，正好 n/B 步。常见的做法是每一轮开始先把数据打乱。", lesson: "fit/sgd" },
+  { term: "随机梯度下降", en: "Stochastic gradient descent, SGD", text: "每一步随机抽一小批数据，用它的梯度代替全部数据的梯度走一步。在同一个位置等机会地抽一批，单次可能偏，所有抽法平均起来正好是全部数据的梯度。", lesson: "fit/sgd" },
+  { term: "轮", en: "Epoch", text: "把全部训练数据完整用过一遍。训练集有 n 条数据、批大小为 B 时，若保留不足一批的尾批，一轮的步数为 n/B 向上取整。本课的批大小都整除 12，一轮正好走 12/B 步。常见的做法是每一轮开始先把数据打乱。", lesson: "fit/sgd" },
   { term: "学习率衰减", en: "Learning-rate decay", text: "随着训练让学习率逐步变小，压小后面每一步更新里的扰动。在本课的数据上，小批的梯度到了谷底也不为零，学习率不变参数就停不稳；起始合适时，前面大、后面小，通常既走得快又停得稳。", lesson: "fit/sgd" },
   // ---- end fit/sgd ----
   // ---- 3.2 注意力（attention）----

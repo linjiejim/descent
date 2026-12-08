@@ -68,13 +68,13 @@ export function BatchGradLab() {
           <Compass
             s={s}
             view={view}
-            label={`${where}，批大小 ${B}：${s.batches.length} 种抽法的梯度方向，整批梯度大小 ${f3(size)}，散开程度 ${f3(s.rms)}`}
+            label={`${where}，批大小 ${B}：${s.batches.length} 种抽法的更新方向，整批梯度大小 ${f3(size)}，散开程度 ${f3(s.rms)}`}
           />
           <figcaption className="mt-1 text-caption text-muted-foreground">
-            中间是{where}。每根线是一种抽法的更新方向（梯度反过来指的方向），线尖是它的落点。
+            中间是{where}。每根线都沿一种抽法的更新方向画，长度表示该批梯度的大小。
             {s.downhill === null ? "琥珀色圆圈：整批的梯度是 0" : "琥珀色：照全部 12 个点走的方向"}；
             {s.downhill === null ? "蓝线：照一小批走的方向" : "蓝线：对全部 12 个点也是下坡，红线：对全部 12 个点是上坡"}；
-            虚线圈以琥珀色的尖为中心，半径是蓝红线尖离它的均方根距离，叫散开程度。同一个位置，线按同一个比例画。
+            {B < 12 && `虚线圈以${s.downhill === null ? "琥珀色圆圈的圆心" : "琥珀色箭头的尖"}为中心，半径是各小批线尖离它的均方根距离，叫散开程度。`}同一个位置，线按同一个比例画。
           </figcaption>
         </figure>
       </LabStage>

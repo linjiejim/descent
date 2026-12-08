@@ -255,7 +255,7 @@ function boxOf(v: MapView): Rect {
   return { left: l, right: r, top: t, bottom: bt }
 }
 
-const RING_LEVELS = [0.005, 0.02, 0.05, 0.2, 0.5, 1, 2, 4, 8, 16, 32]
+const RING_LEVELS = [BAR - MIN_LOSS, 0.02, 0.05, 0.2, 0.5, 1, 2, 4, 8, 16, 32]
 function ringWB(gap: number, n = 200): [number, number][] {
   const rf = Math.sqrt((2 * gap) / LANDSCAPE.flat)
   const rs = Math.sqrt((2 * gap) / LANDSCAPE.steep)

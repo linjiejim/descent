@@ -18,7 +18,7 @@ import { SgdNum } from "@/widgets/fit/SgdNumbers"
 
 <BatchGradLab />
 
-在起点 A，批大小 1 时有 <SgdNum k="uphillA" /> 个点给出的方向，对全部 12 个点来说是上坡；可同一个位置上所有抽法平均起来，正好落在琥珀色箭头上。批大小从 1 加到 4，散开程度只缩到 <SgdNum k="ratio4" /> 倍，不是四分之一。在这 12 个点的谷底，整批的梯度是 0，每一种抽法的都不是。
+在起点 A，批大小 1 时有 <SgdNum k="uphillA" /> 个点给出的方向，对全部 12 个点来说是上坡；可同一个位置上所有抽法平均起来，正好落在琥珀色箭头上。批大小从 1 加到 4，散开程度只缩到 <SgdNum k="ratio4" /> 倍，不是四分之一。在这 12 个点的谷底，整批的梯度是 0，每一种小批抽法的梯度都非零。
 
 <Deeper title="平均下来为什么不偏，散开程度怎么算">
 
@@ -57,7 +57,7 @@ $$
 
 <RescueLab />
 
-只打开「学习率逐步减小」就救回来了：同样批大小 1，学习率从 <SgdNum k="recordLr" /> 逐步减到 <SgdNum k="decayEnd" />，在那次的随机顺序上，最后一轮稳在 <SgdNum k="rescuedMin" /> 到 <SgdNum k="rescuedMax" /> 之间。这种让学习率随训练变小的做法叫**学习率衰减**。存下的是这次训练的 w、b 和损失。
+只打开「学习率逐步减小」就救回来了：同样批大小 1，学习率从 <SgdNum k="recordLr" /> 逐步减到 <SgdNum k="decayEnd" />，在那次的随机顺序上，最后一轮稳在 <SgdNum k="rescuedMin" /> 到 <SgdNum k="rescuedMax" /> 之间。这种让学习率随训练变小的做法叫**学习率衰减**。存下的是这次训练的 w、b、损失和训练设置。
 
 <Deeper title="为什么学习率不变就停不稳">
 
@@ -85,7 +85,7 @@ $$
   options={["把学习率调小：批越小，梯度越散，原来的学习率对它太大", "多训几轮：跳一阵子就会自己稳下来", "把学习率调大：只剩一个点的梯度，得推得更使劲才走得动"]}
   answer={0}
   hints={["", "学习率不变，参数到了谷底附近也停不下来，多训几轮未必消除波动。", "批越小，梯度越散。学习率调大，只会把每一步的偏差放得更大。"]}
-  explain={<>在第二个实验里，用那次的随机顺序、批大小 1：学习率 <SgdNum k="quizBig" /> 固定，最后一轮的损失最高到 <SgdNum k="quizBigMax" />，比起点还高；换成滑条上最接近 0.05 的 <SgdNum k="quizSmall" />，最高只有 <SgdNum k="quizSmallMax" />。再配上逐步减小：起始 <SgdNum k="quizBig" /> 减下来，最后一轮最高 <SgdNum k="quizBigDecayMax" />，低于 <SgdNum k="bar" />。</>}
+  explain={<>在第二个实验里，用那次的随机顺序、批大小 1。学习率固定为 <SgdNum k="quizBig" />，最后一轮的损失最高到 <SgdNum k="quizBigMax" />，比起点还高。改用滑条上可选的 <SgdNum k="quizSmall" />，学习率仍然固定，最高降到 <SgdNum k="quizSmallMax" />。也可以从 <SgdNum k="quizBig" /> 起步，只打开「学习率逐步减小」，最后一轮最高 <SgdNum k="quizBigDecayMax" />，低于 <SgdNum k="bar" />。</>}
 />
 
 ## 小结
