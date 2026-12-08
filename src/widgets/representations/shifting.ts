@@ -53,12 +53,19 @@ export function shiftReport(img: Img, kernel: Kernel, dx: number, dy: number): S
 }
 
 /** How far the moved pooled map is from the unmoved one moved by the nearest whole block (the best an odd shift can do). */
-export function pooledMismatch(r: ShiftReport): number {
+export function pooledNearest(r: ShiftReport): { gap: number; bx: number; by: number } {
   const n = Math.sqrt(r.pooled.length)
   const half = (d: number) => [Math.floor(d / POOL), Math.ceil(d / POOL)]
-  let best = Infinity
-  for (const ax of half(r.dx)) for (const ay of half(r.dy)) best = Math.min(best, maxGap(r.pooled, shift(r.base.pooled, ax, ay, n)))
+  let best = { gap: Infinity, bx: 0, by: 0 }
+  for (const ax of half(r.dx)) for (const ay of half(r.dy)) {
+    const gap = maxGap(r.pooled, shift(r.base.pooled, ax, ay, n))
+    if (gap < best.gap) best = { gap, bx: ax, by: ay }
+  }
   return best
+}
+
+export function pooledMismatch(r: ShiftReport): number {
+  return pooledNearest(r).gap
 }
 
 export const TOTAL_PIXELS = PIXELS

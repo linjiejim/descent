@@ -258,6 +258,20 @@ describe("the experiments' words and controls", () => {
     expect(kernelNote(new Array(9).fill(0.5), 0, new Array(9).fill(0)).tone).toBe("warn")
   })
 
+  it("核在图上滑一遍: the note says only what the nine products show", () => {
+    const orig = choice("copy")!.weights
+    // one faint pixel (5/255) is not an empty window
+    const faint = [0, 0, 0, 0, 0, 0, 0, 0, 5 / 255]
+    expect(kernelNote(faint, 0, orig).text).not.toContain("一点笔画也没有")
+    // ink under a zero weight only: all products 0, but no "cancelling"
+    const t = kernelNote([0, 0, 0, 0, 0, 0, 0, 0, 11 / 255], 0, orig).text
+    expect(t).not.toContain("抵消")
+    // a positive sum compares positive products with the negative ones, not "亮的地方落在正数格子上"
+    const k = choice("vertical")!.weights
+    const p = [0, 0, 1, 0, 0, 1, 0, 0, 1]
+    expect(kernelNote(p, 3, k).text).toContain("正乘积的和")
+  })
+
   it("把图挪一挪: opens two pixels right, where the pooled map matches; one pixel does not", () => {
     expect(START).toEqual({ dx: 2, dy: 0 })
     const { container } = render(<ShiftLab />)

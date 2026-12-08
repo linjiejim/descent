@@ -110,8 +110,8 @@ export interface Preset {
 
 /** Four kernels written by hand, to see what a kernel does before the learned ones. */
 export const HAND_KERNELS: Preset[] = [
-  { id: "vertical", label: "竖的边", gist: "左边暗、右边亮的地方（笔画的左缘）", weights: [-1, 0, 1, -1, 0, 1, -1, 0, 1] },
-  { id: "horizontal", label: "横的边", gist: "上边暗、下边亮的地方（笔画的上缘）", weights: [-1, -1, -1, 0, 0, 0, 1, 1, 1] },
+  { id: "vertical", label: "竖的边", gist: "右列的笔画值总和比左列大时为正，左列大时为负（笔画的左缘多为正）", weights: [-1, 0, 1, -1, 0, 1, -1, 0, 1] },
+  { id: "horizontal", label: "横的边", gist: "下面一行的笔画值总和比上面一行大时为正，上面大时为负（笔画的上缘多为正）", weights: [-1, -1, -1, 0, 0, 0, 1, 1, 1] },
   { id: "blur", label: "模糊", gist: "九格取平均，笔画变粗变淡", weights: Array(9).fill(1 / 9) },
   { id: "copy", label: "原样", gist: "只看中间那一格，图原样抄一份", weights: [0, 0, 0, 0, 1, 0, 0, 0, 0] },
 ]

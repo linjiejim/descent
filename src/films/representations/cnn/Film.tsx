@@ -272,10 +272,10 @@ function ChapterOne({ t, b, slide1 }: Scene) {
         {SIZE} × {SIZE} = {PIXELS} 个格子
       </T>
       <T x={MAP.x + extent(MAP) / 2} y={MAP.y + extent(MAP) + 3.6} size={2.6} color={MUTED} o={out * fade * (1 - enter(t, b.bigNum - 0.3, 0.4))}>
-        输出：同样 {SIZE} × {SIZE}
+        新图：同样 {SIZE} × {SIZE}
       </T>
       <T x={50} y={51.2} size={2.6} color={MUTED} o={enter(t, b.eachW - 0.2, 0.5) * fade * (1 - enter(t, b.bigNum - 0.3, 0.4)) * fan}>
-        每一条连线，一个权重
+        新图里每一格：784 条线，每条一个权重
       </T>
       {/* the count lands on a card over the fan */}
       <Svg>
@@ -288,10 +288,10 @@ function ChapterOne({ t, b, slide1 }: Scene) {
         这一层的权重个数（不算偏置）
       </T>
       <T x={50} y={51.2} size={2.8} color={MUTED} o={ghost * fade}>
-        图案换了位置：连到它的权重是另一批
+        图案换了位置：用到的是另一批权重
       </T>
       <T x={50} y={51.2} size={2.6} color={MUTED} o={w1 * fade * (1 - enter(t, b.kernel - 0.6, 0.3))}>
-        认出一段线条，看一小块就够；同样的线条，图里哪儿都可能有
+        像边缘这样的线索，常看附近几个像素就够；同样的线条，图里哪儿都可能有
       </T>
     </>
   )
@@ -327,38 +327,41 @@ function ChapterTwo({ t, b, still }: Scene) {
   const live = enter(t, b.kernel - 0.4, 0.5) * (1 - enter(t, b.share + 0.5, 0.5))
   const img = Math.max(enter(t, b.kernel - 0.4, 0.5), 0)
   const barsF = enter(t, b.nineWord - 0.3, 0.6) * (1 - enter(t, b.patt - 0.4, 0.4))
+  const gone = enter(t, b.learned - 0.4, 0.4)
   const handF = enter(t, b.handmade - 0.4, 0.5) * (1 - enter(t, b.shift - 0.5, 0.4))
-  const hide = enter(t, b.convWord - 0.2, 0.4) * (1 - enter(t, b.padWord - 0.5, 0.4))
+  const hide = enter(t, b.convWord - 0.8, 0.4) * (1 - enter(t, b.padWord - 0.5, 0.4))
   const cardO = enter(t, b.kernel + 0.6, 0.5) * (1 - hide) * (1 - enter(t, b.share - 0.3, 0.5))
   const patchO = enter(t, b.placeIt, 0.5) * (1 - 0.75 * w.sweeping) * (1 - hide) * (1 - enter(t, b.share - 0.3, 0.5))
   const prodO = enter(t, b.multWord, 0.5) * (1 - 0.75 * w.sweeping) * (1 - hide) * (1 - enter(t, b.share - 0.3, 0.5))
   const sumO = enter(t, b.addUp, 0.5) * (1 - 0.75 * w.sweeping) * (1 - hide) * (1 - enter(t, b.share - 0.3, 0.5))
   const here = applyAt(DIGIT, VK, w.r, w.c)
   const onePoint = t < b.whole - 0.01
-  const mapO = enter(t, b.slideOne - 0.2, 0.5)
+  const mapO = enter(t, b.addUp - 0.2, 0.5)
   const ring = enter(t, b.padWord - 0.6, 0.6) * (1 - enter(t, b.share - 0.4, 0.4))
   // the map filled so far: one cell for each position the window has been on
   const shown = React.useMemo(() => BASE, [])
   const fill = t >= b.whole - 0.01 ? w.cells : 0
-  const part = shown.map((v, i) => (i < fill ? v : 0))
+  const part = shown.map((v, i) => (i < fill || i === P0[0] * SIZE + P0[1] || i === P0[0] * SIZE + P0[1] + 1 ? v : 0))
   // before the sweep: the strongest cell and its neighbour only
-  const first = onePoint && t >= b.mult ? shown.map((v, i) => (i === P0[0] * SIZE + P0[1] || (t >= b.slideOne && i === P0[0] * SIZE + P0[1] + 1) ? v : 0)) : part
+  const lit1 = t >= b.addUp + 0.4
+  const lit2 = t >= b.slideOne + 0.5
+  const two = (i: number) => (lit1 && i === P0[0] * SIZE + P0[1]) || (lit2 && i === P0[0] * SIZE + P0[1] + 1)
+  const first = shown.map((v, i) => (two(i) ? v : 0))
   const mapCells = t < b.whole - 0.01 ? first : part
-  const done = enter(t, b.fmap + 0.8, 0.4)
   return (
     <>
       <Svg>
         {/* the 7 stays from chapter 1; the windows and the map come in */}
-        <On g={IMG} o={img * (1 - enter(t, b.shift - 0.3, 0.3)) * (1 - 0.85 * handF)}>
+        <On g={IMG} o={img * (1 - enter(t, b.shift - 0.3, 0.3)) * (1 - 0.85 * handF) * (1 - 0.9 * barsF)}>
           <ImageCells img={DIGIT} />
         </On>
-        <Box g={IMG} o={img * (1 - enter(t, b.shift - 0.3, 0.3)) * (1 - 0.85 * handF)} />
+        <Box g={IMG} o={img * (1 - enter(t, b.shift - 0.3, 0.3)) * (1 - 0.85 * handF) * (1 - 0.9 * barsF)} />
         <g opacity={ring}>
           <rect x={IMG.x - IMG.s} y={IMG.y - IMG.s} width={extent(IMG) + 2 * IMG.s} height={extent(IMG) + 2 * IMG.s} fill="none" stroke={MARK_C} strokeWidth={0.2} strokeDasharray="0.9 0.6" />
         </g>
         <Win g={IMG} r={w.r} c={w.c} o={enter(t, b.placeIt - 0.1, 0.4) * live} />
-        <Box g={MAP} o={mapO * (1 - enter(t, b.shift - 0.3, 0.3)) * (1 - 0.9 * barsF) * (1 - 0.9 * handF)} />
-        <On g={MAP} o={mapO * (1 - enter(t, b.shift - 0.3, 0.3)) * (1 - 0.9 * barsF) * (1 - 0.9 * handF)}>
+        <Box g={MAP} o={mapO * (1 - enter(t, b.shift - 0.3, 0.3)) * (1 - 0.9 * barsF) * (1 - 0.9 * handF) * (1 - gone)} />
+        <On g={MAP} o={mapO * (1 - enter(t, b.shift - 0.3, 0.3)) * (1 - 0.9 * barsF) * (1 - 0.9 * handF) * (1 - gone)}>
           <MapCells map={mapCells} norm={NORM} />
         </On>
         <Win g={MAP} r={w.r} c={w.c} span={1} o={mapO * live * (onePoint || w.sweeping ? 1 : 0)} width={0.3} />
@@ -385,16 +388,19 @@ function ChapterTwo({ t, b, still }: Scene) {
       <T x={50} y={51.2} size={3.4} weight={600} color={KERNEL_C} o={sumO} className="tabular">
         加起来 = {f2(here.sum)}
       </T>
+      <T x={50} y={54.4} size={2.2} color={MUTED} o={sumO * (onePoint ? 1 : 0)}>
+        各项四舍五入，合计用原值
+      </T>
       <Term x={50} y={6.8} word="卷积核" gloss="" o={enter(t, b.kernelWord - 0.1, 0.4) * (1 - enter(t, b.mult - 0.3, 0.4))} size={4.2} />
       <Term x={50} y={6.8} word="点积" gloss="" o={enter(t, b.dotWord - 0.1, 0.4) * (1 - enter(t, b.slide - 0.4, 0.4))} size={4.2} color={KERNEL_C} />
-      <T x={IMG.x + extent(IMG) / 2} y={IMG.y + extent(IMG) + 3.4} size={2.6} color={MUTED} o={enter(t, b.placeIt, 0.5) * (1 - enter(t, b.share - 0.4, 0.4)) * (1 - ring)}>
+      <T x={IMG.x + extent(IMG) / 2} y={IMG.y + extent(IMG) + 3.4} size={2.6} color={MUTED} o={enter(t, b.placeIt, 0.5) * (1 - enter(t, b.share - 0.4, 0.4)) * (1 - enter(t, b.padWord - 0.8, 0.3))}>
         图：框是核贴着的窗口
       </T>
-      <T x={MAP.x + extent(MAP) / 2} y={MAP.y + extent(MAP) + 3.4} size={2.6} color={MUTED} o={mapO * (1 - enter(t, b.share - 0.4, 0.4)) * (1 - done)}>
+      <T x={MAP.x + extent(MAP) / 2} y={MAP.y + extent(MAP) + 3.4} size={2.6} color={MUTED} o={mapO * (1 - enter(t, b.share - 0.4, 0.4)) * (1 - enter(t, b.fmapWord - 0.5, 0.3))}>
         每个位置一个数
       </T>
       <Term x={MAP.x + extent(MAP) / 2} y={MAP.y + extent(MAP) + 4} word="特征图" gloss="" o={enter(t, b.fmapWord - 0.1, 0.4) * (1 - enter(t, b.pad - 0.4, 0.4))} size={3.8} color={POS_C} />
-      <Term x={50} y={26} word="卷积" gloss="核贴在每个位置，各算一次点积" o={enter(t, b.convWord - 0.1, 0.4) * (1 - enter(t, b.pad - 0.3, 0.4))} size={6} />
+      <Term x={50} y={26} word="卷积" gloss="核贴在每个位置，各算一次点积" o={enter(t, b.convWord, 0.4) * (1 - enter(t, b.pad - 0.5, 0.3))} size={6} />
       <T x={IMG.x + extent(IMG) / 2} y={IMG.y + extent(IMG) + 3.4} size={2.6} color={MARK_C} o={ring} weight={600}>
         边上补一圈 0
       </T>
@@ -417,7 +423,6 @@ function ChapterThree({ t, b, still }: Scene) {
   const kernelValues = VK.map((v, i) => lerp(v, LEARNED_1[i], toLearned))
   const learnedTag = enter(t, b.learned, 0.4) * (1 - out) * (1 - hand)
   const ghost = enter(t, b.samePatt - 0.5, 0.5) * (1 - enter(t, b.learned - 0.4, 0.4))
-  const barMax = 44
   return (
     <>
       <Svg>
@@ -434,29 +439,26 @@ function ChapterThree({ t, b, still }: Scene) {
         ))}
         <Win g={IMG} r={P0[0]} c={P0[1]} o={patt} />
         <Win g={IMG} r={P0[0]} c={P0[1] + SHIFT} o={patt} color={MARK_C} />
-        {/* the two bars: 9 against 614,656 on one scale */}
-        <g opacity={bars}>
-          <rect x={40} y={20} width={Math.max(0.25, barMax * (COUNTS.shared / COUNTS.dense))} height={3.6} fill={KERNEL_C} />
-          <rect x={40} y={31} width={barMax * growBig} height={3.6} fill={NEG_C} opacity={0.85} />
-          <rect x={40} y={31} width={barMax} height={3.6} fill="none" stroke={BORDER} strokeWidth={0.12} />
-        </g>
       </Svg>
       <Card cx={50} cy={30} values={kernelValues} o={kernelCard * (1 - bars) * (1 - patt)} color={KERNEL_C} fmt={fk} bold />
-      <T x={50} y={23.2} size={2.4} color={MUTED} o={kernelCard * (1 - bars) * (1 - patt)}>
+      <T x={50} y={23.2} size={2.4} color={MUTED} o={kernelCard * (1 - bars) * (1 - patt) * enter(t, b.share + 0.5, 0.4)}>
         同一个核，9 个权重
       </T>
       <Term x={50} y={9} word="权重共享" gloss="" o={enter(t, b.shareWord - 0.1, 0.4) * (1 - enter(t, b.nine - 0.4, 0.4))} size={4.6} color={KERNEL_C} />
-      <T x={40} y={17.6} size={2.6} anchor="start" color={MUTED} o={bars}>
-        卷积：每个位置共用
+      <T x={50} y={15} size={2.6} color={MUTED} o={bars}>
+        一张灰度图，一个 3 × 3 的核，所有位置共用
       </T>
-      <T x={40} y={28.6} size={2.6} anchor="start" color={MUTED} o={bars * growBig}>
-        每个输出连到全部格子
-      </T>
-      <T x={40} y={25.9} size={4} anchor="start" weight={600} color={KERNEL_C} o={bars} className="tabular">
+      <T x={50} y={22.5} size={4.4} weight={600} color={KERNEL_C} o={bars} className="tabular">
         {COUNTS.shared} 个权重
       </T>
-      <T x={40} y={38.2} size={4} anchor="start" weight={600} color={NEG_C} o={bars * growBig} className="tabular">
+      <T x={50} y={31} size={2.6} color={MUTED} o={bars * growBig}>
+        前面那种：每个新数都连全部 {PIXELS} 格
+      </T>
+      <T x={50} y={38.5} size={4.4} weight={600} color={NEG_C} o={bars * growBig} className="tabular">
         {COUNTS.dense.toLocaleString("en-US")} 个权重
+      </T>
+      <T x={50} y={45} size={3} weight={600} o={bars * growBig} className="tabular">
+        约 {(COUNTS.dense / COUNTS.shared / 10000).toFixed(1)} 万倍
       </T>
       {/* 同样的图案: the same nine numbers in both places, the same sum */}
       <T x={39.5} y={10.6} size={2.4} anchor="start" color={MUTED} o={patt} className="tabular">
@@ -464,7 +466,7 @@ function ChapterThree({ t, b, still }: Scene) {
       </T>
       <Card cx={50} cy={16.5} values={HERE.patch} o={patt} />
       <T x={39.5} y={23} size={2.4} anchor="start" color={MARK_C} o={patt}>
-        挪了 {SHIFT} 格的图里，同一处图案
+        挪了 {SHIFT} 格的图，同一处
       </T>
       <Card cx={50} cy={29.5} values={THERE.patch} o={patt} color={MARK_C} />
       <T x={50} y={37.6} size={2.6} color={MUTED} o={patt}>
@@ -513,10 +515,12 @@ function ChapterFour({ t, b, still }: Scene) {
   const imgMove = move(t, b.moveRight, 1.0, still) - move(t, b.identical - 0.8, 0.9, still)
   const mapMove = move(t, b.followMap + 0.1, 1.0, still) - move(t, b.identical - 0.6, 0.9, still)
   const dx = SHIFT * imgMove
-  const dm = SHIFT * mapMove
+  const ringTo = move(t, b.strongest + 0.2, 0.8, still) * (1 - move(t, b.notinv - 0.3, 0.6, still))
+  const again = move(t, b.notInv + 0.4, 0.9, still)
+  const slid = mapMove + ringTo + again
+  const dm = SHIFT * slid
   const frame = pulse(t, b.insideFrame, 1.2)
   const gap = spring(t, b.identical + 0.5, { freq: 2.2, damp: 0.7 })
-  const ringTo = move(t, b.strongest + 0.2, 0.8, still) * (1 - move(t, b.notinv - 0.3, 0.6, still))
   const cellO = enter(t, b.notinv, 0.5) * (1 - out)
   const fixedCell = BEST
   const before = BASE[fixedCell.r * SIZE + fixedCell.c]
@@ -539,13 +543,13 @@ function ChapterFour({ t, b, still }: Scene) {
         <On g={MAP} dx={dm} o={inn * (1 - out)}>
           <MapCells map={BASE} norm={NORM} />
         </On>
-        <On g={MAP} o={inn * (1 - out) * 0.25 * Math.min(1, mapMove * 3)}>
+        <On g={MAP} o={inn * (1 - out) * 0.25 * Math.min(1, slid * 3)}>
           <MapCells map={BASE} norm={NORM} />
         </On>
         {/* the frame the strokes must stay inside */}
         <Box g={IMG} o={frame} stroke={MARK_C} />
         {/* the strongest cell before and after */}
-        <circle cx={bx} cy={by} r={1.7} fill="none" stroke={MARK_C} strokeWidth={0.22} strokeDasharray="0.5 0.4" opacity={rings * Math.min(1, mapMove * 3 + 0.0001) * 0.7} />
+        <circle cx={bx} cy={by} r={1.7} fill="none" stroke={MARK_C} strokeWidth={0.22} strokeDasharray="0.5 0.4" opacity={rings * Math.min(1, slid * 3 + 0.0001) * 0.7} />
         <circle cx={lerp(bx, ax, ringTo)} cy={lerp(by, ay, ringTo)} r={1.7} fill="none" stroke={MARK_C} strokeWidth={0.3} opacity={rings} />
         <Seg a={[bx + 1.7, by]} b={[ax - 1.7, ay]} p={ringTo} stroke={MARK_C} strokeWidth={0.2} />
         {/* one fixed cell of the map */}
@@ -564,7 +568,7 @@ function ChapterFour({ t, b, still }: Scene) {
         特征图
       </T>
       <T x={50} y={26} size={2.6} color={MARK_C} o={frame * 0.9}>
-        笔画还在画面里
+        笔画和响应还在画面里
       </T>
       <T x={50} y={24} size={2.6} color={MUTED} o={enter(t, b.identical, 0.4) * (1 - enter(t, b.strongest - 0.4, 0.4))}>
         挪回来，和原来的最大差
@@ -585,7 +589,7 @@ function ChapterFour({ t, b, still }: Scene) {
         同一个位置（紫圈）上的数
       </T>
       <T x={50} y={29.6} size={3.8} weight={600} color={KERNEL_C} o={cellO} className="tabular">
-        {f2(before)}　→　{f2(after)}
+        {f2(before)}　→　{again > 0.5 ? f2(after) : "？"}
       </T>
       <Term x={50} y={36.6} word="跟着挪，不是不变" gloss="" o={enter(t, b.notInv - 0.1, 0.4) * (1 - out)} size={3.6} />
     </>
@@ -610,58 +614,72 @@ function ChapterFive({ t, b, still }: Scene) {
   const part = POOLED_BASE.map((v, i) => (Math.floor(i / POOLED) < rowsShown ? v : 0))
   const paper = enter(t, b.paper - 0.1, 0.5) * (1 - enter(t, b.see - 0.3, 0.4))
   const see = enter(t, b.see, 0.5) * (1 - out)
+  const seeMove = move(t, b.see - 0.2, 0.9, still)
+  const PG: Grid = { ...POOL_G, x: lerp(POOL_G.x, 14, seeMove) }
+  const PR: Grid = { ...POOL_G, x: 54 }
+  const keep = 1 - seeMove
   const [bx, by] = [g.x + BLOCK[1] * 2 * g.s, g.y + BLOCK[0] * 2 * g.s]
   const lines = Array.from({ length: POOLED + 1 }, (_, k) => `M${fx(g.x + k * 2 * g.s)} ${fx(g.y)}V${fx(g.y + extent(g))}M${fx(g.x)} ${fx(g.y + k * 2 * g.s)}H${fx(g.x + extent(g))}`).join("")
   return (
     <>
       <Svg>
-        <Box g={g} o={inn * (1 - out) * (1 - 0.8 * paper)} />
-        <On g={g} o={inn * (1 - out) * (1 - 0.8 * paper)}>
+        <Box g={g} o={inn * (1 - out) * (1 - 0.8 * paper) * keep} />
+        <On g={g} o={inn * (1 - out) * (1 - 0.8 * paper) * keep}>
           <MapCells map={BASE} norm={NORM} />
         </On>
-        <path d={lines} stroke={FAINT} strokeWidth={0.07} opacity={blocks * (1 - out) * (1 - 0.6 * pooledShown)} fill="none" />
-        <rect x={bx} y={by} width={2 * g.s} height={2 * g.s} fill="none" stroke={KERNEL_C} strokeWidth={0.28} opacity={callout * (1 - 0) + pooledShown * 0.0} />
-        <Box g={POOL_G} o={pooledShown * (1 - out) * (1 - 0.8 * paper)} />
-        <On g={POOL_G} o={pooledShown * (1 - out) * (1 - 0.8 * paper)}>
+        <path d={lines} stroke={FAINT} strokeWidth={0.07} opacity={blocks * (1 - out) * (1 - 0.6 * pooledShown) * keep} fill="none" />
+        <rect x={bx} y={by} width={2 * g.s} height={2 * g.s} fill="none" stroke={KERNEL_C} strokeWidth={0.28} opacity={callout * keep} />
+        <Box g={PG} o={pooledShown * (1 - out) * (1 - 0.8 * paper)} />
+        <Box g={PR} o={see} dashed stroke={MARK_C} />
+        <On g={PG} o={pooledShown * (1 - out) * (1 - 0.8 * paper)}>
           <MapCells map={part} size={POOLED} norm={POOL_NORM} />
         </On>
       </Svg>
       {/* one block: its four numbers, and the biggest */}
       <Card2 values={BLOCK_VALUES} o={callout} pick={pick} />
-      <Term x={50} y={6.8} word="池化" gloss="" o={enter(t, b.poolWord - 0.1, 0.4) * (1 - enter(t, b.noWeights - 0.3, 0.4))} size={4.4} />
+      <Term x={50} y={6.8} word="最大池化" gloss="" o={enter(t, b.poolWord - 0.1, 0.4) * (1 - enter(t, b.noWeights - 0.3, 0.4))} size={4.4} />
       <T x={50} y={8} size={3} weight={600} color={MUTED} o={enter(t, b.noWeights - 0.1, 0.4) * (1 - enter(t, b.half - 0.3, 0.4))}>
         没有要学的权重
       </T>
-      <T x={g.x + extent(g) / 2} y={g.y + extent(g) + 3.4} size={2.6} color={MUTED} o={inn * (1 - out) * (1 - pooledShown * 0)} className="tabular">
+      <T x={g.x + extent(g) / 2} y={g.y + extent(g) + 3.4} size={2.6} color={MUTED} o={inn * (1 - out) * keep} className="tabular">
         特征图 {SIZE} × {SIZE}
       </T>
-      <T x={POOL_G.x + extent(POOL_G) / 2} y={POOL_G.y + extent(POOL_G) + 3.4} size={2.6} color={MUTED} o={pooledShown * (1 - out)} className="tabular">
-        池化后 {POOLED} × {POOLED}
+      <T x={PG.x + extent(PG) / 2} y={PG.y + extent(PG) + 3.4} size={2.6} color={MUTED} o={pooledShown * (1 - out) * keep} className="tabular">
+        最大池化后 {POOLED} × {POOLED}
       </T>
-      <T x={POOL_G.x + extent(POOL_G) / 2} y={POOL_G.y + extent(POOL_G) + 6.6} size={2.6} color={MUTED} o={enter(t, b.keepMax, 0.5) * (1 - out) * (1 - paper) * (1 - see)}>
-        每块 2 × 2 取最大，位置变粗
+      <T x={PG.x + extent(PG) / 2} y={PG.y + extent(PG) + 3.4} size={2.6} color={MUTED} o={see}>
+        没挪的图，池化后
+      </T>
+      <T x={PR.x + extent(PR) / 2} y={PR.y + extent(PR) + 3.4} size={2.6} color={MARK_C} o={see}>
+        挪过的图，池化后
+      </T>
+      <T x={POOL_G.x + extent(POOL_G) / 2} y={POOL_G.y + extent(POOL_G) + 6.6} size={2.6} color={MUTED} o={enter(t, b.keepMax, 0.5) * (1 - out) * (1 - paper) * (1 - seeMove)}>
+        不重叠的 2 × 2 块，每块取最大
       </T>
       {/* the paper's line, attributed */}
       <Svg>
-        <rect x={34} y={13} width={32} height={20} rx={1} fill={BG} stroke={BORDER} strokeWidth={0.2} opacity={paper} />
+        <rect x={24} y={13} width={52} height={22} rx={1} fill={BG} stroke={BORDER} strokeWidth={0.2} opacity={paper} />
       </Svg>
       <T x={50} y={17.6} size={2.6} weight={600} color={MUTED} o={paper}>
         讲 LeNet 的论文（LeCun 等，1998）
       </T>
       <T x={50} y={23} size={2.8} o={paper}>
-        缩小特征图的分辨率，
+        局部求平均，再隔格取样，
       </T>
       <T x={50} y={27} size={2.8} o={paper}>
-        能降低输出对位置挪动的敏感程度
+        说能降低输出对位置挪动的敏感程度
       </T>
-      <T x={50} y={31} size={2.4} color={MUTED} o={paper * enter(t, b.sens, 0.4)}>
-        （这是论文的说法）
+      <T x={50} y={31.5} size={2.4} color={MUTED} o={paper * enter(t, b.sens, 0.4)}>
+        （论文的说法；这里取最大，不是平均）
       </T>
-      <T x={50} y={26} size={3.4} weight={600} o={see} color={KERNEL_C}>
-        位置对不对得上？
+      <T x={50} y={26} size={4.4} weight={600} o={see} color={MARK_C}>
+        ？
       </T>
-      <T x={50} y={31} size={2.6} color={MUTED} o={see}>
-        看池化图，实验里能看到
+      <T x={50} y={8.5} size={3.4} weight={600} o={see} color={KERNEL_C}>
+        两张池化图，位置对得上吗？
+      </T>
+      <T x={50} y={51} size={2.6} color={MUTED} o={see}>
+        具体对不对得上，实验里看
       </T>
     </>
   )
@@ -695,21 +713,26 @@ function Card2({ values, o, pick }: { values: number[]; o: number; pick: number 
       <T x={50} y={cy + h + 3} size={3} weight={600} color={MARK_C} o={o * pick} className="tabular">
         留下 {f2(max)}
       </T>
+      {values.filter((v) => v === max).length > 1 && (
+        <T x={50} y={cy + h + 5.8} size={2.2} color={MUTED} o={o * pick}>
+          两格并列，只写一次
+        </T>
+      )}
     </>
   )
 }
 
 // ── 6 接下来动手做什么 ─────────────────────────────────────────────────────────
-function ChapterSix({ t, b }: Scene) {
+function ChapterSix({ t, b, still }: Scene) {
   if (t < b.todo1 - 0.3) return null
   const card = enter(t, b.todo1 + 0.1, 0.6)
   // the 7 on the right: the window walks along its stroke in the first experiment, the picture slides in the second
   const G: Grid = { x: 64, y: 12, s: 1.15, n: SIZE }
-  const walk = 0.5 - 0.5 * Math.cos(((t - b.lab1) / 3.2) * Math.PI)
-  const slide = Math.round(SHIFT * Math.sin(((t - b.lab2) / 1.6) * Math.PI))
+  const walk = still ? 0.7 : Math.min(1, Math.max(0, (t - b.lab1) / 5))
+  const slide = still ? 2 : Math.round(SHIFT * Math.sin(((t - b.lab2) / 1.6) * Math.PI))
   const second = enter(t, b.lab2 - 0.3, 0.5)
-  const wr = Math.round(lerp(P0[0] - 6, P0[0] + 8, walk))
-  const wc = Math.round(lerp(P0[1] - 4, P0[1] + 1, walk))
+  const wr = Math.round(lerp(2, P0[0], walk))
+  const wc = Math.round(lerp(3, P0[1], walk))
   return (
     <>
       <Svg>
@@ -732,7 +755,7 @@ function ChapterSix({ t, b }: Scene) {
         再换成学出来的核
       </T>
       <T x={10.4} y={29} size={2.6} anchor="start" color={KERNEL_C} weight={600} o={card * enter(t, b.blank - 0.1, 0.4)}>
-        盯住：窗口下面是空白，结果是多少
+        盯住：窗口从空白走到笔画上，哪个乘积先不是 0
       </T>
       <T x={6} y={38} size={3.2} anchor="start" weight={600} o={card * enter(t, b.lab2 - 0.2, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>

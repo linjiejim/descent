@@ -30,10 +30,14 @@ export function startWindow(): [number, number] {
 export function note(patch: number[], sum: number, kernel: Kernel): { tone: "neutral" | "good" | "warn"; text: string } {
   const ink = Math.max(...patch)
   if (kernel.every((v) => v === 0)) return { tone: "warn", text: "核里九个数全是 0：不管窗口下面是什么，结果都是 0。" }
-  if (ink < 0.02) return { tone: "neutral", text: "窗口下面一点笔画也没有，九个乘积全是 0，结果是 0：核在空白的地方什么也「看不到」。" }
-  if (Math.abs(sum) < 0.005) return { tone: "neutral", text: "窗口下面有笔画，但核里正的数和负的数把它们抵消了，结果约等于 0。" }
-  if (sum > 0) return { tone: "good", text: `结果是正的（${f2(sum)}）：窗口里亮的地方，多半落在核里正数的格子上。` }
-  return { tone: "neutral", text: `结果是负的（${f2(sum)}）：窗口里亮的地方，多半落在核里负数的格子上。` }
+  if (patch.every((v) => v === 0)) return { tone: "neutral", text: "窗口下面一点笔画也没有，九个乘积全是 0，结果是 0：核在空白的地方什么也「看不到」。" }
+  const pos = patch.reduce((a, v, i) => a + Math.max(0, v * kernel[i]), 0)
+  const neg = patch.reduce((a, v, i) => a + Math.max(0, -v * kernel[i]), 0)
+  if (Math.abs(sum) < 0.005 && pos > 0 && neg > 0) return { tone: "neutral", text: `窗口下面有笔画，正乘积的和（${f2(pos)}）和负乘积的绝对值之和（${f2(neg)}）几乎一样大，合计约等于 0。` }
+  if (ink < 0.02) return { tone: "neutral", text: `窗口下面的笔画很淡（最浓的格子灰度 ${f2(ink)}），乘积都很小，合计 ${f2(sum)}。` }
+  if (Math.abs(sum) < 0.005) return { tone: "neutral", text: `窗口下面有笔画，但乘出来的数都很小，合计约等于 0（${f2(sum)}）。` }
+  if (sum > 0) return { tone: "good", text: `结果是正的（${f2(sum)}）：正乘积的和（${f2(pos)}）比负乘积的绝对值之和（${f2(neg)}）大。` }
+  return { tone: "neutral", text: `结果是负的（${f2(sum)}）：负乘积的绝对值之和（${f2(neg)}）比正乘积的和（${f2(pos)}）大。` }
 }
 
 function Cell3({ values, color, strong, onClick, labels }: { values: number[]; color?: string; strong?: boolean; onClick?: (i: number) => void; labels?: string[] }) {
@@ -98,7 +102,7 @@ export function KernelLab() {
   const clickCell = (i: number) => {
     // starting from a ready-made kernel, the first click copies it into the reader's own and changes that cell
     const from = kid === CUSTOM ? custom : kernel
-    const next = from.map((v, j) => (j === i ? nextCell(v) : kid === CUSTOM ? v : Math.round(v)))
+    const next = from.map((v, j) => (j === i ? nextCell(v) : v))
     setCustom(next)
     setKid(CUSTOM)
   }
@@ -144,7 +148,7 @@ export function KernelLab() {
                 <WindowBox r={r} c={c} span={1} width={0.3} />
                 <circle cx={best.c + 0.5} cy={best.r + 0.5} r={1.1} fill="none" stroke={MARK_C} strokeWidth={0.2} pointerEvents="none" />
               </Frame>
-              <figcaption className="mt-1 text-caption text-muted-foreground">特征图：核在每个位置的结果。蓝绿是正，橙色是负，越深数越大；黄圈是整张图里最大的一格</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">特征图：核在每个位置的结果。蓝绿是正，橙色是负，颜色越浓绝对值越大；黄圈是数值最大的一格</figcaption>
             </figure>
           </div>
         </div>
@@ -158,14 +162,14 @@ export function KernelLab() {
           ×
         </div>
         <div>
-          <p className="m-0 mb-1 text-caption text-muted-foreground">核：9 个权重（点一格换数）</p>
+          <p className="m-0 mb-1 text-caption text-muted-foreground">核：9 个权重（点一格换数，其余格不变）</p>
           <Cell3 values={[...kernel]} color={KERNEL_C} strong onClick={clickCell} labels={Array.from({ length: K * K }, (_, i) => `核的第 ${Math.floor(i / 3) + 1} 行第 ${(i % 3) + 1} 列`)} />
         </div>
         <div className="flex h-8 items-center self-end text-muted-foreground" aria-hidden>
           =
         </div>
         <div>
-          <p className="m-0 mb-1 text-caption text-muted-foreground">对应相乘，再把 9 个乘积加起来</p>
+          <p className="m-0 mb-1 text-caption text-muted-foreground">对应相乘，再把 9 个乘积加起来（显示时各项四舍五入，合计用原值加）</p>
           <Cell3 values={here.products} />
           <p className="tabular m-0 mt-1">
             合计 <span className="font-semibold" style={{ color: KERNEL_C }}>{f2(here.sum)}</span>
