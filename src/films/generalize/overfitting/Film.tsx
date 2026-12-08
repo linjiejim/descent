@@ -215,31 +215,41 @@ function plotBox(t: number, b: Beats, still: boolean): Box {
 }
 
 /** The fitted curve at time t, and how strongly it is drawn. */
-function curveNow(t: number, b: Beats, still: boolean): { ys: readonly number[]; o: number; draw: number } {
+function curveNow(t: number, b: Beats, still: boolean): { ys: readonly number[]; o: number; draw: number; degree: number | null } {
   // chapter 1: the 11th degree draws itself
   const draw = move(t, b.draw + 0.4, b.every + 0.6 - b.draw - 0.4, still)
   let ys: readonly number[] = FIT_Y[MAX_DEGREE]
+  let degree: number | null = MAX_DEGREE
+  const morph = (target: number, at: number, duration: number) => {
+    const progress = move(t, at, duration, still)
+    ys = lerpYs(ys, FIT_Y[target], progress)
+    if (progress > 0) degree = progress === 1 ? target : null
+  }
   // chapter 2: dims while the rule and the noise are shown, back on 穿过每一个点
   let o = 1 - 0.8 * enter(t, b.recipe + 0.2, 0.6) + 0.8 * enter(t, b.through - 0.2, 0.6)
   // chapter 3: 1, 2, 3 阶, then up to 11, then back to the line
   if (t >= b.poly) {
-    ys = lerpYs(FIT_Y[MAX_DEGREE], FIT_Y[1], move(t, b.d1, 0.8, still))
-    ys = lerpYs(ys, FIT_Y[2], move(t, b.d2, 0.7, still))
-    ys = lerpYs(ys, FIT_Y[3], move(t, b.d3, 0.7, still))
-    for (let d = 4; d <= MAX_DEGREE; d++) ys = lerpYs(ys, FIT_Y[d], move(t, b.d11 + (d - 4) * 0.32, 0.3, still))
-    ys = lerpYs(ys, FIT_Y[1], move(t, b.line - 0.2, 0.8, still))
+    morph(1, b.d1, 0.8)
+    morph(2, b.d2, 0.7)
+    morph(3, b.d3, 0.7)
+    for (let d = 4; d <= MAX_DEGREE; d++) morph(d, b.d11 + (d - 4) * 0.32, 0.3)
+    morph(1, b.line - 0.2, 0.8)
   }
   // chapter 4: the sweep over degrees, the U, then gradient descent from zero
   if (t >= b.myth) {
     const d = sweepDegree(t, b)
-    if (d >= 0) ys = lerpYs(d === 0 ? FIT_Y[1] : FIT_Y[d - 1], FIT_Y[d], move(t, b.sweep + 0.3 + (d * (b.atZero - b.sweep - 0.3)) / (MAX_DEGREE + 1), 0.3, still))
-    ys = lerpYs(ys, FIT_Y[BEST.degree], move(t, b.best3 - 0.2, 0.6, still))
-    ys = lerpYs(ys, FIT_Y[MAX_DEGREE], move(t, b.rise, 1.2, still))
+    if (d >= 0) {
+      degree = d === 0 ? 1 : d - 1
+      ys = FIT_Y[degree]
+      morph(d, b.sweep + 0.3 + (d * (b.atZero - b.sweep - 0.3)) / (MAX_DEGREE + 1), 0.3)
+    }
+    morph(BEST.degree, b.best3 - 0.2, 0.6)
+    morph(MAX_DEGREE, b.rise, 1.2)
     ys = lerpYs(ys, ZERO_Y, move(t, b.fromZero - 0.2, 0.8, still))
     if (t >= b.gd) ys = gdY(runSteps(t, b))
   }
   o *= 1 - enter(t, b.hold, 0.6)
-  return { ys, o, draw }
+  return { ys, o, draw, degree }
 }
 
 // ── small parts ──────────────────────────────────────────────────────────────
@@ -275,8 +285,8 @@ function Stage({ t, b, still }: StageProps) {
       <Plot t={t} b={b} still={still} B={B} C={C} />
       <ChapterOne t={t} b={b} still={still} />
       <ChapterTwo t={t} b={b} still={still} />
-      <ChapterThree t={t} b={b} still={still} />
-      <ChapterFour t={t} b={b} still={still} B={B} />
+      <ChapterThree t={t} b={b} still={still} degree={C.degree} />
+      <ChapterFour t={t} b={b} still={still} B={B} degree={C.degree} />
       <ChapterFive t={t} b={b} still={still} B={B} />
       <Caveat t={t} b={b} still={still} />
       <ChapterSix t={t} b={b} still={still} />
@@ -410,7 +420,7 @@ function ChapterTwo({ t, b }: StageProps) {
         新的点：抖动和上一批无关
       </T>
       <T x={COL} y={29.5} size={2.6} color={TRAIN_C} o={during(t, b.kept - 0.2, b.changed - 0.4) * out}>
-        穿过每个点 = 记下了抖动
+        这条曲线也贴上了抖动
       </T>
       <T x={COL} y={29.5} size={2.6} color={TEST_C} o={during(t, b.changed - 0.1, b.overWord) * out}>
         新的点：抖动重新抽
@@ -441,26 +451,19 @@ function PolyTerm({ k }: { k: number }) {
   )
 }
 
-/** The degree the label shows: it changes when the curve has got there (the morphs take 0.7–0.8 s), not when it is named. */
-function labelDegree(t: number, b: Beats): number {
-  if (t < b.d2 + 0.7) return 1
-  if (t < b.d3 + 0.7) return 2
-  if (t < b.d11 + 0.3) return 3
-  return Math.min(MAX_DEGREE, 4 + Math.floor((t - b.d11 - 0.3) / 0.32))
-}
-
-function ChapterThree({ t, b }: StageProps) {
+function ChapterThree({ t, b, degree }: StageProps & { degree: number | null }) {
   if (t < b.poly - 0.5 || t > b.myth + 1) return null
   const out = 1 - enter(t, b.under, 0.5)
   const outLabel = 1 - enter(t, b.myth, 0.5)
-  const dl = t < b.line - 0.2 ? labelDegree(t, b) : 1
   const lit = enter(t, b.twelveC - 0.1, 0.3) * (1 - enter(t, b.under, 0.4))
   return (
     <>
       <Term x={COL} y={9.5} word="多项式" o={during(t, b.polyWord - 0.1, b.d1 - 0.4, 0.4, 0.3)} size={3.4} />
-      <T x={COL} y={9.5} size={3.2} weight={600} color={FIT_C} o={enter(t, b.d1 + 0.6, 0.3) * outLabel}>
-        <span className="tabular">{dl} 阶</span>
-      </T>
+      {degree !== null && t > b.d1 && (
+        <T x={COL} y={9.5} size={3.2} weight={600} color={FIT_C} o={outLabel}>
+          <span className="tabular">{degree} 阶</span>
+        </T>
+      )}
       {Array.from({ length: MAX_DEGREE + 1 }, (_, k) => {
         const col = k < 6 ? 0 : 1
         const row = k % 6
@@ -551,13 +554,12 @@ function polyline(pts: readonly (readonly [number, number])[]): string {
   return pts.map(([x, y], i) => `${i ? "L" : "M"}${f2(x)} ${f2(y)}`).join("")
 }
 
-function ChapterFour({ t, b, still, B }: StageProps & { B: Box }) {
+function ChapterFour({ t, b, still, B, degree }: StageProps & { B: Box; degree: number | null }) {
   if (t < b.myth - 0.5 || t > b.many + 0.5) return null
   const chartO = enter(t, b.myth + 0.6, 0.6) * (1 - enter(t, b.many - 0.6, 0.5))
   const toSteps = move(t, b.longer, 1.0, still)
   const degO = chartO * (1 - toSteps)
   const d = sweepDegree(t, b)
-  const dLabel = sweepDegree(t - 0.3, b)
   // the degree series: blue dots one per degree swept, the amber line drawn over the degrees on 先降后升
   const train = FIT.slice(0, Math.max(0, d + 1)).map((f) => [cxDeg(f.degree), cy(f.train)] as const)
   // the amber line reaches 3 阶 as it is named, then climbs to 11
@@ -571,7 +573,6 @@ function ChapterFour({ t, b, still, B }: StageProps & { B: Box }) {
   const bestX = cxStep(GD_MARKS.best.steps)
   const endX = cxStep(STEP_HI)
   const showDegLabel = during(t, b.sweep + 0.2, b.fromZero)
-  const curDeg = d >= 0 ? (t < b.best3 + 0.4 ? Math.max(0, dLabel) : t < b.rise + 1.0 ? BEST.degree : MAX_DEGREE) : 0
   return (
     <>
       <ChartFrame t={t} b={b} o={chartO} steps={toSteps} />
@@ -648,9 +649,11 @@ function ChapterFour({ t, b, still, B }: StageProps & { B: Box }) {
         已经回升
       </T>
       {/* the plot's caption: the degree, then the step */}
-      <T x={(B.x0 + B.x1) / 2} y={B.y0 - 2.6} size={2.8} weight={600} color={FIT_C} o={showDegLabel * (1 - enter(t, b.fromZero - 0.6, 0.3))}>
-        <span className="tabular">{curDeg} 阶</span>
-      </T>
+      {d >= 0 && degree !== null && (
+        <T x={(B.x0 + B.x1) / 2} y={B.y0 - 2.6} size={2.8} weight={600} color={FIT_C} o={showDegLabel * (1 - enter(t, b.fromZero - 0.6, 0.3))}>
+          <span className="tabular">{degree} 阶</span>
+        </T>
+      )}
       <T x={(B.x0 + B.x1) / 2} y={B.y0 - 2.6} size={2.8} weight={600} color={FIT_C} o={during(t, b.fromZero + 0.6, b.hold)}>
         11 阶 · 第 <span className="tabular">{fExact(s)}</span> 步
       </T>
@@ -693,7 +696,7 @@ function ChapterFive({ t, b, still, B }: StageProps & { B: Box }) {
       <T x={44.5} y={ROW_Y - 6} size={2.4} anchor="end" color={FAINT} o={enter(t, b.noNew + 0.6, 0.4) * out}>
         示意：分两份
       </T>
-      <T x={75} y={53.5} size={2.4} color={FAINT} o={enter(t, b.heldRise - 0.1, 0.4) * out}>
+      <T x={75} y={53.5} size={2.4} color={FAINT} o={enter(t, b.noNew + 0.6, 0.4) * out}>
         右：上一幕的结果
       </T>
       <T x={4.5} y={ROW_Y - 6} size={2.6} anchor="start" color={MUTED} o={during(t, b.noNew + 0.6, b.noTrain - 0.6, 0.45, 0.3)}>
@@ -703,10 +706,10 @@ function ChapterFive({ t, b, still, B }: StageProps & { B: Box }) {
         拿来训练
       </T>
       <T x={4.5} y={HELD_Y - 6} size={2.6} anchor="start" color={TEST_C} weight={500} o={enter(t, b.holdOut + 1.3, 0.4) * out}>
-        留出来，不拿来训练
+        留出来，拟合时不用
       </T>
       <T x={24.5} y={HELD_Y + 6.4} size={2.6} color={TEST_C} o={enter(t, b.score - 0.1, 0.4) * out}>
-        只拿来打分
+        拿来打分
       </T>
       <T x={cxStep(30000)} y={cy(0.12)} size={3} weight={600} color={TEST_C} o={enter(t, b.heldRise - 0.1, 0.3) * out}>
         不降反升

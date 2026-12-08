@@ -26,7 +26,7 @@ export function trainNote(steps: number): { tone: "neutral" | "good" | "warn" | 
     return { tone: "warn", text: `第 ${fExact(steps)} 步：训练损失降到了 ${fLoss(p.train)}，新数据上的损失却从第 ${fExact(best.steps)} 步的 ${fLoss(best.test)} 回升到 ${fLoss(p.test)}。` }
   return {
     tone: "bad",
-    text: `第 ${fExact(steps)} 步：训练损失 ${fLoss(p.train)}，新数据上的损失 ${fLoss(p.test)}，是第 ${fExact(best.steps)} 步时的 ${fTimes(p.test / best.test)} 倍。曲线在训练点上的平均误差越来越小，点和点之间拐出大弯。`,
+    text: `第 ${fExact(steps)} 步：训练损失 ${fLoss(p.train)}，新数据上的损失 ${fLoss(p.test)}，是第 ${fExact(best.steps)} 步时的 ${fTimes(p.test / best.test)} 倍。训练点上的均方误差继续降。练到后面，曲线在点和点之间拐出大弯。`,
   }
 }
 

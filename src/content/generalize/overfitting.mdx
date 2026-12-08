@@ -14,20 +14,20 @@ import { OverfitNum } from "@/widgets/generalize/OverfitNumbers"
 
 ## 背下来，还是学会了
 
-实验里有 <OverfitNum k="n" /> 个训练点（实心）和 <OverfitNum k="nNew" /> 个新数据（空心），用同一条波浪线和同样的噪声生成。每个阶数都直接解出让训练损失最小的系数，和[损失](/learn/fit/loss)一节解直线一样（最小二乘）；新数据不参与，只用来打分。先押一个结果。
+实验里有 <OverfitNum k="n" /> 个训练点（实心）和 <OverfitNum k="nNew" /> 个新点（空心）。点都沿同一条波浪线生成，每个点的噪声单独抽。每阶都解出让训练损失最小的系数，和[损失](/learn/fit/loss)一节一样（最小二乘）。新点用来比较拟合结果。先押一个结果。
 
 <Predict
   question={<>11 阶、<OverfitNum k="n" /> 个训练点时，训练损失是 0，新数据上的损失是 <OverfitNum k="memTest" />。把训练点加到 <OverfitNum k="nMax" /> 个（原来的 <OverfitNum k="n" /> 个还在），还用 11 阶，会怎样？</>}
   options={["训练损失还是 0，新数据上的损失也降下来", "训练损失从 0 涨上去，新数据上的损失却大幅下降", "两个都涨：要穿过的点更多，更难学", "两个都几乎不变：模型还是 11 阶"]}
   answer={1}
-  explain={<>11 阶只有 <OverfitNum k="coefficients" /> 个系数，穿不过 <OverfitNum k="nMax" /> 个带噪声的点，训练损失涨到 <OverfitNum k="moreTrain" />。曲线弯得少了，新数据上的损失从 <OverfitNum k="memTest" /> 降到 <OverfitNum k="moreTest" />。训练损失变高了，模型反而好得多。</>}
+  explain={<>这次加到 <OverfitNum k="nMax" /> 个训练点后，11 阶曲线穿不过全部点，训练损失涨到 <OverfitNum k="moreTrain" />。曲线的大弯少了，新数据上的损失从 <OverfitNum k="memTest" /> 降到 <OverfitNum k="moreTest" />。</>}
 />
 
 <OverfitLab />
 
 <OverfitNum k="n" /> 个训练点时，阶数往上加，训练损失一路往下；新数据上的损失在 <OverfitNum k="bestDegree" /> 阶最低（<OverfitNum k="bestTest" />），再往上越来越大。0 到 2 阶两个损失都高，是**欠拟合**：模型太死板，跟不上规律。7 阶往上，训练损失很低、新数据上的却越来越高，是**过拟合**：曲线贴上了这批点才有的抖动。在没见过的新数据上也做得好，叫**泛化**。
 
-第三关里模型没变，只是训练点多了：<OverfitNum k="coefficients" /> 个系数穿不过那么多点，曲线弯得少了，新数据上的损失也降下来。
+第三关固定 11 阶。加到 <OverfitNum k="nMax" /> 个点时，曲线大弯少了，留出损失也降了。
 
 <Deeper title="多项式、最小二乘，和 12 个系数为什么正好穿过 12 个点">
 
@@ -43,7 +43,7 @@ $$
 
 **12 个横坐标各不相同的点，正好有一条 11 阶以下的曲线穿过全部。** 要求 12 个方程同时成立，系数矩阵的行列式是 $\prod_{i\lt j}(x_j - x_i)$，横坐标两两不同就不为 0，所以有唯一解。这和点上带不带噪声无关：噪声多大，它都照样穿过去。
 
-**新点上的噪声，哪条曲线都去不掉。** 这些点是 $\sin(2\pi x)$ 加上标准差 <OverfitNum k="noise" /> 的正态噪声（方差 <OverfitNum k="noiseVar" />，见[概率与分布](/learn/math/probability)）。新点的噪声和训练数据无关，所以平均来说，任何曲线在新点上的损失都不会低于噪声方差（标签取了两位小数，这点差别可以忽略）。这一批 <OverfitNum k="nNew" /> 个点只是一次抽样：生成数据的曲线本身在上面得 <OverfitNum k="floor" />；某条曲线在这一批上比它略低也可能（实验二第 <OverfitNum k="gdBestSteps" /> 步就是），那是这批点碰巧。
+**新点的随机误差，平均消不掉。** 这些点是 $\sin(2\pi x)$ 加上标准差 <OverfitNum k="noise" /> 的正态噪声（方差 <OverfitNum k="noiseVar" />，见[概率与分布](/learn/math/probability)）。取整前，预测曲线如果只用训练数据，独立新点上的期望损失最低就是噪声方差。实验把标签保留到两位小数。这一批 <OverfitNum k="nNew" /> 个点只是一次抽样：生成数据的曲线在上面得 <OverfitNum k="floor" />，实验二第 <OverfitNum k="gdBestSteps" /> 步的实际损失在舍入前还略低一点。
 
 实验里的系数用的是另一组基（勒让德多项式）。它们组合出来的曲线，和用 $1, x, x^2, \dots$ 组合出来的是同一批；换这组基，只是为了算的时候舍入误差小。
 
@@ -53,7 +53,7 @@ $$
   question={<>实验一里，把训练点调到 <OverfitNum k="quizN" /> 个、阶数调到 0（一条水平线）：训练损失 <OverfitNum k="flatTrain" />，新数据上 <OverfitNum k="flatTest" />。这是哪种情况，往哪边改？</>}
   options={["过拟合：两个损失都这么高，说明在训练数据上用力过猛", "欠拟合：两个损失都高，模型太死板，该换更灵活的模型", "刚刚好：两个损失差得不多，说明没有过拟合"]}
   answer={1}
-  hints={["过拟合的样子是训练损失很低、新数据上的损失高。这里训练损失本身就高：水平线连训练点都跟不上。", "", <>两个损失接近，只说明没有「训练上低、新数据上高」的差距，不说明学好了：两个都高。同样 <OverfitNum k="quizN" /> 个训练点，<OverfitNum k="best24Degree" /> 阶的两个损失是 <OverfitNum k="best24Train" /> 和 <OverfitNum k="best24Test" />。</>]}
+  hints={["先看训练损失。这个水平线连训练点都跟不上，试试更灵活的曲线。", "", <>差距小，两个损失也可能都很高。同样 <OverfitNum k="quizN" /> 个训练点，<OverfitNum k="best24Degree" /> 阶的两个损失是 <OverfitNum k="best24Train" /> 和 <OverfitNum k="best24Test" />。</>]}
   explain={<>水平线跟不上数据的那道弯，训练点和新数据上都错得多；差距小不等于好，要看绝对大小。调到 <OverfitNum k="best24Degree" /> 阶，训练损失降到 <OverfitNum k="best24Train" />，新数据上降到 <OverfitNum k="best24Test" />。</>}
 />
 
@@ -67,13 +67,13 @@ $$
 
 <Deeper title="为什么练久了也会背下来">
 
-损失对系数是二次函数，梯度下降在这种函数上的走法，[梯度下降](/learn/fit/gradient-descent)一节的细究讲过：离谷底的偏差拆到各个弯曲方向上，每走一步，沿弯曲程度为 λ 的方向乘上 $1 - \eta\lambda$。这里学习率 η = <OverfitNum k="lr" />，弯得最急的方向 λ = <OverfitNum k="curvMax" />，几步就走完；弯得最缓的方向 λ 只有 <OverfitNum k="curvMin" />，$1/(\eta\lambda)$ ≈ <OverfitNum k="slowSteps" /> 步，走过这么多步，这个方向的偏差还剩约三分之一。训练损失要降到 0，就得把这些慢的方向也一点点走完；在这组数据上，后走完的这部分让新数据上的损失从 <OverfitNum k="gdBestTest" /> 涨到了 <OverfitNum k="gdEndTest" />。
+损失对系数是二次函数，梯度下降在这种函数上的走法，[梯度下降](/learn/fit/gradient-descent)一节的细究讲过：离谷底的偏差拆到各个弯曲方向上，每走一步，沿弯曲程度为 λ 的方向乘上 $1 - \eta\lambda$。这里学习率 η = <OverfitNum k="lr" />，弯得最急的方向 λ = <OverfitNum k="curvMax" />，几步就很接近最低点；弯得最缓的方向 λ 只有 <OverfitNum k="curvMin" />，$1/(\eta\lambda)$ ≈ <OverfitNum k="slowSteps" /> 步，走过这么多步，这个方向的偏差还剩约三分之一。随着慢方向的偏差逐步缩小，训练损失继续接近 0。这组数据上，同期留出损失总体上升。
 
 这个实验的训练损失是开口向上的二次函数。学习率大于 0 且低于 $2/\lambda_{\max}$ 时，只要还没到最低点，每一步损失都下降，所以训练损失一直在降；继续走下去，系数会靠近最低点，也就是穿过全部 12 个点的那条曲线。
 
 边练边保存留出数据上分数最好的一版，后面一段时间没有改善就停，再取回那一版，叫提前停止（early stopping）。教材 *Deep Learning*（Goodfellow 等，2016）说，它可能是深度学习里最常用的一种正则化。正则化是下一节的内容。
 
-第几步最好，可能随系数用哪组基、学习率多大而变：换一组基（只要不是正交的换法），梯度下降走的路线就不一样。
+第几步最好，可能随系数用哪组基、学习率多大而变。换一组基，梯度下降每一步的更新也可能变。
 
 </Deeper>
 
@@ -87,8 +87,8 @@ $$
 
 ## 怎么发现，哪里会错
 
-- **训练损失只量在训练点上错多少。** 学没学会，看训练时没用过的数据。
-- **留出来的数据，反复挑就不干净了。** 本课拿同一批新点挑阶数、挑步数，最终打分得另留一份。分法后面《怎么算学会了》细讲。
+- **训练损失只量在训练点上错多少。** 训练损失还在降、留出损失却回升，常是过拟合的信号。
+- **留出数据可以用来挑模型。** 本课用同一批新点挑阶数、挑步数。最终打分另留一份。分法后面《怎么算学会了》细讲。
 - **测的是同类新样本。** 12 个点拟合的 <OverfitNum k="bestDegree" /> 阶曲线，到 x = <OverfitNum k="outsideX" /> 给出 <OverfitNum k="outsideFit" />，生成数据的曲线只有 <OverfitNum k="outsideTruth" />：出了训练区间，要另测。
 - **参数多，不一定过拟合。** 很大的神经网络，参数可以比训练数据的个数还多，在新数据上照样做得不错。下一节接着讲。
 
@@ -103,7 +103,7 @@ Belkin 等人 2019 年在 PNAS 上提出「双下降」曲线：模型容量越�
 ## 小结
 
 - 训练损失只量训练用的数据；在没见过的新数据上也做得好，叫泛化。
-- 模型灵活到穿过每个训练点，就连这批点的抖动也贴上了，新数据上差得多：贴上训练数据才有的东西，叫过拟合；太死板、训练损失降不下去，是欠拟合。
+- 本课的 11 阶曲线贴上了 12 个训练点的抖动，在新点上变差，这是过拟合。直线连训练损失都降不够低，这是欠拟合。
 - 12 个点上，阶数加高，新数据上的损失 <OverfitNum k="bestDegree" /> 阶最低、再往上升；练得更久，第 <OverfitNum k="gdBestSteps" /> 步最低、之后整体上升；训练损失一路降。
 - 同样是 11 阶，训练点从 <OverfitNum k="n" /> 个加到 <OverfitNum k="nMax" /> 个，训练损失涨了，新数据上的损失却降到和 <OverfitNum k="bestDegree" /> 阶差不多。
-- 学没学会，看留出来、没参与拟合的数据。
+- 最终打分，用没参与拟合或挑选模型的新数据。
