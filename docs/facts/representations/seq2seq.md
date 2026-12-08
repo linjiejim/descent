@@ -2,9 +2,9 @@
 
 读到的来源（2026-12-08 下载 arXiv PDF 后用 pdftotext 读原文，句子是原文的）：
 
-- [S] Sutskever, Vinyals, Le，*Sequence to Sequence Learning with Neural Networks*，arXiv:1409.3215v3（Google）。
+- [S] Sutskever, Vinyals, Le，*Sequence to Sequence Learning with Neural Networks*，arXiv:1409.3215v3（[原文](https://arxiv.org/pdf/1409.3215v3)）。
 - [C] Cho, van Merriënboer, Bahdanau, Bengio，*On the Properties of Neural Machine Translation: Encoder–Decoder Approaches*，arXiv:1409.1259v2（[原文](https://arxiv.org/pdf/1409.1259v2)；修订时重开，用 pdftotext 读）。
-- [B] Bahdanau, Cho, Bengio，*Neural Machine Translation by Jointly Learning to Align and Translate*，arXiv:1409.0473（[原文](https://arxiv.org/pdf/1409.0473)；v1 为 2014 年 9 月 1 日，v7 为 2016 年；ICLR 2015 论文）。
+- [B] Bahdanau, Cho, Bengio，*Neural Machine Translation by Jointly Learning to Align and Translate*，arXiv:1409.0473（[v7 原文](https://arxiv.org/pdf/1409.0473v7)，2016 年；v1 为 2014 年 9 月 1 日；ICLR 2015 论文）。
 
 | # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
 | --- | --- | --- | --- | --- | --- |
@@ -32,11 +32,11 @@
 | --- | --- | --- | --- |
 | E1 | 向量 16、不回看：4 个数字 99.5%，8 个 51.4%（整串全对 16.9%），12 个 16.8%；8 个数字时第一个位置 85.3%、最后一个 26.6% | `run(16, n, "plain")` | `<Predict>`、正文 |
 | E2 | 向量 8、不回看：2 个 100%，4 个 98.6%，6 个 27.3% | `run(8, n, "plain")` | 片子 `eight` |
-| E3 | 向量 32、不回看：6 个 95.5%，8 个 71.6%，16 个 19.5%（片子说 19%） | `run(32, n, "plain")` | 片子 `wider` |
+| E3 | 向量 32、不回看：6 个 95.5%，8 个 71.6%，16 个 19.5% | `run(32, n, "plain")` | 片子 `wider` |
 | E4 | 同一长度，向量越大抄对比例不减（所有 n 上逐档不降）；没有一个大小在 16 个数字上过 95% | 全网格 | 正文，测试 |
 | E5 | 回看：向量 8、16 个数字 100%（2000 条全对）；向量 16、32 同样；向量 4、16 个数字 13.4%，4 个数字 76.1% | `run(d, n, "attn")` | 片子 `result` `cost`，Quiz |
 | E6 | 回看模型比同大小的不回看模型参数多：向量 16、8 个数字时 4146 对 2834 | `run(16, 8, *).params` | 正文 `<Deeper>`、Source 说明 |
-| E7 | 向量 8、8 个数字的回看模型，第一条测试句子，写第 3 个数字的权重：0.06, 0.18, 0.58, 0.15, 0.02, 0.01, 0.00, 0.00（和 1.00） | `run(8, 8, "attn").examples[0].attention[2]` | 片子 `real`，Quiz、正文 |
+| E7 | 向量 8、8 个数字的回看模型，第一条测试句子，写第 3 个数字的权重：0.06, 0.18, 0.58, 0.15, 0.02, 0.01, 0.00, 0.00（和 1.00） | `run(8, 8, "attn").examples[0].attention[2]` | 片子 `real`、正文 |
 
 诚实说明：每个设置只训练了一次，不是平均；「抄对」的误差里包含「解码时前面写错，后面跟着错」，没有把它和「装不下」分开，所以课文不把「装不下」写成唯一原因；不回看的模型在 d = 8、n = 6 处的陡降也可能部分是训练没训到，同样的 3000 步下的结果。
 
@@ -45,5 +45,5 @@
 | E8 | 第一步都输入起始标记（BOS）。训练时之后每步喂标准答案，测试时喂模型上一步选出的数字；两种模式都用编码器的最后隐状态初始化解码器，并且每步更新解码器状态。教材也区分训练和生成（[D2L §12.2.1](https://d2l.ai/chapter_recurrent-modern/seq2seq.html)） | `seq2seq.py:52–84` | 正文细究，术语「解码器」 |
 | E9 | 两套模型各自从头训练，优化器更新全部参数；不是把同一个已训练好的编码器复用。回看版多打分网络，并加宽解码器输入：向量 16、8 个数字时 2834 → 4146，多 46.3%（4146/2834 = 1.463） | `seq2seq.py:34–46,87–98,138–142`；`run(16,8,*).params` | 片 `after`，实验 Source |
 | E10 | 逐字指标：对所有样例位置取平均；整串指标：该条全部位置都对。向量 16、长度 8（不回看）第 1 位 85.3%，第 8 位 26.6%，整串 16.9%。随机猜一个数字的期望是 10%（均匀猜 0–9）。向量 4、长度 16 回看逐字 13.38%（页面 13.4%）；向量 16 不回看从长度 12 到 16 是 16.78% 到 17.16%（所以不能说「长度一增准确率就必降」） | `seq2seq.py:102–106`，`run()` | 正文，Quiz，片 `eight` `cost` |
-| E11 | 权重在脚本里先舍入到两位小数再入库；实验图只画权重不小于 0.08 的线。数学上 softmax 各项严格为正，0.00 是舍入的结果 | `seq2seq.py:111–115`，`BottleneckLab.tsx` 的 `Picture` | 正文，片 `real`，Quiz |
+| E11 | 权重在脚本里先舍入到两位小数再入库；实验图只画权重不小于 0.08 的线。数学上 softmax 各项严格为正，0.00 是舍入的结果 | `seq2seq.py:111–115`，`BottleneckLab.tsx` 的 `Picture` | 正文、片子 `real` |
 | E12 | 向量 32、6 个数字：逐字 95.53%、整串 88.55%；片中左边那条例子（第一条测试串）输入 9 5 3 3 3 8，输出 9 3 5 5 3 1，只对 2 位 | `run(32,6,"plain")`，`examples[0]` | 片 `wider` |

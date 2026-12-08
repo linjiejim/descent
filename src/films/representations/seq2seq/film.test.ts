@@ -26,7 +26,7 @@ describe("瓶颈与注意力的由来 film: what it says is what it shows", () =
     expect(pct(FILM_NUMBERS.vec8.six)).toBe("27%")
     expect(line("eight").caption).toContain("27%")
     expect(line("eight").caption).toContain("10%")
-    expect(line("eight").caption).toContain("随机猜")
+    expect(line("eight").caption).toContain("从 0 到 9 等概率猜")
     expect(FILM_NUMBERS.chance).toBe(CHANCE)
   })
 
