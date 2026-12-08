@@ -99,4 +99,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "skip-gram", en: "Skip-gram", text: "训练字向量或词向量的一种任务：给一个字，猜它上下文窗口里会出现哪个字。本课按实际邻字分到的概率算损失：概率越低，损失越大。", lesson: "representations/embeddings" },
   { term: "类比题", en: "Analogy question", text: "甲对乙，就像丙对丁，已知甲、乙、丙求丁。词向量论文的做法是先把向量缩到一样长，算 乙 − 甲 + 丙，从其余的词里取余弦相似度最大的一个，当作对丁的猜测。灵不灵要拿一批事先写好的题去测。", lesson: "representations/embeddings" },
   // ---- end representations/embeddings ----
+  // ---- 2.3 学到的表示（representations）· cnn ----
+  { term: "卷积", en: "Convolution", text: "把一个小核贴在图的每个位置，每处和它盖住的那一小块做点积，结果按位置排成一张新图。深度学习的库里不翻转核，严格说算的是互相关，习惯上仍叫卷积。", lesson: "representations/cnn" },
+  { term: "卷积核", en: "Kernel, filter", text: "卷积里贴在图上滑动的小表格，比如 3 × 3 个权重。训练时由梯度下降学出来；本课先手写几个，看一个核在找什么。", lesson: "representations/cnn" },
+  { term: "特征图", en: "Feature map", text: "一个核在图的每个位置算出的结果，按位置排成的图。图挪了，特征图跟着挪同样的格数。", lesson: "representations/cnn" },
+  { term: "权重共享", en: "Weight sharing", text: "同一层里每个位置都用同一套权重：卷积层的权重个数只由核的大小决定，和图多大无关。", lesson: "representations/cnn" },
+  { term: "池化", en: "Pooling", text: "把相邻的一小块（如 2 × 2）合成一个数，最大池化取其中最大的。图变小，位置变粗；最大池化没有要学的权重。", lesson: "representations/cnn" },
+  // ---- end representations/cnn ----
 ]
