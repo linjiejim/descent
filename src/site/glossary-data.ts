@@ -24,7 +24,6 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "最小二乘法", en: "Least squares", text: "让误差的平方和最小来定参数的做法。直线配均方误差时，最好的 w、b 可以用公式直接解出来。", lesson: "fit/loss" },
   // ---- end fit/loss ----
   // ---- 1.1 模型、损失与梯度下降（fit）· gradient-descent ----
-  { term: "梯度", en: "Gradient", text: "损失对每个参数的偏导排在一起组成的向量，指向损失上升最快的方向。", lesson: "fit/gradient-descent" },
   { term: "梯度下降", en: "Gradient descent", text: "反复沿梯度的反方向走一小步来降低损失：参数 ← 参数 − 学习率 × 梯度。", lesson: "fit/gradient-descent" },
   { term: "学习率", en: "Learning rate, η", text: "决定梯度下降每一步迈多大的系数：步长 = 学习率 × 梯度的大小。不是越大学得越快：太小走得慢，太大会在弯得最急的方向上越过谷底，甚至发散。", lesson: "fit/gradient-descent" },
   { term: "收敛", en: "Convergence", text: "一步步走下来，参数稳定地靠近最低点，损失不再明显下降。", lesson: "fit/gradient-descent" },
@@ -62,7 +61,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 预备 数学补给（math）· probability ----
   { term: "概率", en: "Probability", text: "0 到 1 之间的一个数，说一件事有多可能。随机抽字时，0 是抽不到，1 是每次都抽到。每次都按同一个分布独立地抽，次数越多，抽到某个字的比例一般越接近它的概率。", lesson: "math/probability" },
   { term: "分布", en: "Probability distribution", text: "说明每一种可能的结果有多可能。像字这样一个个数得出来的结果，就列出每种结果和它的概率，加起来正好是 1。语言模型预测下一个 token 时给出的就是一个分布；本课的小模型以字为 token，字表里每个字一个概率。", lesson: "math/probability" },
-  { term: "采样", en: "Sampling", text: "按一个分布随机抽出一个结果：概率越大的越容易抽到，但不是每次都抽到它。每次都按同一个分布、互不影响地抽时，抽得越多，各个结果抽到的比例一般越接近它们的概率。", lesson: "math/probability" },
+  { term: "采样", en: "Sampling", text: "也叫抽样。按一个分布随机抽出一个结果，概率越大的越容易抽到，但每次仍可能抽到别的结果。每次都按同一个分布、互不影响地抽时，抽得越多，各个结果抽到的比例一般越接近它们的概率。", lesson: "math/probability" },
   { term: "条件概率", en: "Conditional probability", text: "知道一件事发生了，另一件事的概率：P(B | A) = P(A, B) ÷ P(A)，要求 P(A) 大于 0。条件反过来，概率一般就不一样。语言模型看了前文给出的下一个 token 的分布，就是条件概率。", lesson: "math/probability" },
   { term: "独立", en: "Independence", text: "两件事独立时，一起发生的概率等于各自的概率相乘。若其中一件事的概率大于 0，知道它发生了，另一件事的概率也不变。每次抽取都独立于此前的所有抽取时，多次结果的概率可以连乘。", lesson: "math/probability" },
   { term: "似然", en: "Likelihood", text: "这串数据在模型下出现的概率（连续的数用联合概率密度），看成模型参数的函数；数据相互独立时，是各个数据点的概率（连续时是密度）相乘。它不是参数的概率：各个参数值的似然加起来一般不等于 1。", lesson: "math/probability" },
@@ -85,8 +84,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end training/optimizers ----
   // ---- 2.2 把网络训练起来（training）· deep-nets ----
   { term: "开训前体检", en: "Pre-training checkup", text: "训练开始前，对还没训练的网络走一趟前向、一趟反向，量每层输出和梯度的大小（均方根），看首尾的比值有没有极端的变小或变大。它只量开训前一次的大小，比值不极端不保证训得动。", lesson: "training/deep-nets" },
-  { term: "梯度消失", en: "Vanishing gradient", text: "往回传的梯度越往前越小，小到前面几层的权重几乎得不到更新。常见的原因是每层的缩放累积下来小于 1。", lesson: "training/deep-nets" },
-  { term: "梯度爆炸", en: "Exploding gradient", text: "往回传的梯度越往前越大。大到一定程度，一步更新可能把权重冲得很远，甚至溢出、损失变成不是数；是否如此还取决于学习率。", lesson: "training/deep-nets" },
+  { term: "梯度消失", en: "Vanishing gradient", text: "梯度往前面的层或更早的时间步回传时，沿途的变化率连乘，可能把梯度缩得很小。前面的层因此很难学到东西，循环网络也可能难以学到相隔很远的输入之间的联系。", lesson: "training/deep-nets" },
+  { term: "梯度爆炸", en: "Exploding gradient", text: "梯度往前面的层或更早的时间步回传时，沿途的变化率连乘，可能把梯度放得很大。梯度过大可能让参数一步挪得太远，甚至造成数值溢出。参数实际挪多远，还取决于学习率和优化器。", lesson: "training/deep-nets" },
   { term: "初始化", en: "Initialization", text: "训练开始前给权重取的初始值，通常是随机数，用标准差说它有多散。在刚开训的估算里，标准差大致决定每层把输出的大小放大或缩小多少。", lesson: "training/deep-nets" },
   { term: "He 初始化", en: "He initialization", text: "用 ReLU 时，让权重以 0 为中心随机取、标准差为 √(2 ÷ 这层的输入个数)，使理论上每层乘的数是 1（还要权重独立、偏置为 0 等假设）。由何恺明等人 2015 年的论文推导；只对训练开始时成立，是估算。", lesson: "training/deep-nets" },
   { term: "归一化", en: "Normalization", text: "把一层的数先减平均值，再按波动大小缩放，再往下传。在本课体检的设置里，各层输出的大小因此接近。为什么有效，还没有定论。", lesson: "training/deep-nets" },
@@ -110,21 +109,19 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "卷积", en: "Convolution", text: "用小核在图上滑动，各处的结果排成一张新图。本课用 3 × 3 的核做点积，一次挪一格，边上补一圈 0，新图和原图一样大。PyTorch 等常用库把不翻核的互相关称为卷积。", lesson: "representations/cnn" },
   { term: "卷积核", en: "Kernel, filter", text: "卷积里贴在图上滑动的小表格，比如 3 × 3 个权重。在许多卷积网络里，这些权重由训练更新（本课的小网络用 Adam）；本课先手写几个，看一个核在找什么。", lesson: "representations/cnn" },
   { term: "特征图", en: "Feature map", text: "一个核在图的每个位置算出的结果，按位置排成的图。图挪了，特征图跟着挪同样的格数（本课逐格扫描，笔画和响应都留在画面里时）。", lesson: "representations/cnn" },
-  { term: "权重共享", en: "Weight sharing", text: "同一个核滑到不同位置，用的都是同一套权重。本课在一张灰度图上用一个 3 × 3 的核，图再大也共用这 9 个权重。", lesson: "representations/cnn" },
+  { term: "权重共享", en: "Weight sharing", text: "在不同位置或时间步重复使用同一套权重。卷积里，同一个核滑到哪儿都用同一套权重。循环网络里，每个时间步都用同一套权重。", lesson: "representations/cnn" },
   { term: "最大池化", en: "Max pooling", text: "每个窗口取最大的数，没有要学的权重。本课用不重叠的 2 × 2 块，行数和列数各减半。", lesson: "representations/cnn" },
   // ---- end representations/cnn ----
   // ---- 2.3 学到的表示（representations）· rnn ----
   { term: "循环网络", en: "Recurrent neural network, RNN", text: "逐步处理序列：循环层每个时间步用同一套权重，根据上一步的隐状态和这一步的输入算出新的隐状态，传到下一步。权重个数和序列长度无关。", lesson: "representations/rnn" },
   { term: "隐状态", en: "Hidden state", text: "循环网络一步一步传下去的那串数字，带着先前输入留下的部分信息；留多少、留多久，取决于权重和输入。它的大小固定，不随读的长度变；本课的小网络里是 16 个数。", lesson: "representations/rnn" },
   { term: "沿时间展开", en: "Unrolling in time", text: "把循环网络在各个时间步做的计算依次排开，每步重复使用同一套权重。本课的网络每步读一个字，40 个字展开成 40 个时间步。比如只在最后一步算损失，就从最后一步把梯度往回传。", lesson: "representations/rnn" },
-  { term: "梯度消失", en: "Vanishing gradient", text: "梯度逐步往回传时要连乘各步的变化率。隔得远的那部分梯度可能随距离迅速缩小，使网络难以学到相隔很远的事件之间的联系。", lesson: "representations/rnn" },
-  { term: "梯度爆炸", en: "Exploding gradient", text: "和梯度消失相反：往回传的信号连乘以后明显变大，训练可能不稳。在本课没训练过的小网络里，要出现它，循环权重每一步的放大倍数至少要大于 1。", lesson: "representations/rnn" },
   // ---- end representations/rnn ----
   // ---- 2.3 学到的表示（representations）· seq2seq ----
-  { term: "seq2seq", en: "Sequence-to-sequence", text: "「序列到序列」：把一个序列变成另一个序列的任务或做法，常用在翻译上。常见的搭法是一个编码器读完输入，一个解码器再逐个写出输出。本课先看的一种早期做法里，两者之间交接的只有编码器最后的一个固定长度的向量。", lesson: "representations/seq2seq" },
+  { term: "seq2seq", en: "Sequence-to-sequence", text: "「序列到序列」：把一个序列变成另一个序列的任务或做法，常用在翻译上。常见的搭法是一个编码器读完输入，一个解码器再逐个写出输出。本课先看的一种早期做法里，两者之间交接的只有编码器最后一步的隐状态，这个向量里有几个数是事先定好的。", lesson: "representations/seq2seq" },
   { term: "编码器", en: "Encoder", text: "把输入变成供解码器使用的表示。本课先看的循环编码器从头读到尾，只把最后一个向量交给解码器。", lesson: "representations/seq2seq" },
   { term: "解码器", en: "Decoder", text: "根据编码器给出的表示生成输出。本课的解码器用交接向量起步，靠不断更新的状态逐个生成数字。测试时从第二步起，还会用自己上一步选出的数字。", lesson: "representations/seq2seq" },
-  { term: "瓶颈", en: "Bottleneck", text: "本课先看的做法里，解码器用得上的原文内容都得经过一个固定长度的向量，这个又窄又固定的交接处。Cho 等人猜，固定向量的容量可能解释他们的两个模型在较长句子的英法翻译测试上评分下降。", lesson: "representations/seq2seq" },
+  { term: "瓶颈", en: "Bottleneck", text: "本课先看的做法里，解码器用得上的原文内容都得经过一个维度固定的向量，这个又窄又固定的交接处。Cho 等人猜，固定向量的容量可能解释他们的两个模型在较长句子的英法翻译测试上评分下降。", lesson: "representations/seq2seq" },
   { term: "注意力", en: "Attention", text: "按相关程度对一组向量加权汇总。本课看的是 Bahdanau 等人 2014 年用在翻译上的一种：解码器每输出一步，先给输入的每个位置打分，过 softmax 变成加起来等于 1 的权重，再对各位置的向量加权平均，作为这一步的输入之一。权重是系数，不等于模型依据了那个位置。", lesson: "representations/seq2seq" },
   // ---- end representations/seq2seq ----
   // ---- 预备 数学补给（math）· matrices ----
@@ -144,6 +141,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "偏导", en: "Partial derivative", text: "函数有好几个输入（旋钮）时，别的都不动，只把一个往大的一边拧一点点，函数值往上还是往下、变得多快：带正负号的斜率。几何上是顺着这个旋钮的方向把地形切一刀，切出来的曲线在这一点的切线斜率。", lesson: "math/chain-rule" },
   { term: "复合函数", en: "Composite function", text: "一层套一层的函数：一层的输出是下一层的输入，比如 f(g(x))。", lesson: "math/chain-rule" },
   { term: "链式法则", en: "Chain rule", text: "每一层都求得出斜率时，复合函数沿一条路的斜率等于每一层的斜率相乘，每一层的斜率取在这一层收到的数上：f(g(x)) 的导数是 f′(g(x))·g′(x)。同一个输入经几条路影响输出时，每条路的乘积只是其中一项，各层可微时要把几条路的乘积加起来。", lesson: "math/chain-rule" },
+  { term: "梯度", en: "Gradient", text: "函数对各个输入的偏导排成的向量。函数在这一点可微、梯度不为 0 时，梯度指向函数值上升最快的方向。训练模型时，常求损失对各个参数的梯度。", lesson: "math/chain-rule" },
   // ---- end math/chain-rule ----
   // ---- 预备 数学补给（math）· logs-entropy ----
   { term: "对数", en: "Logarithm", text: "对实数，底数 b 要大于 0 且不等于 1，x 要大于 0。log_b x 读作「b 的几次方等于 x」，例如 log₂ 8 = 3。两件独立的事都发生时，概率相乘，信息量相加。", lesson: "math/logs-entropy" },

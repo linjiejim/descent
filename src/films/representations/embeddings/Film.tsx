@@ -438,7 +438,7 @@ function ChapterThree({ t, b, still, o }: Scene) {
           分给风的概率越低，损失越大
         </T>
         <T x={25} y={36.4} size={2.5} anchor="start" color={LOSS_C} o={back}>
-          梯度下降：改这些数
+          Adam：改这些数
         </T>
         <T x={77} y={49.6} size={3.8} weight={600} color={LOSS_C} o={start} className="tabular">
           −ln(1/{N.vocab}) ≈ {FILM_NUMBERS.startLoss}

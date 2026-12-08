@@ -446,7 +446,7 @@ function ChapterThree({ t, b }: StageProps) {
         只看末步的损失
       </T>
       <T x={50} y={COPY_Y1 + 20.2} size={2.6} color={BACK} o={o * enter(t, b.backWord - 0.4, 0.4)}>
-        一层一层往回传
+        一步一步往回传
       </T>
     </>
   )

@@ -67,7 +67,7 @@ $$
 
 两层时，$h(x) = f(g(x))$ 的导数是 $h'(x) = f'(g(x))\,g'(x)$：外层的导数取在里层的值 $g(x)$ 上，再乘里层的导数。三层时，设 $k(x) = u(f(g(x)))$，$k'(x) = u'(f(g(x)))\,f'(g(x))\,g'(x)$，是三个因子，层数再多照样乘下去。每一层都要在收到的点上可导；某一层不可导，整个式子就不能这样乘。
 
-本课的甲那条路就是三层：
+先算开根号这一层的斜率。对 $q>0$，把 $\sqrt{q+h}-\sqrt q$ 除以 $h$，分子分母同乘 $\sqrt{q+h}+\sqrt q$，得到 $1/(\sqrt{q+h}+\sqrt q)$。让 $h$ 趋向 0，就得到 $1/(2\sqrt q)$。现在把甲那条路上的三层斜率乘起来：
 
 $$
 \frac{\partial f}{\partial \text{甲}} = \underbrace{2\,\text{甲}}_{\text{平方}}\cdot\underbrace{1}_{\text{加起来}}\cdot\underbrace{\frac{1}{2\sqrt{q}}}_{\text{开根号}} = \frac{\text{甲}}{\sqrt{1+\text{甲}^2+2\,\text{乙}^2}}
