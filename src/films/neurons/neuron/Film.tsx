@@ -3,6 +3,7 @@ import { LAB_TITLE as LAB1 } from "@/widgets/neurons/GateLab"
 import { LAB_TITLE as LAB2 } from "@/widgets/neurons/NeuronLab"
 import { AND_B, AND_W, CORNERS, EXAMPLE_X, ONE, OR_B, TARGETS, gate, says, score, threshold, weightedSum, type Gate, type Vec } from "@/widgets/neurons/neuron"
 import { B_C, IN_C, OUT_C, RIGHT_C, W_C, WRONG_C, Z_C, f2, num, short, term } from "@/widgets/neurons/neuron-format"
+import { oneInput } from "@/widgets/neurons/neuron-plots"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, World, camera, chaptersOf, clamp01, easeInOut, enter, lerp, lerpView, project, pulse, spring, type LessonFilmDef, type StageProps, type Vec3, type View3 } from "../../kit"
 import audio from "./audio.mp3"
@@ -1142,7 +1143,7 @@ function PlaneScene({ t, b, still }: StageProps) {
         )
       })}
       {ZERO_PTS.map((q, i) => (
-        <T key={i} x={P(view, q[0], q[1])[0] + (i === 0 ? -2.4 : 2.4)} y={P(view, q[0], q[1])[1] + (i === 0 ? -2.4 : 2.4)} size={2.8} weight={600} anchor={i === 0 ? "end" : "start"} color={Z_C} o={zeroDots} className="tabular">
+        <T key={i} x={P(view, q[0], q[1])[0] + (i === 0 ? -3.4 : 3)} y={P(view, q[0], q[1])[1] + (i === 0 ? 1.4 : -1.2)} size={2.8} weight={600} anchor={i === 0 ? "end" : "start"} color={Z_C} o={zeroDots} className="tabular">
           0
         </T>
       ))}
@@ -1219,7 +1220,7 @@ function PlanePanel({ t, b, nr, gm, rise, sameO, rightCount }: StageProps & { nr
         线和权重垂直
       </T>
       <T x={X} y={32} size={3} weight={600} color={W_C} o={turning * during(t, b.turnW - 0.1, b.turnB - 0.1, 0.3, 0.3)}>
-        权重的方向变：线的朝向跟着变
+        这次拧权重，线转了
       </T>
       <T x={X} y={32} size={3} weight={600} color={B_C} o={turning * enter(t, b.turnB - 0.1, 0.3)}>
         拧偏置：线平移
@@ -1250,13 +1251,13 @@ function PlanePanel({ t, b, nr, gm, rise, sameO, rightCount }: StageProps & { nr
         判法不变，线不弯
       </T>
       <T x={X} y={21} size={2.4} color={MUTED} o={during(t, b.notBent - 0.2, b.andWord - 0.3)}>
-        大于 0 判 1，等于 0 也判 0
+        加权求和大于 0 判 1
       </T>
       <T x={X} y={27} size={2.8} o={during(t, b.oneCut - 0.2, b.andWord - 0.3)}>
-        这三种门的神经元，
+        等于 0 也判 0
       </T>
       <T x={X} y={31.5} size={2.8} o={during(t, b.oneCut - 0.2, b.andWord - 0.3)}>
-        只能用一条直线分两侧
+        这里的分界仍是一条直线
       </T>
       {/* 与, 或 */}
       <T x={X} y={14} size={4} weight={600} o={during(t, b.andWord - 0.2, b.orWord - 0.2)}>
@@ -1270,7 +1271,7 @@ function PlanePanel({ t, b, nr, gm, rise, sameO, rightCount }: StageProps & { nr
         (1, 1)：加权求和 {num(weightedSum(AND_W, CORNERS[3], AND_B))}
       </T>
       <T x={X} y={41} size={2.6} color={OUT_C} o={during(t, b.j1 - 0.1, b.orWord - 0.2)} className="tabular">
-        sigmoid 输出 {f2(gate("sigmoid", weightedSum(AND_W, CORNERS[3], AND_B)))}，过半
+        sigmoid 输出约 {f2(gate("sigmoid", weightedSum(AND_W, CORNERS[3], AND_B)))}，过半
       </T>
       <T x={X} y={45} size={2.6} weight={600} color={RIGHT_C} o={during(t, b.j2 - 0.1, b.orWord - 0.2)}>
         判成 1，目标是 1
@@ -1325,15 +1326,16 @@ function Closing({ t, b }: StageProps) {
   const titles = enter(t, b.labs - 0.1, 0.5) * card
   const lab1 = enter(t, b.lab1 - 0.2, 0.5) * card
   const lab2 = enter(t, b.lab2 - 0.2, 0.5) * card
+  const { w, b: bias, gate: mode } = ONE.start
   const rules: { label: string; rule: string }[] = (["and", "or", "xor"] as const).map((k) => TARGETS[k])
   return (
     <>
       <Svg>
         <g opacity={lab1}>
           <path d={`M${X0} ${fx(sy(0))}H${X1}M${fx(sx(0))} ${Y0}V${Y1}`} stroke="var(--border)" strokeWidth={0.25} />
-          <path d={pts((x) => ONE.start.w * x + ONE.start.b)} stroke={Z_C} strokeWidth={0.35} strokeDasharray="0.9 0.7" fill="none" />
-          <path d={pts((x) => gate(ONE.start.gate, ONE.start.w * x + ONE.start.b))} stroke={OUT_C} strokeWidth={0.6} fill="none" />
-          <path d={`M${fx(sx(threshold(ONE.start.w, ONE.start.b)!))} ${Y0}V${Y1}`} stroke={FG} strokeWidth={0.22} strokeDasharray="0.8 0.6" opacity={0.6 + 0.4 * pulse(t, b.where, 1.2)} />
+          <path d={pts(oneInput("none", w, bias))} stroke={Z_C} strokeWidth={0.35} strokeDasharray="0.9 0.7" fill="none" />
+          <path d={pts(oneInput(mode, w, bias))} stroke={OUT_C} strokeWidth={0.6} fill="none" />
+          <path d={`M${fx(sx(threshold(w, bias)!))} ${Y0}V${Y1}`} stroke={FG} strokeWidth={0.22} strokeDasharray="0.8 0.6" opacity={0.6 + 0.4 * pulse(t, b.where, 1.2)} />
         </g>
       </Svg>
       <T x={4} y={10} size={2.8} anchor="start" weight={600} o={titles}>

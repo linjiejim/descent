@@ -42,7 +42,7 @@ const thr = (x0: number) => (short(x0) === num(x0) ? short(x0) : `≈ ${short(x0
 export function note(g: Gate, w: number, b: number): { tone: "neutral" | "good" | "warn"; text: string } {
   const x0 = threshold(w, b)
   if (x0 === null) return { tone: "warn", text: `权重是 0：加权求和处处等于偏置 ${num(b)}，和输入无关，没有唯一的门槛，输出是一条平线。` }
-  const where = `门槛：加权求和在 x ${thr(x0).startsWith("≈") ? "" : "= "}${thr(x0)} 处等于 0`
+  const where = `门槛在 x ${thr(x0).startsWith("≈") ? "" : "= "}${thr(x0)}`
   const pos = w > 0 ? "门槛右边" : "门槛左边"
   const out = Math.abs(x0) > ONE.x[1] ? `（门槛在画面${x0 > 0 ? "右" : "左"}边之外）` : ""
   switch (g) {
@@ -62,7 +62,7 @@ export function legend(g: Gate, w: number, b: number): string {
   const x0 = threshold(w, b)
   const lines = g === "none" ? "实线是加权求和，也是输出（不过门）" : "虚线是加权求和，实线是门的输出"
   const inFrame = x0 !== null && x0 >= ONE.x[0] && x0 <= ONE.x[1]
-  const mark = x0 === null ? "；权重是 0，没有门槛" : inFrame ? "；竖虚线是门槛，加权求和等于 0 的地方" : `；门槛在画面${x0 > 0 ? "右" : "左"}边之外`
+  const mark = x0 === null ? "；权重是 0，没有唯一的门槛" : inFrame ? "；竖虚线是门槛，加权求和等于 0 的地方" : `；门槛在画面${x0 > 0 ? "右" : "左"}边之外`
   const hidden = visible(g, w, b) ? "" : "；这时线在画面的上方或下方，超出了范围"
   return lines + mark + hidden
 }
@@ -138,7 +138,7 @@ export function GateLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖权重和偏置，换门。盯住虚线和实线：门只看加权求和这一个数，所以都以加权求和等于 0 的地方为门槛。"
+      hint="拖权重和偏置，换门。权重不是 0 时，看看加权求和在哪等于 0，输出在这个门槛附近怎么变。"
       onReset={reset}
       actions={<Source kind="live" detail={`一个输入 x，从 ${num(ONE.x[0])} 到 ${num(ONE.x[1])}。加权求和 = 权重 × x + 偏置，再过你选的门：阶跃（大于 0 输出 1，不然输出 0）、sigmoid（1 / (1 + e^−z)）、ReLU（max(0, z)），都在你的浏览器里当场算。`} />}
     >

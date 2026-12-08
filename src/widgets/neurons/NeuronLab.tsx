@@ -27,7 +27,7 @@ export function note(w: Vec, b: number, target: Target): { tone: "neutral" | "go
     return { tone: "warn", text: `两个权重都是 0：加权求和处处等于偏置 ${num(b)}，和输入无关。四个角判成一样，没有分界线。` }
   const n = score(w, b, target)
   const off = boundary(w, b, BOX) ? "" : "分界线在图外，四个角都在它的同一边。"
-  if (n === 4) return { tone: "good", text: `${off}四个角全判对：分界线把要 1 的角和要 0 的角分到了两边。换一种门试试，分界线不动。` }
+  if (n === 4) return { tone: "good", text: "四个角全判对。目标是 1 的角都在判 1 的一侧，目标是 0 的角在另一侧或线上。换一种门试试，分界线不动。" }
   if (target === "xor" && n === 3) return { tone: "neutral", text: `${off}判对 3 个。换门、再拧，也多不过 3 个：为什么，见下面的细究。` }
   const wrongAs1: string[] = []
   const wrongAs0: string[] = []

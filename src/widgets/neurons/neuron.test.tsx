@@ -171,7 +171,7 @@ describe("the plane's geometry", () => {
 
 describe("the plain-words notes", () => {
   it("experiment one: the turn and the gate", () => {
-    expect(gateNote("sigmoid", 2, -2).text).toBe("门槛：加权求和在 x = 1 处等于 0，sigmoid 在那里输出正好 0.5。门槛右边，输出过半。权重离 0 越远，过渡越窄。")
+    expect(gateNote("sigmoid", 2, -2).text).toBe("门槛在 x = 1，sigmoid 在那里输出正好 0.5。门槛右边，输出过半。权重离 0 越远，过渡越窄。")
     expect(gateNote("step", -2, 1).text).toContain("门槛左边，加权求和为正，阶跃门输出 1")
     expect(gateNote("relu", 0, 1).tone).toBe("warn")
     expect(gateNote("none", 1, 1).text).toContain("ŷ = wx + b")
@@ -287,7 +287,7 @@ describe("edge cases the review found", () => {
     expect(legend("sigmoid", 1, 0)).toContain("虚线是加权求和，实线是门的输出")
     expect(legend("sigmoid", 0.1, 4)).toContain("门槛在画面左边之外")
     expect(legend("none", 0, 4)).toContain("超出了范围")
-    expect(legend("relu", 0, 0)).toContain("没有门槛")
+    expect(legend("relu", 0, 0)).toContain("没有唯一的门槛")
   })
 
   it("a sigmoid reading is never printed as exactly 0 or 1", () => {
