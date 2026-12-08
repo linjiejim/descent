@@ -26,11 +26,11 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 正则化与容量, 3 min 39 s (draft timing, no voice yet), five chapters. The lesson's 20 training points and its
+ * 正则化与容量, five chapters. The lesson's 20 training points and its
  * model (a sum of waves, fitted by least squares; regularization.ts) carry the film: the data plot is the hero for
  * the fits, the error-over-feature-count chart for the curves, and each hands over to the other by shrinking aside.
  *
- * 1 容量：能画多少种形状
+ * 1 容量：能画的形状范围
  *   the points of your batch, a 20-feature fit through every one of them (背下来) → a new batch of points beside
  *   them, its misses drawn as red segments (换一批新数据) → the curve goes; 模型该多大？ → the points again, the hidden
  *   curve dashed, the noise as short segments from the curve to each point → right, a column of waves (a flat line,
@@ -218,7 +218,7 @@ function plotShown(t: number, b: Beats): number {
     : windows(t, [
         [-1, b.ucurve],
         [b.reg - 0.1, b.dd - 0.3],
-        [b.only - 0.4, b.down - 0.3],
+        [b.only + 0.8, b.down - 0.3],
         [b.why + 1.0, b.study - 0.1],
       ])
 }
@@ -586,12 +586,12 @@ function ChapterTwo({ t, b, still, f, o }: SceneProps) {
       <T x={63} y={24} size={2.6} anchor="start" color={MISS} o={o * during(t, b.apart, b.split)}>
         彼此却差得很远
       </T>
-      <Term x={79} y={31} word="方差" gloss="同一横位置上，拟合晃多少" o={o * during(t, b.varWord, b.split + 0.9)} color={VAR} scale={lerp(0.92, 1, spring(t, b.varWord))} />
+      <Term x={79} y={31} word="方差" gloss="离平均预测的差，平方后平均" o={o * during(t, b.varWord, b.split + 0.9)} color={VAR} scale={lerp(0.92, 1, spring(t, b.varWord))} />
       <T x={63} y={37.5} size={2.4} anchor="start" color={VAR} o={sprO * during(t, b.shake, b.split)}>
-        竖条：这 20 次的晃动范围
+        20 次拟合的均值 ±1 个标准差
       </T>
       <T x={63} y={41} size={2.4} anchor="start" color={VAR} o={sprO * during(t, b.shake, b.split)}>
-        （±1 个标准差，不是方差本身）
+        超出画框的部分已裁切
       </T>
       <Split t={t} b={b} still={still} f={f} o={o} />
     </>
@@ -608,7 +608,7 @@ function Split({ t, b, still }: SceneProps) {
   if (card <= 0.002 && (t < b.ucurve - 0.2 || t > b.ucurve + 1.4)) return null
   const heads = [
     { s: "测试误差", at: Math.max(b.newErr, at0), c: TEST },
-    { s: "噪声", at: b.pNoise, c: MUTED },
+    { s: "噪声方差", at: b.pNoise, c: MUTED },
     { s: "偏差²", at: b.pBias, c: BIAS },
     { s: "方差", at: b.pVar, c: VAR },
   ]
@@ -621,7 +621,7 @@ function Split({ t, b, still }: SceneProps) {
   return (
     <>
       {heads.map((h, i) => (
-        <T key={h.s} x={SPLIT.x[i]} y={SPLIT.head} size={2.8} weight={600} color={h.c} o={card * enter(t, h.at, 0.4)}>
+        <T key={h.s} x={SPLIT.x[i]} y={SPLIT.head} size={i === 1 ? 2.4 : 2.8} weight={600} color={h.c} o={card * enter(t, h.at, 0.4)}>
           {h.s}
         </T>
       ))}
@@ -706,11 +706,8 @@ function Chart({ t, b, still, f, o }: SceneProps) {
           {t > b.top - 0.3 && t < b.todo1 && <circle cx={cx(f, PEAK.p)} cy={cy(f, PEAK.test)} r={0.9 * spring(t, b.top)} fill={TEST} stroke="none" />}
         </g>
       </Svg>
-      <T x={f.x0 + 1} y={f.yt + 1.6} size={2.4} anchor="start" color={MUTED} o={o * (t < b.study ? 1 : 0)}>
-        平均测试误差
-      </T>
-      <T x={f.x0 + 1} y={f.yt + 1.6} size={2.4} anchor="start" color={MUTED} o={o * during(t, b.study, b.todo1)}>
-        平均测试误差
+      <T x={f.x0 + 1} y={f.yt - 1.7} size={2.4} anchor="start" color={MUTED} o={o}>
+        {t >= b.study - 0.3 ? "本课平均测试误差" : "平均测试误差"}
       </T>
       <T x={cx(f, 1.3)} y={cy(f, 1.6)} size={2.6} anchor="start" color={BIAS} o={o * bias * (1 - enter(t, b.uShape + 0.6, 0.6))}>
         偏差²
@@ -737,7 +734,7 @@ function Chart({ t, b, still, f, o }: SceneProps) {
       <T x={cx(f, PEAK.p) - 1.4} y={cy(f, PEAK.test)} size={3.4} weight={600} anchor="end" color={TEST} o={o * during(t, b.top, b.only - 0.5)} className="tabular">
         {fErr(PEAK.test)}
       </T>
-      <Term x={Math.min(cx(f, 190), f.x1 - 11.5)} y={f.yt + 3} word="插值阈值" gloss="往右都能穿过每个点" size={3} o={o * during(t, b.thrWord, b.why + 0.9)} />
+      <Term x={f.x1 - 1} y={f.yt + 3} anchor="end" word="插值阈值" gloss="先关掉正则化" size={3} o={o * during(t, b.thrWord, b.why + 0.9)} />
       <T x={f.x1} y={cy(f, NOISE_VAR) + 2.4} size={3} anchor="end" weight={600} color={TEST} o={o * during(t, b.fallsAgain + 2.4, b.why + 0.9)} className="tabular">
         {FAR.p} 个特征：{fErr(FAR.test)}
       </T>
@@ -780,14 +777,13 @@ function ChapterThree({ t, b, still, f, o }: SceneProps) {
   const k = restOnKeys(lambdaIndex(t, b, still))
   const k0 = Math.min(LAMBDA_KEYS.length - 2, Math.floor(k))
   const w = k - k0
-  // the coefficient the slider shows: the key it is nearest
   const shown = LAMBDA_KEYS[Math.round(k)]
   const bars = during(t, b.plainGd, b.tune + 0.8)
   const steps = Math.floor(Math.max(0, t - b.pull) / 0.5)
   const shrink = Math.pow(0.88, Math.min(6, steps))
-  // the readout follows the key on screen; it steps aside while the two terms are named
+  // Only report an actual fit. Between keys, the curves are a visual blend.
   const e = REG_E[Math.round(k)]
-  const arrived = 1 - Math.min(1, Math.abs(k - Math.round(k)) / 0.12)
+  const arrived = Number.isInteger(k) ? 1 : 0
   const readout = scene * arrived * windows(t, [[b.smallW - 0.2, b.names], [b.tune + 1.1, b.dd]])
   return (
     <>
@@ -817,22 +813,22 @@ function ChapterThree({ t, b, still, f, o }: SceneProps) {
       <T x={63} y={21} size={2.6} anchor="start" color={MUTED} o={scene * during(t, b.twoEnds, b.names)}>
         贴近数据，也让权重小
       </T>
-      <T x={63} y={26} size={3} anchor="start" weight={600} color={FIT} o={scene * enter(t, b.smallW - 0.4, 0.4)} className="tabular">
+      <T x={63} y={26} size={3} anchor="start" weight={600} color={FIT} o={scene * arrived * enter(t, b.smallW - 0.4, 0.4)} className="tabular">
         系数：{shown === 0 ? "关" : fLambda(shown)}
       </T>
       <Term x={80} y={32} word="正则化" gloss="为了新数据上的误差更小" size={3.6} o={scene * during(t, b.regWord, b.decay)} scale={lerp(0.92, 1, spring(t, b.regWord))} />
       <T x={80} y={38} size={2.4} color={MUTED} o={scene * during(t, b.common, b.decay)}>
         加权重平方和：很常用的一种
       </T>
-      <Term x={80} y={31} word="权重衰减" gloss="每一步把权重往零拉一点" size={3.4} o={scene * during(t, b.decayWord, b.tune + 0.8)} scale={lerp(0.92, 1, spring(t, b.decayWord))} />
+      <Term x={80} y={31} word="权重衰减" size={3.4} o={scene * during(t, b.decayWord, b.tune + 0.8)} scale={lerp(0.92, 1, spring(t, b.decayWord))} />
       <T x={80} y={38} size={2.4} color={MUTED} o={scene * bars}>
-        学习率和系数不大时，每步
+        学习率乘系数足够小时
       </T>
       <T x={80} y={41} size={2.4} color={MUTED} o={scene * bars}>
-        先乘略小于 1 的数，再走
+        旧权重乘略小于 1 的数
       </T>
       <T x={80} y={44} size={2.4} color={MUTED} o={scene * bars}>
-        梯度那一步（示意只画乘）
+        再加原梯度步（柱子只画乘）
       </T>
       <T x={63} y={33} size={2.8} anchor="start" color={BIAS} o={readout} className="tabular">
         偏差² {fErr(e.bias2)}
@@ -866,7 +862,7 @@ function ChapterFour({ t, b, f, o }: SceneProps) {
         {many > 0.002 && MANY.others.map((m, i) => <path key={i} d={fitPath(f, m.curve)} fill="none" stroke={FIT} strokeWidth={0.3} strokeDasharray="1 0.7" opacity={many * (1 - keepBest)} />)}
         <Curve f={f} values={MANY.best.curve} color={FIT} o={many} width={0.5} />
         <Curve f={f} values={WHY[k].curve} color={FIT} o={seq} width={0.5} />
-        <Dots f={f} y={YOURS} o={o * windows(t, [[b.only - 0.4, b.down - 0.3], [b.why + 1.0, b.study - 0.1]])} />
+        <Dots f={f} y={YOURS} o={o * windows(t, [[b.only + 0.8, b.down - 0.3], [b.why + 1.0, b.study - 0.1]])} />
       </Svg>
       <T x={(f.x0 + f.x1) / 2} y={f.yt - 2.6} size={2.6} color={FIT} o={o * during(t, b.onlyOne, b.down - 0.4)} className="tabular">
         你这一批数据的拟合，{WHY[0].p} 个特征
@@ -955,8 +951,8 @@ function ChapterFive({ t, b }: StageProps) {
       <T x={8.6} y={23.5} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.dragP - 0.3, 0.4)}>
         拖动特征数，
       </T>
-      <T x={8.6} y={27.5} size={2.6} anchor="start" weight={600} o={card * enter(t, b.seesaw - 0.3, 0.4)}>
-        盯住：偏差和方差此消彼长
+      <T x={8.6} y={27.5} size={2.6} anchor="start" weight={600} o={card * enter(t, b.watchSpread - 0.3, 0.4)}>
+        看偏差和方差怎么变
       </T>
       <T x={6} y={35} size={3} anchor="start" weight={600} o={card * enter(t, b.lab2 - 0.3, 0.4)}>
         <span className="tabular" style={{ marginRight: "0.6em" }}>
