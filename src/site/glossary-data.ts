@@ -117,7 +117,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "seq2seq", en: "Sequence-to-sequence", text: "「序列到序列」：把一个序列变成另一个序列的任务或做法，常用在翻译上。常见的搭法是一个编码器读完输入，一个解码器再逐个写出输出。本课先看的一种早期做法里，两者之间交接的只有编码器最后的一个固定长度的向量。", lesson: "representations/seq2seq" },
   { term: "编码器", en: "Encoder", text: "把输入变成供解码器使用的表示。本课先看的循环编码器从头读到尾，只把最后一个向量交给解码器。", lesson: "representations/seq2seq" },
   { term: "解码器", en: "Decoder", text: "根据编码器给出的表示生成输出。本课的解码器用交接向量起步，靠不断更新的状态逐个生成数字。测试时从第二步起，还会用自己上一步选出的数字。", lesson: "representations/seq2seq" },
-  { term: "瓶颈", en: "Bottleneck", text: "本课先看的做法里，解码器用得上的原文内容都得经过一个固定长度的向量，这个又窄又固定的交接处。Cho 等人猜，固定向量的容量可能解释他们的两个模型在较长的法译英句子上评分下降。", lesson: "representations/seq2seq" },
+  { term: "瓶颈", en: "Bottleneck", text: "本课先看的做法里，解码器用得上的原文内容都得经过一个固定长度的向量，这个又窄又固定的交接处。Cho 等人猜，固定向量的容量可能解释他们的两个模型在较长句子的英法翻译测试上评分下降。", lesson: "representations/seq2seq" },
   { term: "注意力", en: "Attention", text: "按相关程度对一组向量加权汇总。本课看的是 Bahdanau 等人 2014 年用在翻译上的一种：解码器每输出一步，先给输入的每个位置打分，过 softmax 变成加起来等于 1 的权重，再对各位置的向量加权平均，作为这一步的输入之一。权重是系数，不等于模型依据了那个位置。", lesson: "representations/seq2seq" },
   // ---- end representations/seq2seq ----
 ]

@@ -181,7 +181,7 @@ function Words({ t, b, still }: { t: number; b: Beats; still: boolean }) {
       <Term x={87} y={WORD_VEC_Y + 5} word="瓶颈" gloss="又窄又固定" size={4} color={VEC_C} o={o * during(t, b.neckWord, b.cho - 0.3, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.neckWord))} />
       {/* Cho et al. */}
       <T x={50} y={22} size={3.2} weight={600} o={enter(t, b.choYear, 0.4) * (1 - enter(t, b.copy - 0.5, 0.4))}>
-        Cho 等人 · 2014 · 法译英
+        Cho 等人 · 2014 · 英法翻译测试
       </T>
       <T x={50} y={27} size={3.2} weight={600} color={BAD_C} o={enter(t, b.worse, 0.4) * (1 - enter(t, b.copy - 0.5, 0.4))}>
         两种模型在较长的句子上评分总体下降
@@ -326,7 +326,7 @@ function Chart({ t, b, o }: { t: number; b: Beats; o: number }) {
       <T x={chx(12)} y={chy(0.62)} size={4} weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.allRight, 0.3) * (1 - enter(t, b.cost - 0.2, 0.4))} scale={lerp(1.15, 1, spring(t, b.allRight))} className="tabular">
         100%
       </T>
-      <T x={CH_X1} y={chy(0.62) + 3.4} size={2.4} anchor="end" weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.allRight, 0.3) * (1 - enter(t, b.cost - 0.2, 0.4))}>
+      <T x={CH_X1} y={chy(0.62) - 3.6} size={2.4} anchor="end" weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.allRight, 0.3) * (1 - enter(t, b.cost - 0.2, 0.4))}>
         本次测试 2000/2000 条整串全对
       </T>
       <T x={CH_X1} y={CH_Y0 - 2.4} size={2.4} anchor="end" weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.sixteenAgain + 1, 0.4)}>
