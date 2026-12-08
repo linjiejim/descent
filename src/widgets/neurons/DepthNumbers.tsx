@@ -1,5 +1,5 @@
 import { formatCount, percent } from "@/lab"
-import { DATA, GOALS, TRAIN, maxPiecesOneLayer, montufarPieces } from "./depth"
+import { DATA, GOALS, TRAIN, maxPiecesOneLayer, montufarPieces, paramCount } from "./depth"
 import { SWEEP_RESULTS, SWEEP_SEEDS } from "./depth-sweeps"
 import { foldPieces, widePieces } from "./fold"
 
@@ -45,6 +45,10 @@ export function depthNumbers() {
     spFourOk: sp4.allRight,
     spFourStuck: sp4.stuck,
     spFourBestWrong: sp4.best,
+    /** adjustable parameters of the three 16-neuron networks */
+    paramOne: paramCount(16, 1),
+    paramTwo: paramCount(8, 2),
+    paramFour: paramCount(4, 4),
     spOnePieces: Math.round(sp1.meanPieces),
     spTwoPieces: Math.round(sp2.meanPieces),
     spFourPieces: Math.round(sp4.meanPieces),
@@ -80,6 +84,9 @@ function values(): Record<string, string> {
     spFourOk: String(v.spFourOk),
     spFourStuck: String(v.spFourStuck),
     spFourBestWrong: String(v.spFourBestWrong),
+    paramOne: String(v.paramOne),
+    paramTwo: String(v.paramTwo),
+    paramFour: String(v.paramFour),
     spOnePieces: String(v.spOnePieces),
     spTwoPieces: String(v.spTwoPieces),
     spFourPieces: String(v.spFourPieces),

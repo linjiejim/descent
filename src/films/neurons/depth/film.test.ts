@@ -29,7 +29,7 @@ describe("宽度与深度 film: the numbers on screen are the lesson's", () => {
   it("folding the strip: 2, 4, 8, 16 pieces for 1–4 layers; one layer of the same 8 neurons, 9", () => {
     expect(FILM_NUMBERS.folds).toEqual([2, 4, 8, 16])
     expect(FILM_NUMBERS.wide8).toBe(9)
-    expect(line("double").caption).toBe("这样每层对折一次：1 层 2 段，2 层 4 段，3 层 8 段，4 层 16 段。")
+    expect(line("double").caption).toBe("照这个办法，每层对折一次：1 层 2 段，2 层 4 段，3 层 8 段，4 层 16 段。")
     expect(line("vsWide").caption).toContain("8 个神经元")
     expect(line("vsWide").caption).toContain("9 段")
     // the film's tent, folded k times, is the lab's folded network
@@ -48,6 +48,7 @@ describe("宽度与深度 film: the numbers on screen are the lesson's", () => {
     const last = FILM_NUMBERS.chart[FILM_NUMBERS.chart.length - 1]
     expect(last).toEqual({ n: 32, flat: 529, deep: 151552 })
     expect(line("example").caption).toContain("至少能切出 15 万块")
+    expect(line("example").caption).toContain("4 层每层 8 个")
     expect(line("example").caption).toContain("最多 529 块")
     expect(depthValue("deep4x8")).toBe("15.2 万")
     // the deep curve grows faster than the flat one at every step
@@ -68,15 +69,15 @@ describe("宽度与深度 film: the numbers on screen are the lesson's", () => {
     expect([v.spOneOk, v.spFourOk]).toEqual([10, 0])
   })
 
-  it("「一层，越宽越准」: the one-layer fits of 3, 6, 24 pieces get closer to the curve each time", () => {
+  it("「段数多的贴得更近」: the one-layer fits of 3, 6, 24 pieces get closer to the curve each time", () => {
     const g = FILM_NUMBERS.fitGaps
     expect(g[1]).toBeLessThan(g[0])
     expect(g[2]).toBeLessThan(g[1])
     expect(g[2]).toBeLessThan(0.02)
   })
 
-  it("the saw of chapter 4: 64 pieces from 12 neurons folded; one layer needs at least 63", () => {
-    expect(FILM_NUMBERS.saw).toEqual({ neurons: 12, pieces: 64, oneLayerAtLeast: 63 })
+  it("the saw of chapter 4: 32 pieces from 10 neurons folded (5 layers; the page's guess asks about 6, 64); one layer needs at least 31", () => {
+    expect(FILM_NUMBERS.saw).toEqual({ neurons: 10, pieces: 32, oneLayerAtLeast: 31 })
   })
 
   it("the networks drawn: the 1×6 shows six straight creases, the 2×6 bent second-layer creases", () => {
@@ -92,6 +93,11 @@ describe("宽度与深度 film: the numbers on screen are the lesson's", () => {
     expect(LAB2).toBe("对折纸条：加深和加宽")
     expect(line("todo3").text).toContain("对折纸条")
     expect(line("todo2").text).toContain("换一个起点")
+    // the goals' budgets are said out loud
+    expect(line("todo1").text).toContain("螺旋一共至多十二个")
+    expect(line("todo1").caption).toContain("至多 12 个")
+    // the closing card compares the same 6 neurons: 3 layers of 2 (8 pieces) against one layer of 6 (7 pieces), as the page does at k = 3
+    expect([FILM_NUMBERS.fold3, FILM_NUMBERS.wide6]).toEqual([8, 7])
   })
 
   it("the film does not answer the prediction: no 「三个」 neurons enclosing the disc", () => {

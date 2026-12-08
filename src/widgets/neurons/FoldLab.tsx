@@ -25,7 +25,7 @@ export function note(k: number): { tone: "neutral" | "good" | "warn"; text: stri
   const f = fold(k)
   const d = f.deep.pieces.length
   const w = f.wide.pieces.length
-  const head = `${k} 层，每层 2 个，共 ${f.neurons} 个神经元：对折 ${k} 次，${d} 段。同样 ${f.neurons} 个放在一层，${w} 段。`
+  const head = `${k} 层，每层 2 个，共 ${f.neurons} 个神经元：这组权重下对折 ${k} 次，${d} 段。同样 ${f.neurons} 个放在一层，${w} 段。`
   if (d < w) return { tone: "neutral", text: `${head}层数少的时候，加宽反而多一段：一层里每个神经元添一段，对折一次只翻一倍。` }
   if (k >= FOLDS.max) return { tone: "good", text: `${head}每加一层翻一倍，加宽每两个神经元只多两段，差距越拉越大。` }
   return { tone: "neutral", text: `${head}再加一层，加深这边翻一倍，加宽这边只多两段。` }
@@ -61,12 +61,12 @@ export function FoldLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖动层数。上面每层 2 个神经元，各对折一次；下面把同样多的神经元并排放进一层。数一数纸条上的折痕。"
+      hint="拖动层数。加深这边每层 2 个神经元，这组权重下合起来对折一次；加宽这边把同样多的神经元并排放进一层。数一数纸条上的段：两条相邻刻线之间是一段，所以段数比内部的刻线多 1。"
       onReset={() => setK(FOLDS.initial)}
       actions={
         <Source
           kind="live"
-          detail="两个网络都是课程引擎的 MLP，输入是 0 到 1 之间的一个数。权重按构造直接设好，不是训练出来的：上面每层算 relu(t) 和 relu(t − 0.5)，下一层读 2·relu(t) − 4·relu(t − 0.5)，正好把 0 到 1 对折一次（Telgarsky 2015 的构造）；下面一层里每个神经元在 0 到 1 之间放一个拐点。曲线是引擎的前向计算，段数由逐个神经元精确切分当场数出。"
+          detail="两个网络都是课程引擎的 MLP，输入是 0 到 1 之间的一个数。权重按构造直接设好，不是训练出来的：加深这边每层算 relu(t) 和 relu(t − 0.5)，下一层读 2·relu(t) − 4·relu(t − 0.5)，合起来正好把 0 到 1 对折一次（Telgarsky 2015 的构造）；加宽这边一层里每个神经元在 0 到 1 之间放一个拐点。曲线用引擎前向算出的 1025 个等距点连成，段数由逐个神经元的几何切分当场数出（斜率相同的相邻段按容差合并）。"
         />
       }
     >

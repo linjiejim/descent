@@ -24,26 +24,49 @@ const RECUT_MS = 90
 
 const DATA_OPTIONS = DATASET_IDS.map((id) => ({ value: id, label: dataset(id).name }))
 
-/** The plain-words state. Exported for the tests. */
-export function note(run: Run, part: Partition, running: boolean): { tone: "neutral" | "good" | "warn" | "bad"; text: string } {
+/**
+ * What the picture, the readouts and the note show together: the network's state at one step. The picture is recut
+ * only every RECUT_MS while training, so the wrong points and the step are read at the same moment as the pieces.
+ */
+export interface Shot {
+  part: Partition
+  step: number
+  /** Indices of the points the network gets wrong at this step. */
+  wrong: Set<number>
+  /** How many points it puts in class 1. */
+  ones: number
+}
+
+export function shotOf(run: Run, part: Partition): Shot {
   const z = outputs(run)
-  const wrong = z.reduce((n, v, i) => n + ((v > 0 ? 1 : 0) !== run.data.labels[i] ? 1 : 0), 0)
+  const wrong = new Set<number>()
+  z.forEach((v, i) => {
+    if ((v > 0 ? 1 : 0) !== run.data.labels[i]) wrong.add(i)
+  })
+  return { part, step: run.step, wrong, ones: z.reduce((n, v) => n + (v > 0 ? 1 : 0), 0) }
+}
+
+/** The plain-words state. Exported for the tests. */
+export function note(run: Run, part: Partition, running: boolean, shot: Shot = shotOf(run, part)): { tone: "neutral" | "good" | "warn" | "bad"; text: string } {
+  const wrong = shot.wrong.size
   const neurons = run.width * run.depth
   const pieces = part.pieces.length
   const seen = new Set(part.creases.filter((c) => c.layer === 0).map((c) => c.neuron)).size
-  const shape = run.depth === 1 ? `一层 ${run.width} 个神经元：${run.width} 道直的折痕${seen < run.width ? `（画面里看得到 ${seen} 道）` : ""}` : `${run.depth} 层、每层 ${run.width} 个，共 ${neurons} 个神经元：第 1 层的折痕是直线，后面几层的折痕在它们那里拐弯`
-  if (run.step === 0) return { tone: "neutral", text: `${shape}，画面里切出 ${pieces} 块。现在的权重是随机的起点，还没训练：点「训练」。` }
-  if (running) return { tone: "neutral", text: `训练中：第 ${run.step} 步，分错 ${wrong} 个点，画面里 ${pieces} 块。` }
-  if (!done(run)) return { tone: "neutral", text: `停在第 ${run.step} 步，分错 ${wrong} 个点。点「继续」训完 ${TRAIN.steps} 步。` }
+  const shape =
+    run.depth === 1
+      ? `一层 ${run.width} 个神经元：最多 ${run.width} 道直的折痕（画面里看得到 ${seen} 道）`
+      : `${run.depth} 层、每层 ${run.width} 个，共 ${neurons} 个神经元：第 1 层的折痕是直线，后面几层的折痕有可能在它们那里拐弯`
+  if (shot.step === 0) return { tone: "neutral", text: `${shape}，画面里切出 ${pieces} 块。现在的权重是随机的起点，还没训练：点「训练」。` }
+  if (running) return { tone: "neutral", text: `训练中：第 ${shot.step} 步，分错 ${wrong} 个点，画面里 ${pieces} 块。` }
+  if (!done(run)) return { tone: "neutral", text: `停在第 ${shot.step} 步，分错 ${wrong} 个点。点「继续」训完 ${TRAIN.steps} 步。` }
   const silent = silentNeurons(run)
   const silentText = silent > 0 ? `有 ${silent} 个神经元在全部 ${run.data.points.length} 个点上都关着，对这些点什么也传不出去。` : ""
   if (wrong === 0) return { tone: "good", text: `${shape}，画面里 ${pieces} 块，${run.data.points.length} 个点全部分对。${silentText}` }
-  const ones = z.reduce((n, v) => n + (v > 0 ? 1 : 0), 0)
-  if (ones === 0 || ones === z.length)
-    return { tone: "bad", text: `训完了，可所有点都被分到了同一类：这个起点上训练卡住了。${silentText}点「换一个起点」再训一次。` }
+  if (shot.ones === 0 || shot.ones === run.data.points.length)
+    return { tone: "bad", text: `训练结束时，所有点都分到了同一类。${silentText}可以点「换一个起点」再训一次。` }
   return {
     tone: "warn",
-    text: `${shape}，画面里 ${pieces} 块，训完还分错 ${wrong} 个点。${silentText}可能是折痕不够，也可能是这个起点没训好：换一个起点，或者改层数、宽度再试。`,
+    text: `${shape}，画面里 ${pieces} 块，训完还分错 ${wrong} 个点。${silentText}可以换一个起点，或者改层数、宽度再试。`,
   }
 }
 
@@ -54,7 +77,7 @@ export function DepthLab() {
   const [seed, setSeed] = React.useState(DEFAULTS.seed)
   const run = React.useRef<Run | null>(null)
   if (!run.current) run.current = startRun(DEFAULTS.data, DEFAULTS.width, DEFAULTS.depth, DEFAULTS.seed)
-  const [part, setPart] = React.useState<Partition>(() => picture(run.current!))
+  const [snap, setSnap] = React.useState<Shot>(() => shotOf(run.current!, picture(run.current!)))
   const [running, setRunning] = React.useState(false)
   const [, setTick] = React.useState(0)
   const lastCut = React.useRef(0)
@@ -62,7 +85,7 @@ export function DepthLab() {
   const restart = React.useCallback((id: DatasetId, w: number, d: number, s: number) => {
     run.current = startRun(id, w, d, s)
     setRunning(false)
-    setPart(picture(run.current))
+    setSnap(shotOf(run.current, picture(run.current)))
     setTick((n) => n + 1)
   }, [])
 
@@ -76,7 +99,7 @@ export function DepthLab() {
       const finished = done(r)
       if (finished || now - lastCut.current > RECUT_MS) {
         lastCut.current = now
-        setPart(picture(r))
+        setSnap(shotOf(r, picture(r)))
       }
       if (finished) setRunning(false)
       setTick((n) => n + 1)
@@ -94,13 +117,10 @@ export function DepthLab() {
   const resetAll = () => change(DEFAULTS)
 
   const r = run.current!
-  const z = outputs(r)
-  const wrong = new Set<number>()
-  z.forEach((v, i) => {
-    if ((v > 0 ? 1 : 0) !== r.data.labels[i]) wrong.add(i)
-  })
+  const part = snap.part
+  const wrong = snap.wrong
   const j = judge(r)
-  const n = note(r, part, running)
+  const n = note(r, part, running, snap)
   const neurons = width * depth
   const trained = done(r)
 
@@ -119,7 +139,7 @@ export function DepthLab() {
               : trained
                 ? `训完分错 ${wrong.size} 个`
                 : "还没训完",
-      hint: "一层里每个神经元是一道直的折痕。中间的圆盘要被围起来，最少要几道？训完还有错，先换一个起点再试。",
+      hint: "一层里每个神经元最多一道直的折痕。中间的圆盘要被围起来，最少要几道？训完还有错，先换一个起点再试。",
     },
     {
       id: "spiral",
@@ -130,10 +150,12 @@ export function DepthLab() {
     },
   ]
 
-  const action = running ? "暂停" : r.step === 0 ? "训练" : trained ? "再训一次" : "继续"
+  const action = running ? "暂停" : snap.step === 0 ? "训练" : trained ? "再训一次" : "继续"
   const onAction = () => {
-    if (running) setRunning(false)
-    else if (trained) {
+    if (running) {
+      setRunning(false)
+      setSnap(shotOf(r, picture(r)))
+    } else if (trained) {
       restart(data, width, depth, seed)
       setRunning(true)
     } else setRunning(true)
@@ -142,12 +164,12 @@ export function DepthLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="选数据、层数和每层几个神经元，点「训练」。盯住折痕：只有一层时都是直线，加到两层就开始拐弯。"
+      hint="选数据、层数和每层几个神经元，点「训练」。盯住折痕：第一层的都是直线，后面几层的有可能拐弯。"
       onReset={resetAll}
       actions={
         <Source
           kind="live"
-          detail={`课程引擎当场训练：MLP（隐藏层用 ReLU，最后一层输出一个数，大于 0 算一类），${DATA.n} 个点全部一起算，二元交叉熵做损失，Adam 优化器，学习率 ${TRAIN.lr}，训练 ${TRAIN.steps} 步。点用固定种子 ${DATA.seed} 生成，起点 n 就是用种子 n 抽初始权重。折痕、块数和分界线由网络的权重逐个神经元精确切出来，不是采样。`}
+          detail={`课程引擎当场训练：MLP（隐藏层用 ReLU，最后一层输出一个数，大于 0 算一类），${DATA.n} 个点全部一起算，二元交叉熵做损失，Adam 优化器，学习率 ${TRAIN.lr}，训练 ${TRAIN.steps} 步。点用固定种子 ${DATA.seed} 生成，起点 n 就是用种子 n 抽初始权重。折痕、块数和分界线由网络的权重逐个神经元做几何切分得到，不是采样；极小的块会丢掉，斜率相同的相邻段按容差合并。`}
         />
       }
     >
@@ -157,8 +179,8 @@ export function DepthLab() {
             <NetPlane
               data={r.data}
               part={part}
-              wrong={trained || running || r.step > 0 ? wrong : new Set()}
-              label={`${r.data.name}，${depth} 层每层 ${width} 个神经元，训练 ${r.step} 步，画面里 ${part.pieces.length} 块，分错 ${wrong.size} 个点`}
+              wrong={snap.step > 0 ? wrong : new Set()}
+              label={`${r.data.name}，${depth} 层每层 ${width} 个神经元，${snap.step === 0 ? "还没训练" : `训练 ${snap.step} 步，分错 ${wrong.size} 个点`}，画面里 ${part.pieces.length} 块`}
             />
             <PlaneLegend depth={depth} />
           </div>
@@ -181,9 +203,9 @@ export function DepthLab() {
       </LabControls>
       <LabReadouts>
         <Readout label="神经元" value={neurons} sub={`参数 ${paramCount(width, depth)} 个`} />
-        <Readout label="块数" value={part.pieces.length} sub="画面里" />
-        <Readout label="分错的点" value={r.step === 0 ? "—" : `${wrong.size} / ${DATA.n}`} color={trace.error} sub={r.step === 0 ? "还没训练" : `准确率 ${percent(1 - wrong.size / DATA.n, 1)}`} />
-        <Readout label="训练" value={`${r.step} / ${TRAIN.steps} 步`} sub={`起点 ${seed}`} />
+        <Readout label="块数" value={part.pieces.length} sub={snap.step === 0 ? "画面里" : `画面里，第 ${snap.step} 步`} />
+        <Readout label="分错的点" value={snap.step === 0 ? "—" : `${wrong.size} / ${DATA.n}`} color={trace.error} sub={snap.step === 0 ? "还没训练" : `准确率 ${percent(1 - wrong.size / DATA.n, 1)}`} />
+        <Readout label="训练" value={`${snap.step} / ${TRAIN.steps} 步`} sub={`起点 ${seed}`} />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>
       <Challenge id={CHALLENGE_ID} onRestart={resetAll} goals={goals} />

@@ -20,7 +20,8 @@ import timing from "./timing.json"
  * pieces (regions.ts), so every crease and facet on screen is the network's.
  *
  * 1 一个神经元，一道折痕
- *   three boxes 线性 slide together into one (只等于一层) → a question → the ReLU graph: it is the side view of one
+ *   three boxes 线性 slide together into one (只等于一层) → a question → 加权求和 written out (two coordinates, each
+ *   times a weight, plus a bias) → the ReLU graph: it is the side view of one
  *   neuron's output over the plane (the first-layer neuron of the 1×6 network whose crease runs nearest the middle),
  *   so its kink is the crease seen end-on; 小于零 lights the flat half, 原样输出 the ramp → the camera swings round
  *   (air): the curve opens into the sheet, flat on the floor on one side, rising on the other → the seam lights up
@@ -31,7 +32,8 @@ import timing from "./timing.json"
  *   facets flash (一块一块), one fills (平平的斜面), all tint (拼起来) → down to the top view, the 200 points and the
  *   boundary, straight inside every piece, its corners on the creases → the moons go, ten creases of a 1×10 network
  *   set tangent to one circle (no three through a point) draw in; 1 + 10 + 45 = 56 lands.
- * 3 深度：把空间折起来          carried by the plane: the trained 2×6 network's top view slides left, a layer diagram
+ * 3 深度：把空间折起来          a fade, and a different network (told so on screen: 另一个网络): the trained 2×6
+ *   network's top view on the left, a layer diagram
  *   on the right grows a second hidden column (加深, 深度 Term) → its second-layer creases draw in amber, bent → one
  *   is lit, its corners pulse on the purple ones (拐弯) → the plane goes; a strip of paper: two neurons fold it in half
  *   (air), two dots meet → a mark on the folded strip, unfolded it is on both halves → above the strip the graph: the
@@ -39,12 +41,13 @@ import timing from "./timing.json"
  *   one layer of 8 (9 pieces), the lab's colours.
  * 4 上限不是常态                carried by the two graphs, which shrink into the corner and fade under a chart
  *   most pieces for N neurons on two inputs, log scale: one layer (exact) and N/8 layers of 8 (Montúfar's
- *   construction, at least) → the N = 32 ends: 529, 15 万 → the deep curve goes dashed (只是最多) and the 2019 card
- *   comes in → the chart gives way to one smooth curve and one-layer fits of 3, 6, 24 pieces → a 64-piece saw: 12
- *   neurons deep, at least 63 in one layer → 起点 (Term) → two rows of 20 starts, filled where every point came out
+ *   construction, at least) → the N = 32 ends: 529, 15 万 → the deep curve goes dashed (特意搭出来的) and the 2019 card
+ *   comes in → the chart gives way to one smooth curve and one-layer fits of 3, 6, 24 pieces → a 32-piece saw: 10
+ *   neurons deep (5 layers; the page's 押数 asks for 6), at least 31 in one layer → 起点 (Term) → two rows of 20 starts, filled where every point came out
  *   right: 10 and 0 (the seed sweep, depth-sweeps.ts).
  * 5 接下来动手做什么            (fade, a chapter change) the closing card: the two experiments by their titles on the
- *   page, what to watch in each, with the 1-layer and 2-layer pictures side by side and the two fold graphs.
+ *   page, the two goals' budgets, what to watch in each, with the 1-layer and 2-layer pictures side by side and the two
+ *   fold graphs (3 layers of 2 against one layer of 6: the same 6 neurons, 8 and 7 pieces).
  *
  * Every number on screen comes from the widgets' code (depth.ts, fold.ts, DepthNumbers.tsx, depth-sweeps.ts);
  * film.test.ts checks the ones the narration says. Times come only from beats (b.*).
@@ -164,6 +167,9 @@ const fitGap = (segs: number) => {
   return m
 }
 
+/** The saw of chapter 4: 5 layers of 2 (the page asks about 6, so the film gives 5). */
+const SAW_LAYERS = 5
+
 /** For the tests: what the picture shows next to what the narration says. */
 export const FILM_NUMBERS = {
   tenPieces: TEN_PART.pieces.length,
@@ -173,7 +179,9 @@ export const FILM_NUMBERS = {
   chart: CHART,
   seeds: SWEEP_SEEDS,
   rows: ROWS.map((r) => ({ key: r.key, ok: r.ok.filter(Boolean).length })),
-  saw: { neurons: 12, pieces: pieces1(foldNet(6)).length, oneLayerAtLeast: pieces1(foldNet(6)).length - 1 },
+  saw: { neurons: 2 * SAW_LAYERS, pieces: pieces1(foldNet(SAW_LAYERS)).length, oneLayerAtLeast: pieces1(foldNet(SAW_LAYERS)).length - 1 },
+  wide6: pieces1(wideNet(6)).length,
+  fold3: pieces1(foldNet(3)).length,
   bends: BENDS.length,
   fitGaps: FITS.map(fitGap),
   net1Creases: new Set(P1.creases.filter((c) => c.layer === 0).map((c) => c.neuron)).size,
@@ -314,7 +322,8 @@ const sampled = (pts: [number, number][]) => (x: number) => {
   return lerp(pts[i][1], pts[i + 1][1], u - i)
 }
 const WIDE8 = sampled(sample(wideNet(8), 2049))
-const SAW64 = sampled(sample(foldNet(6), 4097))
+const WIDE6 = sampled(sample(wideNet(6), 2049))
+const SAW = sampled(sample(foldNet(SAW_LAYERS), 4097))
 
 // ── time helpers ──────────────────────────────────────────────────────────────
 type Beats = StageProps["b"]
@@ -390,9 +399,11 @@ const RAMP_LABEL = (() => {
 // ── 1 一个神经元，一道折痕 ──────────────────────────────────────────────────────
 function ChapterOne({ t, b, still, v }: SceneProps) {
   // three linear boxes slide into one
-  const boxes = during(t, 0.3, b.relu - 0.2)
+  const boxes = during(t, 0.3, b.sumdef - 0.2)
   const merge = move(t, b.oneLayer - 0.2, 0.9, still)
-  const ask = during(t, b.what - 0.2, b.relu - 0.2)
+  const ask = during(t, b.what - 0.2, b.sumdef - 0.2)
+  // 加权求和 written out, before the ReLU
+  const sumO = during(t, b.sumdef, b.relu - 0.2, 0.4, 0.4)
   // the ReLU graph = the side view of the sheet; then the sheet in 3D, until the camera reaches the top in chapter 2
   const sheetO = during(t, b.relu, b.wide + 1.2, 0.6, 0.6)
   const side = 1 - clamp01((v.pitch - 0.02) / 0.3) // axes and labels only while seen from the side
@@ -436,6 +447,13 @@ function ChapterOne({ t, b, still, v }: SceneProps) {
         </>
       )}
 
+      <T x={50} y={22} size={4} weight={600} o={sumO}>
+        加权求和
+      </T>
+      <T x={50} y={30} size={3} color={MUTED} o={sumO * enter(t, b.sumdef + 1.6, 0.5)}>
+        横坐标 × 权重 + 纵坐标 × 权重 + 偏置
+      </T>
+
       {/* the sheet: from the side it is the ReLU graph */}
       <Svg>
         {sheetO > 0.002 && (
@@ -472,7 +490,7 @@ function ChapterOne({ t, b, still, v }: SceneProps) {
       <T x={RAMP_LABEL[0]} y={RAMP_LABEL[1]} size={2.6} anchor="start" color={MUTED} o={during(t, b.ramp, b.wide)}>
         这一半：斜着升起来
       </T>
-      <Term x={84} y={40} word="折痕" gloss="加权求和 = 0 的直线" color={C1} o={during(t, b.creaseWord - 0.1, b.wide + 0.6)} />
+      <Term x={84} y={40} word="折痕" gloss="加权求和 = 0 的直线" color={C1} o={during(t, b.creaseWord - 0.1, b.wide + 1.6)} />
     </>
   )
 }
@@ -587,7 +605,7 @@ function ChapterTwo({ t, b, still, v }: SceneProps) {
         每一块：一个平面
       </T>
       <T x={3} y={44} size={2.6} anchor="start" color={MUTED} o={during(t, b.segment, b.count)}>
-        每一块里：一段直线
+        每一块里的边界：一段直线
       </T>
       <T x={3} y={48} size={2.4} anchor="start" color={FAINT} o={during(t, b.segment, b.count)}>
         拐弯都在折痕上
@@ -713,7 +731,7 @@ function ChapterThree({ t, b, still }: StageProps) {
   const v = TOP_LEFT
   const secondP = clamp01((t - b.secondLayer - 0.4) / 2.4)
   const lit = during(t, b.drawBack, b.strip)
-  const turnPulse = pulse(t, b.turn - 0.2, 1.6)
+  const turnPulse = pulse(t, b.meet, 2.2)
   const second = SECOND
   const litNeuron = LIT
   const ends = BENDS
@@ -733,6 +751,8 @@ function ChapterThree({ t, b, still }: StageProps) {
       pFold = still ? (t >= steps[i] ? 1 : 0) : clamp01((t - (steps[i] - 0.9)) / 0.9)
     }
   const shown = pFold >= 1 ? k + 1 : k
+  // while a fold is under way the old count and ticks are stale: say so instead
+  const busy = pFold > 0 && pFold < 1
   const f = pFold > 0 && pFold < 1 ? folding(k, pFold) : tentK(shown)
   const wideO = during(t, b.same8 - 0.2, b.bound - 0.3, 0.5, 0.5)
   const squeeze = move(t, b.same8 - 0.3, 0.9, still)
@@ -744,7 +764,7 @@ function ChapterThree({ t, b, still }: StageProps) {
   // the folding strip: the right half swings over onto the left
   const cos = Math.cos(Math.PI * fold)
   const rightEnd = mid + half * cos
-  const ticks = enter(t, b.double, 0.4)
+  const ticks = enter(t, b.double, 0.4) * (busy ? 0 : 1)
   const kinks = pFold >= 1 || pFold === 0 ? kinksOf(shown) : kinksOf(k)
   const count = 2 ** shown
   const at = (u: number) => lerp(STRIP.x0, STRIP.x1, u)
@@ -777,16 +797,19 @@ function ChapterThree({ t, b, still }: StageProps) {
           })}
         </g>
       </Svg>
+      <T x={30} y={52.2} size={2.4} color={MUTED} o={planeO * enter(t, b.deep + 0.2, 0.5)}>
+        另一个网络：两层，每层 6 个
+      </T>
       <Diagram t={t} b={b} still={still} o={planeO} />
-      <Term x={DIAG.x} y={50} word="深度" gloss="输入和输出之间的层数" color={C2} o={during(t, b.depthWord - 0.1, b.sees + 0.5) * planeO} />
+      <Term x={DIAG.x} y={45.5} word="深度" gloss="输入和输出之间的层数" color={C2} o={during(t, b.depthWord - 0.1, b.sees + 0.5) * planeO} />
       <T x={DIAG.x} y={12} size={2.4} color={MUTED} o={during(t, b.deeper, b.depthWord - 0.2) * planeO}>
         输入 → 第 1 层 → 第 2 层 → 输出
       </T>
       <T x={DIAG.x} y={50} size={2.6} color={C2} o={during(t, b.notPlane, b.strip) * planeO}>
         第 2 层看的是第 1 层的输出
       </T>
-      <T x={DIAG.x} y={12} size={2.6} color={C2} o={during(t, b.turn - 0.3, b.strip) * planeO}>
-        碰到紫色的折痕，拐弯
+      <T x={DIAG.x} y={12} size={2.6} color={C2} o={during(t, b.meet - 0.3, b.strip) * planeO}>
+        这一道：碰到紫色的折痕，拐了弯
       </T>
 
       {/* the strip of paper */}
@@ -839,10 +862,10 @@ function ChapterThree({ t, b, still }: StageProps) {
         {twiceO > 0.5 ? "展开：两半上各一个" : "在折好的纸条上做个记号"}
       </T>
       <T x={STRIP.x1 + 2} y={lerp(deepBox.y0, deepBox.y1, 0.45)} size={2.8} anchor="start" color={C2} weight={600} o={graphO} className="tabular">
-        {shown} 层
+        {busy ? "正在对折" : `${shown} 层`}
       </T>
       <T x={STRIP.x1 + 2} y={lerp(deepBox.y0, deepBox.y1, 0.45) + 4} size={3.4} anchor="start" color={C2} weight={600} o={graphO} scale={0.92 + 0.08 * spring(t, steps[shown - 1] ?? b.l1)} className="tabular">
-        {count} 段
+        {busy ? "…" : `${count} 段`}
       </T>
       <T x={STRIP.x0 - 2} y={lerp(deepBox.y0, deepBox.y1, 0.45)} size={2.4} anchor="end" color={MUTED} o={graphO}>
         每层 2 个
@@ -938,13 +961,16 @@ function ChapterFour({ t, b }: StageProps) {
         </T>
       ))}
       <T x={CH.x0} y={CH.y0 - 3.5} size={2.6} anchor="start" color={MUTED} o={chartO}>
-        最多能切出几块（两个输入）
+        能切出几块（两个输入）；纵轴每格乘 10
       </T>
       <T x={CH.x1 + 1.5} y={chY(last.deep) + 0.2} size={2.6} anchor="start" color={C2} o={chartO * enter(t, b.most + 1.5, 0.5)}>
-        加深：每层 8 个，按论文的构造
+        加深：按论文的构造，至少能达到
+      </T>
+      <T x={CH.x1 + 1.5} y={chY(last.deep) + 8.2} size={2.4} anchor="start" color={MUTED} o={chartO * enter(t, b.fourByEight - 0.3, 0.4)}>
+        32 个 = 4 层，每层 8 个
       </T>
       <T x={CH.x1 + 1.5} y={chY(last.flat) + 0.2} size={2.6} anchor="start" color={C1} o={chartO * enter(t, b.slow, 0.5)}>
-        加宽：全放一层
+        加宽：全放一层，确切上限
       </T>
       <T x={CH.x1 + 1.5} y={chY(last.deep) + 4.2} size={3.4} anchor="start" color={C2} weight={600} o={chartO * enter(t, b.fifteenWan - 0.2, 0.3)} className="tabular">
         至少 {NUM.deep4x8 >= 150000 ? "15 万" : String(NUM.deep4x8)}
@@ -957,18 +983,18 @@ function ChapterFour({ t, b }: StageProps) {
         2014 年，Montúfar 等
       </T>
       <T x={CH.x1 + 1.5} y={chY(last.deep) - 4} size={2.6} anchor="start" color={MUTED} o={chartO * dashed}>
-        虚线：只是最多
+        虚线：特意搭出来的权重
       </T>
       {/* 2019 */}
       <T x={50} y={44} size={2.6} color={FG} o={cardO} className="tabular">
         <span style={{ fontWeight: 600 }}>2019 年，Hanin 和 Rolnick：</span>
-        <span style={{ opacity: enter(t, b.average - 0.3, 0.4) }}>常见的初始化下，平均块数</span>
+        <span style={{ opacity: enter(t, b.average - 0.3, 0.4) }}>常见的初始化下，平均块数有个上限</span>
       </T>
       <T x={50} y={48} size={2.6} color={FG} o={cardO * enter(t, b.total - 0.3, 0.4)}>
-        大致只随神经元总数增长<span style={{ opacity: enter(t, b.notDepth - 0.3, 0.4) }}>，和层数关系不大</span>
+        输入个数固定时<span style={{ opacity: enter(t, b.notDepth - 0.3, 0.4) }}>，上限里没有层数</span>
       </T>
       <T x={50} y={52} size={2.4} color={MUTED} o={cardO * enter(t, b.afterTrain - 0.3, 0.4)}>
-        他们的实验里，训练以后也一样
+        他们的训练实验里，块数也远没有指数增长
       </T>
 
       {/* one wide layer gets as close as you like */}
@@ -983,24 +1009,24 @@ function ChapterFour({ t, b }: StageProps) {
         虚线：一条连续曲线
       </T>
       <T x={66} y={26} size={2.8} anchor="start" color={C1} weight={600} o={fitO}>
-        一层，越宽越准
+        段数多的折线，贴得更近
       </T>
       <T x={66} y={31} size={3.4} anchor="start" color={C1} weight={600} o={fitO} scale={0.94 + 0.06 * spring(t, fitIdx === 0 ? b.wideEnough : fitIdx === 1 ? b.bounded - 0.3 : b.anyFn - 0.3)} className="tabular">
         {segs} 段
       </T>
       <T x={(fitBox.x0 + fitBox.x1) / 2} y={fitBox.y1 + 3.5} size={2.4} color={FAINT} o={fitO * enter(t, b.bounded, 0.4)}>
-        有限的范围：0 到 1
+        从 0 到 1，两个端点也算上
       </T>
 
       {/* depth saves neurons on some functions */}
       <Svg>
         <g opacity={sawO}>
           <Line a={[sawBox.x0, sawBox.y1]} b={[sawBox.x1, sawBox.y1]} color="var(--border)" w={0.2} />
-          <path d={graphPath(SAW64, sawBox, 1024)} stroke={C2} strokeWidth={0.35} fill="none" />
+          <path d={graphPath(SAW, sawBox, 1024)} stroke={C2} strokeWidth={0.35} fill="none" />
         </g>
       </Svg>
       <T x={(sawBox.x0 + sawBox.x1) / 2} y={sawBox.y0 - 4} size={2.8} color={FG} o={sawO * enter(t, b.someFn - 0.3, 0.4)} className="tabular">
-        这条 {FILM_NUMBERS.saw.pieces} 段的锯齿
+        这条 {FILM_NUMBERS.saw.pieces} 段的锯齿（对折 {SAW_LAYERS} 次）
       </T>
       <T x={sawBox.x1 + 3} y={22} size={2.8} anchor="start" color={C2} weight={600} o={sawO * enter(t, b.fewer - 0.3, 0.4)} className="tabular">
         加深：{FILM_NUMBERS.saw.neurons} 个神经元
@@ -1009,7 +1035,7 @@ function ChapterFour({ t, b }: StageProps) {
         一层：至少 {FILM_NUMBERS.saw.oneLayerAtLeast} 个
       </T>
       <T x={(sawBox.x0 + sawBox.x1) / 2} y={40} size={2.6} color={MUTED} o={sawO * enter(t, b.notCan - 0.2, 0.4)}>
-        深度不决定能不能表达<span style={{ opacity: enter(t, b.saveWord - 0.2, 0.4) }}>；理论上的一个好处是省</span>
+        宽度够用，一层也能逼近<span style={{ opacity: enter(t, b.saveWord - 0.2, 0.4) }}>；深度理论上的一个好处是省</span>
       </T>
 
       {/* starts */}
@@ -1090,7 +1116,7 @@ function ChapterFive({ t, b }: StageProps) {
   const card = enter(t, b.todo1, 0.7)
   if (card <= 0.002) return null
   const g = (at: number) => card * enter(t, at - 0.2, 0.4)
-  const miniBox = (y0: number) => ({ x0: 60, x1: 90, y0, y1: y0 + 7 })
+  const miniBox = (y0: number) => ({ x0: 56, x1: 80, y0, y1: y0 + 7 })
   return (
     <>
       <T x={5} y={10} size={2.6} anchor="start" color={MUTED} o={g(b.twoLabs)}>
@@ -1102,14 +1128,17 @@ function ChapterFive({ t, b }: StageProps) {
       <T x={5} y={20.5} size={2.6} anchor="start" color={MUTED} o={g(b.pick)}>
         选层数、每层几个神经元，训练
       </T>
-      <T x={5} y={25} size={2.6} anchor="start" color={MUTED} o={g(b.ring)}>
-        先分开{dataset(GOALS.ring.data).name}，再分开{dataset(GOALS.spiral.data).name}
+      <T x={5} y={24} size={2.6} anchor="start" color={MUTED} o={g(b.ring)} className="tabular">
+        {dataset(GOALS.ring.data).name}：只用 {GOALS.ring.depth} 层，神经元有上限
       </T>
-      <T x={5} y={30} size={2.6} anchor="start" weight={600} o={g(b.watch)}>
-        盯住折痕：一层全是直线，两层开始拐弯
+      <T x={5} y={28} size={2.6} anchor="start" color={MUTED} o={g(b.spiral2)} className="tabular">
+        {dataset(GOALS.spiral.data).name}：一共不超过 {GOALS.spiral.maxNeurons} 个，训完全对
       </T>
-      <T x={5} y={34.5} size={2.6} anchor="start" color={MUTED} o={g(b.reseed)}>
-        训不出来：点「换一个起点」
+      <T x={5} y={32.5} size={2.6} anchor="start" weight={600} o={g(b.watch)}>
+        盯住折痕：第一层是直线，后面的可能拐弯
+      </T>
+      <T x={5} y={36.5} size={2.6} anchor="start" color={MUTED} o={g(b.reseed)}>
+        训完还有错：点「换一个起点」
       </T>
       <MiniPoints x={59} y={8} s={16} id="circles" o={g(b.challenge) * (1 - enter(t, b.watch - 0.2, 0.4))} />
       <MiniPoints x={78} y={8} s={16} id="spirals" o={g(b.challenge) * (1 - enter(t, b.watch - 0.2, 0.4))} />
@@ -1122,10 +1151,13 @@ function ChapterFive({ t, b }: StageProps) {
       <MiniPlane x={59} y={8} s={16} part={P1} o={g(b.straightAll)} firstOnly />
       <MiniPlane x={78} y={8} s={16} part={P2} o={g(b.bends)} />
       <T x={67} y={26.5} size={2.4} color={C1} o={g(b.straightAll)}>
-        一层：全是直线
+        一层 6 个：全是直线
       </T>
       <T x={86} y={26.5} size={2.4} color={C2} o={g(b.bends)}>
-        两层：开始拐弯
+        两层各 6 个
+      </T>
+      <T x={86} y={29.5} size={2.4} color={C2} o={g(b.bends)}>
+        这一个里拐了弯
       </T>
       <T x={5} y={41} size={2.6} anchor="start" color={MUTED} o={g(b.strip2)}>
         实验二
@@ -1138,13 +1170,19 @@ function ChapterFive({ t, b }: StageProps) {
       </T>
       <Svg>
         <path d={graphPath(tentK(3), miniBox(34))} stroke={C2} strokeWidth={0.35} fill="none" opacity={g(b.compare)} />
-        <path d={graphPath(WIDE8, miniBox(44))} stroke={C1} strokeWidth={0.35} fill="none" opacity={g(b.compare)} />
+        <path d={graphPath(WIDE6, miniBox(44))} stroke={C1} strokeWidth={0.35} fill="none" opacity={g(b.compare)} />
       </Svg>
-      <T x={92} y={37.5} size={2.4} anchor="start" color={C2} o={g(b.compare)}>
-        加深
+      <T x={82} y={36} size={2.4} anchor="start" color={C2} o={g(b.compare)} className="tabular">
+        加深：3 层
       </T>
-      <T x={92} y={47.5} size={2.4} anchor="start" color={C1} o={g(b.compare)}>
-        加宽
+      <T x={82} y={39.5} size={2.4} anchor="start" color={C2} o={g(b.compare)} className="tabular">
+        6 个，{FILM_NUMBERS.fold3} 段
+      </T>
+      <T x={82} y={46} size={2.4} anchor="start" color={C1} o={g(b.compare)} className="tabular">
+        加宽：一层
+      </T>
+      <T x={82} y={49.5} size={2.4} anchor="start" color={C1} o={g(b.compare)} className="tabular">
+        6 个，{FILM_NUMBERS.wide6} 段
       </T>
     </>
   )

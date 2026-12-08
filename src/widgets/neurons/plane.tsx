@@ -97,6 +97,13 @@ export function PlaneLegend({ depth }: { depth: number }) {
     <p className="m-0 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted-foreground">
       {item(dot(CLASS_C[0]), "一类点")}
       {item(dot(CLASS_C[1]), "另一类点")}
+      {item(
+        <svg width="14" height="10" aria-hidden="true">
+          <rect x="0" y="1" width="6" height="8" fill={CLASS_C[0]} fillOpacity={0.3} />
+          <rect x="7" y="1" width="6" height="8" fill={CLASS_C[1]} fillOpacity={0.3} />
+        </svg>,
+        "底色：网络判成这一类的地方",
+      )}
       {item(line(CREASE_C[0], 1.5), depth > 1 ? "第 1 层的折痕" : "折痕")}
       {depth > 1 && item(line(CREASE_C[1], 1.5), "后面几层的折痕")}
       {item(line(BOUNDARY_C, 2.5), "分界线")}
