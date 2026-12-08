@@ -246,6 +246,14 @@ export function bestTreeDepth(deg = 0): number {
   return best + 1
 }
 
+/** How deep the one tree really grows: its longest way from the root to a leaf (the slider's top is a cap, not this). */
+export function grownDepth(deg = 0): number {
+  const t = treeAt(deg)
+  let m = 0
+  for (let id = 0; id < t.size; id++) m = Math.max(m, t.depth[id])
+  return m
+}
+
 /** The shallowest depth at which one tree gets every training point right. */
 export function pureDepth(deg = 0): number {
   const c = treeCurve("train", deg)

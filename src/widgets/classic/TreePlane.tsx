@@ -23,6 +23,11 @@ const fx = (v: number) => v.toFixed(1)
 /** How strongly a spot is tinted: 6% of the class colour at a half-half vote, up to 42% when one class takes it all. */
 export const tintOf = (share: number) => 0.06 + 0.36 * Math.abs(2 * share - 1)
 const classOf = (share: number) => (share >= 0.5 ? 1 : 0)
+/** The share rounded to steps of 0.05, never across one half: the colour's class is the real share's class. */
+const quant = (v: number) => {
+  const q = Math.round(v * 20) / 20
+  return v < 0.5 ? Math.min(q, 0.475) : Math.max(q, 0.5)
+}
 /**
  * The tint as an opaque colour (the class colour mixed into the background), so neighbouring cells that overlap by
  * a hair to hide the seams do not darken where they overlap.
@@ -53,12 +58,11 @@ function GridShading({ setting }: { setting: Setting }) {
   const runs = React.useMemo(() => {
     const g = shading(setting)
     const out: { row: number; c0: number; c1: number; q: number }[] = []
-    const step = (v: number) => Math.round(v * 20)
     for (let row = 0; row < GRID; row++) {
       let c0 = 0
       for (let c = 1; c <= GRID; c++) {
-        if (c === GRID || step(g[row * GRID + c]) !== step(g[row * GRID + c0])) {
-          out.push({ row, c0, c1: c, q: step(g[row * GRID + c0]) / 20 })
+        if (c === GRID || quant(g[row * GRID + c]) !== quant(g[row * GRID + c0])) {
+          out.push({ row, c0, c1: c, q: quant(g[row * GRID + c0]) })
           c0 = c
         }
       }

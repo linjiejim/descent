@@ -14,6 +14,8 @@ import {
   TURN,
   accuracyOf,
   bestTreeDepth,
+  boostCurve,
+  grownDepth,
   bootTestAccuracies,
   leavesAt,
   leftOutShare,
@@ -25,6 +27,9 @@ import { f3, fAcc, fAccWhole } from "./trees-format"
 const tree = (depth: number, deg = 0) => ({ model: "tree" as const, depth, count: 1, deg })
 const forest = (count: number, depth = DEEP, deg = 0) => ({ model: "forest" as const, depth, count, deg })
 const boost = (count: number) => ({ model: "boost" as const, depth: BOOST_DEPTH, count })
+
+/** The best test reading of the boosting (learning rate 0.1) over 1 … 200 trees of this depth. */
+const boostPeak = (depth: number) => Math.max(...boostCurve("test", depth))
 
 const VALUES: Record<string, () => string> = {
   nTrain: () => String(DATA_RECIPE.nTrain),
@@ -66,6 +71,12 @@ const VALUES: Record<string, () => string> = {
   forestManyTest: () => fAcc(accuracyOf(forest(FOREST_MANY), "test")),
   forestManyTrain: () => fAcc(accuracyOf(forest(FOREST_MANY), "train")),
   forestOneTest: () => fAcc(accuracyOf(forest(1), "test")),
+  forestNextTest: () => fAcc(accuracyOf(forest(FOREST_FEW + 1), "test")),
+  forestNext: () => String(FOREST_FEW + 1),
+  boostPeak1: () => fAcc(boostPeak(1)),
+  boostPeak3: () => fAcc(boostPeak(3)),
+  boostPeak8: () => fAcc(boostPeak(8)),
+  leafPathDepth: () => String(grownDepth()),
   leftOut: () => fAcc(leftOutShare()),
   mtry: () => String(FOREST.mtry),
   // the boosting

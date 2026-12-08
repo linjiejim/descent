@@ -28,7 +28,7 @@ export function rotateNote(model: RotModel, depth: number, deg: number): { tone:
   const who = model === "tree" ? `深度 ${depth} 的一棵树` : `${FOREST.maxTrees} 棵深度 ${depth} 的树投票`
   if (deg === 0) return { tone: "neutral", text: `没转：两个矩形的边都和坐标轴平行，每一刀都能顺着边切。${who}，测试集上对 ${fAcc(now)}。` }
   const pure = pureDepth(deg)
-  const leaves = model === "tree" ? `长到训练点全对，要切到深度 ${pure}、${leavesAt(MAX_DEPTH, deg)} 片叶子（没转时深度 ${pureDepth(0)}、${leavesAt(MAX_DEPTH, 0)} 片）。` : ""
+  const leaves = model === "tree" ? `把深度继续往上拖时，最浅要到深度 ${pure}（${leavesAt(MAX_DEPTH, deg)} 片叶子）才让训练点全对；没转时是深度 ${pureDepth(0)}、${leavesAt(MAX_DEPTH, 0)} 片。` : ""
   const diff = now - before
   return {
     tone: diff <= -0.02 ? "warn" : "neutral",
@@ -52,7 +52,7 @@ export function RotateLab() {
   return (
     <Lab
       title="把数据转一个角度"
-      hint="拖角度，把整份数据绕圆心转过去，看同样的模型在测试集上能对多少。"
+      hint="拖「转的角度」，把整份数据绕圆心转过去，比较「测试准确率」和「没转时」：同样的模型和深度，在测试集上能对多少。"
       onReset={reset}
       actions={
         <Source

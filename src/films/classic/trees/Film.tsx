@@ -28,15 +28,14 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 决策树与集成, 3 min 33 s (draft timing, no voice yet), six chapters. The lesson's own 240 training points carry the
+ * 决策树与集成, about 4 min (draft timing, no voice yet), six chapters. The lesson's own 240 training points carry the
  * film: they start as rows of a table, fly into a disc (the plane of the two features), and every tree, forest and
  * boosting on screen is the one the experiments train, read off @/widgets/classic.
  *
  * 1 一棵树：一串是非题
- *   a table of real rows (x₁, x₂, 类别; 表格数据 named), a row, a column, the label column lit in turn → carried by the
- *   rows: six fly out of the table into the disc as points, the other 234 fade in → 决策树 (Term) beside a struck-out
- *   ŷ = wx + b → the root's question x₁ < −0.05 as a box with 是 / 否; on the disc its cut draws itself, the left half
- *   tints, then the right → the depth-2 diagram grows under the box, its four leaves (叶子, Term) coloured by
+ *   a table of real rows (x₁, x₂, 类别; 表格数据 named; 类别 0 a circle, 1 a triangle), a row, a column, the label column lit in turn → carried by the
+ *   rows: six fly out of the table into the disc as points, the other 234 fade in → 决策树 (Term) → the root's question x₁ ≤ t (t ≈ −0.05) with 是 / 否; on the disc its cut draws itself, the left half
+ *   tints, then the right → the depth-2 diagram grows under the box, one point's path from the 树根 to its 叶子 (Term) lit, the leaves coloured by
  *   majority, the disc tints leaf by leaf → depth 3: 横着或竖着, 矩形.
  * 2 挑最纯的一刀            carried by the disc, which stays; the tints fade back to bare points
  *   a vertical line sweeps x₁ while the chart on the right draws the weighted Gini of each cut, then a horizontal line
@@ -288,17 +287,21 @@ function GridTints({ d, grid, o }: { d: Disc; grid: Float64Array; o: number }) {
     </g>
   )
 }
+/** The share rounded to steps of 0.05 (in 40ths), never across one half: the colour's class is the real share's class. */
+const tintStep = (v: number) => {
+  const q = Math.round(v * 20) * 2
+  return v < 0.5 ? Math.min(q, 19) : Math.max(q, 20)
+}
 const runCache = new Map<Float64Array, { row: number; c0: number; c1: number; q: number }[]>()
 function runsOf(g: Float64Array) {
   let out = runCache.get(g)
   if (out) return out
   out = []
-  const step = (v: number) => Math.round(v * 20)
   for (let row = 0; row < GRID; row++) {
     let c0 = 0
     for (let c = 1; c <= GRID; c++) {
-      if (c === GRID || step(g[row * GRID + c]) !== step(g[row * GRID + c0])) {
-        out.push({ row, c0, c1: c, q: step(g[row * GRID + c0]) / 20 })
+      if (c === GRID || tintStep(g[row * GRID + c]) !== tintStep(g[row * GRID + c0])) {
+        out.push({ row, c0, c1: c, q: tintStep(g[row * GRID + c0]) / 40 })
         c0 = c
       }
     }
@@ -409,6 +412,9 @@ function TreeDiagram({
   labels = 1,
   levelNames = 0,
   grow = 1,
+  path,
+  pathO = 0,
+  rootName = 0,
 }: {
   x: number
   y: number
@@ -419,6 +425,11 @@ function TreeDiagram({
   labels?: number
   levelNames?: number
   grow?: number
+  /** a training point whose way from the root down to its leaf is drawn heavier */
+  path?: { x1: number; x2: number }
+  pathO?: number
+  /** how strongly the root is named 树根 */
+  rootName?: number
 }) {
   if (o <= 0.002) return null
   // in-order positions of the nodes down to `depth`
@@ -443,6 +454,16 @@ function TreeDiagram({
   const px = (v: number) => x + (leavesN > 1 ? (v / (leavesN - 1)) * w : w / 2)
   const py = (d: number) => y + (depth > 0 ? (d / depth) * h : 0)
   const at = new Map(nodes.map((n) => [n.id, n]))
+  const onPath = new Set<number>()
+  if (path) {
+    let id = 0
+    for (;;) {
+      onPath.add(id)
+      const nd = at.get(id)!
+      if (nd.leaf) break
+      id = (TREE.feature[id] === 0 ? path.x1 : path.x2) <= TREE.threshold[id] ? TREE.left[id] : TREE.right[id]
+    }
+  }
   return (
     <>
       <Svg>
@@ -454,6 +475,12 @@ function TreeDiagram({
             if (k <= 0) return null
             return <path key={`e${n.id}`} d={`M${fx(px(p.x))} ${fx(py(p.d))}L${fx(lerp(px(p.x), px(n.x), k))} ${fx(lerp(py(p.d), py(n.d), k))}`} stroke={MUTED} strokeWidth={0.22} />
           })}
+          {pathO > 0.002 &&
+            nodes.map((n) => {
+              if (n.parent < 0 || !onPath.has(n.id)) return null
+              const p = at.get(n.parent)!
+              return <path key={`p${n.id}`} d={`M${fx(px(p.x))} ${fx(py(p.d))}L${fx(px(n.x))} ${fx(py(n.d))}`} stroke={GINI_C} strokeWidth={0.7} opacity={pathO} />
+            })}
           {nodes.map((n) => {
             const k = clamp01(grow * depth - (n.d - 1))
             if (k < 1 && n.d > 0) return null
@@ -477,13 +504,18 @@ function TreeDiagram({
       </Svg>
       {labels > 0.002 && (
         <T x={px(nodes[0].x)} y={py(0) - 3} size={2.6} font="var" o={o * labels} className="tabular">
-          x₁ &lt; {fv(ROOT.threshold)} ?
+          x₁ ≤ t ?
+        </T>
+      )}
+      {rootName > 0.002 && (
+        <T x={px(nodes[0].x) - 5.5} y={py(0)} size={2.4} color={GINI_C} weight={600} o={o * rootName}>
+          树根
         </T>
       )}
       {levelNames > 0.002 &&
-        Array.from({ length: depth }, (_, i) => (
-          <T key={i} x={x + w + 4} y={py(i + 1)} size={2.4} color={MUTED} o={o * levelNames} anchor="start" className="tabular">
-            第 {i + 1} 问
+        Array.from({ length: depth + 1 }, (_, i) => (
+          <T key={i} x={x + w + 4} y={py(i)} size={2.4} color={MUTED} o={o * levelNames} anchor="start" className="tabular">
+            {i < depth ? `第 ${i + 1} 问` : "叶子"}
           </T>
         ))}
     </>
@@ -493,11 +525,11 @@ function TreeDiagram({
 function ChapterOne({ t, b, still }: StageProps) {
   if (t > b.grow + 0.6) return null
   // the table: centred, then moved right while its rows fly out, then gone
-  const slide = move(t, b.plane, 1.2, still)
+  const slide = move(t, b.two, 1.2, still)
   const x0 = lerp(TABLE.x, 52, slide)
   const tableO = during(t, 0.3, b.dot + 0.4, 0.6, 0.5)
-  const lit = { row: during(t, b.row, b.col), col: during(t, b.col, b.label), label: during(t, b.label, b.plane + 1) }
-  const discO = enter(t, b.plane, 0.6) * (1 - enter(t, b.grow + 0.2, 0.3))
+  const lit = { row: during(t, b.row, b.col), col: during(t, b.col, b.plane), label: during(t, b.label, b.two) }
+  const discO = enter(t, b.two, 0.6) * (1 - enter(t, b.grow + 0.2, 0.3))
   // six rows fly into the disc; the other points fade in after them
   const fly = (i: number) => move(t, b.dot - 1.1 + i * 0.12, 0.9, still)
   const restO = enter(t, b.dot - 0.1, 0.6)
@@ -531,33 +563,36 @@ function ChapterOne({ t, b, still }: StageProps) {
           })}
       </Svg>
       <Table t={t} b={b} x0={x0} o={tableO} lit={lit} />
-      <Term x={50} y={8} word="表格数据" gloss="一排一个样本，一列一个特征" o={during(t, b.tableWord, b.plane + 0.4)} scale={pop(t, b.tableWord)} size={3.6} />
+      <Term x={50} y={8} word="表格数据" gloss="一排一条记录，一列一种信息" o={during(t, b.tableWord, b.plane + 0.4)} scale={pop(t, b.tableWord)} size={3.6} />
+      <T x={50} y={11.5} size={2.6} color={MUTED} o={during(t, b.label, b.two)}>
+        类别 0 画成圆点，类别 1 画成三角
+      </T>
       <T x={LEFT.cx + LEFT.r - 1} y={LEFT.cy + LEFT.r + 2.6} size={2.4} font="var" color={MUTED} o={discO}>
         x₁ →
       </T>
       <T x={LEFT.cx - LEFT.r - 1} y={LEFT.cy - LEFT.r - 1} size={2.4} font="var" color={MUTED} o={discO}>
         ↑ x₂
       </T>
-      {/* 决策树: not a formula, a string of yes/no questions */}
-      <T x={76} y={13} size={3} font="var" color={MUTED} o={during(t, b.notFormula, b.ask)}>
-        <span style={{ textDecoration: "line-through" }}>ŷ = wx + b</span>
-      </T>
+      {/* 决策树: a string of yes/no questions */}
       <Term x={76} y={22} word="决策树" gloss="一串是非题" o={during(t, b.treeWord, b.ask + 0.3)} scale={pop(t, b.treeWord)} />
       {/* the root question */}
       <T x={76} y={11} size={2.6} color={MUTED} o={during(t, b.one, b.leaf - 0.3, 0.45, 0.3)}>
-        每问只看一个特征
+        每问拿一个特征和一个数比
       </T>
       <T x={76} y={18} size={3.4} weight={600} font="var" o={during(t, b.lt, b.leaf - 0.3, 0.45, 0.3)} className="tabular" scale={pop(t, b.lt)}>
-        x₁ &lt; {fv(ROOT.threshold)} ?
+        x₁ ≤ t ?
       </T>
-      <T x={68} y={26} size={2.8} color={C1} weight={600} o={during(t, b.left, b.leaf - 0.3, 0.45, 0.3)}>
+      <T x={76} y={22} size={2.4} color={MUTED} o={during(t, b.lt + 0.3, b.leaf - 0.3, 0.45, 0.3)} className="tabular">
+        （t 是个数，这份数据里约 {fv(ROOT.threshold)}）
+      </T>
+      <T x={68} y={27.5} size={2.8} color={C1} weight={600} o={during(t, b.left, b.leaf - 0.3, 0.45, 0.3)}>
         是 → 左边
       </T>
-      <T x={84} y={26} size={2.8} color={C0} weight={600} o={during(t, b.right, b.leaf - 0.3, 0.45, 0.3)}>
+      <T x={84} y={27.5} size={2.8} color={C0} weight={600} o={during(t, b.right, b.leaf - 0.3, 0.45, 0.3)}>
         否 → 右边
       </T>
       {/* the depth-2 diagram, its leaves */}
-      <TreeDiagram x={62} y={16} w={28} h={14} depth={2} o={during(t, b.leaf + 0.1, b.boxes)} grow={move(t, b.leaf + 0.1, 0.9, still)} />
+      <TreeDiagram x={62} y={16} w={28} h={14} depth={2} o={during(t, b.leaf + 0.1, b.boxes)} grow={move(t, b.leaf + 0.1, 0.9, still)} path={ROWS[0]} pathO={enter(t, b.rootWord - 0.2, 0.5)} rootName={enter(t, b.rootWord, 0.4)} />
       <Term x={76} y={38} word="叶子" gloss="多数训练点是哪类，就判哪类" o={during(t, b.leafWord, b.boxes)} size={3.6} scale={pop(t, b.leafWord)} />
       {/* depth 3: rectangles */}
       <T x={76} y={22} size={3.2} weight={600} o={during(t, b.cutLine, b.grow)}>
@@ -639,7 +674,10 @@ function ChapterTwo({ t, b, still }: StageProps) {
           />
         </g>
       </Svg>
-      <T x={GC.x0} y={GC.y1 - 3.4} size={2.4} anchor="start" color={MUTED} o={chartO}>
+      <T x={GC.x0} y={GC.y1 - 3.4} size={2.4} anchor="start" color={MUTED} o={chartO * (1 - enter(t, b.giniWord, 0.3))}>
+        切完两边还有多杂
+      </T>
+      <T x={GC.x0} y={GC.y1 - 3.4} size={2.4} anchor="start" color={MUTED} o={chartO * enter(t, b.giniWord, 0.3)}>
         切完两边的加权基尼不纯度
       </T>
       {[0.4, 0.5].map((v) => (
@@ -657,7 +695,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
         — 横着切（看 x₂）
       </T>
       <T x={gcx(sweepT(minI)) + 2} y={gcy(GINI_X1[minI]) + 3} size={2.8} weight={600} color={GINI_C} anchor="start" o={chartO * enter(t, b.purest, 0.3)}>
-        最纯
+        最不杂
       </T>
       <Term x={75} y={8.5} word="基尼不纯度" o={during(t, b.giniWord, b.greedy)} scale={pop(t, b.giniWord)} size={3.4} />
       {/* the two ends of the Gini scale */}
@@ -666,6 +704,9 @@ function ChapterTwo({ t, b, still }: StageProps) {
       </T>
       <T x={86} y={49} size={2.8} o={during(t, b.half, b.root)}>
         各占一半：<span className="tabular">0.5</span>
+      </T>
+      <T x={75} y={53.5} size={2.6} color={MUTED} o={during(t, b.weighted, b.root)}>
+        两边合算：点多的一边更重
       </T>
       {/* the root cut's numbers */}
       <T x={75} y={47.5} size={3.6} weight={600} o={during(t, b.from, b.greedy)} className="tabular">
@@ -676,7 +717,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
         </span>
       </T>
       <T x={75} y={52.5} size={2.4} color={MUTED} o={during(t, b.rootCut, b.greedy)} className="tabular">
-        第一刀：x₁ = {fv(ROOT.threshold)}
+        第一刀：x₁ ≤ t，t ≈ {fv(ROOT.threshold)}
       </T>
       <T x={76} y={16} size={3} weight={600} o={during(t, b.each, b.greedyWord - 0.2)}>
         两边各自再挑一刀
@@ -718,10 +759,10 @@ const MINI = [14, 38, 62, 86]
 function ChapterThree({ t, b, still }: StageProps) {
   if (t < b.deeper - 0.6 || t > b.forestWord + 0.6) return null
   // depth: 3 → 10 while 越碎; back to 4; then 10
-  const grow = move(t, b.deeper + 0.2, b.finer + 0.9 - b.deeper, still)
+  const grow = move(t, b.deeper + 0.2, Math.max(0.6, b.finer - b.deeper - 0.2), still)
   let depth = lerp(3, PURE, grow)
-  if (t >= b.four) depth = lerp(PURE, D4, move(t, b.four, 0.6, still))
-  if (t >= b.d10) depth = lerp(D4, PURE, move(t, b.d10, 0.6, still))
+  if (t >= b.four - 0.9) depth = lerp(PURE, D4, move(t, b.four - 0.9, 0.6, still))
+  if (t >= b.d10 - 0.9) depth = lerp(D4, PURE, move(t, b.d10 - 0.9, 0.6, still))
   const di = Math.max(1, Math.round(depth))
   const shown = Math.max(1, Math.min(MAX_DEPTH, depth))
   const split = move(t, b.unstable + 0.2, 1.0, still)
@@ -737,7 +778,7 @@ function ChapterThree({ t, b, still }: StageProps) {
   const cx = lerp(zx, LEFT.cx, push)
   const cy = lerp(zy, LEFT.cy - 2, push)
   const ringsO = during(t, b.noise, b.unstable + 0.3)
-  const curveUpto = t < b.four ? shown : MAX_DEPTH
+  const curveUpto = t < b.four - 0.9 ? shown : MAX_DEPTH
   const tr = TRAIN_CURVE
   const te = TEST_CURVE
   return (
@@ -828,15 +869,18 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={LEFT.cx} y={53} size={2.6} color={FLIP_C} weight={600} o={discO * during(t, b.noise, b.unstable)} className="tabular">
         圈出来的 {FLIPPED.length} 个点：类别是随机翻过的
       </T>
+      <T x={76} y={52.5} size={2.8} weight={600} o={chartO * during(t, b.overfit, b.unstable - 0.3)} scale={pop(t, b.overfit)}>
+        过拟合：更贴训练点，新点反而更差
+      </T>
       {/* the redrawn trees' test accuracy */}
-      <Term x={50} y={9} word="不稳" gloss="重抽一份训练集，再切一棵" o={during(t, b.unstableWord, b.ensemble + 0.2)} size={3.4} />
+      <Term x={50} y={9} word="不稳" gloss="训练集重抽一份，切出的树就可能变" o={during(t, b.unstableWord, b.ensemble + 0.2)} size={3.4} />
       {MINI.map((cx, j) => (
         <T key={j} x={cx} y={41} size={3} weight={600} color={TEST_C} o={during(t, b.jump - 0.3 + j * 0.25, b.ensemble + 0.6)} className="tabular">
           {fAccWhole(BOOT_ACC[BOOT_SHOWN[j]])}
         </T>
       ))}
       <T x={50} y={48} size={2.8} o={during(t, b.jump + 0.8, b.ensemble + 0.6)} className="tabular">
-        抽了 {BOOT_TRIES} 次，切到底的树测试准确率：{fAccWhole(FILM_NUMBERS.bootLow)} 到 {fAccWhole(FILM_NUMBERS.bootHigh)}
+        重抽 {BOOT_TRIES} 次，各切一棵到底的树，测试准确率：{fAccWhole(FILM_NUMBERS.bootLow)} 到 {fAccWhole(FILM_NUMBERS.bootHigh)}
       </T>
     </>
   )
@@ -877,12 +921,18 @@ function ChapterFour({ t, b, still }: StageProps) {
         </DiscFrame>
         {/* 还差多少: twelve training points, class minus the boosted sum so far */}
         <g opacity={barsO}>
-          <path d="M59 29H93" stroke={MUTED} strokeWidth={0.2} />
+          <path d="M59 30.5H93" stroke={MUTED} strokeWidth={0.2} />
           {BAR_PTS.map((i, j) => {
             const off = PTS[i].y - boostedAt(i, k)
             const x = 61 + j * 2.8
-            return <path key={j} d={`M${fx(x)} 29V${fx(29 - off * 14)}`} stroke={off >= 0 ? C1 : C0} strokeWidth={1.5} strokeLinecap="butt" />
+            return <path key={j} d={`M${fx(x)} 30.5V${fx(30.5 - off * 12)}`} stroke={off >= 0 ? C1 : C0} strokeWidth={1.5} strokeLinecap="butt" />
           })}
+        </g>
+        {/* the twelve points the bars belong to: ringed on the disc */}
+        <g opacity={barsO * bigO}>
+          {BAR_PTS.map((i, j) => (
+            <circle key={j} cx={fx(X(LEFT, PTS[i].x1))} cy={fx(Y(LEFT, PTS[i].x2))} r={1.2} stroke={FG} strokeWidth={0.25} />
+          ))}
         </g>
       </Svg>
       <Term x={50} y={8.5} word="集成" gloss="把很多棵树合起来用" o={during(t, b.ensWord, b.forestWord - 0.2)} scale={pop(t, b.ensWord)} size={3.6} />
@@ -894,45 +944,57 @@ function ChapterFour({ t, b, still }: StageProps) {
         每棵：一份重抽的数据（淡掉的点这一份没抽到）
       </T>
       <T x={50} y={54} size={2.6} o={during(t, b.randomFeat, b.voteWord)}>
-        每一刀：只从随机挑出的 {FOREST.mtry} 个特征里选
+        本课每一刀：只从随机挑的 {FOREST.mtry} 个特征里选
       </T>
       {/* the vote */}
-      <T x={75} y={13} size={3.4} weight={600} o={during(t, b.voteWord + 0.4, b.boostWord - 0.2)}>
+      <T x={75} y={13} size={3.4} weight={600} o={during(t, b.voteWord + 0.4, b.boost - 0.1, 0.45, 0.3)}>
         {FOREST.maxTrees} 棵树投票
       </T>
-      <T x={75} y={19} size={2.6} color={MUTED} o={during(t, b.cancel, b.boostWord - 0.2)}>
-        各自乱切的地方，抵掉一部分
+      <T x={75} y={19} size={2.6} color={MUTED} o={during(t, b.cancel, b.boost - 0.1, 0.45, 0.3)}>
+        各棵错的地方不太一样，就能抵掉一部分
       </T>
-      <T x={75} y={30} size={2.6} color={MUTED} o={during(t, b.n200, b.boostWord - 0.2)}>
+      <T x={75} y={30} size={2.6} color={MUTED} o={during(t, b.n200, b.boost - 0.1, 0.45, 0.3)}>
         没见过的测试点上
       </T>
-      <T x={75} y={36} size={3.6} weight={600} color={GOOD_C} o={during(t, b.p87, b.boostWord - 0.2)} className="tabular" scale={pop(t, b.p87)}>
+      <T x={75} y={36} size={3.6} weight={600} color={GOOD_C} o={during(t, b.p87, b.boost - 0.1, 0.45, 0.3)} className="tabular" scale={pop(t, b.p87)}>
         {FOREST.maxTrees} 棵投票：{fAccWhole(FILM_NUMBERS.forestTest)}
       </T>
-      <T x={75} y={42.5} size={3} weight={600} color={MUTED} o={during(t, b.single, b.boostWord - 0.2)} className="tabular">
+      <T x={75} y={42.5} size={3} weight={600} color={MUTED} o={during(t, b.single, b.boost - 0.1, 0.45, 0.3)} className="tabular">
         单独一棵：{fAccWhole(FILM_NUMBERS.deepTreeTest)}
       </T>
-      <T x={75} y={48} size={2.4} color={MUTED} o={during(t, b.n200, b.boostWord - 0.2)}>
-        都切到底
+      <T x={75} y={48} size={2.4} color={MUTED} o={during(t, b.n200, b.boost - 0.1, 0.45, 0.3)}>
+        都切到底（「一棵树」模式，深度 {MAX_DEPTH}）
       </T>
       {/* boosting */}
       <Term x={76} y={8.5} word="梯度提升" gloss="一棵接一棵，补上还差的" o={during(t, b.boostWord, b.study - 0.2)} scale={pop(t, b.boostWord)} size={3.4} />
       <T x={LEFT.cx} y={53} size={2.6} color={MUTED} o={bigO * enter(t, b.boostWord, 0.3)} className="tabular">
-        {k === 0 ? "还没有树：每处都先猜类别的平均" : `深度 ${BOOST_DEPTH} 的树，加到第 ${k} 棵`}
+        {k === 0 ? "还没有树：每处的分数先取类别的平均" : `深度 ${BOOST_DEPTH} 的树，加到第 ${k} 棵后的分数`}
       </T>
-      <T x={76} y={16.5} size={2.8} weight={600} o={barsO * enter(t, b.stillOff - 0.2, 0.4)}>
-        还差多少 = 类别 − 当前预测
+      <T x={76} y={17} size={2.8} weight={600} o={barsO * enter(t, b.stillOff - 0.2, 0.4)}>
+        还差多少 = 类别 − 分数
       </T>
-      <T x={76} y={41.5} size={2.4} color={MUTED} o={barsO} className="tabular">
-        12 个训练点，加了 {k} 棵树以后
+      <T x={76} y={21} size={2.4} color={MUTED} o={barsO * enter(t, b.stillOff + 0.3, 0.4)} className="tabular">
+        例：类别 1，分数 0.8，还差 0.2
       </T>
-      <T x={76} y={46.5} size={2.8} weight={600} o={during(t, b.shrink, b.study - 0.2)} className="tabular">
-        新预测 = 旧预测 + {BOOST.learningRate} × 新树
+      <T x={76} y={39.5} size={2.2} color={MUTED} o={barsO * enter(t, b.stillOff + 0.5, 0.4)}>
+        柱向上：分数还偏低；向下：偏高
       </T>
-      <T x={76} y={51.5} size={2.6} color={MUTED} o={during(t, b.against, b.gdStep - 0.1, 0.45, 0.3)}>
+      <T x={76} y={42.5} size={2.4} color={MUTED} o={barsO}>
+        示例：12 个未翻标签的训练点
+      </T>
+      <T x={76} y={45.5} size={2.4} color={MUTED} o={barsO} className="tabular">
+        （左图圈出），加了 {k} 棵树以后
+      </T>
+      <T x={76} y={49} size={2.4} weight={600} o={during(t, b.shrink, b.study - 0.2)} className="tabular">
+        新分数 = 旧分数 + {BOOST.learningRate} × 新树的修正值
+      </T>
+      <T x={76} y={52.5} size={2.4} color={MUTED} o={during(t, b.mse, b.against, 0.45, 0.3)}>
+        均方误差：还差多少的平方，取平均
+      </T>
+      <T x={76} y={52.5} size={2.4} color={MUTED} o={during(t, b.against, b.gdStep - 0.1, 0.45, 0.3)}>
         还差多少：均方误差下降最快的方向
       </T>
-      <T x={76} y={51.5} size={2.8} weight={600} color={GINI_C} o={during(t, b.gdStep, b.study - 0.2)} scale={pop(t, b.gdStep)}>
+      <T x={76} y={52.5} size={2.8} weight={600} color={GINI_C} o={during(t, b.gdStep, b.study - 0.2)} scale={pop(t, b.gdStep)}>
         每加一棵 ≈ 梯度下降走一小步
       </T>
     </>
@@ -951,13 +1013,17 @@ function bootstrapTimesOf(k: number) {
 }
 
 // ── 5 表格上为什么常常是树赢 ──────────────────────────────────────────────────
-const SL = { x0: 40, x1: 94, y0: 46, y1: 20 }
+const SL = { x0: 40, x1: 94, y0: 43, y1: 19 }
 const slx = (x1: number) => SL.x0 + ((x1 + 1) / 2) * (SL.x1 - SL.x0)
 const sly = (v: number) => SL.y0 - v * (SL.y0 - SL.y1)
-function slicePath(vals: number[], p: number) {
+/** The slice as a path; `steps` draws it as held values (a staircase) instead of joining the sampled points. */
+function slicePath(vals: number[], p: number, steps = false) {
   const n = Math.floor(clamp01(p) * SLICE_N)
   let d = ""
-  for (let i = 0; i <= n; i++) d += `${d ? "L" : "M"}${fx(slx(sliceX(i)))} ${fx(sly(vals[i]))}`
+  for (let i = 0; i <= n; i++) {
+    if (steps && i > 0) d += `L${fx(slx(sliceX(i)))} ${fx(sly(vals[i - 1]))}`
+    d += `${d ? "L" : "M"}${fx(slx(sliceX(i)))} ${fx(sly(vals[i]))}`
+  }
   return d
 }
 const SMALL: Disc = { cx: 18, cy: 33, r: 13 }
@@ -997,20 +1063,20 @@ function ChapterFive({ t, b, still }: StageProps) {
         神经网络
       </T>
       <T x={50} y={52} size={2.6} o={cardO * enter(t, b.tuned, 0.4)}>
-        给神经网络换很多组设置，差距还在
+        各模型按验证集挑好设置，差距还在
       </T>
       {/* the three explanations, named once, then one by one */}
       <T x={50} y={13} size={3.2} weight={600} o={listO}>
         论文从实验给的三条解释
       </T>
-      {["一　规律常常不平滑", "二　表格里常有没用的列", "三　每一列各有意思"].map((line, i) => (
+      {["一　有些规律会突然跳变", "二　表格里常有没用的列", "三　各列各有含义"].map((line, i) => (
         <T key={i} x={34} y={24 + i * 7} size={3} anchor="start" o={listO * enter(t, b.three + 0.3 + i * 0.35, 0.4)}>
           {line}
         </T>
       ))}
       {/* 1: smooth vs not */}
       <T x={50} y={9} size={3} weight={600} o={sliceO}>
-        一：规律常常不平滑
+        一：有些规律会突然跳变
       </T>
       <Svg>
         <DiscFrame d={SMALL} o={sliceO} id="c5" pointR={0.3}>
@@ -1020,31 +1086,31 @@ function ChapterFive({ t, b, still }: StageProps) {
         <g opacity={sliceO}>
           <path d={`M${SL.x0} ${SL.y1 - 1}V${SL.y0}H${SL.x1}`} stroke="var(--border)" strokeWidth={0.2} />
           <path d={slicePath(SLICE_SMOOTH, move(t, b.smoothWord - 0.3, 1.4, still))} stroke={MUTED} strokeWidth={0.4} strokeDasharray="1 0.7" />
-          <path d={slicePath(SLICE_RULE, move(t, b.notSmooth - 0.2, 1.2, still))} stroke={FAINT} strokeWidth={0.9} />
-          <path d={slicePath(SLICE_FOREST, move(t, b.stairs - 0.3, 1.2, still))} stroke={C1} strokeWidth={0.45} />
+          <path d={slicePath(SLICE_RULE, move(t, b.notSmooth - 0.2, 1.2, still), true)} stroke={FAINT} strokeWidth={0.9} />
+          <path d={slicePath(SLICE_FOREST, move(t, b.stairs - 0.3, 1.2, still), true)} stroke={C1} strokeWidth={0.45} />
         </g>
       </Svg>
       <T x={SL.x0} y={SL.y1 - 4} size={2.4} anchor="start" color={MUTED} o={sliceO} className="tabular">
-        沿 x₂ = {SLICE_Y} 这条虚线走：判成类别 1 的程度
+        沿 x₂ = {SLICE_Y} 这条虚线走（纵轴 0 到 1）
       </T>
       <T x={SL.x1} y={SL.y0 + 2.6} size={2.4} anchor="end" color={MUTED} font="var" o={sliceO}>
         x₁ →
       </T>
-      <T x={SL.x0} y={52} size={2.4} anchor="start" color={MUTED} weight={600} o={sliceO * enter(t, b.smoothWord, 0.4)}>
-        - - 平滑（示意）
+      <T x={SL.x0} y={49.5} size={2.3} anchor="start" color={MUTED} weight={600} o={sliceO * enter(t, b.smoothWord, 0.4)}>
+        - - 平滑形状（示意）
       </T>
-      <T x={SL.x0 + 22} y={52} size={2.4} anchor="start" color={FAINT} weight={600} o={sliceO * enter(t, b.notSmooth, 0.4)}>
-        ━ 规律本身
+      <T x={SL.x0 + 27} y={49.5} size={2.3} anchor="start" color={FAINT} weight={600} o={sliceO * enter(t, b.notSmooth, 0.4)}>
+        ━ 原规则的类别（0 或 1）
       </T>
-      <T x={SL.x0 + 39} y={52} size={2.4} anchor="start" color={C1} weight={600} o={sliceO * enter(t, b.stairs, 0.4)}>
-        ━ 森林：台阶
+      <T x={SL.x0} y={53.5} size={2.3} anchor="start" color={C1} weight={600} o={sliceO * enter(t, b.stairs, 0.4)}>
+        ━ 森林投类别 1 的票份额
       </T>
       {/* 2: useless columns; 3: along the columns */}
       <T x={50} y={9} size={3} weight={600} o={useO}>
         二：表格里常有没用的列
       </T>
       <T x={50} y={9} size={3} weight={600} o={colO}>
-        三：每一列各有意思
+        三：各列各有含义
       </T>
       <Svg>
         <g opacity={tableO}>
@@ -1082,20 +1148,23 @@ function ChapterFive({ t, b, still }: StageProps) {
         )
       })}
       <T x={tx(2) + tw - 2} y={ty(7) + 0.6} size={2.4} color={MUTED} o={useO * enter(t, b.uselessWord, 0.4)}>
-        x₃、x₄：随机数，和类别无关
+        示意：x₃、x₄ 是随机数，和类别无关
       </T>
       {/* the right column: what the tree does, what the paper saw */}
       <T x={79} y={20} size={2.8} weight={600} color={GINI_C} o={useO * enter(t, b.picks, 0.4)}>
-        树：这一刀挑 x₁
+        树：这一刀只用 x₁
       </T>
-      <T x={79} y={25} size={2.4} color={MUTED} o={useO * enter(t, b.picks + 0.4, 0.4)}>
-        每一刀只用最有用的那一列
+      <T x={79} y={24.5} size={2.4} color={MUTED} o={useO * enter(t, b.picks + 0.4, 0.4)}>
+        每刀只用一个特征，
       </T>
-      <T x={79} y={35} size={2.6} o={useO * enter(t, b.basic, 0.4)}>
+      <T x={79} y={28.5} size={2.4} color={MUTED} o={useO * enter(t, b.picks + 0.6, 0.4)}>
+        挑训练点上得分好的
+      </T>
+      <T x={79} y={35} size={2.6} o={useO * enter(t, b.basic - 0.4, 0.4)}>
         论文的实验：加进没用的列，
       </T>
-      <T x={79} y={40} size={2.8} weight={600} o={useO * enter(t, b.hurts, 0.4)}>
-        最基本的那种神经网络
+      <T x={79} y={40} size={2.8} weight={600} o={useO * enter(t, b.basic, 0.4)}>
+        全连接网络
       </T>
       <T x={79} y={45} size={2.8} weight={600} o={useO * enter(t, b.hurts, 0.4)}>
         掉得更多
@@ -1104,7 +1173,7 @@ function ChapterFive({ t, b, still }: StageProps) {
         树：每问只看一列
       </T>
       <T x={78} y={33.5} size={2.6} o={colO * enter(t, b.mix - 0.4, 0.4)}>
-        那种网络的第一步：
+        全连接网络的第一步：
       </T>
       <T x={78} y={39} size={2.8} weight={600} font="var" o={colO * enter(t, b.mix, 0.4)}>
         w₁x₁ + w₂x₂
@@ -1113,22 +1182,25 @@ function ChapterFive({ t, b, still }: StageProps) {
         + w₃x₃ + w₄x₄
       </T>
       <T x={78} y={49} size={2.4} color={MUTED} o={colO * enter(t, b.mix + 0.4, 0.4)}>
-        各列加权混在一起
+        各列各乘一个数，再相加
       </T>
       <T x={tx(2) + tw / 2} y={ty(7) + 0.6} size={2.4} color={MUTED} o={colO * enter(t, b.meaning, 0.4)}>
-        比如年龄、收入、次数，各是各的量
+        比如年龄、收入：各有各的含义
       </T>
       {/* the conditions */}
       <T x={50} y={13} size={3.2} weight={600} o={caveatO * enter(t, b.medium, 0.4)}>
         结论的条件：中等大小的数据
       </T>
       <T x={50} y={22} size={2.8} o={caveatO * enter(t, b.shrinks, 0.4)}>
-        数据更大时：论文看到差距在缩小
+        论文的大数据子集：差距多半看起来在缩小
       </T>
-      <T x={50} y={29.5} size={2.8} o={caveatO * enter(t, b.similar, 0.4)} className="tabular">
-        2023 年另一项研究：很多数据上两边差不多
+      <T x={50} y={29.5} size={2.8} o={caveatO * enter(t, b.similar - 1.2, 0.4)}>
+        另一项研究（梯度提升树对神经网络）：
       </T>
-      <T x={50} y={40} size={3.6} weight={600} color={FLIP_C} o={caveatO * enter(t, b.debate, 0.4)} scale={pop(t, b.debate)}>
+      <T x={50} y={33.5} size={2.8} o={caveatO * enter(t, b.similar, 0.4)}>
+        很多数据上两边差不多
+      </T>
+      <T x={50} y={42} size={3.6} weight={600} color={FLIP_C} o={caveatO * enter(t, b.debate, 0.4)} scale={pop(t, b.debate)}>
         还在争论
       </T>
     </>
@@ -1155,29 +1227,32 @@ function ChapterSix({ t, b }: StageProps) {
       <T x={8.6} y={15} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.pick - 0.3, 0.4)}>
         选：一棵树 / 随机森林 / 梯度提升
       </T>
-      <T x={8.6} y={19.5} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.drag - 0.2, 0.4)}>
-        拖：深度、树的棵数
+      <T x={8.6} y={19} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.drag - 0.2, 0.4)}>
+        先拖「深度」；
       </T>
-      <T x={8.6} y={25} size={2.6} anchor="start" weight={600} o={card * enter(t, b.watchTrain - 0.2, 0.4)}>
+      <T x={8.6} y={23} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.pick, 0.4)}>
+        选了森林或提升，再拖「树的棵数」
+      </T>
+      <T x={8.6} y={28.5} size={2.6} anchor="start" weight={600} o={card * enter(t, b.watchTrain - 0.2, 0.4)}>
         盯住：<span style={{ color: TRAIN_C }}>训练准确率</span>
         <span style={{ opacity: enter(t, b.watchTest - 0.1, 0.4) }}>
           、<span style={{ color: TEST_C }}>测试准确率</span>
         </span>
       </T>
-      <T x={8.6} y={29.5} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.apart, 0.4)}>
+      <T x={8.6} y={32.5} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.apart, 0.4)}>
         看它们什么时候分开
       </T>
-      <T x={5} y={38} size={2.8} anchor="start" weight={600} o={card * enter(t, b.exp2 - 0.2, 0.4)}>
+      <T x={5} y={39} size={2.8} anchor="start" weight={600} o={card * enter(t, b.exp2 - 0.2, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           2
         </span>
         把数据转一个角度
       </T>
-      <T x={8.6} y={43} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.turn - 0.2, 0.4)}>
-        同一份数据绕圆心转过去，
+      <T x={8.6} y={44} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.turn - 0.2, 0.4)}>
+        拖「转的角度」，
       </T>
-      <T x={8.6} y={47.5} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.turn + 0.4, 0.4)}>
-        看测试准确率怎么变
+      <T x={8.6} y={48} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.turn + 0.4, 0.4)}>
+        比较「测试准确率」和「没转时」
       </T>
     </>
   )

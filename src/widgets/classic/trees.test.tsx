@@ -46,6 +46,7 @@ import {
   forestAt,
   forestCurve,
   gini,
+  grownDepth,
   leavesAt,
   leftOutShare,
   predict,
@@ -316,5 +317,29 @@ describe("what the experiments draw and read", () => {
     expect(makeData(5, 11)).toEqual(makeData(5, 11))
     expect(rng(1).next()).toBe(rng(1).next())
     expect(leafCount(treeAt(), MAX_DEPTH)).toBe(41)
+  })
+})
+
+describe("numbers the revised text quotes", () => {
+  it("a forest does not gain with every tree: 10 → 11 trees dips, 200 is higher; the grown depth is below the slider's cap", () => {
+    expect(treesValue("forestFewTest")).toBe("86.2%")
+    expect(treesValue("forestNextTest")).toBe("86.0%")
+    expect(treesValue("forestManyTest")).toBe("87.3%")
+    expect(acc(forest(FOREST_FEW + 1))).toBeLessThan(acc(forest(FOREST_FEW)))
+    expect(grownDepth()).toBe(10)
+    expect(grownDepth()).toBeLessThan(MAX_DEPTH)
+  })
+
+  it("boosting's best test reading over 1–200 trees: depth 3 above depth 8 above depth 1", () => {
+    expect([treesValue("boostPeak3"), treesValue("boostPeak8"), treesValue("boostPeak1")]).toEqual(["87.3%", "82.4%", "80.7%"])
+  })
+
+  it("the plane's tint keeps the class of the real share (0.485 is class 0 even though it rounds to 0.5)", () => {
+    const q = (v: number) => {
+      const r = Math.round(v * 20) / 20
+      return v < 0.5 ? Math.min(r, 0.475) : Math.max(r, 0.5)
+    }
+    expect(q(0.485)).toBeLessThan(0.5)
+    expect(q(0.5)).toBe(0.5)
   })
 })

@@ -242,14 +242,14 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "舍入误差", en: "Round-off error", text: "计算机的数只有有限位（双精度约 15 到 17 位有效数字）带来的误差。挪 h 估导数时，h 太小，两次的损失只差在最后几位，相减再除以 h 会把它放大。", lesson: "training/autograd" },
   // ---- end training/autograd ----
   // ---- 1.3 不一定要神经网络（classic）· trees ----
-  { term: "表格数据", en: "Tabular data", text: "一张表：每一排是一个样本，每一列是一个特征（比如年龄、收入这类各有意思的量），其中一列是要预测的目标。", lesson: "classic/trees" },
-  { term: "决策树", en: "Decision tree", text: "由一串是非题组成的模型：每个节点只看一个特征，问它是否小于某个数，按回答往左或往右，直到落进一片叶子。每一刀都横平竖直，所以它把特征空间切成一块块矩形，每块给一个答案。切口是一刀刀贪心挑出来的，不保证整棵树最好。", lesson: "classic/trees" },
+  { term: "表格数据", en: "Tabular data", text: "一张表：每一排是一条记录，每一列记一种信息（比如年龄、收入）。做预测时，先指定要预测的目标列，其余的列是输入特征；本课的表是前两列输入、最后一列类别。", lesson: "classic/trees" },
+  { term: "决策树", en: "Decision tree", text: "由一串是非题组成的模型。本课的树每个节点拿一个特征和一个数比（小于等于往左，大于往右），直到落进一片叶子；两个特征画成横纵坐标时，每一刀都横平竖直，平面被切成一块块矩形，每块给一个答案。常用的 CART 一刀刀贪心挑切口，不保证整棵树最好；也有用多列组合斜着切的树。", lesson: "classic/trees" },
   { term: "叶子", en: "Leaf", text: "决策树最底下、不再往下问的节点。分类树的叶子判成它里面训练样本最多的那一类。", lesson: "classic/trees" },
-  { term: "基尼不纯度", en: "Gini impurity", text: "量一组样本混得有多杂的数：Σ p(1 − p)，p 是各类所占的比例。全是同一类时是 0，两类各占一半时最大（0.5）。决策树挑让两边加权后不纯度最小的那一刀。", lesson: "classic/trees" },
-  { term: "树的深度", en: "Tree depth", text: "决策树从树根到最远的一片叶子，最多要问几次。越深切得越碎、训练集上越准，太深可能把训练集里的噪声也背下来。", lesson: "classic/trees" },
+  { term: "基尼不纯度", en: "Gini impurity", text: "量一组样本混得有多杂的数：Σ p_k(1 − p_k)，p_k 是第 k 类所占的比例。全是同一类时是 0，两类各占一半时最大（0.5）。决策树挑让两边按点数加权后不纯度最小的那一刀。", lesson: "classic/trees" },
+  { term: "树的深度", en: "Tree depth", text: "决策树从树根到最远的一片叶子，最多要问几次；实验里的深度滑块是「最多问几次」的上限，树可以提前停。越深切得越碎，训练集上通常越贴，太深可能把训练集里的噪声也背下来。", lesson: "classic/trees" },
   { term: "集成", en: "Ensemble", text: "把很多个模型合起来用，比如让很多棵树投票（随机森林），或者一棵接一棵地补（梯度提升）。", lesson: "classic/trees" },
-  { term: "随机森林", en: "Random forest", text: "很多棵决策树投票的集成。每棵树用一份自助样本，每一刀只从随机挑出的几个特征里选，树长到底、不剪枝。两种随机让树和树不一样，投票时方差变小；树越来越多时误差趋向一个极限，加树不会让它更过拟合。", lesson: "classic/trees" },
-  { term: "自助样本", en: "Bootstrap sample", text: "从 n 个样本里有放回地抽 n 次得到的一份数据。有的样本被抽到好几次，n 大时约三分之一（约 1/e ≈ 36.8%）一次也没抽到。", lesson: "classic/trees" },
-  { term: "梯度提升", en: "Gradient boosting", text: "一棵接一棵加树的集成：每棵新树去拟合损失对当前预测的负梯度（用均方误差时就是「还差多少」），乘一个学习率再加上去，像在预测值上做梯度下降。树太多也可能过拟合。", lesson: "classic/trees" },
+  { term: "随机森林", en: "Random forest", text: "很多棵决策树合起来的集成，各棵树各用一份随机的数据、每一刀只看随机挑出的特征，最后投票（有的库平均概率）。Breiman 2001 的做法是自助样本加每刀随机挑特征，树长到底。两种随机让树和树不一样，方差变小；固定训练集和生树办法、树越来越多时，误差趋向一个极限，所以加树不会让它更过拟合，但有限棵数时测试分数仍会上下浮动。", lesson: "classic/trees" },
+  { term: "自助样本", en: "Bootstrap sample", text: "从 n 个样本里有放回地抽 n 次得到的一份数据：抽一个，放回去，再抽。有的样本被抽到好几次，n 大时约三分之一（约 1/e ≈ 36.8%）一次也没抽到。", lesson: "classic/trees" },
+  { term: "梯度提升", en: "Gradient boosting", text: "一棵接一棵加树的集成：每棵新树去拟合所选损失对当前分数的负梯度，乘一个学习率再加上去。本课用均方误差，负梯度就是「还差多少」，像在分数上做梯度下降；别的损失（如分类的对数损失）要拟合的数不一样。树太多也可能过拟合。", lesson: "classic/trees" },
   // ---- end classic/trees ----
 ]

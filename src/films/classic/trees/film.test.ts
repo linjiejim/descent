@@ -18,14 +18,14 @@ const line = (id: string) => {
 }
 
 describe("决策树与集成 film: the numbers on screen are the lesson's", () => {
-  it("the first cut: x₁ at −0.05, Gini 0.49 → 0.40", () => {
+  it("the first cut: x₁ ≤ t with t ≈ −0.05, Gini 0.49 → 0.40", () => {
     expect(FILM_NUMBERS.rootFeature).toBe(0)
     expect(FILM_NUMBERS.rootX.toFixed(2)).toBe("-0.05")
     expect(FILM_NUMBERS.rootBefore.toFixed(2)).toBe("0.49")
     expect(FILM_NUMBERS.rootAfter.toFixed(2)).toBe("0.40")
-    expect(line("root").text).toContain("第一个特征负零点零五处")
+    expect(line("root").text).toContain("切点约在负零点零五")
     expect(line("root").text).toContain("从零点四九降到零点四零")
-    expect(line("root").caption).toContain("x₁ = −0.05")
+    expect(line("root").caption).toContain("约在 −0.05")
     expect(line("root").caption).toContain("从 0.49 降到 0.40")
   })
 
@@ -57,7 +57,7 @@ describe("决策树与集成 film: the numbers on screen are the lesson's", () =
       expect(a).toBeGreaterThanOrEqual(FILM_NUMBERS.bootLow)
       expect(a).toBeLessThanOrEqual(FILM_NUMBERS.bootHigh)
     }
-    expect(line("unstable").text).toContain("成绩也跟着跳")
+    expect(line("jumpy").text).toContain("百分之七十八到八十六之间跳")
   })
 
   it("the forest: 200 trees cut all the way down, 87%; one such tree 82%", () => {
@@ -66,7 +66,7 @@ describe("决策树与集成 film: the numbers on screen are the lesson's", () =
     expect(fAccWhole(FILM_NUMBERS.deepTreeTest)).toBe("82%")
     expect(treesValue("forestManyTest")).toBe("87.3%")
     expect(line("forestNum").text).toContain("两百棵切到底的树投票，测试点对百分之八十七")
-    expect(line("forestNum").text).toContain("单独一棵是百分之八十二")
+    expect(line("forestNum").text).toContain("单独一棵切到底的树是百分之八十二")
     expect(line("forestNum").caption).toContain("200 棵")
     expect(DEEP).toBeGreaterThanOrEqual(FILM_NUMBERS.pure)
     expect(FOREST.mtry).toBe(1)
@@ -75,7 +75,8 @@ describe("决策树与集成 film: the numbers on screen are the lesson's", () =
   it("the boosting the film grows is the lesson's: depth 3, its first 20 trees, learning rate 0.1", () => {
     expect(FILM_NUMBERS.boostFew).toBe(BOOST_FEW)
     expect(FILM_NUMBERS.learningRate).toBe(0.1)
-    expect(line("boost").text).toContain("乘一个小系数")
+    expect(line("boostStep").text).toContain("乘个小系数")
+    expect(line("boostStep").text.indexOf("均方误差")).toBeLessThan(line("boostStep").text.indexOf("还差多少"))
   })
 
   it("the study: 2022, 45 datasets of medium size, conditions said out loud", () => {
@@ -85,16 +86,17 @@ describe("决策树与集成 film: the numbers on screen are the lesson's", () =
     expect(line("caveat").text).toContain("中等大小数据上的结论")
     expect(line("caveat").text).toContain("还在争论")
     // the findings about useless columns and mixing columns are the basic networks', not every network's
-    expect(line("useless").text).toContain("最基本的那种神经网络")
-    expect(line("columns").text).toContain("那种神经网络")
+    expect(line("useless").text).toContain("全连接网络")
+    expect(line("columns").text).toContain("全连接网络")
   })
 
   it("leaves both predictions unanswered: no turned data, nothing on boosting with many trees", () => {
     for (const l of script.lines) {
       if (l.id !== "todo2") expect(l.text).not.toMatch(/转/)
-      expect(l.text).not.toMatch(/过拟合/)
+      // 过拟合 is named for the one tree (line "ten"); the boosting's fall with many trees is never said
+      if (l.id !== "ten") expect(l.text).not.toMatch(/过拟合/)
     }
-    for (const id of ["boost", "gd", "todo1", "watch"]) expect(line(id).text).not.toMatch(/掉|变差|下降得|越加越/)
+    for (const id of ["boost", "boostStep", "gd", "todo1", "watch"]) expect(line(id).text).not.toMatch(/掉|变差|下降得|越加越/)
     expect(line("todo2").text).not.toMatch(/变差|下降|掉/)
   })
 
