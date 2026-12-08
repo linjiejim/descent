@@ -10,14 +10,14 @@ import { OptNum } from "@/widgets/training/OptNumbers"
   explain="反向传播只负责把梯度算出来。拿到梯度以后，每个参数往哪挪、挪多少，是优化器的事，也就是这一节。"
 />
 
-片子里的关系：梯度下降是起点；**动量**补上前几步的梯度；**Adam** 按参数调步子；**AdamW** 把**权重衰减**在 Adam 里另做。下面两个实验：先回到[梯度下降](/learn/fit/gradient-descent)那条山谷，比三种走法（没有 AdamW）；再比权重衰减的两种放法。
+片子里的关系：梯度下降是起点；**动量**补上前几步的梯度；**Adam** 按参数调步子；**AdamW** 在 Adam 更新之外单独做**权重衰减**。下面两个实验：先回到[梯度下降](/learn/fit/gradient-descent)那条山谷，比三种走法（没有 AdamW）；再比 Adam 加 L2 正则化和 AdamW 的权重衰减。
 
 ## 同一条山谷，换一种走法
 
 图上每个点是一条直线：横轴斜率 w，纵轴截距 b。从起点 A 出发算 400 步。「稳定」指损失降到目标线 <OptNum k="bar" /> 以下，到第 400 步都留在线下。梯度下降用滑条上的固定学习率，最快要 <OptNum k="gdFastSteps" /> 步。切到动量或 Adam，虚线是同学习率的梯度下降。**动量系数**决定上一步的速度打几折。实验默认用下面预测题的设置，点右上角可重置。
 
 <Predict
-  question={<>梯度下降一节默认的学习率 <OptNum k="predLr" /> 走得慢，要 <OptNum k="predGd" /> 步才稳定。加上 <OptNum k="predBeta" /> 的动量系数：假如梯度始终不变，速度会攒到梯度的 <OptNum k="predFactor" /> 倍，<OptNum k="predLr" /> × <OptNum k="predFactor" /> = <OptNum k="predEff" />，比梯度下降的界线 <OptNum k="threshold" /> 还大。实际的梯度会变。会怎样？</>}
+  question={<>沿用梯度下降一节默认的学习率 <OptNum k="predLr" />，从 A 出发，不加动量要 <OptNum k="predGd" /> 步才稳定在本课的目标线以下。加上 <OptNum k="predBeta" /> 的动量系数：假如梯度始终不变，速度会攒到梯度的 <OptNum k="predFactor" /> 倍，<OptNum k="predLr" /> × <OptNum k="predFactor" /> = <OptNum k="predEff" />，比梯度下降的界线 <OptNum k="threshold" /> 还大。实际的梯度会变。会怎样？</>}
   options={[<>发散：相当于学习率 <OptNum k="predEff" />，越过了界线</>, "收敛，而且比不加动量快得多", "收敛，但比不加动量慢：来回晃把步数耗掉了", "和不加动量差不多：学习率这么小，速度攒不起来"]}
   answer={1}
   explain={<>「<OptNum k="predFactor" /> 倍」是恒定梯度算出的极限。这次的梯度会变号，不能照着乘。这一组从 A 出发，第 <OptNum k="predMom" /> 步起稳定在目标线以下，不加动量要 <OptNum k="predGd" /> 步。它确实冲过了头（第 <OptNum k="predMomFirst" /> 步第一次降到线下，又弹回去），但没有发散：加了动量，界线放宽到 <OptNum k="predLimit" />（见下面的细究）。</>}
@@ -71,19 +71,19 @@ Adam 由 Kingma 和 Ba 2014 年底提出（ICLR 2015 的会议论文）。论文
   explain={<>Adam 用每个参数自己近来的梯度大小去除，所以梯度大小差很远的参数，可以共用一个学习率。每一步的步子仍会变：正负梯度抵消时，步子可以很小。这不等于哪里都更快：在这条山谷上，固定论文推荐的两个系数，学习率在滑条上怎么选，最快也要 <OptNum k="adamFastSteps" /> 步，梯度下降最快 <OptNum k="gdFastSteps" /> 步。</>}
 />
 
-## 权重衰减放在哪
+## L2 正则化和权重衰减
 
-下面的梯度是构造的，一正一负，平均为零。学习率 <OptNum k="decayLr" /> 和衰减系数 <OptNum k="decayWd" /> 固定，滑条只改梯度大小。L2 是给损失加一项权重的平方惩罚，求导就得到加进梯度的衰减项。
+下面的梯度是构造的，一正一负，平均为零。学习率 <OptNum k="decayLr" /> 和衰减系数 <OptNum k="decayWd" /> 固定，滑条只改梯度大小。L2 正则化给损失加一项权重的平方惩罚，求导后，Adam 用加上这项惩罚的梯度更新；AdamW 则在梯度更新之外，直接按比例缩小权重。
 
 <DecayLab />
 
-比较 <OptNum k="decaySteps" /> 步后的权重。衰减加进梯度时，拖动滑条会改变终点。AdamW 的衰减每步乘 <OptNum k="decayShrink" />，终点显示到三位小数一直是 <OptNum k="bigW" />。
+比较 <OptNum k="decaySteps" /> 步后的权重。用 L2 正则化时，拖动滑条会改变终点。AdamW 的衰减每步乘 <OptNum k="decayShrink" />，终点显示到三位小数一直是 <OptNum k="bigW" />。
 
 <Deeper title="L2 正则化和权重衰减">
 
 把 $\tfrac{\lambda}{2}\lVert\theta\rVert^2$ 加进损失叫 **L2 正则化**，它的梯度是 $\lambda\theta$，也就是「加进梯度」的做法。用不带动量的梯度下降时，它和每步把参数乘上 $1-\eta\lambda$ 是同一回事。用 Adam 时，$\lambda\theta$ 进了 $m$ 和 $u$，跟着梯度一起被除。Loshchilov 和 Hutter 2017 年的论文（ICLR 2019）用固定预条件器做比较：历史梯度大的权重往往对应较大的除数，L2 的效果比单独衰减弱。实际 Adam 的预条件器每步都变，作者用这个比较解释现象。作者提出把衰减单独做，也就是 AdamW，每步先做 $\theta \leftarrow \theta - \eta\lambda\theta$。
 
-PyTorch 2.15 的 `Adam` 默认把非零的 `weight_decay` 加进梯度。把 `decoupled_weight_decay` 设成 `True` 就会改为单独衰减，和同样设置的 `AdamW` 一样。`AdamW` 的 `weight_decay` 默认是 0.01，`Adam` 默认是 0。课程引擎的 `AdamW` 和 `torch.optim.AdamW` 是同一个式子。后面训练小 GPT，引擎的训练器用 AdamW，只对二维的权重矩阵和向量表衰减 0.1，偏置和 LayerNorm 的参数不衰减，$\beta_1$、$\beta_2$ 取 0.9 和 0.99（引擎里 `AdamW` 类本身的 $\beta_2$ 默认是 0.999，实验二用的就是它）。同一组、同样学习率和衰减系数的参数，才共享衰减的因子 $1-\eta\lambda$；总的更新里还有梯度那一部分。
+PyTorch 2.15 的 `Adam` 默认把非零的 `weight_decay` 加进梯度。把 `decoupled_weight_decay` 设成 `True` 就会改为单独衰减，和同样设置的 `AdamW` 一样。`AdamW` 的 `weight_decay` 默认是 0.01，`Adam` 默认是 0。课程引擎的 `AdamW` 和 `torch.optim.AdamW` 是同一个式子。课程引擎的小 GPT 训练器用 AdamW，只对二维的权重矩阵和向量表做权重衰减，衰减系数取 0.1，偏置和[层归一化](/learn/training/deep-nets)的参数不衰减，$\beta_1$、$\beta_2$ 取 0.9 和 0.99（引擎里 `AdamW` 类本身的 $\beta_2$ 默认是 0.999，实验二用的就是它）。同一组、同样学习率和衰减系数的参数，才共享衰减的因子 $1-\eta\lambda$；总的更新里还有梯度那一部分。
 
 实验里的梯度是构造的：大小固定，正负交替，平均为零，但 Adam 自己的步子仍会让权重动：同样的梯度、关掉衰减，权重也会走到 0.98 附近；只单独乘 $0.999^{2000}$ 得 0.135，实际 AdamW 的终点 0.133，差的就是这部分。真实训练里梯度的大小一直在变，这个实验只说明衰减放在哪里会不会被除。
 
@@ -94,7 +94,7 @@ PyTorch 2.15 的 `Adam` 默认把非零的 `weight_decay` 加进梯度。把 `de
   options={["梯度大小 10 的", "梯度大小 0.1 的", "一样：衰减系数对每个权重都相同"]}
   answer={0}
   hints={["", <>把梯度大小拖到 <OptNum k="smallSigma" />，加进梯度的那条最后缩到 <OptNum k="smallL2" />，更靠近 0。</>, "衰减系数相同，但 Adam 的两种平均都用加过衰减项的梯度，除数也会随这串梯度改变。"]}
-  explain={<>加进梯度的衰减会跟着梯度一起被除。实验里梯度大小是 <OptNum k="bigSigma" /> 的权重，<OptNum k="decaySteps" /> 步后只从 1 缩到 <OptNum k="bigL2" />；AdamW 把衰减单独做，同样的步数缩到 <OptNum k="bigW" />，不随梯度大小变。这是这个构造实验的结果，不是对真实训练的排序。</>}
+  explain={<>L2 惩罚的梯度会和原来的梯度一起进 Adam 的两个平均，影响后续更新。实验里梯度大小是 <OptNum k="bigSigma" /> 的权重，<OptNum k="decaySteps" /> 步后只从 1 缩到 <OptNum k="bigL2" />；AdamW 把衰减单独做，同样的步数缩到 <OptNum k="bigW" />，不随梯度大小变。这是这个构造实验的结果，不是对真实训练的排序。</>}
 />
 
 ## 代价和失效方式
@@ -102,11 +102,11 @@ PyTorch 2.15 的 `Adam` 默认把非零的 `weight_decay` 加进梯度。把 `de
 - **动量系数选大了。** 有的设置会冲过谷底，来回晃很久，可能比不加动量还慢（第二关）。
 - **动量也会发散。** 这条碗形山谷上，动量系数 <OptNum k="predBeta" /> 时，学习率超过 <OptNum k="predLimit" /> 左右照样发散。
 - **Adam 不是哪里都更快。** 固定论文推荐的两个系数、在滑条上扫学习率，最快 <OptNum k="adamFastSteps" /> 步，比梯度下降的 <OptNum k="gdFastSteps" /> 步还多。
-- **衰减加进 Adam 的梯度。** 效果随梯度的历史大小变；想让同样设置的参数按同一比例衰减，用 AdamW。
+- **Adam 加 L2 正则化。** 惩罚的效果随梯度历史而变。AdamW 单独做权重衰减，同样设置的参数按同一个比例缩小。
 
 ## 小结
 
 - 优化器把梯度变成一步。梯度下降是「参数 ← 参数 − 学习率 × 梯度」，所有方向共用一个学习率。
 - 动量把上一步的速度打折、加上新的梯度：同号的叠加，变号的抵消一部分；系数选大了，有的设置会冲过头来回晃。
 - Adam 用梯度的平均除以近来梯度通常有多大，按参数调步子；它不是哪里都更快。
-- 衰减加进梯度，会影响 Adam 的两种平均。AdamW 单独做衰减，同组参数的衰减因子相同。
+- L2 惩罚的梯度会影响 Adam 的两种平均。AdamW 单独做权重衰减，同组参数的衰减因子相同。

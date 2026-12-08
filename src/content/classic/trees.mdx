@@ -4,10 +4,10 @@ import { TreesNum } from "@/widgets/classic/TreesNumbers"
 
 <Recall
   from="generalize/train-val-test"
-  question="模型在训练集上已经对了 99%。为什么还要拿一份训练时没用过的测试集再算一次？"
-  options={["训练集上的成绩偏乐观：参数就是照着这些数据调出来的", "测试集更大，算出来的数更精确", "训练集上算不出准确率"]}
+  question="模型在训练集上已经对了 99%。为什么最终成绩要用一份既没用来训练、也没用来挑设置的测试集来算？"
+  options={["训练和挑设置都可能让用过的那份数据上的成绩偏高", "测试集更大，算出来的数更精确", "训练集上算不出准确率"]}
   answer={0}
-  explain="参数是照着训练集调的，在训练集上的成绩会偏高。要知道模型在新数据上能对多少，只能拿它没见过的数据来量。第一个实验会同时报这两个数。"
+  explain="训练集用来调参数，验证集用来挑模型或设置，两份成绩都可能偏乐观。最后再用一份没参与这些决定的测试集评分。第一个实验会同时报训练和测试两个数。"
 />
 
 片子讲了**决策树**和两种**集成**。下面拖深度和棵数，看训练和测试准确率何时分开；再把数据转个角度。
@@ -29,7 +29,7 @@ import { TreesNum } from "@/widgets/classic/TreesNumbers"
 
 <EnsembleLab />
 
-在这份演示测试集上，一棵树深度 <TreesNum k="bestDepth" /> 时最高（<TreesNum k="bestTest" />）；深度放到 <TreesNum k="pureDepth" />，训练点全对，测试只剩 <TreesNum k="deepTest" />：这就是[过拟合](/learn/generalize/overfitting)。**随机森林**的树都切到底，<TreesNum k="forestMany" /> 棵投票对 <TreesNum k="forestManyTest" />。**梯度提升**（学习率 <TreesNum k="lr" />）在 1 到 <TreesNum k="boostMany" /> 棵里取最高测试读数：深度 3 是 <TreesNum k="boostPeak3" />，深度 8 是 <TreesNum k="boostPeak8" />，深度 1 只有 <TreesNum k="boostPeak1" />。在测试集上挑深度和棵数只是演示；真实训练用验证集挑，测试集留到最后。
+在这份演示测试集上，一棵树深度 <TreesNum k="bestDepth" /> 时最高（<TreesNum k="bestTest" />）；深度放到 <TreesNum k="pureDepth" />，训练点全对，测试只剩 <TreesNum k="deepTest" />：这就是[过拟合](/learn/generalize/overfitting)。**随机森林**的树都切到底，<TreesNum k="forestMany" /> 棵投票对 <TreesNum k="forestManyTest" />。**梯度提升**（学习率 <TreesNum k="lr" />）在 1 到 <TreesNum k="boostMany" /> 棵里取最高测试读数：深度 3 是 <TreesNum k="boostPeak3" />，深度 8 是 <TreesNum k="boostPeak8" />，深度 1 只有 <TreesNum k="boostPeak1" />。实验里的「测试集」其实当验证集用；要报最终成绩，得另留一份没用来挑设置的。
 
 <Deeper title="第一刀的细账：基尼不纯度">
 
@@ -43,7 +43,7 @@ $$
 
 这份数据的第一刀是 x₁ ≤ <TreesNum k="rootX" />（相邻两个值的中点，片子里的 −0.05 是它四舍五入）：<TreesNum k="nTrain" /> 个点里 <TreesNum k="rootN1" /> 个类别 1，不纯度 <TreesNum k="rootBefore" />；左边 <TreesNum k="rootLeftN" /> 个（<TreesNum k="rootLeft1" /> 个类别 1）是 <TreesNum k="rootLeftGini" />，右边 <TreesNum k="rootRightN" /> 个（<TreesNum k="rootRight1" /> 个）是 <TreesNum k="rootRightGini" />，加权后 <TreesNum k="rootAfter" />。
 
-两类时 $2p(1-p)$ 正好是把类别记成 0 和 1 后方差的两倍，所以按基尼挑出的一刀，也就是让两边离各自平均的平方和最小的那一刀。本课梯度提升里的回归树，用的就是这个平方和。
+两类时 $2p(1-p)$ 正好是把类别记成 0 和 1 后方差的两倍，所以按基尼挑出的一刀，也就是让两边离各自平均的平方和最小的那一刀。本课梯度提升用的是回归树：叶子输出落进它的训练点目标值的平均，切分让两边各点与各自平均的差的平方和最小。下面让树拟合残差，目标值就是每个点还差多少。
 
 </Deeper>
 
@@ -57,7 +57,7 @@ $$
 F_m(x)=F_{m-1}(x)+\nu\,h_m(x)
 $$
 
-$h_m(x)$ 是新树给出的修正值，ν 是学习率，本课取 <TreesNum k="lr" />，只加一点修正。分数不小于 0.5 就判成类别 1。因为是平方误差，这就是在分数上沿[梯度](/learn/math/chain-rule)的反方向走一小步，新树只能近似这个方向；分类常用的对数损失，要拟合的数不一样。学习率取小一点，通常要加更多棵树才能达到接近的拟合程度；树太多也可能过拟合，真实训练用验证集或交叉验证选棵数。
+$h_m(x)$ 是新树给出的修正值，ν 是学习率，本课取 <TreesNum k="lr" />，只加一点修正。分数不小于 0.5 就判成类别 1。因为是平方误差，这就是在分数上沿[梯度](/learn/math/chain-rule)的反方向走一小步，新树只能近似这个方向；如果改用[从数字到类别](/learn/generalize/classification)讲过的交叉熵损失（也叫对数损失），新树要拟合的数就不同。学习率取小一点，通常要加更多棵树才能达到接近的拟合程度；树太多也可能过拟合，真实训练用验证集或交叉验证选棵数。
 
 </Deeper>
 
@@ -86,7 +86,7 @@ $h_m(x)$ 是新树给出的修正值，ν 是学习率，本课取 <TreesNum k="
 
 <Deeper title="那项研究是怎么做的">
 
-Grinsztajn、Oyallon、Varoquaux 2022（NeurIPS 数据集与基准赛道）挑了 45 份表格数据：各列是不同性质的特征（去掉了图像、信号这类每列是同一种量的数据），训练集最多截到 1 万条。比的树模型是随机森林、梯度提升树和 XGBoost（一种梯度提升的实现），神经网络是多层感知机（MLP，下一章开始讲）、ResNet、FT-Transformer、SAINT。每个模型在每个随机搜索预算下，先按验证成绩选设置，再比测试成绩（分类用准确率，回归用 R²，按数据集归一化后分组汇总）。在这组模型和基准条件里，搜索次数增多以后，树的集成平均测试分数仍在前。
+Grinsztajn、Oyallon、Varoquaux 2022（NeurIPS 数据集与基准赛道）挑了 45 份表格数据：各列是不同性质的特征（去掉了图像、信号这类每列是同一种量的数据），训练集最多截到 1 万条。比的树模型是随机森林、梯度提升树和 XGBoost（一种梯度提升的实现），神经网络是多层感知机（MLP），就是一层层神经元相连的网络，见[为什么要非线性](/learn/neurons/nonlinearity)、ResNet、FT-Transformer、SAINT。每个模型在每个随机搜索预算下，先按验证成绩选设置，再比测试成绩（分类用准确率，回归用 R²，按数据集归一化后分组汇总）。在这组模型和基准条件里，搜索次数增多以后，树的集成平均测试分数仍在前。
 
 三条解释都来自对数据做变换的实验，结论只针对论文里参加比较的那些模型：
 
@@ -123,7 +123,7 @@ McElfresh 等 2023（NeurIPS 数据集与基准赛道）比了 19 种算法、17
   options={["训练集的另一份随机重抽，和前面的树互不相干", "每个训练点的类别减去当前分数", "只学前 20 棵判错的那些点"]}
   answer={1}
   hints={["那是随机森林的做法：每棵树各用一份重抽的数据，各切各的，最后投票。", "", "判对了的点，分数也未必正好等于类别（比如类别 1 的点只加到 0.8，还差 0.2），同样要拟合。新树拟合的是每个点「还差多少」这个数。"]}
-  explain={<>新树拟合「类别 − 当前分数」，再乘学习率 <TreesNum k="lr" /> 加上去。均方误差下，这个「还差多少」指向下降最快的方向，所以每加一棵树，像梯度下降走一小步；换成别的损失（比如分类常用的对数损失），要拟合的就不是这个数了。</>}
+  explain={<>新树拟合「类别 − 当前分数」，再乘学习率 <TreesNum k="lr" /> 加上去。均方误差下，这个「还差多少」指向下降最快的方向，所以每加一棵树，像梯度下降走一小步；换成交叉熵损失，新树仍然拟合负梯度，但它不能再直接用「类别 − 当前分数」来算。</>}
 />
 
 ## 代价和失效方式

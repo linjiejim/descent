@@ -7,7 +7,7 @@ import { AgNum } from "@/widgets/training/AgNumbers"
   question="梯度下降每走一步，要用到损失的什么？"
   options={["损失对每个参数的偏导，排在一起就是梯度", "损失最低点在哪里", "只要损失本身的大小：损失越大，步子越大"]}
   answer={0}
-  explain="每一步做「参数 ← 参数 − 学习率 × 梯度」。梯度是损失对每个参数的偏导排在一起，只说明脚下哪边最陡，不包含谷底在哪。"
+  explain="每一步做「参数 ← 参数 − 学习率 × 梯度」。梯度是损失对每个参数的偏导排在一起。梯度不为零时，它指向损失上升最快的方向，长度是沿这个方向的斜率。它只描述当前位置附近的变化，不包含谷底在哪。"
 />
 
 片子讲了机器怎么自己求[导数](/learn/math/derivatives)。**自动求导**有几种做法，这里讲反向模式。本课的引擎在**前向**时把计算记成**计算图**，每一小步顺手算好**局部导数**，再从损失**反向**乘回去。局部导数只看这一步：固定别的输入，只挪其中一个，量这一步的结果变多快。
@@ -29,7 +29,7 @@ import { AgNum } from "@/widgets/training/AgNumbers"
 
 <Deeper title="链式法则和这一次的细账">
 
-套在一起的函数求导，导数是每一层的导数相乘，这是[链式法则](/learn/math/chain-rule)。默认的 e² 写法里，从损失到 w 只有一条路：
+按[链式法则](/learn/math/chain-rule)，沿一条路把各步的局部导数相乘；同一个输入经几条路影响损失，就把各条路的乘积加起来。默认的 e² 写法里，从损失到 w 只有一条路：
 
 $$
 \frac{\partial L}{\partial w} = \frac{\partial L}{\partial e}\cdot\frac{\partial e}{\partial \hat y}\cdot\frac{\partial \hat y}{\partial z}\cdot\frac{\partial z}{\partial (wx)}\cdot\frac{\partial (wx)}{\partial w} = 2e \cdot 1 \cdot (1-\hat y^2) \cdot 1 \cdot x

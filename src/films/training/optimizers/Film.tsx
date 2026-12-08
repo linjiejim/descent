@@ -829,29 +829,29 @@ function ChapterFour({ t, b }: StageProps) {
       <T x={dx(0) + 4.5} y={dy(1) + 5} size={2.6} anchor="start" o={pull * all}>
         往零拉一点
       </T>
-      <Term x={76} y={15.5} word="权重衰减" gloss="每一步把参数往零拉一点" o={all * enter(t, b.wdWord, 0.5)} />
+      <Term x={76} y={15.5} word="权重衰减" gloss="每一步把权重按比例缩小" o={all * enter(t, b.wdWord, 0.5)} />
       {/* 做法一 */}
       <T x={RX} y={25.5} size={2.8} anchor="start" weight={600} color={L2_C} o={one(b.into - 0.2, b.adamw)}>
-        做法一：加进梯度里
+        L2 正则化：加进梯度里
       </T>
       <T x={RX} y={30} size={2.6} anchor="start" o={one(b.into + 0.3, b.adamw)}>
         梯度 ＋ 衰减系数 × <span style={{ fontStyle: "italic" }}>w</span>
       </T>
       <T x={RX} y={34.5} size={2.6} anchor="start" color={MUTED} o={one(b.oneThing - 0.2, b.wd3)}>
-        梯度下降里：和单独拉一下一样
+        梯度下降里：和单独缩权重一样
       </T>
       <T x={RX} y={34.5} size={2.6} anchor="start" o={one(b.divided - 0.2, b.adamw)}>
         Adam 里：跟着梯度一起被除
       </T>
       <T x={RX} y={39} size={2.6} anchor="start" color={MUTED} o={one(b.weaker - 0.2, b.adamw)}>
-        后面的实验里：梯度大，这一拉弱
+        后面的实验里：梯度大，L2 的拉力弱
       </T>
       <T x={RX} y={43.5} size={2.4} anchor="start" color={MUTED} o={one(b.into + 0.6, b.adamw)}>
         （L2：损失里加一项权重的平方）
       </T>
       {/* 做法二: AdamW */}
       <T x={RX} y={25.5} size={2.8} anchor="start" weight={600} color={W_C} o={one(b.adamwWord - 0.1, b.todo1)}>
-        做法二：单独做（AdamW）
+        AdamW：单独做权重衰减
       </T>
       <T x={RX} y={30} size={2.6} anchor="start" o={one(b.ratio - 0.2, b.todo1)}>
         <span style={{ fontStyle: "italic" }}>w</span> × (1 − 学习率 × 衰减系数)
@@ -938,10 +938,10 @@ function ChapterFive({ t, b }: StageProps) {
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           2
         </span>
-        权重衰减放在哪
+        L2 正则化和权重衰减
       </T>
       <T x={ix} y={50} size={2.4} anchor="start" color={MUTED} o={row(b.drag)}>
-        拖动梯度大小，看两种衰减各缩了多少
+        拖动梯度大小，看 L2 和 AdamW 各缩了多少
       </T>
     </>
   )

@@ -461,7 +461,7 @@ function ChapterOne({ t, b, still }: StageProps) {
         一层接一层：网络
       </T>
       <T x={48} y={50} size={3.4} weight={600} color={BAD_C} o={enter(t, b.remove + 0.2, 0.4) * fadeOut}>
-        拿掉门，只留加权求和、加偏置？
+        拿掉门，只留加权求和？
       </T>
     </>
   )
