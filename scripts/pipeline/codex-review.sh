@@ -57,7 +57,7 @@ if print -l $changed | grep -q "^docs/reviews/$chapter/$slug.md$"; then
   if [[ $mode == check ]]; then
     git add docs/reviews/$chapter/$slug.md && git commit -q -m "$key：$section（Codex）"
   else
-    git add -A -- . ':!public/og' ':!node_modules' && git commit -q -m "$key：$section（Codex）"
+    git add -A -- . ':!public/og' && git commit -q -m "$key：$section（Codex）"
   fi
 fi
 echo "$key $mode: codex exit $rc"
