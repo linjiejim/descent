@@ -79,13 +79,13 @@ describe("小批量与随机性 film: the numbers on screen are the model's", ()
     expect(Math.max(...FILM_NUMBERS.raceAll)).toBeLessThan(Number(FILM_NUMBERS.raceFullLoss))
   })
 
-  it("the fixed rate jumps about at the end; 0.03 is narrower; the decaying run ends under the bar", () => {
+  it("the fixed rate jumps about at the end; 0.03 is narrower; the decaying run settles narrower", () => {
     const j = FILM_NUMBERS.jitter
     const s = FILM_NUMBERS.slower
     const d = FILM_NUMBERS.decayed
     expect(j.max).toBeGreaterThan(BAR)
     expect(j.max - j.min).toBeGreaterThan(s.max - s.min)
-    expect(d.max).toBeLessThan(BAR)
+    expect(d.max - d.min).toBeLessThan(j.max - j.min)
     // 0.03 is slower at the start (前面走得太慢): through the fifth epoch, its lowest loss is above 0.1's highest
     const fifth = (r: typeof FILM_NUMBERS.runs.slower) => r.points.slice(4 * 12 + 1, 5 * 12 + 1).map((p) => p.loss)
     expect(Math.min(...fifth(FILM_NUMBERS.runs.slower))).toBeGreaterThan(Math.max(...fifth(FILM_NUMBERS.runs.jitter)))
@@ -117,11 +117,11 @@ describe("小批量与随机性 film: the numbers on screen are the model's", ()
     expect(FILM_NUMBERS.batch3).toEqual(batchOrder(3, FILM_SEED, 1)[0])
   })
 
-  it("the decaying run settles but is not the page's own rescue (0.1 → 0.001)", () => {
+  it("the decaying run settles but does not get under the bar: the film never plays a passing setting of experiment two", () => {
     const d = FILM_NUMBERS.runs.decayed.settings
     expect(d.decay).toBe(true)
     expect(d.lr).not.toBe(RECORD.lr)
-    expect(judge(FILM_NUMBERS.runs.decayed).pass).toBe(true)
+    expect(judge(FILM_NUMBERS.runs.decayed).pass).toBe(false)
   })
 
   it("every line with spoken numerals has a caption in digits, one caption sentence per spoken sentence", () => {

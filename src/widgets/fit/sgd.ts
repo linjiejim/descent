@@ -338,10 +338,25 @@ export function judge(run: SgdRun): Verdict {
     return g.reduce((x, y) => x + y, 0) / g.length
   }
   const [early, late] = [gapMean(E - 7, E - 4), gapMean(E - 2, E)]
-  // and the end of the curve, step by step: not one rise in the last two epochs (at least six steps) is still a descent
+  // the end of the curve decides first, step by step over the last two epochs (at least six steps): every step up is
+  // still climbing, not one step up is still a descent. Only a mixed tail falls back on the averages above.
   const tail = losses.slice(-Math.max(2 * spe, 6))
   const noRise = tail.every((x, k) => k === 0 || x <= tail[k - 1])
-  const state = pass ? "settled" : late > 1.5 * early && late > 2 * (BAR - MIN_LOSS) ? "climbing" : late < 0.75 * early || noRise ? "short" : "bouncing"
+  const noDrop = tail.every((x, k) => k === 0 || x >= tail[k - 1])
+  const half = Math.floor(tail.length / 2)
+  const tailMean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length
+  const tailUp = tailMean(tail.slice(half)) > tailMean(tail.slice(0, half))
+  const state = pass
+    ? "settled"
+    : noDrop
+      ? "climbing"
+      : noRise
+        ? "short"
+        : late > 1.5 * early && late > 2 * (BAR - MIN_LOSS)
+          ? "climbing"
+          : late < 0.75 * early && !tailUp
+            ? "short"
+            : "bouncing"
   return { steps, final, lastEpoch, pass, state }
 }
 

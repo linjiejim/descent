@@ -123,8 +123,11 @@ const GD_LONG = advance(startRun(A.w, A.b), LR, 200).points
 const JITTER = train({ batch: 1, lr: LR, decay: false, seed: FILM_SEED })
 const SLOWER_LR = 0.03
 const SLOWER = train({ batch: 1, lr: SLOWER_LR, decay: false, seed: FILM_SEED })
-/** The decaying run starts at 0.12, not the 0.1 the page's record uses, so the page's rescue is still the reader's to find. */
-const DECAY_LR = 0.12
+/**
+ * The decaying run starts at 0.05, a setting that settles to a narrow band but does NOT get under the bar, so the film
+ * never plays a passing setting of the page's rescue lab (experiment two); the reader finds that one.
+ */
+const DECAY_LR = 0.05
 const DECAYED = train({ batch: 1, lr: DECAY_LR, decay: true, seed: FILM_SEED })
 const DECAY_END = DECAY_TO
 const BOTTOM = SPOTS.bottom
@@ -662,7 +665,7 @@ const UP_LABEL = (() => {
 
 // ── 3 按看过的数据算账 ────────────────────────────────────────────────────────
 /** The cards: the twelve points in a row on the right, in the order they are stored, then shuffled. */
-const CARDS = { x0: 54, dx: 3.4, y: 14 }
+const CARDS = { x0: 53, dx: 3.6, y: 14 }
 const cardX = (slot: number) => CARDS.x0 + slot * CARDS.dx
 /** The strip: where a hundred random orders ended after five epochs, on a log axis 0.05…5. */
 const STRIP = { x0: 55, x1: 95, y: 39, lo: 0.05, hi: 5 }
@@ -777,7 +780,7 @@ function ChapterThree({ t, b, still }: StageProps) {
       </T>
       {/* which point each card is: its place in the stored order */}
       {XS.map((_, i) => (
-        <T key={i} x={cardX(slotOf(i))} y={CARDS.y + 3.4} size={2.4} color={MUTED} o={cardsO * toRow * settled(shuffle) * settled(reshuffle)} className="tabular">
+        <T key={i} x={cardX(slotOf(i))} y={CARDS.y + 3.4} size={2.1} color={MUTED} o={cardsO * toRow * settled(shuffle) * settled(reshuffle)} className="tabular">
           {i + 1}
         </T>
       ))}
@@ -916,7 +919,7 @@ function ChapterFour({ t, b, still }: StageProps) {
   return (
     <>
       <Svg>
-        <MapLayer v={v} o={1} box={box} bar={enter(t, b.decayWord + 2, 0.6)} />
+        <MapLayer v={v} o={1} box={box} bar={enter(t, b.lab1, 0.6)} />
         {/* full batch near the bottom */}
         <path d={pathOn(v, gdShown, box, gdT)} stroke={FULL} strokeWidth={0.4} fill="none" opacity={gdO} />
         {gdShown.slice(0, Math.floor(gdT) + 1).map((p, k) => {
@@ -1000,13 +1003,13 @@ function ChapterFour({ t, b, still }: StageProps) {
       {row(decayO * curveO, ROW[1], GOOD, <>绿：{fLr(DECAY_LR)} 逐步减到 {fLr(DECAY_LR * DECAY_END)}</>)}
       {row(during(t, b.fast - 0.2, b.steady - 0.2, 0.3, 0.3) * curveO, ROW[2], GOOD, "前面步子大，走得快")}
       {row(during(t, b.steady - 0.2, b.scatter - 0.3, 0.3, 0.4) * curveO, ROW[2], GOOD, "后面步子小，更容易停稳")}
-      <T x={CURVE.x1 - 0.5} y={CURVE.y0 + 2} size={2.6} anchor="end" weight={600} color={PARAM} o={bandO}>
+      <T x={CURVE.x1 - 0.5} y={CURVE.y0 - 7.8} size={2.6} anchor="end" weight={600} color={PARAM} o={bandO}>
         上下跳的带子
       </T>
-      <T x={CURVE.x1 - 0.5} y={CURVE.y0 + 5.2} size={2.4} anchor="end" color={MUTED} o={bandO}>
+      <T x={CURVE.x1 - 0.5} y={CURVE.y0 - 4.8} size={2.4} anchor="end" color={MUTED} o={bandO}>
         括号：最后 5 轮的大部分
       </T>
-      <T x={ZOOM_BOX.left + 1.5} y={ZOOM_BOX.bottom - 2.5} size={2.4} anchor="start" color={GOOD} o={enter(t, b.decayWord + 2, 0.6) * (1 - enter(t, b.lab1 - 0.4, 0.4))}>
+      <T x={ZOOM_BOX.left + 1.5} y={ZOOM_BOX.bottom - 2.5} size={2.4} anchor="start" color={GOOD} o={enter(t, b.lab1, 0.6) * (1 - enter(t, b.watchCurve - 0.4, 0.4))}>
         绿圈：目标线（损失 {fLoss(BAR)}）
       </T>
       <Term x={(CURVE.x0 + CURVE.x1) / 2} y={4} word="学习率衰减" gloss="随着训练让学习率逐步变小" size={3.4} color={GOOD} o={during(t, b.decayWord, b.scatter - 0.3, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.decayWord))} />

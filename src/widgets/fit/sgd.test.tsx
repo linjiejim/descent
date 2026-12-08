@@ -259,10 +259,33 @@ describe("a training run (the second experiment)", () => {
     const wild = train({ batch: 12, lr: 0.5, decay: true, seed: 1 })
     if (wild.diverged) expect(rescueNote(wild, judge(wild)).text).not.toContain("界线")
   })
+  it("the end of the curve decides the verdict: a steady rise is never 'bouncing' or 'still coming down'", () => {
+    const a = train({ batch: 12, lr: 0.264, decay: false, seed: 1 })
+    const ta = a.points.slice(-6).map((p) => p.loss)
+    expect(ta.every((x, i) => i === 0 || x > ta[i - 1])).toBe(true)
+    expect(judge(a).state).toBe("climbing")
+    const b = train({ batch: 6, lr: 0.266, decay: false, seed: 1 })
+    const tb = b.points.slice(-6).map((p) => p.loss)
+    expect(tb.every((x, i) => i === 0 || x > tb[i - 1])).toBe(true)
+    expect(judge(b).state).toBe("climbing")
+    expect(rescueNote(b, judge(b)).text).not.toMatch(/来回跳|还没走到谷底|还在往下走/)
+  })
   it("the slider's top end diverges, and says so", () => {
     const run = train({ batch: 1, lr: LR_RANGE.max, decay: false, seed: 2 })
     expect(run.diverged).toBe(true)
     expect(rescueNote(run, judge(run)).text).toContain("发散")
+  })
+  it("a diverged run is marked where it stops, on the curve and on the map", () => {
+    localStorage.clear()
+    const { container } = render(<RescueLab />)
+    expect(container.textContent).not.toContain("发散，停在这里")
+    const slider = screen.getByRole("slider")
+    act(() => {
+      fireEvent.change(slider, { target: { value: "1000" } })
+    })
+    expect(container.textContent).toContain("发散，停在这里")
+    expect(container.textContent).toContain("红方块")
+    cleanup()
   })
   it("the slider's values: three significant figures, 0.1 among them", () => {
     const v = rateValues()

@@ -150,7 +150,7 @@ export function ringPath(f: Frame, gap: number): string {
   return clippedPath(pts, { left, right, top, bottom })
 }
 
-export function ZoomMap({ path, recent, label, color = trace.weights }: { path: RunPoint[]; /** how many steps at the end to draw bold, with dots */ recent: number; label: string; color?: string }) {
+export function ZoomMap({ path, recent, label, stopped = false, color = trace.weights }: { path: RunPoint[]; /** the run stopped at divergence: mark where */ stopped?: boolean; /** how many steps at the end to draw bold, with dots */ recent: number; label: string; color?: string }) {
   const f = ZOOM_FRAME
   const { sx, sy, left, right, top, bottom } = scales(f)
   const box = { left, right, top, bottom }
@@ -188,7 +188,8 @@ export function ZoomMap({ path, recent, label, color = trace.weights }: { path: 
         <circle key={i} cx={x} cy={y} r={2} fill={color} />
       ))}
       <path d={`M${cx - 5} ${cy - 5}L${cx + 5} ${cy + 5}M${cx - 5} ${cy + 5}L${cx + 5} ${cy - 5}`} stroke="var(--foreground)" strokeWidth={1.5} />
-      {inside(last) && <circle cx={last[0]} cy={last[1]} r={4.5} fill={color} stroke="var(--background)" strokeWidth={1} />}
+      {stopped && <rect x={last[0] - 5} y={last[1] - 5} width={10} height={10} fill={trace.error} stroke="var(--background)" strokeWidth={1} />}
+      {inside(last) && !stopped && <circle cx={last[0]} cy={last[1]} r={4.5} fill={color} stroke="var(--background)" strokeWidth={1} />}
     </svg>
   )
 }

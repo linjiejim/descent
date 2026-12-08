@@ -52,7 +52,7 @@ export function rescueNote(run: SgdRun, v: Verdict): { tone: "neutral" | "good" 
   if (v.state === "climbing")
     return {
       tone: "bad",
-      text: `损失在往上涨：最后一轮在 ${range} 之间，比前面还高。${
+      text: `损失在往上涨：最后一轮在 ${range} 之间，末尾几步一直在升。${
         fullFixed && s.lr > LANDSCAPE.threshold ? `学习率 ${fLr(s.lr)} 超过了全批量固定学习率的界线 ${fLr(LANDSCAPE.threshold)}。` : s.batch < 12 ? "批越小，一步的梯度越散，能稳住的学习率往往也越小。" : ""
       }把学习率调小。`,
     }
@@ -99,7 +99,10 @@ function GapCurve({ run, record }: { run: SgdRun; record: SgdRun }) {
         { points: gapSeries(record), color: "var(--faint-foreground)", width: 3, dashed: true, label: "出问题的那次" },
         { points: gapSeries(run), color: trace.loss, width: 1.5, label: "你这次" },
       ]}
-      lines={[{ y: BAR_GAP, label: "目标线", color: trace.good }]}
+      lines={[
+        { y: BAR_GAP, label: "目标线", color: trace.good },
+        ...(v.state === "diverged" ? [{ x: v.steps / run.stepsPerEpoch, label: "发散，停在这里", color: trace.error }] : []),
+      ]}
     />
   )
 }
@@ -182,10 +185,10 @@ export function RescueLab() {
                 </figcaption>
               </figure>
               <figure className="m-0 mx-auto w-full max-w-[260px] min-w-0">
-                <ZoomMap path={run.points} recent={run.diverged ? 1 : run.stepsPerEpoch} label={`谷底附近的等高线和你这次走过的路，最后在 w = ${f3(last.w)}，b = ${f3(last.b)}`} />
+                <ZoomMap path={run.points} stopped={run.diverged} recent={run.diverged ? 1 : run.stepsPerEpoch} label={`谷底附近的等高线和你这次走过的路，最后在 w = ${f3(last.w)}，b = ${f3(last.b)}`} />
                 <figcaption className="mt-1 text-caption text-muted-foreground">
                   谷底附近放大：叉是最低点，绿色虚线圈（目标线）里损失低于 {fLoss(BAR)}，紫线是你这次走过的路。
-                  {run.diverged ? `发散了：在第 ${v.steps + 1} 步停下，路径冲出了这张图。` : "最后一轮画粗、带点。"}
+                  {run.diverged ? `发散了：在第 ${v.steps + 1} 步停下，红方块是停下的地方，再往后冲出了这张图。` : "最后一轮画粗、带点。"}
                 </figcaption>
               </figure>
             </div>
