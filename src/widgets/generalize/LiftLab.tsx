@@ -86,9 +86,6 @@ function SideView({ p, wrong }: { p: Plane; wrong: Set<number> }) {
       <path d={cells[0]} fill={CLASS_COLOR[0]} fillOpacity={0.1} />
       <path d={cells[1]} fill={CLASS_COLOR[1]} fillOpacity={0.14} />
       <path d={bowl} fill="none" stroke="var(--muted-foreground)" strokeWidth={1.25} strokeDasharray="4 4" />
-      <text x={PLOT.W - 6} y={16} textAnchor="end" fontSize={12} fill="var(--muted-foreground)">
-        虚线：碗的剖面 x₂ = 0
-      </text>
       <path d={plane} fill="none" stroke={BOUNDARY_COLOR} strokeWidth={2} />
       {points.map(([a, b], i) => (
         <Mark key={i} x={sx(a)} y={sy(lift(a, b))} cls={labels[i]} r={3.2} />
@@ -133,7 +130,7 @@ export function LiftLab() {
         <div className="@container">
           <div className="grid gap-4 @[34rem]:grid-cols-2">
             <figure className="m-0 min-w-0">
-              <BoundaryPlot data="circles" frame={FRAMES.circles} cells={top} boundary={circlePath(p)} wrong={fit.wrong} label={circle ? `俯视图：切出来的边界是圆心 (${fmt(circle.cx)}, 0)、半径 ${fmt(circle.r)} 的圆` : "俯视图：隔板没切到任何点"} />
+              <BoundaryPlot data="circles" frame={FRAMES.circles} cells={top} boundary={circlePath(p)} wrong={fit.wrong} label={circle ? `俯视图：切出来的边界是圆心 (${fmt(circle.cx)}, 0)、半径 ${fmt(circle.r)} 的圆` : "俯视图：隔板只在原点碰到碗底，切不出圆"} />
               <figcaption className="mt-1 text-caption text-muted-foreground">俯视图（原来的平面）：实线是隔板切出来的边界。只画这个窗口里的部分，圆太大时会被裁掉</figcaption>
             </figure>
             <figure className="m-0 min-w-0">
@@ -152,7 +149,7 @@ export function LiftLab() {
       </LabControls>
       <LabReadouts>
         <Readout label="分对" value={`${fit.right} / ${fit.n}`} color={fit.right === fit.n ? "var(--foreground)" : undefined} />
-        <Readout label="俯视的边界" value={circle ? `圆心 (${fmt(circle.cx)}, 0)，半径 ${fmt(circle.r)}` : "没切到"} />
+        <Readout label="俯视的边界" value={circle ? `圆心 (${fmt(circle.cx)}, 0)，半径 ${fmt(circle.r)}` : "相切，切不出圆"} />
       </LabReadouts>
       <LabNote tone={note.tone}>{note.text}</LabNote>
     </Lab>

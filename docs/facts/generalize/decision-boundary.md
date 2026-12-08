@@ -1,6 +1,6 @@
 # 事实底稿：决策边界与特征（`generalize/decision-boundary`）
 
-格式和规则见 [AUTHORING.md](../../AUTHORING.md) 的「事实」一节。只有「核实」一列是 `开` 或 `推导` 的才能写进课文。来源都在 2026-12-08 由主笔打开读过，条目后附读到的原句。`代码` 表示这个数由本课的代码算出，测试断言同一个数（`src/widgets/generalize/decision-boundary.test.tsx`、`src/films/generalize/decision-boundary/film.test.ts`）。
+格式和规则见 [AUTHORING.md](../../AUTHORING.md) 的「事实」一节。只有「核实」一列是 `开` 或 `推导` 的才能写进课文。打开核实的条目附有原句或节号。「推导」条目也可用本课代码复算，来源栏注明入口。主要测试见 `src/widgets/generalize/decision-boundary.test.tsx`、`src/films/generalize/decision-boundary/film.test.ts`。
 
 来源简称：
 
@@ -20,13 +20,13 @@
 | 3 | 两类各一个分数、取大的那一类时，决策边界是 $(\mathbf w_1-\mathbf w_0)\cdot\mathbf x+(b_1-b_0)=0$：只要两类的权重不完全相同，就是一条直线；权重相同时分数之差是常数，打平点集为空或遍布平面，类别不会翻转 | 定论 | 推导 A | 推导 | 片子 `boundary`、`linear`；正文细究；小结 |
 | 4 | 在两类的边界上两类分数相等，softmax 给出的两个概率各 0.5；两个分数相等时，不管分数本身多大，两个概率都相等 | 定论 | 推导 B | 推导 | 片子 `boundary`（「概率各是一半」）；回想题 |
 | 5 | 两类时 softmax 给第 1 类的概率是 $1/(1+e^{-(s_1-s_0)})$，就是逻辑回归用的 logistic 函数，也叫 sigmoid | 定论 | 推导 B；sklearn §1.1.11：「In this model, the probabilities describing the possible outcomes of a single trial are modeled using a logistic function.」§1.1.11.1：$\hat p(X_i)=\operatorname{expit}(X_iw+w_0)=\frac{1}{1+\exp(-X_iw-w_0)}$；PyTorch：「Applies the Sigmoid function element-wise.」$\text{Sigmoid}(x)=\sigma(x)=\frac{1}{1+\exp(-x)}$ | 开 | 正文细究 |
-| 6 | 训练改的是权重和常数（偏置）。权重之差换方向，直线转；权重之差不变、两类常数之差变，直线平移；权重之差这个向量和直线垂直 | 定论 | 推导 A 核实这一断言；CS231n 谈的是某一类分数等于零的那条线，只作类比：「as we change one of the rows of W, the corresponding line in the pixel space will rotate in different directions. The biases b, on the other hand, allow our classifiers to translate the lines.」；推导 A（垂直） | 开 | 片子 `turn`（「训练改的是权重和这个常数……会转、会挪，可它弯不了」）；正文细究 |
+| 6 | 训练改的是权重和常数（偏置）。权重之差换方向，直线转；权重之差不变、两类常数之差变，直线平移；权重之差这个向量和直线垂直 | 定论 | 推导 A 核实这一断言；CS231n 谈的是某一类分数等于零的那条线，只作类比：「as we change one of the rows of W, the corresponding line in the pixel space will rotate in different directions. The biases b, on the other hand, allow our classifiers to translate the lines.」 | 推导 | 片子 `turn`（「训练改的是权重和这个常数……会转、会挪，可它弯不了」）；正文细究 |
 | 7 | 训练只改权重和偏置，不改分数的式子，所以只用 x₁、x₂ 时，训练到哪一步，边界都是一条直线，或（两类权重恰好相同时）没有边界、恒判一类 | 定论 | 推导 A；代码：`trainModel` 只更新 `Linear` 的 W 和 b；片子回放的快照（第 0、2、4、8、16、40、600 步）都是直线 | 推导 | 片子 `turn`、`longer`；正文「代价」第 4 条；小测二的提示 |
 | 8 | 能用一个线性的决策边界把训练数据全分对，就叫线性可分；不是所有数据都线性可分 | 定论 | Grosse §3.1：「If it's possible to choose a linear decision boundary that correctly classifies all of the training cases, the training set is said to be linearly separable. As we'll see later, not all training sets are linearly separable.」 | 开 | 片子 `sep`；正文；小结；术语「线性可分」 |
 | 9 | 直线一侧的区域是凸的：同一侧的点，它们的加权平均（被它们围起来的地方）也在这一侧；所以若一类的点落在另一类点的凸包里，就没有直线能把两类分开 | 定论 | Grosse §5.1：「In data space, the positive and negative regions are both convex. Both regions are half-spaces」「if inputs x⁽¹⁾,…,x⁽ᴺ⁾ are all in the positive region, then any weighted average must also be in the positive region.」§5.2 用同样的论证证明 XOR 不是线性可分；推导 C | 开 | 正文细究「为什么这份圆环没有一条直线分得开」 |
 | 10 | 本课的圆环：每个内圈点都在外环点的凸包里，所以不是线性可分 | 定论 | 代码：测试 `every inner point lies inside the polygon the ring's points make` 逐点检查；推导 C | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 片子 `anyline`、`sep`（「这一份不是」）；正文细究 |
 | 11 | 特征：模型拿到的那几个数。可以是原样的输入（讲义把输入的各个数就叫 features），也可以是从输入算出来的数（基函数、特征表示） | 定论 | Grosse §2：「each input is given in terms of D scalar values, called input dimensions or features」；§5.3：「in place of z = wᵀx + b, we use z = wᵀφ(x) + b, where φ(x) = (φ₁(x), …, φ_D(x)) is a function mapping input vectors to feature vectors.」；DL 书第 6 章引言：「We can think of φ as providing a set of features describing x, or as providing a new representation for x.」 | 开 | 片子 `feat`；正文；小结；术语「特征」 |
-| 12 | 用从输入算出来的特征（比如多项式项）训练线性模型，模型对权重（对特征）仍是线性的，对原输入不再是线性的；这样做保留线性方法的快，又能拟合多得多的数据 | 定论 | sklearn §1.1.16：「One common pattern within machine learning is to use linear models trained on nonlinear functions of the data. This approach maintains the generally fast performance of linear methods, while allowing them to fit a much wider range of data.」「The (sometimes surprising) observation is that this is still a linear model」「the model is linear in w」；d2l §2.6.2.1：「is nonlinear in x, yet linear in the weights」 | 开 | 片子 `cutplane`（「模型还是加权求和，只是多了一个特征」）、`bent`；正文细究；小测二；小结 |
+| 12 | 用从输入算出来的特征（比如多项式项）训练线性模型，模型对权重（对特征）仍是线性的，对原输入不再是线性的；这样做保留线性方法的快，又能拟合多得多的数据 | 定论 | sklearn §1.1.16：「One common pattern within machine learning is to use linear models trained on nonlinear functions of the data. This approach maintains the generally fast performance of linear methods, while allowing them to fit a much wider range of data.」「The (sometimes surprising) observation is that this is still a linear model」「the model is linear in w」；d2l §2.6.2.1：「is nonlinear in x, yet linear in the weights」 | 开 | 片子 `cutplane`（每类分数是加权和加常数）、`bent`；正文细究；小测二；小结 |
 | 13 | 加 x₁² + x₂² 当第三个特征：把它当高度，内圈抬得低、外环抬得高；一个平面（课文和片子叫它「隔板」，免得和原来的输入平面混用一个词）高度 = c + k·x₁ 切过去，从正上方看是圆 $(x_1-k/2)^2+x_2^2=c+k^2/4$；倾斜挪圆心、改半径（c = 1、k 从 0 到 1：圆心 (0, 0) → (0.5, 0)，半径 1.00 → 约 1.12）；$c+k^2/4<0$ 时没有交点，$=0$ 时只在原点相切（滑条上 c = 0、k = 0 就是这种，内圈没有预测区，100/200）；斜平面切出的那一圈在三维里是椭圆，俯视是圆 | 定论 | 推导 D；代码：测试逐个 (c, k) 检查圆上的点正好在平面上 | 推导 | 片子 `r2`、`lift`、`cutplane`、`down`；实验一；预测题一；正文 |
 | 14 | 训练出来的「x₁、x₂、x₁² + x₂²」模型，边界在原平面上也是一个圆（$w_3(x_1^2+x_2^2)+w_1x_1+w_2x_2+c=0$），在三维里是一个平面 | 定论 | 推导 D；代码：`radiusCircle`，测试检查圆上每点分数为 0 | 推导 | 片子 `cutplane`、`down`、`bent` |
 | 15 | 加三个二次项（x₁²、x₁x₂、x₂²）后，边界是二次曲线：椭圆（圆是特例）、抛物线、双曲线，或退化情形（两条直线、一个点、空集）。本课螺旋加二次项后训练出来的边界是双曲线：该模型 $B^2-4AC\approx1.3232>0$，完整 3 × 3 行列式约 −0.0417（≠ 0，非退化，不是两条相交直线）。二次项系数全为 0 时只剩直线 | 定论 | 推导 E；代码：测试检查螺旋二次模型的 $B^2-4AC>0$；核查者和修订者各自重算判别式和行列式 | 推导 | 片子 `conic`；预测题二的选项和解释；正文细究；小结 |
@@ -36,17 +36,17 @@
 | 19 | 由人针对任务设计特征（特征工程）：深度学习兴起之前是主流做法；书里说语音识别、计算机视觉这类应用每个任务要投入大量人力，各领域的从业者各有专长 | 定论 | DL 书第 6 章引言：「Another option is to manually engineer φ. Until the advent of deep learning, this was the dominant approach. It requires decades of human effort for each separate task, with practitioners specializing in different domains, such as speech recognition or computer vision, and with little transfer between domains.」；英文叫法「feature engineering」：d2l 第 1 章「The Essence of Deep Learning」：「Removing domain-specific feature engineering also dissolved the walls separating fields」「spending years hand-crafting domain-specific feature extractors」 | 开 | 片子 `fe`；正文；细究「特征从哪来」；术语「特征工程」 |
 | 20 | 三条路：非常通用的变换（如 RBF 核的核方法隐含的无限维 φ）——维度足够高时模型有足够的容量拟合训练集（表示的容量，不等于任何特征都分得开），但测试集上的泛化常常仍然不好；人工设计；让模型自己学（深度学习：φ 由隐藏层给出） | 定论 | DL 书第 6 章引言：「One option is to use a very generic φ, such as the infinite-dimensional φ that is implicitly used by kernel machines based on the RBF kernel. If φ(x) is of high enough dimension, we can always have enough capacity to fit the training set, but generalization to the test set often remains poor.」「The strategy of deep learning is to learn φ.」「This is an example of a deep feedforward network, with φ defining a hidden layer.」 | 开 | 正文细究「特征从哪来：三条路」 |
 | 21 | 神经网络的隐藏层（前面几层）的输出常被看成网络自己学出来的特征；讲义：下一讲用多层神经网络学一组特征 | 定论 | DL 书（第 20 条，及 §6.1：「One way to solve this problem is to use a model that learns a different feature space in which a linear model is able to represent the solution.」）；Grosse §5.3：「next week, we'll see how we can learn a set of features by training a multilayer neural net.」 | 开 | 片子 `learn`（「常被看成」）；正文小结；术语「特征工程」 |
-| 22 | 保留低次项再加高次项，能选的边界更多（只多不少），可以把训练点拟合得更好，甚至穿过每个训练点、把训练误差压到噪声以下（过拟合）；单加一个旧特征的加权和则不扩展候选边界。d2l 的训练误差单调下降说的是各次多项式的最小二乘拟合 | 定论 | d2l §2.6.2.1：「With k + 1 = 20 parameters and n = 20 distinct training points, the polynomial has enough degrees of freedom to interpolate every single training point」「drives training error far below the noise floor」「the training error decreases monotonically」；推导 H（次数高的特征组包含次数低的，能画的边界只多不少） | 开 | 片子 `more`（「越可能把训练数据里的噪声当成规律」）；正文「代价」第 3 条；小测三 |
-| 23 | 这节课的模型训练时压低的是交叉熵（全部 200 个点的平均），不是分错的个数；两者挑出的直线不一定是同一条 | 定论 | 代码：`trainModel` 用引擎的 `crossEntropy` 当损失；第 28、29 条的数（螺旋加二次项交叉熵降、分对比例也降；圆环训练出的直线 107 个对，最好的直线 145 个对） | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 正文、细究；实验二的 `LabNote` |
+| 22 | 保留低次项再加高次项，能选的边界更多（只多不少），可以把训练点拟合得更好，甚至穿过每个训练点、把训练误差压到噪声以下（过拟合）；单加一个旧特征的加权和则不扩展候选边界。d2l 的训练误差单调下降说的是各次多项式的最小二乘拟合 | 定论 | d2l §2.6.2.1：「With k + 1 = 20 parameters and n = 20 distinct training points, the polynomial has enough degrees of freedom to interpolate every single training point」「drives training error far below the noise floor」「the training error decreases monotonically」；推导 H（次数高的特征组包含次数低的，能画的边界只多不少） | 开 | 片子 `more`（保留低次项再加高次项，也可能拟合噪声）；正文「代价」第 3 条；小测三 |
+| 23 | 这节课的训练目标是压低这 200 个点的平均交叉熵。单点交叉熵等于正确类别概率的负对数，概率很低时损失较大。分对个数按预测类别计数，两者挑出的直线可以不同 | 定论 | 代码：`trainModel` 用引擎的 `crossEntropy` 当损失；[PyTorch CrossEntropyLoss 的类别索引情形](https://docs.pytorch.org/docs/2.15/generated/torch.nn.modules.loss.CrossEntropyLoss.html)；第 28、29 条的数（螺旋加二次项交叉熵降、分对比例也降；圆环训练出的直线 107 个对，最好的直线 145 个对） | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 正文、细究；实验二的 `LabNote` |
 | 24 | 数据：引擎的 `circles`、`moons`、`spirals` 生成器，种子 3，每份 200 个点，两类各 100（第 i 个点是第 i mod 2 类）；圆环噪声 0.05（内圈半径 0–0.5、外环 0.8–1.1），月牙 0.1，螺旋 0.03 | 定论 | 代码：`boundary-data.ts` 的 `DATA_RECIPE`、`dataset`；`src/engine/data.ts`；测试检查标签交替 | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 两个实验的 `Source`；细究 |
 | 25 | 螺旋的生成：t 在 0.25–1 之间均匀取，转过的角度 a = 3π·t（弧度），另一条再加 π，点在 (t cos a, t sin a) 再加噪声；所以从点的坐标量出的半径 r 和角度 θ，θ ≈ 3π·r（另一条多转半圈；噪声使相位残差最大约 0.94 弧度）；θ − 3πr 在一条上约等于 0、另一条约等于 π（差 2π 的整数倍算同一个） | 定论 | 代码：`src/engine/data.ts` 的 `spirals`；测试 `θ − 3πr is near 0 on one spiral and near π on the other` 逐点检查（相差都小于 π/2）；核查者重算噪声后的相位残差 | 推导（代码：见来源列；核查者独立重算） | 片子 `know`、`subtract`、`make`、`clumps`；正文细究 |
 | 26 | 模型和训练：每一类一个分数，引擎的 `Linear(d, 2)`（初始化种子 1）；softmax 加交叉熵（引擎的 `crossEntropy`）；AdamW，学习率 0.1，权重衰减 0，全部 200 个点一起算，600 步。存下的权重和重新训练逐位相同；页面自己算的分数和引擎的前向在每个点上判成同一类 | 定论 | 代码：`boundary-data.ts` 的 `TRAIN`、`trainModel`；`scripts/data/generalize/train-boundary.ts`；测试 `boundary-weights.ts is exactly what … writes`、`the page's score picks the same class as the engine's forward pass` | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 实验二的 `Source`；正文细究 |
 | 27 | 圆环：只用 x₁、x₂，600 步分对 107 个（53.5%），训练到 4000 步还是 53.5%；加二次项、加三次项、加 x₁² + x₂²：200 个全分对 | 定论 | 代码：`MODELS`、`LONG_RUN`、`fitOf`；测试 | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 片子 `trained`、`longer`、`bent`；正文；实验二 |
-| 28 | 月牙：只用 x₁、x₂ 87.0%，加二次项 86.5%（交叉熵 0.256 → 0.251），再加三次项 99.5%（1 个分错）。这是这一次训练的读数：保持二次权重、只移阈值能到 182/200，高于所有直线的 179/200，所以不写成「二次曲线对不上月牙」 | 定论 | 代码；测试 | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 预测题二；正文；实验二 |
-| 29 | 螺旋：只用 x₁、x₂ 49.5%，加二次项 45.5%（交叉熵 0.682 → 0.676），再加三次项 91.0%（18 个分错）；只用螺旋专用的两个特征 cos(θ − 3πr)、sin(θ − 3πr)：200 个全分对 | 定论 | 代码；测试 | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 片子 `conic`、`clumps`；正文、细究；实验二 |
+| 28 | 月牙：只用 x₁、x₂ 87.0%，加二次项 86.5%（交叉熵 0.256 → 0.251），再加三次项 99.5%（1 个分错）。这是这一次训练的读数：保持二次权重、只移阈值能到 182/200，高于所有直线的 179/200，所以不写成「二次曲线对不上月牙」 | 定论 | 代码：`boundary-weights.ts` 的 `MODELS`；`boundary.ts` 的 `classifier`、`fitOf`；`boundary-data.ts` 的 `bestLineRight`。按二次模型的分数差排序，枚举相邻分数间的阈值，最高 182 个 | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 预测题二；正文；实验二 |
+| 29 | 螺旋：只用 x₁、x₂ 49.5%，加二次项 45.5%（交叉熵 0.682 → 0.676），再加三次项 91.0%（18 个分错）；只用螺旋专用的两个特征 cos(θ − 3πr)、sin(θ − 3πr)：200 个全分对 | 定论 | 代码：`boundary-weights.ts` 的 `MODELS`；`boundary.ts` 的 `classifier`、`fitOf`；组件和片子测试的螺旋用例 | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 片子 `conic`、`clumps`；正文、细究；实验二 |
 | 30 | 圆环上，任何一条直线最多分对 145 个（72.5%）：枚举直线在这 200 个点上能得到的分法（按相邻临界方向间的点投影排序、每个切分）得出；2000 个方向的扫描不超过它 | 定论 | 代码：`bestLineRight`（结果存在 `BEST_LINE`）；测试重算并和扫描对照 | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 正文细究；片子第 2 章手摆的三条线（各取分错少的那种分法）分错 99、57、58 个，都不少于 200 − 145 = 55（`film.test.ts`） |
 | 31 | 实验一：平面放平时，内圈最高 0.311、外环最低 0.576，高度在两者之间全分对；滑条（一格 0.01）上是 0.32 到 0.57；开始时高度 1、半径 1，分对 137 个（68.5%），外环有 63 个点在圆里 | 定论 | 代码：`LEVEL_GAP`、`levelSliderRange`、`liftFit`；测试 | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 正文；实验一 |
-| 32 | 两类各 100 个点时，每个点以一半机会随机选一类，平均分对一半（单次可高可低；屏幕写「每点随机二选一，平均 50%」） | 定论 | 推导 I | 推导 | 片子 `trained`（「和随便猜差不多」）、画面「随便猜：50.0%」；实验二的 `LabNote` |
+| 32 | 两类各 100 个点时，每个点以一半机会随机选一类，平均分对一半（单次可高可低；屏幕写「每点随机二选一，平均 50%」） | 定论 | 推导 I | 推导 | 片子 `trained`、画面「每点随机二选一，平均 50%」；实验二的 `LabNote` |
 | 33 | 片子第 1 章那个点的两个分数、softmax 概率，以及边界上那一点两类分数相等，都由月牙模型的权重算出 | 定论 | 代码：`Film.tsx` 的 `FILM_NUMBERS`（`scoresAt`）；`film.test.ts` | 推导（代码：见来源列的文件、函数和测试；核查者独立重算同一数） | 片子画面 |
 | 34 | 回想题：上一节讲 softmax 把分数变成概率（OUTLINE：「概率、softmax 与交叉熵」）；两个分数相等时两个概率各 0.5 | 定论 | OUTLINE `generalize/classification`；推导 B | 推导 | 回想题（按大纲出，上一节合并后要对一遍） |
 | 35 | 下一节是过拟合，神经网络在第二阶段 | 定论 | `docs/OUTLINE.md` 1.2、二 | 开 | 片子 `more`、`learn`；正文 |
@@ -94,16 +94,16 @@ $p_1=\frac{e^{s_1}}{e^{s_0}+e^{s_1}}=\frac{1}{1+e^{-(s_1-s_0)}}$，只依赖 $s_
 | 分类模型给每一类打分，softmax 变成概率，哪类概率大判哪类 | 2、5、34 |
 | 把每个位置问一遍，涂颜色；交界是决策边界；边界上两类分数一样高、概率各一半 | 1、3、4 |
 | 分数是加权和加常数；两类之间的边界是一条直线 | 2、3 |
-| 训练改的是权重：直线会转、会挪，弯不了；训练到 4000 步也一样 | 6、7、27 |
+| 训练更新权重和偏置，直线可以转、挪；圆环训练到 4000 步仍分对 107 个 | 6、7、27 |
 | 圆环：直线放在哪都有一大片分错（最好的直线也只分对 72.5%）；这一次 53.5%，和随便猜差不多 | 10、27、30、32 |
 | 线性可分；这一份不是 | 8、9、10 |
 | 特征：模型拿到的数，可以从输入算出来 | 11、12 |
 | x₁² + x₂² 是离中心距离的平方；抬高；一个平面隔开；俯视是圆；200 个全分对 | 13、14、27 |
-| 模型还是加权求和，只是多了一个特征；在特征里平，回到原平面弯 | 12、14 |
-| 二次项只弯得出圆、椭圆、抛物线、双曲线；螺旋加二次项 45.5% | 15、29 |
+| 每类分数是加权和加常数；本例在特征里是隔板，回到原平面是圆 | 12、14 |
+| 螺旋这次加二次项得到双曲线，分对 45.5% | 15、29 |
 | 照螺旋的画法算两个特征，一左一右分到两边，200 个全分对 | 25、29 |
-| 特征工程；没有现成的配方；往往要先懂数据 | 18、19 |
-| 次数越高越能弯，越可能把噪声当成规律；下一节过拟合 | 22、35 |
+| 特征工程；没有通用的配方；往往要先懂数据 | 18、19 |
+| 保留低次项再加高次项，可选边界更多，也可能拟合噪声 | 22、35 |
 | 神经网络前面几层的输出常被看成学出来的特征；第二阶段 | 20、21、35 |
 | 实验一的数、预测题一 | 13、31 |
 | 实验二的数、预测题二 | 15、26、28、29 |
@@ -112,5 +112,5 @@ $p_1=\frac{e^{s_1}}{e^{s_0}+e^{s_1}}=\frac{1}{1+e^{-(s_1-s_0)}}$，只依赖 $s_
 | 细究：二次曲线、旧特征的加权和、螺旋专用特征、训练设置 | 15、16、25、26、27 |
 | 细究：三条路 | 19、20、21 |
 | 小测一（XOR） | 16、17 |
-| 小测二（模型还是加权求和） | 7、12、14、27 |
+| 小测二（各类分数仍是加权和加常数） | 7、12、14、27 |
 | 小测三（全分对不等于学会） | 22、23 |

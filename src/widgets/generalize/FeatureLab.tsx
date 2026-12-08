@@ -87,7 +87,7 @@ export function FeatureLab() {
             <ClassLegend data={d} />
             <span className="mt-1 block">底色是模型在每个位置会判成的那一类，实线是决策边界。</span>
             <span className="mt-1 block">
-              两类分数之差 ≈ <span className="tabular">{formulaText(d, f)}</span>，大于 0 判成「{DATASETS[d].classes[1]}」。系数只留两位小数，图和读数用的是原始数值，照抄会差一点。
+              两类分数之差 ≈ <span className="tabular">{formulaText(d, f)}</span>。实际分数差大于 0 时，判成「{DATASETS[d].classes[1]}」。图和读数用原始系数，这里的两位小数只供参考。
             </span>
           </figcaption>
         </figure>

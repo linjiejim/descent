@@ -64,13 +64,13 @@ import timing from "./timing.json"
  *   ringed (all gone at 「可如果知道」) → the drawing rule → θ − 3πr, one about 0 and one about π → the two spiral
  *   features → the points glide into the features' plane, one spiral
  *   left, one right, the trained line between them → 200 / 200 → Term 特征工程, no recipe → back into the spirals:
- *   the 2nd- and 3rd-degree boundaries one after the other, bending more (no accuracy: the experiment has it) →
- *   noise, 过拟合 → a diagram (示意): inputs → 前面几层 → 学出来的特征 → 加权求和 → 类别.
+ *   the 2nd- and 3rd-degree boundaries one after the other (no accuracy: the experiment has it) →
+ *   noise, 过拟合 → a diagram (示意): inputs → 前面几层 → 学出来的特征 → 各类的分数 → 分数最高的类.
  * 5 接下来动手做什么        carried by the points: from the spirals into the ring, smaller, on the left
  *   the first experiment's start (a level plane at height 1: a circle of radius 1) beside the closing card: the two
  *   experiments by their titles on the page, what to move, what to watch; at 「三份数据」 the points run through the
- *   three sets (points only). No tilted plane and no moons with curved features anywhere: the two guesses on the
- *   page ask exactly those.
+ *   three sets (points only). The film does not show how varying the first experiment's tilt moves or grows the
+ *   circle, or how quadratic features perform on the moons: the two guesses on the page ask those.
  *
  * Every number comes from @/widgets/generalize/boundary, the experiments' own trained weights and functions;
  * film.test.ts checks the ones the narration says. Times come only from beats (b.*).
@@ -420,7 +420,7 @@ function Backdrops({ t, b, pose, uid }: Scene) {
   // chapter 2: the ring's trained line and its sides
   const ringLine = during(t, b.thisTime, b.feat - 0.2, 0.5, 0.6)
   // chapter 4: the spirals with three second-degree terms; later (「更高次」) the 2nd- then the 3rd-degree boundary
-  const quadO = during(t, b.quadAdd + 0.3, b.ifKnow - 0.1, 0.6, 0.4)
+  const quadO = during(t, b.quadAdd + 0.3, b.ifKnow - 0.4, 0.6, 0.4)
   const bendQ = during(t, b.higher - 0.1, b.bendMore, 0.5, 0.4)
   const bendC = during(t, b.bendMore - 0.1, b.learn - 0.3, 0.5, 0.5)
   const featO = during(t, b.inFeat + 0.3, b.higher - 0.7, 0.6, 0.5)
@@ -459,7 +459,7 @@ function trainingNow(t: number, b: Beats) {
   // between two recorded snapshots the line is a blend of them: say the range, and the exact step only when it rests on one
   const sa = MOON_SNAPS[k].step
   const sb = MOON_SNAPS[k + 1].step
-  const label = f < 0.04 ? `第 ${sa} 步` : f > 0.96 ? `第 ${sb} 步` : `第 ${sa} → ${sb} 步`
+  const label = f === 0 ? `第 ${sa} 步` : f === 1 ? `第 ${sb} 步` : `第 ${sa} → ${sb} 步`
   return { w1: lerp(A.w[0], B.w[0], f), w2: lerp(A.w[1], B.w[1], f), c: lerp(A.c, B.c, f), label }
 }
 function TrainingLine({ t, b }: { t: number; b: Beats }) {
@@ -525,7 +525,7 @@ function Points({ t, b, pose }: Scene) {
   const ringWrong = fitOf(RING_LINE).wrong
   const quadWrong = fitOf(SPIRAL_Q).wrong
   const ringWrongO = during(t, b.acc - 0.3, b.feat - 0.2, 0.5, 0.5)
-  const quadWrongO = during(t, b.acc455 - 0.2, b.ifKnow - 0.1, 0.4, 0.4)
+  const quadWrongO = during(t, b.acc455 - 0.2, b.ifKnow - 0.4, 0.4, 0.4)
   const in3d = t > b.height - 0.3 && t < b.spiral
   const { points } = dataset("circles")
   const low: number[] = []
@@ -737,7 +737,7 @@ function ChapterOne({ t, b }: Scene) {
         w₁、w₂ 是权重：各乘一个坐标
       </T>
       <T x={RX} y={33.5} size={2.4} color={MUTED} o={during(t, b.minus - 0.3, b.train - 0.3, 0.4, 0.4)}>
-        两类的分数相减，还是加权和
+        两类分数相减，仍是加权和加常数
       </T>
       <T x={RX} y={38} size={2.4} o={during(t, b.lineWord - 1.4, b.train - 0.3, 0.4, 0.4)}>
         权重有差别时，差为零的地方
@@ -772,7 +772,7 @@ function ChapterTwo({ t, b }: Scene) {
   // three lines tried, one after another during 「放在哪」
   const span = Math.max(1.2, b.thisTime - b.anywhere - 0.2)
   const which = Math.min(2, Math.floor(clamp01((t - b.anywhere + 0.3) / span) * 3))
-  const trialsO = during(t, b.anywhere - 0.3, b.thisTime - 0.15, 0.3, 0.25)
+  const trialsO = during(t, b.anywhere - 0.3, b.thisTime - 0.25, 0.3, 0.25)
   const tr = TRIALS[which]
   const fit = fitOf(RING_LINE)
   return (
@@ -888,8 +888,8 @@ function ChapterThree({ t, b, pose }: Scene) {
 // ── 4 特征要对上形状 ─────────────────────────────────────────────────────────
 function ChapterFour({ t, b }: Scene) {
   if (t < b.spiral - 1 || t > b.todo1 + 1) return null
-  const chipsO = during(t, b.quadAdd - 0.2, b.ifKnow - 0.1, 0.4, 0.3)
-  const conicO = during(t, b.conics - 0.6, b.ifKnow - 0.1, 0.4, 0.3)
+  const chipsO = during(t, b.quadAdd - 0.2, b.ifKnow - 0.3, 0.4, 0.3)
+  const conicO = during(t, b.conics - 0.6, b.ifKnow - 0.3, 0.4, 0.3)
   const knowO = during(t, b.ifKnow + 0.2, b.subWord - 0.3, 0.4, 0.3)
   const subO = during(t, b.subWord - 0.2, b.feWord - 0.6, 0.4, 0.4)
   const featO = during(t, b.inFeat + 0.6, b.higher - 0.7, 0.4, 0.4)
@@ -905,15 +905,15 @@ function ChapterFour({ t, b }: Scene) {
         </Chip>
       ))}
       <T x={RX} y={24} size={2.4} color={MUTED} o={conicO}>
-        边界是二次曲线：
+        这次的边界是二次曲线
       </T>
       <T x={RX} y={28.5} size={2.6} o={conicO}>
-        圆、椭圆、抛物线、双曲线
+        还包括圆、椭圆、抛物线
       </T>
       <T x={RX} y={33} size={2.4} color={MUTED} o={enter(t, b.acc455 - 1.6, 0.4) * conicO}>
         这一次训练出来的是双曲线
       </T>
-      <Score y={40} right={FILM_NUMBERS.spiralQuad.right} o={during(t, b.acc455 - 0.2, b.ifKnow - 0.1, 0.4, 0.3)} at={b.acc455} t={t} color={WRONG_COLOR} />
+      <Score y={40} right={FILM_NUMBERS.spiralQuad.right} o={during(t, b.acc455 - 0.2, b.ifKnow - 0.3, 0.4, 0.3)} at={b.acc455} t={t} color={WRONG_COLOR} />
       {/* how the spirals were drawn, and the two features made from it */}
       <T x={RX} y={11} size={2.8} weight={600} o={knowO}>
         螺旋的画法
