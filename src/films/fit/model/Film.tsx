@@ -47,6 +47,9 @@ import timing from "./timing.json"
  * film.test.ts checks the ones the narration says. Times come only from beats (b.*).
  */
 
+/** A halo in the page colour, so a label stays legible when a data point passes behind it. */
+const HALO = ["-0.15em 0", "0.15em 0", "0 -0.15em", "0 0.15em", "0 0 0.3em"].map((o) => `${o} var(--background)`).join(",")
+
 const CHAPTERS = chaptersOf(script, timing)
 
 // ── colours: the lesson's experiment colours ─────────────────────────────────
@@ -370,7 +373,7 @@ function Machine({ t, b, still, now }: SceneProps) {
         前面的字
       </T>
       <T x={outX1 + 1} y={cy} size={2.8} anchor="start" color={MUTED} o={o * outO * lbl(1 - phase1)}>
-        下一个字
+        下一个字的概率
       </T>
       <T x={inX0 - 1} y={cy} size={2.8} anchor="end" color={INPUT_C} weight={600} o={o * inO * lbl(phase1 * (1 - phase2))}>
         输入
@@ -438,7 +441,8 @@ function ChapterOne({ t, b, still, now }: SceneProps) {
   const named = { x: sx(XS[NAMED]), y: sy(now.ys[NAMED]) }
   const guessO = during(t, b.guess - 0.2, b.lineWord + 0.4)
   // before there is a line the guess has no height yet: it drifts up and down, and lands only once the formula is worked out
-  const guessY = still ? 2.5 : 2.5 + 1.6 * Math.sin((t - b.guess) * 2.4)
+  // (kept low, under the points at x ≈ 2, so the marker never lands on a blue dot)
+  const guessY = still ? 1.4 : 1.4 + 0.8 * Math.sin((t - b.guess) * 2.4)
   return (
     <>
       <Svg>
@@ -471,7 +475,7 @@ function ChapterOne({ t, b, still, now }: SceneProps) {
       <T x={75} y={22.5} size={2.8} o={enter(t, b.compute - 0.3, 0.4) * out} className="tabular">
         <span style={{ color: PRED_C }}>ŷ</span> = <span style={{ color: LINE_C }}>{L0.w}</span> × <span style={{ color: INPUT_C }}>{PROBE_X}</span> + <span style={{ color: LINE_C }}>{L0.b}</span> = <span style={{ color: PRED_C, fontWeight: 600 }}>{FILM_NUMBERS.l0Pred}</span>
       </T>
-      <Term x={75} y={45} word="函数" gloss="旋钮定下，每个输入只对应一个输出" o={during(t, b.funcTerm, b.knobs) * out} scale={lerp(1.15, 1, spring(t, b.funcTerm))} />
+      <Term x={75} y={45} word="函数" gloss="旋钮定下，每个输入只对应一个输出" o={during(t, b.funcTerm - 2.4, b.knobs) * out} scale={lerp(1.15, 1, spring(t, b.funcTerm - 2.4))} />
     </>
   )
 }
@@ -510,8 +514,8 @@ function ChapterTwo({ t, b, now }: SceneProps) {
           <Dot x={sx(0)} y={by} r={1} color={LINE_C} o={bO} />
         </g>
       </Svg>
-      <T x={(t0.x + t1.x) / 2 + 1} y={t0.y + (t2.y < t0.y ? 3.0 : -2.0)} size={2.4} o={triO * out} className="tabular">
-        1
+      <T x={(t0.x + t1.x) / 2 + 1} y={t0.y + (t2.y < t0.y ? 4.4 : -2.0)} size={2.4} o={triO * out} className="tabular">
+        <span style={{ textShadow: HALO }}>1</span>
       </T>
       {/* w sits inside the triangle, by the right angle, so no data point can crowd it */}
       <T x={t1.x - 1.2} y={t0.y + (t2.y < t0.y ? -3.2 : 3.2)} size={2.6} font="var" anchor="end" color={LINE_C} o={triO * out}>
@@ -682,20 +686,20 @@ function ChapterFour({ t, b, still, now }: SceneProps) {
       <T x={75} y={50} size={2.6} o={during(t, b.stillFormula - 0.1, b.bigWord - 0.2)}>
         式子还是那一个
       </T>
-      <T x={75} y={21.6} size={2.4} color={MUTED} o={during(t, b.sameStart, b.bigWord - 0.2)} className="tabular">
+      <T x={75} y={21.6} size={2.4} color={MUTED} o={during(t, b.downPts - 0.2, b.bigWord - 0.2)} className="tabular">
         前一批向上斜的点：w = {FILM_NUMBERS.mainW}，b = {FILM_NUMBERS.mainB}
       </T>
       <T x={box.cx} y={box.cy - box.h / 2 - 2.2} size={2.6} weight={600} o={during(t, b.bigWord + 0.5, b.fixed - 0.4)}>
-        大模型：<span style={{ opacity: enter(t, b.calc - 0.2, 0.4) }}>一个写好的计算</span>
+        GPT-3：<span style={{ opacity: enter(t, b.calc - 0.2, 0.4) }}>一个写好的计算</span>
         <span style={{ opacity: enter(t, b.many - 0.2, 0.4) }}>，加上很多参数</span>
       </T>
-      <T x={50} y={49.5} size={3.4} weight={600} o={during(t, b.year - 0.1, b.fixed - 0.4)} className="tabular">
-        2020 年的 GPT-3：<span style={{ color: LINE_C, opacity: enter(t, b.count - 0.1, 0.3) }}>1750 亿个可训练参数</span>
+      <T x={50} y={51.4} size={3.4} weight={600} o={during(t, b.year - 0.1, b.fixed - 0.4)} className="tabular">
+        2020 年的论文：<span style={{ color: LINE_C, opacity: enter(t, b.count - 0.1, 0.3) }}>1750 亿个可训练参数</span>
       </T>
-      <T x={91} y={43.3} size={2.4} anchor="end" color={FAINT} o={bigO} className="tabular">
+      <T x={91} y={47.6} size={2.4} anchor="end" color={FAINT} o={bigO} className="tabular">
         示意：这里只画了 {FIELD_COUNT} 个
       </T>
-      <T x={9.5} y={43.3} size={2.6} anchor="start" color={LINE_C} weight={600} o={during(t, b.trainVals - 0.1, b.fixed - 0.4)}>
+      <T x={9.5} y={47.6} size={2.6} anchor="start" color={LINE_C} weight={600} o={during(t, b.trainVals - 0.1, b.fixed - 0.4)}>
         训练调的：这些参数的值
       </T>
     </>
@@ -719,6 +723,8 @@ function ChapterFive({ t, b, still, now }: SceneProps) {
   const ys = DATASETS.curve.ys
   const worst = worstOf(ys, now.line)
   const settled = enter(t, b.gapNum - 0.1, 0.4)
+  // the readout is only for a line that has stopped: hide it while the line is on its way to the next place
+  const resting = [b.anywhere, b.always, b.gapNum - 1.0].some((m) => t >= m && t < m + 1.0) ? 0 : 1
   const shownGaps = XS.map((x, i) => ({ i, g: Math.abs(predict(now.line, x) - ys[i]) })).filter(({ i, g }) => i === worst.at || (settled > 0 && g > worst.gap - 1e-6))
   return (
     <>
@@ -753,11 +759,11 @@ function ChapterFive({ t, b, still, now }: SceneProps) {
       <T x={75} y={51.2} size={2.4} o={during(t, b.miss, b.anywhere - 0.2, 0.4, 0.3)} className="tabular">
         学出来的这条：差最多的点，差 <span style={{ color: BAD }}>{worst.gap.toFixed(2)}</span>
       </T>
-      <T x={75} y={43.4} size={2.6} o={during(t, b.anywhere - 0.1, b.gapNum - 1.0, 0.4, 0.3)} className="tabular">
+      <T x={75} y={43.4} size={2.6} o={during(t, b.anywhere - 0.1, b.gapNum - 1.0, 0.4, 0.3) * resting} className="tabular">
         再试别的位置：差最多的点，差 <span style={{ color: BAD }}>{worst.gap.toFixed(2)}</span>
       </T>
-      <T x={75} y={43.4} size={2.6} o={during(t, b.gapNum - 0.9, b.pick - 0.5, 0.4, 0.3)} className="tabular">
-        另找一条：差最多的点，差 <span style={{ color: BAD }}>{worst.gap.toFixed(2)}</span>
+      <T x={75} y={43.4} size={2.6} o={during(t, b.gapNum - 0.9, b.pick - 0.5, 0.4, 0.3) * resting} className="tabular">
+        最远的点尽量近的一条：差 <span style={{ color: BAD }}>{worst.gap.toFixed(2)}</span>
       </T>
       <T x={75} y={47.3} size={2.6} o={during(t, b.gapNum - 0.1, b.pick - 0.5, 0.45, 0.3)}>
         这一批点，不管旋钮拧到哪，
@@ -856,7 +862,7 @@ function ChapterSix({ t, b, still }: StageProps) {
         盯住：哪些数在变，哪些不变
       </T>
       <T x={8.6} y={39.5} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.swap - 0.3, 0.4)}>
-        再换一批点，或者把点拿走
+        再换一批点，或者打开「拿走这些点」（模拟）
       </T>
     </>
   )

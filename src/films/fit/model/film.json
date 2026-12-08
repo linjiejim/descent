@@ -13,43 +13,43 @@
     {"at": "todo1", "title": "接下来动手做什么", "why": "先亲手拧两个旋钮，再看机器自己拧"}
   ],
   "lines": [
-    {"id": "hook", "text": "先看一个你可能见过的模型：进去的是前面的字，出来的是下一个字。", "beats": {"played": "见过的模型", "inWord": "前面的字", "outWord": "下一个字"}},
-    {"id": "io", "text": "模型都是这个样子：用输入算出输出。输入和输出，可以各是一个数，也可以各是一组。", "beats": {"anySize": "模型都是", "input": "用输入", "output": "算出输出"}},
-    {"id": "points", "text": "这节课从最简单的讲起。这里有十二个点：x 是横着读的位置，y 是高度。", "caption": "这节课从最简单的讲起。这里有 12 个点：x 是横着读的位置，y 是高度。", "beats": {"simplest": "最简单的", "twelve": "十二个点", "xy": "x 是横着读的位置"}},
-    {"id": "pred", "text": "这里的模型要做的，是给一个 x，比如二，算出一个对 y 的猜测。", "beats": {"giveX": "比如二", "guess": "对 y 的猜测"}, "caption": "这里的模型要做的，是给一个 x，比如 2，算出一个对 y 的猜测。"},
+    {"id": "hook", "text": "先看一个你可能见过的模型：进去前面的字，出来下一个字的概率。", "beats": {"played": "见过的模型", "inWord": "前面的字", "outWord": "下一个字"}},
+    {"id": "io", "text": "模型都是：用输入算出输出。输入输出可以各是一个数，也可以各是一组。", "beats": {"anySize": "模型都是", "input": "用输入", "output": "算出输出"}},
+    {"id": "points", "text": "先从最简单的讲起。这里有十二个点：x 是横着读的位置，y 是高度。", "caption": "先从最简单的讲起。这里有 12 个点：x 是横着读的位置，y 是高度。", "beats": {"simplest": "最简单的", "twelve": "十二个点", "xy": "x 是横着读的位置"}},
+    {"id": "pred", "text": "模型要做的，是给一个 x，比如二，算出一个对 y 的猜测。", "beats": {"giveX": "比如二", "guess": "对 y 的猜测"}, "caption": "模型要做的，是给一个 x，比如 2，算出一个对 y 的猜测。"},
     {"id": "predname", "text": "这个猜测叫预测，写成带帽子的 y。", "caption": "这个猜测叫预测，写成 ŷ，读作 y 帽。", "beats": {"predWord": "预测"}},
     {"id": "line", "text": "最简单的模型，是一条直线：预测，等于 w 乘以 x，再加上 b。", "caption": "最简单的模型，是一条直线：预测 = w × x + b。", "beats": {"lineWord": "一条直线", "formula": "等于", "wx": "w 乘以 x", "plusB": "加上 b"}},
     {"id": "func", "text": "x 是二，按这个式子，就算出一个预测。", "caption": "x 是 2，按这个式子，就算出一个预测。", "beats": {"xTwo": "x 是二", "compute": "算出一个预测"}},
     {"id": "funcdef", "text": "旋钮定下，每个允许的输入，都只对应一个输出，这叫函数。", "beats": {"funcTerm": "函数"}, "gapAfter": 0.9},
 
-    {"id": "knobs", "text": "式子里的 w 和 b，是这个模型的两个旋钮。", "beats": {"wb": "w 和 b", "twoKnobs": "两个旋钮"}},
+    {"id": "knobs", "text": "式子里的 w 和 b，是模型的两个旋钮。", "beats": {"wb": "w 和 b", "twoKnobs": "两个旋钮"}},
     {"id": "turnw", "text": "拧 w，直线的倾斜跟着变：x 增加一，预测就变化 w。w 为正往上斜，为负往下斜。", "caption": "拧 w，直线的倾斜跟着变：x 增加 1，预测就变化 w。w 为正往上斜，为负往下斜。", "beats": {"turnW": "拧 w", "perOne": "x 增加一", "neg": "为负", "slopesDown": "往下斜"}},
     {"id": "turnb", "text": "拧 b，整条直线上下平移。b 就是 x 等于零时的预测。", "caption": "拧 b，整条直线上下平移。b 就是 x = 0 时的预测。", "beats": {"turnB": "拧 b", "slide": "上下平移", "atZero": "x 等于零"}},
     {"id": "diff", "text": "旋钮拧到不同位置，就是不同的直线。同一个 x，比如二，这三条线的预测都不一样。", "beats": {"positions": "不同位置", "lines": "不同的直线", "sameX": "同一个 x", "diffPred": "预测都不一样"}, "caption": "旋钮拧到不同位置，就是不同的直线。同一个 x，比如 2，这三条线的预测都不一样。"},
-    {"id": "param", "text": "这些旋钮，正式的名字叫参数。式子一直没变，变的是参数的值。", "beats": {"paramWord": "参数", "same": "一直没变", "paramVals": "参数的值"}, "gapAfter": 0.9},
+    {"id": "param", "text": "旋钮正式的名字叫参数。式子一直没变，变的是参数的值。", "beats": {"paramWord": "参数", "same": "一直没变", "paramVals": "参数的值"}, "gapAfter": 0.9},
 
     {"id": "learn", "text": "哪条直线好，要拿这些点来比。把整批点的误差合成一个分数，一步步拧旋钮，把分数降下来，这叫学习，也叫训练。", "beats": {"which": "哪条直线好", "lookPts": "这些点", "close": "合成一个分数", "learnWord": "学习", "trainWord": "训练"}},
-    {"id": "run", "text": "现在让机器来拧。旋钮从这里出发，一步一步地变。", "beats": {"machine": "让机器来拧", "fromHere": "从这里出发", "steps": "一步一步"}},
+    {"id": "run", "text": "现在让机器来拧：旋钮从这里出发，一步步变。", "beats": {"machine": "让机器来拧", "fromHere": "从这里出发", "steps": "一步步"}},
     {"id": "values", "text": "w 从负一，变成了一点四七；b 从三点五，变成了零点五六。", "caption": "w 从 −1，变成了 1.47；b 从 3.5，变成了 0.56。", "beats": {"wFrom": "w 从负一", "wTo": "一点四七", "bFrom": "b 从三点五", "bTo": "零点五六"}},
     {"id": "still", "text": "这一路上，点没动，式子没改。在这个实验里，学习改的只有两个参数的值。", "beats": {"road": "这一路上", "ptsStill": "点没动", "formulaStill": "式子没改", "onlyTwo": "只有两个参数的值"}},
     {"id": "next", "text": "每一步往哪边拧，后面两节讲：先把错了多少变成一个分数，再把分数降下来。", "beats": {"howTurn": "往哪边拧", "twoLessons": "后面两节", "oneNum": "变成一个分数", "smaller": "降下来"}, "gapAfter": 0.9},
 
-    {"id": "myth", "text": "说模型学会了，容易让人以为，它里面多了一条条写好的规则。", "beats": {"learned": "学会了", "think": "容易让人以为", "rules": "写好的规则"}},
-    {"id": "look", "text": "看看学完的这一个。式子是学之前就写好的，学习没有改它，也没往里加规则。", "beats": {"thisOne": "学完的这一个", "before": "学之前就写好的", "notChanged": "没有改它", "noAdd": "没往里加规则"}},
+    {"id": "myth", "text": "说模型学会了，容易让人以为里面多了一条条写好的规则。", "beats": {"learned": "学会了", "think": "容易让人以为", "rules": "写好的规则"}},
+    {"id": "look", "text": "学完的这一个，式子是学之前就写好的，学习没改它，也没往里加规则。", "beats": {"thisOne": "学完的这一个", "before": "学之前就写好的", "notChanged": "没改它", "noAdd": "没往里加规则"}},
     {"id": "two", "text": "这条直线学到的全部，就是两个数：一点四七，和零点五六。", "caption": "这条直线学到的全部，就是两个数：1.47，和 0.56。", "beats": {"all": "学到的全部", "twoNums": "两个数", "n1": "一点四七", "n2": "零点五六"}},
     {"id": "down", "text": "换一批往下斜的点，从同一个起点再学一遍。式子没变，学出来的是另外两个数，w 是负的。", "beats": {"downPts": "往下斜的点", "sameStart": "同一个起点", "again": "再学一遍", "stillFormula": "式子没变", "otherNums": "另外两个数", "wNeg": "w 是负的"}},
-    {"id": "big", "text": "大模型也是类似：结构先写好，再加很多参数。", "beats": {"bigWord": "大模型", "calc": "结构先写好", "many": "很多参数"}},
-    {"id": "gpt", "text": "比如二〇二〇年的 GPT-3，有一千七百五十亿个可训练的参数。", "caption": "比如 2020 年的 GPT-3，有 1750 亿个可训练的参数。", "beats": {"year": "二〇二〇年", "count": "一千七百五十亿"}},
-    {"id": "gpt2", "text": "结构先定好，训练调的就是这些参数的值。", "beats": {"trainVals": "训练调的"}, "gapAfter": 0.9},
+    {"id": "big", "text": "拿 GPT-3 这样的大模型说：结构先写好，再加很多参数。", "beats": {"bigWord": "大模型", "calc": "结构先写好", "many": "很多参数"}},
+    {"id": "gpt", "text": "二〇二〇年的论文说，它有一千七百五十亿个可训练的参数。", "caption": "2020 年的论文说，它有 1750 亿个可训练的参数。", "beats": {"year": "二〇二〇年", "count": "一千七百五十亿"}},
+    {"id": "gpt2", "text": "训练调的，就是这些参数的值。", "beats": {"trainVals": "训练调的"}, "gapAfter": 0.9},
 
     {"id": "shape", "text": "可式子也定下了，模型能学成什么样。换一批弯的点，机器照样一步步拧。", "beats": {"fixed": "定下了", "canBe": "学成什么样", "curvePts": "弯的点", "turnsAgain": "一步步拧"}},
     {"id": "straight", "text": "可直线怎么拧，都还是直的，贴不上这些点。", "beats": {"however": "怎么拧", "stillStraight": "还是直的", "miss": "贴不上"}},
     {"id": "gap", "text": "这一批点，不管旋钮拧到哪，总有一个点，和直线竖着相差一点五五以上。", "caption": "这一批点，不管旋钮拧到哪，总有一个点，和直线竖着相差 1.55 以上。", "beats": {"anywhere": "拧到哪", "always": "总有一个点", "gapNum": "一点五五"}},
     {"id": "choose", "text": "学习只在这个式子画得出的直线里挑。要能弯，就得换成能画弯线的式子，后面几章会换。", "beats": {"pick": "直线里挑", "bend": "要能弯", "change": "换成能画弯线的式子", "later": "后面几章"}},
-    {"id": "outside", "text": "还有一点：x 超出见过的范围，式子照样算得出数，准不准要靠新数据核对。", "beats": {"outA": "超出见过的范围", "outB": "照样算得出数", "outC": "新数据"}, "gapAfter": 0.9},
+    {"id": "outside", "text": "还有：x 超出见过的范围，式子照样算得出数，准不准要靠新数据核对。", "beats": {"outA": "超出见过的范围", "outB": "照样算得出数", "outC": "新数据"}, "gapAfter": 0.9},
 
     {"id": "todo1", "text": "下面有两个实验。第一个，拧两个旋钮：把直线拧到点中间，再拖动输入的 x，看预测怎么走。", "beats": {"twoExp": "两个实验", "exp1": "第一个", "toPts": "拧到点中间", "dragX": "拖动输入的 x", "predMove": "预测怎么走"}},
-    {"id": "todo2", "text": "第二个，让机器自己拧：按下开始学习，盯住哪些数在变，哪些不变。再换一批点，或者把点拿走试试。", "beats": {"exp2": "第二个", "press": "开始学习", "watchChange": "哪些数在变", "watchStill": "哪些不变", "swap": "换一批点", "del": "把点拿走"}}
+    {"id": "todo2", "text": "第二个，让机器自己拧：按下开始学习，盯住哪些数在变，哪些不变。再换一批点，或者打开「拿走这些点」，模拟一下。", "beats": {"exp2": "第二个", "press": "开始学习", "watchChange": "哪些数在变", "watchStill": "哪些不变", "swap": "换一批点", "del": "拿走这些点"}}
   ],
   "sfx": [
     {"at": "hook", "offset": -0.5, "kind": "thump", "send": 0.3},

@@ -66,8 +66,8 @@ describe("模型就是带旋钮的函数 film: the numbers on screen are the les
   })
 
   it("chapter 4: GPT-3, 175 billion parameters (Brown et al. 2020); the field of knobs says it is not to scale", () => {
-    expect(line("gpt").text).toContain("二〇二〇年的 GPT-3，有一千七百五十亿个可训练的参数")
-    expect(line("gpt").caption).toContain("2020 年的 GPT-3，有 1750 亿个可训练的参数")
+    expect(line("gpt").text).toContain("二〇二〇年的论文说，它有一千七百五十亿个可训练的参数")
+    expect(line("gpt").caption).toContain("2020 年的论文说，它有 1750 亿个可训练的参数")
     expect(175e9).toBe(1750 * 1e8)
     expect(FIELD_COUNT).toBeLessThan(1000)
   })
