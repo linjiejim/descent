@@ -70,8 +70,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 2.2 把网络训练起来（training）· optimizers ----
   { term: "优化器", en: "Optimizer", text: "把梯度变成「这一步怎么走」的规则。梯度下降是最简单的一种：参数 ← 参数 − 学习率 × 梯度；动量、Adam、AdamW 在它上面各补一件事。", lesson: "training/optimizers" },
   { term: "动量", en: "Momentum", text: "不只看这一步的梯度，还带着前面几步的：新的速度 = 动量系数 × 上一步的速度 + 这一步的梯度，参数每步减去学习率 × 速度。速度带着方向：同号的梯度叠加，变号的会抵消一部分。", lesson: "training/optimizers" },
-  { term: "动量系数", en: "Momentum coefficient, β", text: "每一步给上一步的速度打几折，课里取 0 到 1 之间（稳定性的分析不含 1）。0 就是没有动量；选大了，有的设置会冲过谷底、来回晃很久。", lesson: "training/optimizers" },
-  { term: "Adam", en: "Adam", text: "按参数调步子的优化器：记梯度的平均和梯度平方的平均，参数每步减去学习率乘「前者 ÷ 后者开根号」，近来梯度大的参数除得多。梯度整体放大或缩小，步子几乎不变（2014 年 Kingma 和 Ba 提出）。不是在所有问题上都更快。", lesson: "training/optimizers" },
+  { term: "动量系数", en: "Momentum coefficient, β", text: "每一步给上一步的速度打几折。本课滑条可选 0 到 0.99，0 就是没有动量。系数选大后，有的设置会冲过谷底、来回晃很久。", lesson: "training/optimizers" },
+  { term: "Adam", en: "Adam", text: "按参数调步子的优化器。每个参数都用近期带正负号的梯度算平均，再按近期的梯度尺度调整更新。2014 年由 Kingma 和 Ba 提出。", lesson: "training/optimizers" },
   { term: "AdamW", en: "AdamW", text: "把权重衰减从梯度里拿出来单独做的 Adam：每一步先把要衰减的参数乘上 1 − 学习率 × 衰减系数，再做 Adam 的更新（2017 年 Loshchilov 和 Hutter 提出）。本课程训练小 GPT 用它。", lesson: "training/optimizers" },
   { term: "权重衰减", en: "Weight decay", text: "每一步把参数往零拉一点，抑制权重变大。放进梯度里（L2 正则化）时，在 Adam 里会跟着梯度一起被除；单独做（AdamW）则对同样设置的参数按同一个比例缩。", lesson: "training/optimizers" },
   { term: "L2 正则化", en: "L2 regularization", text: "在损失里加一项 λ/2 乘参数的平方和，它的梯度是 λ 乘参数，相当于把权重衰减加进梯度。用不带动量的梯度下降时，和单独做权重衰减是一回事；用 Adam 时不是。", lesson: "training/optimizers" },

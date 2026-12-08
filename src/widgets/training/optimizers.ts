@@ -6,8 +6,8 @@
  * Linear → mse → backward → SGD (plain, or with momentum) or AdamW with no weight decay (that is Adam).
  *
  * Experiment 2 is one weight and the engine's AdamW, with weight decay put in two places: added into the gradient
- * (L2) or applied on its own (AdamW). The weight's gradient from the loss is constructed: σ, −σ, σ, −σ…, zero on
- * average, so the decay is the only thing pulling it anywhere.
+ * (L2) or applied on its own (AdamW). The weight's gradient from the loss is a constructed, zero-mean sequence:
+ * σ, −σ, σ, −σ… . Both runs still include updates from these gradients.
  *
  * Nothing here is typed in by hand except the settings the lesson chooses to show (a learning rate, a coefficient);
  * step counts, goal bars and limits are computed from the runs and the landscape. Facts: docs/facts/training/
@@ -134,7 +134,7 @@ export function momentumLimit(beta: number): number {
 
 /**
  * The theory's best fixed setting for momentum on a quadratic (Goh 2017):
- * lr = (2 / (√λmin + √λmax))², β = ((√κ − 1)/(√κ + 1))², each direction shrinking by (√κ − 1)/(√κ + 1) a step.
+ * lr = (2 / (√λmin + √λmax))², β = ((√κ − 1)/(√κ + 1))², with the asymptotic factor (√κ − 1)/(√κ + 1).
  */
 export const MOMENTUM_THEORY = (() => {
   const k = Math.sqrt(LANDSCAPE.ratio)
@@ -240,5 +240,5 @@ export function decayRun(sigma: number, mode: DecayMode, steps: number = DECAY.s
 /** A weight at the end of a decay run: a small non-zero value is said so, not shown as 0.000. */
 export const fEnd = (v: number) => (v > 0 && v < 0.001 ? "小于 0.001" : f3(v))
 
-/** AdamW's decay alone, step by step: w·(1 − lr·wd)ᵗ. What the decoupled curve follows, whatever σ is. */
+/** AdamW's decay alone, step by step: w·(1 − lr·wd)ᵗ, before accounting for the gradient updates. */
 export const decoupledShrink = (t: number) => DECAY.w0 * (1 - DECAY.lr * DECAY.wd) ** t

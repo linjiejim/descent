@@ -4,9 +4,8 @@ import { DECAY, DECAY_NAMES, decayRun, fEnd } from "./optimizers"
 import { DECAY_COLORS } from "./palette"
 
 /*
- * 「权重衰减放在哪」: one weight whose gradient from the loss is σ, −σ, σ, −σ… (zero on average, so only the decay
- * pulls it anywhere), trained by the engine's AdamW for DECAY.steps steps with the decay in two places. Dragging σ
- * moves the L2 curve and leaves the AdamW one where it is.
+ * 「权重衰减放在哪」 compares two placements of decay on a weight with a constructed sequence of gradients
+ * σ, −σ, σ, −σ… Both curves include the Adam update.
  */
 
 
@@ -20,11 +19,10 @@ export function decayNote(sigma: number): { l2: number; decoupled: number; tone:
   const a = l2[l2.length - 1]
   const c = dec[dec.length - 1]
   const s = fSigma(sigma)
-  const tail = `AdamW 那条缩到 ${fEnd(c)}，σ 怎么拖终点都一样。`
-  let text: string
-  if (a > 1.5 * c) text = `梯度大小 ${s}：衰减那一项和梯度一起被除，分母是合并后的梯度的历史尺度（这一档里大致是 ${s}），${DECAY.steps} 步后 w 只缩到 ${fEnd(a)}。${tail}`
-  else if (a < c / 1.5) text = `梯度大小 ${s}：衰减那一项被除以一个很小的数，被放大了，${DECAY.steps} 步后 w 缩到 ${fEnd(a)}（靠近 0 以后仍会小幅晃动）。${tail}`
-  else text = `梯度大小 ${s}：两种做法差不多（${fEnd(a)} 和 ${fEnd(c)}）。这一档里分母接近 1，除以它几乎不改变衰减。`
+  const ends = `加进梯度缩到 ${fEnd(a)}，AdamW 缩到 ${fEnd(c)}。`
+  let text = `梯度大小 ${s} 时，${DECAY.steps} 步后的权重接近。${ends}`
+  if (a > 1.5 * c) text = `梯度大小 ${s} 时，${DECAY.steps} 步后，加进梯度的那条离 0 更远。${ends}`
+  else if (a < c / 1.5) text = `梯度大小 ${s} 时，${DECAY.steps} 步后，加进梯度的那条更接近 0。${ends}权重还会小幅晃动。`
   return { l2: a, decoupled: c, tone: Math.abs(a - c) > 0.1 ? "warn" : "neutral", text }
 }
 
