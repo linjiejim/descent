@@ -129,8 +129,8 @@ export const FORECASTS = {
   film: [0.25, 0.5, 0.25],
   /** The prediction's 乙: nine tenths sunny. */
   sure: [0.9, 0.05, 0.05],
-  /** The film's last turn: rain given nothing. */
-  noRain: [0.5, 0.5, 0],
+  /** The film's last turn: the record's sun share kept, the rest on cloud, rain given nothing (the card in the film shows 60%, 40%, 0%). */
+  noRain: [0.6, 0.4, 0],
 } as const satisfies Record<string, Dist>
 
 /** The challenge's goals, judged in one place (ForecastLab). */
@@ -175,6 +175,18 @@ export function zerosAfterPoint(p: number): number {
 // ── 格式 ─────────────────────────────────────────────────────────────────────
 /** Bits as the page shows them: three decimals; ∞ as 无穷大. */
 export const fBits = (v: number): string => (v === Infinity ? "无穷大" : Number.isNaN(v) ? "—" : (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3))
+/**
+ * A cross-entropy next to the bars it is judged against (every weather a third, 1.36): three decimals, and four when
+ * the three-decimal figure would read exactly like the bar although the score is on the other side of it.
+ */
+export function fScore(v: number): string {
+  if (!Number.isFinite(v)) return fBits(v)
+  const bars = [UNIFORM_SCORE, GOALS.near]
+  const t = bars.find((x) => fBits(v) === fBits(x) && Math.abs(v - x) > 1e-9)
+  return t === undefined ? fBits(v) : v.toFixed(4)
+}
+/** A distance above the floor: three decimals, "不到 0.001" when it would round to nothing. */
+export const fGap = (d: number): string => (!Number.isFinite(d) ? fBits(d) : d < 5e-4 ? (d < 1e-9 ? "0" : "不到 0.001") : fBits(d))
 /** Bits with their unit: "1.585 比特"; ∞ reads 无穷大, with no unit. */
 export const fBitsUnit = (v: number): string => (v === Infinity ? "无穷大" : Number.isNaN(v) ? "—" : `${fBits(v)} 比特`)
 /** Bits as the film says them: two decimals (0.15, 3.32); whole numbers stay whole (1, 2). */

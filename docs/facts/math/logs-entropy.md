@@ -17,11 +17,11 @@
 | # | 断言 | 确定程度 | 来源 | 核实 | 用在 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 对数的定义：$\log_b x = y$ 就是 $b^y = x$（$x \gt 0$，$b \gt 0$，$b \ne 1$）。$\log_2 8 = 3$，因为 $2^3 = 8$ | 定论 | OS-6.3：「y = log_b(x) is equivalent to b^y = x」，读作「the exponent to which b must be raised to get x」 | 开 | 旁白 `logword`，正文「概率越小，比特越多」，`<Deeper>`「对数、底数和单位」，第 2 章 Term「2 的几次方等于它」 |
-| 2 | 0 和负数没有对数 | 定论 | OS-6.3：「We can never take the logarithm of a negative number.」「Also, we cannot take the logarithm of zero.」「the domain of the logarithm function with base b is (0,∞)」 | 开 | `<Deeper>` |
+| 2 | 对实数来说，0 和负数没有对数（定义域是 $(0,\infty)$）；课文说「没有实数对数」，不说通则 | 定论 | OS-6.3：「We can never take the logarithm of a negative number.」「Also, we cannot take the logarithm of zero.」「the domain of the logarithm function with base b is (0,∞)」 | 开 | `<Deeper>` |
 | 3 | 乘积的对数等于对数之和：$\log_b(MN) = \log_b M + \log_b N$ | 定论 | OS-6.5 product rule：「the logarithm of a product is equal to a sum of logarithms」 | 开 | 正文、`<Deeper>`、小结「对数把乘法变成加法」 |
 | 4 | 换底：$\log_b M = \ln M / \ln b$；以 $e$ 为底的对数叫自然对数，记作 $\ln$ | 定论 | OS-6.5：change-of-base formula「log_b M = ln M / ln b」；OS-6.3：「A natural logarithm is a logarithm with base e.」「We write log_e(x) simply as ln(x).」 | 开 | `<Deeper>`，第 24 条 |
-| 5 | 两件互不相干（独立）的事都发生的概率，是两个概率相乘 | 定论 | DLB3 3.7：「Two random variables x and y are independent if their probability distribution can be expressed as a product of two factors」，式 (3.7) $p(x, y) = p(x)p(y)$ | 开 | 旁白 `mult`、`sum`，实验一，正文，小结 |
-| 6 | 一个分布里所有可能结果的概率加起来等于 1；$k$ 种结果一样可能时，每种是 $1/k$ | 定论 | DLB3 3.3.1：「∑ P(x) = 1. We refer to this property as being normalized.」「setting its PMF to P(x = xᵢ) = 1/k」 | 开 | `<Recall>`，实验二「概率 = 份数 ÷ 份数之和」 |
+| 5 | 两件互不相干（独立）的事都发生的概率，是两个概率相乘。独立的意思是谁发生都不改变另一件的概率；硬币例子说的是「每次正反各半，互不影响」，所以连抛的概率才能相乘（若几次沿用同一个随机结果，「都是正面」就是 1/2，不是 1/4）。实验一把甲、乙设成独立 | 定论 | DLB3 3.7：「Two random variables x and y are independent if their probability distribution can be expressed as a product of two factors」，式 (3.7) $p(x, y) = p(x)p(y)$ | 开 | 旁白 `mult`、`sum`，实验一，正文，小结 |
+| 6 | 一个分布里所有可能结果的概率加起来等于 1（课文里的记录每天只记一类天气，类别互斥且穷尽）；$k$ 种结果一样可能时，每种是 $1/k$。实验里「概率 = 份数 ÷ 份数之和」要求份数之和为正：三个滑条不能全是 0，全是 0 时没有预报 | 定论 | DLB3 3.3.1：「∑ P(x) = 1. We refer to this property as being normalized.」「setting its PMF to P(x = xᵢ) = 1/k」 | 开 | `<Recall>`，实验二「概率 = 份数 ÷ 份数之和」 |
 | 7 | 给「意外」定一个数时希望的三条：一定发生的事是 0；越不可能的事越大；两件独立的事都发生，两个数相加。$-\log p$ 同时满足这三条 | 定论 | DLB3 3.13：「Likely events should have low information content, and in the extreme case, events that are guaranteed to happen should have no information content whatsoever.」「Less likely events should have higher information content.」「Independent events should have additive information. For example, finding out that a tossed coin has come up as heads twice should convey twice as much information as finding out that a tossed coin has come up as heads once.」「To satisfy all three of these properties, we define the self-information of an event x = x to be I(x) = −log P(x).」 | 开 | 旁白 `want`、`rules`，第 1 章画面 |
 | 8 | 信息量（自信息）$I = -\log p = \log(1/p)$；以 2 为底时单位是比特，以 $e$ 为底时是奈特；两种单位只差一个固定的倍数 | 定论 | DLB3 3.13：「Our definition of I(x) is therefore written in units of nats.」「Other texts use base-2 logarithms and units called bits or shannons; information measured in bits is just a rescaling of information measured in nats.」 | 开 | 旁白 `info`、`later`，正文，`<Deeper>`，术语 |
 | 9 | 「比特」这个词：香农 1948 年的论文说，以 2 为底时单位可以叫 binary digits，简称 bits，这个词是 J. W. Tukey 提议的；对数的底决定信息的单位 | 定论 | Shannon 引言：「The choice of a logarithmic base corresponds to the choice of a unit for measuring information. If the base 2 is used the resulting units may be called binary digits, or more briefly bits, a word suggested by J. W. Tukey.」 | 开 | `<Deeper>`「对数、底数和单位」 |
@@ -35,8 +35,9 @@
 | 17 | 在一份记录上逐天算信息量再平均，和按记录里各种天气的比例加权，是同一个数（所以「记录上的平均意外」就是记录的比例对猜测的交叉熵） | 定论 | 推导 D；测试在所有能拖到的预报上逐一断言两种算法相等 | 推导 | 正文「给预报打分」，`<Deeper>`，实验二 |
 | 18 | 1 奈特 $= 1/\ln 2 \approx 1.443$ 比特 | 定论 | 推导 E（由第 4、8 条） | 推导 | `<Deeper>`、「哪里会错」 |
 | 19 | 机器学习里通常用自然对数（单位奈特） | 定论 | DLB3 3.13（KL 一段）：「measured in bits if we use the base-2 logarithm, but in machine learning we usually use nats and the natural logarithm」 | 开 | `<Deeper>`「对数、底数和单位」 |
-| 20 | 本课程引擎训练模型时的损失，是每个位置上 $-\ln$（模型给正确答案的概率）的平均，也就是以 $e$ 为底的交叉熵；单位是奈特 | 定论 | 引擎 `ops.ts` `crossEntropy`：「Mean cross-entropy of logits [N, V] against integer targets」，region 里 `const rowLoss = -Math.log(p) // this position's loss: −log p(correct token)`，`total / N`；`gpt.ts` 180 行 `const loss = opts.targets ? crossEntropy(logits, opts.targets) : null`。测试：把 20 天的记录送进引擎的 `crossEntropy`（logits 取 $\ln q$），得数 = 课里的交叉熵 × ln 2 | 开 | 旁白 `later`，`<Deeper>`「为什么低不过熵」最后一段 |
-| 21 | 大多数现代神经网络按最大似然训练，代价函数就是训练数据和模型分布之间的交叉熵 | 定论 | DLB6 6.2.1.1：「Most modern neural networks are trained using maximum likelihood. This means that the cost function is simply the negative log-likelihood, equivalently described as the cross-entropy between the training data and the model distribution.」 | 开 | 只作背景：支撑第 20 条「后面……损失也是交叉熵」不是本课程的特例。课文没有写「大多数」 |
+| 20 | 本课程引擎里小 GPT（`gpt.ts`）的损失，是每个位置上 $-\ln$（模型给正确答案的概率）的平均，也就是以 $e$ 为底的交叉熵；单位是奈特。不同位置上模型给的概率分布可以不同（它随前文变）。分类那一课的损失按 OUTLINE 也是交叉熵（课程安排，不是本引擎已有的断言）；直线（`fit/loss`）用的是均方误差，不适用这一条 | 定论 | 引擎 `ops.ts` `crossEntropy`：「Mean cross-entropy of logits [N, V] against integer targets」，region 里 `const rowLoss = -Math.log(p) // this position's loss: −log p(correct token)`，`total / N`；`gpt.ts` 180 行 `const loss = opts.targets ? crossEntropy(logits, opts.targets) : null`。测试：把 20 天的记录送进引擎的 `crossEntropy`（logits 取 $\ln q$），得数 = 课里的交叉熵 × ln 2 | 开 | 旁白 `later`，`<Deeper>`「为什么低不过熵」最后一段 |
+| 21 | 用最大似然训练时，代价函数就是负对数似然，也可以写成训练数据和模型分布之间的交叉熵（教材 2016 年的写法；本课不写「大多数」，也不统计现在有多少网络这样训练） | 定论 | DLB6 6.2.1.1：「Most modern neural networks are trained using maximum likelihood. This means that the cost function is simply the negative log-likelihood, equivalently described as the cross-entropy between the training data and the model distribution.」 | 开 | 只作背景：支撑第 20 条「后面……损失也是交叉熵」不是本课程的特例。课文没有写「大多数」 |
+| 22 | $e \approx 2.718$（自然对数的底，无理数） | 定论 | OS-6.1「College Algebra 2e 6.1 Exponential Functions」<https://openstax.org/books/college-algebra-2e/pages/6-1-exponential-functions>：「we use the approximation, e ≈ 2.718282」「This value is an irrational number」 | 开 | `<Deeper>` |
 
 写法提醒：
 
@@ -63,10 +64,10 @@
 | N7 | 1 奈特 = 1.443 比特 | `BITS_PER_NAT` | 断言 |
 | N8 | 记录 20 天：晴 12、多云 5、雨 3，比例 60%、25%、15% | `RECORD`、`RECORD_SHARE` | 断言 |
 | N9 | 片子的预报员（晴 1/4、多云 1/2、雨 1/4）：每天 2、1、2 比特，$(12\times2+5\times1+3\times2)/20 = 35/20 = 1.75$ | `FORECASTS.film`、`recordScore` | 两个测试文件都断言 |
-| N10 | 下限（记录的熵）1.353 比特（两位 1.35），只在份数正好是 12 : 5 : 3 的倍数时碰到；滑条能拖到的 9260 种预报没有一种更低 | `FLOOR`、`recordScore` | 在所有 0–20 份的组合上逐一断言 |
+| N10 | 下限（记录的熵）1.353 比特（两位 1.35），只在份数正好是 12 : 5 : 3 的倍数时碰到；滑条能拖到的 9260 组有效设置（三个份数 0–20，排除全 0），对应 7513 份不同的概率预报（按最大公约数约分，1 : 1 : 1 和 5 : 5 : 5 是同一份），没有一份更低 | `FLOOR`、`recordScore` | 在所有 0–20 份的组合上逐一断言 |
 | N11 | 三种各 1/3：每天 $\log_2 3 = 1.585$ 比特 | `UNIFORM_SCORE` | 断言 |
 | N12 | `<Predict>` 的乙（晴 90%、多云 5%、雨 5%，滑条上是 18 : 1 : 1）：晴天 0.152，另外 8 天每天 4.322，平均 1.820，比丙的 1.585 高 | `FORECASTS.sure` | 断言，且按页面上三位小数重算也是 1.820 |
-| N13 | 雨给 0：雨天信息量无穷大，交叉熵无穷大 | `FORECASTS.noRain`、片子的 `NO_RAIN` | 断言 |
+| N13 | 雨给 0：雨天信息量无穷大，交叉熵无穷大。片子和测试用同一份 `FORECASTS.noRain`（晴 60%、多云 40%、雨 0；画面上的卡就是这三个数） | `FORECASTS.noRain`、片子的 `NO_RAIN`（取自它） | 断言 |
 | N14 | 闯关：目标一低于 1.585；目标二低于 1.36（下限 1.353 之上不到 0.01）；目标三晴超过 60%、三种都大于 0、交叉熵高于 1.585（18 : 1 : 1 达成，14 : 4 : 2 不达成） | `judge`、`GOALS` | 断言；并断言目标三和目标一不会同时达成、目标二达成时目标一也达成 |
 | N15 | 引擎的 `crossEntropy` 对同一份记录给出的损失 = 课里的交叉熵 × ln 2 | `ops.ts` `crossEntropy` | 断言（四种预报） |
 
@@ -113,9 +114,9 @@ $2^{10} = 1024$，$\log_2 1000 = 10 - \log_2 1.024 = 10 - 0.0342 = 9.966$。
 | 90% 晴 0.15 比特，10% 雨 3.32 比特，一定发生 0，越接近 0 越多、没有上限 | 8、15、N3 |
 | 熵 = 按概率加权平均的信息量，0.47；各一半 1；四种 2；一定 0；一样可能时最大 | 10、11、N4、N5 |
 | 交叉熵 = 用猜测的概率算信息量、按实际（记录）平均；1.75 | 12、17、N9 |
-| 照记录的比例报降到 1.35，正好是这份记录的熵，在这份记录上谁也低不过：下限 | 13、N10 |
+| 照记录的比例报，交叉熵降到 1.35 左右（精确 1.3527），和这份记录的熵相等；每天都报同一组概率时，在这份记录上谁也低不过：下限 | 13、N10 |
 | 雨给 0：无穷大 | 15、N13 |
-| 这门课后面分类、猜下一个字的损失也是交叉熵，换了对数的底，单位奈特 | 20、8、19、OUTLINE |
+| 这门课后面分类、猜下一个字的损失也是交叉熵，改用以 e 为底的自然对数，单位奈特；小 GPT 的每个位置取模型给真答案的概率再平均 | 20、8、19、22、OUTLINE |
 | 千分之一约 10 比特 | N6、推导 F |
 | bits 是 binary digits 的简称，Tukey 提议 | 9 |
 | 1 奈特约 1.443 比特，机器学习通常用自然对数 | 18、19、N7 |

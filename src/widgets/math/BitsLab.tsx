@@ -118,7 +118,7 @@ export function BitsLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖两个概率。盯住最下面那一条：它的长度是不是总等于上面两段接起来。"
+      hint="拖两个概率（甲、乙互相独立）。盯住最下面那一条：它的长度是不是总等于上面两段接起来。"
       onReset={() => {
         setP1(P1_START)
         setP2(P2_START)
@@ -128,7 +128,7 @@ export function BitsLab() {
       <LabStage>
         <figure className="m-0 min-w-0">
           <Ruler p1={p1} p2={p2} />
-          <figcaption className="mt-1 text-caption text-muted-foreground">上面写的是概率，下面是信息量：概率每减半，往右一格，多 1 比特。刻度跟着最下面那一条伸缩</figcaption>
+          <figcaption className="mt-1 text-caption text-muted-foreground">上面写的是概率，下面是信息量：概率每减半，往右一格，多 1 比特。刻度跟着最下面那一条伸缩。甲、乙互相独立：谁发生都不改变另一件的概率</figcaption>
         </figure>
       </LabStage>
       <LabControls columns={2}>

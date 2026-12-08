@@ -363,7 +363,7 @@ describe("the experiments render and survive their controls", () => {
 
   it(`${FORECAST_TITLE}: opens at a third each; every slider to both ends, and all three at 0`, () => {
     const { container } = render(<ForecastLab />)
-    expect(container.textContent).toContain("(12 × 1.585 + 5 × 1.585 + 3 × 1.585) ÷ 20 = 1.585 比特")
+    expect(container.textContent).toContain("(12 × 1.585 + 5 × 1.585 + 3 × 1.585) ÷ 20 ≈ 1.585 比特")
     for (const s of sliders())
       for (const v of [s.min, s.max]) {
         push(s, v)

@@ -44,7 +44,8 @@ import timing from "./timing.json"
  *   record's shares, then the columns follow: sun drop, rain grow, the average falls to 1.35 onto the dashed
  *   entropy line → 下限 → the card gives rain 0, then the rain columns shoot off the top, the line after them, ∞
  *   → the chart dims; later lessons, 奈特 (Term).
- * 6 接下来动手做什么            carried by the chart, which glides to the right half, back at the film's forecaster
+ * 6 接下来动手做什么            carried by the chart's place: the right half, first the first experiment's three bars (甲, 乙
+ *   joined on, both), then the chart, back at the film's forecaster
  *   the closing card: the two experiments by their titles, the three goals, what to watch (the columns, the line).
  *
  * Every number on screen comes from @/widgets/math/entropy, the experiments' own functions; film.test.ts checks the
@@ -72,7 +73,7 @@ const RAIN_BITS = bits(SKY[1])
 const SKY_H = entropy(SKY)
 const FILM_Q = FORECASTS.film
 const FILM_SCORE = recordScore(FILM_Q)
-const NO_RAIN: Dist = [RECORD_SHARE[0], 1 - RECORD_SHARE[0], 0]
+const NO_RAIN: Dist = [...FORECASTS.noRain]
 /** 0.000…0789: the hundred-heads probability written out, three significant figures. */
 const HUNDRED_TEXT = `0.${"0".repeat(zerosAfterPoint(HUNDRED.p))}${Math.round(HUNDRED.p / 10 ** -(zerosAfterPoint(HUNDRED.p) + 3))}`
 
@@ -180,10 +181,10 @@ function Ruler({ U, o, unit, probs }: { U: number; o: number; unit: string; prob
 }
 
 /** A horizontal bar on the ruler's scale, from `from` bits to `to` bits. */
-function RBar({ U, from, to, y, color, o = 1, h = BAR_H }: { U: number; from: number; to: number; y: number; color: string; o?: number; h?: number }) {
+function RBar({ U, from, to, y, color, o = 1, h = BAR_H, x0 = RX0 }: { U: number; from: number; to: number; y: number; color: string; o?: number; h?: number; x0?: number }) {
   if (o <= 0.002) return null
   const w = Math.max(0, (to - from) * U)
-  return <rect x={RX0 + from * U} y={y - h / 2} width={w} height={h} rx={0.5} fill={color} stroke="none" opacity={o} />
+  return <rect x={x0 + from * U} y={y - h / 2} width={w} height={h} rx={0.5} fill={color} stroke="none" opacity={o} />
 }
 
 // ── the chart (chapters 4–6) ─────────────────────────────────────────────────
@@ -261,7 +262,7 @@ function ChapterOne({ t, b, still }: StageProps) {
         <RBar U={U0} from={0} to={RAIN_BITS * rainGrow} y={ROW.c} color={RAIN_C} o={rainRow} />
       </Svg>
       <T x={PB.x} y={9.4} size={3} anchor="start" weight={600} o={card * out * enter(t, b.forecast - 0.8, 0.4)}>
-        天气预报：明天
+        天气预报：明天（只分晴、雨）
       </T>
       <T x={PB.x} y={PB.y + 4.6} size={2.8} anchor="start" weight={600} color={SUN_C} o={card * out * enter(t, b.forecast - 0.4, 0.4)} className="tabular">
         晴 90%
@@ -274,7 +275,7 @@ function ChapterOne({ t, b, still }: StageProps) {
       </T>
       <Icon I={Sun} x={RX0 + SUN_BITS * U0 * sunGrow + 3} y={ROW.b} size={3} color={SUN_C} o={sunRow} />
       <T x={RX0 + SUN_BITS * U0 * sunGrow + 5.6} y={ROW.b} size={2.8} anchor="start" o={sunRow}>
-        真晴了：<span style={{ color: MUTED }}>不意外</span>
+        真晴了：<span style={{ color: MUTED }}>没那么意外</span>
       </T>
       <Icon I={CloudRain} x={rainEnd + 3} y={ROW.c} size={3} color={RAIN_C} o={rainRow} />
       <T x={rainEnd + 5.6} y={ROW.c} size={2.8} anchor="start" o={rainRow}>
@@ -402,10 +403,13 @@ function ChapterTwo({ t, b, still }: StageProps) {
       <T x={66} y={28.6} size={2.8} anchor="start" o={during(t, b.eighth - 0.3, b.together - 0.3)} className="tabular">
         1/4 × 1/2 = 1/8
       </T>
-      <T x={66} y={34.6} size={3} anchor="start" weight={600} o={during(t, b.multiply - 0.2, b.together - 0.3)}>
+      <T x={66} y={33} size={2.4} anchor="start" color={MUTED} o={during(t, b.multiply - 0.4, b.together - 0.3)}>
+        互不相干的事一起发生：
+      </T>
+      <T x={66} y={37} size={3} anchor="start" weight={600} o={during(t, b.multiply - 0.2, b.together - 0.3)}>
         概率：相乘
       </T>
-      <T x={66} y={39.4} size={3} anchor="start" weight={600} color={INF_C} o={during(t, b.wantAdd - 0.1, b.together - 0.3)}>
+      <T x={66} y={41.6} size={3} anchor="start" weight={600} color={INF_C} o={during(t, b.wantAdd - 0.1, b.together - 0.3)}>
         要的是：相加
       </T>
       <T x={markerX + 1.6} y={RULER_Y - 6.4} size={2.6} anchor="start" weight={600} color={HEADS_C} o={during(t, b.h1 - 0.1, b.together - 0.3) * (marker >= 0.5 ? 1 : 0)} className="tabular">
@@ -443,7 +447,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
       </T>
       {/* a hundred heads */}
       <T x={33} y={17} size={3} weight={600} o={hundred}>
-        100 枚都正面，概率是
+        100 枚都正面，概率约为
       </T>
       <T x={33} y={24} size={2.6} o={during(t, b.zeros - 0.8, b.info - 0.4)} className="tabular">
         {HUNDRED_TEXT}
@@ -499,11 +503,11 @@ function ChapterThree({ t, b, still }: StageProps) {
       </T>
       <Icon I={Sun} x={RX0 + U * SUN_BITS + 3} y={ROW.b} size={3} color={SUN_C} o={sunO} />
       <T x={RX0 + U * SUN_BITS + 5.6} y={ROW.b} size={2.8} anchor="start" o={sunO} className="tabular">
-        90% 会晴，真晴了：<span style={{ color: SUN_C, fontWeight: 600, opacity: enter(t, b.sunBits, 0.3) }}>{fBits2(SUN_BITS)} 比特</span>
+        90% 晴 → <span style={{ color: SUN_C, fontWeight: 600, opacity: enter(t, b.sunBits, 0.3) }}>{fBits2(SUN_BITS)} 比特</span>
       </T>
       <Icon I={CloudRain} x={RX0 + U * rainW + 3} y={ROW.c} size={3} color={RAIN_C} o={rainO} />
       <T x={RX0 + U * rainW + 5.6} y={ROW.c} size={2.8} anchor="start" o={rainO} className="tabular">
-        <span style={{ color: RAIN_C, fontWeight: 600, opacity: enter(t, b.rainBits, 0.3) }}>{fBits2(RAIN_BITS)} 比特</span>
+        10% 雨 → <span style={{ color: RAIN_C, fontWeight: 600, opacity: enter(t, b.rainBits, 0.3) }}>{fBits2(RAIN_BITS)} 比特</span>
       </T>
       {/* right: the recipe, the name, the unit, the ends */}
       <Term x={66} y={10.5} anchor="start" word="信息量" gloss="一件事发生了有多意外" color={FG} o={during(t, b.infoWord, b.after)} scale={lerp(1.15, 1, spring(t, b.infoWord))} />
@@ -559,8 +563,12 @@ function entropyState(t: number, b: Beats, still: boolean): { blocks: Blocks; li
   for (const [k, i] of keys) {
     const p = move(t, k, 0.9, still)
     const next = blocksOf(STATES[i].p)
-    blocks = blocks.map((x, j) => ({ share: lerp(x.share, next[j].share, p), h: lerp(x.h, next[j].h, p) }))
-    line = lerp(line, STATES[i].value, p)
+    // between two states a block is as tall as its (moving) share says: height = bits(share), the line = their weighted sum
+    blocks = blocks.map((x, j) => {
+      const share = lerp(x.share, next[j].share, p)
+      return { share, h: p >= 1 ? next[j].h : share > 1e-9 ? bits(share) : 0 }
+    })
+    line = p >= 1 ? STATES[i].value : blocks.reduce((sum, x) => sum + x.share * x.h, 0)
     if (p >= 1) settled = i
     else if (p > 0) settled = null
   }
@@ -647,7 +655,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         熵：结果有多不确定
       </T>
       <T x={66} y={47.4} size={2.6} anchor="start" color={MUTED} o={during(t, b.evenMax - 0.2, b.score - 0.4)}>
-        一样可能时最大
+        种数相同时，一样可能最大
       </T>
       <T x={66} y={51.4} size={2.6} anchor="start" color={MUTED} o={during(t, b.oneZero - 0.2, b.score - 0.4)}>
         一定发生时是 0
@@ -660,23 +668,23 @@ function ChapterFour({ t, b, still }: StageProps) {
 /** The forecast on the card through chapter 5: the film's forecaster, the record's shares, rain at 0, back. */
 function forecastAt(t: number, b: Beats, still: boolean): Dist {
   const steps: { at: number; q: Dist }[] = [
-    { at: b.byRecord + 0.3, q: RECORD_SHARE },
+    { at: b.byRecord + 2.4, q: RECORD_SHARE },
     { at: b.rain0 - 0.2, q: NO_RAIN },
     { at: b.todo1 - 0.2, q: FILM_Q },
   ]
   let q: Dist = [...FILM_Q]
   for (const s of steps) {
-    const p = move(t, s.at, 1, still)
+    const p = move(t, s.at, 1.6, still)
     q = q.map((x, i) => lerp(x, s.q[i], p))
   }
   return q
 }
 
-/** The forecast the columns are drawn with: the card's, a little behind it (the columns change after the card says so). */
+/** The forecast the columns are drawn with: the card's, moving at the same moment (the card's numbers settle first). */
 function columnsForecast(t: number, b: Beats, still: boolean): Dist {
   const steps: { at: number; dur: number; q: Dist }[] = [
-    { at: b.v135 - 1.4, dur: 1.2, q: RECORD_SHARE },
-    { at: b.infDays - 0.8, dur: 1, q: NO_RAIN },
+    { at: b.byRecord + 2.4, dur: 1.6, q: RECORD_SHARE },
+    { at: b.rain0 - 0.2, dur: 1.6, q: NO_RAIN },
     { at: b.todo1 - 0.2, dur: 1, q: FILM_Q },
   ]
   let q: Dist = [...FILM_Q]
@@ -706,7 +714,9 @@ function dayIcon(d: number, f: Frame, slot: number, k: number) {
 function ChapterFive({ t, b, still }: StageProps) {
   if (t < b.score - 0.6) return null
   const f = lerpFrame(CHART, CHART_END, move(t, b.todo1 + 0.1, 1.6, still))
-  const dim = 1 - 0.65 * enter(t, b.laterW - 0.3, 0.6) * (1 - enter(t, b.todo1, 0.6))
+  // chapter 6 first shows the first experiment's ruler on the right; the chart comes back for the second
+  const gate = Math.min(1, 1 - enter(t, b.todo1 - 0.3, 0.4) + enter(t, b.lab2 - 0.3, 0.5))
+  const dim = (1 - 0.65 * enter(t, b.laterW - 0.3, 0.6) * (1 - enter(t, b.todo1, 0.6))) * gate
   const axis = enter(t, b.reportW - 0.2, 0.5)
   const q = forecastAt(t, b, still)
   const qc = columnsForecast(t, b, still)
@@ -725,6 +735,8 @@ function ChapterFive({ t, b, still }: StageProps) {
   const floorY = f.base - FLOOR * f.s
   // the number at the line only when it sits on what the narration says (1.75, then 1.35)
   const sits = [FILM_SCORE, FLOOR].find((v) => Math.abs(avg - v) < 0.003)
+  // the number at the line waits for the narration: 1.75 on v175, "about 1.35" on v135
+  const sitsO = sits === FLOOR ? enter(t, b.v135 - 0.3, 0.3) : 1
   const card = during(t, b.noTruth - 0.2, b.laterW - 0.3)
   // the card: large in the middle while it is only question marks, then aside as the record comes in
   const aside = move(t, b.days20 - 0.6, 1.2, still)
@@ -748,6 +760,9 @@ function ChapterFive({ t, b, still }: StageProps) {
         const p = dayIcon(d, f, slot, toAxis)
         return <Icon key={d} I={ICON[WEATHERS[wi]]} x={p.x} y={p.y} size={p.size * (1 + 0.15 * groupPulse[wi] * (1 - toAxis))} color={WEATHER_C[WEATHERS[wi]]} o={dim * enter(t, b.days20 - 0.2 + d * 0.04, 0.3)} />
       })}
+      <T x={34} y={17} size={2.6} color={MUTED} o={during(t, b.days20 - 0.1, b.reportW - 0.3)}>
+        示例记录，共 {RECORD_DAYS} 天，每天只记一类
+      </T>
       <T x={34} y={37} size={3} weight={600} o={during(t, b.sun12 - 0.2, b.reportW - 0.3)} className="tabular">
         <span style={{ color: SUN_C }}>{RECORD.sun} 天晴</span>
         <span style={{ opacity: enter(t, b.cloud5 - 0.2, 0.3) }}>
@@ -780,16 +795,16 @@ function ChapterFive({ t, b, still }: StageProps) {
       <T x={f.x0 + (DAYS.indexOf(2) + RECORD.rain / 2) * slot} y={TOP_Y(f) - 2.2} size={3} weight={600} color={INF_C} o={during(t, b.infDays - 0.3, b.todo1 - 0.3) * dim}>
         ∞
       </T>
-      <T x={f.x0 + f.w + 1.8} y={lineY} size={2.8} anchor="start" weight={600} color={off ? INF_C : FG} o={lineO * (1 - end) * (sits !== undefined ? 1 : 0)} className="tabular">
+      <T x={f.x0 + f.w + 1.8} y={lineY} size={2.8} anchor="start" weight={600} color={off ? INF_C : FG} o={lineO * (1 - end) * (sits !== undefined ? sitsO : 0)} className="tabular">
         {fBits2(sits ?? 0)}
       </T>
       <T x={f.x0 + 0.6} y={floorY - 2.2} size={2.4} anchor="start" weight={600} color={FLOOR_C} o={floorO * dim * (1 - end)} className="tabular">
-        这份记录的熵 {fBits2(FLOOR)}
+        这份记录的熵 ≈ {fBits2(FLOOR)}
         <span style={{ opacity: enter(t, b.floorWord - 0.1, 0.4) }}>：下限</span>
       </T>
       <Term x={66} y={44} anchor="start" word="交叉熵" gloss="按实际发生的天数平均" color={FG} o={during(t, b.ceWord, b.byRecord - 0.3) * dim} scale={lerp(1.15, 1, spring(t, b.ceWord))} />
       <T x={66} y={52} size={2.4} anchor="start" color={MUTED} o={during(t, b.lower, b.byRecord - 0.3)}>
-        越低，猜得越准
+        在这份记录上，越低越好
       </T>
       <ForecastCard t={t} b={b} q={q} known={known} o={card} at={cardAt} />
       <T x={66} y={33} size={2.6} anchor="start" o={during(t, b.avgDays, b.byRecord - 0.3)} className="tabular">
@@ -802,13 +817,16 @@ function ChapterFive({ t, b, still }: StageProps) {
         照记录里的比例报
       </T>
       <T x={66} y={37.6} size={3.2} anchor="start" weight={600} color={FLOOR_C} o={during(t, b.v135 - 0.2, b.rain0 - 0.3)} className="tabular" scale={t >= b.v135 ? lerp(1.2, 1, spring(t, b.v135)) : 1}>
-        = {fBits2(FLOOR)} 比特
+        ≈ {fBits2(FLOOR)} 比特
       </T>
       <T x={66} y={42.2} size={2.6} anchor="start" color={FLOOR_C} o={during(t, b.isEntropy, b.rain0 - 0.3)}>
-        正好是这份记录的熵
+        和这份记录的熵相等
       </T>
-      <T x={66} y={46.6} size={2.6} anchor="start" o={during(t, b.noLower - 0.2, b.rain0 - 0.3)}>
-        换哪种预报都不会更低
+      <T x={66} y={46.4} size={2.4} anchor="start" color={MUTED} o={during(t, b.noLower - 0.6, b.rain0 - 0.3)}>
+        每天报同一组概率时
+      </T>
+      <T x={66} y={50.4} size={2.6} anchor="start" o={during(t, b.noLower - 0.2, b.rain0 - 0.3)}>
+        换哪种都不会更低
       </T>
       <T x={66} y={34} size={2.8} anchor="start" weight={600} color={INF_C} o={during(t, b.infDays - 0.2, b.laterW - 0.3)}>
         3 个雨天：每天 ∞
@@ -829,7 +847,7 @@ function ChapterFive({ t, b, still }: StageProps) {
       <T x={66} y={29} size={2.8} anchor="start" o={during(t, b.nextChar + 1, b.todo1 - 0.3)}>
         损失也是交叉熵
       </T>
-      <Term x={66} y={38} anchor="start" word="奈特" gloss="对数换了底时的单位" color={FG} o={during(t, b.natWord, b.todo1 - 0.3)} scale={lerp(1.15, 1, spring(t, b.natWord))} size={4} />
+      <Term x={66} y={38} anchor="start" word="奈特" gloss="对数以 e 为底时的单位" color={FG} o={during(t, b.natWord, b.todo1 - 0.3)} scale={lerp(1.15, 1, spring(t, b.natWord))} size={4} />
     </>
   )
 }
@@ -881,13 +899,18 @@ function cardLabels(q: Dist): string[] | null {
 }
 
 // ── 6 接下来动手做什么 ───────────────────────────────────────────────────────
-function ChapterSix({ t, b }: StageProps) {
+/** The first experiment's ruler redrawn small for the closing card: where 0 bits sits and units per bit. */
+const LAB1_X = 58
+const LAB1_U = 6.5
+function ChapterSix({ t, b, still }: StageProps) {
   if (t < b.todo1 - 0.5) return null
   const card = enter(t, b.todo1 + 0.3, 0.6)
+  const labO = enter(t, b.lab1 - 0.1, 0.5) * (1 - enter(t, b.lab2 - 0.5, 0.4))
+  const labGrow = move(t, b.drag1, 0.8, still)
   const goals = [
     { at: b.g1, text: "比三种各 1/3 好" },
     { at: b.g2, text: "贴着下限" },
-    { at: b.g3, text: "找一种太肯定、反而吃亏的预报" },
+    { at: b.g3, text: "多给晴一些，多云和雨各留一点，" },
   ]
   return (
     <>
@@ -907,7 +930,7 @@ function ChapterSix({ t, b }: StageProps) {
         {LAB2}
       </T>
       <T x={8.8} y={28} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.sameRec - 0.1, 0.4)}>
-        就用这份记录，闯三关：
+        拖三种天气的份数，闯三关：
       </T>
       {goals.map((g, i) => (
         <T key={i} x={8.8} y={33 + i * 4.6} size={2.6} anchor="start" o={card * enter(t, g.at - 0.1, 0.4)}>
@@ -917,6 +940,27 @@ function ChapterSix({ t, b }: StageProps) {
           {g.text}
         </T>
       ))}
+      <T x={11.6} y={46.2} size={2.6} anchor="start" o={card * enter(t, b.g3 + 0.4, 0.4)}>
+        找分数反而变高的预报
+      </T>
+      {/* the first experiment's ruler, on the right while it is named: 甲, then 乙 joined on, both = their sum */}
+      <Svg>
+        <RBar x0={LAB1_X} U={LAB1_U} from={0} to={1 * labGrow} y={20} color={P1_C} o={labO} h={3.2} />
+        <RBar x0={LAB1_X} U={LAB1_U} from={1} to={1 + 2 * labGrow} y={27} color={P2_C} o={labO} h={3.2} />
+        <RBar x0={LAB1_X} U={LAB1_U} from={0} to={3 * labGrow} y={34} color={BOTH_C} o={labO} h={3.2} />
+      </Svg>
+      <T x={LAB1_X + LAB1_U * 1 + 1.5} y={20} size={2.4} anchor="start" color={P1_C} o={labO * labGrow}>
+        甲 1 比特
+      </T>
+      <T x={LAB1_X + LAB1_U * 3 + 1.5} y={27} size={2.4} anchor="start" color={P2_C} o={labO * labGrow}>
+        乙 2 比特
+      </T>
+      <T x={LAB1_X + LAB1_U * 3 + 1.5} y={34} size={2.4} anchor="start" color={BOTH_C} o={labO * labGrow}>
+        都发生 3 比特
+      </T>
+      <T x={LAB1_X} y={41} size={2.6} anchor="start" weight={600} o={labO * enter(t, b.addUp, 0.4)}>
+        概率相乘，比特相加
+      </T>
       <T x={5} y={50.5} size={2.8} anchor="start" weight={600} o={card * enter(t, b.bars - 0.3, 0.4)}>
         盯住：<span style={{ color: CLOUD_C }}>每天那根柱子</span>
         <span style={{ opacity: enter(t, b.line - 0.1, 0.4) }}>，和平均线</span>

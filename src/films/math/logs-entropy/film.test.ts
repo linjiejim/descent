@@ -90,8 +90,8 @@ describe("对数、信息量与交叉熵 film: what it says is what it shows", (
     expect(GOAL_TEXT.beat).toContain("比三种各 1/3 好")
     expect(line("todo2").text).toContain("贴着下限")
     expect(GOAL_TEXT.near).toContain("贴着下限")
-    expect(line("todo2").text).toContain("太肯定")
-    expect(GOAL_TEXT.sure).toContain("太肯定")
+    expect(line("todo2").text).toContain("分数反而变高")
+    expect(GOAL_TEXT.sure).toContain("分数反而变高")
   })
 
   it("keeps the prediction off the soundtrack: neither 90% sun as a forecast nor the third-each score", () => {

@@ -16,7 +16,9 @@ import {
   bits,
   fBits,
   fBitsUnit,
+  fGap,
   fPct,
+  fScore,
   judge,
   normalize,
   type Dist,
@@ -45,7 +47,7 @@ const UNIFORM_C = "var(--muted-foreground)"
 export const GOAL_TEXT = {
   beat: `比三种各 1/3 好：交叉熵低于 ${fBits(GOALS.beat)} 比特（三种各 1/3 时，每天都是这么多）`,
   near: `贴着下限：交叉熵低于 ${GOALS.near} 比特（这份记录的熵是 ${fBits(FLOOR)}，哪种预报都低不过它）`,
-  sure: `太肯定吃亏：晴给得比记录里的 ${fPct(GOALS.sureAbove)} 还多，多云和雨都留一点，交叉熵却高于 ${fBits(GOALS.beat)} 比特`,
+  sure: `多给晴，分数反而变高：晴给得比记录里的 ${fPct(GOALS.sureAbove)} 还多，多云和雨都留一点，交叉熵却高于 ${fBits(GOALS.beat)} 比特`,
 }
 
 const names = (ws: Weather[]) => ws.map((w) => WEATHER_LABEL[w]).join("和")
@@ -77,7 +79,7 @@ export function note(w: number[]): { tone: "neutral" | "good" | "warn" | "bad"; 
       tone: "warn",
       text: `比三种各 1/3 还高 ${fBits(diffU)} 比特：${names(worst)}的 ${worstDays} 天太意外了，每天 ${fBits(top)} 比特。`,
     }
-  if (score < GOALS.near) return { tone: "good", text: `离下限只差 ${fBits(above)} 比特：你给的概率已经很接近记录里的比例。` }
+  if (score < GOALS.near) return { tone: "good", text: `${above < 5e-4 ? "离下限不到 0.001 比特" : `离下限只差 ${fBits(above)} 比特`}：你给的概率已经很接近记录里的比例。` }
   return {
     tone: "neutral",
     text: `比三种各 1/3 低 ${fBits(-diffU)} 比特，离下限还差 ${fBits(above)}。最高的柱子是${names(worst)}，每天 ${fBits(top)} 比特。`,
@@ -123,12 +125,12 @@ function DayChart({ q }: { q: Dist | null }) {
     { y: yOf(UNIFORM_SCORE), text: `${narrow ? "各 1/3" : "各 1/3："}${narrow ? " " : ""}${fBits(UNIFORM_SCORE)}`, color: UNIFORM_C },
   ]
   const finite = Number.isFinite(score)
-  const scoreLabel = { y: finite ? yOf(score) : PT + 4, text: finite ? `${narrow ? "" : "交叉熵 "}${fBits(score)}` : q ? (narrow ? "∞" : "交叉熵：无穷大") : "—", color: SCORE_C }
+  const scoreLabel = { y: finite ? yOf(score) : PT + 4, text: finite ? `${narrow ? "" : "交叉熵 "}${fScore(score)}` : q ? (narrow ? "∞" : "交叉熵：无穷大") : "—", color: SCORE_C }
   const labels = placeLabels([...lines, scoreLabel], PB)
   const groupStart = (i: number) => DAYS.indexOf(i)
   return (
     <div ref={ref}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`20 天每天的信息量，平均（交叉熵）${finite ? `${fBits(score)} 比特` : "无穷大"}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={!q ? "还没有预报：三种天气的份数不能全是 0" : `20 天每天的信息量，平均（交叉熵）${finite ? `${fScore(score)} 比特` : "无穷大：有一种天气的概率是 0，它那几天的柱子顶到图的上沿，画不出平均线"}`}>
         {/* the bits axis */}
         {[0, 1, 2, 3, 4].map((v) => (
           <g key={v}>
@@ -196,9 +198,9 @@ export function workings(q: Dist): string {
   const parts = WEATHERS.map((w, i) => `${RECORD[w]} × ${fBits(bits(q[i]))}`)
   const score = judge(q).score
   if (!Number.isFinite(score)) return `(${parts.join(" + ")}) ÷ ${RECORD_DAYS} = 无穷大`
-  // each figure is rounded to three decimals: say ≈ when they no longer add up to the shown average exactly
-  const shown = WEATHERS.reduce((s, w, i) => s + RECORD[w] * Number(fBits(bits(q[i]))), 0) / RECORD_DAYS
-  const eq = Math.round(shown * 1000) === Math.round(Number(fBits(score)) * 1000) ? "=" : "≈"
+  // each figure is rounded to three decimals: say ≈ unless every figure is exact as shown
+  const exact = WEATHERS.every((_, i) => Math.abs(bits(q[i]) - Number(fBits(bits(q[i])))) < 1e-9) && Math.abs(score - Number(fBits(score))) < 1e-9
+  const eq = exact ? "=" : "≈"
   return `(${parts.join(" + ")}) ÷ ${RECORD_DAYS} ${eq} ${fBits(score)} 比特`
 }
 
@@ -209,7 +211,7 @@ export function ForecastLab() {
   const n = note(w)
   const reset = () => setW([...WEIGHTS_START])
   const setOne = (i: number) => (v: number) => setW((cur) => cur.map((x, k) => (k === i ? Math.round(v) : x)))
-  const scoreText = !q ? "—" : fBits(j.score)
+  const scoreText = !q ? "—" : fScore(j.score)
 
   const goals: Goal[] = [
     {
@@ -223,7 +225,7 @@ export function ForecastLab() {
       id: "near",
       text: GOAL_TEXT.near,
       met: j.near,
-      status: q ? `现在 ${scoreText}，比下限多 ${Number.isFinite(j.score) ? fBits(j.score - FLOOR) : "无穷大"}` : "还没有预报",
+      status: q ? `现在 ${scoreText}，比下限多 ${Number.isFinite(j.score) ? fGap(j.score - FLOOR) : "无穷大"}` : "还没有预报",
       hint: "份数不用加起来等于 20。记录里每种天气各有几天，就照着给几份试试。",
     },
     {
@@ -238,7 +240,7 @@ export function ForecastLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="给三种天气分份数，概率 = 份数 ÷ 三种的份数之和。盯住每天那根柱子有多高，和那条平均线。"
+      hint="给三种天气分份数（不能全填 0），概率 = 份数 ÷ 三种的份数之和。盯住每天那根柱子有多高，和那条平均线。"
       onReset={reset}
       actions={
         <Source
@@ -250,7 +252,7 @@ export function ForecastLab() {
       <LabStage>
         <figure className="m-0 min-w-0">
           <DayChart q={q} />
-          <figcaption className="mt-1 text-caption text-muted-foreground">每根柱子是一天：按你给那天天气的概率算出的信息量。横着的实线是 20 天的平均，也就是交叉熵</figcaption>
+          <figcaption className="mt-1 text-caption text-muted-foreground">每根柱子是一天：按你给那天天气的概率算出的信息量。横着的实线是 20 天的平均，也就是交叉熵；某种天气的概率是 0 时，它那几天的柱子顶到上沿，实线画不出来，看图右边的「交叉熵：无穷大」。柱子按天气分组排，不是日期的先后</figcaption>
         </figure>
         {q && (
           <p className="tabular m-0 mt-3 text-small break-words">
@@ -269,13 +271,13 @@ export function ForecastLab() {
             min={WEIGHT_RANGE.min}
             max={WEIGHT_RANGE.max}
             step={WEIGHT_RANGE.step}
-            format={(v) => `${v} 份 · ${q ? fPct(q[i]) : "—"}`}
+            format={(v) => `${v} 份 · ${q ? (Math.abs(q[i] - 1 / 3) < 1e-9 ? "1/3" : fPct(q[i])) : "—"}`}
             color={WEATHER_C[x]}
           />
         ))}
       </LabControls>
       <LabReadouts>
-        <Readout label="交叉熵" value={q ? fBitsUnit(j.score) : "—"} color={SCORE_C} sub="20 天的平均" />
+        <Readout label="交叉熵" value={q ? (Number.isFinite(j.score) ? `${fScore(j.score)} 比特` : fBitsUnit(j.score)) : "—"} color={SCORE_C} sub="20 天的平均" />
         <Readout label="下限" value={`${fBits(FLOOR)} 比特`} color={FLOOR_C} sub="记录的熵" />
         {WEATHERS.map((x, i) => (
           <Readout key={x} label={`${WEATHER_LABEL[x]}天的信息量`} value={q ? fBitsUnit(bits(q[i])) : "—"} color={WEATHER_C[x]} sub={`记录里 ${fPct(RECORD_SHARE[i])}`} />
