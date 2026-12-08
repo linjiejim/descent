@@ -54,7 +54,7 @@ export const valueAt = (甲: number, 乙: number) => layers(甲, 乙).f
 // #region chain-partials
 export function partials(甲: number, 乙: number) {
   const { q } = layers(甲, 乙)
-  // 每一层的斜率，取在这一层收到的那个数上
+  // 每一层的斜率，取在这一层收到的数上
   const 平方甲 = 2 * 甲 // 第一层，收到的是甲
   const 平方乙 = 2 * 乙 // 第一层，收到的是乙
   const 加s = 1 // 第二层：s 的那份原样加进去

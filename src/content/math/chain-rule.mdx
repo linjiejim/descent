@@ -14,7 +14,7 @@ import { ChainNum } from "@/widgets/math/ChainNumbers"
 
 ## 站在一点上：偏导和梯度
 
-这节课的函数有两个旋钮：$f(\text{甲}, \text{乙}) = \sqrt{1 + \text{甲}^2 + 2\,\text{乙}^2}$。它是一个碗，谷底在 (0, 0)。实验里，站位圆点是你站的地方（一开始在 (1, 1)），粉色箭头是方向，长度固定为 1。转一圈，盯住「这个方向的斜率」和「梯度 · 方向」（[点积](/learn/math/vectors)）两个读数是不是一直一样，再看转到哪里斜率最大。
+这节课的函数有两个旋钮：$f(\text{甲}, \text{乙}) = \sqrt{1 + \text{甲}^2 + 2\,\text{乙}^2}$。它是一个碗，谷底在 (0, 0)。实验里，站位圆点是你站的地方（一开始在 (1, 1)），粉色箭头是方向，长度固定为 1。转一圈，对照近似测得的斜率和「梯度 · 方向」（[点积](/learn/math/vectors)）的屏幕读数，再看转到哪里斜率最大。
 
 <DirectionLab />
 
@@ -28,7 +28,7 @@ $$
 \frac{\partial f}{\partial \text{甲}} = \lim_{h\to 0}\frac{f(\text{甲}+h,\ \text{乙}) - f(\text{甲},\ \text{乙})}{h}
 $$
 
-几何上，它是沿着甲的方向把曲面切开，切出来的曲线在这一点的切线斜率。梯度是各个偏导排成的向量 $\nabla f = (\partial f/\partial\text{甲},\ \partial f/\partial\text{乙})$。
+几何上，它是沿着甲的方向把曲面切开，切出来的曲线在这一点的切线斜率。梯度是各个偏导排成的[向量](/learn/math/vectors) $\nabla f = (\partial f/\partial\text{甲},\ \partial f/\partial\text{乙})$。
 
 往单位方向 $u = (\cos\theta, \sin\theta)$ 走，斜率（方向导数）是
 
@@ -56,12 +56,12 @@ $\varphi$ 是 $u$ 和梯度的夹角，后一步就是[点积](/learn/math/vecto
   question={<>站在 <ChainNum k="start" />，甲的偏导是 <ChainNum k="d甲" />。甲不动，把乙从 <ChainNum k="yi" /> 拧到 <ChainNum k="yi2" />，再看甲的偏导，它会怎样？</>}
   options={[<>不变，还是 <ChainNum k="d甲" />：甲的偏导只看甲</>, "变小", "变大"]}
   answer={1}
-  explain={<>甲那条路上，前两个因子没变：平方的斜率 <ChainNum k="k甲" />，加起来对 s 的斜率 <ChainNum k="kS" />。变的是第二层的输出，也就是开根号收到的数：q 从 <ChainNum k="q" /> 变成 <ChainNum k="q2" />，斜率从 <ChainNum k="kRoot" /> 降到 <ChainNum k="kRoot2" />。乘起来，甲的偏导从 <ChainNum k="d甲" /> 变成 <ChainNum k="d甲2" />。偏导是在某一点取的，改变另一个旋钮，它有可能跟着变。</>}
+  explain={<>甲那条路上，前两个因子没变：平方的斜率 <ChainNum k="k甲" />，加法对甲的平方这一项的斜率 <ChainNum k="kS" />。变的是第二层的输出，也就是开根号收到的数：q 从 <ChainNum k="q" /> 变成 <ChainNum k="q2" />，斜率从 <ChainNum k="kRoot" /> 降到约 <ChainNum k="kRoot2" />。乘起来，甲的偏导从 <ChainNum k="d甲" /> 降到约 <ChainNum k="d甲2" />。偏导是在某一点取的，改变另一个旋钮，它有可能跟着变。</>}
 />
 
 <ChainStepThrough />
 
-盯住第二步：开根号收到的是 q，斜率就取在 q 上。把乙拖到 <ChainNum k="yi2" />，在「数字」栏看第三步：开根号的斜率和甲的偏导会加粗。最后一步不用斜率，只把旋钮拧大 <ChainNum k="nudge" />，测出来的和乘出来的只差一点点：乙在 <ChainNum k="yi2" /> 是 <ChainNum k="量甲2" /> 对 <ChainNum k="d甲2" />；站回 <ChainNum k="start" /> 是 <ChainNum k="量甲" /> 对 <ChainNum k="d甲" />。
+盯住第二步：开根号收到的是 q，斜率就取在 q 上。从 <ChainNum k="start" /> 把乙拖到 <ChainNum k="yi2" />，在第三步的「数字」栏找加粗的开根号斜率和甲的偏导。最后一步看甲拧大 <ChainNum k="nudge" /> 的估算。读数在 (1, 2) 是 <ChainNum k="量甲2" /> 对 <ChainNum k="d甲2" />，站回 <ChainNum k="start" /> 是 <ChainNum k="量甲" /> 对 <ChainNum k="d甲" />。
 
 <Deeper title="链式法则的式子，和一个旋钮走两条路时">
 

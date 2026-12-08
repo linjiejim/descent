@@ -59,7 +59,7 @@ describe("偏导、梯度与链式法则 film: what it says is what it shows", (
     expect(FILM_NUMBERS.products.甲).toBe("2 × 1 × 0.25 = 0.5")
     expect(line("product").caption).toContain(FILM_NUMBERS.products.甲)
     expect(FILM_NUMBERS.products.乙).toBe("2 × 2 × 0.25 = 1")
-    expect(line("yi").caption).toContain("平方，斜率 2；乘二再加起来，斜率 2；开根号，还是 0.25")
+    expect(line("yi").caption).toContain("平方，斜率 2；乘 2 再加起来，斜率 2；开根号，还是 0.25")
     expect(line("yOneLine").caption).toContain("乘出来是 1")
     // and the chain rule's product is the slope of chapter 1's cut
     const P = partials(1, 1)
