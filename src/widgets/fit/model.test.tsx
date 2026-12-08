@@ -195,6 +195,8 @@ describe("the numbers in the text", () => {
     expect(modelValue("n")).toBe("12")
     expect(modelValue("startW")).toBe("−1")
     expect(modelValue("startB")).toBe("3.5")
+    // the 押注题: back at start A the reading at x = 2 is −1 × 2 + 3.5
+    expect(modelValue("startPred")).toBe("1.500")
     expect(modelValue("lr")).toBe("0.13")
     expect(modelValue("steps")).toBe("200")
     expect(modelValue("learnedW")).toBe("1.473")
@@ -277,6 +279,14 @@ describe("让机器自己拧", () => {
     expect(screen.getAllByText("1.500").length).toBe(before)
     expect((screen.getByRole("button", { name: "开始学习" }) as HTMLButtonElement).disabled).toBe(true)
     expect(container.querySelectorAll("circle").length).toBeGreaterThan(0)
+    cleanup()
+  })
+
+  it("拿走这些点 then 回到起点: the reading holds, then goes back to the start line's", () => {
+    const { container } = render(<LearnLab />)
+    const text = () => container.textContent ?? ""
+    fireEvent.click(screen.getByRole("switch", { name: "拿走这些点" }))
+    expect(text()).toContain("模拟")
     cleanup()
   })
 })

@@ -8,9 +8,12 @@ import { MODEL_COLOR, ModelPlot } from "./ModelPlot"
 /*
  * 「让机器自己拧」: the same line, its knobs turned by the engine's gradient descent from start A, step by step, on
  * one of three sets of twelve points. Watch which numbers move: only w and b; the points stay, the formula stays.
- * Delete the points and the model still answers x = 2 with the same number (prediction needs only the formula and
- * the two numbers); it can no longer learn. Points sloping down learn other numbers; curved points cannot be
- * fitted by any line. Every step is precomputed in model.ts (RUNS), so this replays exactly what the film shows.
+ * 「拿走这些点」 is a simulation: the switch hides the points and stops learning (the data and the precomputed runs
+ * are still there, and switching it off brings the same points back). The model still answers x = 2 with the same
+ * number, because a prediction needs only x, the formula and the two numbers; 「回到起点」 puts the knobs back at A,
+ * and the prediction goes with them. Points sloping down learn other numbers; curved points cannot be fitted by any
+ * line. The steps are all worked out when the page loads (model.ts, RUNS) and replayed at 50 a second, so this shows
+ * exactly what the film shows.
  */
 
 /** Steps a second while learning: the 200 steps take four seconds. */
@@ -29,8 +32,8 @@ export function learnNote({ data, step, deleted }: LearnState): { tone: "neutral
   const run = RUNS[data]
   const now = run[step]
   const ask = `x = ${PROBE_X} 时的预测`
-  if (deleted && step === 0) return { tone: "warn", text: `点删掉了，学不了：学习要靠这些点来拧旋钮。现在的直线还是起点那条，${ask}是 ${f3(predict(now, PROBE_X))}。` }
-  if (deleted) return { tone: "neutral", text: `点删掉了，模型照样给出预测：${ask}还是 ${f3(predict(now, PROBE_X))}。算预测只用式子 ŷ = w·x + b 和 w、b 两个数；没有点，就没法再往下学。` }
+  if (deleted && step === 0) return { tone: "warn", text: `点拿走了（模拟），学不了：学习要靠这些点来拧旋钮。现在旋钮在起点 A，${ask}是 ${f3(predict(now, PROBE_X))}：算预测只用 x、式子和 w、b，w、b 回到了起点，预测跟着回到了起点。` }
+  if (deleted) return { tone: "neutral", text: `点拿走了（模拟），模型照样给出预测：${ask}还是 ${f3(predict(now, PROBE_X))}。算预测只用 x、式子 ŷ = w·x + b 和 w、b 两个数；没有点，就没法再往下学。` }
   if (step === 0) return { tone: "neutral", text: `还没学：旋钮在起点 A，w = ${f3(START.w)}、b = ${f3(START.b)}。按「开始学习」，盯住哪些数在变、哪些不变。` }
   if (step < LEARN.steps) return { tone: "neutral", text: `学到第 ${step} 步：w 和 b 在一步步变；点一个没动，式子还是 ŷ = w·x + b。` }
   const end = `学完了，${LEARN.steps} 步。w 从 ${f3(START.w)} 变成 ${f3(now.w)}，b 从 ${f3(START.b)} 变成 ${f3(now.b)}；点没动，式子没变。`
@@ -101,12 +104,12 @@ export function LearnLab() {
   return (
     <Lab
       title="让机器自己拧"
-      hint="按「开始学习」，看旋钮自己转；再换一批点，或者把点删掉。"
+      hint="按「开始学习」，看旋钮自己转；再换一批点，或者把点拿走。"
       onReset={resetAll}
       actions={
         <Source
           kind="live"
-          detail={`每一步都由课程引擎当场算（后面两节讲它在做什么）：Linear 按 ŷ = w·x + b 做预测，mse 量预测和点差多少，backward 算出往哪边拧，sgdStep 把 w、b 各拧一下，学习率 ${LEARN.lr}，${LEARN.steps} 步，从起点 A 出发。三组点的 x 相同，y 都是用固定随机种子生成的：这 ${N} 个点是直线 y = 1.5x + 0.5 加噪声，往下斜的点是 y = −1.2x + 4.4 加噪声，弯的点是一条抛物线加噪声。`}
+          detail={`页面载入时，你的浏览器先用课程引擎把三组点各 ${LEARN.steps} 步都算好，按键只是按每秒 ${STEPS_PER_SECOND} 步回放。每一步做四件事（后面两节讲）：按 ŷ = w·x + b 算预测，把预测和点差多少合成一个数，算出往哪边拧，把 w、b 各拧一下；引擎里依次叫 Linear、mse、backward、sgdStep。学习率是每一步拧多少的系数，这里取 ${LEARN.lr}，起点是 A。三组点的 x 相同，y 都是用固定随机种子生成的：这 ${N} 个点是直线 y = 1.5x + 0.5 加噪声，往下斜的点是 y = −1.2x + 4.4 加噪声，弯的点是一条抛物线加噪声。`}
         />
       }
     >
@@ -114,8 +117,10 @@ export function LearnLab() {
         <div className="@container">
           <div className="grid gap-4 @[34rem]:grid-cols-2">
             <figure className="m-0 min-w-0">
-              <ModelPlot line={now} ys={deleted ? null : DATASETS[data].ys} probeX={PROBE_X} from={step > 0 ? START : undefined} label={`${deleted ? "点已删掉" : DATASETS[data].name}；直线 ŷ = ${f3(now.w)}x + ${f3(now.b)}；x = ${PROBE_X} 时预测 ${f3(yhat)}`} />
-              <figcaption className="mt-1 text-caption text-muted-foreground">{deleted ? "点删掉了；紫线是模型，青点是 x = 2 时的预测" : "蓝点是数据，紫线是模型，虚线是起点 A 那条；青点是 x = 2 时的预测"}</figcaption>
+              <ModelPlot line={now} ys={deleted ? null : DATASETS[data].ys} probeX={PROBE_X} from={step > 0 ? START : undefined} label={`${deleted ? "点已拿走（模拟）" : DATASETS[data].name}；直线 ŷ = ${f3(now.w)}x + ${f3(now.b)}；x = ${PROBE_X} 时预测 ${f3(yhat)}`} />
+              <figcaption className="mt-1 text-caption text-muted-foreground">
+                {deleted ? "点拿走了（模拟）；" : "蓝点是数据，"}紫线是模型{step > 0 ? "，虚线是起点 A 那条" : "（现在就在起点 A）"}；青点是 x = 2 时的预测
+              </figcaption>
             </figure>
             <figure className="m-0 min-w-0">
               <KnobTrace run={run} step={step} />
@@ -136,7 +141,7 @@ export function LearnLab() {
             </p>
             <p className="m-0">
               <span className="text-muted-foreground">数据：</span>
-              {deleted ? "删掉了" : `${N} 个点，一直没动`}
+              {deleted ? "拿走了（模拟）" : `${N} 个点，一直没动`}
             </p>
           </div>
         </div>
@@ -154,7 +159,7 @@ export function LearnLab() {
           </Button>
         </ControlField>
         <SwitchField
-          label="删掉这些点"
+          label="拿走这些点"
           checked={deleted}
           onChange={(v) => {
             setDeleted(v)

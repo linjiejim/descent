@@ -134,6 +134,9 @@ function stepAt(t: number, t0: number, t1: number, still: boolean): number {
   return Math.round(p * LEARN.steps)
 }
 
+/** Seconds the line stands still at start A, on the new points, before it learns again (step 0, w = −1, b = 3.5). */
+export const HOLD = 1.0
+
 /** The line through the points at time t, chapters 1–5. */
 function lineAt(t: number, b: Beats, still: boolean): Line {
   if (t < b.steps)
@@ -149,9 +152,9 @@ function lineAt(t: number, b: Beats, still: boolean): Line {
     )
   if (t < b.downPts) return RUNS.main[stepAt(t, b.steps, b.wTo, still)]
   if (t < b.again) return keyed(t, MAIN, [{ at: b.sameStart - 0.3, to: A, dur: 0.8 }], still)
-  if (t < b.curvePts) return RUNS.down[stepAt(t, b.again, b.otherNums, still)]
+  if (t < b.curvePts) return RUNS.down[stepAt(t, b.again + HOLD, b.wNeg - 0.3, still)]
   if (t < b.turnsAgain) return keyed(t, DOWN, [{ at: b.curvePts + 0.5, to: A, dur: 0.8 }], still)
-  if (t < b.anywhere) return RUNS.curve[stepAt(t, b.turnsAgain, b.stillStraight, still)]
+  if (t < b.anywhere) return RUNS.curve[stepAt(t, b.turnsAgain + HOLD, b.miss - 0.2, still)]
   return keyed(
     t,
     CURVE,
@@ -167,8 +170,8 @@ function lineAt(t: number, b: Beats, still: boolean): Line {
 /** The learning step on show (for the counter), or null when nothing is learning. */
 function stepShown(t: number, b: Beats, still: boolean): number | null {
   if (t >= b.steps - 0.2 && t < b.road) return stepAt(t, b.steps, b.wTo, still)
-  if (t >= b.again - 0.2 && t < b.bigWord) return stepAt(t, b.again, b.otherNums, still)
-  if (t >= b.turnsAgain - 0.2 && t < b.anywhere) return stepAt(t, b.turnsAgain, b.stillStraight, still)
+  if (t >= b.again - 0.2 && t < b.bigWord) return stepAt(t, b.again + HOLD, b.wNeg - 0.3, still)
+  if (t >= b.turnsAgain - 0.2 && t < b.anywhere) return stepAt(t, b.turnsAgain + HOLD, b.miss - 0.2, still)
   return null
 }
 
@@ -297,8 +300,8 @@ function Points({ t, b, still, now }: SceneProps) {
     <>
       <Svg>
         <g opacity={shown}>
-          <path d={`M${fx(f.x0)} ${fx(f.yt)}V${fx(f.yb)}H${fx(f.x1)}`} stroke="var(--border)" strokeWidth={0.2} />
-          <path d={`M${fx(f.x0)} ${fx(sy(0))}H${fx(f.x1)}`} stroke="var(--border)" strokeWidth={0.15} strokeDasharray="0.6 0.6" />
+          <path d={`M${fx(f.x0)} ${fx(f.yt)}V${fx(f.yb)}`} stroke="var(--border)" strokeWidth={0.2} />
+          <path d={`M${fx(f.x0)} ${fx(sy(0))}H${fx(f.x1)}`} stroke="var(--border)" strokeWidth={0.2} />
           <path d={linePath(f, now.line)} stroke={LINE_C} strokeWidth={0.45} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - lineDraw} opacity={lineDraw > 0.001 ? 1 : 0} />
           {XS.map((x, i) => (
             <Dot key={i} x={sx(x)} y={sy(now.ys[i])} r={0.75 + 0.3 * Math.min(1, look)} color={DATA} o={enter(t, b.twelve - 0.6 + i * 0.07, 0.4)} />
@@ -308,7 +311,7 @@ function Points({ t, b, still, now }: SceneProps) {
       <T x={f.x0 + 1.4} y={f.yt + 0.6} size={2.4} font="var" color={MUTED} o={shown}>
         y
       </T>
-      <T x={f.x1} y={f.yb + 2.2} size={2.4} font="var" anchor="end" color={MUTED} o={shown}>
+      <T x={f.x1} y={sy(0) + 2.2} size={2.4} font="var" anchor="end" color={MUTED} o={shown}>
         x
       </T>
     </>
@@ -434,6 +437,8 @@ function ChapterOne({ t, b, still, now }: SceneProps) {
   const across = move(t, b.compute - 0.4, 0.7, still)
   const named = { x: sx(XS[NAMED]), y: sy(now.ys[NAMED]) }
   const guessO = during(t, b.guess - 0.2, b.lineWord + 0.4)
+  // before there is a line the guess has no height yet: it drifts up and down, and lands only once the formula is worked out
+  const guessY = still ? 2.5 : 2.5 + 1.6 * Math.sin((t - b.guess) * 2.4)
   return (
     <>
       <Svg>
@@ -443,7 +448,7 @@ function ChapterOne({ t, b, still, now }: SceneProps) {
           {/* the input on the axis */}
           <Dot x={px} y={y0} r={0.85} color={INPUT_C} hollow o={enter(t, b.giveX - 0.2, 0.4)} />
           {/* a guess, before there is a line */}
-          <circle cx={px} cy={sy(3)} r={1.2} stroke={PRED_C} strokeWidth={0.3} strokeDasharray="0.5 0.4" opacity={guessO} />
+          <circle cx={px} cy={sy(guessY)} r={1.2} stroke={PRED_C} strokeWidth={0.3} strokeDasharray="0.5 0.4" opacity={guessO} />
           {/* x = 2 up to the line and across */}
           <Draw d={`M${fx(px)} ${fx(y0)}L${fx(px)} ${fx(sy(yhat))}`} p={up} stroke={INPUT_C} strokeWidth={0.3} strokeDasharray="0.7 0.5" />
           <Draw d={`M${fx(px)} ${fx(sy(yhat))}L${fx(f.x0)} ${fx(sy(yhat))}`} p={across} stroke={PRED_C} strokeWidth={0.3} strokeDasharray="0.7 0.5" />
@@ -456,17 +461,17 @@ function ChapterOne({ t, b, still, now }: SceneProps) {
       <T x={px} y={y0 + 2.6} size={2.4} color={INPUT_C} o={enter(t, b.giveX, 0.4) * out} className="tabular">
         x = {PROBE_X}
       </T>
-      <T x={px + 1.8} y={sy(3)} size={2.6} weight={600} anchor="start" color={PRED_C} o={guessO * out}>
+      <T x={px + 1.8} y={sy(guessY)} size={2.6} weight={600} anchor="start" color={PRED_C} o={guessO * out}>
         ŷ = ?
       </T>
-      <Term x={75} y={45} word="预测" gloss="模型给出的、对 y 的猜测 ŷ" color={PRED_C} o={during(t, b.predWord, b.xTwo - 0.2) * out} scale={lerp(1.15, 1, spring(t, b.predWord))} />
+      <Term x={75} y={45} word="预测" gloss="对 y 的猜测，写成 ŷ，读作 y 帽" color={PRED_C} o={during(t, b.predWord, b.xTwo - 0.2) * out} scale={lerp(1.15, 1, spring(t, b.predWord))} />
       <T x={f.x0 + 1.6} y={sy(yhat) - 1.8} size={2.6} weight={600} anchor="start" color={PRED_C} o={enter(t, b.compute - 0.2, 0.4) * out} className="tabular">
         {f3(yhat).replace(/\.?0+$/, "")}
       </T>
       <T x={75} y={22.5} size={2.8} o={enter(t, b.compute - 0.3, 0.4) * out} className="tabular">
         <span style={{ color: PRED_C }}>ŷ</span> = <span style={{ color: LINE_C }}>{L0.w}</span> × <span style={{ color: INPUT_C }}>{PROBE_X}</span> + <span style={{ color: LINE_C }}>{L0.b}</span> = <span style={{ color: PRED_C, fontWeight: 600 }}>{FILM_NUMBERS.l0Pred}</span>
       </T>
-      <Term x={75} y={45} word="函数" gloss="给一个输入，按式子算出输出" o={during(t, b.funcTerm, b.knobs) * out} scale={lerp(1.15, 1, spring(t, b.funcTerm))} />
+      <Term x={75} y={45} word="函数" gloss="旋钮定下，每个输入只对应一个输出" o={during(t, b.funcTerm, b.knobs) * out} scale={lerp(1.15, 1, spring(t, b.funcTerm))} />
     </>
   )
 }
@@ -505,17 +510,18 @@ function ChapterTwo({ t, b, now }: SceneProps) {
           <Dot x={sx(0)} y={by} r={1} color={LINE_C} o={bO} />
         </g>
       </Svg>
-      <T x={(t0.x + t1.x) / 2 + 1} y={t0.y + (t2.y < t0.y ? -1.6 : 1.9)} size={2.4} o={triO * out} className="tabular">
+      <T x={(t0.x + t1.x) / 2 + 1} y={t0.y + (t2.y < t0.y ? 3.0 : -2.0)} size={2.4} o={triO * out} className="tabular">
         1
       </T>
-      <T x={t1.x + 2.4} y={(t1.y + t2.y) / 2} size={2.6} font="var" anchor="start" color={LINE_C} o={triO * out}>
+      {/* w sits inside the triangle, by the right angle, so no data point can crowd it */}
+      <T x={t1.x - 1.2} y={t0.y + (t2.y < t0.y ? -3.2 : 3.2)} size={2.6} font="var" anchor="end" color={LINE_C} o={triO * out}>
         w
       </T>
       <T x={75} y={45.5} size={2.8} weight={600} o={during(t, b.perOne, b.turnB - 0.2) * out}>
-        x 每大 1，预测就大 <span style={{ color: LINE_C }}>w</span>
+        x 增加 1，预测就变化 <span style={{ color: LINE_C }}>w</span>
       </T>
-      <T x={75} y={50} size={2.6} o={during(t, b.neg, b.turnB - 0.2) * out}>
-        <span style={{ color: LINE_C }}>w</span> 是负的：直线往下斜
+      <T x={75} y={50} size={2.6} o={during(t, b.neg - 1.0, b.turnB - 0.2) * out}>
+        <span style={{ color: LINE_C }}>w</span> 为正往上斜，为负往下斜
       </T>
       <T x={75} y={45.5} size={2.8} weight={600} o={during(t, b.slide - 0.3, b.positions - 0.2) * out}>
         拧 <span style={{ color: LINE_C }}>b</span>：整条线上下平移
@@ -557,10 +563,13 @@ function ChapterThree({ t, b, still }: SceneProps) {
         也叫训练
       </T>
       <T x={75} y={45} size={2.8} weight={600} o={during(t, b.which, b.close - 0.5, 0.45, 0.3) * out}>
-        哪条直线好？<span style={{ color: DATA, opacity: enter(t, b.lookPts - 0.1, 0.4) }}>要看这些点</span>
+        哪条直线好？<span style={{ color: DATA, opacity: enter(t, b.lookPts - 0.1, 0.4) }}>拿这些点来比</span>
       </T>
       <T x={75} y={45} size={2.6} o={during(t, b.close - 0.2, b.learnWord - 0.2) * out}>
-        用这些点，把直线拧到贴近它们
+        整批点的误差，合成一个分数
+      </T>
+      <T x={75} y={49.4} size={2.6} o={during(t, b.close + 0.6, b.learnWord - 0.2) * out}>
+        拧旋钮，把分数降下来
       </T>
       <T x={75} y={21.8} size={2.4} color={MUTED} o={during(t, b.machine, b.road) * out}>
         机器来拧
@@ -581,16 +590,19 @@ function ChapterThree({ t, b, still }: SceneProps) {
         式子：一个字没改
       </T>
       <T x={75} y={51.2} size={2.8} weight={600} o={listO(b.onlyTwo)}>
-        变的：只有 <span style={{ color: LINE_C }}>w</span> 和 <span style={{ color: LINE_C }}>b</span> 的值
+        这里变的：只有 <span style={{ color: LINE_C }}>w</span> 和 <span style={{ color: LINE_C }}>b</span> 的值
       </T>
       <T x={75} y={43.4} size={2.6} weight={600} o={during(t, b.howTurn - 0.1, b.myth - 0.3) * out}>
-        往哪边拧、拧多少：后面两节
+        每一步往哪边拧：后面两节
       </T>
       <T x={75} y={47.3} size={2.6} o={during(t, b.oneNum - 0.2, b.myth - 0.3) * out}>
-        先把错了多少变成一个数
+        先把错了多少变成一个分数
       </T>
       <T x={75} y={51.2} size={2.6} o={during(t, b.smaller - 0.2, b.myth - 0.3) * out}>
-        再让这个数一步步变小
+        再把分数降下来
+      </T>
+      <T x={75} y={54.4} size={2.0} color={FAINT} o={during(t, b.wTo - 0.1, b.road) * out}>
+        屏幕上取两位小数；计算用的位数更多
       </T>
     </>
   )
@@ -611,6 +623,7 @@ export const FIELD_COUNT = FIELD.length
 
 function ChapterFour({ t, b, still, now }: SceneProps) {
   if (t < b.myth - 0.5 || t > b.shape + 1.5) return null
+  const k = stepShown(t, b, still)
   const card = during(t, b.think - 0.2, b.all - 0.9, 0.5, 0.5)
   const slide = move(t, b.think - 0.2, 0.8, still)
   const strike = move(t, b.noAdd - 0.1, 0.6, still)
@@ -651,11 +664,14 @@ function ChapterFour({ t, b, still, now }: SceneProps) {
           如果……，就……
         </T>
       ))}
+      <T x={75} y={41.2} size={2.4} color={MUTED} o={(k !== null && t >= b.again - 0.2 && t < b.bigWord - 0.2 ? 1 : 0) * enter(t, b.again - 0.2, 0.3)} className="tabular">
+        第 {k ?? 0} 步
+      </T>
       <T x={75} y={21.6} size={2.4} weight={600} o={during(t, b.before - 0.1, b.notChanged - 0.2)}>
         式子：学之前就写好了
       </T>
       <T x={75} y={21.6} size={2.4} weight={600} o={during(t, b.notChanged - 0.1, b.all - 0.3)}>
-        学习没有改它，也没往里加
+        学习没有改它，也没往里加规则
       </T>
       <T x={75} y={48} size={2.8} weight={600} o={during(t, b.all - 0.1, b.downPts - 0.2)}>
         学到的全部：两个数
@@ -666,29 +682,30 @@ function ChapterFour({ t, b, still, now }: SceneProps) {
       <T x={75} y={50} size={2.6} o={during(t, b.stillFormula - 0.1, b.bigWord - 0.2)}>
         式子还是那一个
       </T>
-      <T x={75} y={21.6} size={2.4} color={MUTED} o={during(t, b.otherNums - 0.1, b.bigWord - 0.2)} className="tabular">
-        这 12 个点学出 {FILM_NUMBERS.mainW}、{FILM_NUMBERS.mainB}
+      <T x={75} y={21.6} size={2.4} color={MUTED} o={during(t, b.sameStart, b.bigWord - 0.2)} className="tabular">
+        前一批向上斜的点：w = {FILM_NUMBERS.mainW}，b = {FILM_NUMBERS.mainB}
       </T>
       <T x={box.cx} y={box.cy - box.h / 2 - 2.2} size={2.6} weight={600} o={during(t, b.bigWord + 0.5, b.fixed - 0.4)}>
         大模型：<span style={{ opacity: enter(t, b.calc - 0.2, 0.4) }}>一个写好的计算</span>
         <span style={{ opacity: enter(t, b.many - 0.2, 0.4) }}>，加上很多参数</span>
       </T>
       <T x={50} y={49.5} size={3.4} weight={600} o={during(t, b.year - 0.1, b.fixed - 0.4)} className="tabular">
-        2020 年的 GPT-3：<span style={{ color: LINE_C, opacity: enter(t, b.count - 0.1, 0.3) }}>1750 亿个参数</span>
+        2020 年的 GPT-3：<span style={{ color: LINE_C, opacity: enter(t, b.count - 0.1, 0.3) }}>1750 亿个可训练参数</span>
       </T>
       <T x={91} y={43.3} size={2.4} anchor="end" color={FAINT} o={bigO} className="tabular">
         示意：这里只画了 {FIELD_COUNT} 个
       </T>
       <T x={9.5} y={43.3} size={2.6} anchor="start" color={LINE_C} weight={600} o={during(t, b.trainVals - 0.1, b.fixed - 0.4)}>
-        训练改的：这些参数的值
+        训练调的：这些参数的值
       </T>
     </>
   )
 }
 
 // ── 5 式子定了能学成什么样 ───────────────────────────────────────────────────
-function ChapterFive({ t, b, now }: SceneProps) {
+function ChapterFive({ t, b, still, now }: SceneProps) {
   if (t < b.shape - 0.5 || t > b.todo1 + 1) return null
+  const k = stepShown(t, b, still)
   const f = BIG
   const sx = sxOf(f)
   const sy = syOf(f)
@@ -698,7 +715,7 @@ function ChapterFive({ t, b, now }: SceneProps) {
     .map((x, i) => `${i ? "L" : "M"}${fx(sx(x))} ${fx(sy(curveAt(x)))}`)
     .join("")
   // the farthest point from the line, in red, while the line tries places
-  const gapO = during(t, b.anywhere - 0.2, b.todo1 - 0.3, 0.4, 0.5)
+  const gapO = during(t, b.miss - 0.1, b.pick - 0.5, 0.4, 0.5)
   const ys = DATASETS.curve.ys
   const worst = worstOf(ys, now.line)
   const settled = enter(t, b.gapNum - 0.1, 0.4)
@@ -723,26 +740,48 @@ function ChapterFive({ t, b, now }: SceneProps) {
       <T x={75} y={45.5} size={2.6} o={during(t, b.curvePts - 0.1, b.however - 0.2)}>
         换成弯的点，从起点 A 再学
       </T>
-      <T x={75} y={45.5} size={2.8} weight={600} o={during(t, b.stillStraight - 0.1, b.anywhere - 0.2)}>
+      <T x={75} y={41.2} size={2.4} color={MUTED} o={(k !== null && t >= b.turnsAgain - 0.2 && t < b.stillStraight - 0.1 ? 1 : 0) * enter(t, b.turnsAgain - 0.2, 0.3)} className="tabular">
+        第 {k ?? 0} 步
+      </T>
+      <T x={75} y={43.4} size={2.8} weight={600} o={during(t, b.stillStraight - 0.1, b.anywhere - 0.2)}>
         直线还是直的
       </T>
-      <T x={75} y={50} size={2.8} weight={600} color={BAD} o={during(t, b.miss - 0.1, b.anywhere - 0.2)}>
+      <T x={75} y={47.3} size={2.8} weight={600} color={BAD} o={during(t, b.miss - 0.1, b.anywhere - 0.2)}>
         贴不上这些点
       </T>
-      <T x={75} y={43.4} size={2.6} o={during(t, b.anywhere - 0.2, b.pick - 0.5, 0.4, 0.3)} className="tabular">
-        最远的点：上下相差 <span style={{ color: BAD }}>{worst.gap.toFixed(2)}</span>
+      {/* the gap shown always belongs to the line on screen, and the label says which line that is */}
+      <T x={75} y={51.2} size={2.4} o={during(t, b.miss, b.anywhere - 0.2, 0.4, 0.3)} className="tabular">
+        学出来的这条：差最多的点，差 <span style={{ color: BAD }}>{worst.gap.toFixed(2)}</span>
+      </T>
+      <T x={75} y={43.4} size={2.6} o={during(t, b.anywhere - 0.1, b.gapNum - 1.0, 0.4, 0.3)} className="tabular">
+        再试别的位置：差最多的点，差 <span style={{ color: BAD }}>{worst.gap.toFixed(2)}</span>
+      </T>
+      <T x={75} y={43.4} size={2.6} o={during(t, b.gapNum - 0.9, b.pick - 0.5, 0.4, 0.3)} className="tabular">
+        另找一条：差最多的点，差 <span style={{ color: BAD }}>{worst.gap.toFixed(2)}</span>
       </T>
       <T x={75} y={47.3} size={2.6} o={during(t, b.gapNum - 0.1, b.pick - 0.5, 0.45, 0.3)}>
-        不管旋钮拧到哪，
+        这一批点，不管旋钮拧到哪，
       </T>
       <T x={75} y={51.2} size={3} weight={600} o={during(t, b.gapNum - 0.1, b.pick - 0.5, 0.45, 0.3)} className="tabular">
-        总有一个点相差 <span style={{ color: BAD }}>{FILM_NUMBERS.curveGap}</span> 以上
+        总有一个点竖着差 <span style={{ color: BAD }}>{FILM_NUMBERS.curveGap}</span> 以上
       </T>
-      <T x={75} y={45.5} size={2.6} weight={600} o={during(t, b.pick, b.todo1 - 0.3)}>
+      <T x={75} y={43.4} size={2.6} weight={600} o={during(t, b.pick, b.outA - 0.2)}>
         学习只在直线里挑
       </T>
-      <T x={75} y={50} size={2.6} o={during(t, b.bend - 0.1, b.todo1 - 0.3)}>
-        要能弯：换一个式子（后面几章）
+      <T x={75} y={47.8} size={2.6} o={during(t, b.bend - 0.1, b.outA - 0.2)}>
+        要能弯：换成能画弯线的式子
+      </T>
+      <T x={75} y={51.4} size={2.4} color={MUTED} o={during(t, b.later - 0.1, b.outA - 0.2)}>
+        （后面几章）
+      </T>
+      <T x={75} y={43.4} size={2.6} weight={600} o={during(t, b.outA - 0.1, b.todo1 - 0.3)}>
+        x 超出这些点见过的范围
+      </T>
+      <T x={75} y={47.8} size={2.6} o={during(t, b.outB - 0.1, b.todo1 - 0.3)}>
+        式子照样算得出数
+      </T>
+      <T x={75} y={51.4} size={2.6} o={during(t, b.outC - 0.1, b.todo1 - 0.3)}>
+        准不准：要靠新数据核对
       </T>
     </>
   )
@@ -817,7 +856,7 @@ function ChapterSix({ t, b, still }: StageProps) {
         盯住：哪些数在变，哪些不变
       </T>
       <T x={8.6} y={39.5} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.swap - 0.3, 0.4)}>
-        再换一批点，或者把点删掉
+        再换一批点，或者把点拿走
       </T>
     </>
   )

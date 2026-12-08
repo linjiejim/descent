@@ -43,6 +43,11 @@ export function KnobLab() {
   const line = { w, b }
   const yhat = predict(line, x)
   const n = knobNote(line, x)
+  // the picture leaves out what falls outside it: the purple dot (0, b) and the cyan prediction
+  const [lo, hi] = DATA_FRAME.y
+  const offPicture = b < lo || b > hi || yhat < lo || yhat > hi
+  // the sum is shown to three decimals: say so when the exact value has more
+  const exact = Math.abs(yhat - Number(yhat.toFixed(3))) < 1e-9
   return (
     <Lab
       title="拧两个旋钮"
@@ -55,7 +60,7 @@ export function KnobLab() {
           <div className="grid gap-4 @[34rem]:grid-cols-[3fr_2fr] @[34rem]:items-center">
             <figure className="m-0 min-w-0">
               <ModelPlot line={line} ys={YS} probeX={x} label={`数据点和直线 ŷ = ${f3(w)}x + ${f3(b)}；输入 x = ${two(x)}，预测 ${f3(yhat)}`} />
-              <figcaption className="mt-1 text-caption text-muted-foreground">蓝点是数据；紫线是模型；空心圆是输入 x，青点是它的预测 ŷ；竖轴上的紫点是 x = 0 那一处</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">蓝点是数据；紫线是模型；空心圆是输入 x，青点是它的预测 ŷ；竖轴上的紫点是 x = 0 那一处{offPicture ? "。现在有标记超出了画面，看下面的读数" : ""}</figcaption>
             </figure>
             <div className="min-w-0">
               <p className="m-0 text-caption text-muted-foreground">式子（拧旋钮时不变）</p>
@@ -64,7 +69,7 @@ export function KnobLab() {
               </p>
               <p className="mt-3 mb-0 text-caption text-muted-foreground">现在算的是</p>
               <p className="m-0 text-heading tabular" aria-live="polite">
-                ŷ = <span style={{ color: MODEL_COLOR.line }}>{two(w)}</span> × <span style={{ color: MODEL_COLOR.input }}>{two(x)}</span> {b < 0 ? "−" : "+"} <span style={{ color: MODEL_COLOR.line }}>{two(Math.abs(b))}</span> = <span style={{ color: MODEL_COLOR.pred }}>{f3(yhat)}</span>
+                ŷ = <span style={{ color: MODEL_COLOR.line }}>{two(w)}</span> × <span style={{ color: MODEL_COLOR.input }}>{two(x)}</span> {b < 0 ? "−" : "+"} <span style={{ color: MODEL_COLOR.line }}>{two(Math.abs(b))}</span> {exact ? "=" : "≈"} <span style={{ color: MODEL_COLOR.pred }}>{f3(yhat)}</span>
               </p>
             </div>
           </div>

@@ -20,6 +20,7 @@ function values(): Record<string, string> {
     n: String(N),
     startW: plain(START.w),
     startB: plain(START.b),
+    startPred: f3(predict(START, PROBE_X)),
     lr: plain(LEARN.lr),
     steps: String(LEARN.steps),
     learnedW: f3(LEARNED.main.w),

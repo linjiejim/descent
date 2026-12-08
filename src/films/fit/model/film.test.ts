@@ -8,7 +8,7 @@ import { N } from "@/widgets/fit/descent"
 import { f3 } from "@/widgets/fit/format"
 import { CURVE_GAP, DATASETS, LEARN, LEARNED, PROBE_X, RUNS, START, predict } from "@/widgets/fit/model"
 import { modelValue } from "@/widgets/fit/ModelNumbers"
-import { FIELD_COUNT, FILM_NUMBERS, film } from "./Film"
+import { FIELD_COUNT, FILM_NUMBERS, HOLD, film } from "./Film"
 import script from "./film.json"
 
 const line = (id: string) => {
@@ -39,7 +39,8 @@ describe("模型就是带旋钮的函数 film: the numbers on screen are the les
     expect(predict(l, 3) - predict(l, 2)).toBe(l.w)
     expect(predict(START, 0)).toBe(START.b)
     expect(FILM_NUMBERS.ghostPreds).toEqual([3, 5, 1.5])
-    expect(line("turnw").caption).toContain("x 每大 1，预测就大 w")
+    expect(line("turnw").caption).toContain("x 增加 1，预测就变化 w")
+    expect(line("diff").caption).toContain("比如 2，这三条线的预测都不一样")
     expect(line("turnb").caption).toContain("b 就是 x = 0 时的预测")
     // chapter 2 ends where learning starts: A
     expect(FILM_NUMBERS.start).toEqual({ w: -1, b: 3.5 })
@@ -65,8 +66,8 @@ describe("模型就是带旋钮的函数 film: the numbers on screen are the les
   })
 
   it("chapter 4: GPT-3, 175 billion parameters (Brown et al. 2020); the field of knobs says it is not to scale", () => {
-    expect(line("gpt").text).toContain("二〇二〇年的 GPT-3，有一千七百五十亿个参数")
-    expect(line("gpt").caption).toContain("2020 年的 GPT-3，有 1750 亿个参数")
+    expect(line("gpt").text).toContain("二〇二〇年的 GPT-3，有一千七百五十亿个可训练的参数")
+    expect(line("gpt").caption).toContain("2020 年的 GPT-3，有 1750 亿个可训练的参数")
     expect(175e9).toBe(1750 * 1e8)
     expect(FIELD_COUNT).toBeLessThan(1000)
   })
@@ -81,17 +82,30 @@ describe("模型就是带旋钮的函数 film: the numbers on screen are the les
     expect(DATASETS.curve.ys.length).toBe(12)
   })
 
-  it("the prediction is left to the experiment: the film never says what deleting the points does", () => {
-    // the 删掉 question is the second experiment's <Predict>; the film only names the switch, at the very end
-    const said = script.lines.filter((l) => /删/.test(l.text)).map((l) => l.id)
+  it("the prediction is left to the experiment: the film never says what taking the points away does", () => {
+    // the 拿走 question is the second experiment's <Predict>; the film only names the switch, at the very end
+    const said = script.lines.filter((l) => /拿走/.test(l.text)).map((l) => l.id)
     expect(said).toEqual(["todo2"])
-    expect(all).not.toMatch(/照样给出|照样算|一模一样|用不到这些点|不需要这些点|预测不变/)
+    expect(all).not.toMatch(/照样给出|一模一样|用不到这些点|不需要这些点|预测不变|回到起点/)
+  })
+
+  it("after the points change, the line stands at start A (step 0) before it learns again", () => {
+    const b = film.timing.beats
+    expect(HOLD).toBeGreaterThanOrEqual(0.8)
+    // the run starts later than the narration's 「再学一遍」 / 「再学」 and still ends before w and b are named
+    expect(b.again + HOLD).toBeLessThan(b.wNeg - 1)
+    expect(b.turnsAgain + HOLD).toBeLessThan(b.miss - 1)
+  })
+
+  it("chapter 5's last two lines: a stated limit, then the range of the data", () => {
+    expect(line("outside").text).toContain("超出见过的范围")
+    expect(line("outside").text).toContain("准不准要靠新数据核对")
   })
 
   it("one word, one meaning: 点 is a data point (never a click), 规则 only the misconception", () => {
     expect(all).not.toMatch(/点击|点开|点一下|一点点|按一下点/)
     const rules = script.lines.filter((l) => /规则/.test(l.text)).map((l) => l.id)
-    expect(rules).toEqual(["myth"])
+    expect(rules).toEqual(["myth", "look"])
   })
 
   it("the closing card names the two experiments by their titles and the button by its label", () => {
