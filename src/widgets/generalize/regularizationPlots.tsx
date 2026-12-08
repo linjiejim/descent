@@ -26,6 +26,12 @@ export function fErr(v: number): string {
   return formatCount(Math.round(v))
 }
 
+/** A training error: a tiny positive one is "< 0.001", never "0.000" (only a true zero is 0). */
+export function fTrain(v: number): string {
+  if (v > 1e-9 && v < 1e-3) return "< 0.001"
+  return fErr(v)
+}
+
 /** A sum of squared weights: three figures ("2.47", "385", "14.5"). */
 export function fNorm(v: number): string {
   if (v < 1e-9) return "0"

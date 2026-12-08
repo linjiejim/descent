@@ -219,7 +219,7 @@ function plotShown(t: number, b: Beats): number {
         [-1, b.ucurve],
         [b.reg - 0.1, b.dd - 0.3],
         [b.only - 0.4, b.down - 0.3],
-        [b.why - 0.4, b.study - 0.6],
+        [b.why + 1.0, b.study - 0.1],
       ])
 }
 
@@ -291,14 +291,14 @@ function chartFrame(t: number, b: Beats, still: boolean): Frame {
   f = lerpFrame(f, C_SIDE, move(t, b.only - 0.4, 1.2, still))
   f = lerpFrame(f, C_FULL, move(t, b.down - 0.3, 1.2, still))
   // beside the card about the 2019 study (it is hidden in between), then smaller beside the closing card
-  f = lerpFrame(f, C_SIDE, t > b.why ? 1 : 0)
+  f = lerpFrame(f, C_SIDE, t > b.why + 1.4 ? 1 : 0)
   f = lerpFrame(f, C_CARD, move(t, b.todo1, 1.2, still))
   return f
 }
 function chartShown(t: number, b: Beats): number {
   return windows(t, [
     [b.ucurve, b.reg + 0.2],
-    [b.dd - 0.3, b.why - 0.4],
+    [b.dd - 0.3, b.why + 0.9],
     [b.study - 0.3, Infinity],
   ])
 }
@@ -321,11 +321,16 @@ function ChartAxes({ f, o }: { f: Frame; o: number }) {
           {p}
         </T>
       ))}
+      {[0.01, 0.1, 1, 10].map((e) => (
+        <T key={e} x={f.x0 - 0.8} y={cy(f, e) + 0.8} size={2.4} anchor="end" color={FAINT} o={o} className="tabular">
+          {e}
+        </T>
+      ))}
       <T x={(f.x0 + f.x1) / 2} y={f.yb + 5.4} size={2.4} color={MUTED} o={o}>
-        特征数
+        特征数（横竖都是 10 倍一格）
       </T>
       <T x={f.x0 + 1} y={cy(f, NOISE_VAR) + 1.7} size={2.4} anchor="start" color={FAINT} o={o * (f.x1 - f.x0 > 36 ? 1 : 0)}>
-        噪声 {fErr(NOISE_VAR)}
+        噪声方差 {fErr(NOISE_VAR)}
       </T>
     </>
   )
@@ -388,11 +393,11 @@ function sweepIndex(t: number, b: Beats) {
 }
 
 function ChapterOne({ t, b, f, o }: SceneProps) {
-  if (t > b.again + 1) return null
+  if (t > b.twentyTimes + 1) return null
   const hookFit = o * during(t, b.memo - 0.4, b.ask + 0.4)
   const nextPts = o * during(t, b.newData, b.ask + 0.4)
   // your points: from the start to the twenty draws, dimmed while the new batch is up
-  const yoursO = o * (1 - 0.7 * during(t, b.newData, b.ask + 0.4)) * (1 - enter(t, b.again, 0.5))
+  const yoursO = o * (1 - 0.7 * during(t, b.newData, b.ask + 0.4)) * (1 - enter(t, b.twentyTimes, 0.5))
   const noiseO = o * during(t, b.noise, b.waves + 1)
   const column = during(t, b.waves + 0.2, b.capacity + 0.6)
   const sumO = o * during(t, b.times + 0.6, b.shapes)
@@ -462,13 +467,16 @@ function ChapterOne({ t, b, f, o }: SceneProps) {
         </T>
       ))}
       <Term x={83} y={5.6} word="特征" size={3.4} o={column * enter(t, b.feat, 0.4)} />
+      <T x={COL.x1} y={COL.y0 - 3.6} size={2.4} anchor="end" color={MUTED} o={column * during(t, b.flat, b.faster)}>
+        水平线：管整条曲线的高低
+      </T>
       <T x={83} y={COL.y0 + COLUMN * COL.gap + 0.8} size={2.6} color={FIT} weight={600} o={column * enter(t, b.knobCount, 0.4)} className="tabular">
         {COLUMN} 个特征 = {COLUMN} 个旋钮
       </T>
       <T x={63} y={14} size={3.4} anchor="start" weight={600} color={FIT} o={sweepO} className="tabular">
         {SWEEP[k]} 个特征
       </T>
-      <Term x={79} y={27} word="容量" gloss="能画出多少种形状" o={o * during(t, b.capWord, b.small)} scale={lerp(0.92, 1, spring(t, b.capWord))} />
+      <Term x={79} y={27} word="容量" gloss="能画出的形状范围" o={o * during(t, b.capWord, b.small)} scale={lerp(0.92, 1, spring(t, b.capWord))} />
       <T x={79} y={37} size={2.6} color={MUTED} o={o * during(t, b.more, b.small)}>
         特征越多，容量越大
       </T>
@@ -511,15 +519,16 @@ function gapPath(f: Frame) {
 
 function ChapterTwo({ t, b, still, f, o }: SceneProps) {
   if (t < b.small - 1 || t > b.reg + 1) return null
-  const smallFit = o * during(t, b.small, b.again + 0.2)
+  const smallFit = o * during(t, b.small, b.twentyTimes + 0.2)
   const fits = o * during(t, b.again, b.ucurve + 0.2)
-  const toBig = move(t, b.nearTwenty, 1, still)
+  const toBig = move(t, b.nearTwenty, 0.8, still)
   const shown = (i: number) => enter(t, b.twentyTimes + i * ((b.together - b.twentyTimes) / DRAWS.length), 0.3)
-  const meanO = o * during(t, b.avg, b.nearTwenty + 0.3)
-  const gapO = o * during(t, b.biasWord - 0.2, b.nearTwenty + 0.3)
+  // the 3-feature picture (fits, their average, the gap) and its label all leave on the same stroke as the 19-feature fits arrive
+  const meanO = o * during(t, b.avg, b.nearTwenty + 1) * (1 - toBig)
+  const gapO = o * during(t, b.biasWord - 0.2, b.nearTwenty + 1) * (1 - toBig)
   const band = o * during(t, b.sameWrong, b.bias + 0.2)
   const ownO = o * during(t, b.through, b.var + 0.2)
-  const sprO = o * during(t, b.shake, b.split + 0.6)
+  const sprO = o * during(t, b.shake, b.split + 0.9)
   return (
     <>
       <Svg>
@@ -552,10 +561,10 @@ function ChapterTwo({ t, b, still, f, o }: SceneProps) {
             )
           })}
       </Svg>
-      <T x={63} y={14} size={3.4} anchor="start" weight={600} color={FIT} o={o * during(t, b.three, b.nearTwenty)} className="tabular">
+      <T x={63} y={14} size={3.4} anchor="start" weight={600} color={FIT} o={o * during(t, b.three, b.split) * (1 - toBig)} className="tabular">
         {SMALL_P} 个特征
       </T>
-      <T x={63} y={14} size={3.4} anchor="start" weight={600} color={FIT} o={o * during(t, b.nearTwenty, b.split)} className="tabular">
+      <T x={63} y={14} size={3.4} anchor="start" weight={600} color={FIT} o={o * during(t, b.nearTwenty - 0.1, b.split) * toBig} className="tabular">
         {BIG_P} 个特征
       </T>
       <T x={63} y={19.5} size={2.6} anchor="start" color={MUTED} o={o * during(t, b.tooFlat, b.again)}>
@@ -568,8 +577,8 @@ function ChapterTwo({ t, b, still, f, o }: SceneProps) {
         挤在一起，错在同样的地方
       </T>
       <Term x={79} y={27} word="偏差" gloss="平均起来，离真实曲线多远" o={o * during(t, b.biasWord, b.nearTwenty)} color={BIAS} scale={lerp(0.92, 1, spring(t, b.biasWord))} />
-      <T x={63} y={19.5} size={2.6} anchor="start" color={MUTED} o={o * during(t, b.avg, b.nearTwenty)}>
-        粗线：各批拟合的平均
+      <T x={63} y={19.5} size={2.6} anchor="start" color={MUTED} o={o * during(t, b.avg, b.nearTwenty + 1) * (1 - toBig)}>
+        粗线：换无穷多批，再平均
       </T>
       <T x={63} y={19.5} size={2.6} anchor="start" color={MUTED} o={o * during(t, b.through, b.split)}>
         每条都快穿过自己的点
@@ -577,7 +586,13 @@ function ChapterTwo({ t, b, still, f, o }: SceneProps) {
       <T x={63} y={24} size={2.6} anchor="start" color={MISS} o={o * during(t, b.apart, b.split)}>
         彼此却差得很远
       </T>
-      <Term x={79} y={31} word="方差" gloss="换一批数据，拟合晃多少" o={o * during(t, b.varWord, b.split)} color={VAR} scale={lerp(0.92, 1, spring(t, b.varWord))} />
+      <Term x={79} y={31} word="方差" gloss="同一横位置上，拟合晃多少" o={o * during(t, b.varWord, b.split + 0.9)} color={VAR} scale={lerp(0.92, 1, spring(t, b.varWord))} />
+      <T x={63} y={37.5} size={2.4} anchor="start" color={VAR} o={sprO * during(t, b.shake, b.split)}>
+        竖条：这 20 次的晃动范围
+      </T>
+      <T x={63} y={41} size={2.4} anchor="start" color={VAR} o={sprO * during(t, b.shake, b.split)}>
+        （±1 个标准差，不是方差本身）
+      </T>
       <Split t={t} b={b} still={still} f={f} o={o} />
     </>
   )
@@ -586,11 +601,13 @@ function ChapterTwo({ t, b, still, f, o }: SceneProps) {
 /** 平均测试误差 = 噪声 + 偏差² + 方差, for 3 and 19 features; the totals then fly to the chart. */
 const SPLIT = { x: [49, 66, 77.5, 89], head: 15, rows: [25, 34] }
 function Split({ t, b, still }: SceneProps) {
-  const card = during(t, b.split + 0.5, b.ucurve + 0.2)
+  // the card comes in a beat after the 方差 label has had its time on screen
+  const at0 = b.split + 1.2
+  const card = during(t, at0, b.ucurve + 0.2)
   const fly = move(t, b.ucurve - 0.1, 1, still)
   if (card <= 0.002 && (t < b.ucurve - 0.2 || t > b.ucurve + 1.4)) return null
   const heads = [
-    { s: "测试误差", at: b.newErr, c: TEST },
+    { s: "测试误差", at: Math.max(b.newErr, at0), c: TEST },
     { s: "噪声", at: b.pNoise, c: MUTED },
     { s: "偏差²", at: b.pBias, c: BIAS },
     { s: "方差", at: b.pVar, c: VAR },
@@ -600,7 +617,7 @@ function Split({ t, b, still }: SceneProps) {
     { p: BIG_P, e: E_BIG },
   ]
   const lit = pulse(t, b.noiseBlock, 1.6)
-  const carry = during(t, b.split + 0.5, b.ucurve + 1.1, 0.45, 0.3)
+  const carry = during(t, at0, b.ucurve + 1.1, 0.45, 0.3)
   return (
     <>
       {heads.map((h, i) => (
@@ -637,11 +654,14 @@ function Split({ t, b, still }: SceneProps) {
           </React.Fragment>
         )
       })}
-      <T x={69} y={42} size={2.6} color={MUTED} o={card * enter(t, b.noiseBlock, 0.4)}>
-        噪声那块，什么模型都去不掉
+      <T x={69} y={41} size={2.6} color={MUTED} o={card * enter(t, b.noiseBlock, 0.4)}>
+        噪声：新点自己的扰动
       </T>
-      <T x={69} y={46.5} size={2.4} color={FAINT} o={card * enter(t, b.newErr + 0.6, 0.4)}>
-        对很多批数据求平均
+      <T x={69} y={44.8} size={2.4} color={MUTED} o={card * enter(t, b.noiseBlock + 0.3, 0.4)}>
+        只知道横位置，猜不到它
+      </T>
+      <T x={69} y={49} size={2.4} color={FAINT} o={card * enter(t, b.threeParts, 0.4)}>
+        均方误差，对很多批数据求平均
       </T>
     </>
   )
@@ -686,11 +706,11 @@ function Chart({ t, b, still, f, o }: SceneProps) {
           {t > b.top - 0.3 && t < b.todo1 && <circle cx={cx(f, PEAK.p)} cy={cy(f, PEAK.test)} r={0.9 * spring(t, b.top)} fill={TEST} stroke="none" />}
         </g>
       </Svg>
-      <T x={f.x0 + 1} y={f.yt + 1.6} size={2.4} anchor="start" color={MUTED} o={o * (1 - windows(t, [[b.only - 0.6, b.down - 0.1]])) * (t < b.study ? 1 : 0)}>
-        平均测试误差（对数刻度）
+      <T x={f.x0 + 1} y={f.yt + 1.6} size={2.4} anchor="start" color={MUTED} o={o * (t < b.study ? 1 : 0)}>
+        平均测试误差
       </T>
       <T x={f.x0 + 1} y={f.yt + 1.6} size={2.4} anchor="start" color={MUTED} o={o * during(t, b.study, b.todo1)}>
-        本课的实验
+        平均测试误差
       </T>
       <T x={cx(f, 1.3)} y={cy(f, 1.6)} size={2.6} anchor="start" color={BIAS} o={o * bias * (1 - enter(t, b.uShape + 0.6, 0.6))}>
         偏差²
@@ -698,12 +718,15 @@ function Chart({ t, b, still, f, o }: SceneProps) {
       <T x={cx(f, 1.3)} y={cy(f, 0.0035) - 1.6} size={2.6} anchor="start" color={VAR} o={o * vari * (1 - enter(t, b.uShape + 0.6, 0.6))}>
         方差
       </T>
+      <T x={cx(f, 16)} y={cy(f, 0.0035) - 1.6} size={2.4} anchor="start" color={BIAS} o={o * during(t, b.biasDown + 0.5, b.uShape + 0.6)}>
+        偏差² 到 0，在图底以下
+      </T>
       <T x={cx(f, 7)} y={cy(f, 0.5)} size={4.4} weight={600} color={TEST} o={o * during(t, b.uShape, b.reg + 0.2)}>
         U
       </T>
       <Term x={cx(f, 110)} y={f.yt + 9} word="偏差和方差的权衡" size={3.4} o={o * during(t, b.tradeoff, b.reg + 0.2)} />
       <T x={cx(f, 32)} y={cy(f, 16)} size={2.6} anchor="start" color={MUTED} o={o * classic}>
-        经典的说法：再大就越差？
+        经典图常画成 U 形：再大就越差？
       </T>
       <T x={cx(f, PEAK.p) + 1} y={f.yt + 2} size={2.6} anchor="start" color={MUTED} o={o * during(t, b.atTwenty, b.only - 0.5)} className="tabular">
         {PEAK.p} 个特征
@@ -714,16 +737,19 @@ function Chart({ t, b, still, f, o }: SceneProps) {
       <T x={cx(f, PEAK.p) - 1.4} y={cy(f, PEAK.test)} size={3.4} weight={600} anchor="end" color={TEST} o={o * during(t, b.top, b.only - 0.5)} className="tabular">
         {fErr(PEAK.test)}
       </T>
-      <Term x={Math.min(cx(f, 190), f.x1 - 11.5)} y={f.yt + 3} word="插值阈值" gloss="往右都能穿过每个点" size={3} o={o * during(t, b.thrWord, b.why - 0.4)} />
-      <T x={f.x1} y={cy(f, NOISE_VAR) + 2.4} size={3} anchor="end" weight={600} color={TEST} o={o * during(t, b.fallsAgain + 2.4, b.why - 0.4)} className="tabular">
+      <Term x={Math.min(cx(f, 190), f.x1 - 11.5)} y={f.yt + 3} word="插值阈值" gloss="往右都能穿过每个点" size={3} o={o * during(t, b.thrWord, b.why + 0.9)} />
+      <T x={f.x1} y={cy(f, NOISE_VAR) + 2.4} size={3} anchor="end" weight={600} color={TEST} o={o * during(t, b.fallsAgain + 2.4, b.why + 0.9)} className="tabular">
         {FAR.p} 个特征：{fErr(FAR.test)}
       </T>
-      <Term x={Math.min(cx(f, 190), f.x1 - 11.5)} y={f.yt + 11} word="双下降" gloss="先降、再升、又降" size={3.4} o={o * during(t, b.ddWord, b.why - 0.4)} scale={lerp(0.92, 1, spring(t, b.ddWord))} />
-      <T x={f.x1} y={f.yt + 3.5} size={2.6} anchor="end" weight={600} color={FIT} o={o * tamed * (1 - enter(t, b.todo1, 0.4))} className="tabular">
+      <Term x={Math.min(cx(f, 190), f.x1 - 11.5)} y={f.yt + 11} word="双下降" gloss="先降、再升、又降" size={3.4} o={o * during(t, b.ddWord, b.why + 0.9)} scale={lerp(0.92, 1, spring(t, b.ddWord))} />
+      <T x={f.x1} y={f.yt + 3.5} size={2.6} anchor="end" weight={600} color={FIT} o={o * tamed} className="tabular">
         正则化 {fLambda(TAME_LAMBDA)}
       </T>
-      <T x={f.x1} y={f.yt + 7} size={2.6} anchor="end" color={FIT} o={o * tamed * (1 - enter(t, b.todo1, 0.4))}>
+      <T x={f.x1} y={f.yt + 7} size={2.6} anchor="end" color={FIT} o={o * tamed * (1 - enter(t, b.todo1 - 0.3, 0.3))}>
         峰压平了
+      </T>
+      <T x={f.x1} y={f.yt + 7} size={2.4} anchor="end" color={TEST} o={o * enter(t, b.todo1 + 0.2, 0.4)}>
+        不加正则化
       </T>
     </>
   )
@@ -736,6 +762,12 @@ function lambdaIndex(t: number, b: Beats, still: boolean): number {
   const strong = LAMBDA_KEYS.indexOf(BIG_LAMBDA)
   return tame * move(t, b.smallW - 0.4, 2.2, still) + (strong - tame) * move(t, b.bigger + 0.2, 2.6, still)
 }
+/** The slider moves a decade at a time: it rests on each key and crosses to the next one quickly, so every number on screen belongs to a curve that has arrived. */
+function restOnKeys(k: number): number {
+  const k0 = Math.floor(k)
+  const u = Math.max(0, Math.min(1, (k - k0 - 0.6) / 0.4))
+  return k0 + easeInOut(u)
+}
 function blend(a: Float64Array, c: Float64Array, w: number): Float64Array {
   if (w <= 0) return a
   if (w >= 1) return c
@@ -745,7 +777,7 @@ function blend(a: Float64Array, c: Float64Array, w: number): Float64Array {
 function ChapterThree({ t, b, still, f, o }: SceneProps) {
   if (t < b.reg - 1 || t > b.dd + 0.5) return null
   const scene = o * during(t, b.reg - 0.2, b.dd - 0.2)
-  const k = lambdaIndex(t, b, still)
+  const k = restOnKeys(lambdaIndex(t, b, still))
   const k0 = Math.min(LAMBDA_KEYS.length - 2, Math.floor(k))
   const w = k - k0
   // the coefficient the slider shows: the key it is nearest
@@ -755,7 +787,8 @@ function ChapterThree({ t, b, still, f, o }: SceneProps) {
   const shrink = Math.pow(0.88, Math.min(6, steps))
   // the readout follows the key on screen; it steps aside while the two terms are named
   const e = REG_E[Math.round(k)]
-  const readout = scene * windows(t, [[b.smallW - 0.2, b.names], [b.tune + 1.1, b.dd]])
+  const arrived = 1 - Math.min(1, Math.abs(k - Math.round(k)) / 0.12)
+  const readout = scene * arrived * windows(t, [[b.smallW - 0.2, b.names], [b.tune + 1.1, b.dd]])
   return (
     <>
       <Svg>
@@ -764,10 +797,10 @@ function ChapterThree({ t, b, still, f, o }: SceneProps) {
         ))}
         {bars > 0.002 && (
           <g opacity={bars * scene}>
-            <line x1={66} y1={48.5} x2={93} y2={48.5} stroke="var(--border)" strokeWidth={0.15} />
+            <line x1={66} y1={50} x2={93} y2={50} stroke="var(--border)" strokeWidth={0.15} />
             {Array.from(COLUMN_W).map((c, j) => {
-              const h = Math.max(-3.5, Math.min(3.5, c * 3.2 * shrink))
-              return <rect key={j} x={67 + j * 3.7} y={h >= 0 ? 48.5 - h : 48.5} width={2.4} height={Math.abs(h)} fill={FIT} stroke="none" />
+              const h = Math.max(-3, Math.min(3, c * 2.8 * shrink))
+              return <rect key={j} x={67 + j * 3.7} y={h >= 0 ? 50 - h : 50} width={2.4} height={Math.abs(h)} fill={FIT} stroke="none" />
             })}
           </g>
         )}
@@ -788,15 +821,18 @@ function ChapterThree({ t, b, still, f, o }: SceneProps) {
         系数：{shown === 0 ? "关" : fLambda(shown)}
       </T>
       <Term x={80} y={32} word="正则化" gloss="为了新数据上的误差更小" size={3.6} o={scene * during(t, b.regWord, b.decay)} scale={lerp(0.92, 1, spring(t, b.regWord))} />
-      <T x={80} y={40} size={2.4} color={MUTED} o={scene * during(t, b.common, b.decay)}>
+      <T x={80} y={38} size={2.4} color={MUTED} o={scene * during(t, b.common, b.decay)}>
         加权重平方和：很常用的一种
       </T>
       <Term x={80} y={31} word="权重衰减" gloss="每一步把权重往零拉一点" size={3.4} o={scene * during(t, b.decayWord, b.tune + 0.8)} scale={lerp(0.92, 1, spring(t, b.decayWord))} />
-      <T x={80} y={38.6} size={2.4} color={MUTED} o={scene * bars}>
-        用普通的梯度下降时，
+      <T x={80} y={38} size={2.4} color={MUTED} o={scene * bars}>
+        学习率和系数不大时，每步
       </T>
-      <T x={80} y={41.8} size={2.4} color={MUTED} o={scene * bars}>
-        每步先乘一个略小于 1 的数
+      <T x={80} y={41} size={2.4} color={MUTED} o={scene * bars}>
+        先乘略小于 1 的数，再走
+      </T>
+      <T x={80} y={44} size={2.4} color={MUTED} o={scene * bars}>
+        梯度那一步（示意只画乘）
       </T>
       <T x={63} y={33} size={2.8} anchor="start" color={BIAS} o={readout} className="tabular">
         偏差² {fErr(e.bias2)}
@@ -817,7 +853,7 @@ function ChapterThree({ t, b, still, f, o }: SceneProps) {
 // ── 4 双下降 ─────────────────────────────────────────────────────────────────
 function ChapterFour({ t, b, f, o }: SceneProps) {
   if (t < b.only - 1 || t > b.todo1 + 0.5) return null
-  const peakFit = o * windows(t, [[b.onlyOne - 0.2, b.down - 0.3], [b.why - 0.4, b.infinite]])
+  const peakFit = o * windows(t, [[b.onlyOne - 0.2, b.down - 0.3], [b.why + 1.0, b.infinite]])
   const many = o * during(t, b.infinite - 0.3, b.smaller - 0.2)
   const keepBest = enter(t, b.minSum, 0.6)
   const seq = o * during(t, b.smaller - 0.2, b.study - 0.6)
@@ -830,16 +866,16 @@ function ChapterFour({ t, b, f, o }: SceneProps) {
         {many > 0.002 && MANY.others.map((m, i) => <path key={i} d={fitPath(f, m.curve)} fill="none" stroke={FIT} strokeWidth={0.3} strokeDasharray="1 0.7" opacity={many * (1 - keepBest)} />)}
         <Curve f={f} values={MANY.best.curve} color={FIT} o={many} width={0.5} />
         <Curve f={f} values={WHY[k].curve} color={FIT} o={seq} width={0.5} />
-        <Dots f={f} y={YOURS} o={o * windows(t, [[b.only - 0.4, b.down - 0.3], [b.why - 0.4, b.study - 0.6]])} />
+        <Dots f={f} y={YOURS} o={o * windows(t, [[b.only - 0.4, b.down - 0.3], [b.why + 1.0, b.study - 0.1]])} />
       </Svg>
       <T x={(f.x0 + f.x1) / 2} y={f.yt - 2.6} size={2.6} color={FIT} o={o * during(t, b.onlyOne, b.down - 0.4)} className="tabular">
-        你这批数据，{WHY[0].p} 个特征
+        你这一批数据的拟合，{WHY[0].p} 个特征
       </T>
       <T x={63} y={13} size={3.4} anchor="start" weight={600} color={FIT} o={many} className="tabular">
         {MANY_P} 个特征
       </T>
       <T x={63} y={18.5} size={2.6} anchor="start" color={MUTED} o={many}>
-        都穿过每一个点
+        不加正则化，都穿过每一个点
       </T>
       <T x={63} y={23} size={2.6} anchor="start" color={MUTED} o={many * (1 - keepBest)}>
         能穿过的权重有无数组
@@ -863,11 +899,14 @@ function ChapterFour({ t, b, f, o }: SceneProps) {
       <T x={63} y={36} size={2.6} anchor="start" color={MUTED} o={seq * enter(t, b.calmer, 0.4)}>
         特征越多，曲线越平缓
       </T>
-      <T x={63} y={42} size={2.6} anchor="start" o={o * during(t, b.fromZero, b.study - 0.6)}>
-        从零出发的梯度下降，
+      <T x={63} y={41.5} size={2.6} anchor="start" o={o * during(t, b.fromZero, b.study - 0.6)}>
+        这个线性模型不加罚项，
       </T>
-      <T x={63} y={46} size={2.6} anchor="start" o={o * during(t, b.lrSmall - 0.2, b.study - 0.6)}>
-        学习率够小时，也停在这一组
+      <T x={63} y={45} size={2.6} anchor="start" o={o * during(t, b.fromZero, b.study - 0.6)}>
+        权重从零开始，学习率合适、
+      </T>
+      <T x={63} y={48.5} size={2.6} anchor="start" o={o * during(t, b.lrSmall - 0.2, b.study - 0.6)}>
+        跑到收敛，也停在这一组
       </T>
       {/* the 2019 study, left; the chart of this lesson's experiment stays right */}
       <T x={6} y={13} size={3.2} anchor="start" weight={600} o={card}>
@@ -880,15 +919,18 @@ function ChapterFour({ t, b, f, o }: SceneProps) {
         也看到了这个峰
       </T>
       <T x={6} y={28} size={2.8} anchor="start" color={MUTED} o={card * enter(t, b.labelNoise - 0.2, 0.4)}>
-        训练标签里混进错误时最明显
+        图像分类对照里弄错一些
       </T>
-      <T x={6} y={36} size={3} anchor="start" weight={600} color={MISS} o={card * enter(t, b.noVerdict - 0.2, 0.4)}>
+      <T x={6} y={32} size={2.8} anchor="start" color={MUTED} o={card * enter(t, b.labelNoise - 0.2, 0.4)}>
+        训练标签，峰更明显
+      </T>
+      <T x={6} y={37} size={3} anchor="start" weight={600} color={MISS} o={card * enter(t, b.noVerdict - 0.2, 0.4)}>
         深度网络上为什么出现：
       </T>
-      <T x={6} y={40.5} size={3} anchor="start" weight={600} color={MISS} o={card * enter(t, b.noVerdict, 0.4)}>
+      <T x={6} y={41.5} size={3} anchor="start" weight={600} color={MISS} o={card * enter(t, b.noVerdict, 0.4)}>
         还没有定论
       </T>
-      <T x={6} y={45.5} size={2.8} anchor="start" color={MUTED} o={card * enter(t, b.notAlways - 0.2, 0.4)}>
+      <T x={6} y={46.5} size={2.8} anchor="start" color={MUTED} o={card * enter(t, b.notAlways - 0.2, 0.4)}>
         也不是每次都看得到
       </T>
     </>

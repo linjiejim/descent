@@ -1,7 +1,7 @@
 import * as React from "react"
 import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, Segmented, SliderField, Source } from "@/lab"
 import { LAMBDAS, NOISE, NOISE_VAR, P_STOPS, SIZES, YOUR_DATA_SEED, curveOf, errorCurve, fitAt, getDesign, weightsOf, yourData, type Fit, type Size } from "./regularization"
-import { COLOR, DataPlot, ERR_AXIS, P_TICKS, Points, curvePath, fErr, fLambda, fNorm, onAxis } from "./regularizationPlots"
+import { COLOR, DataPlot, ERR_AXIS, P_TICKS, Points, curvePath, fErr, fLambda, fNorm, fTrain, onAxis } from "./regularizationPlots"
 
 /*
  * 「把模型一直加大」: your one batch of training points, the model from 1 feature to 400, with or without
@@ -18,14 +18,14 @@ export function doubleDescentNote(n: Size, p: number, lambda: number): { tone: "
   const y = yourData(n)
   const f = fitAt(d, p, y, lambda)
   const reg = lambda > 0 ? `正则化 ${fLambda(lambda)}：` : ""
-  const errs = `训练误差 ${fErr(f.train)}，测试误差 ${fErr(f.test)}`
+  const errs = `训练误差 ${fTrain(f.train)}，测试误差 ${fErr(f.test)}`
   if (lambda >= 1) return { tone: "warn", text: `${reg}系数太大，曲线被压得太平，连训练点都贴不上：${errs}。` }
   if (lambda > 0) {
     const off = fitAt(d, p, y, 0)
     if (p >= n)
       return {
         tone: f.test < off.test ? "good" : "neutral",
-        text: `${reg}曲线不再穿过每一个点（训练误差 ${fErr(f.train)}，不再是 0），测试误差 ${fErr(f.test)}；关掉正则化是 ${fErr(off.test)}。权重平方和 ${fNorm(f.norm2)}。`,
+        text: `${reg}曲线不再严格穿过每一个点（训练误差 ${fTrain(f.train)}，不是 0），测试误差 ${fErr(f.test)}；关掉正则化是 ${fErr(off.test)}。权重平方和 ${fNorm(f.norm2)}。`,
       }
     return { tone: "neutral", text: `${reg}${errs}；关掉正则化是 ${fErr(off.test)}。` }
   }
@@ -116,7 +116,7 @@ export function DoubleDescentLab() {
             </figure>
             <figure className="m-0 min-w-0">
               <ErrorChart n={n} p={p} lambda={lambda} />
-              <figcaption className="mt-1 text-caption text-muted-foreground">训练误差为 0 时贴在底边；竖虚线是训练点数</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">训练误差为 0 或小于 0.001 时，都贴在底边；竖虚线是训练点数</figcaption>
             </figure>
           </div>
         </div>
@@ -129,7 +129,7 @@ export function DoubleDescentLab() {
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="训练误差" value={<span className="tabular">{fErr(fit.train)}</span>} color={COLOR.train} />
+        <Readout label="训练误差" value={<span className="tabular">{fTrain(fit.train)}</span>} color={COLOR.train} />
         <Readout label="测试误差" value={<span className="tabular">{fErr(fit.test)}</span>} color={COLOR.test} />
         <Readout label="权重平方和" value={<span className="tabular">{fNorm(fit.norm2)}</span>} color={COLOR.fit} />
       </LabReadouts>

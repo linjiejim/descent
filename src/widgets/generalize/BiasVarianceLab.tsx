@@ -40,7 +40,7 @@ export function biasVarianceNote(p: number): { tone: "neutral" | "good" | "warn"
   if (e.bias2 > 1.5 * e.variance) return { tone: "warn", text: `特征太少：二十条曲线挤在一起，却错在同样的地方。偏差² ${b}，方差只有 ${v}。` }
   if (p === best.p) return { tone: "good", text: `${p} 个特征：特征数在 ${N} 以内，平均测试误差这里最低（${fErr(best.test)}）。偏差² ${b}，方差 ${v}。` }
   if (N - p <= 4) return { tone: "warn", text: `快到 ${N} 个特征了：每条曲线都更贴自己那批点，彼此却越分越开。方差 ${v}，偏差² ${b}：误差几乎都来自方差。` }
-  if (e.bias2 < 1e-9) return { tone: "neutral", text: `偏差² 0：${TARGET_FEATURES} 个特征起，平均起来的拟合就和藏起来的曲线一模一样。方差 ${v}，再加特征还会变大。` }
+  if (e.bias2 < 1e-9) return { tone: "neutral", text: `偏差² 0：${TARGET_FEATURES} 到 ${N - 1} 个特征，无穷多批平均起来的拟合和藏起来的曲线一模一样。方差 ${v}，再加特征还会变大。` }
   return { tone: "neutral", text: `偏差² ${b}，方差 ${v}。再加特征，方差会继续变大。` }
 }
 
@@ -50,7 +50,7 @@ function FitsPlot({ p }: { p: number }) {
   const fits = React.useMemo(() => ys.map((y) => curveOf(weightsOf(d, fitAt(d, p, y, 0)))), [d, ys, p])
   const mean = React.useMemo(() => curveOf(weightsOf(d, meanFit(d, p, 0))), [d, p])
   return (
-    <DataPlot label={`${p} 个特征，二十批数据各拟合一次的曲线、它们的平均和真实曲线`}>
+    <DataPlot label={`${p} 个特征，二十批数据各拟合一次的曲线、无穷多批的平均（粗线）和真实曲线`}>
       <XTicks x={d.x} />
       {fits.map((f, i) => (
         <path key={i} d={curvePath(f)} fill="none" stroke={COLOR.fit} strokeWidth={1} strokeOpacity={0.35} />

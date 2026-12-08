@@ -47,6 +47,9 @@ function values(): Record<string, string> {
     peakAvgP: String(peakAvg.p),
     peakAvg: fErr(peakAvg.test),
     farAvg: fErr(ex(400).test),
+    var19: fErr(ex(19).variance),
+    var400: fErr(ex(400).variance),
+    bias400: fErr(ex(400).bias2),
     // your data
     yourBestP: String(yours.p),
     yourBest: fErr(yours.test),

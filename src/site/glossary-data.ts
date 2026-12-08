@@ -204,13 +204,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "欠拟合", en: "Underfitting", text: "模型在训练数据上的损失也降不够低。本课的直线跟不上数据的弯曲，两个损失都高。", lesson: "generalize/overfitting" },
   // ---- end generalize/overfitting ----
   // ---- 1.2 分类与泛化（generalize）· regularization ----
-  { term: "容量", en: "Capacity", text: "一个模型能拟合多少种形状的函数。本课的模型是一串波的加权和，用的波（特征）越多，容量越大；正则化、训练方法也会改变实际用得上的容量。", lesson: "generalize/regularization" },
+  { term: "容量", en: "Capacity", text: "一个模型能画出的形状有多大范围。本课的模型是一串波的加权和，用的波（特征）越多，范围越大；正则化、训练方法也会改变实际用得上的容量。", lesson: "generalize/regularization" },
   { term: "偏差", en: "Bias", text: "换很多批训练数据各拟合一次，把这些拟合平均起来，离真实规律还差多少。模型太简单时偏差往往大：每一次都错在同样的地方。", lesson: "generalize/regularization" },
-  { term: "方差", en: "Variance", text: "在偏差-方差的拆分里：换一批训练数据，拟合结果跟着晃多少。模型越贴着每批数据里的噪声走，方差越大。", lesson: "generalize/regularization" },
-  { term: "偏差-方差权衡", en: "Bias–variance trade-off", text: "用均方误差、对很多批训练数据求平均时，测试误差 = 噪声 + 偏差的平方 + 方差。容量变大，偏差往往变小、方差往往变大，测试误差常常先降后升，呈 U 形。", lesson: "generalize/regularization" },
+  { term: "方差", en: "Variance", text: "在偏差-方差的拆分里：同一个输入上，换一批训练数据，预测与它们的平均相差多少（差先平方，再平均）。模型越贴着每批数据里的噪声走，晃得往往越多。", lesson: "generalize/regularization" },
+  { term: "偏差-方差权衡", en: "Bias–variance trade-off", text: "用平方误差、对很多批训练数据求平均时，平均测试均方误差 = 噪声方差 + 偏差² + 方差。容量变大，偏差往往变小、方差往往变大，测试误差常常先降后升，呈 U 形。", lesson: "generalize/regularization" },
   { term: "正则化", en: "Regularization", text: "为了让模型在新数据上的误差更小（而不是训练误差更小），对训练方法做的改动。很常用的一种是在损失里加上「系数 × 权重平方和」。", lesson: "generalize/regularization" },
-  { term: "权重衰减", en: "Weight decay, L2 regularization", text: "在损失里加上「系数 × 权重平方和」，也叫 L2 正则化。用普通的梯度下降训练时，它等于每一步先把权重往零缩一点。", lesson: "generalize/regularization" },
-  { term: "插值阈值", en: "Interpolation threshold", text: "模型刚好大到能穿过每一个训练点（训练误差为 0）的地方。本课的模型里就是特征数等于训练点数处。", lesson: "generalize/regularization" },
-  { term: "双下降", en: "Double descent", text: "模型从小加到很大时，测试误差先降、再升、过了插值阈值又降。线性模型和随机特征模型上有数学分析；深度网络上多次被实验看到，但为什么出现还没有定论，也不是每次都出现。", lesson: "generalize/regularization" },
+  { term: "权重衰减", en: "Weight decay", text: "每次更新时，先把旧权重乘一个略小于 1 的数，再照常走梯度那一步。用普通的梯度下降时，它等价于在损失里加「系数 × 权重平方和」（L2 正则化）；用 Adam 这类优化器时，两者一般不同。", lesson: "generalize/regularization" },
+  { term: "插值阈值", en: "Interpolation threshold", text: "模型刚好大到能穿过每一个训练点的地方。本课的模型里，不加正则化时，就是特征数等于训练点数处。", lesson: "generalize/regularization" },
+  { term: "双下降", en: "Double descent", text: "模型从小加到很大时，测试误差随大小的曲线先降、再升、又降。本课的实验里，第二次下降从插值阈值开始；别的模型上不一定从阈值开始。线性模型和随机特征模型上有数学分析；深度网络上多次被实验看到，但为什么出现还没有定论，也不是每次都出现。", lesson: "generalize/regularization" },
   // ---- end generalize/regularization ----
 ]

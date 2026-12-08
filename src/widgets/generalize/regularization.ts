@@ -517,8 +517,11 @@ export function expectedCurve(d: Design, lambda: number): Expected[] {
 
 // ── drawing a fit ───────────────────────────────────────────────────────────────────────────────────────────
 
-/** Where curves are drawn: 401 points across [−1, 1] (fine enough for the 200th wave's envelope). */
-export const GRID_X = Array.from({ length: 401 }, (_, i) => -1 + i / 200)
+/**
+ * Where curves are drawn: 1001 points across [−1, 1]. The step 0.002 keeps the fastest wave (200 half-periods,
+ * period 0.01) at five samples a period and never on its zeros; a 401-point grid with step 0.005 sat exactly on them.
+ */
+export const GRID_X = Array.from({ length: 1001 }, (_, i) => -1 + i / 500)
 
 let gridPhi: Float64Array | null = null
 function gridFeatures(): Float64Array {
