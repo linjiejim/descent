@@ -168,7 +168,8 @@ export function lines(play: PlayModel, text: string): Line[] {
   chars.forEach((ch, i) => {
     if (ch !== "，" && ch !== "。") return
     const t = chars.slice(start, i).join("")
-    out.push({ text: t, start, end: i, closed: true, found: t ? (play.corpus.lines.get(t) ?? []) : [] })
+    // two marks in a row leave nothing between them: not a line
+    if (t) out.push({ text: t, start, end: i, closed: true, found: play.corpus.lines.get(t) ?? [] })
     start = i + 1
   })
   if (start < chars.length) out.push({ text: chars.slice(start).join(""), start, end: chars.length, closed: false, found: [] })

@@ -3,7 +3,7 @@ import { rng, type Rng } from "@/engine"
 import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Segmented, Source } from "@/lab"
 import { FOUND_COLOR, ORIGIN_COLOR } from "./parts"
 import { PICK_LABEL, PRESETS, TEN_OPENING } from "./play-config"
-import { ROWS, canGrow, modelLines, nextProbs, pick, poemName, poemText, readOpening, tenSummary, type PickMode, type PlayModel, type TenSummary } from "./play-model"
+import { MAX_POEM, ROWS, canGrow, modelLines, nextProbs, pick, poemName, poemText, readOpening, tenSummary, type PickMode, type PlayModel, type TenSummary } from "./play-model"
 import { SOURCE_DETAIL } from "./NextCharLab"
 import { ModelGate } from "./ModelGate"
 
@@ -113,7 +113,7 @@ function Ready({ play }: { play: PlayModel }) {
 }
 
 function PoemRow({ n, play, ids, openingLength }: { n: number; play: PlayModel; ids: number[]; openingLength: number }) {
-  const { text } = poemText(play, ids)
+  const { text, ended } = poemText(play, ids)
   const chars = Array.from(text)
   const found = modelLines(play, text, openingLength).filter((l) => l.found.length > 0)
   const inFound = (i: number) => found.find((l) => i >= l.start && i < l.end)
@@ -139,7 +139,8 @@ function PoemRow({ n, play, ids, openingLength }: { n: number; play: PlayModel; 
             </span>
           )
         })}
-        {found.length > 0 && <span className="ml-2 text-caption text-muted-foreground">（画线的出自{[...new Set(found.map((l) => poemName(play, l.found[0])))].join("、")}）</span>}
+        {!ended && ids.length >= MAX_POEM && <span className="ml-2 text-caption text-muted-foreground">（到 {MAX_POEM} 个字，停下了）</span>}
+        {found.length > 0 && <span className="ml-2 text-caption text-muted-foreground">（画线的句子，诗集里例如见{[...new Set(found.map((l) => poemName(play, l.found[0])))].join("、")}）</span>}
       </span>
     </li>
   )

@@ -1,7 +1,7 @@
 import { rng } from "../../engine/rng.ts"
 import { pct, wan } from "./format.ts"
 import { NOVEL_OPENING, START_OPENING, TEN_OPENING } from "./play-config.ts"
-import { QUATRAIN, ROWS, finishPoem, lines, inCorpus, manyPoems, modelLines, nextProbs, poemText, readOpening, tenSummary, topCandidates, type PlayModel } from "./play-model.ts"
+import { MAX_POEM, QUATRAIN, ROWS, finishPoem, lines, inCorpus, manyPoems, modelLines, nextProbs, poemText, readOpening, tenSummary, topCandidates, type PlayModel } from "./play-model.ts"
 
 /*
  * Every number the text of 「先玩五分钟」 quotes, computed from the shipped weights and corpus with the same functions
@@ -15,7 +15,12 @@ export const HABIT_SEED = 20261208
 /** The second experiment as it opens: batch 1. */
 export const TEN_BATCH = 1
 
-/** The probability of a comma after the k-th character of a line, over the habit poems' first lines. */
+/** The poems whose first k tokens are all Han characters: the ones where "after the k-th character" means something. */
+function hanPrefixed(play: PlayModel, poems: number[][], k: number): number[][] {
+  return poems.filter((p) => p.length >= k && p.slice(0, k).every((id) => /\p{Script=Han}/u.test(play.tok.chars[id])))
+}
+
+/** The probability of a comma after the k-th character of a line: mean over `poems` (already filtered by hanPrefixed). */
 function commaAfter(play: PlayModel, poems: number[][], k: number): number {
   const comma = play.tok.encode("，")[0]
   let sum = 0
@@ -79,6 +84,7 @@ export function computeStats(play: PlayModel): Record<string, string> {
     heads: String(play.model.config.nHead),
     block: String(play.model.config.blockSize),
     batch: String(meta.train.batchSize),
+    maxPoem: String(MAX_POEM),
     steps: String(meta.step),
     initialLoss: meta.initialValLoss.toFixed(2),
     valLoss: meta.valLoss.toFixed(2),
@@ -94,6 +100,7 @@ export function computeStats(play: PlayModel): Record<string, string> {
     startGreedy: greedy.text,
     startGreedyQuatrain: QUATRAIN.test(greedy.text) && greedy.ended ? "是" : "否",
     startGreedyLine1: greedyLine1.text,
+    startGreedyLine2: lines(play, greedy.text)[1].text,
     startGreedyLine1Found: greedyLine1.found.length > 0 ? "有" : "没有",
 
     novelOpening: novel.text,
@@ -115,7 +122,9 @@ export function computeStats(play: PlayModel): Record<string, string> {
     habitFoundSay: habitFound === 0 ? "诗集里一句也没有" : `诗集里原样有的只有 ${habitFound} 句`,
     habitFoundShare: pct(habitFound / habitLines.length),
     habitTopMedian: pct(medianTop(play, habit)),
-    commaAfter5: pct(commaAfter(play, habit, 5)),
-    commaAfter3: pct(commaAfter(play, habit, 3)),
+    commaN5: String(hanPrefixed(play, habit, 5).length),
+    commaN3: String(hanPrefixed(play, habit, 3).length),
+    commaAfter5: pct(commaAfter(play, hanPrefixed(play, habit, 5), 5)),
+    commaAfter3: pct(commaAfter(play, hanPrefixed(play, habit, 3), 3)),
   }
 }

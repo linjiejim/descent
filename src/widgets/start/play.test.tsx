@@ -126,7 +126,7 @@ describe("the numbers the text quotes", () => {
     const counts = new Map<string, number>()
     for (const ch of PLAY_NUMBERS.startGreedy.replace(/[，。]/g, "")) counts.set(ch, (counts.get(ch) ?? 0) + 1)
     expect(Math.max(...counts.values())).toBeGreaterThanOrEqual(3)
-    // 「在第 N 步最低……再往后，训练用的诗上的损失还在降，不参加训练的诗上的不降反升」
+    // 「在第 N 步最低……再往后，训练用的诗上的损失还在降，留着的诗上的各次估计都没再低过它」
     const at = log.curve.findIndex((c: any) => c.step === Number(PLAY_NUMBERS.steps))
     const after = log.curve.slice(at + 1)
     expect(after.length).toBeGreaterThan(0)
@@ -134,9 +134,9 @@ describe("the numbers the text quotes", () => {
     expect(after.at(-1).train).toBeLessThan(log.curve[at].train)
     expect(after.at(-1).val).toBeGreaterThan(log.curve[at].val)
     expect(PLAY_NUMBERS.initialLoss).toBe(log.curve[0].val.toFixed(2))
-    // 「每 50 步量一次」, written by hand in the <Deeper>
+    // 「每 50 步用固定抽到的 16 批估一次」, written by hand in the <Deeper>
     expect(log.evalEvery).toBe(50)
-    expect(fs.readFileSync(path.join(root, "src/content/start/play.mdx"), "utf8")).toContain(`每 ${log.evalEvery} 步量一次`)
+    expect(fs.readFileSync(path.join(root, "src/content/start/play.mdx"), "utf8")).toContain(`每 ${log.evalEvery} 步用固定抽到的 ${log.evalBatches} 批估一次`)
   })
 
   it("greedy poems from every opening on offer go round in circles: a character three times or more", () => {
@@ -169,6 +169,8 @@ describe("the numbers the text quotes", () => {
       ["举头", false],
     ])
     expect(ls[0].found.map((i) => corpus.poems[i][1])).toContain("静夜思")
+    // two marks in a row leave no line between them
+    expect(lines(play, "，。春风，，").map((l) => l.text)).toEqual(["春风"])
     expect(QUATRAIN.test("床前看月光，疑是地上霜。举头望山月，低头思故乡。")).toBe(true)
     expect(QUATRAIN.test("床前看月光，疑是地上霜。")).toBe(false)
   })
@@ -190,7 +192,7 @@ describe("给它开个头 (NextCharLab)", () => {
     expect(container.textContent).toContain("它接了1 个字")
     const bars = within(screen.getByRole("group", { name: "下一个字的概率" })).getAllByRole("button")
     fireEvent.click(bars[1])
-    expect(container.textContent).toContain("其中你挑的 1 个")
+    expect(container.textContent).toContain("另有你替它挑的 1 个")
     fireEvent.click(screen.getByRole("button", { name: "退一个字" }))
     expect(container.textContent).toContain("它接了1 个字")
 

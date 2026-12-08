@@ -24,7 +24,7 @@ const FILL_MS = 110
 
 export const SOURCE_DETAIL = (
   <>
-    权重是离线训练好的：课程引擎在 Node 里训练，脚本 scripts/data/start/train-play.ts，种子 1，语料是 public/data/corpus/tang-wujue.json 里四句、每句五个字的诗（文件叫它五言绝句，只按字数挑，没查平仄）。页面上每个字的概率、接哪个字，都在你的浏览器里用这份权重当场算。「诗集里有没有这一句」是拿写完的句子和诗集的 {PLAY_NUMBERS.poems} 首逐句比出来的，要一字不差才算有；出处按这份语料，同一首诗收录了不止一次的只留第一次出现的那条，作者、题目可能和课本不一样。
+    模型参数（权重）是离线训练好的：课程引擎在 Node 里训练，脚本 scripts/data/start/train-play.ts，种子 1，语料是 public/data/corpus/tang-wujue.json 里四句、每句五个字的诗（文件叫它五言绝句，只按字数挑，没查平仄）。页面上每个字的概率、接哪个字，都在你的浏览器里用这份权重当场算。「诗集里有没有这一句」是拿写完的句子和诗集的 {PLAY_NUMBERS.poems} 首逐句比出来的，要一字不差才算有；「写完的句子」指至少有一个接上的字、又以逗号或句号收尾的句子，你自己输入的整句不算，你替它挑的字算；出处只列这份语料里的一条记录，同一首诗收录了不止一次的只留第一次出现的那条，作者、题目可能和课本不一样。
   </>
 )
 
@@ -53,7 +53,7 @@ export function nextNote(play: PlayModel, s: NextState): { tone: "neutral" | "go
   const last = lines(play, text).filter((l) => l.closed).at(-1)
   const justClosed = last && last.end === Array.from(text).length - 1 && last.end > s.opening.text.length && s.added.length > 0
   if (justClosed) {
-    const where = last.found.length > 0 ? `诗集里原样有这一句，出自${poemName(play, last.found[0])}${last.found.length > 1 ? `等 ${last.found.length} 首` : ""}。` : `诗集的 ${play.corpus.count} 首里没有这一句。`
+    const where = last.found.length > 0 ? `诗集里原样有这一句，例如${poemName(play, last.found[0])}${last.found.length > 1 ? `，共 ${last.found.length} 首` : ""}。` : `诗集的 ${play.corpus.count} 首里没有这一句。`
     return { tone: drop ? "warn" : "neutral", text: `${drop}写完一句「${last.text}」：${where}` }
   }
   const top = topCandidates(play, nextProbs(play, ids), 1)[0]
@@ -64,7 +64,7 @@ export function nextNote(play: PlayModel, s: NextState): { tone: "neutral" | "go
 
 export function NextCharLab() {
   return (
-    <Lab title={LAB_TITLE} hint="改开头，按「接一个字」；也可以直接点一根柱子，替它挑下一个字。" actions={<Source kind="live" detail={SOURCE_DETAIL} />}>
+    <Lab title={LAB_TITLE} hint="改开头，按「接一个字」，程序按下面选的办法挑字；也可以点前 8 个字里的一根柱子，自己替它挑。" actions={<Source kind="live" detail={SOURCE_DETAIL} />}>
       <ModelGate>{(play) => <Ready play={play} />}</ModelGate>
     </Lab>
   )
@@ -75,7 +75,7 @@ function Ready({ play }: { play: PlayModel }) {
   const [added, setAdded] = React.useState<Added[]>([])
   const [mode, setMode] = React.useState<PickMode>("sample")
   const [filling, setFilling] = React.useState(false)
-  const runs = React.useRef(0)
+  const runs = React.useRef(1)
   const random = React.useRef<Rng>(rng(1))
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -97,7 +97,7 @@ function Ready({ play }: { play: PlayModel }) {
   }, [])
   React.useEffect(() => stop, [stop])
 
-  /** A fresh start: nothing added, a new random stream (run 1, 2, 3… so a reload replays the same draws). */
+  /** A fresh start: nothing added, a new random stream (the first draws use rng(1), then 2, 3… so a reload replays the same draws). */
   const restart = React.useCallback(() => {
     stop()
     runs.current += 1
@@ -162,7 +162,7 @@ function Ready({ play }: { play: PlayModel }) {
           <div className="flex flex-col gap-2">
             <Input
               value={raw}
-              maxLength={MAX_OPENING + 4}
+              maxLength={MAX_OPENING}
               aria-label="开头"
               onChange={(e) => {
                 stop()
@@ -189,7 +189,10 @@ function Ready({ play }: { play: PlayModel }) {
           </div>
         </ControlField>
         <ControlField label="挑字的办法">
-          <Segmented aria-label="挑字的办法" size="sm" value={mode} onValueChange={(v) => setMode(v as PickMode)} options={(["sample", "greedy"] as const).map((m) => ({ value: m, label: PICK_LABEL[m] }))} />
+          <Segmented aria-label="挑字的办法" size="sm" value={mode} onValueChange={(v) => {
+              stop()
+              setMode(v as PickMode)
+            }} options={(["sample", "greedy"] as const).map((m) => ({ value: m, label: PICK_LABEL[m] }))} />
         </ControlField>
         <ControlField label="往下接" className="col-span-full">
           <div className="flex flex-wrap gap-2">
@@ -210,14 +213,14 @@ function Ready({ play }: { play: PlayModel }) {
             >
               退一个字
             </Button>
-            <Button size="sm" variant="ghost" onClick={restart}>
+            <Button size="sm" variant="ghost" onClick={restart} title="清掉接出的字，保留开头，换一组随机数">
               重来
             </Button>
           </div>
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="它接了" value={<span className="tabular">{added.filter((a) => a.id !== play.nl).length} 个字</span>} sub={added.some((a) => a.origin === "picked") ? `其中你挑的 ${added.filter((a) => a.origin === "picked").length} 个` : undefined} />
+        <Readout label="它接了" value={<span className="tabular">{added.filter((a) => a.origin === "model" && a.id !== play.nl).length} 个字</span>} sub={added.some((a) => a.origin === "picked" && a.id !== play.nl) ? `另有你替它挑的 ${added.filter((a) => a.origin === "picked" && a.id !== play.nl).length} 个` : undefined} />
         <Readout label="下一个字排第一的" value={grow ? <span className="tabular">「{charLabel(top[0].ch)}」{pct(top[0].p)}</span> : "—"} />
         <Readout label="它写完的句子" value={<span className="tabular">{done.length} 句</span>} sub={`诗集里原样有的 ${done.filter((l) => l.found.length > 0).length} 句`} />
       </LabReadouts>

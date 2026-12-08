@@ -153,7 +153,7 @@ export function NextBars({ top, rest, restCount, onPick, disabled }: { top: Cand
         <span className="tabular w-14 shrink-0 text-right text-small text-muted-foreground">{pct(rest)}</span>
       </div>
       <p className="m-0 px-1 text-caption text-muted-foreground">
-        「其余」是另外 <span className="tabular">{restCount}</span> 个字，每个都有一个概率，合起来是这一条。
+        「其余」是另外 <span className="tabular">{restCount}</span> 个字，每个都有一个概率，合起来是这一条，不能点。「换行」表示这首到此结束。
       </p>
     </div>
   )

@@ -175,6 +175,6 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "万能近似定理", en: "Universal approximation theorem", text: "输出层是线性的、至少一层隐藏层用了 sigmoid 或 ReLU 这类激活函数的前馈网络，对每个想要的精度，只要隐藏单元够多，就能把有界闭区域上的连续函数逼近到这个精度。它只说这样一组权重存在，不说训练找得到，也不说要多少单元。", lesson: "neurons/nonlinearity" },
   // ---- end neurons/nonlinearity ----
   // ---- 序章（start）· play ----
-  { term: "语言模型", en: "Language model, LM", text: "看着前文，给下一个字（大模型里是下一个 token）算出概率的模型：每个可能接上的都分到一份，加起来是 1。生成文字时一步挑一个接上，再看着变长的前文算下一个。", lesson: "start/play" },
+  { term: "语言模型", en: "Language model, LM", text: "根据前文，给接下来的内容算出概率的模型。本课这一个是逐字接的：给下一个字符（汉字、标点或换行，各算一个 token）算概率，每个可能接上的都分到一份，加起来是 1；一步挑一个接上，再看着变长的前文算下一个。GPT 这类大模型生成文字也是这样；也有别的做法（比如结合左右文去填被遮住的位置）。", lesson: "start/play" },
   // ---- end start/play ----
 ]

@@ -14,6 +14,7 @@ export const PLAY_NUMBERS = {
   "heads": "4",
   "block": "32",
   "batch": "32",
+  "maxPoem": "30",
   "steps": "750",
   "initialLoss": "8.21",
   "valLoss": "5.27",
@@ -28,6 +29,7 @@ export const PLAY_NUMBERS = {
   "startGreedy": "春风吹白鹭，月月月中花。不知春风夜，不见春风雨。",
   "startGreedyQuatrain": "是",
   "startGreedyLine1": "春风吹白鹭",
+  "startGreedyLine2": "月月月中花",
   "startGreedyLine1Found": "没有",
   "novelOpening": "手机",
   "novelInCorpus": "否",
@@ -46,7 +48,9 @@ export const PLAY_NUMBERS = {
   "habitFoundSay": "诗集里一句也没有",
   "habitFoundShare": "0.0%",
   "habitTopMedian": "5.8%",
-  "commaAfter5": "93.3%",
+  "commaN5": "97",
+  "commaN3": "99",
+  "commaAfter5": "96.2%",
   "commaAfter3": "0.2%"
 } as const
 
