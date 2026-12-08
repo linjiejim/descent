@@ -2,8 +2,8 @@ import * as React from "react"
 import { cn } from "jim-learn/kit/lib"
 import { CodeExcerpt, Lab, LabControls, MarkedTex, Q, SliderField, Source, StepThrough, type CodeMark, type Quantities, type Step } from "@/lab"
 import chainSource from "./chain.ts?raw"
-import { KNOB_RANGE, KNOB_STEP, NUDGE, START, eqSign, fixedN, layers, nudge, num, partials, snapKnob, tex, valueAt, type Partials } from "./chain"
-import { Arrow, Contours, F_C, GRAD_C, JIA_C, NUDGE_C, SLOPE_C, YI_C, curvePath, frameBox, graphScales, tangentPath } from "./chain-draw"
+import { KNOB_RANGE, KNOB_STEP, NUDGE, START, eqSign, exactSign, fixedN, layers, nudge, num, partials, snapKnob, tex, valueAt, type Partials } from "./chain"
+import { Arrow, Contours, F_C, GRAD_C, JIA_C, NUDGE_C, SLOPE_C, YI_C, curvePath, graphScales, tangentPath } from "./chain-draw"
 import { Grid, planeOf, type PlaneFrame } from "./plane"
 
 /*
@@ -31,7 +31,7 @@ export const STEPS: Step[] = [
   { title: "每一层的斜率", note: "每一层的斜率，都取在这一层收到的那个数上：平方这一层收到的是甲和乙，开根号这一层收到的是 q。", focus: ["slope"] },
   { title: "甲那条路：斜率相乘", note: "乙不动。甲要经过平方、加起来、开根号三层，三个斜率乘起来，就是甲的偏导。", focus: ["dja"] },
   { title: "乙那条路：斜率相乘", note: "甲不动。乙走另一条路：平方，乘二再加起来，开根号。后两层和甲那条路共用。", focus: ["dyi"] },
-  { title: "排成梯度", note: "两个偏导排在一起就是梯度。画在等高线图上，它和脚下这一点所在的等高线垂直。", focus: ["dja", "dyi"] },
+  { title: "排成梯度", note: "两个偏导排在一起就是梯度。画在等高线图上，它和脚下这一点所在的那一圈等高线垂直（站在谷底时梯度是零向量，没有这一圈）。", focus: ["dja", "dyi"] },
   { title: "拧一点点，核对", note: `不用斜率：把一个旋钮拧大 ${NUDGE}，看函数值变了多少，再除以 ${NUDGE}。得数和乘出来的偏导差得很少。`, focus: ["nudge"] },
 ]
 
@@ -83,11 +83,13 @@ export function texts(s: Shown) {
     eq甲: eqSign([P.平方甲, P.加s, P.开根号], P.d甲),
     eq乙: eqSign([P.平方乙, P.加t, P.开根号], P.d乙),
     gradLen: num(Math.hypot(P.d甲, P.d乙)),
-    f甲: fixedN(N.f甲, 6),
-    f乙: fixedN(N.f乙, 6),
-    f0: fixedN(N.f0, 6),
-    df甲: fixedN(N.f甲 - N.f0, 6),
-    df乙: fixedN(N.f乙 - N.f0, 6),
+    f甲: fixedN(N.f甲, 8),
+    f乙: fixedN(N.f乙, 8),
+    f0: fixedN(N.f0, 8),
+    df甲: fixedN(N.f甲 - N.f0, 8),
+    df乙: fixedN(N.f乙 - N.f0, 8),
+    eqF: exactSign(L.f, num(L.f)),
+    eqRoot: exactSign(P.开根号, num(P.开根号)),
     量甲: fixedN(N.量甲, 4),
     量乙: fixedN(N.量乙, 4),
     ja2: num(s.甲 + NUDGE, 4),
@@ -203,7 +205,7 @@ function LayersPicture({ step, s, x }: { step: number; s: Shown; x: Texts }) {
         {showSlopes && <path data-q="slope" d={tangentPath(g3.sx, g3.sy, g3.box, L.q, L.f, P.开根号, 4)} stroke={SLOPE_C} strokeWidth={2} />}
         <circle data-q="f" cx={g3.sx(L.q)} cy={g3.sy(L.f)} r={5} fill={F_C} />
         <text data-q={showSlopes ? "slope" : "f"} x={g3.sx(L.q) + (L.q > 9 ? -10 : 10)} y={g3.sy(L.f) + 18} textAnchor={L.q > 9 ? "end" : "start"} fontSize={12} fill={showSlopes ? SLOPE_C : F_C} className="tabular">
-          {showSlopes ? `收到 ${x.q}，斜率 ${x.kRoot}` : `√${x.q} = ${x.f}`}
+          {showSlopes ? `收到 ${x.q}，斜率 ${x.kRoot}` : `√${x.q} ${x.eqF} ${x.f}`}
         </text>
       </g>
       {(step === 2 || step === 3) && (
@@ -215,17 +217,17 @@ function LayersPicture({ step, s, x }: { step: number; s: Shown; x: Texts }) {
   )
 }
 
-const MAP: PlaneFrame = { x: [-2.6, 2.6], y: [-2.6, 2.6], unit: 54, pad: 6 }
+const MAP: PlaneFrame = { x: [-3.6, 3.6], y: [-3.6, 3.6], unit: 39, pad: 6 }
 
 /** Step 4: the gradient on the contour map, its two partials as the legs. */
 function GradientPicture({ s, x }: { s: Shown; x: Texts }) {
   const p = planeOf(MAP)
-  const box = frameBox(MAP, p)
   const { P } = s
   const X = p.sx(s.甲)
   const Y = p.sy(s.乙)
-  const tx = Math.max(box.left, Math.min(box.right, p.sx(s.甲 + P.d甲)))
-  const ty = Math.max(box.top, Math.min(box.bottom, p.sy(s.乙 + P.d乙)))
+  // the frame reaches far enough that the true gradient (never longer than √2 here) always fits: no cut, no change of direction
+  const tx = p.sx(s.甲 + P.d甲)
+  const ty = p.sy(s.乙 + P.d乙)
   return (
     <svg viewBox={`0 0 ${p.W} ${p.H}`} className="block h-auto w-full max-w-md" role="img" aria-label={`等高线图上，(${x.ja}, ${x.yi}) 处的梯度 (${x.d甲}, ${x.d乙})`}>
       <Grid f={MAP} p={p} />
@@ -347,7 +349,7 @@ function Numbers({ step, s, was }: { step: number; s: Shown; was: Shown | null }
             <tr className="border-t">
               <td className="py-1 text-left text-muted-foreground">加起来</td>
               <td>
-                q = 1 + {x.s} + 2 × {x.t}
+                q = 1 + <N text={x.s} was={w?.s} /> + 2 × <N text={x.t} was={w?.t} />
               </td>
               <td>
                 <N q="mid" text={x.q} was={w?.q} />
@@ -355,7 +357,9 @@ function Numbers({ step, s, was }: { step: number; s: Shown; was: Shown | null }
             </tr>
             <tr className="border-t">
               <td className="py-1 text-left text-muted-foreground">开根号</td>
-              <td>f = √{x.q}</td>
+              <td>
+                f = √<N text={x.q} was={w?.q} />
+              </td>
               <td>
                 <N q="f" text={x.f} was={w?.f} />
               </td>
@@ -398,7 +402,7 @@ function Numbers({ step, s, was }: { step: number; s: Shown; was: Shown | null }
                 q = <N q="mid" text={x.q} was={w?.q} />
               </td>
               <td>
-                1 ÷ (2 × √{x.q}) = <N q="slope" text={x.kRoot} was={w?.kRoot} />
+                1 ÷ (2 × √{x.q}) {x.eqRoot} <N q="slope" text={x.kRoot} was={w?.kRoot} />
               </td>
             </tr>
           </tbody>
@@ -420,7 +424,7 @@ function Numbers({ step, s, was }: { step: number; s: Shown; was: Shown | null }
             梯度 = (<N q="dja" text={x.d甲} was={w?.d甲} />, <N q="dyi" text={x.d乙} was={w?.d乙} />)
           </p>
           <p className="m-0">
-            梯度的长度 = √({x.d甲}² + {x.d乙}²) ≈ <N text={x.gradLen} was={w?.gradLen} />
+            梯度的长度 = √({sq(x.d甲)} + {sq(x.d乙)}) ≈ <N text={x.gradLen} was={w?.gradLen} />
           </p>
           {s.P.d甲 === 0 && s.P.d乙 === 0 && <p className="m-0 text-caption text-muted-foreground">站在谷底：两个偏导都是 0，梯度是零向量。</p>}
         </>
@@ -458,7 +462,7 @@ function Numbers({ step, s, was }: { step: number; s: Shown; was: Shown | null }
       )}
       {step === 5 && (
         <p className="m-0 text-caption text-muted-foreground">
-          拧之前 f = {x.f0}。拧得越少，测出来的越接近乘出来的；可每测一次只得到一个偏导。
+          拧之前 f ≈ {x.f0}（显示八位，是约数）。从 {NUDGE} 往下适当减小，测出来的会更接近乘出来的；太小，会被舍入误差盖过去。每测一次只得到一个偏导。
         </p>
       )}
     </div>
@@ -475,17 +479,17 @@ export function formula(step: number, s: Shown): string {
   const T = (v: string) => tex(v)
   switch (step) {
     case 0:
-      return String.raw`\begin{aligned} \q{mid}{s} &= \q{ja}{${J}}^2 = ${sqTex(x.ja)} = ${T(x.s)},\quad \q{mid}{t} = \q{yi}{${Yi}}^2 = ${sqTex(x.yi)} = ${T(x.t)} \\ \q{mid}{q} &= 1 + s + 2t = ${T(x.q)} \\ \q{f}{f} &= \sqrt{q} = ${T(x.f)} \end{aligned}`
+      return String.raw`\begin{aligned} \q{mid}{s} &= \q{ja}{${J}}^2 = ${sqTex(x.ja)} = ${T(x.s)},\quad \q{mid}{t} = \q{yi}{${Yi}}^2 = ${sqTex(x.yi)} = ${T(x.t)} \\ \q{mid}{q} &= 1 + s + 2t = ${T(x.q)} \\ \q{f}{f} &= \sqrt{q} ${x.eqF === "=" ? "=" : String.raw`\approx`} ${T(x.f)} \end{aligned}`
     case 1:
-      return String.raw`\begin{aligned} \frac{ds}{d${J}} &= 2\,${J} = \q{slope}{${T(x.k甲)}},\qquad \frac{dt}{d${Yi}} = 2\,${Yi} = \q{slope}{${T(x.k乙)}} \\ \frac{\partial q}{\partial s} &= \q{slope}{1},\qquad \frac{\partial q}{\partial t} = \q{slope}{2} \\ \frac{df}{dq} &= \frac{1}{2\sqrt{q}} = \frac{1}{2\sqrt{${T(x.q)}}} = \q{slope}{${T(x.kRoot)}} \end{aligned}`
+      return String.raw`\begin{aligned} \frac{ds}{d${J}} &= 2\,${J} = \q{slope}{${T(x.k甲)}},\qquad \frac{dt}{d${Yi}} = 2\,${Yi} = \q{slope}{${T(x.k乙)}} \\ \frac{\partial q}{\partial s} &= \q{slope}{1},\qquad \frac{\partial q}{\partial t} = \q{slope}{2} \\ \frac{df}{dq} &= \frac{1}{2\sqrt{q}} = \frac{1}{2\sqrt{${T(x.q)}}} ${x.eqRoot === "=" ? "=" : String.raw`\approx`} \q{slope}{${T(x.kRoot)}} \end{aligned}`
     case 2:
       return String.raw`\begin{aligned} \q{dja}{\frac{\partial f}{\partial ${J}}} &= \frac{ds}{d${J}}\cdot\frac{\partial q}{\partial s}\cdot\frac{df}{dq} \\ &= \q{slope}{${T(x.k甲)}} \times \q{slope}{${T(x.kS)}} \times \q{slope}{${T(x.kRoot)}} ${x.eq甲 === "=" ? "=" : String.raw`\approx`} \q{dja}{${T(x.d甲)}} \end{aligned}`
     case 3:
       return String.raw`\begin{aligned} \q{dyi}{\frac{\partial f}{\partial ${Yi}}} &= \frac{dt}{d${Yi}}\cdot\frac{\partial q}{\partial t}\cdot\frac{df}{dq} \\ &= \q{slope}{${T(x.k乙)}} \times \q{slope}{${T(x.kT)}} \times \q{slope}{${T(x.kRoot)}} ${x.eq乙 === "=" ? "=" : String.raw`\approx`} \q{dyi}{${T(x.d乙)}} \end{aligned}`
     case 4:
-      return String.raw`\begin{aligned} \nabla f &= \Big(\q{dja}{\frac{\partial f}{\partial ${J}}},\ \q{dyi}{\frac{\partial f}{\partial ${Yi}}}\Big) = (\q{dja}{${T(x.d甲)}},\ \q{dyi}{${T(x.d乙)}}) \\ \lVert \nabla f \rVert &= \sqrt{${T(x.d甲)}^2 + ${T(x.d乙)}^2} \approx ${T(x.gradLen)} \end{aligned}`
+      return String.raw`\begin{aligned} \nabla f &= \Big(\q{dja}{\frac{\partial f}{\partial ${J}}},\ \q{dyi}{\frac{\partial f}{\partial ${Yi}}}\Big) = (\q{dja}{${T(x.d甲)}},\ \q{dyi}{${T(x.d乙)}}) \\ \lVert \nabla f \rVert &= \sqrt{${sqTex(x.d甲)} + ${sqTex(x.d乙)}} \approx ${T(x.gradLen)} \end{aligned}`
     default:
-      return String.raw`\begin{aligned} \frac{f(${J} + \q{nudge}{h},\ ${Yi}) - f(${J},\ ${Yi})}{\q{nudge}{h}} &= \frac{${T(x.f甲)} - ${T(x.f0)}}{${NUDGE}} \approx \q{nudge}{${T(x.量甲)}} \\ \frac{f(${J},\ ${Yi} + \q{nudge}{h}) - f(${J},\ ${Yi})}{\q{nudge}{h}} &= \frac{${T(x.f乙)} - ${T(x.f0)}}{${NUDGE}} \approx \q{nudge}{${T(x.量乙)}} \end{aligned}`
+      return String.raw`\begin{aligned} \frac{f(${J} + \q{nudge}{h},\ ${Yi}) - f(${J},\ ${Yi})}{\q{nudge}{h}} &\approx \frac{${T(x.f甲)} - ${T(x.f0)}}{${NUDGE}} \approx \q{nudge}{${T(x.量甲)}} \\ \frac{f(${J},\ ${Yi} + \q{nudge}{h}) - f(${J},\ ${Yi})}{\q{nudge}{h}} &\approx \frac{${T(x.f乙)} - ${T(x.f0)}}{${NUDGE}} \approx \q{nudge}{${T(x.量乙)}} \end{aligned}`
   }
 }
 
@@ -502,7 +506,7 @@ export function ChainStepThrough() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="一步步按。任何一步都可以拖甲、乙，加粗的数是刚才那一下变了的。"
+      hint="一步步按。任何一步都可以拖甲、乙；在「数字」栏里，加粗的数是刚才那一下变了的。"
       onReset={() => {
         setK({ ...START })
         setHist({ cur: compute(START.甲, START.乙), prev: null })

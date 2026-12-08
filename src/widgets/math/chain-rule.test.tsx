@@ -26,6 +26,7 @@ import {
   contour,
   directional,
   eqSign,
+  exactSign,
   gradient,
   layers,
   measuredSlope,
@@ -159,7 +160,18 @@ describe("nudging: the check that uses no slopes", () => {
     expect(chainValue("量甲")).toBe("0.5002")
     expect(chainValue("量乙")).toBe("1.0002")
     const x = texts(compute(1, 1))
-    expect([x.f0, x.f甲, x.量甲, x.量乙]).toEqual(["2.000000", "2.000500", "0.5002", "1.0002"])
+    expect([x.f0, x.f甲, x.量甲, x.量乙]).toEqual(["2.00000000", "2.00050019", "0.5002", "1.0002"])
+  })
+
+  it("the guess's numbers: at (1, 2) the nudge gives 0.3164 against 0.316; the roots are shown as ≈", () => {
+    expect(chainValue("量甲2")).toBe("0.3164")
+    expect(exactSign(Math.sqrt(10), "3.162")).toBe("≈")
+    expect(exactSign(2, "2")).toBe("=")
+    expect(texts(compute(1, 2)).eqRoot).toBe("≈")
+    expect(texts(compute(1, 1)).eqRoot).toBe("=")
+    // the nudge's shown change, divided by the nudge, gives the shown quotient to its four decimals (to ±1 in the last)
+    const x = texts(compute(1, 2))
+    expect(Math.abs(Number(x.df甲) / NUDGE - Number(x.量甲))).toBeLessThan(2e-4)
   })
 
   it("is within 0.003 of the chain rule everywhere on the grid, and closer with a smaller nudge", () => {
@@ -238,12 +250,24 @@ describe("「往哪个方向最陡」", () => {
   it("its notes say what the numbers say", () => {
     expect(note(1, 1, 0).text).toContain("甲的偏导 0.5")
     expect(note(1, 1, 90).text).toContain("乙的偏导 1")
-    expect(note(1, 1, 63).text).toContain("上坡最陡")
+    expect(note(1, 1, 63).text).toContain("上坡斜率最陡")
     expect(note(1, 1, 63).text).toContain("1.118")
-    expect(note(1, 1, 243).text).toContain("下坡最陡")
+    expect(note(1, 1, 243).text).toContain("下坡斜率最陡")
     expect(note(1, 1, 153).text).toContain("等高线")
     expect(note(0, 0, 10).text).toContain("谷底")
-    expect(note(1, 1, 30).text).toContain("cos 33°")
+    expect(note(1, 1, 30).text).toContain("差约 33.4°")
+  })
+
+  it("does not call a whole-degree direction exactly aligned or square when it is only the nearest one", () => {
+    // from (1, 1) the gradient points at 63.43°: 63° is the nearest whole degree, 153° the nearest to square
+    expect(note(1, 1, 63).text).toContain("最接近梯度的整度")
+    expect(note(1, 1, 63).text).not.toContain("方向和梯度对齐")
+    expect(note(1, 1, 153).text).toContain("最接近垂直的整度")
+    expect(note(1, 1, 153).text).toContain("0.008")
+    // from (2, 0) the gradient points along 甲 exactly, and 乙 = 0 is square to it exactly
+    expect(note(2, 0, 0).text).toContain("方向和梯度对齐")
+    expect(note(2, 0, 90).text).toContain("垂直")
+    expect(note(2, 0, 90).text).not.toContain("最接近")
   })
 
   it("renders on every point of the grid and every direction without NaN", () => {

@@ -176,3 +176,8 @@ export function eqSign(factors: number[], result: number, d = 3): "=" | "≈" {
   const shown = factors.reduce((p, k) => p * Number(num(k, d).replace("−", "-")), 1)
   return num(shown, d) === num(result, d) ? "=" : "≈"
 }
+
+/** "=" when the shown number is the exact value (to rounding noise), "≈" when showing it meant rounding. */
+export function exactSign(exact: number, shown: string): "=" | "≈" {
+  return Math.abs(exact - Number(shown.replace("−", "-"))) < 1e-12 ? "=" : "≈"
+}

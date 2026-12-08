@@ -36,14 +36,18 @@ export function note(甲: number, 乙: number, d: number): { tone: "neutral" | "
   const off = offGradient(甲, 乙, d)
   if (off === null) return { tone: "good", text: "站在谷底：两个偏导都是 0，梯度是零向量（长度 0）。往哪个方向走，斜率都是 0。" }
   const p = partials(甲, 乙)
-  if (off < 0.5) return { tone: "good", text: `方向和梯度对齐：这是上坡最陡的方向，斜率 ${num(slope)}，等于梯度的长度。` }
-  if (off > 179.5) return { tone: "good", text: `方向和梯度正好相反：下坡最陡，斜率 ${num(slope)}，是梯度长度的相反数。` }
-  if (Math.abs(off - 90) < 0.5) return { tone: "good", text: "方向和梯度垂直，正好沿着等高线：函数值不升也不降，斜率是 0。" }
+  // the direction slider moves in whole degrees: the gradient's own angle usually falls between two of them
+  if (off < 1e-6) return { tone: "good", text: `方向和梯度对齐：这是上坡斜率最陡的方向，斜率 ${num(slope)}，等于梯度的长度。` }
+  if (off < 0.5) return { tone: "good", text: `最接近梯度的整度（差 ${off.toFixed(1)}°）：上坡斜率最陡，斜率约 ${num(slope)}，约等于梯度的长度。` }
+  if (off > 180 - 1e-6) return { tone: "good", text: `方向和梯度正好相反：下坡斜率最陡，斜率 ${num(slope)}，是梯度长度的相反数。` }
+  if (off > 179.5) return { tone: "good", text: `最接近梯度反方向的整度（差 ${(180 - off).toFixed(1)}°）：下坡斜率最陡，斜率约 ${num(slope)}。` }
+  if (Math.abs(off - 90) < 1e-6) return { tone: "good", text: "方向和梯度垂直：这是脚下等高线的切线方向，斜率是 0。" }
+  if (Math.abs(off - 90) < 0.5) return { tone: "good", text: `最接近垂直的整度（差 ${Math.abs(off - 90).toFixed(1)}°）：近似等高线的切线方向，斜率约 ${fixedN(slope)}，接近 0。` }
   if (d === 0) return { tone: "neutral", text: `方向 0°：乙不动，只把甲拧大。这个方向的斜率就是甲的偏导 ${num(p.d甲)}。` }
   if (d === 90) return { tone: "neutral", text: `方向 90°：甲不动，只把乙拧大。这个方向的斜率就是乙的偏导 ${num(p.d乙)}。` }
   return {
     tone: "neutral",
-    text: `方向和梯度差 ${degText(off)}：斜率 = 梯度的长度 × cos ${degText(off)} = ${num(g.len)} × ${num(Math.cos((off * Math.PI) / 180))} ≈ ${num(slope)}。`,
+    text: `方向和梯度差约 ${off.toFixed(1)}°：斜率 = 梯度的长度 × cos(这个夹角) ≈ ${num(g.len)} × ${num(Math.cos((off * Math.PI) / 180))} ≈ ${num(slope)}。`,
   }
 }
 
@@ -153,7 +157,7 @@ function SlicePicture({ 甲, 乙, d }: { 甲: number; 乙: number; d: number }) 
   const H = 236
   const f0 = valueAt(甲, 乙)
   const half = 1.5
-  const { sx, sy, box } = graphScales(W, H, [34, 10, 10, 40], [-half, half], [f0 - half, f0 + half])
+  const { sx, sy, box } = graphScales(W, H, [34, 10, 18, 40], [-half, half], [f0 - half, f0 + half])
   const slope = directional(甲, 乙, d)
   const yTicks: number[] = []
   for (let v = Math.ceil((f0 - half) * 2) / 2; v <= f0 + half + 1e-9; v += 0.5) yTicks.push(v)
@@ -177,6 +181,9 @@ function SlicePicture({ 甲, 乙, d }: { 甲: number; 乙: number; d: number }) 
       <path d={curvePath((s) => sliceAt(甲, 乙, d, s), -half, half, sx, sy, box)} fill="none" stroke={F_C} strokeWidth={2} />
       <path d={tangentPath(sx, sy, box, 0, f0, slope, 0.9)} stroke={DIR_C} strokeWidth={2} />
       <circle cx={sx(0)} cy={sy(f0)} r={4} fill="var(--foreground)" />
+      <text x={box.left} y={11} fontSize={12} fill="var(--muted-foreground)">
+        函数值
+      </text>
       <text x={(box.left + box.right) / 2} y={H - 6} textAnchor="middle" fontSize={12} fill="var(--muted-foreground)">
         沿这个方向走出去多远
       </text>
@@ -194,7 +201,7 @@ export function DirectionLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="用滑条或在图上拖：拖黑点换站的位置，在图上别处拖可以转方向。盯住下面「这个方向的斜率」和「梯度 · 方向」两个读数是不是一直相等，转到哪个方向斜率最大。"
+      hint="用滑条或在图上拖：拖站位圆点换站的位置，在图上别处拖可以转方向（箭头长度固定为 1）。盯住下面「这个方向的斜率」和「梯度 · 方向」两个读数，显示出来是不是一直一样，转到哪个方向斜率最大。"
       onReset={() => {
         setPt({ ...START })
         setD(START_DEG)
@@ -202,7 +209,7 @@ export function DirectionLab() {
       actions={
         <Source
           kind="live"
-          detail="函数 f(甲, 乙) = √(1 + 甲² + 2乙²) 是为这节课选的。两个偏导按链式法则的式子算（chain.ts 的 partials，下一个实验一层层推它）；「测出来」的斜率不用偏导：沿这个方向往前、往后各走十万分之一，看函数值差了多少，再除以走的距离。都在你的浏览器里当场算。"
+          detail="函数 f(甲, 乙) = √(1 + 甲² + 2乙²) 是为这节课选的。两个偏导按链式法则的式子算（chain.ts 的 partials，下一个实验一层层推它）；「测出来」的斜率不用偏导：沿这个方向往前、往后各走十万分之一，看函数值差了多少，再除以前后两点相距的十万分之二。它是近似值，和点积在显示的三位小数上一致。都在你的浏览器里当场算。"
         />
       }
     >
@@ -211,7 +218,7 @@ export function DirectionLab() {
           <div className="grid items-center gap-4 @[34rem]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <figure className="m-0 min-w-0">
               <MapPicture 甲={甲} 乙={乙} d={d} onPoint={(a, b) => setPt({ 甲: a, 乙: b })} onTurn={setD} />
-              <figcaption className="mt-1 text-caption text-muted-foreground">等高线图。虚线圈是脚下这一点所在的等高线；粗线段是梯度在这个方向上的投影</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">等高线图：每条圈连起同样高的点，虚线圈是脚下这一点所在的那一圈（站在谷底时没有圈）。粗线段是梯度在这个方向上的投影；粉色线是这个方向的直线</figcaption>
             </figure>
             <figure className="m-0 min-w-0">
               <SlicePicture 甲={甲} 乙={乙} d={d} />
@@ -229,8 +236,8 @@ export function DirectionLab() {
         <Readout label="甲的偏导" value={num(p.d甲)} color={JIA_C} />
         <Readout label="乙的偏导" value={num(p.d乙)} color={YI_C} />
         <Readout label="梯度的长度" value={num(g.len)} color={GRAD_C} />
-        <Readout label="这个方向的斜率" value={fixedN(measuredSlope(甲, 乙, d))} color={DIR_C} sub="测出来的：往前往后各走一点点" />
-        <Readout label="梯度 · 方向" value={fixedN(directional(甲, 乙, d))} color={DIR_C} sub="点积：偏导乘方向的两个数再相加" />
+        <Readout label="这个方向的斜率（近似测得）" value={fixedN(measuredSlope(甲, 乙, d))} color={DIR_C} sub="往前往后各走一点点，差了多少再除" />
+        <Readout label="梯度 · 方向" value={fixedN(directional(甲, 乙, d))} color={DIR_C} sub="点积：偏导乘方向（长 1）的两个数再相加" />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>
     </Lab>

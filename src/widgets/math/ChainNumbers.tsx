@@ -18,6 +18,7 @@ function values(): Record<string, string> {
   const g = gradient(甲, 乙)
   const N = nudge(甲, 乙, NUDGE)
   const L2 = layers(PREDICT_TO.甲, PREDICT_TO.乙)
+  const N2 = nudge(PREDICT_TO.甲, PREDICT_TO.乙, NUDGE)
   const P2 = partials(PREDICT_TO.甲, PREDICT_TO.乙)
   // the classic slip: the root's slope taken at the knob's own value instead of at the q it receives
   const wrongRoot = 1 / (2 * Math.sqrt(甲))
@@ -57,6 +58,7 @@ function values(): Record<string, string> {
     nudge: String(NUDGE),
     量甲: fixedN(N.量甲, 4),
     量乙: fixedN(N.量乙, 4),
+    量甲2: fixedN(N2.量甲, 4),
     // turning 甲 from 1 to 2 (乙 stays): what the tangent predicts against what happens
     farTo: num(甲 + 1),
     farLinear: num(P.d甲 * 1),

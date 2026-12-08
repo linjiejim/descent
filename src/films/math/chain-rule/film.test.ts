@@ -30,7 +30,7 @@ describe("偏导、梯度与链式法则 film: what it says is what it shows", (
 
   it("the two partials are 0.5 and 1, said and shown, and the gradient is (0.5, 1)", () => {
     expect(FILM_NUMBERS.partials).toEqual({ 甲: "0.5", 乙: "1" })
-    expect(line("other").caption).toContain("两个偏导是 0.5 和 1")
+    expect(line("two").caption).toContain("两个偏导是 0.5 和 1")
     expect(line("grad").caption).toContain("(0.5, 1)")
     expect(gradient(1, 1).v).toEqual([0.5, 1])
   })
@@ -59,7 +59,8 @@ describe("偏导、梯度与链式法则 film: what it says is what it shows", (
     expect(FILM_NUMBERS.products.甲).toBe("2 × 1 × 0.25 = 0.5")
     expect(line("product").caption).toContain(FILM_NUMBERS.products.甲)
     expect(FILM_NUMBERS.products.乙).toBe("2 × 2 × 0.25 = 1")
-    expect(line("yi").caption).toContain("平方，斜率 2；乘二再加起来，斜率 2；开根号，还是 0.25。乘出来是 1")
+    expect(line("yi").caption).toContain("平方，斜率 2；乘二再加起来，斜率 2；开根号，还是 0.25")
+    expect(line("yOneLine").caption).toContain("乘出来是 1")
     // and the chain rule's product is the slope of chapter 1's cut
     const P = partials(1, 1)
     expect(P.d甲).toBe(0.5)
@@ -76,13 +77,13 @@ describe("偏导、梯度与链式法则 film: what it says is what it shows", (
     expect(LONG.n).toBe(20)
     expect(FILM_NUMBERS.long.small).toBeLessThan(1e-6)
     expect(FILM_NUMBERS.long.big).toBeGreaterThan(1e6)
-    expect(line("long").caption).toContain("20 层，每层 0.5，乘出来不到百万分之一；每层 2，就超过 100 万")
+    expect(line("long").caption).toContain("每层的斜率都是 0.5，20 层乘出来不到百万分之一；都是 2，就超过 100 万")
   })
 
-  it("the check: a nudge of 0.001 on 甲 changes f by 0.000500, ÷ 0.001 ≈ 0.5002, about the 0.5 multiplied out", () => {
+  it("the check: a nudge of 0.001 on 甲 changes f by about 0.0005002, ÷ 0.001 ≈ 0.5002, about the 0.5 multiplied out", () => {
     expect(NUDGE).toBe(0.001)
     expect(line("check").text).toContain("千分之一")
-    expect(FILM_NUMBERS.nudge).toEqual({ h: 0.001, f0: "2.000000", f1: "2.000500", df: "0.000500", measured: "0.5002" })
+    expect(FILM_NUMBERS.nudge).toEqual({ h: 0.001, f0: "2", f1: "2.0005002", df: "0.0005002", measured: "0.5002" })
     expect(nudge(1, 1, NUDGE).量甲).toBeCloseTo(0.5, 3)
     expect(line("checked").caption).toContain("约是 0.5")
   })

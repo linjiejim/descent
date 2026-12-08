@@ -10,7 +10,7 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 偏导、梯度与链式法则, about 3 min 45 s (draft timing), five chapters. One function carries the whole film: the
+ * 偏导、梯度与链式法则, about 4 min 15 s (draft timing), five chapters. One function carries the whole film: the
  * lesson's bowl f(甲, 乙) = √(1 + 甲² + 2乙²), standing at (1, 1) where f = 2. Every number on screen is computed from
  * @/widgets/math/chain, the experiments' own functions; film.test.ts checks the ones the narration says.
  *
@@ -24,7 +24,8 @@ import timing from "./timing.json"
  *   into the graph's title; the tangent, 偏导 (Term), 0.5 → the same along 乙: a second plane, a second graph,
  *   slope 1 → 旋钮再多: the graphs give way to a row of knobs, one lit at a time, the others greyed; the two
  *   partials stay.
- * 2 梯度：最陡的方向           carried by the bowl, which tilts down into its contour map (top view)
+ * 2 梯度：最陡的方向           carried by the bowl, which tilts down into its contour map (top view); 等高线 is named
+ *   here first: every ring joins points of one height
  *   the two partials (0.5 blue, 1 teal) slide together into (0.5, 1): 梯度 (Term) → drawn at the point as two legs
  *   (0.5 across, 1 up) and the arrow; 上升最快 → a pink direction arrow (length 1) appears at 0° and turns; on the
  *   right the slope along it, live, = 0.5 × cos + 1 × sin (梯度 · 方向), the gradient's projection on the direction
@@ -81,7 +82,8 @@ export const FILM_NUMBERS = {
   products: { 甲: `${num(P0.平方甲)} × ${num(P0.加s)} × ${num(P0.开根号)} = ${num(P0.d甲)}`, 乙: `${num(P0.平方乙)} × ${num(P0.加t)} × ${num(P0.开根号)} = ${num(P0.d乙)}` },
   wrongRoot: num(ROOT_AT_ONE),
   long: { n: LONG.n, small: chainSlope(LONG.small, LONG.n), big: chainSlope(LONG.big, LONG.n) },
-  nudge: { h: NUDGE, f0: fixedN(N0.f0, 6), f1: fixedN(N0.f甲, 6), df: fixedN(N0.f甲 - N0.f0, 6), measured: fixedN(N0.量甲, 4) },
+  // seven decimals: enough that the change shown, divided by h, gives the quotient shown
+  nudge: { h: NUDGE, f0: num(N0.f0, 7), f1: fixedN(N0.f甲, 7), df: fixedN(N0.f甲 - N0.f0, 7), measured: fixedN(N0.量甲, 4) },
 }
 
 // ── time helpers ─────────────────────────────────────────────────────────────
@@ -282,7 +284,7 @@ const TOP: View3 = { yaw: 0, pitch: Math.PI / 2, scale: 10.5, cx: 30, cy: 30.5 }
 const inDomain = (a: number, c: number) => Math.abs(a) <= 2.0001 && Math.abs(c) <= 2.0001
 
 function viewAt(t: number, b: Beats, still: boolean): View3 {
-  const down = move(t, b.grad - 0.2, 1.8, still)
+  const down = move(t, b.top - 0.2, 1.8, still)
   return down > 0 ? lerpView(SIDE, TOP, down) : SIDE
 }
 
@@ -384,8 +386,8 @@ function ChapterOne({ t, b, still }: Scene) {
   const g1 = enter(t, b.curve - 0.1, 0.6) * graphsOut
   const g2 = enter(t, b.cut2 - 0.1, 0.6) * graphsOut
   // 旋钮再多: a row of knobs, one lit at a time
-  const row = during(t, b.more - 0.1, b.grad - 0.3)
-  const lit = Math.floor(clamp01((t - b.still) / Math.max(0.5, b.grad - 0.6 - b.still)) * 6.999)
+  const row = during(t, b.more - 0.1, b.top - 0.3)
+  const lit = Math.floor(clamp01((t - b.still) / Math.max(0.5, b.top - 0.6 - b.still)) * 6.999)
   // the two partials: named with the Term, valued when the narration says them; chapter 2 takes them over
   const handOver = t < b.grad - 0.3 ? 1 : 0
   return (
@@ -412,6 +414,9 @@ function ChapterOne({ t, b, still }: Scene) {
         往这边挪一点，函数值变小
       </T>
       <Knob x={50} y={47.6} r={3.6} a={turn * 2.4} o={hookKnob} color={FG} />
+      <T x={30} y={51} size={2.4} color={MUTED} o={during(t, b.height + 0.5, b.onlyYi) + during(t, b.more - 0.1, b.top - 0.4)}>
+        站在 甲 = {num(A)}、乙 = {num(B)}
+      </T>
       {/* 成千上万个旋钮, 一层套一层 */}
       <KnobField t={t} b={b} o={field} />
       <LayerRow t={t} b={b} o={layersO} />
@@ -439,7 +444,7 @@ function ChapterOne({ t, b, still }: Scene) {
       <T x={G1.x1 - 1} y={G1.y1 - 2.4} size={2.6} weight={600} color={SLOPE_C} anchor="end" o={during(t, b.slope, b.pd - 0.1) * graphsOut}>
         这一点的斜率
       </T>
-      <Term x={30} y={7.5} word="偏导" gloss="只拧一个旋钮时，函数值变化的斜率" size={3.4} color={FG} o={during(t, b.pd - 0.1, b.grad - 0.4)} scale={lerp(1.15, 1, spring(t, b.pd))} />
+      <Term x={30} y={7.5} word="偏导" gloss="只拧一个旋钮时，函数值变化的斜率" size={3.4} color={FG} o={during(t, b.pd - 0.1, b.top - 0.4)} scale={lerp(1.15, 1, spring(t, b.pd))} />
       <T x={G1.x1 - 1} y={G1.y1 - 2.4} size={3} weight={600} color={JIA_C} anchor="end" o={enter(t, b.pd, 0.4) * handOver} scale={1 + 0.25 * pulse(t, b.half, 1)} className="tabular">
         甲的偏导 <span style={{ opacity: enter(t, b.half - 0.1, 0.3) }}>{FILM_NUMBERS.partials.甲}</span>
       </T>
@@ -454,7 +459,7 @@ function ChapterOne({ t, b, still }: Scene) {
         别的都不动，只拧这一个
       </T>
       <T x={78} y={42} size={3} weight={600} o={row * enter(t, b.fast, 0.4)}>
-        函数值变得多快？
+        往上还是往下，变得多快？
       </T>
     </>
   )
@@ -524,21 +529,22 @@ function Bowl({ t, b, view, still }: Scene) {
   const rise = move(t, b.height - 0.2, 1.6, still)
   const w = wiggle(t, b, still)
   // the two cutting planes and the cuts
-  const plane1 = during(t, b.cut - 0.2, b.cut2 - 0.6)
+  const plane1 = during(t, b.onlyJia + 0.2, b.onlyYi + 0.4)
   const cut1 = enter(t, b.curve - 0.2, 0.5) * (1 - enter(t, b.more - 0.3, 0.6))
-  const plane2 = during(t, b.cut2 - 0.4, b.more - 0.4)
+  const plane2 = during(t, b.onlyYi + 0.2, b.more - 0.4)
   const cut2 = enter(t, b.cut2 - 0.2, 0.5) * (1 - enter(t, b.more - 0.3, 0.6))
+  const WALL = 1.9 // the cutting planes stop inside the bowl's frame, so no corner reaches the stage's edge
   const zTop = (3.65 - 1) * ZS
   const wall = (pts: Vec3[]) => `${pathOf(view, pts)}Z`
-  const yCut = lerp(-2.6, B, move(t, b.cut - 0.2, 0.9, still))
-  const xCut = lerp(-2.6, A, move(t, b.cut2 - 0.4, 0.9, still))
+  const yCut = lerp(-2.0, B, move(t, b.onlyJia + 0.2, 0.9, still))
+  const xCut = lerp(-2.0, A, move(t, b.onlyYi + 0.2, 0.9, still))
   const P = P3(view, world(A + w.da, B + w.db))
   const tanJ = during(t, b.slope, b.more - 0.3)
   const tanY = during(t, b.cut2 + 1.2, b.more - 0.3)
   const tangent = (dx: number, dy: number, k: number) => pathOf(view, [world(A - dx * 0.8, B - dy * 0.8, L0.f - k * 0.8), world(A + dx * 0.8, B + dy * 0.8, L0.f + k * 0.8)])
   // chapter 2: the contours on the surface turn into the lesson's map as the view tilts down
   const top = clamp01((view.pitch - 1.0) / (Math.PI / 2 - 1.0))
-  const contoursO = enter(t, b.grad - 0.2, 1.0)
+  const contoursO = enter(t, b.top - 0.2, 1.0)
   const meshO = 1 - 0.8 * top
   const dotO = enter(t, b.height + 0.6, 0.4)
   return (
@@ -561,8 +567,8 @@ function Bowl({ t, b, view, still }: Scene) {
             return <path key={L} d={d} opacity={L === L0.f ? 0.95 : 0.5} strokeDasharray={L === L0.f ? "0.9 0.6" : undefined} />
           })}
         </g>
-        <path d={wall([world(-2.2, yCut, 1), world(2.2, yCut, 1), [2.2, yCut, zTop], [-2.2, yCut, zTop]])} fill={JIA_C} fillOpacity={0.1} stroke={JIA_C} strokeWidth={0.15} opacity={plane1} />
-        <path d={wall([world(xCut, -2.2, 1), world(xCut, 2.2, 1), [xCut, 2.2, zTop], [xCut, -2.2, zTop]])} fill={YI_C} fillOpacity={0.1} stroke={YI_C} strokeWidth={0.15} opacity={plane2} />
+        <path d={wall([world(-WALL, yCut, 1), world(WALL, yCut, 1), [WALL, yCut, zTop], [-WALL, yCut, zTop]])} fill={JIA_C} fillOpacity={0.1} stroke={JIA_C} strokeWidth={0.15} opacity={plane1} />
+        <path d={wall([world(xCut, -WALL, 1), world(xCut, WALL, 1), [xCut, WALL, zTop], [xCut, -WALL, zTop]])} fill={YI_C} fillOpacity={0.1} stroke={YI_C} strokeWidth={0.15} opacity={plane2} />
         <path d={pathOf(view, Array.from({ length: 61 }, (_, i) => world(-2 + (4 * i) / 60, B)))} fill="none" stroke={JIA_C} strokeWidth={0.6} opacity={cut1} />
         <path d={pathOf(view, Array.from({ length: 61 }, (_, i) => world(A, -2 + (4 * i) / 60)))} fill="none" stroke={YI_C} strokeWidth={0.6} opacity={cut2} />
         <path d={tangent(1, 0, P0.d甲)} stroke={SLOPE_C} strokeWidth={0.45} opacity={tanJ} />
@@ -575,12 +581,22 @@ function Bowl({ t, b, view, still }: Scene) {
 
 // ── 2 梯度：最陡的方向 ─────────────────────────────────────────────────────────
 const RX = 76
+/** How far from (a, c) along the unit vector (u, v) the line stays inside the map's square (|knob| ≤ 2), capped at 2.2. */
+function reachFwd(a: number, c: number, u: number, v: number) {
+  let r = 2.2
+  if (u > 1e-9) r = Math.min(r, (2 - a) / u)
+  if (u < -1e-9) r = Math.min(r, (-2 - a) / u)
+  if (v > 1e-9) r = Math.min(r, (2 - c) / v)
+  if (v < -1e-9) r = Math.min(r, (-2 - c) / v)
+  return Math.max(0, r)
+}
+const reachBack = (a: number, c: number, u: number, v: number) => reachFwd(a, c, -u, -v)
 /** Two decimals, in brackets when negative: 0.45, (−0.51). */
 const br = (v: number) => (num(v, 2).startsWith("−") ? `(${num(v, 2)})` : num(v, 2))
 const GAUGE = { x0: 61, x1: 91, y: 33.5 }
 
 function ChapterTwo({ t, b, view, still }: Scene) {
-  if (t < b.grad - 0.6 || t > b.layers + 1) return null
+  if (t < b.top - 0.6 || t > b.layers + 1) return null
   const out = 1 - enter(t, b.layers - 0.3, 0.6)
   const P = P3(view, world(A, B))
   const at = (a: number, c: number) => P3(view, world(a, c, L0.f))
@@ -603,9 +619,13 @@ function ChapterTwo({ t, b, view, still }: Scene) {
   const foot = at(A + ux * slope, B + uy * slope)
   const projO = enter(t, b.dot, 0.4) * out
   const live = enter(t, b.dirSlope - 0.2, 0.4) * out
-  const lineEnds = [at(A - ux * 2.2, B - uy * 2.2), at(A + ux * 2.2, B + uy * 2.2)]
+  // the direction's own straight line, cut to the map (the contour map covers −2 … 2 on both knobs)
+  const lineEnds = [at(A - ux * reachBack(A, B, ux, uy), B - uy * reachBack(A, B, ux, uy)), at(A + ux * reachFwd(A, B, ux, uy), B + uy * reachFwd(A, B, ux, uy))]
   const landMax = spring(t, b.val)
   const fmt2 = (v: number) => (Math.abs(v) < 0.005 ? "0" : num(v, 2))
+  // the written-out sum uses the two-decimal numbers shown beside it: say ≈ when that does not give the big number
+  const dotShown = Number(num(P0.d甲)) * Number(fmt2(ux).replace("−", "-")) + Number(num(P0.d乙)) * Number(fmt2(uy).replace("−", "-"))
+  const dotSign = fmt2(dotShown) === fmt2(slope) ? "=" : "≈"
   const gx = (v: number) => GAUGE.x0 + ((v + 1.25) / 2.5) * (GAUGE.x1 - GAUGE.x0)
   return (
     <>
@@ -627,11 +647,14 @@ function ChapterTwo({ t, b, view, still }: Scene) {
       <T x={DT[0] + uy * 2.6} y={DT[1] + ux * 2.6} size={2.4} color={DIR_C} anchor="start" o={during(t, b.anyDir, b.same - 0.8) * out}>
         方向（长 1）
       </T>
+      <T x={76} y={6} size={2.4} color={MUTED} o={during(t, b.contourWord - 0.2, b.drawArrow - 0.3) * out}>
+        每一圈：同样高的点，叫等高线
+      </T>
       <T x={GT[0] + 1.4} y={GT[1] + 0.4} size={2.6} weight={600} color={GRAD_C} anchor="start" o={out * enter(t, b.drawArrow + 1.2, 0.4)}>
         梯度
       </T>
       <T x={GT[0] + 1.4} y={GT[1] + 3.6} size={2.4} color={GRAD_C} anchor="start" o={out * during(t, b.fastest, b.anyDir - 0.2)}>
-        上升最快
+        上坡的斜率最陡
       </T>
       {/* the two partials → the gradient */}
       <T x={lerp(G1.x1 - 1, RX - 3.6, join)} y={lerp(G1.y1 - 2.4, 12, join)} size={3} weight={600} color={JIA_C} anchor={join > 0.5 ? "middle" : "end"} o={nums * (1 - enter(t, b.together + 0.6, 0.3))} className="tabular">
@@ -669,20 +692,23 @@ function ChapterTwo({ t, b, view, still }: Scene) {
       <T x={gx(-G0.len)} y={GAUGE.y + 2.8} size={2.4} color={GRAD_C} o={live * enter(t, b.back, 0.4)} className="tabular">
         −{FILM_NUMBERS.gradLen}
       </T>
-      <T x={RX} y={41} size={2.6} weight={600} o={projO}>
+      <T x={RX} y={39.6} size={2.4} color={DIR_C} o={projO} className="tabular">
+        方向（长 1）：横 {br(ux)}，竖 {br(uy)}
+      </T>
+      <T x={RX} y={43.4} size={2.6} weight={600} o={projO}>
         = 梯度 · 方向
       </T>
-      <T x={RX} y={45} size={2.6} o={projO} className="tabular">
-        = {FILM_NUMBERS.partials.甲} × {br(ux)} + {FILM_NUMBERS.partials.乙} × {br(uy)}
+      <T x={RX} y={47.4} size={2.6} o={projO} className="tabular">
+        {dotSign} {FILM_NUMBERS.partials.甲} × {br(ux)} + {FILM_NUMBERS.partials.乙} × {br(uy)}
       </T>
-      <T x={RX} y={50} size={2.6} weight={600} color={GRAD_C} o={during(t, b.len - 0.2, b.square - 0.6)}>
-        同向：斜率 = 梯度的长度，上升最快
+      <T x={RX} y={51.4} size={2.6} weight={600} color={GRAD_C} o={during(t, b.len - 0.2, b.square - 0.6)}>
+        同向：斜率 = 梯度的长度，上坡最陡
       </T>
-      <T x={RX} y={50} size={2.6} weight={600} color={F_C} o={during(t, b.contour - 0.2, b.back - 0.6)}>
-        沿着虚线等高线：斜率是 0
+      <T x={RX} y={51.4} size={2.6} weight={600} color={F_C} o={during(t, b.contour - 0.2, b.back - 0.6)}>
+        垂直：顺着等高线的切线，斜率是 0
       </T>
-      <T x={RX} y={50} size={2.6} weight={600} color={DIR_C} o={enter(t, b.down - 0.3, 0.4) * out}>
-        反着梯度：下降最快
+      <T x={RX} y={51.4} size={2.6} weight={600} color={DIR_C} o={enter(t, b.down - 0.3, 0.4) * out}>
+        反着梯度：下坡的斜率最陡
       </T>
     </>
   )
@@ -692,7 +718,7 @@ function ChapterTwo({ t, b, view, still }: Scene) {
 // three panels left to right: the two squares stacked, the sum, the root
 const SQ_J: GBox = { x0: 7, x1: 30, y0: 17, y1: 30.5 }
 const SQ_Y: GBox = { x0: 7, x1: 30, y0: 36, y1: 49.5 }
-const SUM = { x: 47, y: 33, w: 20, h: 9 }
+const SUM = { x: 47, y: 33, w: 22, h: 15 }
 const RT: GBox = { x0: 64, x1: 95, y0: 17, y1: 47 }
 const SQ_XR: [number, number] = [-2.2, 2.2]
 const SQ_YR: [number, number] = [0, 4.6]
@@ -741,9 +767,9 @@ function ChapterThree({ t, b, view, still }: Scene) {
   const f1 = enter(t, b.x2, 0.3)
   const f2 = enter(t, b.x1, 0.3)
   const f3 = enter(t, b.quarter, 0.3)
-  const fly = move(t, b.times - 0.3, 0.9, still)
-  const factorsJ = (1 - enter(t, b.times + 0.4, 0.2)) * (1 - yiPath)
-  const prodJ = enter(t, b.times + 0.4, 0.3) * panelsOut * (1 - yiPath)
+  const fly = move(t, b.mulUp - 0.1, 0.9, still)
+  const factorsJ = (1 - enter(t, b.times - 0.1, 0.2)) * (1 - yiPath)
+  const prodJ = enter(t, b.times - 0.1, 0.3) * panelsOut * (1 - yiPath)
   const yf = [enter(t, b.y1 - 0.2, 0.3), enter(t, b.y2 - 0.2, 0.3), enter(t, b.y3 - 0.2, 0.3)]
   const prodY = enter(t, b.yOne - 0.2, 0.3) * panelsOut
   const sxJ = (v: number) => SQ_J.x0 + ((v - SQ_XR[0]) / (SQ_XR[1] - SQ_XR[0])) * (SQ_J.x1 - SQ_J.x0)
@@ -762,7 +788,7 @@ function ChapterThree({ t, b, view, still }: Scene) {
         f = √(1 + <span style={{ color: JIA_C }}>甲</span>² + 2 × <span style={{ color: YI_C }}>乙</span>²)
       </T>
       <Term x={50} y={8} word="复合函数" gloss="一层的输出，是下一层的输入" size={3.4} o={during(t, b.composite, b.rule - 0.3) * panelsOut} scale={lerp(1.15, 1, spring(t, b.composite))} />
-      <Term x={50} y={8} word="链式法则" gloss="复合函数的斜率 = 每一层的斜率相乘" size={3.4} color={SLOPE_C} o={during(t, b.chain, b.careful + 0.3) * panelsOut} scale={lerp(1.15, 1, spring(t, b.chain))} />
+      <Term x={50} y={8} word="链式法则" gloss="各层都求得出斜率时：斜率 = 各层斜率相乘" size={3.4} color={SLOPE_C} o={during(t, b.chain, b.careful + 0.3) * panelsOut} scale={lerp(1.15, 1, spring(t, b.chain))} />
       <World cam={cam}>
         {/* layer 1: the two squares */}
         <Graph box={SQ_J} xr={SQ_XR} yr={SQ_YR} fn={(x) => x * x} at={A} slope={P0.平方甲} color={MUTED} o={frames * jaO * rest} draw={drawSq} dot={drawSq} tan={enter(t, b.x2 - 0.6, 0.4) * (1 - yiPath)} />
@@ -788,11 +814,17 @@ function ChapterThree({ t, b, view, still }: Scene) {
             <Arrow x1={SUM.x + SUM.w / 2 + 0.6} y1={SUM.y} x2={RT.x0 - 0.8} y2={SUM.y} color={MUTED} width={0.3} h={1.1} o={enter(t, b.root - 0.2, 0.4) * panelsOut * (0.5 + 0.5 * pulse(t, b.outIn + 0.4, 1))} />
           </g>
         </Svg>
-        <T x={SUM.x} y={SUM.y - 1.2} size={2.8} weight={600} o={pSum * rest} className="tabular">
+        <T x={SUM.x} y={SUM.y - 4.6} size={2.8} weight={600} o={pSum * rest} className="tabular">
           q = 1 + s + 2t
         </T>
-        <T x={SUM.x} y={SUM.y + 2.2} size={2.4} color={MUTED} o={pSum * rest * enter(t, b.plus1, 0.4)} className="tabular">
-          = 1 + {num(L0.s)} + 2 × {num(L0.t)} = {num(L0.q)}
+        <T x={SUM.x} y={SUM.y - 1.2} size={2.4} color={MUTED} o={pSum * rest * enter(t, b.plus1, 0.4)} className="tabular">
+          = 1 + {num(L0.s)} + 2 × {num(L0.t)}
+        </T>
+        <T x={SUM.x} y={SUM.y + 2} size={2.8} weight={600} o={pSum * rest * enter(t, b.plus1, 0.4)} className="tabular">
+          = {num(L0.q)}
+        </T>
+        <T x={SUM.x} y={SUM.y + 12.6} size={2.4} color={SLOPE_C} o={pSum * rest * enter(t, b.x1 - 0.2, 0.4)} className="tabular">
+          只动甲 ×{num(P0.加s)}，只动乙 ×{num(P0.加t)}
         </T>
         <T x={SUM.x} y={SUM.y - SUM.h / 2 - 2} size={2.4} color={MUTED} o={frames * rest}>
           加起来
@@ -831,9 +863,12 @@ function ChapterThree({ t, b, view, still }: Scene) {
         <T x={sqMid(SQ_J)} y={SQ_J.y0 + 3} size={2.6} weight={600} color={NUDGE_C} o={nOut * during(t, b.nudgeJia, b.x2 - 0.3)}>
           拧一点点
         </T>
+        <T x={50} y={52.4} size={2.4} color={MUTED} o={nOut * during(t, b.nudgeJia, b.mulUp - 0.1, 0.4, 0.3)}>
+          示意：沿切线估算，变化画大了
+        </T>
         {/* the factors, by their layers, then flying down into the product */}
         <Factor x={lerp(sqMid(SQ_J), 34, fly)} y={lerp(SQ_J.y0 + 3, 52, fly)} o={f1 * factorsJ} text={`×${num(P0.平方甲)}`} />
-        <Factor x={lerp(SUM.x, 42, fly)} y={lerp(SUM.y + 6.4, 52, fly)} o={f2 * factorsJ} text={`×${num(P0.加s)}`} />
+        <Factor x={lerp(SUM.x, 42, fly)} y={lerp(SUM.y + 9.4, 52, fly)} o={f2 * factorsJ} text={`×${num(P0.加s)}`} />
         <Factor x={lerp(RT.x0 + 8, 52, fly)} y={lerp(RT.y0 + 4, 52, fly)} o={f3 * factorsJ} text={`×${num(P0.开根号)}`} />
         <T x={50} y={52} size={3.2} weight={600} o={prodJ * rest} scale={lerp(1.2, 1, spring(t, b.half2))} className="tabular">
           甲：{FILM_NUMBERS.products.甲.replace(/= .*$/, "= ")}
@@ -842,7 +877,7 @@ function ChapterThree({ t, b, view, still }: Scene) {
         </T>
         {/* 乙's path */}
         <Factor x={sqMid(SQ_Y)} y={SQ_Y.y0 + 3} o={yf[0] * panelsOut} text={`×${num(P0.平方乙)}`} />
-        <Factor x={SUM.x} y={SUM.y + 6.4} o={yf[1] * panelsOut} text={`×${num(P0.加t)}`} />
+        <Factor x={SUM.x} y={SUM.y + 9.4} o={yf[1] * panelsOut} text={`×${num(P0.加t)}`} />
         <Factor x={RT.x0 + 8} y={RT.y0 + 4} o={yf[2] * panelsOut} text={`×${num(P0.开根号)}`} />
         <T x={50} y={52} size={3.2} weight={600} o={prodY} scale={lerp(1.2, 1, spring(t, b.yOne))} className="tabular">
           乙：{FILM_NUMBERS.products.乙.replace(/= .*$/, "= ")}
@@ -850,7 +885,7 @@ function ChapterThree({ t, b, view, still }: Scene) {
         </T>
       </World>
       <T x={50} y={51.5} size={2.8} weight={600} color={SLOPE_C} o={during(t, b.careful, b.yi - 0.5)}>
-        每一层的斜率，取在这一层收到的那个数上
+        每一层的斜率，取在这一层收到的数上
       </T>
     </>
   )
@@ -882,6 +917,10 @@ function ChapterFour({ t, b, still }: Scene) {
   )
 }
 
+/** Which knobs feed which first-layer boxes, and which first-layer boxes feed which second-layer boxes (index pairs). */
+const EDGES_1: [number, number][] = [[0, 0], [0, 2], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2], [4, 1], [4, 2]]
+const EDGES_2: [number, number][] = [[0, 0], [1, 1], [2, 0], [2, 1]]
+
 /** 顺着旋钮通到输出的路: knobs, two layers, the output (a sketch); one knob's road, then a second road from it. */
 function Roads({ t, b, o }: { t: number; b: Beats; o: number }) {
   if (o <= 0.002) return null
@@ -898,8 +937,13 @@ function Roads({ t, b, o }: { t: number; b: Beats; o: number }) {
     <>
       <Svg>
         <g opacity={o}>
-          {knobs.map((k) => l1.map((m) => <path key={`${k.y}-${m.y}`} d={`M${k.x} ${k.y}L${m.x} ${m.y}`} stroke={BORDER} strokeWidth={0.15} />))}
-          {l1.map((k) => l2.map((m) => <path key={`b${k.y}-${m.y}`} d={`M${k.x} ${k.y}L${m.x} ${m.y}`} stroke={BORDER} strokeWidth={0.15} />))}
+          {/* the lit knob (index 1) has exactly two roads; the other knobs connect elsewhere */}
+          {EDGES_1.map(([i, j]) => (
+            <path key={`a${i}-${j}`} d={`M${knobs[i].x} ${knobs[i].y}L${l1[j].x} ${l1[j].y}`} stroke={BORDER} strokeWidth={0.15} />
+          ))}
+          {EDGES_2.map(([i, j]) => (
+            <path key={`b${i}-${j}`} d={`M${l1[i].x} ${l1[i].y}L${l2[j].x} ${l2[j].y}`} stroke={BORDER} strokeWidth={0.15} />
+          ))}
           {l2.map((k) => (
             <path key={`c${k.y}`} d={`M${k.x} ${k.y}L${outP.x} ${outP.y}`} stroke={BORDER} strokeWidth={0.15} />
           ))}
@@ -924,10 +968,10 @@ function Roads({ t, b, o }: { t: number; b: Beats; o: number }) {
         一层又一层（示意）
       </T>
       <T x={50} y={8.5} size={2.8} weight={600} color={SLOPE_C} o={o * r1}>
-        一条路：把路上的斜率乘起来
+        一条路：把路上的斜率乘起来（示意）
       </T>
-      <T x={78} y={45} size={2.6} weight={600} color={GRAD_C} o={o * r2}>
-        两条路：各乘各的，再加起来
+      <T x={70} y={45} size={2.6} weight={600} color={GRAD_C} o={o * r2}>
+        同一个旋钮的两条路：各乘各的，再加起来
       </T>
     </>
   )
@@ -959,21 +1003,21 @@ function LongRows({ t, b, o, still }: { t: number; b: Beats; o: number; still: b
         </g>
       </Svg>
       <T x={50} y={9} size={2.6} color={MUTED} o={o}>
-        {LONG.n} 层，每层的斜率都是 {num(LONG.small)}
+        假设 {LONG.n} 层，每层的斜率都是 {num(LONG.small)}
       </T>
       <T x={50} y={21} size={3.6} weight={600} o={o} className="tabular">
-        乘出来 {dec(v1)}
+        {k1 < n ? `已乘 ${k1} / ${n} 层` : `${n} 层乘出来约 ${dec(v1)}`}
       </T>
-      <T x={50} y={25.6} size={2.8} weight={600} color={GRAD_C} o={o * enter(t, b.tiny, 0.4)}>
+      <T x={50} y={25.6} size={2.8} weight={600} color={GRAD_C} o={o * enter(t, b.tiny, 0.4) * (k1 >= n ? 1 : 0)}>
         不到百万分之一
       </T>
       <T x={50} y={32} size={2.6} color={MUTED} o={o * r2}>
-        {LONG.n} 层，每层的斜率都是 {num(LONG.big)}
+        假设 {LONG.n} 层，每层的斜率都是 {num(LONG.big)}
       </T>
       <T x={50} y={44} size={3.6} weight={600} o={o * r2} className="tabular">
-        乘出来 {wan(v2)}
+        {k2 < n ? `已乘 ${k2} / ${n} 层` : `${n} 层乘出来${wan(v2)}`}
       </T>
-      <T x={50} y={48.6} size={2.8} weight={600} color={GRAD_C} o={o * enter(t, b.huge + 0.2, 0.4)}>
+      <T x={50} y={48.6} size={2.8} weight={600} color={GRAD_C} o={o * enter(t, b.huge + 0.2, 0.4) * (k2 >= n ? 1 : 0)}>
         超过一百万
       </T>
     </>
@@ -987,8 +1031,8 @@ function Check({ t, b, o }: { t: number; b: Beats; o: number }) {
   const k = FILM_NUMBERS.nudge
   const rows = [
     { at: b.real, label: "拧之前", value: `f(1, 1) = ${k.f0}` },
-    { at: b.milli, label: `拧大 ${k.h}`, value: `f(1.001, 1) = ${k.f1}` },
-    { at: b.diff, label: "变了", value: k.df },
+    { at: b.milli, label: `拧大 ${k.h}`, value: `f(1.001, 1) ≈ ${k.f1}` },
+    { at: b.diff, label: "变了", value: `≈ ${k.df}` },
     { at: b.divide, label: `再除以 ${k.h}`, value: `≈ ${k.measured}` },
   ]
   const one = during(t, b.oneKnob - 0.3, b.todo1 - 0.5)
@@ -1070,7 +1114,7 @@ function ChapterFive({ t, b }: Scene) {
         {LAB1}
       </T>
       <T x={44} y={14.5} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.turn - 0.1, 0.4)}>
-        站在碗上换方向，盯住两个斜率是否相等：
+        换方向，盯住两个斜率是否一直一样：
       </T>
       <T x={44} y={19} size={2.6} anchor="start" o={card * enter(t, b.measured - 0.1, 0.4)}>
         <span style={{ color: DIR_C }}>顺着方向测出来的</span>
@@ -1084,13 +1128,16 @@ function ChapterFive({ t, b }: Scene) {
         </span>
         {LAB2}
       </T>
-      <T x={44} y={38.5} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.fwd - 0.1, 0.4)}>
+      <T x={44} y={37.6} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.fwd - 0.1, 0.4)}>
         正着算一遍 → 每一层的斜率
       </T>
-      <T x={44} y={42.7} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.paths - 0.1, 0.4)}>
-        → 沿两条路乘起来 → 拧一点点核对
+      <T x={44} y={41.2} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.paths - 0.1, 0.4)}>
+        → 甲、乙各乘各的 → 排成梯度
       </T>
-      <T x={44} y={48.5} size={2.8} weight={600} anchor="start" color={SLOPE_C} o={card * enter(t, b.watch - 0.2, 0.4)}>
+      <T x={44} y={44.8} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.verify - 0.1, 0.4)}>
+        → 拧一点点核对
+      </T>
+      <T x={44} y={49.5} size={2.8} weight={600} anchor="start" color={SLOPE_C} o={card * enter(t, b.watch - 0.2, 0.4)}>
         盯住：每一层的斜率，取在哪个数上
       </T>
     </>
