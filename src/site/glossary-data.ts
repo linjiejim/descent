@@ -122,7 +122,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end representations/seq2seq ----
   // ---- 预备 数学补给（math）· matrices ----
   { term: "矩阵", en: "Matrix", text: "排成行和列的一张数字表，m 行 n 列叫 m × n 的矩阵。矩阵乘一个向量，就是每一行和这个向量做一次点积，几行就出来几个数；向量里数的个数要等于列数。", lesson: "math/matrices" },
-  { term: "线性变换", en: "Linear transformation", text: "矩阵乘向量给出的这种变换：满足 W(au + bv) = aWu + bWv（先缩放再相加，和先各自变换再缩放相加，结果一样）。由此原点不动，直线变完还是直线（或缩成一个点）；两行两列的矩阵把 (1, 0) 送到第一列、(0, 1) 送到第二列。", lesson: "math/matrices" },
+  { term: "线性变换", en: "Linear transformation", text: "先把两个向量缩放、相加，再做变换，和先各自变换、再按同样倍数缩放相加，结果相同。矩阵乘向量就是这种变换。它固定原点，也把直线变成直线或一个点。", lesson: "math/matrices" },
   { term: "矩阵乘法", en: "Matrix multiplication", text: "A 乘 B：结果第 i 行第 j 列，是 A 的第 i 行和 B 的第 j 列的点积，所以 A 的列数要等于 B 的行数。把一批向量并排成 B 的各列，就是一次乘一整批；向量竖着写时，接连两次变换合成一个矩阵，后做的写在左边（第一步出来几个数，第二步要进几个数）。一般不能交换顺序，也不是对应位置相乘。", lesson: "math/matrices" },
   { term: "转置", en: "Transpose", text: "把矩阵的行和列对调，记作 Wᵀ。向量竖着写时是 Wx（每一行和向量点积），横着写时是 xWᵀ（每一列和向量点积），算的是同一串数。", lesson: "math/matrices" },
   // ---- end math/matrices ----

@@ -282,7 +282,7 @@ export function MatrixLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖两列的箭头尖，或者用下面的按钮和滑条。盯住两样：(1, 0) 和 (0, 1) 落在哪；点图上的圆点或表头的 ①–⑤ 挑一个点，两种算法的得数是不是一样。"
+      hint="拖两列的箭头尖，或者用下面的按钮和滑条。看 (1, 0) 和 (0, 1) 落在哪。再点图上的落点或表头的 ①–⑤，对比两种算法的得数。点重合时，用表头选。"
       onReset={() => {
         setW(TRANSFORMS[LAB1_START].W)
         setPick(LAB1_PICK)
@@ -290,7 +290,7 @@ export function MatrixLab() {
       actions={
         <Source
           kind="live"
-          detail={`矩阵由你来定（每个数从 −${COL_RANGE} 到 ${COL_RANGE}，一格 ${COL_STEP}）；F 的五个点是固定坐标，和课文、片子取自 matrices.ts 里的同一份。所有乘法都在你的浏览器里当场算：逐行点积用的是课程引擎的 matVec（矩阵的每一行和向量做一次点积，引擎里讲解用的单头注意力也用它），按列相加是另写的，不经过点积。`}
+          detail={`矩阵由你来定（每个数从 −${COL_RANGE} 到 ${COL_RANGE}，一格 ${COL_STEP}）。按钮的预设矩阵和 F 的五个固定坐标都取自 matrices.ts。所有乘法都在你的浏览器里当场算：逐行点积用的是课程引擎的 matVec（矩阵的每一行和向量做一次点积，引擎里讲解用的单头注意力也用它），按列相加是另写的，不经过点积。`}
         />
       }
     >

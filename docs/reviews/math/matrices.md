@@ -143,3 +143,27 @@
 联系表：改了旁白，重跑 `films:draft` 后重出浅色深色各 8 张，全部重看。
 
 闸门：`tsc` 通过；`vitest run` 387 通过，只有 seo 的 share cards 失败（预期），qkv 的权重字节对照一次超时、单跑通过；`build` 通过；`audit` 1280 / 390 px 无问题；联系表脚本报告的版面问题为 0。
+
+## 复核
+
+按 `bd270c624a91217d1eac0a017191c725e6ae4771..HEAD` 核了 33 条修订。逐句对照新增的正文、小测、旁白和屏幕字。打开浅色、深色各 8 张联系表，覆盖 6 章，合计 242 帧。草稿 35 段、898 个汉字、240.931 秒。
+
+- #1–#11、#13、#21、#24–#25、#27–#31、#33 对照了课文、术语、实验和底稿。独立重算再和仓库函数比对，剪切的 49 个整点符合 (x + y, y)，单位格面积仍为 1。两步的 16 种选法有 6 种可交换，F 右上角分别落到 (−4, 1)、(−2, 2)。朴素点积算法下，小测要做 1,800 次标量乘法，片中五点要做 20 次。6,561 组滑条矩阵的 F 落点，横纵坐标的绝对值最多为 6，取景为 ±6.5。#2 仍有旁白漏项，见遗留。
+- #12、#14、#16–#19、#23、#29 从联系表和拍点核对。236 秒起能看到换序后的虚线，80–88 秒第一列标签让开了输入点。F 在 130.276 秒落定后才逐列填表，第五列在 139.226 秒开始高亮，结果格和算式中的 5 在 139.726 秒开始亮。154–182 秒的 F 笔画完整，步骤标题和网格分开。按角度插值的四分之一圈保长。横竖轴标签、逆时针文案和拆句已上屏，#15 和 #20 的过渡仍有问题。
+- #22 两列重合时，名称已错开，外圈和内圈分别命中第一列和第二列，按下时会跳格，见遗留。#26 竖写 3 × 6 乘 6 × 1 得 3 × 1，横写 1 × 6 乘 6 × 3 得 1 × 3，和 qkv 课的模型尺寸、权重排法及写法一致。三种投影留给 qkv 课展开，理由成立，卡片还有标记问题。#32 两个后续课在目录内，工作树里没有对应 MDX，链接能到「这节课还在编写中」的课程页，保留有据。
+- 新写的坐标、剪切、批量算法、可选偏置和注意力限定，打开了教材、原论文和官方文档核对。#30 已直接读到《Deep Learning》§2.5 式 (2.30)，取 p = 2 即得欧氏长度。 [OpenStax §2.1](https://openstax.org/books/college-algebra-2e/pages/2-1-the-rectangular-coordinate-systems-and-graphs) · [《Interactive Linear Algebra》§3.1](https://math.libretexts.org/Bookshelves/Linear_Algebra/Interactive_Linear_Algebra_(Margalit_and_Rabinoff)/03%3A_Linear_Transformations_and_Matrix_Algebra/3.01%3A_Matrix_Transformations) · [《Deep Learning》第 2 章](https://www.deeplearningbook.org/contents/linear_algebra.html) · [《Mathematics for Machine Learning》§2.7](https://aaronyeo.org/books_/Machine_Learning/Maths%20for%20Machine%20Learning.pdf#page=54) · [Strassen 原论文 Fact 1](https://deltadbu.github.io/UCAS_algorithm_course/Lectures/Lec5-Matrix-Multiplication-Strassen1969.pdf#page=2) · [Stanford CS231n](https://cs231n.github.io/neural-networks-1/#example-feed-forward-computation) · [PyTorch `nn.Linear`](https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html) · [Vaswani 等 §3.2](https://arxiv.org/html/1706.03762v7#S3.SS2)
+
+复核改动
+
+- `src/content/math/matrices.mdx` 补剪切按钮名与横排位移的联系，补线性定义口语解释漏掉的「再做变换」，明确全连接矩阵乘法算的是加权和。小测 2 明确数与数相乘，小测 3 补逆时针并把提示收回题里的 F。
+- `src/site/glossary-data.ts` 用文字直接讲线性变换的定义和两条几何性质。
+- `src/widgets/math/MatrixLab.tsx` 来源说明补上预设矩阵的出处，选点提示写明重合时可从表头选。
+- `docs/facts/math/matrices.md` 同步算法和合成的条件、旋转与翻面的措辞、换序统计及旁白拍点，补坐标与剪切来源、欧氏长度式号和非线性反例。
+- `docs/reviews/math/matrices.md` 增补本节。`typecheck` 通过，本课相关的片子、实验和课文测试共 39 项通过。画面检查使用已有联系表，另用代码复算关键帧和拖动把手的命中范围。本次未启动开发服务器、未跑全套测试，实际鼠标或触屏拖动未实测。
+
+遗留
+
+1. #2，第 3 章 `squash` 把「两列落在同一条过原点的直线上」直接说成压成一条线。零矩阵也满足这句话的条件，却把整个平面送到一个点。课文、实验和底稿已经区分，旁白仍需补出至少一列非零的条件，或限定在画的这组列上。
+2. #15，`04` 两个主题的 102、106、112 秒都先切到目标表格，箭头和网格尚未到位，且画面没有标明是目标。106 秒右表是纯 90° 旋转，左图的矩阵约为 ((1, −0.5), (0.5, 0.5))。112 秒右表的行列式为 0，左图实际约为 0.693。压扁说明已等到约 112.77 秒后才出现，仍需把列值、表格与左图的时序对齐。
+3. #20、#26，第 5 章卡片的两句规则已错时，转置时格子仍相盖。按源码重算约 204.489 秒，第 1 行第 2 格和第 2 行第 1 格中心重合，两格都还可见。两种尺寸标签也在同一坐标同时淡显。竖写只标形状和名称，横写才出现 q、x、W，仍需让两边的输入、权重和查询对得上。
+4. #22，重合时按第一列外圈会立刻按指针位置更新矩阵。比如两列同为 (1, 1)，在中心右边 9 个 SVG 单位处按下，落在第一列命中环内。以每格 24 单位、步长 0.5 重算，第一列在松手或移动之前已跳到 (1.5, 1)。需要保留按下时的偏移，滑条仍可独立选列。
