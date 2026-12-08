@@ -132,7 +132,7 @@ export function LeakLab() {
         actions={
           <Source
             kind="live"
-            detail={`数据：${DATA_RECIPE.items} 个样本，每个测了 ${DATA_RECIPE.repeats} 次，共 ${ROWS.length} 行，用固定随机种子生成（tvt.ts）。每个分类器由课程引擎在浏览器里当场训练：每个训练行上一个鼓包特征，Linear + bceWithLogits + AdamW，${TRAINING.steps} 步。另抽的模拟新样本：另外生成的 ${DATA_RECIPE.fresh} 个样本，每个一行，练习里用来显示泛化的差异；真实的新数据要上线后另行收集。`}
+            detail={`数据：${DATA_RECIPE.items} 个样本，每个测了 ${DATA_RECIPE.repeats} 次，共 ${ROWS.length} 行，用固定随机种子生成（tvt.ts）。每个分类器由课程引擎在浏览器里当场训练：每个训练行上一个鼓包特征，Linear + bceWithLogits + AdamW，${TRAINING.steps} 步。另抽 ${DATA_RECIPE.fresh} 个模拟新样本，每个一行，用来比较这次模拟里的结果。真实场景还要另收有代表性的新数据。`}
           />
         }
       >

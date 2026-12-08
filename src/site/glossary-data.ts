@@ -218,7 +218,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "验证集", en: "Validation set", text: "从手上的数据里留出来、不参与学参数的一份，用来选模型或设置，比如比较不同的超参数（模型多大、学习率多少）并挑出一组。被拿来挑过，它给挑中的那个打的分往往偏高。", lesson: "generalize/train-val-test" },
   { term: "测试集", en: "Test set", text: "一开始就留出来锁住的一份数据，等模型和超参数都定下以后只评一次，报告最后的成绩。拿它的分数做过决定，它就成了又一个验证集，挑中的分数往往偏乐观。", lesson: "generalize/train-val-test" },
   { term: "超参数", en: "Hyperparameter", text: "不是训练学出来的、要在训练外面选的设置，比如学习率、模型有多灵活。常在验证集上比较几组，挑一组。", lesson: "generalize/train-val-test" },
-  { term: "数据泄漏", en: "Data leakage", text: "建模型时用上了预测时拿不到的信息，比如同一样本的几条记录跨了训练集和测试集、让验证或测试数据参与预处理、预测未来时用未来的记录训练。评估出的分数可能虚高，换成真正要预测的数据就可能掉下来。", lesson: "generalize/train-val-test" },
+  { term: "数据泄漏", en: "Data leakage", text: "拿预测时不可用的信息来建模，或用真实任务里没有的线索来评估。比如拿测试数据算标准化用的均值，或在评估新个体时让同一个人的记录跨训练集和测试集。评估出的分数可能虚高。", lesson: "generalize/train-val-test" },
   { term: "准确率", en: "Accuracy", text: "判对的占全部的比例。一类很少时会骗人：次品只占 5%，全判合格的准确率也有 95%。", lesson: "generalize/train-val-test" },
   { term: "召回率", en: "Recall", text: "真正属于某一类（比如次品）的里面，被模型找出来的占多少：抓到的 ÷（抓到的＋漏掉的），分母是全部真次品。漏掉的代价大时盯住它。", lesson: "generalize/train-val-test" },
   { term: "精确率", en: "Precision", text: "被模型判成某一类（比如次品）的里面，真是这一类的占多少：抓到的 ÷（抓到的＋冤枉的），分母是所有报警的；一个都没报警时没有定义。想让每次报警更可信时盯住它。", lesson: "generalize/train-val-test" },

@@ -298,7 +298,7 @@ function ChapterOne({ t, b }: StageProps) {
         背景的颜色是分类器的判断
       </T>
       <T x={60} y={27} size={2.8} anchor="start" weight={600} o={enter(t, b.unseen - 0.1, 0.4) * (1 - enter(t, b.three - 0.4, 0.4))}>
-        拿没见过的数据去考
+        用能代表以后任务的新数据
       </T>
       <T x={60} y={32.5} size={2.6} anchor="start" color={MUTED} o={enter(t, b.unseen + 1.2, 0.4) * (1 - enter(t, b.three - 0.4, 0.4))}>
         空心菱形：另抽的模拟新样本
@@ -474,7 +474,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
       <T x={8.5} y={BAR.base - BAR.h} size={2.4} anchor="end" color={MUTED} o={mapsO * bars} className="tabular">
         100%
       </T>
-      <T x={50} y={51.5} size={2.4} color={MUTED} o={during(t, b.compare, b.raise - 0.3) * mapsO}>
+      <T x={50} y={51.5} size={2.4} color={MUTED} o={during(t, b.compare, b.raise - 0.55) * mapsO}>
         这份报告按行分，七个模型的验证准确率；0.04 与 0.07 并列，取半径大的
       </T>
       <T x={50} y={51.5} size={2.6} weight={600} color={WRONG} o={enter(t, b.raise - 0.1, 0.4) * mapsO}>
@@ -595,7 +595,7 @@ function ChapterThree({ t, b, still }: StageProps) {
         一个次品都没抓到
       </T>
       <Term x={55} y={13} anchor="start" size={3.6} word="召回率" color={BAD_COLOR} gloss="被抓出的 ÷ 全部真次品" o={o * enter(t, b.recallWord - 0.1, 0.4) * (1 - enter(t, b.prob - 0.3, 0.4))} />
-      <Term x={55} y={24} anchor="start" size={3.6} word="精确率" color={ALARM_COLOR} gloss="真次品 ÷ 所有报警的" o={o * enter(t, b.precWord - 0.1, 0.4) * (1 - enter(t, b.prob - 0.3, 0.4))} />
+      <Term x={55} y={24} anchor="start" size={3.6} word="精确率" color={ALARM_COLOR} gloss="抓到的次品 ÷ 所有报警的" o={o * enter(t, b.precWord - 0.1, 0.4) * (1 - enter(t, b.prob - 0.3, 0.4))} />
       <T x={55} y={13} size={2.8} anchor="start" o={o * enter(t, b.prob - 0.1, 0.4)}>
         是次品的概率 ≥ 报警门槛，就报警
       </T>
@@ -648,7 +648,7 @@ function ChapterFour({ t, b }: StageProps) {
   const m = report()
   const [ax, ay] = at(v, ZOOM.x0, ZOOM.y0)
   const ways = [
-    { at: b.prep, text: "用验证、测试数据算均值" },
+    { at: b.prep, text: "拿验证或测试数据算均值" },
     { at: b.after, text: "用了事后才有的特征" },
     { at: b.time, text: "预测未来：用未来数据训练" },
   ]
@@ -765,13 +765,12 @@ function ChapterFive({ t, b, still }: StageProps) {
   const v: View = { cx: lerp(PLANE_L.cx, mini.cx, toCard), cy: lerp(PLANE_L.cy, mini.cy, toCard), k: lerp(PLANE_L.k, mini.k, toCard) }
   const o = enter(t, b.bumps - 0.2, 0.6)
   const textO = o * (1 - enter(t, b.todo1 - 0.4, 0.4))
-  const shrink = move(t, b.small, 1.6, still)
-  // two real steps of the experiment's slider, not a continuous squeeze: 0.35 → 0.2 → 0.12 → 0.07
-  const steps4 = [0.35, 0.2, 0.12, 0.07]
-  const r = steps4[Math.min(3, Math.floor(shrink * 4))]
+  const shrink = move(t, b.small, b.hug + 0.8 - b.small, still)
+  const radii = RADII.slice(1, 5).reverse()
+  const r = radii[Math.min(radii.length - 1, Math.floor(shrink * radii.length))]
   const alarmO = enter(t, b.alarmLab - 0.3, 0.5)
   const m = trainModel(REPORT.mode, r)
-  const islands = enter(t, b.hug, 0.6)
+  const islands = enter(t, b.radius - 0.1, 0.5)
   const bubbles = 1 - enter(t, b.todo1 - 0.3, 0.6)
   const bubbleRows = TRIPLE.train
   const card = enter(t, b.todo1 - 0.1, 0.6)
@@ -821,7 +820,7 @@ function ChapterFive({ t, b, still }: StageProps) {
         半径 <span style={{ color: VAL_C, fontWeight: 600 }}>{r.toFixed(2)}</span>
       </T>
       <T x={58} y={27.6} size={2.2} anchor="start" color={MUTED} o={textO * enter(t, b.radius - 0.1, 0.4)}>
-        圆：一个鼓包的影响范围
+        圆：鼓包衰减的尺度
       </T>
       <T x={58} y={31} size={2.8} anchor="start" o={textO * enter(t, b.small - 0.1, 0.4)}>
         半径小的话，
@@ -854,12 +853,12 @@ function ChapterFive({ t, b, still }: StageProps) {
         拖动阈值：<span style={{ color: BAD_COLOR, fontWeight: 600 }}>召回率</span> ≥ {pct0(ALARM_GOAL.recall)}
       </T>
       <T x={8.6} y={52.6} size={2.6} anchor="start" o={card * enter(t, b.p30 - 0.2, 0.4)}>
-        <span style={{ color: ALARM_COLOR, fontWeight: 600 }}>精确率</span> ≥ {pct0(ALARM_GOAL.precision)}，别只看准确率
+        <span style={{ color: ALARM_COLOR, fontWeight: 600 }}>精确率</span> ≥ {pct0(ALARM_GOAL.precision)}
       </T>
-      <T x={77} y={50.5} size={2.4} color={MUTED} o={card * (1 - alarmO)}>
+      <T x={77} y={50.5} size={2.4} color={MUTED} o={card * (1 - enter(t, b.alarmLab - 0.45, 0.2))}>
         报告里的分类器：半径 {REPORT.radius}
       </T>
-      <T x={77} y={50.5} size={2.4} color={MUTED} o={alarmO}>
+      <T x={77} y={50.5} size={2.4} color={MUTED} o={enter(t, b.alarmLab, 0.4)}>
         验证集的零件，黄色是报警区
       </T>
     </>
