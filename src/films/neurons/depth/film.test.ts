@@ -63,7 +63,7 @@ describe("宽度与深度 film: the numbers on screen are the lesson's", () => {
     ])
     expect(line("seeds").caption).toContain("同样 16 个神经元")
     expect(line("seeds").caption).toContain("20 个起点")
-    expect(line("seeds").caption).toContain("一层 16 个，10 次全对")
+    expect(line("seeds").caption).toContain("一层 16 个，20 次里 10 次全对")
     expect(line("seeds").caption).toContain("4 层每层 4 个，一次也没有")
     const v = depthNumbers()
     expect([v.spOneOk, v.spFourOk]).toEqual([10, 0])
