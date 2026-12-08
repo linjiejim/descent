@@ -71,9 +71,9 @@ describe("矩阵 film: what it says is what it shows", () => {
   it("the grid follows W2, then stretches across, turns a quarter, and squashes onto a line, as each is said", () => {
     expect(close(planeMat(b.linear, b), W2)).toBe(true)
     expect(close(planeMat(b.stretched + 0.8, b), STRETCH)).toBe(true)
-    expect(line("kinds").caption).toContain(`两列是 ${vec(column(STRETCH, 0))}、${vec(column(STRETCH, 1))}，横着拉长两倍`)
+    expect(line("kinds").caption).toContain(`两列是 ${vec(column(STRETCH, 0))}、${vec(column(STRETCH, 1))}：横着拉长两倍`)
     expect(close(planeMat(b.rotated, b), ROTATE)).toBe(true)
-    expect(line("kinds").caption).toContain(`两列是 ${vec(column(ROTATE, 0))}、${vec(column(ROTATE, 1))}，转了 90°`)
+    expect(line("rot").caption).toContain(`两列是 ${vec(column(ROTATE, 0))}、${vec(column(ROTATE, 1))}：逆时针转了 90°`)
     // a quarter turn: (1, 0) goes to (cos 90°, sin 90°), and lengths and right angles are kept
     expect(byRows(ROTATE, [1, 0])).toEqual([0, 1])
     expect(det2(ROTATE)).toBe(1)
@@ -116,6 +116,20 @@ describe("矩阵 film: what it says is what it shows", () => {
     expect(line("swap").text).toContain("竖着被拉长")
   })
 
+  it("the quarter turn is a turn all the way: both columns stay one long, at right angles, until the stretch starts", () => {
+    for (let t = b.turnFirst - 0.3; t < b.thenStretch - 0.01; t += 0.05) {
+      const m = planeMat(t, b)
+      expect(Math.hypot(column(m, 0)[0], column(m, 0)[1]), `t = ${t.toFixed(2)}`).toBeCloseTo(1, 6)
+      expect(Math.abs(det2(m) - 1)).toBeLessThan(1e-6)
+    }
+    expect(close(planeMat(b.thenStretch - 0.05, b), ROTATE, 1e-6)).toBe(true)
+  })
+
+  it("while the second experiment is named the plane shows its two steps: turned then stretched", () => {
+    expect(close(planeMat(b.swap2 + 0.5, b), FILM_NUMBERS.sr)).toBe(true)
+    expect(line("todo3").text).toContain(SWAP_LABEL)
+  })
+
   it("written lying down the same product takes each column of the turned-over table: x Wᵀ = (W x)ᵀ", () => {
     const r = rng(20261208)
     for (let k = 0; k < 50; k++) {
@@ -141,8 +155,8 @@ describe("矩阵 film: what it says is what it shows", () => {
     expect(LAB1).toBe("拖两列，看平面怎么变")
     expect(LAB2).toBe("先做哪一个")
     expect(line("todo1").text).toContain("拖动矩阵的两列")
-    expect(line("todo2").text).toContain(WORK_LABELS.rows)
-    expect(line("todo2").text).toContain(WORK_LABELS.cols)
+    expect(line("todo2b").text).toContain(WORK_LABELS.rows)
+    expect(line("todo2b").text).toContain(WORK_LABELS.cols)
     expect(line("todo3").text).toContain(LAB2)
     expect(line("todo3").text).toContain(SWAP_LABEL)
   })

@@ -96,10 +96,19 @@ const during = (t: number, a: number, z: number, fin = 0.45, fout = 0.4) => Math
 const lerpMat = (A: Mat, B: Mat, p: number): Mat => A.map((row, i) => row.map((v, j) => lerp(v, B[i][j], p)))
 const lerpVec = (a: Vec, c: Vec, p: number): Vec => a.map((v, i) => lerp(v, c[i], p))
 
-/** A matrix driven through keyed moves, in time order: each eases from where the last one left it. */
-function trackMat(t: number, start: Mat, moves: { at: number; dur: number; to: Mat }[], still: boolean): Mat {
+/** A turn of a quarter circle done by angle (p = 0…1), so the F keeps its size on the way: lerpMat(I, R) shrinks it to 0.7. */
+const quarterTurn = (p: number): Mat => [
+  [Math.cos((Math.PI / 2) * p), -Math.sin((Math.PI / 2) * p)],
+  [Math.sin((Math.PI / 2) * p), Math.cos((Math.PI / 2) * p)],
+]
+
+/** A matrix driven through keyed moves, in time order: each eases from where the last one left it. `turn` moves are I → R by angle. */
+function trackMat(t: number, start: Mat, moves: { at: number; dur: number; to: Mat; turn?: boolean }[], still: boolean): Mat {
   let m = start
-  for (const k of moves) m = lerpMat(m, k.to, move(t, k.at, k.dur, still))
+  for (const k of moves) {
+    const p = move(t, k.at, k.dur, still)
+    m = k.turn ? (p <= 0 ? m : quarterTurn(p)) : lerpMat(m, k.to, p)
+  }
   return m
 }
 
@@ -116,17 +125,18 @@ export function planeMat(t: number, b: Beats, still = false): Mat {
       { at: b.oneLine - 0.2, dur: 1.6, to: SQUASH },
       // 4: back to the plain plane, then W2 moves the whole F
       { at: b.batch - 0.4, dur: 1.2, to: I2 },
-      { at: b.eachCol, dur: 1.8, to: W2 },
+      { at: b.eachCol, dur: 1.2, to: W2 },
       // 5: plain again; a quarter turn, then stretched across
       { at: b.steps - 0.3, dur: 1.0, to: I2 },
-      { at: b.turnFirst - 0.2, dur: 1.2, to: ROTATE },
+      { at: b.turnFirst - 0.2, dur: 1.2, to: ROTATE, turn: true },
       { at: b.thenStretch, dur: 1.2, to: SR },
       // 6: as if the two columns were dragged about
       { at: b.rowwise, dur: 0.6, to: I2 },
       { at: b.lab1, dur: 1.4, to: [[1.5, -0.5], [0.5, 1.5]] },
       { at: b.watch1 + 0.2, dur: 1.4, to: [[1, -1], [0.5, 1.5]] },
       { at: b.pickOne, dur: 1.2, to: [[1.5, -1], [1, 1]] },
-      { at: b.todo3, dur: 1.2, to: [[1, -0.5], [0.5, 1]] },
+      // the second experiment: the same two steps, F turned then stretched (the other order dashed beside it)
+      { at: b.todo3, dur: 1.2, to: SR },
     ],
     still,
   )
@@ -181,7 +191,9 @@ export function winAt(t: number, b: Beats, still: boolean): Win {
   const to4 = move(t, b.batch - 0.4, 1.2, still)
   const to5 = move(t, b.steps - 0.3, 1.2, still)
   const to6 = t >= b.todo1 - 0.6 ? 1 : 0
-  return lw(lw(lw(WIN3, WIN4, to4), WIN5, to5), WIN6, to6)
+  // the second experiment shows the same two steps as chapter 5, so the plane goes back to that window
+  const to7 = move(t, b.todo3 - 0.2, 1.0, still)
+  return lw(lw(lw(lw(WIN3, WIN4, to4), WIN5, to5), WIN6, to6), WIN5, to7)
 }
 
 const fx = (v: number) => v.toFixed(2)
@@ -323,14 +335,14 @@ function Stage({ t, b, still }: StageProps) {
 
 /** The plane: from 「同一个平面」 to the two cards of chapter 5, and again in chapter 6. */
 function Plane({ t, b, still, M, map }: Scene) {
+  const clip = React.useId()
   const o = enter(t, b.square + 0.6, 0.8) * (1 - enter(t, b.uses - 0.3, 0.6)) + enter(t, b.todo1, 0.7)
   if (o <= 0.002) return null
-  const clip = "mx-plane-clip"
   const moved = Math.abs(M[0][0] - 1) + Math.abs(M[0][1]) + Math.abs(M[1][0]) + Math.abs(M[1][1] - 1) > 1e-6
   const O = [map.sx(0), map.sy(0)] as const
   // chapter 3's arrows: (1, 0) and (0, 1), swinging to the columns; hidden for the F's chapters, back in chapter 6
   const [a1, a2] = axesAt(t, b, still)
-  const axesO = (enter(t, b.simple, 0.5) * (1 - enter(t, b.batch - 0.4, 0.5)) + enter(t, b.todo1 + 0.3, 0.5)) * o
+  const axesO = (enter(t, b.simple, 0.5) * (1 - enter(t, b.batch - 0.4, 0.5)) + enter(t, b.todo1 + 0.3, 0.5) * (1 - enter(t, b.todo3 - 0.2, 0.4))) * o
   // (2, 1): two steps along the first column, one along the second
   const anyO = during(t, b.pt - 0.2, b.gridMoves + 1.4, 0.4, 0.5)
   const step1 = move(t, b.twoC1 - 0.1, 1.0, still)
@@ -345,15 +357,15 @@ function Plane({ t, b, still, M, map }: Scene) {
   // the F: chapter 4 on, and the other order dashed in chapter 5
   const fO = enter(t, b.letterF - 0.8, 0.6) * (1 - enter(t, b.uses - 0.3, 0.6)) + enter(t, b.todo1, 0.7)
   const fPts = moveAll(M, F_POINTS)
-  const otherO = during(t, b.swapIt, b.uses - 0.3, 0.6, 0.5)
+  const otherO = Math.max(during(t, b.swapIt, b.uses - 0.3, 0.6, 0.5), enter(t, b.swap2 - 0.2, 0.6))
   const walkO = during(t, b.product, b.swapIt - 0.2, 0.4, 0.4)
   // chapter 5: (1, 0) walks the two steps: turned, then stretched (which leaves it where it is)
   const w1 = move(t, b.product + 0.4, 1.0, still)
   const w2 = move(t, b.pcol1, 0.8, still)
-  const walkM = lerpMat(lerpMat(I2, ROTATE, w1), SR, w2)
+  const walkM = lerpMat(w1 >= 1 ? ROTATE : quarterTurn(w1), SR, w2)
   const walk = byRows(walkM, E1)
   const originPulse = pulse(t, b.origin, 1.0)
-  const lit = (i: number) => (i === CELL.col ? during(t, b.cellAt, b.same, 0.3, 0.4) : 0)
+  const lit = (i: number) => (i === CELL.col ? during(t, b.colOf + 0.3, b.same, 0.3, 0.4) : 0)
   return (
     <>
       <Svg>
@@ -391,6 +403,13 @@ function Plane({ t, b, still, M, map }: Scene) {
       </Svg>
       {/* the arrows' names, at their tips */}
       <AxisLabels t={t} b={b} map={map} a1={a1} a2={a2} o={axesO} />
+      {/* which number runs which way: 横 at the end of the first axis, 竖 at the top of the second */}
+      <T x={map.box.x + map.box.w - 2} y={O[1] + 2.4} size={2.4} color={MUTED} o={o * during(t, b.hnum - 0.1, b.another - 0.4, 0.3, 0.4)}>
+        横
+      </T>
+      <T x={O[0] - 2.2} y={map.box.y + 2.4} size={2.4} color={MUTED} o={o * during(t, b.vnum - 0.1, b.another - 0.4, 0.3, 0.4)}>
+        竖
+      </T>
       <T x={map.sx(X0[0]) + 1.4} y={map.sy(X0[1]) + 2.4} size={2.6} weight={600} color={HOT} anchor="start" o={o * during(t, b.pt - 0.2, b.twoC1, 0.4, 0.4)} className="tabular">
         (2, 1)
       </T>
@@ -427,7 +446,7 @@ function AxisLabels({ t, b, map, a1, a2, o }: { t: number; b: Beats; map: Map2; 
       <T x={x2} y={y2} size={2.4} weight={600} color={C2} anchor={k2} o={o * (1 - swung2) * (1 - lateNames)} className="tabular">
         (0, 1)
       </T>
-      <T x={x1} y={y1} size={2.4} weight={600} color={C1} anchor={k1} o={o * Math.max(swung1, lateNames)}>
+      <T x={x1} y={y1} size={2.4} weight={600} color={C1} anchor={k1} o={o * Math.max(swung1, lateNames) * (1 - during(t, b.pt - 0.2, b.gridMoves + 0.2, 0.3, 0.3))}>
         第一列
       </T>
       <T x={x2} y={y2} size={2.4} weight={600} color={C2} anchor={k2} o={o * Math.max(swung2, lateNames)}>
@@ -625,12 +644,13 @@ function ChapterTwo({ t, b, still }: Scene) {
 /** The 2 × 2 table of chapter 3, top right: its centre, cell width and number size. */
 const REF = { x: 81, y: 19, cw: 8, ch: 7.2, size: 3.4 }
 
-function ChapterThree({ t, b, M }: Scene) {
+function ChapterThree({ t, b }: Scene) {
   if (t < b.plane - 1.5 || t > b.batch + 1) return null
   const out = 1 - enter(t, b.batch - 0.4, 0.5)
-  const fromKinds = t >= b.another - 0.5
-  // the matrix on now; while it is changing, to one decimal
-  const tab = (fromKinds ? M : W2).map((r) => r.map((v) => Math.round(v * 10) / 10))
+  // the table always names the matrix being moved to, never a halfway one: it switches as its move starts
+  const tab = t < b.stretchCol - 0.2 ? W2 : t < b.rotCols - 0.2 ? STRETCH : t < b.oneLine - 0.2 ? ROTATE : SQUASH
+  // the squash takes 1.6 s from 0.2 s before the words: its name waits until the plane has landed
+  const squashed = b.oneLine + 1.4
   const lit1 = during(t, b.col1 - 0.3, b.e2, 0.3, 0.3)
   const lit2 = during(t, b.col2 - 0.3, b.any, 0.3, 0.3)
   const anyO = during(t, b.twoC1 - 0.2, b.grid - 0.2, 0.4, 0.4)
@@ -665,7 +685,7 @@ function ChapterThree({ t, b, M }: Scene) {
       <T x={REF.x} y={L2} size={2.8} o={during(t, b.origin - 0.1, b.another - 0.4)}>
         原点留在原点
       </T>
-      <Term x={REF.x} y={L3 + 1} word="线性变换" gloss="矩阵做的变换" size={3.8} o={during(t, b.linear, b.another - 0.4)} scale={lerp(1.15, 1, spring(t, b.linear))} />
+      <Term x={REF.x} y={L3 + 1} word="线性变换" gloss="矩阵乘向量给出的变换" size={3.8} o={during(t, b.linear, b.another - 0.4)} scale={lerp(1.15, 1, spring(t, b.linear))} />
       {/* other matrices */}
       <T x={REF.x} y={L1} size={2.8} color={MUTED} o={kindLabel(b.another, b.stretched - 0.2)}>
         换个矩阵……
@@ -674,13 +694,13 @@ function ChapterThree({ t, b, M }: Scene) {
         横着拉长两倍
       </T>
       <T x={REF.x} y={L1} size={3.2} weight={600} o={kindLabel(b.rotated - 0.1, b.oneLine - 0.2)}>
-        转了 90°
+        逆时针转 90°
       </T>
-      <T x={REF.x} y={L1} size={3.2} weight={600} color={HOT} o={kindLabel(b.flat - 0.3, b.batch - 0.4)}>
+      <T x={REF.x} y={L1} size={3.2} weight={600} color={HOT} o={kindLabel(Math.max(b.flat - 0.3, squashed), b.batch - 0.4)}>
         压成一条线
       </T>
-      <T x={REF.x} y={L2} size={2.6} color={MUTED} o={kindLabel(b.oneLine + 0.3, b.batch - 0.4)}>
-        两列在同一条直线上
+      <T x={REF.x} y={L2} size={2.6} color={MUTED} o={kindLabel(squashed, b.batch - 0.4)}>
+        两列在同一条过原点的直线上
       </T>
     </>
   )
@@ -700,8 +720,9 @@ function ChapterFour({ t, b }: Scene) {
   const out = 1 - enter(t, b.steps - 0.3, 0.5)
   const batchO = enter(t, b.sideBySide - 0.1, 0.5) * out
   const wO = enter(t, b.mul - 0.1, 0.5) * out
-  const colDone = (j: number) => enter(t, b.eachCol + 0.25 * j, 0.3)
-  const cellLit = (i: number, j: number) => (i === CELL.row && j === CELL.col ? during(t, b.cellAt, b.same - 0.2, 0.3, 0.3) : 0)
+  // a result column is filled in once its point has landed (the F reaches W2 at eachCol + 1.2), one after another
+  const colDone = (j: number) => enter(t, b.eachCol + 1.2 + 0.2 * j, 0.3)
+  const cellLit = (i: number, j: number) => (i === CELL.row && j === CELL.col ? during(t, b.colOf + 0.3, b.same - 0.2, 0.3, 0.3) : 0)
   const rowLit = (i: number) => (i === CELL.row ? during(t, b.rowOf - 0.2, b.same - 0.2, 0.3, 0.3) : 0)
   const colLit = (j: number) => (j === CELL.col ? during(t, b.colOf - 0.2, b.same - 0.2, 0.3, 0.3) : 0)
   const tick = (j: number) => pulse(t, b.each - 0.6 + 0.25 * j, 0.7)
@@ -742,11 +763,12 @@ function ChapterFour({ t, b }: Scene) {
       </T>
       {/* one cell: row 2 with column 5 */}
       <T x={YT.x} y={YT.y + 9} size={2.6} o={during(t, b.colOf, b.same - 0.2)} className="tabular">
-        <span style={{ color: HOT }}>({FILM_NUMBERS.cell.row.map(num).join(", ")}) · ({FILM_NUMBERS.cell.col.map(num).join(", ")})</span> = {FILM_NUMBERS.cell.row.map((w, j) => `${num(w)} × ${num(FILM_NUMBERS.cell.col[j])}`).join(" + ")} = {num(FILM_NUMBERS.cell.value)}
+        <span style={{ color: HOT }}>({FILM_NUMBERS.cell.row.map(num).join(", ")}) · ({FILM_NUMBERS.cell.col.map(num).join(", ")})</span> = {FILM_NUMBERS.cell.row.map((w, j) => `${num(w)} × ${num(FILM_NUMBERS.cell.col[j])}`).join(" + ")}
+        <span style={{ opacity: enter(t, b.colOf + 0.3, 0.3) }}> = {num(FILM_NUMBERS.cell.value)}</span>
       </T>
       <Term x={XT.x} y={9} word="矩阵乘法" size={3.6} o={during(t, b.matmul, b.same - 0.2)} scale={lerp(1.15, 1, spring(t, b.matmul))} />
       <T x={YT.x} y={YT.y + 9} size={2.8} weight={600} o={during(t, b.notFewer - 0.1, b.steps - 0.3)}>
-        和一个一个乘比，乘法一次也没少
+        按这种算法，乘法次数不变
       </T>
     </>
   )
@@ -774,8 +796,8 @@ function ChapterFive({ t, b }: Scene) {
   const flat = clamp01((t - b.flatWrite) / 1.4)
   return (
     <>
-      <T x={26} y={10.5} size={2.8} weight={600} o={during(t, b.turnFirst - 0.2, b.oneStep - 0.3)}>
-        先转 90°<span style={{ opacity: enter(t, b.thenStretch, 0.3) }}>，再横着拉长两倍</span>
+      <T x={75} y={26} size={2.8} weight={600} o={during(t, b.turnFirst - 0.2, b.oneStep - 0.3)}>
+        先逆时针转 90°<span style={{ opacity: enter(t, b.thenStretch, 0.3) }}>，再横着拉长两倍</span>
       </T>
       {stepNames.map((s, k) => (
         <React.Fragment key={k}>
@@ -788,6 +810,9 @@ function ChapterFive({ t, b }: Scene) {
           </T>
         </React.Fragment>
       ))}
+      <T x={74.5} y={5.2} size={2.4} color={MUTED} o={tabsO * enter(t, b.left - 0.3, 0.4) * planePart}>
+        向量竖着写时：后做的在左边
+      </T>
       <T x={(MX[0] + MX[1]) / 2} y={MY} size={2.6} o={tabsO}>
         ×
       </T>
@@ -831,7 +856,10 @@ function Cards({ t, b, o, flat }: { t: number; b: Beats; o: number; flat: number
   const layerX = Array.from({ length: 3 }, (_, r) => Array.from({ length: 5 }, (_, c) => ({ x: 25 + c * 3, y: 27 + r * 3 })))
   // attention's query, standing: W (3 × 6) · x (6) = q (3); lying down: x (1 × 6) · W (6 × 3) = q (1 × 3)
   const ay = 29.5
-  const xCells = Array.from({ length: 6 }, (_, i) => ({ x: lerp(70, 52 + i * cell, p), y: lerp(ay + (i - 2.5) * cell, ay, p) }))
+  // the vector steps out of the way while the table turns over (it hides at the halfway point, then reappears lying down)
+  const xp = p < 0.5 ? 0 : 1
+  const xHide = Math.abs(1 - 2 * p)
+  const xCells = Array.from({ length: 6 }, (_, i) => ({ x: xp ? 52 + i * cell : 70, y: xp ? ay : ay + (i - 2.5) * cell }))
   const wCells: { x: number; y: number }[] = []
   for (let r = 0; r < 3; r++)
     for (let c = 0; c < 6; c++)
@@ -852,14 +880,14 @@ function Cards({ t, b, o, flat }: { t: number; b: Beats; o: number; flat: number
           <g opacity={enter(t, b.layer, 0.5)}>{layerM.flatMap((row, r) => row.map((c, k) => box(`w${r}${k}`, c, trace.weights, 0.45, 3)))}</g>
           <g opacity={enter(t, b.trained + 0.6, 0.5)}>{layerX.flatMap((row, r) => row.map((c, k) => box(`x${r}${k}`, c, trace.data, 0.45, 3)))}</g>
           <g opacity={attnO}>
-            {wCells.map((c, i) => box(`aw${i}`, c, trace.weights, 0.45))}
-            {xCells.map((c, i) => box(`ax${i}`, c, trace.data, 0.5))}
+            {wCells.map((c, i) => box(`aw${i}`, c, trace.weights, 0.45 - 0.2 * Math.sin(Math.PI * p)))}
+            {xCells.map((c, i) => box(`ax${i}`, c, trace.data, 0.5 * xHide))}
             {qCells.map((c, i) => box(`aq${i}`, c, trace.third, 0.55 * enter(t, b.qkv, 0.4)))}
           </g>
         </g>
       </Svg>
       <T x={24} y={17.5} size={2.8} weight={600} o={o * layerO}>
-        神经网络的线性层
+        神经网络里常见的一层
       </T>
       <T x={15} y={40.5} size={2.4} color={MUTED} o={o * enter(t, b.trained - 0.2, 0.4)}>
         训练出来的矩阵
@@ -871,7 +899,7 @@ function Cards({ t, b, o, flat }: { t: number; b: Beats; o: number; flat: number
         一整批输入
       </T>
       <T x={24} y={44} size={2.4} color={MUTED} o={o * enter(t, b.plusB - 0.1, 0.4)}>
-        再加上一串数
+        一般还要再加一串数
       </T>
       <T x={71} y={17.5} size={2.8} weight={600} o={o * attnO}>
         注意力：查询
@@ -879,26 +907,35 @@ function Cards({ t, b, o, flat }: { t: number; b: Beats; o: number; flat: number
       <T x={eqX} y={ay} size={2.6} o={o * attnO * enter(t, b.qkv, 0.4)}>
         =
       </T>
-      <T x={58.5} y={35.5} size={2.4} color={trace.weights} o={o * attnO * (1 - p)}>
-        矩阵
+      <T x={58.5} y={35.5} size={2.4} color={trace.weights} o={o * attnO * (1 - p)} className="tabular">
+        矩阵 3 × 6
       </T>
-      <T x={70} y={39.2} size={2.4} color={trace.data} o={o * attnO * (1 - p)}>
-        向量
+      <T x={69.5} y={39.2} size={2.4} color={trace.data} o={o * attnO * (1 - p)}>
+        向量，6 个数
       </T>
-      <T x={79} y={35.5} size={2.4} color={trace.third} o={o * attnO * (1 - p) * enter(t, b.qkv, 0.4)}>
-        查询
+      <T x={83} y={35.5} size={2.4} color={trace.third} o={o * attnO * (1 - p) * enter(t, b.qkv, 0.4)}>
+        查询，3 个数
+      </T>
+      <T x={58.5} y={35.5} size={2.4} color={trace.data} o={o * attnO * p} className="tabular">
+        向量 1 × 6
+      </T>
+      <T x={73} y={39.5} size={2.4} color={trace.weights} o={o * attnO * p} className="tabular">
+        矩阵 6 × 3
+      </T>
+      <T x={86.6} y={33.4} size={2.4} color={trace.third} o={o * attnO * p * enter(t, b.qkv, 0.4)} className="tabular">
+        查询 1 × 3
       </T>
       <T x={86.6} y={24.5} size={2.6} weight={600} o={o * attnO * p} className="tabular">
         q = xW<sup>Q</sup>
       </T>
-      <T x={71} y={43.3} size={2.4} color={MUTED} o={o * attnO * (1 - p)}>
+      <T x={71} y={43.3} size={2.4} color={MUTED} o={o * attnO * (1 - clamp01(2 * p))}>
         竖着写：矩阵在左，每一行和向量点积
       </T>
-      <T x={71} y={43.3} size={2.4} color={MUTED} o={o * attnO * p}>
+      <T x={71} y={43.3} size={2.4} color={MUTED} o={o * attnO * clamp01(2 * p - 1)}>
         横着写：矩阵在右，每一列和向量点积
       </T>
       <T x={71} y={50.5} size={2.8} weight={600} o={o * enter(t, b.flipTable, 0.4)}>
-        行列对调，算的还是同一件事
+        行列对调（转置），算的还是同一件事
       </T>
     </>
   )
@@ -924,6 +961,10 @@ function ChapterSix({ t, b }: Scene) {
       </T>
       <T x={58.6} y={27} size={2.6} anchor="start" o={card * enter(t, b.pickOne - 0.1, 0.4)}>
         挑一个点：逐行点积 <span style={{ opacity: enter(t, b.byCol - 0.1, 0.3) }}>= 按列相加？</span>
+      </T>
+      <T x={27} y={54} size={2.4} weight={600} o={card * enter(t, b.pickTwo - 0.1, 0.4)}>
+        先逆时针转 90°，再横着拉长
+        <span style={{ opacity: enter(t, b.swap2 - 0.1, 0.4), color: OTHER_C }}>；换个顺序：虚线</span>
       </T>
       <T x={55} y={36} size={2.8} anchor="start" weight={600} o={card * enter(t, b.lab2 - 0.2, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>

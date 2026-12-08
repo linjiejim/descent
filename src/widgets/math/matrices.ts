@@ -128,10 +128,12 @@ export const moveAll = (W: Mat, pts: Vec[]): Vec[] => {
 export const COL_RANGE = 2
 export const COL_STEP = 0.5
 export const snap = (v: number) => Math.max(-COL_RANGE, Math.min(COL_RANGE, Math.round(v / COL_STEP) * COL_STEP))
-/** The experiment opens on the prediction's matrix, so its answer is on screen as soon as it is revealed. */
-export const LAB1_START: TransformId = "shear"
+/** The experiment opens on the matrix the prediction starts from (nothing moves), so the answer is not on screen before the reader has made it. */
+export const LAB1_START: TransformId = "identity"
 /** The point whose arithmetic is shown first: the F's top-right corner, (1, 2). */
 export const LAB1_PICK = 4
+/** Every point of the experiment's picture stays inside ±FRAME_HALF: F's five points after any matrix the controls can set (|x|, |y| ≤ 6). */
+export const FRAME_HALF = 6.5
 
 export type Kind = "identity" | "zero" | "squash" | "flip" | "stretch" | "rotate" | "general"
 

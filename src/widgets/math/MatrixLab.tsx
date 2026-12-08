@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "jim-learn/kit/lib"
 import { Button, ControlField, Lab, LabControls, LabNote, LabStage, SliderField, Source, trace } from "@/lab"
 import { num, term, vec } from "./format"
-import { COL_RANGE, COL_STEP, E1, E2, F_POINTS, LAB1_PICK, LAB1_START, TRANSFORMS, byColumns, byRows, column, fromColumns, kindOf, moveAll, snap, type Mat, type TransformId, type Vec } from "./matrices"
+import { COL_RANGE, COL_STEP, E1, E2, FRAME_HALF, F_POINTS, LAB1_PICK, LAB1_START, TRANSFORMS, byColumns, byRows, column, fromColumns, kindOf, moveAll, snap, type Mat, type TransformId, type Vec } from "./matrices"
 import { headPath, planeOf, type PlaneFrame } from "./plane"
 import { StrokesOf, TransformedGrid, UnitCell } from "./matrix-plane"
 
@@ -24,7 +24,7 @@ export const C2 = trace.second
 export const F_C = trace.weights
 export const PICK_C = trace.third
 
-const FRAME: PlaneFrame = { x: [-3.5, 3.5], y: [-3.5, 3.5], unit: 40, pad: 6 }
+export const FRAME: PlaneFrame = { x: [-FRAME_HALF, FRAME_HALF], y: [-FRAME_HALF, FRAME_HALF], unit: 24, pad: 6 }
 const PRESETS: TransformId[] = ["identity", "stretch", "rotate", "shear", "flip", "squash"]
 const POINT_NAMES = ["①", "②", "③", "④", "⑤"]
 
@@ -41,9 +41,9 @@ export function note(W: Mat): { tone: "neutral" | "good" | "warn"; text: string 
     case "zero":
       return { tone: "warn", text: "两列都是 (0, 0)：每个点都落到原点。" }
     case "squash":
-      return { tone: "warn", text: `两列 ${vec(c1)}、${vec(c2)} 在同一条直线上：整个平面被压成这条线。不同的点会落到同一处，从结果没法还原。` }
+      return { tone: "warn", text: `两列 ${vec(c1)}、${vec(c2)} 在同一条过原点的直线上（有一列是 (0, 0) 也算）：整个平面被压成这条线。不同的点会落到同一处，从结果没法还原。` }
     case "flip":
-      return { tone: "neutral", text: "F 被翻了个面，像照镜子：原来从 (1, 0) 逆时针转到 (0, 1)，现在从第一列到第二列要顺时针转。" }
+      return { tone: "neutral", text: "F 的朝向反了：从第一列转到第二列，原来是逆时针，现在是顺时针（按转不到半圈的那个方向算）。边长和夹角也可能变。" }
     case "stretch":
       return { tone: "neutral", text: `只沿两个坐标轴伸缩：横着 × ${num(W[0][0])}，竖着 × ${num(W[1][1])}。方格变成长方形，线还是横平竖直。` }
     case "rotate": {
@@ -51,7 +51,7 @@ export function note(W: Mat): { tone: "neutral" | "good" | "warn"; text: string 
       const ang = Math.atan2(c1[1], c1[0])
       const how = Math.abs(Math.abs(ang) - Math.PI) < 1e-9 ? "转了 180°" : ang > 0 ? `逆时针转了 ${deg0(ang)}` : `顺时针转了 ${deg0(-ang)}`
       const turn = `两列一样长、互相垂直：F ${how}`
-      return { tone: "neutral", text: Math.abs(len - 1) < 1e-9 ? `${turn}，形状和大小都没变。` : `${turn}，形状没变，大小变成 ${len.toFixed(2)} 倍。` }
+      return { tone: "neutral", text: Math.abs(len - 1) < 1e-9 ? `${turn}，形状和大小都没变。` : `${turn}，形状没变，每条边的长度变成原来的 ${len.toFixed(2)} 倍。` }
     }
     default:
       return { tone: "neutral", text: "方格变成了平行四边形，F 跟着变形。网格线还是直的，原点还在原点。" }
@@ -155,15 +155,18 @@ function Picture({ W, pick, onPick, onDrag }: { W: Mat; pick: number; onPick: (i
         const n = Math.hypot(c[0], c[1])
         const ux = n === 0 ? (i === 0 ? 1 : 0) : c[0] / n
         const uy = n === 0 ? (i === 0 ? 0 : 1) : c[1] / n
+        // two columns that land together: their names step apart sideways, and the second handle is the small one on top
+        const together = Math.hypot(cols[0][0] - cols[1][0], cols[0][1] - cols[1][1]) < 0.75
+        const side = together ? (i === 0 ? -1 : 1) * 22 : 0
         return (
           <g key={i}>
-            <text x={p.sx(c[0]) + ux * 24} y={p.sy(c[1]) - uy * 24 + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill={color} stroke="var(--background)" strokeWidth={3} paintOrder="stroke">
+            <text x={p.sx(c[0]) + ux * 24 - uy * side} y={p.sy(c[1]) - uy * 24 + 4 - ux * side} textAnchor="middle" fontSize={12} fontWeight={600} fill={color} stroke="var(--background)" strokeWidth={3} paintOrder="stroke">
               {i === 0 ? "第一列" : "第二列"}
             </text>
             <circle
               cx={p.sx(c[0])}
               cy={p.sy(c[1])}
-              r={15}
+              r={together && i === 1 ? 8 : 15}
               fill={color}
               fillOpacity={0.12}
               stroke={color}
@@ -279,7 +282,7 @@ export function MatrixLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖两列的箭头尖，或者用下面的按钮和滑条。盯住两样：(1, 0) 和 (0, 1) 落在哪；挑一个点，两种算法的得数是不是一样。"
+      hint="拖两列的箭头尖，或者用下面的按钮和滑条。盯住两样：(1, 0) 和 (0, 1) 落在哪；点图上的圆点或表头的 ①–⑤ 挑一个点，两种算法的得数是不是一样。"
       onReset={() => {
         setW(TRANSFORMS[LAB1_START].W)
         setPick(LAB1_PICK)
@@ -287,7 +290,7 @@ export function MatrixLab() {
       actions={
         <Source
           kind="live"
-          detail={`矩阵由你来定（每个数从 −${COL_RANGE} 到 ${COL_RANGE}，一格 ${COL_STEP}）；F 的五个点是写在组件里的固定坐标。所有乘法都在你的浏览器里当场算：逐行点积用的是课程引擎的 matVec（矩阵的每一行和向量做一次点积，引擎里讲解用的单头注意力也用它），按列相加是另写的，不经过点积。`}
+          detail={`矩阵由你来定（每个数从 −${COL_RANGE} 到 ${COL_RANGE}，一格 ${COL_STEP}）；F 的五个点是固定坐标，和课文、片子取自 matrices.ts 里的同一份。所有乘法都在你的浏览器里当场算：逐行点积用的是课程引擎的 matVec（矩阵的每一行和向量做一次点积，引擎里讲解用的单头注意力也用它），按列相加是另写的，不经过点积。`}
         />
       }
     >
@@ -296,7 +299,7 @@ export function MatrixLab() {
           <div className="grid items-start gap-4 @[34rem]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
             <figure className="m-0 min-w-0">
               <Picture W={W} pick={pick} onPick={setPick} onDrag={setCol} />
-              <figcaption className="mt-1 text-caption text-muted-foreground">虚线是原来的 F，实线是乘以后的；淡色的斜格是原来的方格网变成的样子</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">虚线是原来的 F，实线是乘以后的；淡色的线是原来的方格网变成的样子</figcaption>
             </figure>
             <Workings W={W} pick={pick} onPick={setPick} />
           </div>

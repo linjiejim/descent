@@ -88,7 +88,7 @@ export function OrderLab() {
         setFirst(LAB2_START.first)
         setSecond(LAB2_START.second)
       }}
-      actions={<Source kind="live" detail="四种变换的矩阵和 F 的五个点写在组件里；两个矩阵相乘、矩阵乘 F，都在你的浏览器里当场算（逐列用引擎的 matVec）。两步分开走和合成一个矩阵一步走，落点在测试里逐点核对过。" />}
+      actions={<Source kind="live" detail="四种变换的矩阵和 F 的五个点是固定的输入，和课文、片子取自 matrices.ts 里的同一份；两个矩阵相乘、矩阵乘 F，都在你的浏览器里当场算（逐列用引擎的 matVec）。两步分开走和合成一个矩阵一步走，落点在测试里逐点核对过。" />}
     >
       <LabStage>
         <div className="@container flex flex-col gap-3">
@@ -100,7 +100,7 @@ export function OrderLab() {
           </figure>
           <div className="grid gap-3 text-small @[34rem]:grid-cols-2">
             <div>
-              <p className="m-0 text-caption text-muted-foreground">合成一个矩阵：后做的写在左边</p>
+              <p className="m-0 text-caption text-muted-foreground">合成一个矩阵：向量竖着写时，后做的写在左边</p>
               <p className="m-0 mt-1 flex flex-wrap items-center gap-1.5">
                 <MatrixView W={o.B} />
                 <span className="text-muted-foreground">×</span>

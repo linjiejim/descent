@@ -45,6 +45,8 @@ function values(): Record<string, string> {
     srCol2: vec(column(sr, 1)),
     rsCol1: vec(column(rs, 0)),
     rsCol2: vec(column(rs, 1)),
+    srCorner: vec(byRows(sr, pick)),
+    rsCorner: vec(byRows(rs, pick)),
   }
   return cache
 }

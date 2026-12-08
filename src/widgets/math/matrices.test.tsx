@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { matVec, rng } from "@/engine"
 import { formulaTex, matValue } from "./MatNumbers"
-import { MatrixLab, note as matrixNote, workings } from "./MatrixLab"
+import { FRAME as PICTURE_FRAME, MatrixLab, note as matrixNote, workings } from "./MatrixLab"
 import { FRAME as ORDER_FRAME, OrderLab, note as orderNote, orders } from "./OrderLab"
 import {
   COL_RANGE,
@@ -75,7 +75,7 @@ describe("the text's numbers", () => {
       }
     expect(byRows(shear, [0, 0])).toEqual([0, 0]) // not a shift: the origin stays
     expect(det2(shear)).toBe(1) // each square becomes a parallelogram of the same area
-    expect(LAB1_START).toBe("shear")
+    expect(LAB1_START).toBe("identity") // the reader has not been shown the answer before betting
     expect(F_POINTS[LAB1_PICK]).toEqual([1, 2])
     expect(matValue("pick")).toBe("(1, 2)")
     expect(matValue("pickWork")).toBe("1 × (1, 0) + 2 × (1, 1) = (3, 2)")
@@ -101,6 +101,8 @@ describe("the text's numbers", () => {
   it("turn then stretch is (0, 1), (−2, 0); stretch then turn is (0, 2), (−1, 0)", () => {
     expect(matValue("srCol1")).toBe("(0, 1)")
     expect(matValue("srCol2")).toBe("(−2, 0)")
+    expect(matValue("srCorner")).toBe("(−4, 1)")
+    expect(matValue("rsCorner")).toBe("(−2, 2)")
     expect(matValue("rsCol1")).toBe("(0, 2)")
     expect(matValue("rsCol2")).toBe("(−1, 0)")
     expect(compose(STRETCH, ROTATE)).toEqual([
@@ -198,6 +200,17 @@ describe("the rules the lesson states", () => {
   })
 })
 
+describe("the first experiment's picture", () => {
+  it("keeps the F and its moved copy in view for every matrix the controls can set", () => {
+    const vals = Array.from({ length: 9 }, (_, k) => -2 + 0.5 * k)
+    for (const a of vals) for (const b of vals) for (const c of vals) for (const d of vals)
+      for (const p of moveAll([[a, b], [c, d]], F_POINTS)) {
+        expect(Math.abs(p[0])).toBeLessThanOrEqual(PICTURE_FRAME.x[1])
+        expect(Math.abs(p[1])).toBeLessThanOrEqual(PICTURE_FRAME.y[1])
+      }
+  })
+})
+
 describe("the experiments' notes", () => {
   it("name what each preset does", () => {
     expect(kindOf(TRANSFORMS.identity.W)).toBe("identity")
@@ -210,6 +223,8 @@ describe("the experiments' notes", () => {
     expect(matrixNote([[-1, 0], [0, -1]]).text).toContain("转了 180°")
     expect(kindOf([[-2, 0], [0, -1]])).toBe("general") // both axes flipped and scaled unevenly: not a plain stretch
     expect(matrixNote(TRANSFORMS.rotate.W).text).toContain("形状和大小都没变")
+    expect(matrixNote(fromColumns([[1, 1], [-1, 1]])).text).toContain("1.41 倍")
+    expect(matrixNote(TRANSFORMS.flip.W).text).toContain("朝向反了")
     expect(matrixNote(TRANSFORMS.shear.W).text).toContain("平行四边形")
     expect(matrixNote(TRANSFORMS.stretch.W).text).toContain("横着 × 2")
     expect(matrixNote(fromColumns([[0, 0], [0, 0]])).text).toContain("原点")
@@ -240,6 +255,10 @@ describe("the experiments' notes", () => {
           expect(p[1]).toBeLessThanOrEqual(ORDER_FRAME.y[1])
         }
       }
+    // 6 of the 16 ordered choices commute: the same step twice (4), and stretch + flip in either order (2)
+    const commuting = STEP_IDS.flatMap((x) => STEP_IDS.map((y) => [x, y] as const)).filter(([x, y]) => orders(x, y).same)
+    expect(commuting).toHaveLength(6)
+    expect(commuting.filter(([x, y]) => x !== y).map(([x, y]) => [x, y].sort().join("+"))).toEqual(["flip+stretch", "flip+stretch"])
     expect(orderNote("rotate", "stretch")).toContain("(0, 1)")
     expect(orderNote("rotate", "stretch")).toContain("(0, 2)")
   })
@@ -251,6 +270,8 @@ describe("the experiments render and survive their controls", () => {
 
   it("拖两列，看平面怎么变: every preset, every slider to both ends, every point picked", () => {
     const { container } = render(<MatrixLab />)
+    expect(container.textContent).toContain("1 × (1, 0) + 2 × (0, 1) = (1, 2)")
+    fireEvent.click(screen.getByRole("button", { name: "剪切" }))
     expect(container.textContent).toContain("1 × (1, 0) + 2 × (1, 1) = (3, 2)")
     for (const id of ["不动", "横着拉长", "转 90°", "剪切", "上下翻转", "压成一条线"]) {
       fireEvent.click(screen.getByRole("button", { name: id }))
