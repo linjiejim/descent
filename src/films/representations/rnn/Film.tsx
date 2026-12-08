@@ -1,6 +1,6 @@
 import * as React from "react"
 import { trace } from "@/lab/colors"
-import { CHARS, FAR, N_EMBED, N_HIDDEN, NEAR, PARAMS, SEQ_LEN, analyze, fRemain, netAt, read, step, wordVector, type Analysis } from "@/widgets/representations/rnn"
+import { CHARS, FAR, N_EMBED, N_HIDDEN, PARAMS, SEQ_LEN, analyze, fRemain, netAt, read, step, wordVector, type Analysis } from "@/widgets/representations/rnn"
 import { fTick } from "@/widgets/representations/RnnMemoryLab"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, clamp01, easeInOut, enter, lerp, pulse, spring, type LessonFilmDef, type StageProps } from "../../kit"
@@ -24,19 +24,19 @@ import timing from "./timing.json"
  *   (Term), 40 layers, all with the same W and U (the copies are tied together) → 误差 starts at the right end and an
  *   arrow runs back along the row to the left.
  * (Revision: chapter 3's first copy is the chapter-2 cell kept on screen; chapter 4's arrow starts at the 31st character
- *  and runs left; the g shown on the circle changes before the narration names it and goes back to 0.6 for 痕迹; the
+ *  and runs left; the g shown on the circle changes before the narration names it and goes back to 0.9 for 痕迹; the
  *  swapped character's change runs right in the trace's colour; chapter 6 draws the lab's two charts side by side.)
  * 4 梯度消失和爆炸      carried by that arrow, which stays while the row of copies turns into the 40-column state
- *   strip (the real one, for the g on screen): 第一个字 and 隔 30 步 are marked → each step back is × W → g: a circle of
- *   16 arrows grown by the same factor in every direction (dashed: g = 1) → 0.6: the circle shrinks, the curve of
- *   回传 for g = 0.6 draws on the log chart and 隔 10 步 reads 0.29% → 梯度消失 (Term) → 2: the circle grows, the strip
- *   changes, the curve for g = 2 climbs, 隔 30 步 reads 52 倍 → 梯度爆炸 (Term) → 痕迹 (the first character swapped) for
- *   g = 0.6, dashed → 没训练过的小网络.
- * 5 补救：门和裁剪       the chart gives way to two panels: 门 (bars of the g = 0.6 signal shrinking on the usual path,
- *   bars of the same height inside an original LSTM cell, a gate at each end: 示意) → LSTM (1997 paper) → 梯度裁剪: a gradient over the threshold
+ *   strip (the real one, for the g on screen): 第一个字 and 隔 30 步 are marked → each step back is × W (then × the slope of the squash) → g: a circle of
+ *   16 arrows grown by the same factor in every direction (dashed: g = 1) → 0.9: the circle shrinks, the curve of
+ *   回传 for g = 0.9 draws on the log chart and 隔 30 步 reads 0.12% → 梯度消失 (Term) → 1.5: the circle grows, the strip
+ *   changes, the curve for g = 1.5 climbs, 隔 39 步 reads 3.24 倍 → 梯度爆炸 (Term) → 痕迹 (the first character swapped) for
+ *   g = 0.9, dashed → 没训练过的小网络.
+ * 5 补救：门和裁剪       the chart gives way to two panels: 门 (bars of the g = 0.9 signal shrinking on the usual path,
+ *   the gates at each end, then — when the narration names the weight-1 path — bars of the same height inside an original LSTM cell: 示意) → LSTM (1997 paper) → 梯度裁剪: a gradient over the threshold
  *   cut back to it (示意), 只对付爆炸.
  * 6 接下来动手做什么     a chapter change (fade): the experiment's title, the two poems, 先押, the two curves (痕迹,
- *   回传信号; g = 0.7), the three goals, then 40 characters → 16 numbers and 下一节.
+ *   回传信号; g = 0.9), the three goals, then 40 characters → 16 numbers and 下一节.
  *
  * Every number comes from @/widgets/representations/rnn; film.test.ts checks the ones the narration says. Times
  * come only from beats (b.*).
@@ -57,9 +57,13 @@ const KEPT = trace.data
 // ── the model: everything below is computed ─────────────────────────────────
 const G_READ = 1
 const A_READ = analyze(G_READ)
-const A_SMALL = analyze(0.6)
-const A_BIG = analyze(2)
-const A_CARD = analyze(0.7)
+// The g the film names pass none of the lab's first two goals (vanish needs g <= 0.81, explode needs g >= 1.55).
+const G_SMALL = 0.9
+const G_BIG = 1.5
+const A_SMALL = analyze(G_SMALL)
+const A_BIG = analyze(G_BIG)
+/** The last of the 40 characters: the far end of the chart. */
+const END = SEQ_LEN - 1
 const POEM1 = CHARS.slice(0, 20)
 /** The one step chapter 2 draws: reading 月 (the fourth character) after 看. */
 const DEMO_T = 3
@@ -74,11 +78,11 @@ export const FILM_NUMBERS = {
   paramsW: N_HIDDEN * N_HIDDEN,
   paramsU: N_HIDDEN * N_EMBED,
   len: SEQ_LEN,
-  small: { g: 0.6, near: fRemain(A_SMALL.grad[NEAR]), nearValue: A_SMALL.grad[NEAR] },
-  big: { g: 2, far: fRemain(A_BIG.grad[FAR]), farValue: A_BIG.grad[FAR] },
+  small: { g: G_SMALL, far: fRemain(A_SMALL.grad[FAR]), farValue: A_SMALL.grad[FAR] },
+  big: { g: G_BIG, far: fRemain(A_BIG.grad[END]), farValue: A_BIG.grad[END] },
   demo: { char: CHARS[DEMO_T], old: OLD, now: NEW, shown: A_READ.states[DEMO_T] },
   strip: A_READ.states.slice(0, 20),
-  trace06: A_SMALL.kept,
+  trace09: A_SMALL.kept,
 }
 
 // ── time helpers ─────────────────────────────────────────────────────────────
@@ -436,7 +440,7 @@ function ChapterThree({ t, b }: StageProps) {
         {SEQ_LEN} 层
       </T>
       <T x={50} y={COPY_Y1 + 13.6} size={2.6} weight={600} color={WEIGHT} o={o * tied}>
-        每层（每个字）的权重都相同
+        每份（每个字）的权重都相同
       </T>
       <T x={LAST_X + 4} y={COPY_Y1 + 15.6} size={2.6} weight={600} color={BACK} anchor="end" o={o * enter(t, b.errorStart, 0.4)}>
         只看末步的损失
@@ -495,18 +499,18 @@ function ChapterFour({ t, b, still }: StageProps) {
   const o = enter(t, b.ask - 0.3, 0.7) * (1 - enter(t, b.gate - 0.2, 0.5))
   if (o <= 0.002) return null
   // Change the circle and the state strip together, before drawing the next curve.
-  const toSmall = move(t, b.g06 - 1.3, 0.9, still)
-  const toBig = move(t, b.g2 - 1.3, 1.0, still)
+  const toSmall = move(t, b.gSmall - 1.3, 0.9, still)
+  const toBig = move(t, b.gBig - 1.3, 1.0, still)
   const backTo06 = move(t, b.swap - 0.9, 0.9, still)
-  const g = lerp(lerp(lerp(1, 0.6, toSmall), 2, toBig), 0.6, backTo06)
+  const g = lerp(lerp(lerp(1, G_SMALL, toSmall), G_BIG, toBig), G_SMALL, backTo06)
   const stripSmall = Math.max(toSmall * (1 - toBig), backTo06)
   const stripBig = toBig * (1 - backTo06)
   const stripBase = 1 - toSmall
-  // the curve for 0.6 reaches d = 10 at 「隔十步」 and the end a few seconds later; the one for 2 reaches 30 at 「五十二倍」
-  const dSmall = lerp(0, NEAR, clamp01((t - b.g06) / (b.ten - b.g06))) + lerp(0, SEQ_LEN - 1 - NEAR, clamp01((t - b.pct) / 3.5))
-  const dBig = lerp(0, FAR, clamp01((t - b.g2) / (b.fifty2 - b.g2 + 0.3))) + lerp(0, SEQ_LEN - 1 - FAR, clamp01((t - b.fifty2 - 0.6) / 2.2))
-  const smallO = enter(t, b.g06, 0.4) * (1 - 0.65 * enter(t, b.g2, 0.5) * (1 - backTo06))
-  const bigO = enter(t, b.g2, 0.4) * (1 - 0.7 * enter(t, b.swap, 0.5))
+  // the curve for g = 0.9 reaches d = 30 at 「隔三十步」 and the end a few seconds later; the one for g = 1.5 reaches 39 at 「三倍多」
+  const dSmall = lerp(0, FAR, clamp01((t - b.gSmall) / (b.farSmall - b.gSmall))) + lerp(0, END - FAR, clamp01((t - b.pct) / 2.2))
+  const dBig = lerp(0, END, clamp01((t - b.gBig) / (b.bigFar - b.gBig + 0.3)))
+  const smallO = enter(t, b.gSmall, 0.4) * (1 - 0.65 * enter(t, b.gBig, 0.5) * (1 - backTo06))
+  const bigO = enter(t, b.gBig, 0.4) * (1 - 0.7 * enter(t, b.swap, 0.5))
   const kept = enter(t, b.swap, 0.4)
   const dKept = clamp01((t - b.swap) / 3.2) * (SEQ_LEN - 1)
   const chartO = enter(t, b.gdef - 0.2, 0.6)
@@ -546,9 +550,9 @@ function ChapterFour({ t, b, still }: StageProps) {
           <path d={curveD(A_SMALL.grad, dSmall)} stroke={BACK} strokeWidth={0.55} fill="none" strokeLinejoin="round" opacity={smallO} />
           <path d={curveD(A_BIG.grad, dBig)} stroke={BACK} strokeWidth={0.55} fill="none" strokeLinejoin="round" opacity={bigO} />
           <path d={curveD(A_SMALL.kept, dKept)} stroke={KEPT} strokeWidth={0.5} fill="none" strokeDasharray="1.2 0.8" strokeLinejoin="round" opacity={kept} />
-          {/* 隔十步: a point on the 0.6 curve; 隔三十步: one on the 2 curve */}
-          <circle cx={chX(NEAR)} cy={chY(A_SMALL.grad[NEAR])} r={0.9 + 0.5 * pulse(t, b.pct, 1.2)} fill={BACK} opacity={enter(t, b.ten + 0.6, 0.3) * smallO} />
-          <circle cx={chX(FAR)} cy={chY(A_BIG.grad[FAR])} r={0.9 + 0.5 * pulse(t, b.fifty2, 1.2)} fill={BACK} opacity={enter(t, b.fifty2 - 0.1, 0.3) * bigO} />
+          {/* 隔三十步: a point on the g = 0.9 curve; 三倍多: the end of the g = 1.5 curve (隔 39 步) */}
+          <circle cx={chX(FAR)} cy={chY(A_SMALL.grad[FAR])} r={0.9 + 0.5 * pulse(t, b.pct, 1.2)} fill={BACK} opacity={enter(t, b.farSmall + 0.6, 0.3) * smallO} />
+          <circle cx={chX(END)} cy={chY(A_BIG.grad[END])} r={0.9 + 0.5 * pulse(t, b.bigFar, 1.2)} fill={BACK} opacity={enter(t, b.bigFar - 0.1, 0.3) * bigO} />
         </g>
         {/* g: a circle grown by the same factor in every direction (dashed: g = 1) */}
         <g opacity={o * enter(t, b.gdef - 0.3, 0.6)}>
@@ -573,7 +577,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         隔 30 步 = 连乘 30 个变化率
       </T>
       <T x={63} y={25.2} size={2.4} weight={600} color={BACK} o={o * enter(t, b.sigWord - 1.2, 0.4)}>
-        变化率 = W 再加压缩的缩小；连乘的倍数叫回传信号
+        变化率 = 先乘 W，再逐格乘斜率；连乘的倍数叫回传信号
       </T>
       <T x={25} y={25.2} size={2.6} weight={600} color={FG} o={o * enter(t, b.remain, 0.4) * (1 - eMult)}>
         还剩多少？
@@ -615,32 +619,32 @@ function ChapterFour({ t, b, still }: StageProps) {
         低于 10⁻⁶ 或高于 10³ 的值，画在图的底边或顶边
       </T>
       {/* the readings */}
-      <T x={chX(NEAR) + 1.4} y={chY(A_SMALL.grad[NEAR]) - 2.6} size={3} weight={600} color={BACK} anchor="start" o={o * enter(t, b.pct, 0.4) * smallO * (1 - kept)} className="tabular">
-        {fRemain(A_SMALL.grad[NEAR])}
+      <T x={chX(FAR) + 1.4} y={chY(A_SMALL.grad[FAR]) - 2.6} size={3} weight={600} color={BACK} anchor="start" o={o * enter(t, b.pct, 0.4) * smallO * (1 - kept)} className="tabular">
+        {fRemain(A_SMALL.grad[FAR])}
       </T>
-      <T x={chX(FAR) - 1.4} y={chY(A_BIG.grad[FAR]) + 3.2} size={3} weight={600} color={BACK} anchor="end" o={o * during(t, b.fifty2, b.swap - 0.4, 0.4, 0.4)} className="tabular">
-        {fRemain(A_BIG.grad[FAR])}
+      <T x={chX(END) - 1.4} y={chY(A_BIG.grad[END]) - 3.2} size={3} weight={600} color={BACK} anchor="end" o={o * during(t, b.bigFar, b.swap - 0.4, 0.4, 0.4)} className="tabular">
+        {fRemain(A_BIG.grad[END])}
       </T>
-      <T x={chX(NEAR) + 1.4} y={chY(A_SMALL.grad[NEAR]) + 2.8} size={2.4} color={MUTED} anchor="start" o={o * enter(t, b.ten, 0.4) * smallO * (1 - kept)}>
-        隔 10 步
+      <T x={chX(FAR) + 1.4} y={chY(A_SMALL.grad[FAR]) + 2.8} size={2.4} color={MUTED} anchor="start" o={o * enter(t, b.farSmall, 0.4) * smallO * (1 - kept)}>
+        隔 30 步
       </T>
-      <T x={chX(4)} y={chY(1e-5)} size={2.4} color={BACK} weight={600} anchor="start" o={o * enter(t, b.small, 0.4) * smallO}>
-        g = 0.6
+      <T x={chX(12)} y={chY(10 ** -2.6)} size={2.4} color={BACK} weight={600} anchor="start" o={o * enter(t, b.small, 0.4) * smallO}>
+        g = 0.9
       </T>
-      <T x={chX(2)} y={chY(10 ** 1.3)} size={2.4} color={BACK} weight={600} anchor="start" o={o * enter(t, b.g2, 0.4) * bigO}>
-        g = 2
+      <T x={chX(2)} y={chY(10 ** 0.9)} size={2.4} color={BACK} weight={600} anchor="start" o={o * enter(t, b.gBig, 0.4) * bigO}>
+        g = 1.5
       </T>
-      <T x={chX(15)} y={chY(10 ** -0.9)} size={2.4} anchor="start" color={KEPT} weight={600} o={o * kept}>
-        痕迹（g = 0.6）
+      <T x={chX(2)} y={chY(10 ** -4.0)} size={2.4} anchor="start" color={KEPT} weight={600} o={o * kept}>
+        痕迹（g = 0.9）
       </T>
-      <T x={chX(15)} y={chY(10 ** -0.9) + 2.8} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.diff, 0.4)}>
+      <T x={chX(2)} y={chY(10 ** -4.0) + 2.8} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.diff, 0.4)}>
         第一个字换掉后，状态的差别
       </T>
-      <T x={chX(33)} y={chY(10 ** -4.8)} size={2.8} weight={600} color={FG} o={o * enter(t, b.gone, 0.4)}>
+      <T x={chX(33)} y={chY(10 ** -1.4)} size={2.8} weight={600} color={FG} o={o * enter(t, b.gone, 0.4)}>
         隔得远，看不出来
       </T>
-      <Term x={chX(28)} y={chY(10 ** -2.2)} word="梯度消失" size={3.6} color={FG} o={o * during(t, b.vanishWord, b.big + 0.2, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.vanishWord))} />
-      <Term x={chX(30)} y={chY(10 ** -2.4)} word="梯度爆炸" size={3.6} color={FG} o={o * during(t, b.explodeWord, b.swap + 0.3, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.explodeWord))} />
+      <Term x={chX(17)} y={chY(10 ** -4.4)} word="梯度消失" size={3.6} color={FG} o={o * during(t, b.vanishWord, b.big + 0.2, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.vanishWord))} />
+      <Term x={chX(17)} y={chY(10 ** -4.4)} word="梯度爆炸" size={3.6} color={FG} o={o * during(t, b.explodeWord, b.swap - 0.3, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.explodeWord))} />
     </>
   )
 }
@@ -664,7 +668,8 @@ function ChapterFive({ t, b }: StageProps) {
   const usual = [0, 1, 2, 3, 4, 5, 6].map((d) => A_SMALL.grad[d])
   const viaGate = usual.map(() => 1)
   const eUsual = enter(t, b.gate + 0.2, 0.5)
-  const eGate = enter(t, b.openClose - 0.6, 0.6)
+  const eGate = enter(t, b.constant - 0.6, 0.6) // the equal bars: only once the narration names the weight-1 path
+  const eGateCircles = enter(t, b.openClose - 0.6, 0.6)
   const eClip = enter(t, b.clip + 0.3, 0.6)
   const cut = easeInOut((t - (b.clipWord - 1.6)) / 1.0)
   const THR_Y = 31
@@ -679,7 +684,7 @@ function ChapterFive({ t, b }: StageProps) {
           {/* the path through a gate: the same height all the way */}
           <Bars x0={8} y1={40} vals={viaGate} w={3.6} h={7.5} color={BACK} o={eGate} dx={5.6} />
           <path d="M7 40.3H46" stroke={MUTED} strokeWidth={0.2} opacity={eGate} />
-          <g opacity={eGate}>
+          <g opacity={eGateCircles}>
             {[4.6, 48.6].map((gx) => (
               <g key={gx}>
                 <circle cx={gx} cy={36.5} r={1.5} fill="var(--background)" stroke={WEIGHT} strokeWidth={0.35} />
@@ -701,10 +706,10 @@ function ChapterFive({ t, b }: StageProps) {
       </Svg>
       <Term x={25} y={9.4} word="门" gloss="用乘法做的开关" size={4.2} o={o * enter(t, b.gateWord, 0.4)} scale={lerp(1.15, 1, spring(t, b.gateWord))} />
       <T x={8} y={30.4} size={2.4} anchor="start" color={MUTED} o={o * eUsual}>
-        普通的一步一步：g = 0.6 时的回传信号
+        普通的一步一步：g = 0.9 时的回传信号
       </T>
       <T x={8} y={43.6} size={2.4} anchor="start" color={MUTED} o={o * eGate}>
-        原始 LSTM 单元内，两端是门（示意）
+        单元内权重为 1 的通路，两端是门（示意）
       </T>
       <T x={8} y={48.6} size={2.8} anchor="start" weight={600} color={WEIGHT} o={o * enter(t, b.lstmWord - 0.2, 0.5)} className="tabular">
         长短期记忆（LSTM）· 1997
@@ -758,7 +763,7 @@ function ChapterSix({ t, b }: StageProps) {
               {[-4, -2, 0, 2].map((e) => (
                 <path key={e} d={`M${p.x0} ${f(pdY(Math.pow(10, e)))}H${p.x1}`} stroke={e === 0 ? FAINT : "var(--border)"} strokeWidth={e === 0 ? 0.22 : 0.14} strokeDasharray={e === 0 ? "0.8 0.8" : undefined} />
               ))}
-              <path d={panelCurve(p, i === 0 ? A_CARD.kept : A_CARD.grad)} stroke={p.color} strokeWidth={0.5} fill="none" opacity={enter(t, i === 0 ? b.traceWord : b.backSignal, 0.4)} />
+              <path d={panelCurve(p, i === 0 ? A_SMALL.kept : A_SMALL.grad)} stroke={p.color} strokeWidth={0.5} fill="none" opacity={enter(t, i === 0 ? b.traceWord : b.backSignal, 0.4)} />
             </g>
           ))}
         </g>
@@ -809,7 +814,7 @@ function ChapterSix({ t, b }: StageProps) {
         </React.Fragment>
       ))}
       <T x={76} y={PANEL_Y.y1 + 3.4} size={2.4} color={MUTED} o={o * enter(t, b.watch, 0.4) * (1 - fin)}>
-        隔了几步（g = 0.7，低于 10⁻⁶ 贴底）
+        隔了几步（g = 0.9）
       </T>
       <T x={79} y={36} size={2.6} weight={600} color={FG} o={o * finalState} anchor="start">
         {SEQ_LEN} 个字
