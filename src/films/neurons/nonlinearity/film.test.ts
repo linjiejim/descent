@@ -67,7 +67,7 @@ describe("为什么要非线性 film: the numbers on screen are the lesson's", (
     expect(FILM_NUMBERS.rightAt(filmStepAt(b.enclosed, b))).toBeLessThan(RING.n)
     expect(filmStepAt(b.all + 2, b)).toBe(RING_TRAIN.steps)
     expect(FILM_NUMBERS.rightAt(RING_TRAIN.steps)).toBe(RING.n)
-    expect(line("grow").caption).toContain(`${RING.n} 个点全分对`)
+    expect(line("done").caption).toContain(`${RING.n} 个训练点，全分对`)
     // the snapshots are the same run as the experiment's
     const end = ringSnapshots("relu", 3, [RING_TRAIN.steps])[0].layers
     expect(end).toEqual(trainedRing("relu", 3).affines())

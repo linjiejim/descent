@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, Segmented, SliderField, Source, trace, useFrame } from "@/lab"
 import { INNER_C, LINE_C, OUTER_C, RingPicture } from "./RingPicture"
-import { GATE_LABEL, RING, RING_CLASSES, RING_TRAIN, RingRun, allRight, f2, lossText, mergedLine, outOf, type Gate } from "./nonlinearity"
+import { GATE_LABEL, RING, RING_CLASSES, RING_TRAIN, RingRun, allRight, f2, f4, lossText, mergedLine, outOf, type Gate } from "./nonlinearity"
 
 /*
  * 「圆环分得开吗」: the engine's ring (a disc inside a ring, 100 points each), a network of 2 to 4 linear layers eight
@@ -40,12 +40,12 @@ export function ringNote(s: RingState): { tone: "neutral" | "good" | "warn"; tex
   if (s.gate === "none")
     return {
       tone: "warn",
-      text: `不加门：${s.nLayers} 层线性层合起来就是一层，边界是一条直线；虚线是把它们乘起来的那一层画的，和网络的边界重合。训练 ${RING_TRAIN.steps} 步，交叉熵停在 ${lossText(s.loss)}，分对 ${outOf(s.right)}。`,
+      text: `不加门：${s.nLayers} 层线性层合起来就是一层，边界是一条直线；虚线是把它们乘起来的那一层（按不加门算）画的，和网络的边界重合。训练 ${RING_TRAIN.steps} 步后，交叉熵显示为 ${lossText(s.loss)}，分对 ${outOf(s.right)} 个训练点。`,
     }
-  const when = s.all ? `第 ${s.all.first} 步${s.all.stayed ? "起" : "第一次"}全部分对` : `分对 ${outOf(s.right)}`
+  const when = s.all ? (s.all.stayed ? `训练点从第 ${s.all.first} 步起全部分对，到第 ${RING_TRAIN.steps} 步仍全对` : `训练点第 ${s.all.first} 步第一次全部分对，后来又有分错的`) : `分对 ${outOf(s.right)} 个训练点`
   return {
     tone: s.right === RING.n ? "good" : "neutral",
-    text: `层与层之间加了 ${GATE_LABEL[s.gate]}：边界弯了过来，把${RING_CLASSES[1]}围住，${when}。${RING_TRAIN.steps} 步后交叉熵 ${lossText(s.loss)}。`,
+    text: `层与层之间加了 ${GATE_LABEL[s.gate]}：这一次训练到最后，边界${s.right === RING.n ? `把${RING_CLASSES[1]}围在里面` : "已经弯了"}，${when}。${RING_TRAIN.steps} 步后交叉熵 ${lossText(s.loss)}。`,
   }
 }
 
@@ -76,7 +76,7 @@ export function RingGateLab() {
   return (
     <Lab
       title={RING_TITLE}
-      hint={`${RING_CLASSES[1]}和${RING_CLASSES[0]}各 100 个点。换门、换层数，看训练出来的边界，和 200 个点里分对了几个。`}
+      hint={`${RING_CLASSES[1]}和${RING_CLASSES[0]}各 100 个点。换门、换层数，看训练出来的边界，和 200 个训练点里分对了几个。线性层数是做乘加的层，每层 ${RING_TRAIN.width} 个数，门放在层与层之间：3 层就是 2 道门。`}
       onReset={() => {
         setGate("none")
         setNLayers(RING_TRAIN.layers.start)
@@ -95,16 +95,17 @@ export function RingGateLab() {
             <figure className="m-0 min-w-0">
               <RingPicture layers={layers} gate={gate} wrong={wrong} line={line} cells={run.done ? undefined : 36} label={`${nLayers} 层线性层，门：${GATE_LABEL[gate]}，第 ${s.step} 步，分对 ${outOf(s.right)}`} />
               <figcaption className="mt-1 flex flex-wrap gap-x-3 text-caption text-muted-foreground">
-                <span style={{ color: INNER_C }}>● {RING_CLASSES[1]}</span>
-                <span style={{ color: OUTER_C }}>● {RING_CLASSES[0]}</span>
-                <span>实线：网络的边界</span>
-                {line && <span style={{ color: LINE_C }}>虚线：合成的一层</span>}
-                <span>红圈：分错的点</span>
+                <span style={{ color: INNER_C }}>● 点：{RING_CLASSES[1]}（真实的类）</span>
+                <span style={{ color: OUTER_C }}>● 点：{RING_CLASSES[0]}（真实的类）</span>
+                <span>浅色底：网络判成的类</span>
+                <span>实线：网络判的两类换边的地方</span>
+                {line && <span style={{ color: LINE_C }}>虚线：按不加门算</span>}
+                <span>红圈：判错的点</span>
               </figcaption>
             </figure>
             <Plot
               x={{ min: 0, max: RING_TRAIN.steps, label: "步数" }}
-              y={{ min: 0, max: 0.8, label: "交叉熵" }}
+              y={{ min: 0, max: 0.8, label: "交叉熵（越低越好）" }}
               series={[{ points: lossPoints.length > 1 ? lossPoints : [[0, s.loss], [0.001, s.loss]], label: "交叉熵", color: LOSS_C, width: 2 }]}
               height={200}
               ariaLabel="交叉熵随训练步数的变化"
@@ -124,10 +125,10 @@ export function RingGateLab() {
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="分对" value={outOf(s.right)} />
+        <Readout label="分对（训练点）" value={outOf(s.right)} />
         <Readout label="交叉熵" value={lossText(s.loss)} color={LOSS_C} />
         <Readout label="步数" value={`${s.step} / ${RING_TRAIN.steps}`} />
-        <Readout label="合成的一层" value={line ? `${f2(line.w[0])}x₁ ${line.w[1] < 0 ? "−" : "+"} ${f2(Math.abs(line.w[1]))}x₂ ${line.c < 0 ? "−" : "+"} ${f2(Math.abs(line.c))}` : "有门，合不成"} color={LINE_C} sub={line ? "两类分数之差，等于 0 处是虚线" : undefined} />
+        <Readout label="虚线：按不加门算" value={line ? `${f2(line.w[0])}x₁ ${line.w[1] < 0 ? "−" : "+"} ${f2(Math.abs(line.w[1]))}x₂ ${line.c < 0 ? "−" : "+"} ${f4(Math.abs(line.c))}` : "有门时不画"} color={LINE_C} sub={line ? "两类分数之差（系数取近似），等于 0 处是虚线；画图用完整系数" : "有门时不显示这条对照线"} />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>
     </Lab>

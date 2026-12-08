@@ -10,7 +10,7 @@ import { STACK, f2, lineText, stackView, type StackView } from "./nonlinearity"
  */
 
 export const STACK_TITLE = "叠几层线性层"
-export const STACK_LABELS = { net: "一层一层算", merged: "合成的一层", skipped: "跳过 ReLU，只把矩阵乘起来", gate: "层与层之间加 ReLU", draw: "换一组权重" } as const
+export const STACK_LABELS = { net: "一层一层算", merged: "按不加门算", skipped: "按不加门算", gate: "层与层之间加 ReLU", draw: "换一组权重" } as const
 export const NET_C = trace.data
 export const MERGED_C = trace.weights
 
@@ -30,11 +30,11 @@ export function stackNote(v: StackView, nLayers: number, gate: boolean): { tone:
   if (!gate)
     return {
       tone: "neutral",
-      text: `不加门：${nLayers} 层线性层，实线和虚线处处重合（最大相差 ${gapText(v.maxGap)}）。整个网络就是「乘 ${f2(v.a)}，加 ${f2(v.c)}」：一条直线。`,
+      text: `不加门：${nLayers} 层线性层，实线和虚线处处重合（最大相差 ${gapText(v.maxGap)}）。整个网络约等于「乘 ${f2(v.a)}，加 ${f2(v.c)}」：一条直线（系数这里只写两位小数）。`,
     }
   return {
     tone: "warn",
-    text: `层与层之间加了 ReLU：实线在这一段里拐了 ${v.bends} 个弯，和虚线（跳过 ReLU、只把矩阵乘起来）最大相差 ${gapText(v.maxGap)}。拐了弯的线，写不成「乘几加几」，合不成一层了。`,
+    text: `层与层之间加了 ReLU：实线在这一段里拐了 ${v.bends} 个弯，和虚线（去掉 ReLU，保留乘矩阵和偏置，也就是按不加门算）最大相差 ${gapText(v.maxGap)}。拐了弯的线，写不成「乘几加几」；这一组权重，合不成一层。`,
   }
 }
 
@@ -65,7 +65,7 @@ export function LinearStackLab() {
   return (
     <Lab
       title={STACK_TITLE}
-      hint="一个数进，一个数出，中间每层 3 个数。改层数、开关 ReLU、换权重，盯住实线和虚线什么时候重合。"
+      hint="一个数进，一个数出，中间每层 3 个数；滑条数的是乘矩阵、加一串数的线性层，门不算一层。改层数、开关 ReLU、换权重，盯住实线和虚线什么时候重合。"
       onReset={() => {
         setNLayers(STACK.layers.start)
         setGate(false)
@@ -74,7 +74,7 @@ export function LinearStackLab() {
       actions={
         <Source
           kind="live"
-          detail={`每一层是一个矩阵加一串数，权重在 ±${STACK.weightRange}、偏置在 ±${STACK.biasRange} 之间，由带种子的随机数抽出。可换的 ${STACK.seeds.length} 组（种子 ${STACK.seeds.join("、")}）是从种子 1 往后挑的：叠 2 到 5 层时，不加门的直线斜率都不小于 0.25，加 ReLU 时在 −3 到 3 之间至少拐一个弯、高低差不小于 0.5，免得画出一条几乎平的线。实线一层一层算，虚线先把矩阵乘起来、偏置合起来再算，都在你的浏览器里当场算。`}
+          detail={`每一层是一个矩阵加一串数，权重在 ±${STACK.weightRange}、偏置在 ±${STACK.biasRange} 之间，由带种子的随机数抽出。可换的 ${STACK.seeds.length} 组（种子 ${STACK.seeds.join("、")}）是从种子 1 往后挑的：叠 2 到 5 层时，不加门的直线，斜率的绝对值都至少 0.25（向上或向下都行），加 ReLU 时在 −3 到 3 之间至少拐一个弯、高低差不小于 0.5，免得画出一条几乎平的线。实线一层一层算，虚线（按不加门算）先把矩阵乘起来、偏置合起来再算，图上的最大相差、拐了几个弯，按 1201 个采样点估，都在你的浏览器里当场算。`}
         />
       }
     >
@@ -99,7 +99,7 @@ export function LinearStackLab() {
               <div>
                 <p className="m-0 text-caption text-muted-foreground">{gate ? STACK_LABELS.skipped : STACK_LABELS.merged}</p>
                 <p className="tabular m-0 mt-0.5" style={{ color: MERGED_C }}>
-                  y = {lineText(v.a, v.c)}
+                  y ≈ {lineText(v.a, v.c)}
                 </p>
               </div>
             </div>
@@ -118,7 +118,7 @@ export function LinearStackLab() {
       <LabReadouts>
         <Readout label="两条线最大相差" value={gapText(v.maxGap)} />
         <Readout label="实线拐弯" value={`${v.bends} 处`} color={NET_C} />
-        <Readout label={gate ? STACK_LABELS.skipped : STACK_LABELS.merged} value={`乘 ${f2(v.a)} 加 ${f2(v.c)}`} color={MERGED_C} />
+        <Readout label={gate ? STACK_LABELS.skipped : STACK_LABELS.merged} value={`约 乘 ${f2(v.a)} 加 ${f2(v.c)}`} color={MERGED_C} />
       </LabReadouts>
       <LabNote tone={n.tone}>{n.text}</LabNote>
     </Lab>

@@ -126,7 +126,7 @@ export const STACK = {
   biasRange: 1,
   /**
    * The draws 「换一组权重」 steps through: seeds of rng, kept where every depth from 2 to 5 layers draws a curve
-   * that reads (scripts in the review notes: no gate, a slope of at least 0.25; with ReLU, at least one bend in −3…3
+   * that reads (scripts in the review notes: no gate, a slope of at least 0.25 in size, up or down; with ReLU, at least one bend in −3…3
    * and a rise of at least 0.5). The weights themselves are whatever the seed draws.
    */
   seeds: [1, 4, 6, 10, 25, 26] as number[],
@@ -433,6 +433,7 @@ export const fixed = (v: number, d: number) => {
 }
 export const f2 = (v: number) => fixed(v, 2)
 export const f3 = (v: number) => fixed(v, 3)
+export const f4 = (v: number) => fixed(v, 4)
 /** A cross-entropy as the page writes it: three decimals, and "< 0.001" rather than a 0.000 that reads as exactly 0. */
 export const lossText = (v: number) => (v < 0.0005 ? "< 0.001" : f3(v))
 /** A count out of the 200: "107 / 200". */

@@ -462,7 +462,7 @@ function ChapterOne({ t, b, still }: StageProps) {
         一层接一层：网络
       </T>
       <T x={48} y={50} size={3.4} weight={600} color={BAD_C} o={enter(t, b.remove + 0.2, 0.4) * fadeOut}>
-        拿掉门，只留加权求和？
+        拿掉门，只留加权求和、加偏置？
       </T>
     </>
   )
@@ -580,11 +580,11 @@ function ChapterTwo({ t, b, still }: StageProps) {
       </T>
 
       {/* the two layers as matrices, then W₂ × W₁ = W */}
-      <T x={MAT.l1} y={MAT.y - 10} size={3} color={L1_C} o={partsO}>
-        第一层
+      <T x={MAT.l1} y={MAT.y - 10} size={2.6} color={L1_C} o={partsO}>
+        第一层：矩阵 × 输入 + 偏置
       </T>
-      <T x={MAT.l2} y={MAT.y - 10} size={3} color={L2_C} o={partsO}>
-        第二层
+      <T x={MAT.l2} y={MAT.y - 10} size={2.6} color={L2_C} o={partsO}>
+        第二层：矩阵 × 输入 + 偏置
       </T>
       {/* they swap sides on arcs, one over and one under, so they never cross each other */}
       <MatrixGlyph x={W1X} y={MAT.y + apart} m={FILM_PAIR[0].W} o={matO} color={L1_C} size={MAT.size} col={MAT.col} />
@@ -609,16 +609,16 @@ function ChapterTwo({ t, b, still }: StageProps) {
       </T>
       <MatrixGlyph x={MAT.w} y={MAT.y} m={FILM_PAIR_MERGED.W} o={prodO} color={MERGED_C} size={MAT.size} col={MAT.col} />
       <T x={MAT.w2} y={MAT.y + 9.6} size={2.6} color={L2_C} o={matO * clamp01((slide - 0.92) / 0.08)}>
-        第二层
+        第二层的矩阵
       </T>
       <T x={MAT.w1} y={MAT.y + 9.6} size={2.6} color={L1_C} o={matO * clamp01((slide - 0.92) / 0.08)}>
-        第一层
+        第一层的矩阵
       </T>
       <T x={MAT.w} y={MAT.y + 9.6} size={2.6} color={MERGED_C} o={prodO}>
         一个矩阵
       </T>
-      <T x={52} y={39} size={3} o={seriesO} className="tabular">
-        一串数：第二层 × {vecText(FILM_PAIR[0].b)} + {vecText(FILM_PAIR[1].b)} = {vecText(w2b1)} + {vecText(FILM_PAIR[1].b)} ={" "}
+      <T x={52} y={39} size={2.8} o={seriesO} className="tabular">
+        合起来的偏置：第二层的矩阵 × {vecText(FILM_PAIR[0].b)} + {vecText(FILM_PAIR[1].b)} = {vecText(w2b1)} + {vecText(FILM_PAIR[1].b)} ={" "}
         <span style={{ color: MERGED_C, fontWeight: 600 }}>{vecText(FILM_PAIR_MERGED.b)}</span>
       </T>
       <Term x={50} y={46} word="线性层" gloss="乘一个矩阵，再加一串数" size={4.4} o={enter(t, b.linear - 0.1, 0.4) * matO * (1 - enter(t, b.equal - 0.3, 0.3))} />
@@ -674,7 +674,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
         中间加宽到 100 个数
       </T>
       <T x={50} y={26} size={4.2} weight={600} o={wideO * wideCollapse} className="tabular">
-        {FILM_NUMBERS.wide.shapes}
+        形状：{FILM_NUMBERS.wide.shapes}
       </T>
       <T x={50} y={34} size={3.4} color={MERGED_C} o={wideO * enter(t, b.stillOne + 0.3, 0.4)}>
         还是一个矩阵
@@ -722,7 +722,8 @@ function ChapterThree({ t, b, still }: StageProps) {
   const phaseA = out * (1 - enter(t, b.ringW - 0.3, 0.3))
   const RX = 59
   const collapse = move(t, b.justOne - 0.4, 0.8, still)
-  const boxesO = enter(t, b.more - 0.2, 0.4) * out
+  const gone = 1 - enter(t, b.around - 0.3, 0.5)
+  const boxesO = enter(t, b.more - 0.2, 0.4) * out * gone
   return (
     <>
       <Svg>
@@ -735,21 +736,21 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={RX} y={13} size={3.2} weight={600} anchor="start" o={enter(t, b.matter - 0.2, 0.4) * phaseA}>
         一层能画出什么样的边界？
       </T>
-      <T x={RX} y={20} size={3} anchor="start" o={enter(t, b.two - 0.2, 0.4) * phaseA}>
-        分两类：每类的分数
+      <T x={RX} y={20} size={2.8} anchor="start" o={enter(t, b.two - 0.2, 0.4) * phaseA}>
+        二维：每类一个分数，高者胜
       </T>
-      <T x={RX} y={25} size={3} anchor="start" o={enter(t, b.scoreSum - 0.2, 0.4) * phaseA}>
-        = 加权和 + 一个数
+      <T x={RX} y={25} size={2.8} anchor="start" o={enter(t, b.scoreSum - 0.2, 0.4) * phaseA}>
+        分数 = 两坐标加权和 + 偏置
       </T>
       <T x={RX} y={32} size={3.4} weight={600} anchor="start" o={enter(t, b.lineB - 0.1, 0.4) * phaseA}>
-        边界：一条直线
+        分数一样处：一条直线
       </T>
       {/* the ring */}
       <T x={RX} y={13} size={3.2} anchor="start" o={enter(t, b.ringW - 0.1, 0.4) * out}>
         圆环：<span style={{ color: INNER_C, fontWeight: 600 }}>中间一团</span>、<span style={{ color: OUTER_C, fontWeight: 600 }}>外面一圈</span>
       </T>
       <T x={RX} y={20} size={3} anchor="start" color={MUTED} o={counterO}>
-        直线两边分错的点：
+        这条示意线分错的点：
         <span className="tabular" style={{ color: BAD_C, fontWeight: 600, marginLeft: "0.2em" }}>
           {L.wrong.size}
         </span>
@@ -768,11 +769,14 @@ function ChapterThree({ t, b, still }: StageProps) {
           线性层
         </T>
       ))}
-      <T x={RX + 21} y={36} size={3} weight={600} anchor="start" color={MERGED_C} o={enter(t, b.justOne, 0.4) * out}>
+      <T x={RX + 21} y={36} size={3} weight={600} anchor="start" color={MERGED_C} o={enter(t, b.justOne, 0.4) * out * gone}>
         只是一层
       </T>
-      <T x={RX} y={45} size={3.4} weight={600} anchor="start" o={enter(t, b.onlyLine - 0.1, 0.4) * out}>
-        边界只能是一条直线
+      <T x={RX} y={45} size={3.4} weight={600} anchor="start" o={enter(t, b.onlyLine - 0.1, 0.4) * out * gone}>
+        边界还是一条直线
+      </T>
+      <T x={RX} y={36} size={3} anchor="start" color={GATE_C} o={enter(t, b.around, 0.4) * out}>
+        想要的边界（示意）
       </T>
       <T x={RX} y={51.5} size={3} anchor="start" color={GATE_C} o={enter(t, b.around, 0.4) * out}>
         要围起来，边界要会拐弯：<span style={{ fontWeight: 600, opacity: enter(t, b.thatGate - 0.1, 0.4) }}>门</span>
@@ -830,7 +834,8 @@ function ChapterFour({ t, b, still }: StageProps) {
   const pipeO = enter(t, b.insert, 0.6) * pipeEnd
   const curveO = reluO * pipeEnd
   const toyO = enter(t, b.insert + 0.3, 0.6) * pipeEnd
-  const flatP = move(t, b.left - 0.1, 1.2, still)
+  const flatP = move(t, b.left - 0.6, 0.9, still)
+  const solidO = enter(t, b.through - 0.3, 0.5) * toyO
   const atO = enter(t, b.at - 0.2, 0.4) * toyO
   const noO = enter(t, b.noMerge - 0.2, 0.4) * toyO
   // the plane: a turned grid; ReLU folds it into one corner while the view closes in on that corner
@@ -850,7 +855,8 @@ function ChapterFour({ t, b, still }: StageProps) {
   const TANH: Chart = { x0: 56, x1: 92, y0: 9, y1: 25, dx: [-3, 3], dy: [-1.3, 1.3] }
   const SIG: Chart = { x0: 56, x1: 92, y0: 34, y1: 50, dx: [-6, 6], dy: [-0.3, 1.3] }
   const sigmoid = (x: number) => 1 / (1 + Math.exp(-x))
-  const rangeO = enter(t, b.range - 0.2, 0.4) * sideO
+  const rangeTO = enter(t, b.rangeT - 0.2, 0.4) * sideO
+  const rangeSO = enter(t, b.rangeS - 0.2, 0.4) * out
   const curvedGlow = pulse(t, b.curved, 1.2)
   return (
     <>
@@ -866,7 +872,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         </g>
       </Svg>
       <T x={cx(RELU_CHART, -1.6)} y={cy(RELU_CHART, 0) - 2.6} size={2.8} color={GATE_C} o={chartO * enter(t, b.neg, 0.3)}>
-        负数 → 0
+        ≤ 0 → 0
       </T>
       <T x={cx(RELU_CHART, 2) - 1.4} y={cy(RELU_CHART, 2.6)} size={2.8} anchor="end" color={GATE_C} o={chartO * enter(t, b.pos, 0.3)}>
         正数不变
@@ -874,8 +880,8 @@ function ChapterFour({ t, b, still }: StageProps) {
       <T x={cx(RELU_CHART, -1.7)} y={cy(RELU_CHART, -1.6) - 1} size={2.6} anchor="end" color={MUTED} o={dashedO}>
         直线会接着往下
       </T>
-      <Term x={80} y={17} word="ReLU" gloss="负数变成 0，正数原样放过" size={5} color={GATE_C} o={enter(t, b.reluW - 0.1, 0.4) * chartO} />
-      <Term x={80} y={36} word="非线性" gloss="画出来不是一条直线" size={4.6} o={enter(t, b.nonlinW - 0.1, 0.4) * chartO} />
+      <Term x={80} y={17} word="ReLU" gloss="≤ 0 变成 0，正数原样放过" size={5} color={GATE_C} o={enter(t, b.reluW - 0.1, 0.4) * chartO} />
+      <Term x={80} y={36} word="非线性" gloss="写不成「乘几加几」的函数" size={4.6} o={enter(t, b.nonlinW - 0.1, 0.4) * chartO} />
 
       {/* the pipeline again, ReLU in the middle */}
       <Svg>
@@ -900,17 +906,17 @@ function ChapterFour({ t, b, still }: StageProps) {
       <Axes c={TOY_CHART} o={toyO} xTicks={[1]} yTicks={[-10, 5]} xLabel="x" yLabel="y" />
       <Svg>
         <path d={curve(TOY_CHART, toyLinear)} stroke={MERGED_C} strokeWidth={0.4} strokeDasharray="1.2 0.9" fill="none" opacity={toyO * lerp(1, 0.7, flatP)} />
-        <path d={curve(TOY_CHART, (x) => lerp(toyLinear(x), toyRelu(x), flatP), TOY_CHART.dx[0], TOY_CHART.dx[1], 200)} stroke={NET_C} strokeWidth={0.65} fill="none" opacity={toyO} />
+        <path d={curve(TOY_CHART, (x) => lerp(toyLinear(x), toyRelu(x), flatP), TOY_CHART.dx[0], TOY_CHART.dx[1], 200)} stroke={NET_C} strokeWidth={0.65} fill="none" opacity={solidO} />
         <circle cx={cx(TOY_CHART, TOY_KINK)} cy={cy(TOY_CHART, TOY_FLAT)} r={1 + 0.8 * pulse(t, b.at, 1)} fill="none" stroke={GATE_C} strokeWidth={0.35} opacity={atO} />
       </Svg>
-      <T x={cx(TOY_CHART, TOY_KINK) + 3.4} y={cy(TOY_CHART, TOY_FLAT) + 3} size={2.8} color={GATE_C} o={atO} className="tabular">
+      <T x={cx(TOY_CHART, TOY_KINK) - 1.6} y={cy(TOY_CHART, TOY_FLAT) + 3} size={2.8} anchor="end" color={GATE_C} o={atO} className="tabular">
         x = {mn(TOY_KINK)}
       </T>
       <T x={cx(TOY_CHART, -1.5)} y={cy(TOY_CHART, TOY_FLAT) - 2.4} size={2.8} color={NET_C} o={enter(t, b.flatW, 0.4) * toyO} className="tabular">
         压平在 {mn(TOY_FLAT)}
       </T>
       <T x={cx(TOY_CHART, -1.95)} y={cy(TOY_CHART, 7.2)} size={2.8} anchor="start" color={MERGED_C} o={toyO * enter(t, b.insert + 0.5, 0.4)}>
-        虚线：{toyText(TOY_MERGED.W[0][0], TOY_MERGED.b[0])}
+        虚线：没有 ReLU 时
       </T>
       <T x={cx(TOY_CHART, 0.2)} y={cy(TOY_CHART, -9.5)} size={3.4} weight={600} anchor="start" color={BAD_C} o={noO}>
         写不成「乘几加几」
@@ -936,10 +942,10 @@ function ChapterFour({ t, b, still }: StageProps) {
         </g>
       </Svg>
       <T x={80} y={14} size={3.2} weight={600} color={GATE_C} o={planeO * enter(t, b.each - 0.2, 0.4) * (1 - slideP)}>
-        每个数都过 ReLU
+        两个坐标各过一道 ReLU
       </T>
       <T x={80} y={19} size={2.6} color={MUTED} o={planeO * enter(t, b.each - 0.2, 0.4) * (1 - slideP)}>
-        负的那一半压到 0
+        ≤ 0 的压到 0
       </T>
       <T x={80} y={30} size={3.4} weight={600} color={L1_C} o={enter(t, b.bent - 0.2, 0.4) * planeO * (1 - slideP)}>
         不少直线被折弯了
@@ -951,22 +957,20 @@ function ChapterFour({ t, b, still }: StageProps) {
       <Svg>
         <path d={curve(TANH, Math.tanh)} stroke={GATE_C} strokeWidth={0.55 + 0.35 * curvedGlow} fill="none" opacity={sideO} />
         <path d={curve(SIG, sigmoid)} stroke={GATE_C} strokeWidth={0.55 + 0.35 * curvedGlow} fill="none" opacity={enter(t, b.sigW - 0.3, 0.5) * out} />
-        <g opacity={rangeO}>
-          <path d={`M${TANH.x0} ${fx(cy(TANH, 1))}H${TANH.x1}M${TANH.x0} ${fx(cy(TANH, -1))}H${TANH.x1}`} stroke={MUTED} strokeWidth={0.2} strokeDasharray="0.8 0.6" />
-          <path d={`M${SIG.x0} ${fx(cy(SIG, 1))}H${SIG.x1}`} stroke={MUTED} strokeWidth={0.2} strokeDasharray="0.8 0.6" />
-        </g>
+        <path d={`M${TANH.x0} ${fx(cy(TANH, 1))}H${TANH.x1}M${TANH.x0} ${fx(cy(TANH, -1))}H${TANH.x1}`} stroke={MUTED} strokeWidth={0.2} strokeDasharray="0.8 0.6" opacity={rangeTO} />
+        <path d={`M${SIG.x0} ${fx(cy(SIG, 1))}H${SIG.x1}`} stroke={MUTED} strokeWidth={0.2} strokeDasharray="0.8 0.6" opacity={rangeSO} />
       </Svg>
       <T x={TANH.x0} y={TANH.y0 - 1.2} size={3.2} weight={600} anchor="start" color={GATE_C} o={sideO}>
         tanh
       </T>
-      <T x={TANH.x1} y={cy(TANH, 1) - 1.6} size={2.6} anchor="end" color={MUTED} o={rangeO}>
-        压进 −1 到 1
+      <T x={cx(TANH, 0) - 1.5} y={cy(TANH, 1) + 2.8} size={2.6} anchor="end" color={MUTED} o={rangeTO}>
+        夹在 −1 与 1 之间
       </T>
       <T x={SIG.x0} y={SIG.y0 - 1.2} size={3.2} weight={600} anchor="start" color={GATE_C} o={enter(t, b.sigW - 0.3, 0.5) * out}>
         sigmoid
       </T>
-      <T x={SIG.x1} y={cy(SIG, 1) - 1.6} size={2.6} anchor="end" color={MUTED} o={rangeO}>
-        压进 0 到 1
+      <T x={cx(SIG, 0) - 1.5} y={cy(SIG, 1) + 2.8} size={2.6} anchor="end" color={MUTED} o={rangeSO}>
+        夹在 0 与 1 之间
       </T>
       <T x={26} y={51} size={2.8} color={MUTED} o={sideO}>
         过了 ReLU 的平面
@@ -993,7 +997,7 @@ function stepAt(t: number, b: Beats): number {
   const keys: [number, number][] = [
     [b.train, 0],
     [b.curve, 8],
-    [b.enclosed, 22],
+    [b.enclosed, 30],
     [b.all - 0.2, first],
     [b.all + 1.8, RING_TRAIN.steps],
   ]
@@ -1038,8 +1042,9 @@ function ChapterFive({ t, b }: StageProps) {
   const counterO = enter(t, b.train - 0.2, 0.4) * ringO
   // the theorem
   const uatO = enter(t, b.math - 0.1, 0.6) * out
-  const pieces = t < b.wideW ? UAT_PIECES[0] : t < b.cont ? UAT_PIECES[1] : t < b.approx ? UAT_PIECES[2] : UAT_PIECES[3]
-  const curveO = enter(t, b.cont - 0.2, 0.5) * uatO
+  const pieces = t < b.wideW ? UAT_PIECES[0] : t < b.more2 ? UAT_PIECES[1] : t < b.closer ? UAT_PIECES[2] : UAT_PIECES[3]
+  const curveO = uatO
+  const curveLabelO = enter(t, b.cont - 0.2, 0.4) * uatO
   const cardX = 61
   return (
     <>
@@ -1059,8 +1064,14 @@ function ChapterFive({ t, b }: StageProps) {
           {ic.label}
         </T>
       ))}
+      <T x={R5.x} y={30} size={2.6} anchor="start" color={MUTED} o={netO}>
+        3 层线性层
+      </T>
+      <T x={R5.x} y={34} size={2.6} anchor="start" color={MUTED} o={netO}>
+        中间 2 道 ReLU
+      </T>
       <T x={R5.x} y={14} size={3} anchor="start" color={MUTED} o={counterO}>
-        第 <span className="tabular">{step}</span> 步
+        第 <span className="tabular">{step}</span> 步 · 训练点
       </T>
       <T x={R5.x} y={21} size={3.6} weight={600} anchor="start" o={counterO}>
         分对{" "}
@@ -1070,50 +1081,53 @@ function ChapterFive({ t, b }: StageProps) {
         / {RING.n}
       </T>
       <T x={R5.x} y={42} size={3} anchor="start" color={MUTED} o={enter(t, b.curve - 0.2, 0.4) * ringO * (1 - allO)}>
-        边界一点点弯过来
+        训练中，边界在变
       </T>
       <T x={R5.x} y={42} size={3.6} weight={600} anchor="start" color={GOOD_C} o={allO * ringO}>
-        {RING.n} 个点全分对
+        {RING.n} 个训练点全分对
       </T>
-      <T x={R5.x} y={48} size={2.6} anchor="start" color={MUTED} o={allO * ringO}>
-        实验二的同一次训练：第 {firstAll()} 步起
+      <T x={R5.x} y={47.5} size={2.6} anchor="start" color={MUTED} o={allO * ringO}>
+        实验二的同一次训练：
+      </T>
+      <T x={R5.x} y={51.5} size={2.6} anchor="start" color={MUTED} o={allO * ringO}>
+        第 {firstAll()} 步起，到第 {RING_TRAIN.steps} 步仍全对
       </T>
 
       {/* the theorem: polylines of one ReLU layer closing in on a curve; the card */}
       <Axes c={UAT} o={uatO} />
       <Svg>
-        <path d={curve(UAT, uatTarget)} stroke={MUTED} strokeWidth={0.55} fill="none" opacity={curveO} />
+        <path d={curve(UAT, uatTarget)} stroke={MUTED} strokeWidth={0.55} fill="none" opacity={curveO * 0.55} />
         <path d={polyline(pieces)} stroke={GATE_C} strokeWidth={0.6} fill="none" strokeLinejoin="round" opacity={uatO} />
       </Svg>
       <T x={UAT.x0} y={UAT.y1 + 3} size={2.8} anchor="start" color={GATE_C} o={uatO} className="tabular">
         一层 ReLU 拼出的折线：{pieces} 段
       </T>
-      <T x={cx(UAT, 0) + 1.4} y={UAT.y0 + 0.4} size={2.8} anchor="start" color={MUTED} o={curveO}>
-        要逼近的连续函数
+      <T x={UAT.x0} y={UAT.y0 - 1.4} size={2.8} anchor="start" color={MUTED} o={curveLabelO}>
+        淡色：要逼近的连续曲线
       </T>
       <T x={cardX} y={12} size={3.4} weight={600} anchor="start" o={enter(t, b.math - 0.1, 0.4) * out}>
-        数学上能证明
+        万能近似定理
       </T>
-      <T x={cardX} y={18.5} size={3} anchor="start" o={enter(t, b.wideW - 0.3, 0.4) * out}>
-        中间一层，够宽
+      <T x={cardX} y={18.5} size={3} anchor="start" o={enter(t, b.cont - 0.3, 0.4) * out}>
+        区间上的连续曲线和精度
       </T>
-      <T x={cardX} y={23.5} size={3} anchor="start" o={enter(t, b.gates - 0.3, 0.4) * out}>
-        加上这样的门
+      <T x={cardX} y={23.5} size={3} anchor="start" o={enter(t, b.wideW - 0.3, 0.4) * out}>
+        中间放足够多的 ReLU
       </T>
-      <T x={cardX} y={28.5} size={3} anchor="start" o={enter(t, b.cont - 0.3, 0.4) * out}>
-        有限范围里的连续函数
+      <T x={cardX} y={28.5} size={3} anchor="start" o={enter(t, b.gates - 0.3, 0.4) * out}>
+        最后加权相加
       </T>
       <T x={cardX} y={33.5} size={3} anchor="start" o={enter(t, b.approx - 0.3, 0.4) * out}>
-        都能逼近到想要的精度
+        每点误差都压进这个精度
       </T>
       <T x={cardX} y={41} size={3} anchor="start" color={GOOD_C} o={enter(t, b.exists - 0.2, 0.4) * out}>
-        只说：这样一组权重存在
+        只说：这样的权重存在
       </T>
       <T x={cardX} y={46} size={3} anchor="start" color={BAD_C} o={enter(t, b.notFind - 0.2, 0.4) * out}>
         没说：训练一定找得到
       </T>
       <T x={cardX} y={51} size={3} anchor="start" color={BAD_C} o={enter(t, b.howWide - 0.2, 0.4) * out}>
-        没说：要多宽
+        没说：要多少个 ReLU
       </T>
     </>
   )
@@ -1137,17 +1151,17 @@ function ChapterSix({ t, b, still }: StageProps) {
   const mini2O = card * enter(t, b.lab2, 0.5)
   return (
     <>
-      <T x={6} y={11} size={3.4} weight={600} anchor="start" o={card * enter(t, b.todo1 + 0.4, 0.4)}>
+      <T x={6} y={11} size={3.4} weight={600} anchor="start" o={card * enter(t, b.todo1 - 0.1, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           1
         </span>
         {STACK_TITLE}
       </T>
       <T x={9.6} y={16.5} size={2.8} anchor="start" color={MUTED} o={card * enter(t, b.pick - 0.2, 0.4)}>
-        你来定：叠几层、加不加 ReLU
+        定：叠几层、加不加 ReLU
       </T>
       <T x={9.6} y={21} size={2.8} anchor="start" color={MUTED} o={card * enter(t, b.mergeQ - 0.2, 0.4)}>
-        看：还能不能合成一条直线
+        看：实线和虚线还重不重合
       </T>
       <Axes c={MINI1} o={mini1O} />
       <Svg>
@@ -1155,12 +1169,12 @@ function ChapterSix({ t, b, still }: StageProps) {
         <path d={curve(MINI1, net)} stroke={NET_C} strokeWidth={0.6} fill="none" opacity={mini1O} />
       </Svg>
       <T x={9.6} y={25.5} size={2.6} anchor="start" color={MUTED} o={mini1O * (1 - enter(t, b.gateQ - 0.3, 0.3))}>
-        不加门：实线、虚线重合
+        不加门：实线和虚线重合
       </T>
       <T x={9.6} y={25.5} size={2.6} anchor="start" color={NET_C} o={mini1O * enter(t, b.gateQ + 0.1, 0.3)}>
         加 ReLU：实线拐了弯
       </T>
-      <T x={52} y={11} size={3.4} weight={600} anchor="start" o={card * enter(t, b.todo1 + 0.8, 0.4)}>
+      <T x={52} y={11} size={3.4} weight={600} anchor="start" o={card * enter(t, b.todo1 + 0.1, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
           2
         </span>
@@ -1185,7 +1199,7 @@ function ChapterSix({ t, b, still }: StageProps) {
       </T>
       <T x={50} y={52} size={2.8} o={card * enter(t, b.watchW - 0.2, 0.4)}>
         盯住：不加门时，边界是不是都是直线
-        <span style={{ opacity: enter(t, b.w2 - 0.2, 0.4) }}>；加了门，边界怎么一步步弯过来</span>
+        <span style={{ opacity: enter(t, b.w2 - 0.2, 0.4) }}>；加了门，训练中边界怎么变</span>
       </T>
     </>
   )
