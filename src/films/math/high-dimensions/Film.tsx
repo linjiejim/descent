@@ -762,7 +762,7 @@ function ChapterFour({ t, b, still }: StageProps) {
   const qx = sx(lerp(SCATTER.cx, STRIP4.x0, unroll))
   const qy = sy(lerp(SCATTER.cy, (STRIP4.top + STRIP4.bottom) / 2, unroll))
   const axisO = unroll * inO * (1 - shrink)
-  const ratioText = to1000 < 0.5 ? `这一把：最远 ÷ 最近 = ${FILM_NUMBERS.ratio2} 倍` : `这一把：最远 ÷ 最近 = ${FILM_NUMBERS.ratio1000} 倍`
+  const ratioText = to1000 < 0.5 ? `这一把：最远 ÷ 最近 ≈ ${FILM_NUMBERS.ratio2} 倍` : `这一把：最远 ÷ 最近 ≈ ${FILM_NUMBERS.ratio1000} 倍`
   const ratioO = (enter(t, b.ratio2 - 0.3, 0.4) * (1 - enter(t, b.swapTo, 0.3)) + enter(t, b.ratio1000 - 0.3, 0.4)) * (1 - enter(t, b.clumpWord - 0.3, 0.4))
   const sameO = toClu
   const lines = during(t, b.each - 0.4, b.each + 0.6, 0.3, 0.4)
@@ -873,7 +873,7 @@ function ChapterFive({ t, b }: StageProps) {
         拖维度，看最远是最近的几倍
       </T>
       <T x={44.5} y={43} size={2.8} anchor="start" o={card * enter(t, b.toClumps - 0.1, 0.4)} className="tabular">
-        {`切到「${LAYOUT_LABEL.clusters}」，看远近又拉开`}
+        {`切到「${LAYOUT_LABEL.clusters}」，看这组点里远近又拉开`}
       </T>
       <T x={(MINI.x0 + MINI.x1) / 2} y={50.5} size={2.4} color={FAINT} o={card * enter(t, b.lab2, 0.4)} className="tabular">
         {`${POINTS} 个点，${CLUSTERS} 团`}

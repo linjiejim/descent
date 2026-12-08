@@ -57,7 +57,7 @@ describe("高维空间的直觉 film: what it says is what it shows", () => {
 
   it("17 ÷ (17 × 17) ≈ 0.06, and 1/√300 says the same", () => {
     expect(FILM_NUMBERS.cosWorked).toBe("0.06")
-    expect(line("cos").caption).toContain("典型的点积 17，除以 17 × 17，约 0.06")
+    expect(line("cos").caption).toContain("典型的点积 17，除以 (17 × 17)，约 0.06")
     expect(typicalCos(300).toFixed(2)).toBe("0.06")
     expect(line("rule").caption).toContain("1/√维度")
   })
