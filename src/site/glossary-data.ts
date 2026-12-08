@@ -76,4 +76,14 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "权重衰减", en: "Weight decay", text: "每一步把参数往零拉一点，抑制权重变大。放进梯度里（L2 正则化）时，在 Adam 里会跟着梯度一起被除；单独做（AdamW）则对同样设置的参数按同一个比例缩。", lesson: "training/optimizers" },
   { term: "L2 正则化", en: "L2 regularization", text: "在损失里加一项 λ/2 乘参数的平方和，它的梯度是 λ 乘参数，相当于把权重衰减加进梯度。用不带动量的梯度下降时，和单独做权重衰减是一回事；用 Adam 时不是。", lesson: "training/optimizers" },
   // ---- end training/optimizers ----
+  // ---- 2.2 把网络训练起来（training）· deep-nets ----
+  { term: "开训前体检", en: "Pre-training checkup", text: "训练开始前，对还没训练的网络走一趟前向、一趟反向，量每层输出和梯度的大小，看有没有被层层连乘拉得过小或过大。它只量大小，大小正常不保证训得动。", lesson: "training/deep-nets" },
+  { term: "梯度消失", en: "Vanishing gradient", text: "梯度往回传时每过一层乘一个小于 1 的数，连乘之后越传越小，前面几层的权重几乎得不到更新。", lesson: "training/deep-nets" },
+  { term: "梯度爆炸", en: "Exploding gradient", text: "梯度往回传时每过一层乘一个大于 1 的数，连乘之后越传越大，一步更新就可能把权重冲到很远，损失变成不是数。", lesson: "training/deep-nets" },
+  { term: "初始化", en: "Initialization", text: "训练开始前给权重取的初始值，通常是随机数，用标准差说它有多散。标准差大致决定每层把输出的大小乘上多少。", lesson: "training/deep-nets" },
+  { term: "He 初始化", en: "He initialization", text: "用 ReLU 时，让权重以 0 为中心随机取、标准差为 √(2 ÷ 这层的输入个数)，使每层乘的数在训练开始时大致是 1。由何恺明等人 2015 年的论文推导；只对训练开始时成立。", lesson: "training/deep-nets" },
+  { term: "归一化", en: "Normalization", text: "把一层的输出拉到固定的均值和方差再往下传，让每层输出的大小不随权重的大小而变。为什么因此好训，还没有定论。", lesson: "training/deep-nets" },
+  { term: "层归一化", en: "Layer normalization", text: "对一个点在同一层的所有单元一起算平均和方差再归一化，由 Ba、Kiros 和 Hinton 2016 年的论文提出；训练和使用时算法相同，不依赖一批里有多少个点。", lesson: "training/deep-nets" },
+  { term: "残差连接", en: "Residual connection, skip connection", text: "每层的输出等于这层的输入加上这层算出的改动，输入有一条不经过变换的直路，梯度也有一条。为什么因此好训，何恺明等人 2015 年的论文给的是一个假设。", lesson: "training/deep-nets" },
+  // ---- end training/deep-nets ----
 ]

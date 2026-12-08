@@ -1,0 +1,70 @@
+import * as React from "react"
+import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Segmented, SliderField, Source, SwitchField, trace } from "@/lab"
+import { DEPTHS, HE_STD, RECORDS, RECORD_IDS, STD_RANGE, checkup, layerFactor, type Settings } from "./deep-nets"
+import { CheckupPlots } from "./DeepCharts"
+import { ends, fRatio, verdict } from "./deep-view"
+
+/*
+ * Experiment 1 of training/deep-nets: 开训前体检. One forward and one backward pass of the untrained network on 32
+ * points (deep-nets.ts's checkup(), live on every change), drawn as two pictures: how big each layer's output is,
+ * and how big the gradient reaching it is. Depth, the weights' std, the normalization and the residual connection
+ * are the four things to move.
+ */
+
+export const CHECKUP_START: Settings = { depth: 20, std: HE_STD, norm: false, residual: false }
+
+const std2 = (v: number) => v.toFixed(2)
+
+/** The plain-words reading of a checkup. Exported for the tests. */
+export function checkupNote(s: Settings): { tone: "neutral" | "good" | "warn" | "bad"; text: string } {
+  const c = checkup(s)
+  const { out, grad } = ends(c)
+  const v = verdict(c)
+  const where = `第 ${s.depth} 层的输出是第 1 层的 ${fRatio(out)} 倍，第 1 层的梯度是最后一层的 ${fRatio(grad)} 倍`
+  if (v === "vanish") return { tone: "bad", text: `越传越小：${where}。梯度这么小，前面几层的权重几乎得不到更新。` }
+  if (v === "explode") return { tone: "bad", text: `越传越大：${where}。一步更新就可能大到把损失冲成不是数。` }
+  const plain = !s.norm && !s.residual
+  const why = s.norm ? "归一化把每层的输出拉回同一个大小。" : plain ? `每层平均乘大约 ${fRatio(layerFactor(s.std))}，连乘 ${s.depth - 1} 次，还在正常范围。` : ""
+  return { tone: "good", text: `大小正常：${where}。${why}体检只量大小，大小正常不等于训得动。` }
+}
+
+export function CheckupLab() {
+  const [s, setS] = React.useState<Settings>(CHECKUP_START)
+  const c = React.useMemo(() => checkup(s), [s])
+  const { out, grad } = ends(c)
+  const n = checkupNote(s)
+  const plain = !s.norm && !s.residual
+  return (
+    <Lab
+      title="开训前体检"
+      hint="还没训练，只让信号走一遍、梯度走一遍，量每层的大小。动层数、权重的标准差、归一化、残差，看两条线怎么变。"
+      onReset={() => setS(CHECKUP_START)}
+      actions={<Source kind="live" detail="每次改动都当场重算：按设置搭一个网络（两个同心圆的数据，每层 32 个单元，种子固定），对其中 32 个点各走一次前向和反向，量每层输出和梯度的均方根。代码在 src/widgets/training/deep-nets.ts 的 checkup。" />}
+    >
+      <LabStage>
+        <CheckupPlots c={c} />
+      </LabStage>
+      <LabControls columns={2}>
+        <ControlField label="层数">
+          <Segmented aria-label="层数" size="sm" value={String(s.depth)} onValueChange={(v) => setS({ ...s, depth: Number(v) })} options={DEPTHS.map((d) => ({ value: String(d), label: `${d} 层` }))} />
+        </ControlField>
+        <SliderField label="每层权重的标准差" value={s.std} onChange={(std) => setS({ ...s, std })} min={STD_RANGE.min} max={STD_RANGE.max} step={STD_RANGE.step} format={std2} color={trace.weights} />
+        <SwitchField label="归一化" checked={s.norm} onChange={(norm) => setS({ ...s, norm })} hint="每层线性变换之后、ReLU 之前，把这一层的输出拉到均值 0、方差 1" />
+        <SwitchField label="残差连接" checked={s.residual} onChange={(residual) => setS({ ...s, residual })} hint="每层的输出 = 这层的输入 + 这层算出的改动" />
+        <ControlField label="载入记录的设置" className="col-span-full">
+          {RECORD_IDS.map((id) => (
+            <Button key={id} size="sm" variant="secondary" onClick={() => setS({ ...RECORDS[id] })}>
+              {RECORDS[id].label}
+            </Button>
+          ))}
+        </ControlField>
+      </LabControls>
+      <LabReadouts>
+        <Readout label={`第 ${s.depth} 层的输出 ÷ 第 1 层的`} value={fRatio(out)} color={trace.data} />
+        <Readout label="第 1 层的梯度 ÷ 最后一层的" value={fRatio(grad)} color={trace.fourth} />
+        <Readout label="每层平均乘" value={plain ? fRatio(layerFactor(s.std)) : "—"} sub={plain ? "标准差 ÷ 0.25" : "只在没有归一化和残差时"} />
+      </LabReadouts>
+      <LabNote tone={n.tone}>{n.text}</LabNote>
+    </Lab>
+  )
+}
