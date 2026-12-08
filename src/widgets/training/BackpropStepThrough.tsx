@@ -40,11 +40,11 @@ function steps(r: Run): Step[] {
     },
     {
       title: "出口：损失对预测的偏导",
-      note: `平方误差对预测的偏导是 2 × (ŷ − y) = ${f3(g.yhat)}。负的：预测再大一点，损失会变小。`,
+      note: `平方误差对预测的偏导是 2 × (ŷ − y) ≈ ${f3(g.yhat)}。负的，预测再大一点，损失会变小。`,
       focus: ["grad"],
     },
     {
-      title: "输出层的加权求和：分成三路",
+      title: "输出层的加权求和：偏导的三种用法",
       note: `w₁、w₂ 分到 ${f3(g.yhat)} 乘以各自那条线进来的数；偏置 e 分到 ${f3(g.yhat)} 本身；传给下面 g₁、g₂ 的，是 ${f3(g.yhat)} 乘以 w₁、w₂。`,
       focus: ["pgrad", "grad"],
     },
@@ -223,17 +223,17 @@ function formula(r: Run, s: number): string {
       return String.raw`\begin{aligned}
 ${q("value", "z_{h_1}")} &= ${q("params", "a_1")}\,${q("data", "x")} + ${q("params", "c_1")} = ${T2(p.a1)} \times ${tex(plain(f.x))} + ${T2(p.c1)} = ${T(f.z.h1)},\quad ${q("value", "h_1")} = \mathrm{ReLU}(${T(f.z.h1)}) = ${T(f.out.h1)} \\
 ${q("value", "z_{h_2}")} &= ${T2(p.a2)} \times ${tex(plain(f.x))} + ${P2(p.c2)} = ${T(f.z.h2)},\quad ${q("value", "h_2")} = \mathrm{ReLU}(${T(f.z.h2)}) = 0 \\
-${q("value", "\\hat y")} &= ${q("params", "w_1")}\,g_1 + ${q("params", "w_2")}\,g_2 + ${q("params", "e")} = ${T(f.yhat)} \\
-${q("loss", "L")} &= (\hat y - ${q("data", "y")})^2 = (${T(f.yhat)} - ${tex(plain(f.y))})^2 \approx ${T(f.loss)}
+${q("value", "\\hat y")} &= ${q("params", "w_1")}\,g_1 + ${q("params", "w_2")}\,g_2 + ${q("params", "e")} \approx ${T(f.yhat)} \\
+${q("loss", "L")} &= (\hat y - ${q("data", "y")})^2 \approx (${T(f.yhat)} - ${tex(plain(f.y))})^2 \approx ${T(f.loss)}
 \end{aligned}`
     case 1:
-      return String.raw`${q("grad", dL("\\hat y"))} = 2(\hat y - y) = 2 \times (${T(f.yhat)} - ${tex(plain(f.y))}) \approx ${T(g.yhat)}`
+      return String.raw`${q("grad", dL("\\hat y"))} = 2(\hat y - y) \approx 2 \times (${T(f.yhat)} - ${tex(plain(f.y))}) \approx ${T(g.yhat)}`
     case 2:
       return String.raw`\begin{aligned}
-${q("pgrad", dL("w_1"))} &= ${q("grad", dL("\\hat y"))} \cdot ${q("value", "g_1")} = ${T(g.yhat)} \times ${T(f.out.g1)} \approx ${T(g.params.w1)} \\
-${q("pgrad", dL("w_2"))} &= ${T(g.yhat)} \times ${T(f.out.g2)} \approx ${T(g.params.w2)},\qquad ${q("pgrad", dL("e"))} = ${T(g.yhat)} \\
-${q("grad", dL("g_1"))} &= ${dL("\\hat y")} \cdot ${q("params", "w_1")} = ${T(g.yhat)} \times ${P2(p.w1)} \approx ${T(g.out.g1)} \\
-${q("grad", dL("g_2"))} &= ${T(g.yhat)} \times ${P2(p.w2)} \approx ${T(g.out.g2)}
+${q("pgrad", dL("w_1"))} &= ${q("grad", dL("\\hat y"))} \cdot ${q("value", "g_1")} \approx ${T(g.yhat)} \times ${T(f.out.g1)} \approx ${T(g.params.w1)} \\
+${q("pgrad", dL("w_2"))} &\approx ${T(g.yhat)} \times ${T(f.out.g2)} \approx ${T(g.params.w2)},\qquad ${q("pgrad", dL("e"))} = ${dL("\\hat y")} \approx ${T(g.yhat)} \\
+${q("grad", dL("g_1"))} &= ${dL("\\hat y")} \cdot ${q("params", "w_1")} \approx ${T(g.yhat)} \times ${P2(p.w1)} \approx ${T(g.out.g1)} \\
+${q("grad", dL("g_2"))} &\approx ${T(g.yhat)} \times ${P2(p.w2)} \approx ${T(g.out.g2)}
 \end{aligned}`
     case 3:
       return String.raw`\begin{aligned}
@@ -259,8 +259,8 @@ ${q("pgrad", dL("a_2"))} &= ${q("grad", dL("z_{h_2}"))} \cdot x = 0,\qquad ${q("
 \end{aligned}`
     default:
       return String.raw`\begin{aligned}
-${q("next", "a_1'")} &= ${q("params", "a_1")} - ${LR} \times ${q("pgrad", dL("a_1"))} = ${T2(p.a1)} - ${LR} \times ${P(g.params.a1)} \approx ${T(r.next.a1)} \quad(\text{其余 12 个同样}) \\
-${q("next", "L'")} &= ${T(r.after.loss)} \quad (\text{走之前 } ${T(f.loss)})
+${q("next", "a_1'")} &= ${q("params", "a_1")} - ${LR} \times ${q("pgrad", dL("a_1"))} \approx ${T2(p.a1)} - ${LR} \times ${P(g.params.a1)} \approx ${T(r.next.a1)} \quad(\text{其余 12 个同样}) \\
+${q("next", "L'")} &\approx ${T(r.after.loss)} \quad (\text{走之前 } ${T(f.loss)})
 \end{aligned}`
   }
 }

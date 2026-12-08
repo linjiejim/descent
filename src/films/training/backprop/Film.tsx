@@ -471,12 +471,12 @@ function ChapterOne({ t, b, still }: StageProps) {
         每拧一个，从头算一遍
       </T>
       <T x={RX} y={22} size={4.4} weight={600} o={naiveO * (1 - milO)} className="tabular">
-        重算损失 {passes} 遍
+        算损失 {passes} 遍
       </T>
       <T x={RX} y={28.5} size={2.5} color={lit >= 0 ? PARAM : MUTED} o={naiveO * (1 - milO) * (lit >= 0 ? 1 : 0)}>
         拧 {lit >= 0 ? paramName(PARAMS[lit].id) : ""}
       </T>
-      <T x={RX} y={31.4} size={2.2} color={FAINT} o={naiveO * (1 - milO) * (lit >= 0 ? 1 : 0)}>
+      <T x={RX} y={31.4} size={2.2} color={MUTED} o={naiveO * (1 - milO)}>
         （图上是没拧之前的读数）
       </T>
       <T x={RX} y={34.6} size={2.6} color={MUTED} o={during(t, b.fourteen - 1.2, b.mil)} className="tabular">
@@ -679,7 +679,8 @@ function ChapterFour({ t, b, still }: StageProps) {
   const meet = move(t, b.add + 0.8, 0.9, still)
   const sharesO = during(t, b.each, b.m16 + 0.6)
   const costO = during(t, b.once, b.theory)
-  const listO = during(t, b.all13, b.only)
+  const costEnd = b.only - 0.4
+  const listO = during(t, b.all13, costEnd)
   return (
     <>
       <Svg>
@@ -733,7 +734,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         </g>
       </Svg>
       <T x={58.5} y={10.8} size={2.5} anchor="start" color={MUTED} o={costO}>
-        一个一个拧：重算损失 {FILM_NUMBERS.passes} 遍
+        一个一个拧：算损失 {FILM_NUMBERS.passes} 遍
       </T>
       <T x={58.5} y={19.8} size={2.5} anchor="start" color={MUTED} o={costO}>
         反向传播：前向 1 遍 + 反向 1 遍
@@ -746,13 +747,13 @@ function ChapterFour({ t, b, still }: StageProps) {
           <span style={{ color: PARAM }}>{paramName(p.id as ParamId)}</span> <span style={{ color: PGRAD }}>{p.v}</span>
         </T>
       ))}
-      <T x={RX} y={10.5} size={2.6} color={MUTED} o={during(t, b.theory, b.only)}>
+      <T x={RX} y={10.5} size={2.6} color={MUTED} o={during(t, b.theory, costEnd)}>
         理论上的运算计数：算全部偏导
       </T>
-      <T x={RX} y={16} size={3} weight={600} o={during(t, b.twoThree, b.only)}>
+      <T x={RX} y={16} size={3} weight={600} o={during(t, b.twoThree, costEnd)}>
         只是算一遍损失的固定几倍
       </T>
-      <T x={RX} y={21.5} size={2.6} color={MUTED} o={during(t, b.notGrow, b.only)}>
+      <T x={RX} y={21.5} size={2.6} color={MUTED} o={during(t, b.notGrow, costEnd)}>
         参数再多，这个倍数也不涨
       </T>
     </>

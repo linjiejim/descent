@@ -66,7 +66,7 @@ export function NudgeLab() {
   return (
     <Lab
       title="拧一下，对一对"
-      hint="点图上的一条线（权重）或一个偏置，或在下面选一个参数；拖「拧多少」，比一比两个数。偏置的偏导，就是图上它那个 Σ 旁边的偏导。"
+      hint="点图上的一条线（权重）或一个偏置，也可以在下面选一个参数。拖「拧多少」，比一比两个数。隐藏层偏置的偏导标在对应的 Σ 旁，输出偏置 e 的偏导标在 e 旁。"
       onReset={() => {
         setId(START_PARAM)
         setBy(NUDGE.initial)
