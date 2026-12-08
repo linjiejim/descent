@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "jim-learn/kit/lib"
 import { CodeExcerpt, Lab, LabControls, MarkedTex, Q, SliderField, Source, StepThrough, type CodeMark, type Quantities, type Step } from "@/lab"
 import chainSource from "./chain.ts?raw"
-import { KNOB_RANGE, KNOB_STEP, NUDGE, START, eqSign, exactSign, fixedN, layers, nudge, num, partials, snapKnob, tex, valueAt, type Partials } from "./chain"
+import { F_DIGITS, KNOB_RANGE, KNOB_STEP, NUDGE, START, eqSign, exactSign, fixedN, shownQuotient, layers, nudge, num, partials, snapKnob, tex, valueAt, type Partials } from "./chain"
 import { Arrow, Contours, F_C, GRAD_C, JIA_C, NUDGE_C, SLOPE_C, YI_C, curvePath, graphScales, tangentPath } from "./chain-draw"
 import { Grid, planeOf, type PlaneFrame } from "./plane"
 
@@ -82,16 +82,17 @@ export function texts(s: Shown) {
     d乙: num(P.d乙),
     eq甲: eqSign([P.平方甲, P.加s, P.开根号], P.d甲),
     eq乙: eqSign([P.平方乙, P.加t, P.开根号], P.d乙),
-    gradLen: num(Math.hypot(P.d甲, P.d乙)),
-    f甲: fixedN(N.f甲, 8),
-    f乙: fixedN(N.f乙, 8),
-    f0: fixedN(N.f0, 8),
-    df甲: fixedN(N.f甲 - N.f0, 8),
-    df乙: fixedN(N.f乙 - N.f0, 8),
+    // the length of the gradient as shown: worked out from the two shown partials, so the reader can redo it
+    gradLen: num(Math.hypot(Number(num(P.d甲).replace("−", "-")), Number(num(P.d乙).replace("−", "-")))),
+    eqGrad: exactSign(P.d甲, num(P.d甲)) === "=" && exactSign(P.d乙, num(P.d乙)) === "=" ? "=" : "≈",
+    f甲: fixedN(N.f甲, F_DIGITS),
+    f乙: fixedN(N.f乙, F_DIGITS),
+    f0: fixedN(N.f0, F_DIGITS),
     eqF: exactSign(L.f, num(L.f)),
+    eqF0: exactSign(N.f0, fixedN(N.f0, F_DIGITS)),
     eqRoot: exactSign(P.开根号, num(P.开根号)),
-    量甲: fixedN(N.量甲, 4),
-    量乙: fixedN(N.量乙, 4),
+    量甲: shownQuotient(N.f甲, N.f0),
+    量乙: shownQuotient(N.f乙, N.f0),
     ja2: num(s.甲 + NUDGE, 4),
     yi2: num(s.乙 + NUDGE, 4),
   }
@@ -421,7 +422,7 @@ function Numbers({ step, s, was }: { step: number; s: Shown; was: Shown | null }
       {step === 4 && (
         <>
           <p className="m-0">
-            梯度 = (<N q="dja" text={x.d甲} was={w?.d甲} />, <N q="dyi" text={x.d乙} was={w?.d乙} />)
+            梯度 {x.eqGrad} (<N q="dja" text={x.d甲} was={w?.d甲} />, <N q="dyi" text={x.d乙} was={w?.d乙} />)
           </p>
           <p className="m-0">
             梯度的长度 = √({sq(x.d甲)} + {sq(x.d乙)}) ≈ <N text={x.gradLen} was={w?.gradLen} />
@@ -462,7 +463,7 @@ function Numbers({ step, s, was }: { step: number; s: Shown; was: Shown | null }
       )}
       {step === 5 && (
         <p className="m-0 text-caption text-muted-foreground">
-          拧之前 f ≈ {x.f0}（显示八位，是约数）。从 {NUDGE} 往下适当减小，测出来的会更接近乘出来的；太小，会被舍入误差盖过去。每测一次只得到一个偏导。
+          拧之前 f {x.eqF0} {x.f0}（显示十位，是约数；变了 ÷ {NUDGE} 就是照屏幕上的数算的）。从 {NUDGE} 往下适当减小，测出来的会更接近乘出来的；太小，会被舍入误差盖过去。每测一次只得到一个偏导。
         </p>
       )}
     </div>
@@ -487,7 +488,7 @@ export function formula(step: number, s: Shown): string {
     case 3:
       return String.raw`\begin{aligned} \q{dyi}{\frac{\partial f}{\partial ${Yi}}} &= \frac{dt}{d${Yi}}\cdot\frac{\partial q}{\partial t}\cdot\frac{df}{dq} \\ &= \q{slope}{${T(x.k乙)}} \times \q{slope}{${T(x.kT)}} \times \q{slope}{${T(x.kRoot)}} ${x.eq乙 === "=" ? "=" : String.raw`\approx`} \q{dyi}{${T(x.d乙)}} \end{aligned}`
     case 4:
-      return String.raw`\begin{aligned} \nabla f &= \Big(\q{dja}{\frac{\partial f}{\partial ${J}}},\ \q{dyi}{\frac{\partial f}{\partial ${Yi}}}\Big) = (\q{dja}{${T(x.d甲)}},\ \q{dyi}{${T(x.d乙)}}) \\ \lVert \nabla f \rVert &= \sqrt{${sqTex(x.d甲)} + ${sqTex(x.d乙)}} \approx ${T(x.gradLen)} \end{aligned}`
+      return String.raw`\begin{aligned} \nabla f &= \Big(\q{dja}{\frac{\partial f}{\partial ${J}}},\ \q{dyi}{\frac{\partial f}{\partial ${Yi}}}\Big) ${x.eqGrad === "=" ? "=" : String.raw`\approx`} (\q{dja}{${T(x.d甲)}},\ \q{dyi}{${T(x.d乙)}}) \\ \lVert \nabla f \rVert &= \sqrt{${sqTex(x.d甲)} + ${sqTex(x.d乙)}} \approx ${T(x.gradLen)} \end{aligned}`
     default:
       return String.raw`\begin{aligned} \frac{f(${J} + \q{nudge}{h},\ ${Yi}) - f(${J},\ ${Yi})}{\q{nudge}{h}} &\approx \frac{${T(x.f甲)} - ${T(x.f0)}}{${NUDGE}} \approx \q{nudge}{${T(x.量甲)}} \\ \frac{f(${J},\ ${Yi} + \q{nudge}{h}) - f(${J},\ ${Yi})}{\q{nudge}{h}} &\approx \frac{${T(x.f乙)} - ${T(x.f0)}}{${NUDGE}} \approx \q{nudge}{${T(x.量乙)}} \end{aligned}`
   }

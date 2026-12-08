@@ -1,4 +1,4 @@
-import { LONG, NUDGE, PREDICT_TO, QUIZ_CHAIN, START, chainSlope, directional, fixedN, gradient, layers, nudge, num, partials, valueAt } from "./chain"
+import { LONG, NUDGE, PREDICT_TO, QUIZ_CHAIN, START, chainSlope, directional, fixedN, gradient, layers, nudge, num, partials, shownQuotient, valueAt } from "./chain"
 
 /*
  * Numbers the math/chain-rule text quotes, computed from the same functions as the experiments and the film, so the
@@ -56,9 +56,9 @@ function values(): Record<string, string> {
     quizDenominator: String(Math.round(1 / chainSlope(QUIZ_CHAIN.k, QUIZ_CHAIN.n))),
     // the nudge
     nudge: String(NUDGE),
-    量甲: fixedN(N.量甲, 4),
-    量乙: fixedN(N.量乙, 4),
-    量甲2: fixedN(N2.量甲, 4),
+    量甲: shownQuotient(N.f甲, N.f0),
+    量乙: shownQuotient(N.f乙, N.f0),
+    量甲2: shownQuotient(N2.f甲, N2.f0),
     // turning 甲 from 1 to 2 (乙 stays): what the tangent predicts against what happens
     farTo: num(甲 + 1),
     farLinear: num(P.d甲 * 1),

@@ -107,7 +107,7 @@ export function dirAt(t: number, b: Beats, still = false): number {
       { at: b.dirSlope, dur: 1.4, to: 35 },
       { at: b.same - 0.6, dur: 1.0, to: GDEG },
       { at: b.square - 0.6, dur: 1.0, to: GDEG + 90 },
-      { at: b.back - 0.6, dur: 1.0, to: GDEG + 180 },
+      { at: b.back - 0.1, dur: 0.9, to: GDEG + 180 },
     ],
     still,
   )
@@ -414,7 +414,7 @@ function ChapterOne({ t, b, still }: Scene) {
         往这边挪一点，函数值变小
       </T>
       <Knob x={50} y={47.6} r={3.6} a={turn * 2.4} o={hookKnob} color={FG} />
-      <T x={30} y={51} size={2.4} color={MUTED} o={during(t, b.height + 0.5, b.onlyYi) + during(t, b.more - 0.1, b.top - 0.4)}>
+      <T x={30} y={51} size={2.4} color={MUTED} o={during(t, b.height + 0.5, b.top - 0.4)}>
         站在 甲 = {num(A)}、乙 = {num(B)}
       </T>
       {/* 成千上万个旋钮, 一层套一层 */}
@@ -446,10 +446,10 @@ function ChapterOne({ t, b, still }: Scene) {
       </T>
       <Term x={30} y={7.5} word="偏导" gloss="只拧一个旋钮时，函数值变化的斜率" size={3.4} color={FG} o={during(t, b.pd - 0.1, b.top - 0.4)} scale={lerp(1.15, 1, spring(t, b.pd))} />
       <T x={G1.x1 - 1} y={G1.y1 - 2.4} size={3} weight={600} color={JIA_C} anchor="end" o={enter(t, b.pd, 0.4) * handOver} scale={1 + 0.25 * pulse(t, b.half, 1)} className="tabular">
-        甲的偏导 <span style={{ opacity: enter(t, b.half - 0.1, 0.3) }}>{FILM_NUMBERS.partials.甲}</span>
+        甲的偏导 <span style={{ opacity: enter(t, b.two - 0.1, 0.3) }}>{FILM_NUMBERS.partials.甲}</span>
       </T>
       <T x={G2.x1 - 1} y={G2.y1 - 2.4} size={3} weight={600} color={YI_C} anchor="end" o={enter(t, b.pdYi, 0.4) * handOver} scale={1 + 0.25 * pulse(t, b.one, 1)} className="tabular">
-        乙的偏导 <span style={{ opacity: enter(t, b.one - 0.1, 0.3) }}>{FILM_NUMBERS.partials.乙}</span>
+        乙的偏导 <span style={{ opacity: enter(t, b.two - 0.1, 0.3) }}>{FILM_NUMBERS.partials.乙}</span>
       </T>
       {/* 旋钮再多 */}
       {Array.from({ length: 7 }, (_, i) => (
@@ -623,9 +623,7 @@ function ChapterTwo({ t, b, view, still }: Scene) {
   const lineEnds = [at(A - ux * reachBack(A, B, ux, uy), B - uy * reachBack(A, B, ux, uy)), at(A + ux * reachFwd(A, B, ux, uy), B + uy * reachFwd(A, B, ux, uy))]
   const landMax = spring(t, b.val)
   const fmt2 = (v: number) => (Math.abs(v) < 0.005 ? "0" : num(v, 2))
-  // the written-out sum uses the two-decimal numbers shown beside it: say ≈ when that does not give the big number
-  const dotShown = Number(num(P0.d甲)) * Number(fmt2(ux).replace("−", "-")) + Number(num(P0.d乙)) * Number(fmt2(uy).replace("−", "-"))
-  const dotSign = fmt2(dotShown) === fmt2(slope) ? "=" : "≈"
+  // the readings on screen are rounded to two decimals, so the written-out sum is always ≈ (never = on rounded numbers)
   const gx = (v: number) => GAUGE.x0 + ((v + 1.25) / 2.5) * (GAUGE.x1 - GAUGE.x0)
   return (
     <>
@@ -699,7 +697,7 @@ function ChapterTwo({ t, b, view, still }: Scene) {
         = 梯度 · 方向
       </T>
       <T x={RX} y={47.4} size={2.6} o={projO} className="tabular">
-        {dotSign} {FILM_NUMBERS.partials.甲} × {br(ux)} + {FILM_NUMBERS.partials.乙} × {br(uy)}
+        ≈ {FILM_NUMBERS.partials.甲} × {br(ux)} + {FILM_NUMBERS.partials.乙} × {br(uy)}
       </T>
       <T x={RX} y={51.4} size={2.6} weight={600} color={GRAD_C} o={during(t, b.len - 0.2, b.square - 0.6)}>
         同向：斜率 = 梯度的长度，上坡最陡
@@ -762,7 +760,7 @@ function ChapterThree({ t, b, view, still }: Scene) {
   const n2 = move(t, b.x2 - 0.5, 0.8, false)
   const n3 = move(t, b.x1 - 0.4, 0.8, false)
   const n4 = move(t, b.quarter - 0.6, 0.8, false)
-  const nOut = (1 - enter(t, b.rule - 0.2, 0.5)) * (1 - yiPath)
+  const nOut = (1 - enter(t, b.mulUp - 0.1, 0.4)) * (1 - yiPath)
   // the factors and their products
   const f1 = enter(t, b.x2, 0.3)
   const f2 = enter(t, b.x1, 0.3)
@@ -864,7 +862,7 @@ function ChapterThree({ t, b, view, still }: Scene) {
           拧一点点
         </T>
         <T x={50} y={52.4} size={2.4} color={MUTED} o={nOut * during(t, b.nudgeJia, b.mulUp - 0.1, 0.4, 0.3)}>
-          示意：沿切线估算，变化画大了
+          示意：横条是这层收到的变化，竖条是送出的变化；沿切线估算，画大了
         </T>
         {/* the factors, by their layers, then flying down into the product */}
         <Factor x={lerp(sqMid(SQ_J), 34, fly)} y={lerp(SQ_J.y0 + 3, 52, fly)} o={f1 * factorsJ} text={`×${num(P0.平方甲)}`} />
@@ -1114,13 +1112,13 @@ function ChapterFive({ t, b }: Scene) {
         {LAB1}
       </T>
       <T x={44} y={14.5} size={2.6} anchor="start" color={MUTED} o={card * enter(t, b.turn - 0.1, 0.4)}>
-        换方向，盯住两个斜率是否一直一样：
+        换方向，盯住两个读数是否一直一样：
       </T>
-      <T x={44} y={19} size={2.6} anchor="start" o={card * enter(t, b.measured - 0.1, 0.4)}>
-        <span style={{ color: DIR_C }}>顺着方向测出来的</span>
+      <T x={44} y={19} size={2.6} anchor="start" o={card * enter(t, b.todo2 - 0.1, 0.4)}>
+        <span style={{ color: DIR_C }}>顺着方向近似测出来的斜率</span>
       </T>
-      <T x={44} y={23.2} size={2.6} anchor="start" o={card * enter(t, b.byDot - 0.1, 0.4)}>
-        <span style={{ color: GRAD_C }}>梯度和方向的点积</span>
+      <T x={44} y={23.2} size={2.6} anchor="start" o={card * enter(t, b.todo2 + 0.3, 0.4)}>
+        <span style={{ color: GRAD_C }}>梯度和长度为 1 的方向的点积</span>
       </T>
       <T x={40} y={33} size={3} weight={600} anchor="start" o={card * enter(t, b.lab2 - 0.2, 0.4)}>
         <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>

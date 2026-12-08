@@ -27,6 +27,7 @@ import {
   directional,
   eqSign,
   exactSign,
+  fixedN,
   gradient,
   layers,
   measuredSlope,
@@ -160,7 +161,7 @@ describe("nudging: the check that uses no slopes", () => {
     expect(chainValue("量甲")).toBe("0.5002")
     expect(chainValue("量乙")).toBe("1.0002")
     const x = texts(compute(1, 1))
-    expect([x.f0, x.f甲, x.量甲, x.量乙]).toEqual(["2.00000000", "2.00050019", "0.5002", "1.0002"])
+    expect([x.f0, x.f甲, x.量甲, x.量乙]).toEqual(["2.0000000000", "2.0005001875", "0.5002", "1.0002"])
   })
 
   it("the guess's numbers: at (1, 2) the nudge gives 0.3164 against 0.316; the roots are shown as ≈", () => {
@@ -169,9 +170,22 @@ describe("nudging: the check that uses no slopes", () => {
     expect(exactSign(2, "2")).toBe("=")
     expect(texts(compute(1, 2)).eqRoot).toBe("≈")
     expect(texts(compute(1, 1)).eqRoot).toBe("=")
-    // the nudge's shown change, divided by the nudge, gives the shown quotient to its four decimals (to ±1 in the last)
-    const x = texts(compute(1, 2))
-    expect(Math.abs(Number(x.df甲) / NUDGE - Number(x.量甲))).toBeLessThan(2e-4)
+    // the screen's own numbers redo the shown quotient exactly, at every point of the grid
+    for (const [a, b] of GRID) {
+      const y = texts(compute(a, b))
+      expect(fixedN((Number(y.f甲.replace("−", "-")) - Number(y.f0.replace("−", "-"))) / NUDGE, 4)).toBe(y.量甲)
+      expect(fixedN((Number(y.f乙.replace("−", "-")) - Number(y.f0.replace("−", "-"))) / NUDGE, 4)).toBe(y.量乙)
+    }
+  })
+
+  it("the shown gradient length is worked out from the shown partials; the gradient reads ≈ when a partial is rounded", () => {
+    for (const [a, b] of GRID) {
+      const y = texts(compute(a, b))
+      const n = (v: string) => Number(v.replace("−", "-"))
+      expect(y.gradLen).toBe(num(Math.hypot(n(y.d甲), n(y.d乙))))
+    }
+    expect(texts(compute(1, 1)).eqGrad).toBe("=")
+    expect(texts(compute(1, 2)).eqGrad).toBe("≈")
   })
 
   it("is within 0.003 of the chain rule everywhere on the grid, and closer with a smaller nudge", () => {

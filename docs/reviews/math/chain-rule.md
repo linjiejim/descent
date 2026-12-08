@@ -211,3 +211,13 @@
 来源另核了等高线定义、固定变量的偏导、切线近似与非零导数的小步变化。 [OpenStax 第 3 卷 §4.1](https://openstax.org/books/calculus-volume-3/pages/4-1-functions-of-several-variables)、[§4.3](https://openstax.org/books/calculus-volume-3/pages/4-3-partial-derivatives)、[第 1 卷 §4.2](https://openstax.org/books/calculus-volume-1/pages/4-2-linear-approximations-and-differentials)、[《Deep Learning》§4.3](https://www.deeplearningbook.org/contents/numerical.html)
 
 验证通过本课影片和实验测试 37 条、本课页面测试 1 条、`tsc --noEmit` 及 `git diff --check`。Vitest 的默认配置加载会尝试写入主树的 `node_modules`，换用 runner 加载并关闭结果缓存后通过。
+
+## 修订（第二轮）
+
+- 遗留 1 已改：实验二第 5 步梯度读数在舍入时写「≈」；长度改按屏幕上两个偏导算；第 6 步 f 显示十位，「变了 ÷ 0.001」按屏幕数复算（测试逐站位断言）；影片点积行一律用「≈」。
+- 遗留 2 已改：细究把夹角式限于非零梯度，谷底单列；小测 1 解释加「长度为 1 的方向」；片尾改称「近似测出的斜率」和「梯度和长度为一的方向的点积」，比较「读数」；「影子最长」改成「影子有正有负，同向时取最大」。
+- 遗留 3 已改：细究、小结、术语、旁白说明单条路的乘积只是一项、各层可微时再相加；小测 2 改看层数和因子大小；底稿 #15 去掉「才可能」；10^-16 注明站在 (1, 1)。
+- 遗留 4 已改：48 秒两个偏导数和站位标签与字幕同时在；反着梯度的转向推到「反着」开口之后；「long」拆成两句字幕；切线示意横条、竖条加说明，条与提示同退场；片尾两行画面随字幕出现。
+- 遗留 5 不管：按主理人，合并时统一处理。
+- 片长：新增字句使草稿到 4:18，压缩（缩短新旁白、四处 gapAfter 0.9→0.65）后 255.1 秒（4:15）。
+- 联系表：16 张无 layout 问题，打开看了第 2、4、5、8 章。

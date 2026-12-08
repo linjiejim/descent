@@ -33,10 +33,10 @@ $$
 往单位方向 $u = (\cos\theta, \sin\theta)$ 走，斜率（方向导数）是
 
 $$
-D_u f = \frac{\partial f}{\partial \text{甲}}\cos\theta + \frac{\partial f}{\partial \text{乙}}\sin\theta = \nabla f\cdot u = \lVert\nabla f\rVert\cos\varphi ,
+D_u f = \frac{\partial f}{\partial \text{甲}}\cos\theta + \frac{\partial f}{\partial \text{乙}}\sin\theta = \nabla f\cdot u ,
 $$
 
-$\varphi$ 是 $u$ 和梯度的夹角，后一步就是[点积](/learn/math/vectors)的几何算法。梯度不为 0 时，$\varphi = 0$ 时斜率最大，是 $\lVert\nabla f\rVert$；$\varphi = 180^\circ$ 时最小，是 $-\lVert\nabla f\rVert$；$\varphi = 90^\circ$ 时是 0，这个方向就是等高线的切线方向，所以梯度和等高线垂直。梯度为 0（谷底）时，每个方向的斜率都是 0，没有夹角可说。这几条要求函数在这一点可微（本课的函数处处可微）。
+梯度不为 0 时，还可以写成 $\nabla f\cdot u = \lVert\nabla f\rVert\cos\varphi$，$\varphi$ 是 $u$ 和梯度的夹角，这是[点积](/learn/math/vectors)的几何算法。$\varphi = 0$ 时斜率最大，是 $\lVert\nabla f\rVert$；$\varphi = 180^\circ$ 时最小，是 $-\lVert\nabla f\rVert$；$\varphi = 90^\circ$ 时是 0，这个方向就是等高线的切线方向，所以梯度和等高线垂直。梯度为 0（谷底）时没有夹角可说，点积那一步照样成立：每个方向的斜率都是 0。这几条要求函数在这一点可微（本课的函数处处可微）。
 
 </Deeper>
 
@@ -45,7 +45,7 @@ $\varphi$ 是 $u$ 和梯度的夹角，后一步就是[点积](/learn/math/vecto
   options={["梯度的反方向", "正对着谷底 (0, 0) 的方向", "贴着脚下等高线的切线"]}
   answer={0}
   hints={["", <>朝谷底走，斜率是 <ChainNum k="toBottom" />；反着梯度走是 <ChainNum k="steepDown" />，降得更快。这个碗不是正圆的，最陡的下坡不正对着谷底。</>, "等高线的切线方向，斜率是 0。"]}
-  explain={<>一个方向的斜率 = 梯度的长度 × 这个方向和梯度夹角的余弦。夹角 180° 时余弦是 −1，斜率最小：<ChainNum k="steepDown" />，也就是下坡最陡。</>}
+  explain={<>往长度为 1 的方向走，斜率 = 梯度的长度 × 这个方向和梯度夹角的余弦。夹角 180° 时余弦是 −1，斜率最小：<ChainNum k="steepDown" />，也就是下坡最陡。</>}
 />
 
 ## 一层一层乘
@@ -73,9 +73,9 @@ $$
 \frac{\partial f}{\partial \text{甲}} = \underbrace{2\,\text{甲}}_{\text{平方}}\cdot\underbrace{1}_{\text{加起来}}\cdot\underbrace{\frac{1}{2\sqrt{q}}}_{\text{开根号}} = \frac{\text{甲}}{\sqrt{1+\text{甲}^2+2\,\text{乙}^2}}
 $$
 
-本课的函数里，每个旋钮只有一条路通到输出。要是一个旋钮分成几条路，比如 $x = x(t)$、$y = y(t)$、$z = f(x, y)$，$t$ 同时进了 $x$ 和 $y$，就每条路各乘一遍，再把几条路的结果加起来：$\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}$。
+本课的函数里，每个旋钮只有一条路通到输出。要是一个旋钮分成几条路，比如 $x = x(t)$、$y = y(t)$、$z = f(x, y)$，$t$ 同时进了 $x$ 和 $y$，每条路各乘一遍，各层在收到的点上可微时，再把几条路的乘积加起来（单条路的乘积只是其中一项）：$\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}$。
 
-「拧一点点」核对的是导数的定义：$h \to 0$ 的极限是导数。电脑里只能取一个固定的 $h$ 估算：$f'(x) \approx \big(f(x+h) - f(x)\big)/h$。从 0.001 往下适当减小会更接近，太小又会被舍入误差盖过去（小到 $10^{-16}$，甲 + $h$ 就被舍入回甲，差商成了 0）。它每次只得到一个偏导：旋钮有成千上万个，就要把函数重算成千上万遍。机器怎么用链式法则把所有旋钮的偏导都求出来，是[计算图](/learn/training/autograd)和[反向传播](/learn/training/backprop)两节的事。
+「拧一点点」核对的是导数的定义：$h \to 0$ 的极限是导数。电脑里只能取一个固定的 $h$ 估算：$f'(x) \approx \big(f(x+h) - f(x)\big)/h$。从 0.001 往下适当减小会更接近，太小又会被舍入误差盖过去（站在 (1, 1)，小到 $10^{-16}$，1 + $h$ 就被舍入回 1，差商成了 0）。它每次只得到一个偏导：旋钮有成千上万个，就要把函数重算成千上万遍。机器怎么用链式法则把所有旋钮的偏导都求出来，是[计算图](/learn/training/autograd)和[反向传播](/learn/training/backprop)两节的事。
 
 </Deeper>
 
@@ -84,7 +84,7 @@ $$
   options={["5：十个 0.5 加起来", "0.5：每一层都是 0.5，整体也是", "约 0.001：十个 0.5 乘起来"]}
   answer={2}
   hints={["链式法则是乘，不是加：输入的一点点变化，过一层缩到一半，再过一层又缩到一半。", "第一层把变化缩到一半，第二层再缩一半，就已经是四分之一了。", ""]}
-  explain={<><ChainNum k="quizN" /> 个 0.5 相乘是 1/<ChainNum k="quizDenominator" /> ≈ <ChainNum k="quizProduct" />。每层都是 0.5，连乘缩得很快；要是每层斜率的绝对值都明显大于 1，乘积会放得很大。</>}
+  explain={<><ChainNum k="quizN" /> 个 0.5 相乘是 1/<ChainNum k="quizDenominator" /> ≈ <ChainNum k="quizProduct" />。每层都是 0.5，连乘缩得很快。放大还是缩小，要看层数和每层因子的大小：每层都是 2，层数一多就放得很大。</>}
 />
 
 ## 哪里会错
@@ -106,4 +106,4 @@ $$
 - 偏导：别的旋钮不动，只把一个往大的一边拧一点点，函数值往上还是往下、变得多快；是切出来的曲线的斜率，有正负。
 - 梯度是各个偏导排成的向量；往长度为 1 的方向走，斜率是梯度和它的点积。梯度不为 0 时，顺着它上坡最陡，反着走下坡最陡，垂直就是等高线的切线方向。
 - 链式法则：各层都求得出斜率时，沿一条路，斜率等于各层斜率相乘，每层取在它收到的数上。
-- 每个偏导沿通到输出的路乘斜率，路不止一条时再加起来；连乘的层数一多，乘积可能极小或极大。
+- 每个偏导沿通到输出的路乘斜率；路不止一条时，每条路的乘积只是一项，要加起来。连乘的层数一多，乘积可能极小或极大，看层数和因子的大小。

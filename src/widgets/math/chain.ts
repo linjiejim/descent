@@ -159,6 +159,15 @@ export function fixedN(v: number, d = 3): string {
   return Number(s) === 0 ? (0).toFixed(d) : minus(s)
 }
 
+/** Digits the check step shows for f; the quotient it shows is worked out from those shown numbers, so it can be redone by hand. */
+export const F_DIGITS = 10
+
+/** (shown f after the nudge − shown f before) ÷ h, to `d` decimals: what the screen's own numbers give. */
+export function shownQuotient(fNew: number, f0: number, h = NUDGE, d = 4): string {
+  const r = (v: number) => Number(v.toFixed(F_DIGITS))
+  return fixedN((r(fNew) - r(f0)) / h, d)
+}
+
 /** In brackets when negative, for a written-out product: 2 × (−1) × 0.25. */
 export const term = (v: number, d = 3) => (num(v, d).startsWith("−") ? `(${num(v, d)})` : num(v, d))
 

@@ -77,7 +77,7 @@ describe("偏导、梯度与链式法则 film: what it says is what it shows", (
     expect(LONG.n).toBe(20)
     expect(FILM_NUMBERS.long.small).toBeLessThan(1e-6)
     expect(FILM_NUMBERS.long.big).toBeGreaterThan(1e6)
-    expect(line("long").caption).toContain("每层的斜率都是 0.5，20 层乘出来不到百万分之一；都是 2，就超过 100 万")
+    expect(line("long").caption).toContain("每层的斜率都是 0.5，20 层乘出来不到百万分之一。都是 2，就超过 100 万")
   })
 
   it("the check: a nudge of 0.001 on 甲 changes f by about 0.0005002, ÷ 0.001 ≈ 0.5002, about the 0.5 multiplied out", () => {

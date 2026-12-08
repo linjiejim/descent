@@ -136,6 +136,6 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 预备 数学补给（math）· chain-rule ----
   { term: "偏导", en: "Partial derivative", text: "函数有好几个输入（旋钮）时，别的都不动，只把一个往大的一边拧一点点，函数值往上还是往下、变得多快：带正负号的斜率。几何上是顺着这个旋钮的方向把地形切一刀，切出来的曲线在这一点的切线斜率。", lesson: "math/chain-rule" },
   { term: "复合函数", en: "Composite function", text: "一层套一层的函数：一层的输出是下一层的输入，比如 f(g(x))。", lesson: "math/chain-rule" },
-  { term: "链式法则", en: "Chain rule", text: "每一层都求得出斜率时，复合函数沿一条路的斜率等于每一层的斜率相乘，每一层的斜率取在这一层收到的数上：f(g(x)) 的导数是 f′(g(x))·g′(x)。同一个输入经几条路影响输出时，每条路各乘一遍，再把几条路加起来。", lesson: "math/chain-rule" },
+  { term: "链式法则", en: "Chain rule", text: "每一层都求得出斜率时，复合函数沿一条路的斜率等于每一层的斜率相乘，每一层的斜率取在这一层收到的数上：f(g(x)) 的导数是 f′(g(x))·g′(x)。同一个输入经几条路影响输出时，每条路的乘积只是其中一项，各层可微时要把几条路的乘积加起来。", lesson: "math/chain-rule" },
   // ---- end math/chain-rule ----
 ]
