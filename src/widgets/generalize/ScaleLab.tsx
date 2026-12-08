@@ -24,7 +24,7 @@ export function scaleNote(c: number): { tone: "neutral" | "good" | "warn" | "bad
   if (c < 1)
     return {
       tone: "warn",
-      text: `分数都乘以 ${c}：三个分数之间的差都缩小了，概率往三分之一靠拢。${same}；可判对的点也没那么确定了，交叉熵从 ${fCE(base.loss)} 升到 ${fCE(r.loss)}。`,
+      text: `分数都乘以 ${c}：三个分数之间的差都缩小了，概率往三分之一靠拢。${same}。判对的点给正确类的概率变小了，平均交叉熵从 ${fCE(base.loss)} 升到 ${fCE(r.loss)}。`,
     }
   const worse = r.loss > LN3 ? `，比三类各给三分之一的交叉熵基线（${fCE(LN3)}）还高` : ""
   return {

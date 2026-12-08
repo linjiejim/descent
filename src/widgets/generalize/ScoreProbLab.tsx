@@ -45,7 +45,7 @@ export function pointNote(m: Model, x: number, y: number, label: number, assumed
         : `${className(r.pick)}的分数最高，概率 ${fP(top)}。`
   const answer = assumed ? "假设的答案" : "正确答案"
   // −ln of a probability that rounds to 1 is a hair above 0: say "接近"
-  const lossText = p >= 0.9995 ? "损失接近 0" : `损失 −ln ${fPExact(p)} ≈ ${fCE(loss)}`
+  const lossText = p >= 0.9995 ? "损失接近 0" : `损失 −ln（${fPExact(p)}）≈ ${fCE(loss)}`
   const verdict = right
     ? `${answer}也是 ${className(label)}：判对了，${lossText}。`
     : `可${answer}是 ${className(label)}，它的概率只有 ${fPExact(p)}：判错了，损失约 ${fCE(loss)}。`
@@ -112,7 +112,7 @@ function Workings({ x, y, label, assumed }: { x: number; y: number; label: numbe
         三个 e<sup>分数</sup> 加起来是 {fExp(sum)}，各除以这个总和，就是概率：都在 0 到 1 之间，加起来是 1。屏幕上的数都舍入过，下一步按没舍入的算。
       </p>
       <p className="tabular m-0">
-        <span className="text-muted-foreground">这一个点的损失 = −ln（{assumed ? "假设的答案" : "正确答案"}那一类的概率）{r.probs[label] >= 0.9995 ? "，这里概率接近 1：" : `≈ −ln ${fPExact(r.probs[label])} ≈ `}</span>
+        <span className="text-muted-foreground">这一个点的损失 = −ln（{assumed ? "假设类" : "正确类"}的概率）{r.probs[label] >= 0.9995 ? "，这里概率接近 1：" : `≈ −ln（${fPExact(r.probs[label])}）≈ `}</span>
         <span className="font-medium" style={{ color: LOSS_C }}>
           {fCE(lossOf(r.scores, label))}
         </span>
@@ -166,7 +166,7 @@ export function ScoreProbLab() {
                 selected={onPoint >= 0 ? onPoint : undefined}
                 label={`黑圈在 (${fScore(probe.x)}, ${fScore(probe.y)})，判成 ${className(r.pick)}，概率 ${r.probs.map(fP).join("、")}`}
               />
-              <figcaption className="mt-1 text-caption text-muted-foreground">圆形 A 类、方形 B 类、三角 C 类。底色按小格子中心近似各处判成的类，越深越确定；黑圈处的精确结果看右边和下面的读数</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">圆形 A 类、方形 B 类、三角 C 类。底色按小格中心近似分类结果，越深表示最大概率越大。黑圈处的结果看读数。</figcaption>
             </figure>
             <Workings x={probe.x} y={probe.y} label={label} assumed={assumed} />
           </div>
