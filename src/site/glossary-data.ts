@@ -95,8 +95,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end training/debugging ----
   // ---- 2.3 学到的表示（representations）· embeddings ----
   { term: "字向量", en: "Character embedding", text: "用一串数表示一个字，这串数就叫字向量，也叫字嵌入。本课用随机数起步，靠「猜身边的字」的损失一点点改。字换成词，就叫词向量。字向量里的「近」是训练把两个字表示得相近，不是意思相同。", lesson: "representations/embeddings" },
-  { term: "上下文窗口", en: "Context window (skip-gram)", text: "这里指 skip-gram 配成一对的两个字最多隔几个字：窗口是 2，就是前面两个字和后面两个字，各和中间的字配成一对。只在同一句里数，不过标点，句首的字配对少一些。", lesson: "representations/embeddings" },
-  { term: "skip-gram", en: "Skip-gram", text: "训练字向量或词向量的一种任务：给一个字，猜它上下文窗口里会出现哪个字。猜错多少就是损失，用梯度下降去改相关的向量。", lesson: "representations/embeddings" },
+  { term: "上下文窗口", en: "Context window (skip-gram)", text: "这里指 skip-gram 配对时从中心字向前后数的范围。本课窗口是 2，在同一句里前后各数两格，只和字表里的字配对。", lesson: "representations/embeddings" },
+  { term: "skip-gram", en: "Skip-gram", text: "训练字向量或词向量的一种任务：给一个字，猜它上下文窗口里会出现哪个字。本课按实际邻字分到的概率算损失：概率越低，损失越大。", lesson: "representations/embeddings" },
   { term: "类比题", en: "Analogy question", text: "甲对乙，就像丙对丁，已知甲、乙、丙求丁。词向量论文的做法是先把向量缩到一样长，算 乙 − 甲 + 丙，从其余的词里取余弦相似度最大的一个，当作对丁的猜测。灵不灵要拿一批事先写好的题去测。", lesson: "representations/embeddings" },
   // ---- end representations/embeddings ----
 ]

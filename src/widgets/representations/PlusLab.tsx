@@ -151,7 +151,7 @@ export function PlusLabView({ loaded }: { loaded: Loaded }) {
       actions={
         <Source
           kind="live"
-          detail={`上面的名单是你的浏览器当场算的，用的字向量是离线训练好的（脚本 scripts/data/representations/train_char_vectors.py，种子 ${loaded.doc.seed}）。下面的总表是预计算的固定结果：脚本对 ${loaded.doc.report.questions} 道题算好的数，不随上面的选项变；这些题是事先写在脚本里的，没有按结果挑选。`}
+          detail={`上面的名单由浏览器当场算。同「相近的字」实验一样，字向量用按行数、字数和标点筛出的《全唐诗》五言诗离线训练，没查平仄（脚本 scripts/data/representations/train_char_vectors.py，种子 ${loaded.doc.seed}）。总表是预计算的固定结果：脚本用列出的字对配出 ${loaded.doc.report.questions} 道题并计算结果。`}
         />
       }
     >

@@ -141,7 +141,7 @@ export function NearLabView({ loaded }: { loaded: Loaded }) {
       actions={
         <Source
           kind="live"
-          detail={`余弦相似度、近邻名单和地图在你的浏览器里当场算。字向量是 ${loaded.doc.stats.poems} 首五言绝句和五言律诗（从《全唐诗》按行数、字数和标点筛出）上离线训练的 ${loaded.doc.dim} 维字向量，字表 ${loaded.doc.stats.vocab} 个字（出现至少 ${loaded.doc.minCount} 次），skip-gram，种子 ${loaded.doc.seed}，脚本 scripts/data/representations/train_char_vectors.py。训练前的向量是脚本训练开始时的随机数，页面用同一个种子重画。`}
+          detail={`余弦相似度、近邻名单和地图在你的浏览器里当场算。离线训练用 ${loaded.doc.stats.poems} 首五言诗（从《全唐诗》按行数、字数和标点筛出，没查平仄）。字向量 ${loaded.doc.dim} 维，字表 ${loaded.doc.stats.vocab} 个字（出现至少 ${loaded.doc.minCount} 次），skip-gram，种子 ${loaded.doc.seed}，脚本 scripts/data/representations/train_char_vectors.py。训练前的向量是脚本训练开始时的随机数，页面用同一个种子重画。`}
         />
       }
     >

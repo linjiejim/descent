@@ -187,7 +187,7 @@ function ChapterOne({ t, b, still, o }: Scene) {
   const q = enter(t, b.oneChar - 0.2, 0.5)
   const unknown = enter(t, b.handNo, 0.4) * (1 - enter(t, b.rand - 0.2, 0.4))
   const filled = enter(t, b.rand, 0.5)
-  const mix = move(t, b.poems - 0.2, 1.4, still)
+  const mix = move(t, b.poems, 1.4, still)
   // the line above the cards: the count, then the poems, then the name
   const count = span(t, b.count - 0.2, b.idea + 0.8, 0.4, 0.4)
   const poems = span(t, b.poems - 0.2, b.termWord + 0.1, 0.4, 0.3)
@@ -216,14 +216,14 @@ function ChapterOne({ t, b, still, o }: Scene) {
         一个字，怎么写成一串数字？
       </T>
       <T x={50} y={15} size={3} color={MUTED} o={count} className="tabular">
-        这批五言诗里，出现 10 次以上的字：{N.vocab} 个
+        这批五言诗里，至少出现 10 次的字：{N.vocab} 个
       </T>
       <T x={50} y={15} size={3} color={MUTED} o={poems}>
         用大量的诗，一点点改这些数
       </T>
       <Term x={50} y={14} word="字向量" gloss="用一串数表示一个字，也叫字嵌入" size={3.8} o={term} color={VEC_C} />
       <T x={50} y={15} size={3} color={MUTED} o={same}>
-        在这个小模型里：同一个字，查到的永远是同一串数
+        查训好的字表：同一个字换一句诗，还是同一串数
       </T>
       <T x={50} y={18.8} size={2.4} color={FAINT} o={note}>
         只画每个字的前 4 个数（已缩到长度 1）；中间的变化是示意
@@ -291,7 +291,7 @@ function ChapterTwo({ t, b, still, o }: Scene) {
       <T x={50} y={9.4} size={3.4} weight={600} o={asked * (1 - term)}>
         用每个字身边的字来改
       </T>
-      <Term x={50} y={9.4} word="上下文窗口" gloss="最多隔两个字配成对，只在这一句里数" size={4} o={term * row} color={DATA_C} />
+      <Term x={50} y={9.4} word="上下文窗口" gloss="句内前后各数两格，只和入表的字配对" size={4} o={term * row} color={DATA_C} />
       <T x={50} y={14.6} size={3} color={MUTED} o={enter(t, b.line + 0.3, 0.5) * (1 - term)}>
         《静夜思》第一句（这份语料里的字）
       </T>
@@ -366,7 +366,8 @@ function ChapterThree({ t, b, still, o }: Scene) {
   const task = enter(t, b.task + 0.2, 0.5)
   const vec = enter(t, b.twoSets - 0.1, 0.5)
   const bars = enter(t, b.eachScore - 0.3, 0.7)
-  const probs = enter(t, b.flat, 0.5)
+  const init = 1 - enter(t, b.nudge - 0.4, 0.4)
+  const probs = enter(t, b.flat, 0.5) * init
   const answer = enter(t, b.ans, 0.5)
   const hit = pulse(t, b.lossWord, 1.3)
   const lossO = enter(t, b.lossWord - 0.3, 0.5)
@@ -377,7 +378,7 @@ function ChapterThree({ t, b, still, o }: Scene) {
     const z = gridVectors(S_ONE)[gridIndex("春")]
     return a.slice(0, 3).map((x, i) => f2(lerp(x, z[i], nudge)))
   })()
-  const start = enter(t, b.start8 - 0.3, 0.5)
+  const start = enter(t, b.start8 - 0.3, 0.5) * init
   // the chart
   const chart = enter(t, b.end - 0.1, 0.6)
   const drawn = move(t, b.end + 0.2, Math.max(0.8, b.sixThree - b.end), false)
@@ -400,14 +401,14 @@ function ChapterThree({ t, b, still, o }: Scene) {
         <Svg>
           <rect x={24} y={18.5} width={28} height={13} rx={1} fill="var(--background)" stroke={VEC_C} strokeWidth={0.3} opacity={vec} />
           <Arrow x1={19.8} y1={25} x2={23.6} y2={25} color={FG} o={vec} width={0.4} h={1.4} />
-          <Arrow x1={52.4} y1={25} x2={57.2} y2={25} color={FG} o={bars} width={0.4} h={1.4} />
+          <Arrow x1={52.4} y1={25} x2={57.2} y2={25} color={FG} o={bars * init} width={0.4} h={1.4} />
           {/* the 48 bars: every character's score, all equal at the start of this run */}
           {Array.from({ length: BARS }, (_, i) => {
             const p = clamp01((bars * (BARS + 4) - i) / 4)
             const on = i === TARGET_BAR
-            return <rect key={i} x={BAR_X0 + i * BAR_DX} y={BAR_Y - 12 * p} width={0.6} height={12 * p} fill={on ? LOSS_C : FAINT} opacity={on ? 0.5 + 0.5 * Math.max(probs, hit) : 0.8} />
+            return <rect key={i} x={BAR_X0 + i * BAR_DX} y={BAR_Y - 12 * p} width={0.6} height={12 * p} fill={on ? LOSS_C : FAINT} opacity={init * (on ? 0.5 + 0.5 * Math.max(probs, hit) : 0.8)} />
           })}
-          <Arrow x1={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y1={BAR_Y - 17} x2={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y2={BAR_Y - 13.6} color={LOSS_C} o={answer} width={0.35} h={1.2} />
+          <Arrow x1={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y1={BAR_Y - 17} x2={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y2={BAR_Y - 13.6} color={LOSS_C} o={answer * init} width={0.35} h={1.2} />
           <Arrow x1={22} y1={40} x2={22} y2={33.4} color={LOSS_C} o={back} p={back} width={0.45} h={1.5} />
         </Svg>
         <T x={38} y={21.8} size={2.4} color={VEC_C} o={vec}>
@@ -419,14 +420,14 @@ function ChapterThree({ t, b, still, o }: Scene) {
         <T x={38} y={27.4} size={2.8} weight={600} color={VEC_C} o={vec} className="tabular">
           {nums.join("  ")} …
         </T>
-        <T x={74} y={38.2} size={2.4} color={MUTED} o={bars}>
+        <T x={74} y={38.2} size={2.4} color={MUTED} o={bars * init}>
           另一套数，每个字出一个分数（画 48 根）
         </T>
         <T x={74} y={42.4} size={2.8} color={MUTED} o={probs} className="tabular">
           开始：分数都是 0，概率都是 1/{N.vocab}
         </T>
         {/* the target bar: 风, the character that stands next to 春 most often */}
-        <T x={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y={BAR_Y - 19.6} size={3.8} weight={600} color={LOSS_C} o={answer}>
+        <T x={BAR_X0 + TARGET_BAR * BAR_DX + 0.3} y={BAR_Y - 19.6} size={3.8} weight={600} color={LOSS_C} o={answer * init}>
           答案：风
         </T>
         {/* 损失: how little it gave the right one, and the way back to the vector */}
@@ -440,7 +441,7 @@ function ChapterThree({ t, b, still, o }: Scene) {
           梯度下降：改这些数
         </T>
         <T x={77} y={49.6} size={3.8} weight={600} color={LOSS_C} o={start} className="tabular">
-          −ln(1/{N.vocab}) = {FILM_NUMBERS.startLoss}
+          −ln(1/{N.vocab}) ≈ {FILM_NUMBERS.startLoss}
         </T>
       </Scene>
       {/* the loss chart */}
@@ -503,7 +504,7 @@ function ChapterThree({ t, b, still, o }: Scene) {
           两行里有 {FILM_NUMBERS.sharedContext.length} 个字一样
         </T>
         <T x={50} y={51.4} size={2.6} color={MUTED} o={enter(t, b.closeVec - 0.3, 0.5)}>
-          身边的字差不多，数往往也差不多
+          这次训练后，春和秋的向量也相近
         </T>
       </Scene>
     </Scene>
@@ -517,16 +518,17 @@ const hy = (i: number) => HM.y0 + (i + 0.5) * HM.cell
 
 /** The snapshot the table shows at t, and how far it is into the next (for a short cross-fade). */
 export function snapshotAt(t: number, b: Beats): { from: number; to: number; k: number } {
+  if (t >= b.springAutumn) {
+    const snapshot = t < b.toVal ? S_FIRST : S_LAST
+    return { from: snapshot, to: snapshot, k: 0 }
+  }
   const keys: [number, number][] = [
     [-Infinity, S_FIRST],
     [b.r1 - 0.2, S_ONE],
     [b.r10 - 1.0, SNAPSHOT_EPOCHS.indexOf(2)],
     [b.r10 + 0.2, SNAPSHOT_EPOCHS.indexOf(5)],
     [b.r10 + 1.4, S_LAST],
-    // 春 and 秋: the table shows the two moments the number on the right names
-    [b.springAutumn - 0.4, S_FIRST],
-    [b.toVal - 0.5, S_LAST],
-  ]
+    ]
   let from = keys[0][1]
   let to = keys[0][1]
   let k = 0
@@ -555,7 +557,7 @@ function ChapterFour({ t, b, still, o }: Scene) {
   const si = gridIndex("春")
   const ai = gridIndex("秋")
   const flash = pulse(t, b.springAutumn, 1.4)
-  const pair = enter(t, b.springAutumn - 0.1, 0.5) * (1 - enter(t, b.lists - 0.3, 0.4))
+  const pair = enter(t, b.springAutumn, 0.5) * (1 - enter(t, b.lists - 0.3, 0.4))
   const numNow = t < b.toVal ? FILM_NUMBERS.springAutumn.before : FILM_NUMBERS.springAutumn.after
   const lists = enter(t, b.lists - 0.1, 0.5)
   const L = [
@@ -566,7 +568,7 @@ function ChapterFour({ t, b, still, o }: Scene) {
   return (
     <Scene o={o}>
       <T x={50} y={22} size={3.8} weight={600} o={enter(t, b.cos, 0.5) * (1 - grid)}>
-        训练完了，比两个字像不像，用余弦相似度
+        用余弦相似度比两个向量的方向
       </T>
       <T x={50} y={30} size={4} weight={600} color={VEC_C} o={enter(t, b.cosUse, 0.5) * (1 - grid)}>
         点积 ÷（两个长度相乘），只看方向
@@ -603,7 +605,7 @@ function ChapterFour({ t, b, still, o }: Scene) {
             const v = i === j ? 0 : cosAt(i, j)
             const a = i === j ? 0.25 : clamp01(v / 0.85)
             const hot = (i === si && j === ai) || (i === ai && j === si)
-            return <rect key={`${i}-${j}`} x={HM.x0 + j * HM.cell} y={HM.y0 + i * HM.cell} width={HM.cell - 0.12} height={HM.cell - 0.12} fill={i === j ? FAINT : VEC_C} opacity={grid * (i === j ? 0.35 : a) * (hot ? 1 : 0.95)} stroke={hot ? NEAR_C : "none"} strokeWidth={hot ? 0.4 * (0.3 + flash) : 0} />
+            return <rect key={`${i}-${j}`} x={HM.x0 + j * HM.cell} y={HM.y0 + i * HM.cell} width={HM.cell - 0.12} height={HM.cell - 0.12} fill={i === j ? FAINT : VEC_C} opacity={grid} fillOpacity={i === j ? 0.35 : a} stroke={hot ? NEAR_C : "none"} strokeOpacity={hot ? flash : 0} strokeWidth={hot ? 0.4 * (0.3 + flash) : 0} />
           }),
         )}
         <rect x={HM.x0 - 0.1} y={HM.y0 - 0.1} width={16 * HM.cell + 0.1} height={16 * HM.cell + 0.1} fill="none" stroke="var(--border)" strokeWidth={0.2} opacity={grid} />
@@ -808,7 +810,7 @@ function ChapterFive({ t, b, still, o }: Scene) {
         {N.questions} 道题
       </T>
       <T x={50} y={37} size={3.4} color={MUTED} o={cnt}>
-        事先写好的类比题
+        用脚本里列出的字对配成
       </T>
       <T x={50} y={43} size={3.4} weight={600} o={enter(t, b.tryIt - 0.2, 0.5)}>
         在这份唐诗字向量上，拿它们试一试
@@ -828,7 +830,7 @@ function ChapterSix({ t, b, o }: Scene) {
   )
   return (
     <Scene o={o}>
-      <T x={L} y={10} size={4.6} anchor="start" weight={600} o={enter(t, b.two - 0.1, 0.4)}>
+      <T x={L} y={10} size={4.6} anchor="start" weight={600} o={enter(t, b.todo1, 0.4)}>
         {num(1)}
         {NEAR_TITLE}
       </T>
@@ -841,7 +843,7 @@ function ChapterSix({ t, b, o }: Scene) {
       <T x={L + 5} y={30} size={3.4} anchor="start" o={enter(t, b.cosVal - 0.2, 0.4)}>
         盯住：余弦相似度是多少
       </T>
-      <T x={L} y={38} size={4.6} anchor="start" weight={600} o={0.5 * enter(t, b.two - 0.1, 0.4) + 0.5 * enter(t, b.lab2 - 0.2, 0.4)}>
+      <T x={L} y={38} size={4.6} anchor="start" weight={600} o={0.5 * enter(t, b.todo1, 0.4) + 0.5 * enter(t, b.lab2 - 0.2, 0.4)}>
         {num(2)}
         {PLUS_TITLE}
       </T>
