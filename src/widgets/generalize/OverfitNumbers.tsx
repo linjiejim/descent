@@ -1,4 +1,4 @@
-import { BASE_N, DATA_RECIPE, GD, GD_CURVATURE, GD_MARKS, GOALS, MAX_DEGREE, MORE_NEEDS, NEW_X, NOISE_FLOOR, SWEEP, evalPoly, fitOf, truth } from "./overfit"
+import { BASE_N, DEGREES, DATA_RECIPE, GD, GD_CURVATURE, GD_MARKS, GOALS, MAX_DEGREE, MORE_NEEDS, NEW_X, NOISE_FLOOR, SWEEP, evalPoly, fitOf, truth } from "./overfit"
 import { fBar, fLoss, fSteps, fTimes } from "./overfit-format"
 
 /*
@@ -9,6 +9,11 @@ import { fBar, fLoss, fSteps, fTimes } from "./overfit-format"
 /** Where the 3rd-degree fit is read off outside the range the data covers (0…1). */
 export const OUTSIDE_X = 1.2
 const outside = evalPoly(SWEEP.best.coef, OUTSIDE_X)
+
+/** Quiz 1's setting: 24 training points, a flat line (degree 0), against the best degree on the same 24 points. */
+export const QUIZ_N = 24
+const flat24 = fitOf(0, QUIZ_N)
+const best24 = DEGREES.map((d) => fitOf(d, QUIZ_N)).reduce((a, f) => (f.test < a.test ? f : a))
 
 const VALUES = {
   n: String(BASE_N),
@@ -43,6 +48,13 @@ const VALUES = {
   outsideX: String(OUTSIDE_X),
   outsideFit: outside.toFixed(2),
   outsideTruth: truth(OUTSIDE_X).toFixed(2),
+  quizN: String(QUIZ_N),
+  flatTrain: fLoss(flat24.train),
+  flatTest: fLoss(flat24.test),
+  best24Degree: String(best24.degree),
+  best24Train: fLoss(best24.train),
+  best24Test: fLoss(best24.test),
+  outsideDegree: String(SWEEP.best.degree),
   deg6Test: fLoss(fitOf(6, BASE_N).test),
 } as const
 

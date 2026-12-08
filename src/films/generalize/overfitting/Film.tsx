@@ -1,5 +1,5 @@
-import { BASE_N, GD, GD_CURVE, GD_MARKS, GOALS, MAX_DEGREE, NEW_X, NEW_Y, SWEEP, TRAIN_X, TRAIN_Y, evalPoly, fitOf, gdCoef, truth } from "@/widgets/generalize/overfit"
-import { fBar, fLoss, fSteps, fTimes } from "@/widgets/generalize/overfit-format"
+import { BASE_N, GD, GD_CURVE, gdAt, GD_MARKS, GOALS, MAX_DEGREE, NEW_X, NEW_Y, SWEEP, TRAIN_X, TRAIN_Y, evalPoly, fitOf, gdCoef, truth } from "@/widgets/generalize/overfit"
+import { fBar, fExact, fLoss, fSteps, fTimes } from "@/widgets/generalize/overfit-format"
 import { OVERFIT_COLORS } from "@/widgets/generalize/overfit-plots"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, M, Svg, T, Term, V, chaptersOf, clamp01, easeInOut, enter, lerp, pulse, spring, type LessonFilmDef, type StageProps } from "../../kit"
@@ -155,6 +155,17 @@ function curveD(B: Box, ys: readonly number[], upto = 1): string {
   }
   return d
 }
+/** Where a sampled curve leaves the box's top or bottom (screen x, and whether it goes up). */
+function curveExits(B: Box, ys: readonly number[]): { x: number; up: boolean }[] {
+  const out: { x: number; up: boolean }[] = []
+  let was = 0
+  ys.forEach((y, i) => {
+    const now = y > Y_HI ? 1 : y < Y_LO ? -1 : 0
+    if (now !== 0 && now !== was) out.push({ x: bx(B, SX[i]), up: now > 0 })
+    was = now
+  })
+  return out
+}
 /** A vertical segment from (x, ya) to (x, yb) in data units, cut to the box. */
 function segD(B: Box, x: number, ya: number, yb: number): string {
   const c = clip(bx(B, x), sane(by(B, ya)), bx(B, x), sane(by(B, yb)), B)
@@ -305,7 +316,7 @@ function Plot({ t, b, still, B, C }: PlotProps) {
         {/* errors of the new points against the curve: 错得离谱 (1), 抖动全变了 (2) */}
         {NEW_X.map((x, i) => {
           const o = Math.max(during(t, b.wild + (i % 20) * 0.03, b.recipe), during(t, b.changed + (i % 20) * 0.03, b.over + 1.5))
-          return o > 0.002 ? <path key={`e${i}`} d={segD(B, x, evalPoly(MEMO.coef, x), NEW_Y[i])} stroke={TEST_C} strokeWidth={0.24} opacity={0.7 * o} /> : null
+          return o > 0.002 ? <path key={`e${i}`} d={segD(B, x, evalPoly(MEMO.coef, x), NEW_Y[i])} stroke={TEST_C} strokeWidth={0.24} strokeDasharray="0.5 0.4" opacity={0.7 * o} /> : null
         })}
         {/* chapter 3, 欠拟合: the line's errors on both kinds of points */}
         {TX.map((x, i) => (
@@ -317,6 +328,10 @@ function Plot({ t, b, still, B, C }: PlotProps) {
         })}
         {/* the fitted curve */}
         {C.o > 0.002 && C.draw > 0.002 && <path d={curveD(B, C.ys, C.draw)} stroke={FIT_C} strokeWidth={0.5} opacity={C.o} />}
+        {/* where the curve leaves the frame (it is cut there): a small triangle on the edge */}
+        {C.o > 0.002 && C.draw > 0.999 && curveExits(B, C.ys).map((e, i) => (
+          <path key={`x${i}`} d={e.up ? `M${f2(e.x - 0.7)} ${f2(B.y0 + 1.5)}L${f2(e.x)} ${f2(B.y0 + 0.2)}L${f2(e.x + 0.7)} ${f2(B.y0 + 1.5)}Z` : `M${f2(e.x - 0.7)} ${f2(B.y1 - 1.5)}L${f2(e.x)} ${f2(B.y1 - 0.2)}L${f2(e.x + 0.7)} ${f2(B.y1 - 1.5)}Z`} fill={FIT_C} stroke="none" opacity={C.o} />
+        ))}
         {/* new points, hollow */}
         {NEW_X.map((x, i) => (
           <Dot key={`n${i}`} x={bx(B, x)} y={by(B, NEW_Y[i])} r={0.55} color={TEST_C} hollow o={newIn(i) * newDim * newOut} />
@@ -362,9 +377,15 @@ function ChapterOne({ t, b }: StageProps) {
         穿过全部 {BASE_N} 个训练点
       </T>
       <T x={COL} y={34.5} size={2.4} color={MUTED} o={enter(t, b.sixty + 0.3, 0.4) * out}>
-        {FILM_NUMBERS.nNew} 个新的点，同一个来源
+        {FILM_NUMBERS.nNew} 个新点，同一条波浪线
       </T>
-      <Term x={COL} y={41.5} word="泛化" gloss="新数据上也做得好" o={enter(t, b.genWord - 0.1, 0.4) * out} />
+      <T x={COL} y={46.5} size={2.4} color={MUTED} o={during(t, b.dist - 0.1, b.wild - 0.2) * out}>
+        损失 = 竖直距离²的平均
+      </T>
+      <T x={COL} y={46.5} size={2.4} color={MUTED} o={during(t, b.wild, b.genWord - 0.3) * out}>
+        虚线 = 新点离曲线多远
+      </T>
+      <Term x={COL} y={41.5} word="泛化" gloss="新数据上做得好；这条没有" o={enter(t, b.genWord - 0.1, 0.4) * out} />
     </>
   )
 }
@@ -381,6 +402,9 @@ function ChapterTwo({ t, b }: StageProps) {
       <T x={COL - 3.5} y={12} size={2.6} anchor="start" color={MUTED} o={enter(t, b.rule - 0.1, 0.4) * out}>
         规律
       </T>
+      <T x={COL} y={46.5} size={2.4} color={MUTED} o={during(t, b.changed - 0.1, b.overWord) * out}>
+        实线噪声，虚线误差
+      </T>
       <Term x={COL} y={21} word="噪声" gloss="每个点上随机的抖动" o={enter(t, b.noise - 0.1, 0.4) * out} />
       <T x={COL} y={29.5} size={2.6} color={TEST_C} o={during(t, b.newJit, b.through - 0.3) * out}>
         新的点：抖动和上一批无关
@@ -389,9 +413,9 @@ function ChapterTwo({ t, b }: StageProps) {
         穿过每个点 = 记下了抖动
       </T>
       <T x={COL} y={29.5} size={2.6} color={TEST_C} o={during(t, b.changed - 0.1, b.overWord) * out}>
-        新的点上：抖动全变了
+        新的点：抖动重新抽
       </T>
-      <Term x={COL} y={39} word="过拟合" gloss="连噪声也学了进去" o={enter(t, b.overWord - 0.1, 0.4) * out} />
+      <Term x={COL} y={39} word="过拟合" gloss="贴上噪声，新数据上变差" o={enter(t, b.overWord - 0.1, 0.4) * out} />
     </>
   )
 }
@@ -417,26 +441,25 @@ function PolyTerm({ k }: { k: number }) {
   )
 }
 
-/** How many terms the column shows at t (the degree on screen + 1). */
-function shownDegree(t: number, b: Beats): number {
-  if (t < b.d1) return 0
-  if (t < b.d2) return 1
-  if (t < b.d3) return 2
-  if (t < b.d11) return 3
-  return Math.min(MAX_DEGREE, 4 + Math.floor((t - b.d11) / 0.32))
+/** The degree the label shows: it changes when the curve has got there (the morphs take 0.7–0.8 s), not when it is named. */
+function labelDegree(t: number, b: Beats): number {
+  if (t < b.d2 + 0.7) return 1
+  if (t < b.d3 + 0.7) return 2
+  if (t < b.d11 + 0.3) return 3
+  return Math.min(MAX_DEGREE, 4 + Math.floor((t - b.d11 - 0.3) / 0.32))
 }
 
 function ChapterThree({ t, b }: StageProps) {
   if (t < b.poly - 0.5 || t > b.myth + 1) return null
   const out = 1 - enter(t, b.under, 0.5)
   const outLabel = 1 - enter(t, b.myth, 0.5)
-  const d = t < b.line - 0.2 ? shownDegree(t, b) : 1
+  const dl = t < b.line - 0.2 ? labelDegree(t, b) : 1
   const lit = enter(t, b.twelveC - 0.1, 0.3) * (1 - enter(t, b.under, 0.4))
   return (
     <>
       <Term x={COL} y={9.5} word="多项式" o={during(t, b.polyWord - 0.1, b.d1 - 0.4, 0.4, 0.3)} size={3.4} />
-      <T x={COL} y={9.5} size={3.2} weight={600} color={FIT_C} o={enter(t, b.d1, 0.3) * outLabel}>
-        <span className="tabular">{d} 阶</span>
+      <T x={COL} y={9.5} size={3.2} weight={600} color={FIT_C} o={enter(t, b.d1 + 0.6, 0.3) * outLabel}>
+        <span className="tabular">{dl} 阶</span>
       </T>
       {Array.from({ length: MAX_DEGREE + 1 }, (_, k) => {
         const col = k < 6 ? 0 : 1
@@ -505,6 +528,12 @@ function ChartFrame({ t, b, o, steps }: { t: number; b: Beats; o: number; steps:
       <T x={CH.x0 + 1} y={CH.y1 - 1.6} size={2.4} anchor="start" color={FAINT} o={o * enter(t, b.atZero - 0.3, 0.3) * deg}>
         0 画在底边
       </T>
+      <T x={CH.x0 + 1} y={CH.y1 - 1.6} size={2.4} anchor="start" color={FAINT} o={o * steps}>
+        低于 0.0001 画在底边
+      </T>
+      <T x={CH.x0} y={CH.y1 + 5.2} size={2.4} anchor="start" color={MUTED} o={o * (1 - steps) * enter(t, b.sweep, 0.4)}>
+        固定 {BASE_N} 个训练点
+      </T>
     </>
   )
 }
@@ -528,6 +557,7 @@ function ChapterFour({ t, b, still, B }: StageProps & { B: Box }) {
   const toSteps = move(t, b.longer, 1.0, still)
   const degO = chartO * (1 - toSteps)
   const d = sweepDegree(t, b)
+  const dLabel = sweepDegree(t - 0.3, b)
   // the degree series: blue dots one per degree swept, the amber line drawn over the degrees on 先降后升
   const train = FIT.slice(0, Math.max(0, d + 1)).map((f) => [cxDeg(f.degree), cy(f.train)] as const)
   // the amber line reaches 3 阶 as it is named, then climbs to 11
@@ -537,11 +567,11 @@ function ChapterFour({ t, b, still, B }: StageProps & { B: Box }) {
   const s = runSteps(t, b)
   const runO = chartO * toSteps
   const runPts = GD_SHOWN.filter((p) => p.steps <= s)
-  const now = s >= 1 ? gdAtShown(s) : null
+  const now = s >= 1 ? gdAt(s) : null
   const bestX = cxStep(GD_MARKS.best.steps)
   const endX = cxStep(STEP_HI)
   const showDegLabel = during(t, b.sweep + 0.2, b.fromZero)
-  const curDeg = d >= 0 ? (t < b.best3 - 0.2 ? d : t < b.rise ? BEST.degree : MAX_DEGREE) : 0
+  const curDeg = d >= 0 ? (t < b.best3 + 0.4 ? Math.max(0, dLabel) : t < b.rise + 1.0 ? BEST.degree : MAX_DEGREE) : 0
   return (
     <>
       <ChartFrame t={t} b={b} o={chartO} steps={toSteps} />
@@ -602,7 +632,7 @@ function ChapterFour({ t, b, still, B }: StageProps & { B: Box }) {
         新数据上的损失
       </T>
       <T x={CH.x0 + 1} y={CH.y0 + 4.6} size={2.4} anchor="start" color={TEST_C} o={chartO * enter(t, b.holdOut + 0.2, 0.4)}>
-        留出来的数据上的损失
+        留出来的 {NEW_X.length} 个新点上的损失
       </T>
       {/* labels on the run */}
       <T x={bestX + 1} y={cy(0.0005)} size={3} weight={600} anchor="start" color={TEST_C} o={runO * enter(t, b.v091 - 0.1, 0.3) * (1 - enter(t, b.hold, 0.4))}>
@@ -622,20 +652,13 @@ function ChapterFour({ t, b, still, B }: StageProps & { B: Box }) {
         <span className="tabular">{curDeg} 阶</span>
       </T>
       <T x={(B.x0 + B.x1) / 2} y={B.y0 - 2.6} size={2.8} weight={600} color={FIT_C} o={during(t, b.fromZero + 0.6, b.hold)}>
-        11 阶 · 第 <span className="tabular">{fSteps(s)}</span> 步
+        11 阶 · 第 <span className="tabular">{fExact(s)}</span> 步
       </T>
       <T x={(B.x0 + B.x1) / 2} y={B.y1 + 5.4} size={2.6} color={MUTED} o={during(t, b.gd - 0.3, b.hold) * (1 - enter(t, b.keepDown + 1.2, 0.4))}>
         系数 ← 系数 − 学习率 × 梯度
       </T>
     </>
   )
-}
-
-/** The run's losses at a step on the sampled curve (exact at sampled steps; the clock lands on them). */
-function gdAtShown(s: number) {
-  let best = GD_SHOWN[0]
-  for (const p of GD_SHOWN) if (Math.abs(Math.log(p.steps) - Math.log(s)) < Math.abs(Math.log(best.steps) - Math.log(s))) best = p
-  return best
 }
 
 // ── 5 留一份数据来打分 ───────────────────────────────────────────────────────
@@ -667,8 +690,14 @@ function ChapterFive({ t, b, still, B }: StageProps & { B: Box }) {
           return <Dot key={i} x={px} y={py} r={0.95} color={held && split > 0.5 ? TEST_C : TRAIN_C} hollow={held && split > 0.5} o={fly * out} />
         })}
       </Svg>
+      <T x={44.5} y={ROW_Y - 6} size={2.4} anchor="end" color={FAINT} o={enter(t, b.noNew + 0.6, 0.4) * out}>
+        示意：分两份
+      </T>
+      <T x={75} y={53.5} size={2.4} color={FAINT} o={enter(t, b.heldRise - 0.1, 0.4) * out}>
+        右：上一幕的结果
+      </T>
       <T x={4.5} y={ROW_Y - 6} size={2.6} anchor="start" color={MUTED} o={during(t, b.noNew + 0.6, b.noTrain - 0.6, 0.45, 0.3)}>
-        手里的数据
+        手头的数据
       </T>
       <T x={4.5} y={ROW_Y - 6} size={2.6} anchor="start" color={TRAIN_C} weight={500} o={enter(t, b.noTrain - 0.1, 0.4) * out}>
         拿来训练
@@ -686,7 +715,7 @@ function ChapterFive({ t, b, still, B }: StageProps & { B: Box }) {
         越拉越开
       </T>
       <T x={24.5} y={49} size={3.6} weight={600} o={enter(t, b.sign - 0.1, 0.4) * out}>
-        过拟合的信号
+        常是过拟合的信号
       </T>
     </>
   )
@@ -759,10 +788,10 @@ function ChapterSix({ t, b, still }: StageProps) {
       <T x={5} y={50.5} size={2.8} anchor="start" color={MUTED} o={enter(t, b.drag - 0.1, 0.4)}>
         拖：训练步数
       </T>
-      <Thumb B={{ x0: 73, x1: 96, y0: 9, y1: 31 }} ys={ys1} o={enter(t, b.knobs, 0.6)} />
+      <Thumb B={{ x0: 73, x1: 96, y0: 9, y1: 31 }} ys={ys1} o={enter(t, b.knobs, 0.6) * (1 - enter(t, b.g3 - 0.3, 0.5))} />
       <Thumb B={{ x0: 73, x1: 96, y0: 36, y1: 52 }} ys={ys2} o={enter(t, b.drag, 0.6)} />
       <T x={84.5} y={33.8} size={2.4} color={MUTED} o={enter(t, b.drag, 0.6)}>
-        第 <span className="tabular">{fSteps(run <= 0 ? 0 : Math.round(10 ** (run * Math.log10(GD.maxSteps))))}</span> 步
+        第 <span className="tabular">{fExact(run <= 0 ? 0 : Math.round(10 ** (run * Math.log10(GD.maxSteps))))}</span> 步
       </T>
     </>
   )

@@ -2,7 +2,7 @@ import * as React from "react"
 import { Challenge, Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, SliderField, Source, SwitchField, type Goal } from "@/lab"
 import { BASE_N, DATA_RECIPE, DEGREES, GOALS, MAX_DEGREE, NEW_X, N_OPTIONS, ZERO, fitOf, type Fit } from "./overfit"
 import { fBar, fLoss, fTimes } from "./overfit-format"
-import { CurveLegend, CurvePlot, OVERFIT_COLORS } from "./overfit-plots"
+import { CurveLegend, CurvePlot, OVERFIT_COLORS, curveExits } from "./overfit-plots"
 
 /*
  * 「背下来，还是学会了」: polynomials of degree 0 to 11 fitted (least squares) to the first n training points; the
@@ -35,8 +35,9 @@ export function verdict(degree: number, n: number): Verdict {
   const f = fitOf(degree, n)
   const best = bestFit(n)
   if (f.train <= ZERO) return "memorized"
-  if (f.test > 1.5 * best.test && f.train < f.test) return "overfit"
+  // both losses high first (a flat line at any number of points), then the train-low, new-high pattern
   if (f.test > 1.5 * best.test && f.train > 2 * best.train) return "underfit"
+  if (f.test > 1.5 * best.test && f.train < f.test) return "overfit"
   return "fine"
 }
 
@@ -53,7 +54,7 @@ export function note(degree: number, n: number): { tone: "neutral" | "good" | "w
     case "overfit":
       return {
         tone: "warn",
-        text: `过拟合：训练损失 ${fLoss(f.train)}，新数据上 ${fLoss(f.test)}，差了 ${fTimes(f.test / f.train)} 倍。曲线在训练点之间拐来拐去，追的是这批点的噪声。`,
+        text: `过拟合：训练损失 ${fLoss(f.train)}，新数据上 ${fLoss(f.test)}，差了 ${fTimes(f.test / f.train)} 倍。训练点之间的曲线拐得厉害，在新点上差得多。`,
       }
     case "underfit":
       return {
@@ -150,7 +151,7 @@ export function OverfitLab() {
       actions={
         <Source
           kind="live"
-          detail={`数据由一条正弦曲线（一整个波）加上标准差 ${DATA_RECIPE.noise} 的正态噪声生成，随机种子固定。训练点最多 ${DATA_RECIPE.nMax} 个，拖滑条时取其中前 n 个；${NEW_X.length} 个新数据从同一个来源另取，只用来打分。每个阶数的系数在你的浏览器里当场解出：让训练损失（均方误差）最小的那一组，也就是最小二乘。`}
+          detail={`数据由一条正弦曲线（一整个波）加上标准差 ${DATA_RECIPE.noise} 的正态噪声生成，随机种子固定。训练点最多 ${DATA_RECIPE.nMax} 个，拖滑条时取其中前 n 个；头 ${BASE_N} 个训练点刻意铺开（每十二分之一的区间里取一个），其余训练点和 ${NEW_X.length} 个新数据在 0 到 1 里随机取，标签都用同一条曲线和同一种噪声生成。新数据不用来拟合系数，只用来打分（本课也拿它挑阶数、挑步数，所以它兼当「验证」用）。每个阶数的系数在你的浏览器里当场解出：让训练损失（均方误差）最小的那一组，也就是最小二乘。`}
         />
       }
     >
@@ -159,11 +160,11 @@ export function OverfitLab() {
           <div className="grid gap-4 @[34rem]:grid-cols-2">
             <figure className="m-0 min-w-0">
               <CurvePlot coef={f.coef} n={n} showTruth={showTruth} label={`${n} 个训练点、${NEW_X.length} 个新数据和 ${degree} 阶多项式拟合出的曲线`} />
-              <CurveLegend n={n} showTruth={showTruth} />
+              <CurveLegend n={n} showTruth={showTruth} cut={curveExits(f.coef).length > 0} />
             </figure>
             <figure className="m-0 min-w-0">
               <LossByDegree n={n} tried={tried} degree={degree} />
-              <figcaption className="mt-1 text-caption text-muted-foreground">你试过的阶数上的两个损失（纵轴是对数刻度，训练损失为 0 时画在最底下），虚线是第二、三关的 {fBar(GOALS.good.bar)}</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">你试过的阶数上的两个损失（纵轴是对数刻度，小于 0.0001 的画在最底下，训练损失为 0 也在那里），虚线是第二、三关的 {fBar(GOALS.good.bar)}</figcaption>
             </figure>
           </div>
         </div>

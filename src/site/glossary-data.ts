@@ -199,8 +199,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "特征工程", en: "Feature engineering", text: "由人来想、来算给模型的特征。好特征没有通用的配方，往往要先了解数据；神经网络把这一步交给训练，前面几层的输出常被看成学出来的特征。", lesson: "generalize/decision-boundary" },
   // ---- end generalize/decision-boundary ----
   // ---- 1.2 分类与泛化（generalize）· overfitting ----
-  { term: "泛化", en: "Generalization", text: "在训练时没见过的新数据上也做得好。看泛化得好不好，要用一份没参与训练的数据来打分。", lesson: "generalize/overfitting" },
-  { term: "过拟合", en: "Overfitting", text: "模型对训练数据贴得太紧，连其中的随机噪声也拟合了进去：训练损失很低，新数据上的损失却高得多。", lesson: "generalize/overfitting" },
-  { term: "欠拟合", en: "Underfitting", text: "模型太死板，连训练数据里的规律都跟不上：训练损失和新数据上的损失都高。", lesson: "generalize/overfitting" },
+  { term: "泛化", en: "Generalization", text: "在训练时没见过的新数据上也做得好。看泛化得好不好，要用一份没参与拟合的数据来打分。", lesson: "generalize/overfitting" },
+  { term: "过拟合", en: "Overfitting", text: "模型贴上了训练数据才有的东西（比如其中的随机噪声），因此在新数据上变差。本课的 11 阶曲线就是：训练损失 0，新数据上的损失高得多。", lesson: "generalize/overfitting" },
+  { term: "欠拟合", en: "Underfitting", text: "模型太死板，连训练数据里的规律都没跟上，训练损失降不下去。本课的直线就是：两个损失都高。", lesson: "generalize/overfitting" },
   // ---- end generalize/overfitting ----
 ]

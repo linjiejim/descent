@@ -39,11 +39,30 @@ export function curvePath(fn: (x: number) => number): string {
   return clippedPath(pts, box)
 }
 
+/** Where the curve leaves the frame (it is cut there): x of each exit and whether it goes up or down. */
+export function curveExits(coef: readonly number[] | null): { x: number; up: boolean }[] {
+  if (!coef) return []
+  const [lo, hi] = CURVE_FRAME.y
+  const out: { x: number; up: boolean }[] = []
+  let prev = evalPoly(coef, 0)
+  if (prev > hi || prev < lo) out.push({ x: 0, up: prev > hi })
+  for (let i = 1; i <= SAMPLES; i++) {
+    const x = i / SAMPLES
+    const y = evalPoly(coef, x)
+    const was = prev > hi ? 1 : prev < lo ? -1 : 0
+    const now = y > hi ? 1 : y < lo ? -1 : 0
+    if (now !== 0 && now !== was) out.push({ x, up: now > 0 })
+    prev = y
+  }
+  return out
+}
+
 export function CurvePlot({ coef, n, showTruth, label, showNew = true }: { coef: readonly number[] | null; n: number; showTruth: boolean; label: string; showNew?: boolean }) {
   const f = CURVE_FRAME
   const { sx, sy, box } = curveScales()
   const fitD = React.useMemo(() => (coef ? curvePath((x) => evalPoly(coef, x)) : ""), [coef])
   const truthD = React.useMemo(() => curvePath(truth), [])
+  const exits = React.useMemo(() => curveExits(coef), [coef])
   return (
     <svg viewBox={`0 0 ${f.W} ${f.H}`} className="block h-auto w-full" role="img" aria-label={label}>
       <rect x={box.left} y={box.top} width={box.right - box.left} height={box.bottom - box.top} fill="none" stroke="var(--border)" />
@@ -64,6 +83,9 @@ export function CurvePlot({ coef, n, showTruth, label, showNew = true }: { coef:
           <circle key={`n${i}`} cx={sx(x)} cy={sy(NEW_Y[i])} r={2.6} fill="var(--background)" stroke={OVERFIT_COLORS.test} strokeOpacity={0.8} strokeWidth={1.1} />
         ))}
       {fitD && <path d={fitD} fill="none" stroke={OVERFIT_COLORS.fit} strokeWidth={2} strokeLinejoin="round" />}
+      {exits.map((e, i) => (
+        <path key={`x${i}`} d={e.up ? `M${sx(e.x) - 4} ${box.top + 7}L${sx(e.x)} ${box.top + 1}L${sx(e.x) + 4} ${box.top + 7}Z` : `M${sx(e.x) - 4} ${box.bottom - 7}L${sx(e.x)} ${box.bottom - 1}L${sx(e.x) + 4} ${box.bottom - 7}Z`} fill={OVERFIT_COLORS.fit} />
+      ))}
       {TRAIN_X.slice(0, n).map((x, i) => (
         <circle key={`t${i}`} cx={sx(x)} cy={sy(TRAIN_Y[i])} r={n > 24 ? 3.25 : 4.5} fill={OVERFIT_COLORS.train} stroke="var(--background)" strokeWidth={1} />
       ))}
@@ -72,7 +94,7 @@ export function CurvePlot({ coef, n, showTruth, label, showNew = true }: { coef:
 }
 
 /** The legend under the curve picture: one line, the same words as the lesson. */
-export function CurveLegend({ n, showTruth, showNew = true }: { n: number; showTruth: boolean; showNew?: boolean }) {
+export function CurveLegend({ n, showTruth, showNew = true, cut = false }: { n: number; showTruth: boolean; showNew?: boolean; cut?: boolean }) {
   const item = (color: string, text: string, hollow?: boolean, dashed?: boolean) => (
     <span className="inline-flex items-center gap-1.5">
       <svg width="16" height="10" aria-hidden className="shrink-0">
@@ -87,6 +109,7 @@ export function CurveLegend({ n, showTruth, showNew = true }: { n: number; showT
       {showNew && item(OVERFIT_COLORS.test, `新数据 ${NEW_X.length} 个`, true)}
       {item(OVERFIT_COLORS.fit, "拟合出的曲线")}
       {showTruth && item(OVERFIT_COLORS.truth, "生成数据的曲线", undefined, true)}
+      {cut && <span>▲▼ 曲线飞出画框，超出的部分没画</span>}
     </p>
   )
 }

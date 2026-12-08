@@ -293,3 +293,26 @@ describe("formatting", () => {
     expect(mseOf([0], [0, 1], [1, 1])).toBe(1)
   })
 })
+
+describe("review fixes: what the readings say at every training-set size", async () => {
+  const { verdict } = await import("./OverfitLab")
+  const { curveExits } = await import("./overfit-plots")
+  const { fExact } = await import("./overfit-format")
+  const { overfitValue } = await import("./OverfitNumbers")
+
+  it("a flat line is underfit at every size, even where its two losses are close (24 points: 0.592 vs 0.667)", () => {
+    for (const n of N_OPTIONS) expect(verdict(0, n)).toBe("underfit")
+    expect(overfitValue("flatTrain")).toBe("0.592")
+    expect(overfitValue("flatTest")).toBe("0.667")
+    expect(fitOf(0, 24).test / fitOf(0, 24).train).toBeLessThan(1.2)
+  })
+
+  it("the 11th degree on twelve points leaves the frame at both ends, and the readout counts exact steps", () => {
+    const exits = curveExits(SWEEP.memorized.coef)
+    expect(exits.some((e) => !e.up && e.x < 0.1)).toBe(true)
+    expect(exits.some((e) => e.up && e.x > 0.9)).toBe(true)
+    expect(curveExits(fitOf(1, BASE_N).coef)).toEqual([])
+    expect(fExact(6973)).toBe("6973")
+    expect(fExact(1_000_000)).toBe("1,000,000")
+  })
+})

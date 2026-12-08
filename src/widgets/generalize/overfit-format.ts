@@ -27,3 +27,6 @@ export const fTimes = (v: number) => (v < 10 ? sig(v, 2) : String(Math.round(v))
 
 /** A goal's bar, two decimals as the goal is set: 0.13. */
 export const fBar = (v: number) => String(Number(v.toFixed(2)))
+
+/** The exact step count, as the experiment uses it: 6973, 12,345, 1,000,000 (never rounded to three figures). */
+export const fExact = (n: number) => (n < 10000 ? String(n) : n.toLocaleString("en-US"))
