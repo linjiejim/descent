@@ -67,4 +67,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "反向传播", en: "Backpropagation, backprop", text: "先前向算到损失、留住反向要用的前向结果，再从损失出发一层层往回，用链式法则算出损失对每个参数的偏导：过激活函数乘它的斜率，权重分到「偏导 × 从这条线进来的数」，一个数通往几条路时各路传回的偏导相加。一遍前向加一遍反向就得到全部偏导。本课和 PyTorch 一样只用它指算偏导这一步，用偏导改参数的是优化器（如梯度下降）；1986 年让它流行开的论文把调整权重也算在这个词里。", lesson: "training/backprop" },
   { term: "梯度检验", en: "Gradient check", text: "把一个参数拧一点、再算一遍前向，看损失真的变了多少，和「偏导 × 拧的量」比一比，用来查反向传播的实现有没有写错。拧的量通常取很小、又足够看出数值变化；拧大了，两者可能差很多。", lesson: "training/backprop" },
   // ---- end training/backprop ----
+  // ---- 2.2 把网络训练起来（training）· optimizers ----
+  { term: "优化器", en: "Optimizer", text: "把梯度变成「这一步怎么走」的规则。梯度下降是最简单的一种：参数 ← 参数 − 学习率 × 梯度；动量、Adam、AdamW 在它上面各补一件事。", lesson: "training/optimizers" },
+  { term: "动量", en: "Momentum", text: "不只看这一步的梯度，还带着前面几步的：新的速度 = 动量系数 × 上一步的速度 + 这一步的梯度，一步走学习率 × 速度。方向一直不变的部分越攒越大，时正时负的部分大半抵消。", lesson: "training/optimizers" },
+  { term: "动量系数", en: "Momentum coefficient, β", text: "每一步给上一步的速度打几折，0 到 1 之间。0 就是没有动量；太大会冲过谷底、来回晃很久才停稳。", lesson: "training/optimizers" },
+  { term: "Adam", en: "Adam", text: "给每个参数单独定步长的优化器：记梯度的平均和梯度平方的平均，步长是学习率乘「前者 ÷ 后者开根号」，所以第一步每个参数正好挪一个学习率，之后大致不超过它（2014 年 Kingma 和 Ba 提出）。不是在所有问题上都更快。", lesson: "training/optimizers" },
+  { term: "AdamW", en: "AdamW", text: "把权重衰减从梯度里拿出来单独做的 Adam：每一步先把每个参数乘上 1 − 学习率 × 衰减系数，再做 Adam 的更新（2017 年 Loshchilov 和 Hutter 提出）。本课程训练小 GPT 用它。", lesson: "training/optimizers" },
+  { term: "权重衰减", en: "Weight decay", text: "每一步把参数往零拉一点，防止权重长得太大。放进梯度里（等价于 L2 正则化）时，在 Adam 里会跟着梯度一起被除；单独做（AdamW）则对每个参数按同一个比例缩。", lesson: "training/optimizers" },
+  { term: "L2 正则化", en: "L2 regularization", text: "在损失里加一项 λ/2 乘参数的平方和，它的梯度是 λ 乘参数，相当于把权重衰减加进梯度。用不带动量的梯度下降时，和单独做权重衰减是一回事；用 Adam 时不是。", lesson: "training/optimizers" },
+  // ---- end training/optimizers ----
 ]

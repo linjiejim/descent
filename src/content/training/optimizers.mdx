@@ -1,0 +1,112 @@
+import { ValleyLab } from "@/widgets/training/ValleyLab"
+import { DecayLab } from "@/widgets/training/DecayLab"
+import { OptNum } from "@/widgets/training/OptNumbers"
+
+<Recall
+  from="training/backprop"
+  question="反向传播算完，手里拿到的是什么？"
+  options={["每个参数的梯度：损失对它的偏导", "每个参数更新以后的新值", "损失最低时每个参数该取的值"]}
+  answer={0}
+  explain="反向传播只负责把梯度算出来。拿到梯度以后，每个参数往哪挪、挪多少，是优化器的事，也就是这一节。"
+/>
+
+片子讲了三种**优化器**：**动量**、**Adam** 和 **AdamW**，各在梯度下降上补了一件事。下面先回到[梯度下降](/learn/fit/gradient-descent)那条狭长的山谷，换三种走法比一比；再看**权重衰减**放在哪。
+
+## 同一条山谷，换一种走法
+
+实验从起点 A 出发，每种设置算 400 步。「稳定」指损失降到目标线 <OptNum k="bar" /> 以下、之后不再回去；只用梯度下降，学习率怎么选最快也要 <OptNum k="gdFastSteps" /> 步。地图上的虚线是同一个学习率、不加动量的梯度下降。动量用到两个数：学习率，和**动量系数**（每步给上一步的速度打几折）。
+
+<Predict
+  question={<>梯度下降一节默认的学习率 <OptNum k="predLr" /> 走得慢，要 <OptNum k="predGd" /> 步才稳定。加上 <OptNum k="predBeta" /> 的动量系数：速度最多能攒到梯度的 <OptNum k="predFactor" /> 倍，<OptNum k="predLr" /> × <OptNum k="predFactor" /> = <OptNum k="predEff" />，比梯度下降的界线 <OptNum k="threshold" /> 还大。会怎样？</>}
+  options={[<>发散：相当于学习率 <OptNum k="predEff" />，越过了界线</>, "收敛，而且比不加动量快得多", "收敛，但比不加动量慢：来回晃把步数耗掉了", "和不加动量差不多：学习率这么小，速度攒不起来"]}
+  answer={1}
+  explain={<>横着山谷的梯度时正时负，攒不到 <OptNum k="predFactor" /> 倍；一直同号、越攒越大的，是顺着山谷的那部分。这一组第 <OptNum k="predMom" /> 步起稳定在目标线以下，不加动量要 <OptNum k="predGd" /> 步。它确实冲过了头（第 <OptNum k="predMomFirst" /> 步第一次降到线下，又弹回去），但没有发散：加了动量，界线放宽到 <OptNum k="predLimit" />（见下面的细究）。</>}
+/>
+
+<ValleyLab />
+
+动量的第一步和梯度下降一模一样，之后才拉开。切到 Adam 看第一步：w 和 b 都正好挪了一个学习率，虽然两个梯度差了 <OptNum k="gradRatio" /> 倍。第三关能过，是因为 Adam 的一步不是学习率乘梯度，梯度的大小被除掉了。
+
+<Deeper title="动量和 Adam 的式子">
+
+记 $g$ 是这一步的梯度，$\eta$ 是学习率。下面是 PyTorch 的写法，课程引擎和它一样。
+
+**动量**（动量系数 $\beta$）：
+
+$$
+v \leftarrow \beta\, v + g,\qquad \theta \leftarrow \theta - \eta\, v
+$$
+
+第一步 $v = g$，所以和梯度下降一样。$g$ 一直不变时，$v$ 趋向 $g/(1-\beta)$，这就是预测题里的「最多 <OptNum k="predFactor" /> 倍」；$g$ 一正一负交替时，$v$ 的大小趋向 $|g|/(1+\beta)$，比 $|g|$ 小（第一步 $v=g$ 除外）。在这种碗形的损失上，加了动量以后，学习率的界线从 $2/\lambda_{\max}$ 放宽到 $2(1+\beta)/\lambda_{\max}$，动量系数 <OptNum k="predBeta" /> 时是 <OptNum k="predLimit" />（$\lambda_{\max}$ 是弯得最急的方向的弯曲程度，见[梯度下降](/learn/fit/gradient-descent)的细究）。理论上最好的一组是 $\eta = \big(2/(\sqrt{\lambda_{\min}}+\sqrt{\lambda_{\max}})\big)^2$、$\beta = \big((\sqrt\kappa-1)/(\sqrt\kappa+1)\big)^2$，这里是 <OptNum k="theoryLr" /> 和 <OptNum k="theoryBeta" />，从 A 出发 <OptNum k="theorySteps" /> 步稳定；长远看每步误差缩到 <OptNum k="theoryRate" /> 倍，梯度下降最好也只能缩到 <OptNum k="gdRate" /> 倍。对 A 这个起点，实验里还能找到更快的组合。
+
+**Adam**（两个系数 $\beta_1$、$\beta_2$，再加一个防止除以零的小数 $\epsilon$），对每个参数分别算：
+
+$$
+m \leftarrow \beta_1 m + (1-\beta_1)\,g,\qquad u \leftarrow \beta_2 u + (1-\beta_2)\,g^2
+$$
+
+$$
+\theta \leftarrow \theta - \eta\,\frac{m/(1-\beta_1^t)}{\sqrt{u/(1-\beta_2^t)}+\epsilon}
+$$
+
+$t$ 是第几步。$m$ 和 $u$ 从 0 开始，头几步偏小，除以 $1-\beta^t$ 是把这个偏差补回来。第一步补完正好是 $g$ 和 $g^2$，步子就是 $\eta\cdot g/|g|$：每个参数正好挪一个学习率。把某个参数的梯度整体乘上一个正数，$m$ 和 $\sqrt u$ 跟着乘同一个数，这个参数的步子不变（$\epsilon$ 小到可以忽略时）。
+
+Adam 由 Kingma 和 Ba 2014 年底提出（ICLR 2015 的会议论文）。论文推荐的默认值是 $\eta = 0.001$、$\beta_1 = 0.9$、$\beta_2 = 0.999$、$\epsilon = 10^{-8}$；论文说它的步长大致以 $\eta$ 为上限（最极端的稀疏情形，梯度只在当前一步非零，上限放宽到 $\eta(1-\beta_1)/\sqrt{1-\beta_2}$，默认值下约 3.2 倍），适合数据量大或参数多、梯度噪声大或稀疏的问题。这条山谷上 $\beta_1$、$\beta_2$ 取默认值，实验里最快的学习率是 <OptNum k="adamFastLr" />，要 <OptNum k="adamFastSteps" /> 步。
+
+</Deeper>
+
+<Quiz
+  question="同一条狭长的山谷，动量为什么比只用梯度下降走得快？"
+  options={["它等于把学习率放大了：速度最多攒到梯度的几倍", "横着山谷的梯度时正时负，攒起来互相抵消；顺着山谷的方向不变，越攒越大", "它记住了谷底在哪，每一步都朝那里走"]}
+  answer={1}
+  hints={[<>如果只是放大学习率，横着山谷早就发散了：预测题里 <OptNum k="predLr" /> 配 <OptNum k="predBeta" />，放大后相当于 <OptNum k="predEff" />，超过了梯度下降的界线，可它没有发散。</>, "", "速度只是把一步步的梯度打折加起来，里面没有谷底在哪的信息。它走得快，是因为顺着山谷的那部分梯度一直同号。"]}
+  explain={<>速度是打折以后的梯度之和。横着山谷，梯度在谷壁之间换方向，加起来大部分抵消；顺着山谷，梯度一直同号，越攒越大。学习率 <OptNum k="momLr" /> 时，梯度下降要 <OptNum k="gd01Steps" /> 步，加上 <OptNum k="momBeta" /> 的动量只要 <OptNum k="momSteps" /> 步。</>}
+/>
+
+<Quiz
+  question="一个模型里，有的参数梯度很大，有的很小。换成 Adam，会怎样？"
+  options={["梯度大的参数走得更多：Adam 还记着梯度平方，大的更大", "每个参数的步子都在学习率附近：梯度大的被除得多，梯度小的被除得少", "和梯度下降一样，Adam 也是参数 − 学习率 × 梯度，只是多了动量"]}
+  answer={1}
+  hints={["梯度平方的平均是拿来除的，不是乘的：梯度越大，除数越大。", "", <>Adam 的一步是学习率乘「梯度的平均 ÷ 梯度通常有多大」。在实验里切到 Adam，第一步 w 和 b 都挪 <OptNum k="adamStepW" />，梯度却是 <OptNum k="gradW" /> 和 <OptNum k="gradB" />。</>]}
+  explain={<>Adam 按每个参数自己的梯度大小来除，第一步每个参数正好挪一个学习率，之后也大致不超过它。所以一个学习率能同时照顾梯度大小差很远的参数。这不等于哪里都更快：在这条山谷上，用论文推荐的两个系数，它最快要 <OptNum k="adamFastSteps" /> 步，梯度下降最快 <OptNum k="gdFastSteps" /> 步。</>}
+/>
+
+## 权重衰减放在哪
+
+一个权重从损失拿到的梯度一步正、一步负，平均是零，只有衰减在一直把它往零拉。拖动它的梯度大小，比两条线。
+
+<DecayLab />
+
+加进梯度的那条跟着梯度大小变：梯度大，几乎不缩；梯度小，反而缩得比 AdamW 快。AdamW 那条怎么拖都不动：衰减这一下，每步都是乘上 1 − <OptNum k="decayLr" /> × <OptNum k="decayWd" /> = <OptNum k="decayShrink" />。
+
+<Deeper title="L2 正则化和权重衰减">
+
+把 $\tfrac{\lambda}{2}\lVert\theta\rVert^2$ 加进损失叫 **L2 正则化**，它的梯度是 $\lambda\theta$，也就是「加进梯度」的做法。用不带动量的梯度下降时，它和每步把参数乘上 $1-\eta\lambda$ 是同一回事。用 Adam 时，$\lambda\theta$ 进了 $m$ 和 $u$，跟着梯度一起被除。Loshchilov 和 Hutter 2017 年的论文（ICLR 2019）指出，这样一来，梯度一向很大的权重被衰减得比单独做时少；他们提出把衰减从这一步里拿出来单独做，就是 AdamW，每步先做 $\theta \leftarrow \theta - \eta\lambda\theta$。
+
+PyTorch 的 `Adam` 也有 `weight_decay` 参数，文档写明它是 L2 惩罚，做的是加进梯度的那种；单独做的是 `AdamW`，它的 `weight_decay` 默认 0.01。课程引擎的 `AdamW` 和 `torch.optim.AdamW` 是同一个式子。后面训练小 GPT，引擎的训练器用 AdamW，只对二维的权重矩阵和向量表衰减 0.1，偏置和 LayerNorm 的参数不衰减，$\beta$ 取 0.9 和 0.99。
+
+实验里的梯度是构造的：大小固定，正负交替。真实训练里梯度的大小一直在变，这个实验只说明衰减放在哪里会不会被除。
+
+</Deeper>
+
+<Quiz
+  question="在 Adam 里，把权重衰减直接加进梯度（L2 正则化）。哪种权重被衰减得最少？"
+  options={["梯度一向很大的权重", "梯度一向很小的权重", "都一样：衰减系数对每个权重都相同"]}
+  answer={0}
+  hints={["", <>梯度一向很小的权重，衰减反而被放大：实验里把梯度大小拖到 <OptNum k="smallSigma" />，加进梯度的那条很快缩到接近 0，比 AdamW 还快。</>, "系数相同，可加进梯度以后，Adam 要把它和梯度一起除以这个权重的梯度通常有多大，每个权重的除数不一样。"]}
+  explain={<>加进梯度的衰减会跟着梯度一起被除。实验里梯度大小是 <OptNum k="bigSigma" /> 的权重，<OptNum k="decaySteps" /> 步后只从 1 缩到 <OptNum k="bigL2" />；AdamW 把衰减单独做，同样的步数缩到 <OptNum k="bigW" />，和梯度大小无关。</>}
+/>
+
+## 代价和失效方式
+
+- **动量系数太大。** 冲过谷底停不下来，来回晃，可能比不加动量还慢（第二关）。
+- **动量也会发散。** 界线放宽了，但没有消失：动量系数 <OptNum k="predBeta" /> 时，学习率超过 <OptNum k="predLimit" /> 照样发散。
+- **Adam 不是哪里都更快。** 这条山谷上，两个系数用论文推荐的值，最快 <OptNum k="adamFastSteps" /> 步，比梯度下降的 <OptNum k="gdFastSteps" /> 步还多。
+- **衰减加进 Adam 的梯度。** 效果随梯度大小变。要每个参数按同一个比例衰减，用 AdamW。
+
+## 小结
+
+- 优化器把梯度变成一步。梯度下降是「参数 ← 参数 − 学习率 × 梯度」，所有方向共用一个学习率。
+- 动量把上一步的速度打折、加上新的梯度：横着山谷时正时负的部分抵消，顺着的部分越攒越大；动量系数太大会冲过头来回晃。
+- Adam 用梯度的平均除以梯度通常有多大：第一步每个参数正好挪一个学习率，之后也大致不超过它；它不是哪里都更快。
+- 权重衰减加进梯度，在 Adam 里会跟着被除，梯度大的权重几乎不缩；AdamW 单独做，每个参数每步缩同一个比例。
