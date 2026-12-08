@@ -64,7 +64,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "正态分布", en: "Normal (Gaussian) distribution", text: "常用的连续分布，钟形，中心在 μ，宽窄由标准差 σ 定，概率密度是 exp(−(x − μ)² / (2σ²)) ÷ (√(2π)·σ)。", lesson: "math/probability" },
   // ---- end math/probability ----
   // ---- 2.2 把网络训练起来（training）· backprop ----
-  { term: "反向传播", en: "Backpropagation, backprop", text: "先前向算到损失、记下路上的每个数，再从损失出发一层层往回，用链式法则算出损失对每个参数的偏导：过激活函数乘它的斜率，权重分到「偏导 × 从这条线进来的数」，一个数通往几条路时各路传回的偏导相加。一遍前向加一遍反向就得到全部偏导。本课和 PyTorch 一样只用它指算偏导这一步，改参数的是梯度下降这类方法；1986 年让它流行开的论文把调整权重也算在这个词里。", lesson: "training/backprop" },
-  { term: "梯度检验", en: "Gradient check", text: "把一个参数拧一点、再算一遍前向，看损失真的变了多少，和「偏导 × 拧的量」比一比，用来查反向传播的实现有没有写错。只在拧得很小时两者才对得上。", lesson: "training/backprop" },
+  { term: "反向传播", en: "Backpropagation, backprop", text: "先前向算到损失、留住反向要用的前向结果，再从损失出发一层层往回，用链式法则算出损失对每个参数的偏导：过激活函数乘它的斜率，权重分到「偏导 × 从这条线进来的数」，一个数通往几条路时各路传回的偏导相加。一遍前向加一遍反向就得到全部偏导。本课和 PyTorch 一样只用它指算偏导这一步，用偏导改参数的是优化器（如梯度下降）；1986 年让它流行开的论文把调整权重也算在这个词里。", lesson: "training/backprop" },
+  { term: "梯度检验", en: "Gradient check", text: "把一个参数拧一点、再算一遍前向，看损失真的变了多少，和「偏导 × 拧的量」比一比，用来查反向传播的实现有没有写错。拧的量通常取很小、又足够看出数值变化；拧大了，两者可能差很多。", lesson: "training/backprop" },
   // ---- end training/backprop ----
 ]

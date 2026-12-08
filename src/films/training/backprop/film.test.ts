@@ -99,9 +99,16 @@ describe("反向传播 film: it doesn't answer the experiment's predict question
     expect(runBackprop(EXAMPLE).forward.z.h2).toBeLessThan(0)
   })
 
-  it("the narration never says what a shut ReLU passes, or that a parameter gets nothing", () => {
+  it("the narration states the ReLU rule (it is what the bet needs) but never applies it to a neuron or a parameter", () => {
     const all = script.lines.map((l) => l.text).join("")
-    for (const s of ["斜率是零", "斜率是 0", "关着", "关掉", "一点也传不", "分到零", "偏导是零"]) expect(all).not.toContain(s)
+    expect(line("relu").text).toContain("小于零，输出和斜率都是零")
+    for (const s of ["斜率是零", "斜率是 0", "关着", "关掉", "一点也传不", "分到零", "偏导是零", "a₂", "c₂", "v₁₂", "v₂₂"]) expect(all).not.toContain(s)
+  })
+
+  it("the shape of the new wording: 只估偏导才要 P + 1 遍，成本口径带限定", () => {
+    expect(line("naive").text).toContain("用它给十三个参数都估出偏导")
+    expect(line("cost").text).toContain("理论上的运算计数")
+    expect(line("local").text).toContain("沿一条线")
   })
 
   it("the poster is the fork: the two shares meeting at h₁", () => {

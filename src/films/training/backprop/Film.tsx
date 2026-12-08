@@ -36,7 +36,7 @@ import timing from "./timing.json"
  *   0.36 and −0.52, they meet at h₁: 0.36 + (−0.52) = −0.16 → a wave down fills every partial (接着用) → two rows on
  *   the right: one by one, 14 forward passes; backprop, one forward and one backward → the 13 partials as a list
  *   (全有了) → 理论分析: 一般 2–3 倍.
- * 5 它只算偏导              carried by the network; the list gives way to the rule
+ * 5 算偏导和改参数          carried by the network; the list gives way to the rule
  *   参数 ← 参数 − 学习率 × 偏导 → the edges flash green (走一步), a teal wave up, the loss goes 0.59 → 0.0076 → the
  *   network dims; the word 反向传播 with its two scopes, the 1986 paper → a vertical timeline grows down from 1986's
  *   card: 1970, 1974, 1985 → 谁算发明者：说法不一.
@@ -112,7 +112,7 @@ export const FILM_NUMBERS = {
 
 // ── the network on the stage ─────────────────────────────────────────────────
 type Node = "L" | "y" | "g1" | "g2" | "h1" | "h2" | "x"
-const NODE: Record<Node, [number, number]> = { L: [30, 6.8], y: [30, 16.5], g1: [12, 28], g2: [48, 28], h1: [12, 39.5], h2: [48, 39.5], x: [30, 50.2] }
+const NODE: Record<Node, [number, number]> = { L: [30, 8.2], y: [30, 16.5], g1: [12, 28], g2: [48, 28], h1: [12, 39.5], h2: [48, 39.5], x: [30, 50.2] }
 /** Neuron pills carry two lines (the value, and the partial once known); the loss and the input one. */
 const PW = 14
 const PH = 7.4
@@ -190,7 +190,8 @@ const valueText = (t: number, b: Beats, n: Node) => {
   const after = t >= afterAt(b, n)
   const fw = after ? AFTER : F
   if (n === "x") return plain(fw.x)
-  if (n === "L") return after ? fixed(fw.loss, 4) : n2(fw.loss)
+  // between the step and the new forward pass reaching the loss, the old 0.59 would sit next to the new ŷ: leave it empty
+  if (n === "L") return after ? fixed(fw.loss, 4) : t >= b.again2 ? "—" : n2(fw.loss)
   if (n === "y") return n2(fw.yhat)
   return n2(fw.out[n])
 }
@@ -470,12 +471,15 @@ function ChapterOne({ t, b, still }: StageProps) {
         每拧一个，从头算一遍
       </T>
       <T x={RX} y={22} size={4.4} weight={600} o={naiveO * (1 - milO)} className="tabular">
-        前向 {passes} 遍
+        重算损失 {passes} 遍
       </T>
       <T x={RX} y={28.5} size={2.5} color={lit >= 0 ? PARAM : MUTED} o={naiveO * (1 - milO) * (lit >= 0 ? 1 : 0)}>
         拧 {lit >= 0 ? paramName(PARAMS[lit].id) : ""}
       </T>
-      <T x={RX} y={34} size={2.6} color={MUTED} o={during(t, b.fourteen - 1.2, b.mil)} className="tabular">
+      <T x={RX} y={31.4} size={2.2} color={FAINT} o={naiveO * (1 - milO) * (lit >= 0 ? 1 : 0)}>
+        （图上是没拧之前的读数）
+      </T>
+      <T x={RX} y={34.6} size={2.6} color={MUTED} o={during(t, b.fourteen - 1.2, b.mil)} className="tabular">
         {PARAM_COUNT} 个参数 + 原来那 1 遍 = {FILM_NUMBERS.passes} 遍
       </T>
       <T x={RX} y={22} size={3} o={during(t, b.mil, b.flip - 0.6)}>
@@ -485,7 +489,7 @@ function ChapterOne({ t, b, still }: StageProps) {
         {FILM_NUMBERS.million} 遍
       </T>
       <T x={RX} y={36} size={2.6} color={MUTED} o={during(t, b.milPasses + 0.6, b.flip - 0.6)}>
-        梯度下降才走得了一步
+        给全部参数估一次偏导
       </T>
     </>
   )
@@ -516,7 +520,7 @@ function ChapterTwo({ t, b }: StageProps) {
         <span style={{ color: GRAD, fontWeight: 600 }}>反向</span>：从损失往回推
       </T>
       <T x={RX} y={45} size={2.5} color={MUTED} o={during(t, b.keep, b.start)}>
-        前向时路上的每个数都记下来
+        前向时，把反向要用的数留下
       </T>
       {/* the exit */}
       <T x={RX} y={11} size={3} weight={600} o={during(t, b.exit, b.local)}>
@@ -526,7 +530,7 @@ function ChapterTwo({ t, b }: StageProps) {
         预测大一点点，损失变多快？
       </T>
       <T x={RX} y={22.5} size={2.6} o={during(t, b.twoErr, b.local)} className="tabular">
-        斜率 = 2 × 误差 = 2 × (ŷ − y)
+        斜率 = 2 × (预测 − 答案)
       </T>
       <T x={RX} y={29} size={3.2} o={during(t, b.m154, b.local)} className="tabular">
         = 2 × ({FILM_NUMBERS.yhat} − {FILM_NUMBERS.y}) ≈ <span style={{ color: GRAD, fontWeight: 600 }}>{FILM_NUMBERS.exit}</span>
@@ -630,8 +634,11 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={CU.x + 1.4} y={(CU.relu + CU.sum) / 2} size={2.4} anchor="start" color={GRAD} o={during(t, b.pass + 0.6, b.fork - 0.3)} className="tabular">
         × 1 = {C.z}
       </T>
+      <T x={86} y={17.6} size={2.2} anchor="start" color={MUTED} o={graphO}>
+        加权和为正
+      </T>
       <T x={CU.x + CU.w / 2 + 1.4} y={CU.sum} size={2.5} anchor="start" weight={600} o={during(t, b.sumStep, b.fork - 0.3)}>
-        分成三路
+        三种用法
       </T>
       {rows.map((r, i) =>
         r.label ? (
@@ -726,7 +733,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         </g>
       </Svg>
       <T x={58.5} y={10.8} size={2.5} anchor="start" color={MUTED} o={costO}>
-        一个一个拧：前向 {FILM_NUMBERS.passes} 遍
+        一个一个拧：重算损失 {FILM_NUMBERS.passes} 遍
       </T>
       <T x={58.5} y={19.8} size={2.5} anchor="start" color={MUTED} o={costO}>
         反向传播：前向 1 遍 + 反向 1 遍
@@ -740,19 +747,19 @@ function ChapterFour({ t, b, still }: StageProps) {
         </T>
       ))}
       <T x={RX} y={10.5} size={2.6} color={MUTED} o={during(t, b.theory, b.only)}>
-        理论分析：算全部偏导的运算量
+        理论上的运算计数：算全部偏导
       </T>
       <T x={RX} y={16} size={3} weight={600} o={during(t, b.twoThree, b.only)}>
-        一般是前向一遍的 2–3 倍
+        只是算一遍损失的固定几倍
       </T>
       <T x={RX} y={21.5} size={2.6} color={MUTED} o={during(t, b.notGrow, b.only)}>
-        参数再多，这个倍数也不会跟着涨
+        参数再多，这个倍数也不涨
       </T>
     </>
   )
 }
 
-// ── 5 它只算偏导 ─────────────────────────────────────────────────────────────
+// ── 5 算偏导和改参数 ─────────────────────────────────────────────────────────────
 function ChapterFive({ t, b }: StageProps) {
   if (t < b.only - 0.5 || t > b.todo1 + 1) return null
   const ruleO = during(t, b.onlyCalc, b.wide)
@@ -764,11 +771,14 @@ function ChapterFive({ t, b }: StageProps) {
       <T x={RX} y={14} size={3} weight={600} o={during(t, b.onlyCalc, b.wide)}>
         只算偏导，不改参数
       </T>
-      <T x={RX} y={20.5} size={2.8} o={during(t, b.gdW, b.wide)}>
-        改参数的：<span style={{ fontWeight: 600 }}>梯度下降</span>这类方法
+      <T x={RX} y={20.5} size={2.8} o={during(t, b.opt, b.wide)}>
+        用偏导改参数的是<span style={{ fontWeight: 600 }}>优化器</span>
       </T>
-      <T x={RX} y={27} size={3} o={during(t, b.rule, b.wide) * ruleO} className="tabular">
+      <T x={RX} y={28.6} size={3} o={during(t, b.rule, b.wide) * ruleO} className="tabular">
         <span style={{ color: PARAM }}>参数</span> ← 参数 − 学习率 × <span style={{ color: PGRAD }}>偏导</span>
+      </T>
+      <T x={RX} y={24.2} size={2.2} color={MUTED} o={during(t, b.gdW, b.wide)}>
+        最朴素的一种：梯度下降
       </T>
       <T x={RX} y={34} size={2.6} color={MUTED} o={during(t, b.lr01, b.wide)} className="tabular">
         学习率 {FILM_NUMBERS.lr}，走一步，再前向一遍
@@ -781,7 +791,7 @@ function ChapterFive({ t, b }: StageProps) {
         </span>
       </T>
       <T x={RX} y={46.5} size={2.5} color={MUTED} o={during(t, b.under01 + 0.3, b.wide)}>
-        降到 0.01 以下
+        在这个例子上，降到 0.01 以下
       </T>
       {/* the word, two ways */}
       <T x={RX} y={10} size={3.2} weight={600} o={during(t, b.wide, b.earlierW)}>
@@ -801,10 +811,10 @@ function ChapterFive({ t, b }: StageProps) {
 
 /** The timeline, oldest at the top; 1986's card comes first (with 「那篇论文」), the earlier ones fill in above it. */
 const YEARS: { year: string; lines: string[]; at: (b: Beats) => number; y: number }[] = [
-  { year: "1970", lines: ["Linnainmaa 硕士论文", "倒着求导的算法，为算舍入误差"], at: (b) => b.earlierW + 0.3, y: 22.5 },
-  { year: "1974", lines: ["Werbos 博士论文"], at: (b) => b.otherUse + 0.4, y: 30.5 },
-  { year: "1985", lines: ["Parker、Le Cun"], at: (b) => b.otherUse + 0.9, y: 35.5 },
-  { year: "1986", lines: ["《自然》上的论文", "Rumelhart、Hinton、Williams", "让它在神经网络里流行开"], at: (b) => b.y1986, y: 40.5 },
+  { year: "1970", lines: ["Linnainmaa 硕士论文", "倒着求导的算法，为算舍入误差"], at: (b) => b.earlierW + 0.3, y: 19 },
+  { year: "1974", lines: ["Werbos 博士论文", "更一般的反向传播（他的说法）"], at: (b) => b.otherUse + 0.4, y: 26.5 },
+  { year: "1985", lines: ["Parker、Le Cun", "报告和论文，各自独立的变体"], at: (b) => b.otherUse + 0.9, y: 34 },
+  { year: "1986", lines: ["《自然》上的论文", "Rumelhart、Hinton、Williams", "让它在神经网络里流行开"], at: (b) => b.y1986, y: 41.5 },
 ]
 function Timeline({ t, b }: { t: number; b: Beats }) {
   const out = 1 - enter(t, b.todo1, 0.5)
@@ -835,7 +845,7 @@ function Timeline({ t, b }: { t: number; b: Beats }) {
         </React.Fragment>
       ))}
       <T x={RX} y={11} size={3} weight={600} o={enter(t, b.who, 0.4) * out}>
-        谁该算发明者
+        该算谁发明的
         <span style={{ opacity: enter(t, b.disputed - 0.2, 0.4) }}>：说法不一</span>
       </T>
     </>

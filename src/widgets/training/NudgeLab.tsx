@@ -33,7 +33,7 @@ export function nudgeNote(id: ParamId, by: number): { tone: "neutral" | "good" |
   }
   const off = Math.abs(actual - predicted) / Math.max(Math.abs(actual), 1e-12)
   if (off < 0.02) return { tone: "good", text: `${amount}：偏导估计损失变 ${fmtSmall(predicted)}，真的再算一遍变了 ${fmtSmall(actual)}，对得上。` }
-  return { tone: "warn", text: `${amount}：估计变 ${fmtSmall(predicted)}，真的变了 ${fmtSmall(actual)}，差开了 ${Math.round(off * 100)}%。偏导只说明拧一点点时损失怎么变，拧得越多越不准。` }
+  return { tone: "warn", text: `${amount}：估计变 ${fmtSmall(predicted)}，真的变了 ${fmtSmall(actual)}，差开了 ${Math.round(off * 100)}%。偏导给的是起点附近的估计，拧大了可能差很多。` }
 }
 
 /** Small changes need more digits than the step-through's three decimals. */
@@ -66,7 +66,7 @@ export function NudgeLab() {
   return (
     <Lab
       title="拧一下，对一对"
-      hint="点图上的一条线（权重）或一个偏置，或在下面选一个参数；拖「拧多少」，比一比两个数。"
+      hint="点图上的一条线（权重）或一个偏置，或在下面选一个参数；拖「拧多少」，比一比两个数。偏置的偏导，就是图上它那个 Σ 旁边的偏导。"
       onReset={() => {
         setId(START_PARAM)
         setBy(NUDGE.initial)
@@ -80,7 +80,7 @@ export function NudgeLab() {
     >
       <div className="@container">
         <div className="grid gap-4 @[38rem]:grid-cols-2 @[38rem]:items-center">
-          <BackpropNet fwd={r.forward} grads={r.grads} shown={ALL_PARTS} selected={id} onSelect={setId} label={`网络和每个参数的偏导，选中的是 ${paramName(id)}`} />
+          <BackpropNet fwd={r.forward} grads={r.grads} shown={ALL_PARTS} selected={id} onSelect={setId} label={`网络，权重和输出偏置 e 的偏导标在图上；隐藏层偏置的偏导，等于它那个加权求和旁边的偏导。选中的是 ${paramName(id)}`} />
           <Plot
             x={{ min: NUDGE.min, max: NUDGE.max, label: `把 ${paramName(id)} 拧多少`, format: (v) => fixed(v, 1) }}
             y={{ ...yRange, label: "损失变了多少", format: (v) => fixed(v, 2) }}
@@ -92,7 +92,7 @@ export function NudgeLab() {
               { x: by, y: actual, color: trace.loss },
               { x: by, y: predicted, color: trace.third },
             ]}
-            lines={id === "c2" || id === "a2" ? [{ x: openAt(r, "h2") / (id === "a2" ? EXAMPLE.x : 1), label: "h₂ 打开", color: "var(--faint-foreground)" }] : undefined}
+            lines={id === "c2" || id === "a2" ? [{ x: openAt(r, "h2") / (id === "a2" ? EXAMPLE.x : 1), label: "h₂ 的折点（再往右才打开）", color: "var(--faint-foreground)" }] : undefined}
             ariaLabel={`损失的变化随拧的量：真的曲线和偏导给出的直线，现在拧 ${fixed(by, 2)}`}
           />
         </div>
@@ -115,7 +115,7 @@ export function NudgeLab() {
       </LabReadouts>
       <LabNote tone={note.tone}>{note.text}</LabNote>
       <LabNote>
-        核对全部 {PARAM_COUNT} 个参数，这样一个一个拧要算 {nudgePasses(PARAM_COUNT)} 遍前向；反向传播一遍前向加一遍反向，{PARAM_COUNT} 个偏导就全有了。
+        这是单侧检验的演示：一个点上对得上，只是这一点的证据。核对全部 {PARAM_COUNT} 个参数，这样一个一个拧（共用原来那一遍、只拧一边）要算 {nudgePasses(PARAM_COUNT)} 遍前向；反向传播一遍前向加一遍反向，{PARAM_COUNT} 个偏导就全有了。
       </LabNote>
     </Lab>
   )

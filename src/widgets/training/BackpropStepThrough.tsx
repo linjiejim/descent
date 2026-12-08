@@ -35,7 +35,7 @@ function steps(r: Run): Step[] {
   return [
     {
       title: "前向：从输入算到损失",
-      note: `x = ${plain(f.x)} 往上算：每个神经元先加权求和，再过 ReLU。h₂ 的加权和是 ${f3(f.z.h2)}，ReLU 把它变成 0。预测 ${f3(f.yhat)}，答案 ${plain(f.y)}，损失 ${f3(f.loss)}。`,
+      note: `x = ${plain(f.x)} 往上算：两层隐藏神经元先加权求和，再过 ReLU，输出层只做加权求和。h₂ 的加权和是 ${f3(f.z.h2)}，ReLU 把它变成 0。预测 ${f3(f.yhat)}，答案 ${plain(f.y)}，损失 ${f3(f.loss)}。`,
       focus: ["value", "loss"],
     },
     {
@@ -86,14 +86,14 @@ function partsAt(s: number): { shown: Part[]; current: Part[] } {
 /** The grads as they stood after step `s`. */
 const gradsAt = (r: Run, s: number): Grads | undefined => (s === 0 ? undefined : r.steps[Math.min(s, 6) - 1].grads)
 
-function Picture({ r, s }: { r: Run; s: number }) {
+function Picture({ r, s, title }: { r: Run; s: number; title: string }) {
   const { shown, current } = partsAt(s)
   if (s === 7)
     return (
       <div className="flex flex-col gap-2">
         <BackpropNet fwd={r.after} label={`走一步之后的网络：预测 ${f3(r.after.yhat)}，损失 ${f3(r.after.loss)}`} />
         <p className="text-caption text-muted-foreground text-center">
-          走一步之后：每个参数都换成了新值，损失 <Q q="next">{f3(r.after.loss)}</Q>
+          走一步之后：按各自的偏导更新，{PARAM_COUNT - zeroParams(r).length} 个参数变了，{zeroParams(r).length} 个保持原值，损失 <Q q="next">{f3(r.after.loss)}</Q>
         </p>
       </div>
     )
@@ -103,7 +103,7 @@ function Picture({ r, s }: { r: Run; s: number }) {
       grads={gradsAt(r, s)}
       shown={shown}
       current={current}
-      label={s === 0 ? `前向算完的网络：预测 ${f3(r.forward.yhat)}，损失 ${f3(r.forward.loss)}` : `反向传播的第 ${s} 步，已经算出的偏导写在旁边`}
+      label={s === 0 ? `前向算完的网络：预测 ${f3(r.forward.yhat)}，损失 ${f3(r.forward.loss)}` : `「${title}」：已经算出的偏导写在旁边`}
     />
   )
 }
@@ -115,16 +115,18 @@ function Numbers({ r, s }: { r: Run; s: number }) {
   const { shown } = partsAt(s)
   const f = r.forward
   const has = (p: Part) => !!g && shown.includes(p)
-  const rows: { name: string; z?: number; out: number; gOut?: number; gZ?: number }[] = [
-    { name: "ŷ", out: f.yhat, gOut: has("yhat") ? g!.yhat : undefined },
-    { name: "g₁", z: f.z.g1, out: f.out.g1, gOut: has("gOut") ? g!.out.g1 : undefined, gZ: has("gZ") ? g!.z.g1 : undefined },
-    { name: "g₂", z: f.z.g2, out: f.out.g2, gOut: has("gOut") ? g!.out.g2 : undefined, gZ: has("gZ") ? g!.z.g2 : undefined },
-    { name: "h₁", z: f.z.h1, out: f.out.h1, gOut: has("hOut") ? g!.out.h1 : undefined, gZ: has("hZ") ? g!.z.h1 : undefined },
-    { name: "h₂", z: f.z.h2, out: f.out.h2, gOut: has("hOut") ? g!.out.h2 : undefined, gZ: has("hZ") ? g!.z.h2 : undefined },
+  const a = r.after
+  const rows: { name: string; z?: number; out: number; outAfter: number; gOut?: number; gZ?: number }[] = [
+    { name: "ŷ", out: f.yhat, outAfter: a.yhat, gOut: has("yhat") ? g!.yhat : undefined },
+    { name: "g₁", z: f.z.g1, out: f.out.g1, outAfter: a.out.g1, gOut: has("gOut") ? g!.out.g1 : undefined, gZ: has("gZ") ? g!.z.g1 : undefined },
+    { name: "g₂", z: f.z.g2, out: f.out.g2, outAfter: a.out.g2, gOut: has("gOut") ? g!.out.g2 : undefined, gZ: has("gZ") ? g!.z.g2 : undefined },
+    { name: "h₁", z: f.z.h1, out: f.out.h1, outAfter: a.out.h1, gOut: has("hOut") ? g!.out.h1 : undefined, gZ: has("hZ") ? g!.z.h1 : undefined },
+    { name: "h₂", z: f.z.h2, out: f.out.h2, outAfter: a.out.h2, gOut: has("hOut") ? g!.out.h2 : undefined, gZ: has("hZ") ? g!.z.h2 : undefined },
   ]
   const pShown = (id: string) => (id.startsWith("a") || id.startsWith("c") ? has("layer1") : id.startsWith("v") || id.startsWith("d") ? has("layer2") : has("out"))
   return (
     <div className="flex flex-col gap-3 text-small">
+      {s === 7 && <p className="text-caption text-muted-foreground">加权和、偏导和参数的「值」是走这一步之前的；「输出」一栏箭头后面，是走一步之后再前向一遍的结果。</p>}
       <table className="tabular w-full text-right">
         <thead className="text-caption text-faint-foreground">
           <tr>
@@ -158,6 +160,12 @@ function Numbers({ r, s }: { r: Run; s: number }) {
               <td>{row.z === undefined ? "" : <Q q="value">{f3(row.z)}</Q>}</td>
               <td>
                 <Q q="value">{f3(row.out)}</Q>
+                {s === 7 && (
+                  <>
+                    {" → "}
+                    <Q q="next">{f3(row.outAfter)}</Q>
+                  </>
+                )}
               </td>
               <td>{row.gOut === undefined ? dash : <Q q="grad">{f3(row.gOut)}</Q>}</td>
               <td>{row.name === "ŷ" ? "" : row.gZ === undefined ? dash : <Q q="grad">{f3(row.gZ)}</Q>}</td>
@@ -216,16 +224,16 @@ function formula(r: Run, s: number): string {
 ${q("value", "z_{h_1}")} &= ${q("params", "a_1")}\,${q("data", "x")} + ${q("params", "c_1")} = ${T2(p.a1)} \times ${tex(plain(f.x))} + ${T2(p.c1)} = ${T(f.z.h1)},\quad ${q("value", "h_1")} = \mathrm{ReLU}(${T(f.z.h1)}) = ${T(f.out.h1)} \\
 ${q("value", "z_{h_2}")} &= ${T2(p.a2)} \times ${tex(plain(f.x))} + ${P2(p.c2)} = ${T(f.z.h2)},\quad ${q("value", "h_2")} = \mathrm{ReLU}(${T(f.z.h2)}) = 0 \\
 ${q("value", "\\hat y")} &= ${q("params", "w_1")}\,g_1 + ${q("params", "w_2")}\,g_2 + ${q("params", "e")} = ${T(f.yhat)} \\
-${q("loss", "L")} &= (\hat y - ${q("data", "y")})^2 = (${T(f.yhat)} - ${tex(plain(f.y))})^2 = ${T(f.loss)}
+${q("loss", "L")} &= (\hat y - ${q("data", "y")})^2 = (${T(f.yhat)} - ${tex(plain(f.y))})^2 \approx ${T(f.loss)}
 \end{aligned}`
     case 1:
-      return String.raw`${q("grad", dL("\\hat y"))} = 2(\hat y - y) = 2 \times (${T(f.yhat)} - ${tex(plain(f.y))}) = ${T(g.yhat)}`
+      return String.raw`${q("grad", dL("\\hat y"))} = 2(\hat y - y) = 2 \times (${T(f.yhat)} - ${tex(plain(f.y))}) \approx ${T(g.yhat)}`
     case 2:
       return String.raw`\begin{aligned}
-${q("pgrad", dL("w_1"))} &= ${q("grad", dL("\\hat y"))} \cdot ${q("value", "g_1")} = ${T(g.yhat)} \times ${T(f.out.g1)} = ${T(g.params.w1)} \\
-${q("pgrad", dL("w_2"))} &= ${T(g.yhat)} \times ${T(f.out.g2)} = ${T(g.params.w2)},\qquad ${q("pgrad", dL("e"))} = ${T(g.yhat)} \\
-${q("grad", dL("g_1"))} &= ${dL("\\hat y")} \cdot ${q("params", "w_1")} = ${T(g.yhat)} \times ${P2(p.w1)} = ${T(g.out.g1)} \\
-${q("grad", dL("g_2"))} &= ${T(g.yhat)} \times ${P2(p.w2)} = ${T(g.out.g2)}
+${q("pgrad", dL("w_1"))} &= ${q("grad", dL("\\hat y"))} \cdot ${q("value", "g_1")} = ${T(g.yhat)} \times ${T(f.out.g1)} \approx ${T(g.params.w1)} \\
+${q("pgrad", dL("w_2"))} &= ${T(g.yhat)} \times ${T(f.out.g2)} \approx ${T(g.params.w2)},\qquad ${q("pgrad", dL("e"))} = ${T(g.yhat)} \\
+${q("grad", dL("g_1"))} &= ${dL("\\hat y")} \cdot ${q("params", "w_1")} = ${T(g.yhat)} \times ${P2(p.w1)} \approx ${T(g.out.g1)} \\
+${q("grad", dL("g_2"))} &= ${T(g.yhat)} \times ${P2(p.w2)} \approx ${T(g.out.g2)}
 \end{aligned}`
     case 3:
       return String.raw`\begin{aligned}
@@ -234,10 +242,10 @@ ${q("grad", dL("z_{g_2}"))} &= ${T(g.out.g2)} \times 1 = ${T(g.z.g2)}
 \end{aligned}`
     case 4:
       return String.raw`\begin{aligned}
-${q("pgrad", dL("v_{11}"))} &= ${q("grad", dL("z_{g_1}"))} \cdot ${q("value", "h_1")} = ${T(g.z.g1)} \times ${T(f.out.h1)} = ${T(g.params.v11)},\quad ${q("pgrad", dL("v_{21}"))} = ${T(g.z.g2)} \times ${T(f.out.h1)} = ${T(g.params.v21)} \\
+${q("pgrad", dL("v_{11}"))} &= ${q("grad", dL("z_{g_1}"))} \cdot ${q("value", "h_1")} = ${T(g.z.g1)} \times ${T(f.out.h1)} \approx ${T(g.params.v11)},\quad ${q("pgrad", dL("v_{21}"))} = ${T(g.z.g2)} \times ${T(f.out.h1)} \approx ${T(g.params.v21)} \\
 ${q("pgrad", dL("v_{12}"))} &= ${T(g.z.g1)} \times ${q("value", "h_2")} = ${T(g.z.g1)} \times 0 = 0,\quad ${q("pgrad", dL("v_{22}"))} = ${T(g.z.g2)} \times 0 = 0 \\
-${q("grad", dL("h_1"))} &= ${dL("z_{g_1}")} \, ${q("params", "v_{11}")} + ${dL("z_{g_2}")} \, ${q("params", "v_{21}")} = ${T(g.z.g1)} \times ${T2(p.v11)} + ${P(g.z.g2)} \times ${T2(p.v21)} = ${T(g.out.h1)} \\
-${q("grad", dL("h_2"))} &= ${T(g.z.g1)} \times ${T2(p.v12)} + ${P(g.z.g2)} \times ${T2(p.v22)} = ${T(g.out.h2)}
+${q("grad", dL("h_1"))} &= ${dL("z_{g_1}")} \, ${q("params", "v_{11}")} + ${dL("z_{g_2}")} \, ${q("params", "v_{21}")} = ${T(g.z.g1)} \times ${T2(p.v11)} + ${P(g.z.g2)} \times ${T2(p.v21)} \approx ${T(g.out.h1)} \\
+${q("grad", dL("h_2"))} &= ${T(g.z.g1)} \times ${T2(p.v12)} + ${P(g.z.g2)} \times ${T2(p.v22)} \approx ${T(g.out.h2)}
 \end{aligned}`
     case 5:
       return String.raw`\begin{aligned}
@@ -251,7 +259,7 @@ ${q("pgrad", dL("a_2"))} &= ${q("grad", dL("z_{h_2}"))} \cdot x = 0,\qquad ${q("
 \end{aligned}`
     default:
       return String.raw`\begin{aligned}
-${q("next", "a_1'")} &= ${q("params", "a_1")} - ${LR} \times ${q("pgrad", dL("a_1"))} = ${T2(p.a1)} - ${LR} \times ${P(g.params.a1)} = ${T(r.next.a1)} \quad(\text{其余 12 个同样}) \\
+${q("next", "a_1'")} &= ${q("params", "a_1")} - ${LR} \times ${q("pgrad", dL("a_1"))} = ${T2(p.a1)} - ${LR} \times ${P(g.params.a1)} \approx ${T(r.next.a1)} \quad(\text{其余 12 个同样}) \\
 ${q("next", "L'")} &= ${T(r.after.loss)} \quad (\text{走之前 } ${T(f.loss)})
 \end{aligned}`
   }
@@ -292,7 +300,7 @@ export function BackpropStepThrough() {
       actions={
         <Source
           kind="live"
-          detail={`网络和数字都是浏览器里用本课程的引擎当场算的：13 个参数由种子 ${SEED} 的随机数生成（−1.5 到 1.5 之间，保留两位小数），没有训练过。反向就是引擎的 Tensor.backward：这里把它的循环一圈一圈拆开，每圈调用一个算子的反向，算完和一次调完的结果逐位相同。代码栏就是跑的那几行。数字都四舍五入到三位小数，乘积按没舍入的数算，末位可能差 1。`}
+          detail={`网络和数字都是浏览器里用本课程的引擎当场算的：13 个参数由种子 ${SEED} 的随机数生成（−1.5 到 1.5 之间，保留两位小数），没有训练过。反向就是引擎的 Tensor.backward：这里把它的循环一圈一圈拆开，每圈调用一个算子的反向，算完和一次调完的结果逐位相同。代码栏就是跑的那几行。参数起始值保留两位，其余数四舍五入到三位（零直接写 0）；乘积按没舍入的数算，所以代入显示的数后用约等号，末位可能差 1。`}
         />
       }
     >
@@ -300,7 +308,7 @@ export function BackpropStepThrough() {
         steps={st}
         quantities={QUANTITIES}
         views={{
-          picture: (s) => <Picture r={r} s={s} />,
+          picture: (s) => <Picture r={r} s={s} title={st[s].title} />,
           numbers: (s) => <Numbers r={r} s={s} />,
           formula: (s) => <MarkedTex block>{formula(r, s)}</MarkedTex>,
           code: (s) => <Code s={s} />,
