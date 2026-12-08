@@ -41,6 +41,7 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
 ## 几十节课同时在写：共享文件的规矩
 
 - **以新增文件为主。** 不改别的课的文件。
+- **新文件的名字带上课名**，免得和同章并行写的课撞名：`src/widgets/<章>/` 里的组件和模块写成 `<课名>…`（如 `DebugRescueLab.tsx`、`AutogradNudgeLab.tsx`），不用 `RescueLab.tsx`、`NudgeLab.tsx` 这种谁都可能起的名字；数据和脚本放 `public/data/<章>/<课>/`、`scripts/data/<章>/<课>…`。第一批里两次撞名，都是同章两节课各建了一个同名文件。
 - 已有的公共文件（`src/lab/`、`src/engine/` 里已有的模块、`src/films/kit.tsx`、`three.tsx`、`LessonFilm.tsx`、`src/tests/` 里的公共测试、`src/dev/`）：能不改就不改。非改不可时改动要小，交付说明里写清改了什么、为什么。新的公共零件放新文件，在 `src/lab/index.ts` 或 `src/engine/index.ts` 末尾加一行导出。
 - `src/site/glossary-data.ts`：加在自己这一章的分组里；这一章还没有分组，就在数组末尾新开一组，用 `// ---- <小节号> <章名>（<章 id>）· <课 slug> ----` 和 `// ---- end <章 id>/<课 slug> ----` 括起来。**一条一行**（合并时按行合并）。
 - `src/site/dated-facts.ts`：一条一行。
