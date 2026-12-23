@@ -1,0 +1,273 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.5,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "把叠起来的拆开",
+   "why": "一个数里混着好几项信息"
+  },
+  {
+   "at": "sae",
+   "title": "稀疏自编码器",
+   "why": "多给候选方向，只许亮几个"
+  },
+  {
+   "at": "cost",
+   "title": "稀疏和还原",
+   "why": "亮得少，拼得就粗"
+  },
+  {
+   "at": "name",
+   "title": "给特征起名",
+   "why": "名字是猜测，要检验"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "起名，再猜亮不亮"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "上一节说，模型可能把很多特征叠在一起存。",
+   "beats": {
+    "last": "上一节",
+    "stack": "叠在一起"
+   },
+   "gapAfter": 1.4
+  },
+  {
+   "id": "want",
+   "text": "那能不能把它们一个个拆出来看？",
+   "beats": {
+    "split": "拆出来"
+   },
+   "gapAfter": 1.4
+  },
+  {
+   "id": "check",
+   "text": "拆得开，才好一项一项地检查。",
+   "beats": {
+    "apart": "拆得开",
+    "each": "一项一项"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "sae",
+   "text": "常用的办法是训一个小网络，叫稀疏自编码器。",
+   "beats": {
+    "small": "小网络",
+    "word": "稀疏自编码器"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "wide",
+   "text": "它把六十四个数，摊到二百五十六个候选特征上。",
+   "caption": "它把 64 个数，摊到 256 个候选特征上。",
+   "beats": {
+    "from": "六十四",
+    "to": "二百五十六"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "few",
+   "text": "要求是：每个位置只让很少几个亮起来。",
+   "beats": {
+    "rule": "要求",
+    "few2": "很少几个"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "why",
+   "text": "亮着的少，人才有机会一个个看明白。",
+   "beats": {
+    "little": "亮着的少",
+    "see": "看明白"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "back",
+   "text": "然后只用亮着的几个，把原来的数拼回去。",
+   "beats": {
+    "use": "亮着的",
+    "rebuild": "拼回去"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "dict",
+   "text": "每个特征对应一个方向，合起来像一本字典。",
+   "beats": {
+    "arrow": "一个方向",
+    "book": "字典"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "cost",
+   "text": "这里有个取舍：亮得越少，拼回去越粗糙。",
+   "beats": {
+    "trade": "取舍",
+    "rough": "粗糙"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "more",
+   "text": "想拼得更像，亮着的就得多，又难读了。",
+   "beats": {
+    "like": "更像",
+    "hard": "难读"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "ours",
+   "text": "我们这个，平均亮十个左右，丢掉约百分之十四。",
+   "caption": "我们这个，平均亮 10 个左右，丢掉约 14%。",
+   "beats": {
+    "ten": "十个",
+    "lost": "百分之十四"
+   },
+   "gapAfter": 1.8
+  },
+  {
+   "id": "name",
+   "text": "怎么知道一个特征代表什么？看它在哪里亮得最强。",
+   "beats": {
+    "know": "代表什么",
+    "strong": "最强"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "guess",
+   "text": "人看着例子起个名字，这一步是猜测。",
+   "beats": {
+    "man": "起个名字",
+    "hyp": "猜测"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "test",
+   "text": "名字好不好，要拿它去预测没看过的句子。",
+   "beats": {
+    "good": "好不好",
+    "pred": "预测"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "weak",
+   "text": "有时预测得很准，有时强弱一换就失灵。",
+   "beats": {
+    "right": "很准",
+    "fail": "失灵"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "top",
+   "text": "只挑最强的几处看，容易以为它很干净。",
+   "beats": {
+    "only": "只挑",
+    "clean": "很干净"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "unread",
+   "text": "还有一些特征，看多少例子都说不清是什么。",
+   "beats": {
+    "some": "一些特征",
+    "vague": "说不清"
+   },
+   "gapAfter": 1.8
+  },
+  {
+   "id": "honest",
+   "text": "说不清就写说不清，不硬套一个名字。",
+   "beats": {
+    "say": "写说不清",
+    "force": "硬套"
+   },
+   "gapAfter": 1.6
+  },
+  {
+   "id": "you",
+   "text": "下面看四个特征，先起名字，再猜六处亮不亮。",
+   "caption": "下面看 4 个特征，先起名字，再猜 6 处亮不亮。",
+   "beats": {
+    "four": "四个",
+    "six": "六处"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "watch",
+   "text": "盯住一件事：猜错的时候，是哪里和名字对不上。",
+   "beats": {
+    "eye": "盯住",
+    "miss": "对不上"
+   },
+   "gapAfter": 1.6
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "split",
+   "sound": "air"
+  },
+  {
+   "at": "word",
+   "sound": "glass"
+  },
+  {
+   "at": "to",
+   "sound": "glass"
+  },
+  {
+   "at": "few2",
+   "sound": "glass"
+  },
+  {
+   "at": "rebuild",
+   "sound": "air"
+  },
+  {
+   "at": "book",
+   "sound": "glass"
+  },
+  {
+   "at": "lost",
+   "sound": "knock"
+  },
+  {
+   "at": "strong",
+   "sound": "glass"
+  },
+  {
+   "at": "fail",
+   "sound": "knock"
+  },
+  {
+   "at": "vague",
+   "sound": "knock"
+  }
+ ]
+}

@@ -504,4 +504,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "稀疏自编码器", en: "Sparse autoencoder, SAE", text: "把激活写成很多候选特征里少数几个之和，再还原回去的小网络。", lesson: "interpretability/sae" },
   { term: "字典学习", en: "Dictionary learning", text: "从数据里学一套方向，让每个样本只用其中少数几个就能拼出来。", lesson: "interpretability/sae" },
   // ---- end interpretability/sae ----
+  // ---- 6.1 可解释性（interpretability）· circuits ----
+  { term: "归纳头", en: "Induction head", text: "前面出现过「甲乙」，再看到「甲」时把「乙」推出来的注意力头，要和看前一个位置的头配合。", lesson: "interpretability/circuits" },
+  { term: "激活替换", en: "Activation patching", text: "跑一个输入时，把某处的中间数换成另一个输入算出来的，看输出怎么变。", lesson: "interpretability/circuits" },
+  { term: "归因图", en: "Attribution graph", text: "对一条提示画出特征之间谁直接推动谁的图，用替身模型近似得到。", lesson: "interpretability/circuits" },
+  // ---- end interpretability/circuits ----
 ]
