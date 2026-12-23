@@ -545,4 +545,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 6.2 评测（evals）· noise ----
   { term: "配对比较", en: "Paired comparison", text: "两个模型答同一批题时，逐题算两者之差，再用这些差估计分差的误差。两个模型越常同对同错，误差通常越小。", lesson: "evals/noise" },
   // ---- end evals/noise ----
+  // ---- 6.2 评测（evals）· benchmarks ----
+  { term: "基准", en: "Benchmark", text: "一套固定的题和判分办法，用来比模型。分数只说明模型在这套题上的表现。", lesson: "evals/benchmarks" },
+  { term: "基准饱和", en: "Benchmark saturation", text: "模型的分数都挤在满分附近，这套题分不出高下了。", lesson: "evals/benchmarks" },
+  // ---- end evals/benchmarks ----
 ]
