@@ -328,4 +328,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 4.1 预训练（pretraining）· scale ----
   { term: "规模定律", en: "Scaling law", text: "损失随参数量、数据量、算力按幂律变化的经验规律，用小规模实验拟合，再往大处推测。指数和语料、训练办法、规模有关。", lesson: "pretraining/scale" },
   // ---- end pretraining/scale ----
+  // ---- 4.1 预训练（pretraining）· in-context ----
+  { term: "上下文学习", en: "In-context learning", text: "把任务说明和几个例子写进这一次的输入，模型照着做，参数一个不改。为什么能做到还在研究。", lesson: "pretraining/in-context" },
+  // ---- end pretraining/in-context ----
 ]
