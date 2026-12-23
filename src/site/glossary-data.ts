@@ -383,4 +383,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "无分类器引导", en: "Classifier-free guidance, CFG", text: "同一个网络看条件和不看条件各猜一次，把两者的差放大。", lesson: "diffusion/guidance" },
   { term: "引导强度", en: "Guidance scale", text: "放大那个差的倍数。越大越像要求，花样通常越少。", lesson: "diffusion/guidance" },
   // ---- end diffusion/guidance ----
+  // ---- 5.1 扩散与生成模型（diffusion）· latent-diffusion ----
+  { term: "自编码器", en: "Autoencoder", text: "编码器把输入压成一小串数，解码器再还原，训练目标是还原得像。", lesson: "diffusion/latent-diffusion" },
+  { term: "潜空间", en: "Latent space", text: "压缩后的那串数所在的空间。潜扩散在这里去噪。", lesson: "diffusion/latent-diffusion" },
+  { term: "文字编码器", en: "Text encoder", text: "把一句话变成一组向量，供去噪网络参考。", lesson: "diffusion/latent-diffusion" },
+  { term: "交叉注意力", en: "Cross-attention", text: "查询来自一路数据、键和值来自另一路的注意力。文生图里常让图的部分向文字提问。", lesson: "diffusion/latent-diffusion" },
+  // ---- end diffusion/latent-diffusion ----
 ]
