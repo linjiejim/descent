@@ -557,4 +557,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "提示注入", en: "Prompt injection", text: "读进来的内容让模型偏离使用者本意的问题。模型读到的指令和数据之间没有硬隔离。", lesson: "ship/prompt-injection" },
   { term: "间接提示注入", en: "Indirect prompt injection", text: "要求藏在模型读到的外部内容里，比如网页、邮件、别人上传的文件。", lesson: "ship/prompt-injection" },
   // ---- end ship/prompt-injection ----
+  // ---- 7.5 安全、成本与上线（ship）· injection-defense ----
+  { term: "致命三要素", en: "Lethal trifecta", text: "能访问私人数据、会读到不可信内容、能对外通信，三样同时具备时数据可能被带出去。", lesson: "ship/injection-defense" },
+  // ---- end ship/injection-defense ----
 ]
