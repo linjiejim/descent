@@ -1,0 +1,276 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "why",
+      "title": "一次做对很难",
+      "why": "要求一多，直接给答案容易漏一条"
+    },
+    {
+      "at": "plan",
+      "title": "先计划，边做边查",
+      "why": "把步骤写出来，或做一步查一步"
+    },
+    {
+      "at": "self",
+      "title": "自查和他审",
+      "why": "都是模型在判断，看到的依据决定能查什么"
+    },
+    {
+      "at": "out",
+      "title": "外部检查",
+      "why": "程序和测试给的反馈不靠模型判断"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "先当检查的人，再看五种做法的记录"
+    }
+  ],
+  "lines": [
+    {
+      "id": "why",
+      "text": "让模型做一道有好几条要求的题。",
+      "beats": {
+        "many": "好几条要求"
+      }
+    },
+    {
+      "id": "miss",
+      "text": "只要漏掉一条，整个答案就是错的。",
+      "beats": {
+        "one": "漏掉一条",
+        "wrong": "就是错的"
+      }
+    },
+    {
+      "id": "direct",
+      "text": "直接要答案，它没有地方慢慢试。",
+      "beats": {
+        "straight": "直接要答案"
+      }
+    },
+    {
+      "id": "help",
+      "text": "常见的办法，是让它多走几步。",
+      "beats": {
+        "steps": "多走几步"
+      }
+    },
+    {
+      "id": "plan",
+      "text": "第一种是先计划：不急着答，先写怎么做。",
+      "beats": {
+        "pname": "先计划",
+        "later": "不急着答"
+      }
+    },
+    {
+      "id": "follow",
+      "text": "再让它照着计划，一步步做下去。",
+      "beats": {
+        "follow2": "照着计划"
+      }
+    },
+    {
+      "id": "seeplan",
+      "text": "计划写在外面，你也能先看一眼对不对。",
+      "beats": {
+        "outside": "写在外面"
+      }
+    },
+    {
+      "id": "along",
+      "text": "第二种是边做边查：做一步，看一眼结果，再定下一步。",
+      "beats": {
+        "aname": "边做边查",
+        "look": "看一眼"
+      }
+    },
+    {
+      "id": "react",
+      "text": "一篇叫 ReAct 的论文，让推理和行动交替进行。",
+      "beats": {
+        "rpaper": "ReAct"
+      }
+    },
+    {
+      "id": "loop",
+      "text": "能查资料、能跑代码时，这就是上一节的循环。",
+      "beats": {
+        "tools2": "查资料"
+      }
+    },
+    {
+      "id": "drift",
+      "text": "好处是路走偏了，能早一点发现。",
+      "beats": {
+        "early": "早一点"
+      }
+    },
+    {
+      "id": "self",
+      "text": "第三种是做完自查：请它回头检查自己的答案。",
+      "beats": {
+        "sname": "自查"
+      }
+    },
+    {
+      "id": "same",
+      "text": "检查的还是那个模型，看的还是那些信息。",
+      "beats": {
+        "samem": "那个模型",
+        "sameinfo": "那些信息"
+      }
+    },
+    {
+      "id": "other",
+      "text": "第四种是让别人审：换一次全新的调用当审核员。",
+      "beats": {
+        "oname": "让别人审",
+        "fresh": "全新的调用"
+      }
+    },
+    {
+      "id": "clean",
+      "text": "审核员没有前面那段思路，看的是题目和答案。",
+      "beats": {
+        "noctx": "没有前面"
+      }
+    },
+    {
+      "id": "paper",
+      "text": "有工程团队发现，给自己打分往往偏高，分开评更好调。",
+      "beats": {
+        "high": "偏高",
+        "split2": "分开评"
+      }
+    },
+    {
+      "id": "nocert",
+      "text": "但它也是模型，也会看错，通过不等于对。",
+      "beats": {
+        "cannot": "也会看错"
+      }
+    },
+    {
+      "id": "out",
+      "text": "还有一种检查，不靠模型判断。",
+      "beats": {
+        "ext": "不靠模型"
+      }
+    },
+    {
+      "id": "prog",
+      "text": "要求能写成代码，就让程序一条条核对。",
+      "beats": {
+        "code": "写成代码",
+        "each2": "一条条"
+      }
+    },
+    {
+      "id": "test",
+      "text": "写代码时，这就是跑测试，把报错交回去。",
+      "beats": {
+        "tests": "跑测试",
+        "err": "报错"
+      }
+    },
+    {
+      "id": "limit2",
+      "text": "可不是什么要求都能写成代码，比如文章好不好读。",
+      "beats": {
+        "notall": "不是什么"
+      }
+    },
+    {
+      "id": "cost",
+      "text": "每多一步，就多一次调用，多一份花费。",
+      "beats": {
+        "extra": "多一次调用"
+      }
+    },
+    {
+      "id": "measure",
+      "text": "到底值不值，拿一批题目跑一跑才知道。",
+      "beats": {
+        "batch": "一批题目"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面你先当检查的人，在答案里找错。",
+      "beats": {
+        "judge2": "检查的人"
+      }
+    },
+    {
+      "id": "then",
+      "text": "再看五种做法对五道题的记录。",
+      "beats": {
+        "five": "五种做法"
+      }
+    },
+    {
+      "id": "watch",
+      "text": "盯住一件事：每一次是怎么结束的。",
+      "beats": {
+        "end": "怎么结束的"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "many",
+      "sound": "thump"
+    },
+    {
+      "at": "one",
+      "sound": "knock"
+    },
+    {
+      "at": "pname",
+      "sound": "air"
+    },
+    {
+      "at": "aname",
+      "sound": "air"
+    },
+    {
+      "at": "rpaper",
+      "sound": "glass"
+    },
+    {
+      "at": "sname",
+      "sound": "air"
+    },
+    {
+      "at": "samem",
+      "sound": "knock"
+    },
+    {
+      "at": "oname",
+      "sound": "air"
+    },
+    {
+      "at": "cannot",
+      "sound": "knock"
+    },
+    {
+      "at": "ext",
+      "sound": "glass"
+    },
+    {
+      "at": "tests",
+      "sound": "glass"
+    },
+    {
+      "at": "judge2",
+      "sound": "glass"
+    }
+  ]
+}
