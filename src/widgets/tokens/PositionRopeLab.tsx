@@ -23,7 +23,7 @@ export const f3 = (x: number) => (Math.abs(x) < 0.0005 ? "0.000" : x.toFixed(3).
 export function ropeNote(m: number, n: number, deg: number): string {
   const gap = n - m
   const turned = (((gap * deg) % 360) + 360) % 360
-  return `查询在第 ${m} 位，键在第 ${n} 位：两个向量的夹角 = 原来的夹角 + (${n} − ${m}) × ${deg}°，和原来比多了 ${turned}°（整圈不计）。点积 ${f3(dotAt(m, n, deg))}，只跟相隔 ${gap} 有关。`
+  return `查询在第 ${m} 位，键在第 ${n} 位：从查询转到键的角度，比原来多转了 (${n} − ${m}) × ${deg}°，去掉整圈是逆时针 ${turned}°。点积 ${f3(dotAt(m, n, deg))}，只跟位置差 ${gap} 有关，正负也算。`
 }
 
 function Arrows({ m, n, deg }: { m: number; n: number; deg: number }) {
@@ -32,7 +32,7 @@ function Arrows({ m, n, deg }: { m: number; n: number; deg: number }) {
   const k = rotate2(K, n * rad(deg))
   const o = [p.sx(0), p.sy(0)]
   return (
-    <svg viewBox={`0 0 ${p.W} ${p.H}`} className="mx-auto w-full max-w-64" role="img" aria-label={`查询转到 ${Math.round((((m * deg) % 360) + 360) % 360)} 度，键转到 ${Math.round((((n * deg) % 360) + 360) % 360)} 度`}>
+    <svg viewBox={`0 0 ${p.W} ${p.H}`} className="mx-auto w-full max-w-64" role="img" aria-label={`查询从原来的方向转了 ${Math.round((((m * deg) % 360) + 360) % 360)} 度，键从原来的方向转了 ${Math.round((((n * deg) % 360) + 360) % 360)} 度`}>
       <circle cx={o[0]} cy={o[1]} r={p.sx(1) - p.sx(0)} fill="none" stroke="var(--border)" />
       {[
         { v: Q, c: trace.data },

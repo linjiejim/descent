@@ -110,7 +110,7 @@ export function PositionBlindLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="两个小模型读同一句话，再读打乱字序的同一批字。它们只差一样：有没有位置向量。判断哪个有。"
+      hint="每局两个层数相同的小模型，读同一句话，再读打乱字序的同一批字。它们只差一样：有没有位置向量。判断哪个有。"
       actions={<Source kind="live" detail="四个以字为 token 的小 GPT（单层、两层，各有带和不带位置向量两个），在《全唐诗》五言绝句上训练，脚本 scripts/data/tokens/position.py，种子 1337，各 1500 步。权重离线训好，前向计算在你的浏览器里做。" />}
     >
       <LabStage>

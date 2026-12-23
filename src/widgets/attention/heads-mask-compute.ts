@@ -4,6 +4,8 @@ import { PROMPT, SENTENCE, ids } from "./heads-mask-data.ts"
 import { run } from "./heads-mask-model.ts"
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000
+/** For numbers the film rounds again to one or two places: three here would sometimes tip the last digit. */
+const r6 = (x: number) => Math.round(x * 1e6) / 1e6
 
 /** The head whose scores the film draws when it explains the mask (layer, head, from 0). */
 export const MASK_HEAD = [0, 0] as const
@@ -27,14 +29,11 @@ export function computeNumbers(play: PlayModel) {
     input.map((_, s) => {
       let dot = 0
       for (let i = 0; i < hs; i++) dot += q[t * nEmbd + h * hs + i] * k[s * nEmbd + h * hs + i]
-      return r3(dot / Math.sqrt(hs))
+      return r6(dot / Math.sqrt(hs))
     }),
   )
-  const weights = scores.map((row, t) => {
-    const e = row.slice(0, t + 1).map(Math.exp)
-    const sum = e.reduce((a, b) => a + b, 0)
-    return row.map((_, s) => (s <= t ? r3(e[s] / sum) : 0))
-  })
+  const n = input.length
+  const weights = scores.map((row, t) => row.map((_, s) => r6(trace.layers[l].att[(h * n + t) * n + s])))
   // parameters of one layer's attention (q, k, v and the output projection), and of the whole model, by head count
   const attentionParams = 3 * nEmbd * nEmbd + 3 * nEmbd + nEmbd * nEmbd + nEmbd
   return {

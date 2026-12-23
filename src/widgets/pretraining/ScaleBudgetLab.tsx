@@ -67,7 +67,7 @@ export function ScaleBudgetLab() {
       </LabStage>
       <LabReadouts>
         <Readout label="参数 N" value={wan(p.params)} />
-        <Readout label="读入的 token D" value={wan(p.tokens)} sub={epochs > 1 ? `语料读了约 ${epochs.toFixed(1)} 遍` : `语料读了 ${Math.round(epochs * 100)}%`} />
+        <Readout label="读入的 token D" value={wan(p.tokens)} sub={epochs > 1 ? `相当于 ${epochs.toFixed(1)} 份语料，随机抽，有重复` : `相当于 ${Math.round(epochs * 100)}% 份语料，随机抽，有重复`} />
         <Readout label="计算量约 6ND" value={wan(flops(p))} />
         <Readout label="损失" value={two(loss(p))} sub={`两个种子 ${two(Math.min(...p.losses))} 和 ${two(Math.max(...p.losses))}`} />
       </LabReadouts>

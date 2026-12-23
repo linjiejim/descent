@@ -46,6 +46,14 @@ export function over(run: Run, key: "held" | "exam" | "examHit" | "heldHit"): Me
 export const pct = (x: number) => `${Math.round(x * 100)}%`
 export const two = (x: number) => x.toFixed(2)
 
-/** The challenge: the exam hit rate within this of the rate on couplets nobody saw, in every seed. */
-export const GAP_GOAL = 0.05
-export const honest = (run: Run) => run.seeds.every((s) => Math.abs(s.examHit - s.heldHit) <= GAP_GOAL)
+/**
+ * What the training text is made of. After dedup nothing is a copy any more: a line the script had tagged as a copy
+ * may be the one that was kept (the first of its kind after shuffling), and it then counts as the couplet itself.
+ */
+export const madeOf = (run: Run): Record<Kind, number> => (run.dedup ? { ...run.counts, clean: run.counts.clean + run.counts.dup, dup: 0 } : run.counts)
+
+/** A gap between the two hit rates past this is worth a warning. */
+export const GAP_WARN = 0.05
+/** The challenge: no exam couplet left in the training text, and the loss on couplets nobody saw below this. */
+export const HELD_GOAL = 4
+export const noExam = (run: Run) => run.counts.exam === 0

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "jim-learn/kit/lib"
 import { Button, Lab, LabControls, LabNote, LabStage, Source, trace } from "@/lab"
-import { KINDS, KIND_NAME, RUNS, order, size, text, visible, weights, type Kind } from "./three-shapes-data"
+import { KINDS, KIND_NAME, NEW_QUESTIONS, RUNS, order, size, text, visible, weights, type Kind } from "./three-shapes-data"
 
 /*
  * transformer/three-shapes: three trained models of the same task, names hidden. The reader sees each one's answer
@@ -73,7 +73,7 @@ export function ThreeShapesBlindLab() {
                 {open && (
                   <p className={cn("text-small", guess[i] === kind ? "text-foreground" : "text-muted-foreground")}>
                     是<span className="font-semibold">{KIND_NAME[kind]}</span>
-                    {guess[i] ? (guess[i] === kind ? "，猜中" : "，没猜中") : ""}。{RUNS.models[kind].params} 个参数，{RUNS.models[kind].tested} 道没练过的题对了 {Math.round(RUNS.models[kind].accuracy * RUNS.models[kind].tested)} 道。
+                    {guess[i] ? (guess[i] === kind ? "，猜中" : "，没猜中") : ""}。{RUNS.models[kind].params} 个参数，{RUNS.models[kind].tested} 道测试题对了 {Math.round(RUNS.models[kind].accuracy * RUNS.models[kind].tested)} 道，其中 {NEW_QUESTIONS} 道训练时没出现过。
                   </p>
                 )}
               </li>

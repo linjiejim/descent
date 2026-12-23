@@ -13,7 +13,7 @@ function Meter({ label, parts, total, limit, format }: { label: string; parts: {
         <span className="font-medium">{label}</span>
         <span className={cn("tabular", over ? "text-destructive" : "text-muted-foreground")}>
           {format(total)} / {format(limit)}
-          {over ? "，超了" : ""}
+          {over ? `，超出 ${format(total - limit)}` : ""}
         </span>
       </p>
       <div className="relative h-3 w-full overflow-hidden rounded-xs bg-muted" role="img" aria-label={`${label} ${format(total)}，上限 ${format(limit)}`}>

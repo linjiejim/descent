@@ -91,7 +91,7 @@ export function InContextLab() {
       <LabReadouts>
         <Readout label="你猜对" value={`${tally.you} / ${tally.rounds}`} />
         <Readout label="模型猜对（同样的局）" value={`${tally.model} / ${tally.rounds}`} />
-        <Readout label={`给 ${k} 个例子时，模型在 100 局里`} value={pct(point.model)} sub={`读懂例子的上限是 ${pct(point.ideal)}`} />
+        <Readout label={`给 ${k} 个例子时，模型在 100 局里`} value={pct(point.model)} sub={`把例子全读懂，平均能对 ${pct(point.ideal)}`} />
       </LabReadouts>
       <LabControls>
         <ControlField label="这一局" className="col-span-full">

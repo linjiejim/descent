@@ -188,7 +188,7 @@ function ChapterFour({ t, b }: StageProps) {
       </T>
       <Block x={73} y={26} w={17} h={17} o={enter(t, b.m400) * o} color={trace.good} />
       <T x={73} y={26} size={2.8} o={enter(t, b.dbl) * o}>
-        一起翻倍
+        4 倍算力：一起翻倍
       </T>
       <T x={73} y={38} size={2.6} color={MUTED} o={enter(t, b.m400) * o}>
         训了 400 多个模型

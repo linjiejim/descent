@@ -327,7 +327,7 @@ function ChapterFour({ t, b }: { t: number; b: Beats }) {
         <Strip key={i} x={26} y={27 + i * 6.5} w={48} h={3.2} values={D.topRows[i]} o={o * during(t, b.again + i * 0.12, b.dotp - 0.3)} />
       ))}
       <T x={50} y={8.5} size={2.6} color={MUTED} o={o * enter(t, b.last, 0.4)}>
-        读完「{D.prefix}」，算出的 {D.width} 个数
+        读完一个换行和「{D.prefix}」，算出的 {D.width} 个数
       </T>
       <Strip x={20} y={14.5} w={48} h={4} values={D.last} o={o * enter(t, b.last, 0.5)} />
       <T x={8} y={22} size={2.4} color={MUTED} o={o * enter(t, b.dotp, 0.4)}>

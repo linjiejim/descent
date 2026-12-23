@@ -84,13 +84,13 @@ export function EfficientAttentionGrowLab({ options }: { options?: UseTrainerOpt
           </div>
         </LabControls>
         <LabNote tone={error || unsupported ? "bad" : passed ? "good" : "neutral"}>
-          {(unsupported ? "这个浏览器不支持后台线程，没法现场训练。" : error) ?? (passed ? "过线了，可以把它存下来。" : `目标：没练过的组合抄对至少 ${Math.ceil(HELD_OUT * PASS)} 个。`)}
+          {(unsupported ? "这个浏览器不支持后台线程，没法现场训练。" : error) ?? (passed ? "过线了，可以把这次的训练成绩记进「我的模型」。存的是成绩，不是权重。" : `目标：没练过的组合抄对至少 ${Math.ceil(HELD_OUT * PASS)} 个。`)}
         </LabNote>
       </Lab>
       <MyModelCard
         stage="transformer"
         ready={passed}
-        need={`抄对至少 ${Math.ceil(HELD_OUT * PASS)} 个没练过的组合才能存`}
+        need={`抄对至少 ${Math.ceil(HELD_OUT * PASS)} 个没练过的组合才能记`}
         summary={score ? `两层 Transformer，${score.params} 个参数，第 ${score.step} 步，没练过的组合抄对 ${score.right}/${score.of}` : ""}
         state={score ? { step: score.step, params: score.params, right: score.right, of: score.of } : undefined}
       />

@@ -38,7 +38,7 @@ function LossEvidence({ c }: { c: CaseModels }) {
     const curve = c.record.runs[k].curve
     const color = i === 0 ? trace.data : trace.loss
     return [
-      { label: `${NAMES[i]}：训练`, color, points: curve.filter((p) => p.train !== null).map((p) => [p.step, p.train!] as const) },
+      { label: `${NAMES[i]}：训练（近 25 步平均）`, color, points: curve.filter((p) => p.train !== null).map((p) => [p.step, p.train!] as const) },
       { label: `${NAMES[i]}：没训练过的诗`, color, dashed: true, points: curve.map((p) => [p.step, p.val] as const) },
     ]
   })
@@ -81,7 +81,7 @@ function MapEvidence({ c, poem }: { c: CaseModels; poem: string }) {
       <p className="m-0 mb-1 text-small text-muted-foreground">同一句「{text}」。每一行是一个位置在读，列是它读的位置。点一张图放大。</p>
       {runs.map((r, i) => (
         <div key={i} className="mb-1">
-          <p className="m-0 text-caption text-muted-foreground">{NAMES[i]}：左四张第 1 层，右四张第 2 层</p>
+          <p className="m-0 text-caption text-muted-foreground">{NAMES[i]}：按顺序，前 4 张是第 1 层，后 4 张是第 2 层</p>
           <div className="grid grid-cols-4 gap-1 @md:grid-cols-8">
             {r.att.flatMap((att, layer) =>
               Array.from({ length: c.record.model.nHead }, (_, head) => (
@@ -161,7 +161,7 @@ function Case({ c, round, next }: { c: CaseModels; round: number; next: () => vo
     <>
       <LabStage>
         <p className="m-0 mb-2 text-small">
-          同事交来两份训练记录：同样的结构、同一批诗、同一个种子，各训 {c.record.train.steps} 步。第 {c.record.train.steps} 步的训练损失，甲 <span className="tabular font-semibold">{f2(last[0].train!)}</span>，乙{" "}
+          同事交来两份训练记录：同样的结构、同一批诗、同一个种子，各训 {c.record.train.steps} 步。训到第 {c.record.train.steps} 步，最近 25 步的平均训练损失，甲 <span className="tabular font-semibold">{f2(last[0].train!)}</span>，乙{" "}
           <span className="tabular font-semibold">{f2(last[1].train!)}</span>。同事说乙有一处和甲不一样，但忘了是哪处。
         </p>
         <div className="flex flex-col gap-4">
@@ -233,7 +233,7 @@ function Case({ c, round, next }: { c: CaseModels; round: number; next: () => vo
             <p className="m-0">两份代码只差这一步，甲有、乙没有：softmax 之前，把后面位置的打分设成负无穷。</p>
             <pre className="m-0 overflow-x-auto rounded-sm bg-sunken p-2 font-mono text-caption whitespace-pre-wrap">scores = scores.masked_fill(后面的位置, float(&quot;-inf&quot;))</pre>
             <p className="m-0">
-              乙猜第 t 个位置的下一个字时，那个字就在输入里，读过来抄一下就行，所以损失低，没训练过的诗上也低。续写时下一个字还不存在，没处可抄。甲就是「把掩码加回去」的那份记录。
+              训练时每段 32 个位置，前 31 个位置要猜的字都在输入里，乙学会了直接读过来，所以损失低，没训练过的诗上也低。续写时下一个字还不存在，没处可抄。甲就是「把掩码加回去」的那份记录。
             </p>
           </div>
         )}
@@ -278,7 +278,7 @@ export function HeadsMaskCaseLab() {
       actions={
         <Source
           kind="live"
-          detail="两个小 GPT（2 层、每层 4 个头、宽 32、14 万参数），由 scripts/data/attention/heads_mask_train.py 按种子 1 在五言绝句上各训 1000 步。损失曲线是那次训练记下的；续写、注意力图和单个位置的预测用保存的权重在你的浏览器里现场算。"
+          detail="两个小 GPT（2 层、每层 4 个头、宽 32、14 万参数），由 scripts/data/attention/heads_mask_train.py 按种子 1 在五言绝句上各训 1000 步。损失曲线是那次训练记下的，训练损失每 25 步取一次平均，留出诗上的损失每次用同样的 16 批；续写、注意力图和单个位置的预测用保存的权重在你的浏览器里现场算。"
         />
       }
     >

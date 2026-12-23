@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Button, Challenge, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Source } from "@/lab"
-import { DATA, GAP_GOAL, KIND_NAMES, RULE_NAMES, honest, over, pct, runOf, two, type Kind, type Rules } from "./data-core"
+import { DATA, GAP_WARN, HELD_GOAL, KIND_NAMES, RULE_NAMES, madeOf, noExam, over, pct, runOf, two, type Kind, type Rules } from "./data-core"
 
 export const LAB_TITLE = "你来当数据工程师"
 
@@ -22,6 +22,7 @@ const PREVIEW = (["clean", "junk", "dup", "exam", "junk", "clean"] as Kind[]).ma
 export function DataEngineerLab() {
   const [rules, setRules] = React.useState<Rules>(NONE)
   const run = runOf(rules)
+  const made = madeOf(run)
   const base = runOf(NONE)
   const held = over(run, "held")
   const eh = over(run, "examHit")
@@ -51,14 +52,14 @@ export function DataEngineerLab() {
             </p>
             <div className="flex h-3 w-full overflow-hidden rounded bg-sunken" role="img" aria-label="训练语料的组成">
               {KINDS.map((k) => (
-                <span key={k} style={{ width: `${(run.counts[k] / total) * 100}%`, background: COLORS[k] }} />
+                <span key={k} style={{ width: `${(made[k] / total) * 100}%`, background: COLORS[k] }} />
               ))}
             </div>
             <p className="m-0 flex flex-wrap gap-x-4 text-caption text-muted-foreground">
               {KINDS.map((k) => (
                 <span key={k} className="flex items-center gap-1">
                   <span aria-hidden className="inline-block size-2" style={{ background: COLORS[k] }} />
-                  {KIND_NAMES[k]} <span className="tabular">{run.counts[k]}</span>
+                  {KIND_NAMES[k]} <span className="tabular">{made[k]}</span>
                 </span>
               ))}
             </p>
@@ -84,17 +85,17 @@ export function DataEngineerLab() {
           </ControlField>
         ))}
       </LabControls>
-      <LabNote tone={gap > GAP_GOAL ? "warn" : undefined}>
-        {gap > GAP_GOAL
+      <LabNote tone={gap > GAP_WARN || !noExam(run) ? "warn" : undefined}>
+        {gap > GAP_WARN
           ? `考题猜对 ${pct(eh.mean)}，没见过的联句只有 ${pct(hh.mean)}：考题在训练里出现过，这个分数虚高。`
-          : `考题和没见过的联句猜对比例接近（${pct(eh.mean)} 和 ${pct(hh.mean)}），考试分没有因为混入考题而虚高。`}
+          : `考题和没见过的联句猜对比例接近（${pct(eh.mean)} 和 ${pct(hh.mean)}），这次看不出考题占便宜。${noExam(run) ? "语料里也没有考题了。" : `但语料里还留着 ${run.counts.exam} 行考题，这个分数不能当真。`}`}
       </LabNote>
       <Challenge
-        id="pretraining/data:honest"
+        id="pretraining/data:clean"
         onRestart={() => setRules(NONE)}
         goals={[
-          { id: "honest", text: "让考题分老实：三个种子里，考题和新联句的末字猜对比例都相差不超过 5 个百分点", met: honest(run), status: `现在平均差 ${Math.round(Math.abs(gap) * 100)} 个百分点`, hint: "考题混在原始语料里，还各有好几份。" },
-          { id: "clean", text: "同时让新联句损失降到 4.0 以下", met: honest(run) && held.mean < 4, status: `现在 ${two(held.mean)}`, hint: "重复的副本占掉了很多训练步数。" },
+          { id: "exam", text: "把考题从训练语料里删干净", met: noExam(run), status: `还有 ${run.counts.exam} 行`, hint: "去重会把每道考题留下一份。" },
+          { id: "held", text: "同时让新联句损失降到 4.0 以下", met: noExam(run) && held.mean < HELD_GOAL, status: `现在 ${two(held.mean)}`, hint: "同样的行读很多遍，别的就读得少。" },
         ]}
       />
     </Lab>

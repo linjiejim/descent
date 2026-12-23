@@ -192,7 +192,7 @@ function Four({ t, b }: StageProps) {
         打分和查表用同一张向量表，只数一次
       </T>
       <T x={50} y={49} size={2.8} o={enter(t, b.n117, 0.3) * out}>
-        报告写 117M{t > b.card ? "，模型卡写 124M" : ""}
+        报告写 117M{t > b.card ? "，后来更正；模型卡写 124M" : ""}
       </T>
     </>
   )
@@ -227,7 +227,7 @@ function Five({ t, b }: StageProps) {
         </React.Fragment>
       ))}
       <T x={76} y={18} size={3} weight={500} o={enter(t, b.g1, 0.3)}>
-        目标一：凑出 GPT-2 最小号
+        目标一：凑出 GPT-2 小号的总数
       </T>
       <T x={76} y={29} size={3} weight={500} o={enter(t, b.g2, 0.3)}>
         目标二：预算里搭一个

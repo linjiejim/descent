@@ -163,7 +163,7 @@ function Four({ t, b }: StageProps) {
         例：附近全读，远处隔几个读一个
       </T>
       <T x={70} y={37} size={2.8} color={MUTED} o={enter(t, b.y19, 0.3) * first * out}>
-        2019 年的论文：压到平方以下
+        这个花样仍按平方涨，论文的安排不是
       </T>
       <Term x={50} y={14} word="线性注意力" o={enter(t, b.lin, 0.3) * out} size={3.8} />
       {Array.from({ length: 8 }, (_, i) => (
@@ -236,7 +236,7 @@ function Six({ t, b }: StageProps) {
       <Line d="M81 26V32" p={enter(t, b.save - 0.3, 0.4)} />
       <Part x={81} y={36} w={24} h={8} label="我的模型" color={ATT} o={enter(t, b.save, 0.3)} />
       <T x={81} y={47} size={2.6} color={MUTED} o={enter(t, b.save, 0.3)}>
-        过线才能存
+        过线才能记成绩
       </T>
     </>
   )

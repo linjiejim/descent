@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { rng } from "@/engine"
 import { makePlayModel, type Corpus } from "../start/play-model"
 import { SEED, VAL_POEMS, trainingText } from "../../../scripts/data/start/train-play"
-import { ASKED, CHOICES, HELD_OUT, KINDS, SPLIT_SEED, UNIFORM_BITS, WORST_BITS, choices, fromShares, gamePoems, guessBits, kindOf, split, trainCounts } from "./next-token-core"
+import { ASKED, BLOCK, CHOICES, HELD_OUT, KINDS, SPLIT_SEED, UNIFORM_BITS, WORST_BITS, choices, fromShares, gamePoems, guessBits, kindOf, split, trainCounts } from "./next-token-core"
 import { pct } from "./next-token-format"
 import { NEXT_TOKEN } from "./next-token-numbers"
 import { computeNumbers } from "./next-token-stats"
@@ -55,6 +55,8 @@ describe("pretraining/next-token", () => {
         expect(new Set(c).size).toBe(CHOICES)
         expect(c).toContain(Array.from(corpus.poems[i][2])[k])
         expect(choices(corpus.poems, counts, i, k)).toEqual(c)
+        // all six from one fixed block of the frequency ranking, so the ranks alone don't point at the answer
+        expect(new Set(c.map((ch) => Math.floor(counts.rank.get(ch)! / BLOCK))).size).toBe(1)
       }
     }
   })

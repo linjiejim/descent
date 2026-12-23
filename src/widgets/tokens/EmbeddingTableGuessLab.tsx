@@ -73,8 +73,8 @@ function Game({ play }: { play: PlayModel }) {
           </p>
         </div>
         <div className="mt-2">
-          <Row values={rowOf(l.table, id)} label={`「${ch}」这一行`} />
-          <p className="mt-1 mb-0 text-caption text-muted-foreground">这一行的 {l.table.C} 个数：蓝是正，橙是负，越深离 0 越远。</p>
+          <Row values={rowOf(table, id)} label={`「${ch}」${when === "before" ? "训练前" : "训练后"}这一行`} />
+          <p className="mt-1 mb-0 text-caption text-muted-foreground">{when === "before" ? "训练前" : "训练后"}这一行的 {l.table.C} 个数：蓝是正，橙是负，越深离 0 越远。</p>
         </div>
         <p className="mt-3 mb-1 text-small">
           哪 {PICKS} 个字的行，和它的行方向最接近？{done === "no" && `（已选 ${picked.length}/${PICKS}）`}
@@ -122,7 +122,7 @@ function Game({ play }: { play: PlayModel }) {
               <thead className="text-left text-muted-foreground">
                 <tr>
                   <th className="py-1 font-medium">候选</th>
-                  <th className="font-medium">表里第几近</th>
+                  <th className="font-medium">训练后第几近</th>
                   <th className="font-medium">余弦相似度</th>
                   <th className="text-right font-medium">和「{ch}」挨着几次</th>
                 </tr>

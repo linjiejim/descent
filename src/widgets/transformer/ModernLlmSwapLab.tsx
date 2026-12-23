@@ -35,9 +35,11 @@ export function ModernLlmSwapLab() {
           {rows.map((r) => (
             <li key={r.name} className="flex items-center gap-3 text-small">
               <span className="w-14 shrink-0">{r.name}</span>
-              <span className="relative h-5 flex-1 rounded-sm bg-muted" role="img" aria-label={`${r.name}：三个种子的验证损失 ${r.s.vals.map((v) => v.toFixed(3)).join("、")}`}>
+              <span className="relative h-7 flex-1 rounded-sm bg-muted" role="img" aria-label={`${r.name}：三个种子的验证损失 ${r.s.vals.map((v) => v.toFixed(3)).join("、")}`}>
                 {r.s.vals.map((v, i) => (
-                  <span key={i} className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: at(v), background: r.color }} />
+                  <span key={i} className="absolute top-1/2 flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-background text-caption tabular" style={{ left: at(v), borderColor: r.color, color: r.color }}>
+                    {i + 1}
+                  </span>
                 ))}
               </span>
             </li>
@@ -45,7 +47,7 @@ export function ModernLlmSwapLab() {
         </ul>
         <div className="mt-1 flex justify-between pl-[4.25rem] text-caption text-muted-foreground">
           <span className="tabular">{lo.toFixed(2)}</span>
-          <span>验证损失，越靠左越好</span>
+          <span>验证损失，越靠左越好；号码是种子</span>
           <span className="tabular">{hi.toFixed(2)}</span>
         </div>
       </LabStage>

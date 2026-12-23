@@ -34,10 +34,10 @@ export function CountParamsLab() {
   const goals: Goal[] = [
     {
       id: "gpt2",
-      text: `凑出 GPT-2 小号：词表 50257、上下文 1024，参数总数正好 ${exact(parts(GPT2_SMALL).total)}`,
+      text: `凑出和 GPT-2 小号一样的参数总数：词表 50257、上下文 1024，总数正好 ${exact(parts(GPT2_SMALL).total)}`,
       met: gpt2 && splits,
       status: `现在 ${exact(p.total)}`,
-      hint: "这个总数里，大头随层数和宽度变。GPT-2 小号是 12 层。",
+      hint: "这个总数里，大头随层数和宽度变。GPT-2 小号是 12 层、12 个头；头数不影响总数。",
     },
     {
       id: "budget",
@@ -69,8 +69,8 @@ export function CountParamsLab() {
       <LabReadouts>
         <Readout label="参数总数" value={count(p.total)} sub={exact(p.total)} />
         <Readout label="MLP 占 block 参数" value={percent(p.mlp / blockParams(s))} />
-        <Readout label="一个 token 过一遍 block" value={`${count(f.blocks)}次`} sub="浮点运算，估算" />
-        <Readout label="给它打分" value={`${count(f.score)}次`} sub="和每个词表向量做点积" />
+        <Readout label="每个 token：block 里的线性层" value={`${count(f.blocks)}次`} sub="浮点运算，估算；没算注意力读前文" />
+        <Readout label="每个 token：给词表打分" value={`${count(f.score)}次`} sub="浮点运算，一次乘加算 2 次" />
       </LabReadouts>
       <LabControls>
         {ORDER.map((key) => {

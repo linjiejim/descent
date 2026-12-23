@@ -152,34 +152,33 @@ function ChapterTwo({ t, b, mv }: Ctx) {
   if (!near(t, b.split, b.real)) return null
   const out = fade(t, b.real)
   const diagram = 1 - enter(t, b.count - 0.6, 0.4)
-  const cut = mv(b.four, 0.8)
-  const gap = 6 * cut
+  // the four heads all read the whole input; what comes out in sixteens is each head's result
+  const gap = 6
   const glue = mv(b.glue, 0.8)
-  const colored = (i: number) => (cut > 0.3 ? HEADS[Math.floor(i / N.headWidth)] : MUTED)
   const d = diagram * out
   return (
     <>
-      <Strip y={11} gap={gap} o={enter(t, b.split, 0.4) * d} color={colored} />
+      <Strip y={11} gap={0} o={enter(t, b.split, 0.4) * d} color={() => MUTED} />
       <T x={50} y={18} size={3.6} weight={600} o={span(t, b.notBigger, b.n64 - 0.2, 0.3, 0.3) * d}>
         不是放大几倍
       </T>
-      <T x={50} y={6.5} size={2.6} color={MUTED} o={enter(t, b.n64, 0.3) * (1 - enter(t, b.n16, 0.3)) * d}>
-        每个向量 {N.width} 个数
+      <T x={50} y={6.5} size={2.6} color={MUTED} o={enter(t, b.n64, 0.3) * d}>
+        输入：每个向量 {N.width} 个数
       </T>
       {HEADS.map((color, g) => (
         <React.Fragment key={g}>
-          <T x={GROUP_X(g, gap)} y={6.5} size={2.6} color={color} o={enter(t, b.n16, 0.3) * d}>
-            头 {g + 1}：{N.headWidth} 个
+          <Line d={`M50 13L${GROUP_X(g, gap)} 17`} p={easeInOut((t - b.four) / 0.5)} o={d} />
+          <Box x={GROUP_X(g, gap)} y={22} w={19} h={10} o={enter(t, b.four + 0.3, 0.4) * d} stroke={color} />
+          <T x={GROUP_X(g, gap)} y={19.2} size={2.4} color={color} weight={600} o={enter(t, b.four + 0.3, 0.3) * d}>
+            头 {g + 1}
           </T>
-          <Line d={`M${GROUP_X(g, gap)} 13V17`} p={easeInOut((t - b.qkv) / 0.4)} o={d} />
-          <Box x={GROUP_X(g, gap)} y={21} w={16} h={7} o={enter(t, b.qkv, 0.4) * d} stroke={color} />
-          <T x={GROUP_X(g, gap)} y={19.6} size={2.4} o={enter(t, b.qkv, 0.4) * d}>
-            自己的 q、k、v
+          <T x={GROUP_X(g, gap)} y={22.2} size={2.4} o={enter(t, b.n16, 0.3) * d}>
+            q、k、v 各 {N.headWidth}
           </T>
-          <T x={GROUP_X(g, gap)} y={22.8} size={2.4} color={MUTED} o={enter(t, b.each + g * 0.1, 0.3) * d}>
+          <T x={GROUP_X(g, gap)} y={25.2} size={2.4} color={MUTED} o={enter(t, b.each + g * 0.1, 0.3) * d}>
             自己的权重
           </T>
-          <Line d={`M${GROUP_X(g, gap)} 25V29`} p={easeInOut((t - b.each - 0.4) / 0.4)} o={d} />
+          <Line d={`M${GROUP_X(g, gap)} 27V29.6`} p={easeInOut((t - b.each - 0.4) / 0.4)} o={d} />
         </React.Fragment>
       ))}
       {/* the four results, closing up into one vector */}
@@ -190,7 +189,7 @@ function ChapterTwo({ t, b, mv }: Ctx) {
       <Line d="M50 33.5V37" p={easeInOut((t - b.linear) / 0.4)} o={d} />
       <Box x={50} y={40} w={34} h={6} o={enter(t, b.linear, 0.3) * d} />
       <T x={50} y={40} size={2.8} weight={500} o={enter(t, b.linear, 0.3) * d}>
-        线性层：乘一个矩阵
+        线性层：乘矩阵，加偏置
       </T>
       <Line d="M50 43V46.5" p={easeInOut((t - b.matrix) / 0.4)} o={d} />
       <Strip y={49} gap={0} o={enter(t, b.blend - 0.3, 0.4) * d} color={(i) => HEADS[(i * 7) % 4]} />

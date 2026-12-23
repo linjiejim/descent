@@ -47,10 +47,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "注意力权重", en: "Attention weights", text: "softmax 之后的那组数，都不小于 0，加起来等于 1：注意力做加权平均时各位置的值乘的系数。值向量有大有小，系数不等于份额；权重高也不等于模型「依据」了那个位置。", lesson: "attention/qkv" },
   // ---- 3.2 注意力（attention）· heads-mask ----
   { term: "注意力头", en: "Attention head", text: "一套查询、键、值矩阵加上它算出的权重和加权平均，叫一个注意力头。同一层的几个头读同一份输入，各算各的。", lesson: "attention/heads-mask" },
-  { term: "多头注意力", en: "Multi-head attention", text: "把宽度分成几份，每份一套查询、键、值各算一遍，结果拼起来再过一个线性层。2017 年论文的说法是这样能同时关注不同方面的信息。", lesson: "attention/heads-mask" },
+  { term: "多头注意力", en: "Multi-head attention", text: "每个头从同一份输入算出自己的查询、键和值，各算一遍注意力，结果拼起来再过一个线性层。2017 年论文的说法是这样能同时关注不同方面的信息。", lesson: "attention/heads-mask" },
   { term: "因果掩码", en: "Causal mask", text: "softmax 之前把后面位置的打分设成负无穷，让每个位置只读自己和前面的位置。训练时所有位置一起算，靠它不让任何位置看到自己要猜的字。", lesson: "attention/heads-mask" },
   // ---- end attention/heads-mask ----
-  { term: "打分矩阵", en: "Score matrix", text: "每个位置的查询和每个位置的键打分排成的表，长度乘长度。因果掩码下只需要算对角线和它下面那一半。每层每个头各一张。", lesson: "attention/attention-cost" },
+  { term: "打分矩阵", en: "Score matrix", text: "每个位置的查询和每个位置的键算出的打分（点积再缩放）排成的表，长度乘长度。因果掩码下只需要算对角线和它下面那一半。每层每个头各一张。", lesson: "attention/attention-cost" },
   { term: "乘加", en: "Multiply-accumulate, MAC", text: "做一次乘法，把结果加到一个和上。点积和矩阵乘法都由它组成，常用它的次数数计算量。", lesson: "attention/attention-cost" },
   { term: "KV 缓存", en: "KV cache", text: "逐个生成时把前面每个位置算好的键和值存起来，新的一步只给新位置打分。它随长度、层数和宽度占内存。", lesson: "attention/attention-cost" },
   // ---- 7.3 Agent 的解剖（agent）· loop ----
@@ -288,13 +288,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 4.1 预训练（pretraining）· next-token ----
   { term: "预训练", en: "Pre-training", text: "把大量文本切成 token，训练模型做下一个 token 预测的阶段。它是一个大模型训练的头一步，之后通常还有后训练。也有模型的预训练目标不是猜下一个，比如 BERT。", lesson: "pretraining/next-token" },
   { term: "下一个 token 预测", en: "Next-token prediction", text: "训练目标：看着前文，给下一个 token 的每一种可能一个概率。损失是正确 token 那份概率的信息量，各个位置取平均。", lesson: "pretraining/next-token" },
-  { term: "自监督", en: "Self-supervision", text: "训练用的正确答案直接取自数据本身，不用人另外标注。语言模型里，答案就是文本里紧接着的下一个 token。", lesson: "pretraining/next-token" },
+  { term: "自监督", en: "Self-supervision", text: "训练用的正确答案直接取自数据本身，不用人另外标注。比如 GPT 用紧接着的下一个 token 当答案，BERT 用被遮住的 token 当答案。", lesson: "pretraining/next-token" },
   { term: "BERT", en: "Bidirectional Encoder Representations from Transformers", text: "2018 年提出的一种预训练模型：随机遮住一部分 token，看两边的字来猜被遮的，不是只看前文猜下一个。", lesson: "pretraining/next-token" },
   // ---- end pretraining/next-token ----
   // ---- 3.1 把文字变成数字（tokens）· position ----
   { term: "位置编码", en: "Positional encoding", text: "把「第几位」写进模型的办法。常见做法：给每个位置一个向量，加到输入向量上（向量可以训练，也可以按正弦公式算）；或在注意力里按位置旋转查询和键。", lesson: "tokens/position" },
   { term: "位置向量", en: "Position embedding", text: "位置表里的一行：第几位就取第几行，加到这个位置的 token 向量上。学出来的位置向量和模型的其他数字一起训练，表只有训练时定下的那么多行。", lesson: "tokens/position" },
-  { term: "旋转位置编码", en: "Rotary position embedding, RoPE", text: "在注意力里把查询和键按各自的位置旋转一个角度，两者的点积里位置只以相隔多远出现。Su 等人 2021 年提出。", lesson: "tokens/position" },
+  { term: "旋转位置编码", en: "Rotary position embedding, RoPE", text: "在注意力里把查询和键按各自的位置旋转一个角度，两者的点积里，位置只以「键比查询靠后几位」这个差出现。Su 等人 2021 年提出。", lesson: "tokens/position" },
   // ---- end tokens/position ----
   // ---- 3.1 把文字变成数字（tokens）· embedding-table ----
   { term: "向量表", en: "Embedding table", text: "一张参数表，行数是词表大小，列数是模型的宽度。第 i 行是编号 i 的 token 进模型时换成的那串数，和别的参数一起训练出来。也叫嵌入矩阵。", lesson: "tokens/embedding-table" },
@@ -326,7 +326,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "数据污染", en: "Data contamination", text: "评测用的题目混进了训练语料。模型在这些题上的分数可能虚高，因为它见过。", lesson: "pretraining/data" },
   // ---- end pretraining/data ----
   // ---- 4.1 预训练（pretraining）· scale ----
-  { term: "规模定律", en: "Scaling law", text: "损失随参数量、数据量、算力按幂律变化的经验规律，用小规模实验拟合，再往大处推测。指数和语料、训练办法、规模有关。", lesson: "pretraining/scale" },
+  { term: "规模定律", en: "Scaling law", text: "一样东西（参数、数据或算力）加多、别的不拖后腿时，损失大致按幂律下降的经验规律，用小规模实验拟合，再往大处推测。指数和语料、训练办法、规模有关。", lesson: "pretraining/scale" },
   // ---- end pretraining/scale ----
   // ---- 4.1 预训练（pretraining）· in-context ----
   { term: "上下文学习", en: "In-context learning", text: "把任务说明和几个例子写进这一次的输入，模型照着做，参数一个不改。为什么能做到还在研究。", lesson: "pretraining/in-context" },

@@ -29,8 +29,8 @@ export function parts({ vocab, context, layers: L, width: d }: Shape): Parts {
   return { token, position, attention, mlp, norm, total: token + position + attention + mlp + norm }
 }
 
-/** Parameters outside the two tables: the blocks and the last LayerNorm (Kaplan's N, plus biases). */
-export const blockParams = (s: Shape) => parts(s).total - parts(s).token - parts(s).position
+/** Parameters inside the blocks: not the two tables, not the LayerNorm that follows the last block. */
+export const blockParams = (s: Shape) => parts(s).total - parts(s).token - parts(s).position - 2 * s.width
 
 /** One forward pass, per token, in floating-point operations: a multiply and an add per block weight (≈ 2N),
  *  and as much again per weight for the scoring against the vocabulary. */

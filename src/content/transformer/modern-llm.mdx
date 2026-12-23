@@ -23,15 +23,15 @@ import { ModernLlmSwapLab } from "@/widgets/transformer/ModernLlmSwapLab"
 
 <ModernLlmSwapLab />
 
-每个圆点是一个种子。先一处一处换，再看参数个数那一栏：哪一处让参数多了一大截，损失有没有跟着降。
+圆点上的号码是种子，比同号的两个点。先一处一处换，再看参数个数那一栏：哪一处让参数多了一大截，损失有没有跟着降。
 
 单独换上专家混合时，三个种子都比原装高。这里只训了 800 步，每个专家分到的 token 更少，这可能是原因之一，这组实验没有验证。
 
 <Deeper title="这几样怎么算">
 
-层归一化是先减均值、除以标准差，再乘倍数、加偏移。RMSNorm 直接除以各数平方的平均再开根号，只乘倍数。
+层归一化是先减均值、除以标准差，再乘倍数、加偏移。RMSNorm 先把各个数平方、求平均、再开根号，得到均方根；每个数除以它，再乘倍数，不减均值。
 
-SwiGLU 的 MLP 是 $W_2\big(W_1x \odot \mathrm{Swish}(W_g x)\big)$。它有三个矩阵，所以中间宽度取原来的三分之二左右，参数个数才差不多。
+SwiGLU 的 MLP 是 $W_2\big(W_1x \odot \mathrm{Swish}(W_g x)\big)$，过了 Swish 的那一路就是门。它有三个矩阵，所以中间宽度取原来的三分之二左右，参数个数才差不多。
 
 这个实验的专家混合是简化版：4 个专家，每个 token 只走路由器打分最高的 1 个，没有让各专家分担均匀的额外约束。
 
@@ -40,7 +40,7 @@ SwiGLU 的 MLP 是 $W_2\big(W_1x \odot \mathrm{Swish}(W_g x)\big)$。它有三�
 <Deeper title="两份公开的配置">
 
 - Qwen3 的稠密款用分组查询注意力、SwiGLU、RoPE 和前置的 RMSNorm；它的专家混合款是 <Dated id="qwen3-moe-experts" />。
-- gpt-oss 同样用前置 RMSNorm、带门的 SwiGLU 变体和 RoPE；其中 120b 一层是 <Dated id="gpt-oss-120b-experts" />。
+- gpt-oss 同样用前置 RMSNorm、带门的 SwiGLU 变体和 RoPE；其中 120b 是 <Dated id="gpt-oss-120b-experts" />。
 
 这是两家各自报告的做法，别家可以不同。
 
@@ -66,7 +66,7 @@ SwiGLU 的 MLP 是 $W_2\big(W_1x \odot \mathrm{Swish}(W_g x)\big)$。它有三�
 
 - **小模型的结果不能搬到大模型。** 这里两层、宽 64，和公开模型差很多个数量级。
 - **三个种子不算多。** 只能说明差别是不是明显大过种子之间的波动。
-- **专家混合不省存储。** 省的是每个 token 的计算，参数照样要放得下。
+- **专家混合不省存储。** 所有专家都要存着。和每次都算全部专家比，它省计算；和原来只有一个 MLP 比，每个 token 的计算不一定更少。
 
 ## 小结
 

@@ -79,7 +79,7 @@ export const KINDS: KindInfo[] = [
   { kind: "rhyme", name: "第四句末字", rule: "第四行的第五个字", needs: "韵脚：要和第二句末字押韵，还要接得上意思" },
   { kind: "pair", name: "上下句同类字", rule: "第二、四行里，和上一行同一个位置的字同属一类（数字、方位、颜色、时令、景物），又不是同一个字", needs: "对仗：回头看上一句同一个位置" },
   { kind: "fixed", name: "固定搭配", rule: `不在句首，训练诗里「前一个字 + 它」出现 ${FIXED_MIN} 次以上，且占前一个字后面的 ${FIXED_SHARE * 100}% 以上`, needs: "搭配：哪两个字常连着" },
-  { kind: "first", name: "句首", rule: "每行的第一个字", needs: "起头：上一句说了什么，下面往哪说" },
+  { kind: "first", name: "句首", rule: "每行的第一个字，已经算进「上下句同类字」的除外", needs: "起头：全诗第一个字只能靠常见的开头猜，后几行还能看上一句" },
   { kind: "other", name: "其他字", rule: "上面几类之外的字", needs: "内容：这首诗在写什么" },
 ]
 
@@ -191,8 +191,11 @@ export const ASKED = [4, 7, 10, 19, 22]
 export const CHOICES = 6
 /** A round only uses poems whose asked characters are all among this many most frequent ones. */
 export const COMMON = 600
-/** The wrong choices come from this many characters on each side of the true one in the frequency ranking. */
-export const NEAR = 25
+/**
+ * The choices all come from one block of this many characters in the frequency ranking. The blocks are fixed, cut
+ * without looking at the answer: six characters from around the true one would give it away (it has to be near the middle).
+ */
+export const BLOCK = 50
 
 /** Order the rounds come in. */
 export const GAME_SEED = 3
@@ -210,8 +213,8 @@ export function gamePoems(poems: Corpus["poems"], counts: TrainCounts): number[]
 export function choices(poems: Corpus["poems"], counts: TrainCounts, poem: number, k: number): string[] {
   const truth = Array.from(poems[poem][2])[k]
   const r = counts.rank.get(truth)!
-  const lo = Math.max(0, Math.min(r - NEAR, counts.ranked.length - 2 * NEAR - 1))
-  const pool = counts.ranked.slice(lo, lo + 2 * NEAR + 1).filter((ch) => ch !== truth)
+  const lo = Math.floor(r / BLOCK) * BLOCK
+  const pool = counts.ranked.slice(lo, lo + BLOCK).filter((ch) => ch !== truth)
   const random = rng(poem * 100 + k)
   const wrong = random.shuffle([...pool]).slice(0, CHOICES - 1)
   return random.shuffle([truth, ...wrong])

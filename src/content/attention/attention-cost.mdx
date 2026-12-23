@@ -6,7 +6,7 @@ import { AttentionCostTimingLab } from "@/widgets/attention/AttentionCostTimingL
   question="一个位置对另一个位置的打分，是怎么算的？"
   options={["用它的查询和对方的键做点积", "用它的值和对方的值做点积", "只看两个位置隔了多远"]}
   answer={0}
-  explain="查询和键做点积得到打分。每个位置要对它能看到的每个位置打一次分，这节课数的就是这些分。"
+  explain="查询和键做点积，再缩放一下，就是打分。每个位置要对它能看到的每个位置打一次分，这节课数的就是这些分。"
 />
 
 片子讲了三笔账：**打分矩阵**随长度平方涨，逐个生成时每步加一行但累计仍是平方级，**MLP**（每层里对每个位置单独计算的那部分）只随长度直线涨。下面先在预算里搭一个模型，再量一量真实用时。
@@ -26,7 +26,7 @@ import { AttentionCostTimingLab } from "@/widgets/attention/AttentionCostTimingL
 
 <AttentionCostBuildLab />
 
-整张打分矩阵最先撑爆显存；分块算以后它几乎不占地方，乘加次数一个没少。省钱的注意力结构是[另一节](/learn/transformer/efficient-attention)的事。
+长文本里，常常是整张打分矩阵最先撑爆显存；分块算以后它几乎不占地方，乘加次数一个没少。层数多、同时读的段数多时，也可能是 KV 缓存先超。省钱的注意力结构是[另一节](/learn/transformer/efficient-attention)的事。
 
 ## 量一量，真的会变慢吗
 
@@ -67,11 +67,11 @@ FlashAttention 是一种分块计算的实现：论文给出它仍做 $O(N^2 d)$
 />
 
 <Quiz
-  question="开着 KV 缓存逐个生成。生成到 2000 个 token 时，累计算过的打分大约是生成到 1000 个时的几倍？"
+  question="开着 KV 缓存，从第 1 个位置开始一个一个算。总长度到 2000 个 token 时，累计算过的打分大约是总长度到 1000 个时的几倍？"
   options={["2 倍，因为每步只加一行", "4 倍", "1 倍，缓存过的不用算"]}
   answer={1}
   hints={["每步只加一行没错，可是后面的行更长。把所有行加起来是一个三角形。", "", "缓存省掉的是重算旧的键和值，新的一行打分照样要算。"]}
-  explain="第 n 步算 n 个打分，累计 n(n+1)/2。n 翻倍，累计约 4 倍。"
+  explain="第 n 个位置算 n 个打分，累计 n(n+1)/2。总长度翻倍，累计约 4 倍。前面已经有一大段提示词时，只数续写那部分，就到不了 4 倍。"
 />
 
 ## 小结

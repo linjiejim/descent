@@ -5,48 +5,297 @@
   "gap": 0.5,
   "tail": 1.6,
   "chapters": [
-    { "at": "open", "title": "同样的零件", "why": "三种接法差在谁能读到谁" },
-    { "at": "enc", "title": "只编码", "why": "每个位置读整段输入" },
-    { "at": "dec", "title": "只解码", "why": "只看前面，一个一个往下写" },
-    { "at": "both", "title": "编码加解码", "why": "一边读输入，一边写输出" },
-    { "at": "recap", "title": "往下动手", "why": "只看可见范围，认出三个模型" }
+    {
+      "at": "open",
+      "title": "同样的零件",
+      "why": "三种接法差在谁能读到谁"
+    },
+    {
+      "at": "enc",
+      "title": "只编码",
+      "why": "每个位置读整段输入"
+    },
+    {
+      "at": "dec",
+      "title": "只解码",
+      "why": "只看前面，一个一个往下写"
+    },
+    {
+      "at": "both",
+      "title": "编码加解码",
+      "why": "一边读输入，一边写输出"
+    },
+    {
+      "at": "recap",
+      "title": "往下动手",
+      "why": "只看可见范围，认出三个模型"
+    }
   ],
   "lines": [
-    { "id": "open", "text": "同样的 block，可以接成三种样子。", "caption": "同样的 block，可以接成 3 种样子。", "beats": { "blk": "block", "three": "三种" } },
-    { "id": "diff", "text": "差别主要在一件事上：每个位置能读哪些位置。", "beats": { "who": "哪些位置" }, "gapAfter": 0.8 },
-    { "id": "grid", "text": "把它画成格子：一行是在读的位置，一列是被读的位置。", "beats": { "row": "一行", "col": "一列" }, "gapAfter": 0.8 },
-    { "id": "enc", "text": "第一种叫只编码。每个位置都能读整段输入，格子全是满的。", "caption": "第 1 种叫只编码。每个位置都能读整段输入，格子全是满的。", "beats": { "encW": "只编码", "full": "全是满的" } },
-    { "id": "once", "text": "输入进来一次，每个位置同时给出结果。", "beats": { "all": "同时" }, "gapAfter": 0.8 },
-    { "id": "label", "text": "比如给一句话打个标签，它可以先读完整句，再下判断。", "beats": { "tag": "标签", "whole": "读完整句" } },
-    { "id": "bert", "text": "二〇一八年的 BERT 就是这一种。它遮住一些词，用两边的内容来猜。", "caption": "2018 年的 BERT 就是这一种。它遮住一些词，用两边的内容来猜。", "beats": { "bertW": "BERT", "hide": "遮住", "sides": "两边" }, "gapAfter": 0.8 },
-    { "id": "dec", "text": "第二种叫只解码。一个位置只能读自己和前面，格子剩下一个三角。", "caption": "第 2 种叫只解码。一个位置只能读自己和前面，格子剩下一个三角。", "beats": { "decW": "只解码", "front": "前面", "tri": "三角" } },
-    { "id": "write", "text": "它写出一个字，接到后面，再写下一个。题目可以先写在前面。", "beats": { "one": "写出一个字", "next": "下一个", "ask": "题目" } },
-    { "id": "causal", "text": "右边的位置用因果掩码挡掉，这样训练时看不到要猜的字。", "beats": { "cmask": "因果掩码", "guess": "要猜的字" }, "gapAfter": 0.8 },
-    { "id": "gpt", "text": "二〇一八年的 GPT 是这一种。前几节的小 GPT 也是。", "caption": "2018 年的 GPT 是这一种。前几节的小 GPT 也是。", "beats": { "gptW": "GPT", "ours": "小 GPT" }, "gapAfter": 0.8 },
-    { "id": "both", "text": "第三种是编码加解码，分两部分。", "caption": "第 3 种是编码加解码，分 2 部分。", "beats": { "bothW": "编码加解码" } },
-    { "id": "read", "text": "编码器先把输入读完，每个输入位置得到一个向量。", "beats": { "encode": "编码器", "vecs": "一个向量" } },
-    { "id": "mask", "text": "解码器写输出，只能读自己已经写出的部分。", "beats": { "decode": "解码器", "past": "已经写出" } },
-    { "id": "cross", "text": "它还多一步，回头去读编码器的向量。这一步叫交叉注意力。", "beats": { "back": "回头", "crossW": "交叉注意力" }, "gapAfter": 0.8 },
-    { "id": "again", "text": "编码器的向量算一次就够，解码器每写一步都来读。", "beats": { "once2": "算一次", "step": "每写一步" } },
-    { "id": "paper", "text": "二〇一七年提出 Transformer 的论文，用它做翻译。", "caption": "2017 年提出 Transformer 的论文，用它做翻译。", "beats": { "y17": "二〇一七年", "trans": "翻译" } },
-    { "id": "t5", "text": "二〇一九年的 T5 沿用它，把各种任务都写成文字进、文字出。", "caption": "2019 年的 T5 沿用它，把各种任务都写成文字进、文字出。", "beats": { "t5w": "T5", "io": "文字进" }, "gapAfter": 1.0 },
-    { "id": "choice", "text": "这几个是各自论文的选择，不代表某类任务只能这么做。", "beats": { "own": "各自" }, "gapAfter": 0.8 },
-    { "id": "recap", "text": "下面有三个小模型，都练过把六个字倒着写。", "caption": "下面有 3 个小模型，都练过把 6 个字倒着写。", "beats": { "three2": "三个小模型", "rev": "倒着写" } },
-    { "id": "same", "text": "这一次训练后，没练过的题它们都写对了。所以光看输出认不出来。", "beats": { "right": "都写对了", "cant": "认不出来" } },
-    { "id": "look", "text": "盯住格子图：几行几列，哪一块读不到。然后押每一个是哪种。", "beats": { "count": "几行几列", "hole": "哪一块", "bet": "押" } }
+    {
+      "id": "open",
+      "text": "同样的 block，可以接成三种样子。",
+      "caption": "同样的 block，可以接成 3 种样子。",
+      "beats": {
+        "blk": "block",
+        "three": "三种"
+      }
+    },
+    {
+      "id": "diff",
+      "text": "差别主要在一件事上：每个位置能读哪些位置。",
+      "beats": {
+        "who": "哪些位置"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "grid",
+      "text": "把它画成格子：一行是在读的位置，一列是被读的位置。",
+      "beats": {
+        "row": "一行",
+        "col": "一列"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "enc",
+      "text": "第一种叫只编码。每个位置都能读整段输入，格子全是满的。",
+      "caption": "第 1 种叫只编码。每个位置都能读整段输入，格子全是满的。",
+      "beats": {
+        "encW": "只编码",
+        "full": "全是满的"
+      }
+    },
+    {
+      "id": "once",
+      "text": "输入进来一次，每个位置同时给出结果。",
+      "beats": {
+        "all": "同时"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "label",
+      "text": "比如给一句话打个标签，它可以先读完整句，再下判断。",
+      "beats": {
+        "tag": "标签",
+        "whole": "读完整句"
+      }
+    },
+    {
+      "id": "bert",
+      "text": "二〇一八年的 BERT 就是这一种。它遮住一些词，用两边的内容来猜。",
+      "caption": "2018 年的 BERT 就是这一种。它遮住一些词，用两边的内容来猜。",
+      "beats": {
+        "bertW": "BERT",
+        "hide": "遮住",
+        "sides": "两边"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "dec",
+      "text": "第二种叫只解码。一个位置只能读自己和前面，格子剩下一个三角。",
+      "caption": "第 2 种叫只解码。一个位置只能读自己和前面，格子剩下一个三角。",
+      "beats": {
+        "decW": "只解码",
+        "front": "前面",
+        "tri": "三角"
+      }
+    },
+    {
+      "id": "write",
+      "text": "它写出一个字，接到后面，再写下一个。题目可以先写在前面。",
+      "beats": {
+        "one": "写出一个字",
+        "next": "下一个",
+        "ask": "题目"
+      }
+    },
+    {
+      "id": "causal",
+      "text": "每个位置猜的是下一个字。右边用因果掩码挡掉，训练时就看不到要猜的字。",
+      "beats": {
+        "cmask": "因果掩码",
+        "guess": "要猜的字"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "gpt",
+      "text": "二〇一八年的 GPT 是这一种。前几节的小 GPT 也是。",
+      "caption": "2018 年的 GPT 是这一种。前几节的小 GPT 也是。",
+      "beats": {
+        "gptW": "GPT",
+        "ours": "小 GPT"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "both",
+      "text": "第三种是编码加解码，分两部分。",
+      "caption": "第 3 种是编码加解码，分 2 部分。",
+      "beats": {
+        "bothW": "编码加解码"
+      }
+    },
+    {
+      "id": "read",
+      "text": "编码器先把输入读完，每个输入位置得到一个向量。",
+      "beats": {
+        "encode": "编码器",
+        "vecs": "一个向量"
+      }
+    },
+    {
+      "id": "mask",
+      "text": "解码器写输出，只能读自己已经写出的部分。",
+      "beats": {
+        "decode": "解码器",
+        "past": "已经写出"
+      }
+    },
+    {
+      "id": "cross",
+      "text": "它还多一步，回头去读编码器的向量。这一步叫交叉注意力。",
+      "beats": {
+        "back": "回头",
+        "crossW": "交叉注意力"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "again",
+      "text": "编码器的向量算一次就够，解码器每写一步都来读。",
+      "beats": {
+        "once2": "算一次",
+        "step": "每写一步"
+      }
+    },
+    {
+      "id": "paper",
+      "text": "二〇一七年提出 Transformer 的论文，用它做翻译。",
+      "caption": "2017 年提出 Transformer 的论文，用它做翻译。",
+      "beats": {
+        "y17": "二〇一七年",
+        "trans": "翻译"
+      }
+    },
+    {
+      "id": "t5",
+      "text": "二〇一九年的 T5 沿用它，把各种任务都写成文字进、文字出。",
+      "caption": "2019 年的 T5 沿用它，把各种任务都写成文字进、文字出。",
+      "beats": {
+        "t5w": "T5",
+        "io": "文字进"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "choice",
+      "text": "这几个是各自论文的选择，不代表某类任务只能这么做。",
+      "beats": {
+        "own": "各自"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "recap",
+      "text": "下面有三个小模型，都练过把六个字倒着写。",
+      "caption": "下面有 3 个小模型，都练过把 6 个字倒着写。",
+      "beats": {
+        "three2": "三个小模型",
+        "rev": "倒着写"
+      }
+    },
+    {
+      "id": "same",
+      "text": "这一次训练后，测试题它们都写对了。所以光看输出认不出来。",
+      "beats": {
+        "right": "都写对了",
+        "cant": "认不出来"
+      }
+    },
+    {
+      "id": "look",
+      "text": "盯住格子图：几行几列，哪一块读不到。然后押每一个是哪种。",
+      "beats": {
+        "count": "几行几列",
+        "hole": "哪一块",
+        "bet": "押"
+      }
+    }
   ],
   "sfx": [
-    { "at": "open", "kind": "thump", "offset": -0.5, "send": 0.3 },
-    { "at": "three", "kind": "knock", "f": 200 },
-    { "at": "who", "kind": "glass", "f": 659, "send": 0.5 },
-    { "at": "full", "kind": "glass", "f": 784, "send": 0.5 },
-    { "at": "all", "kind": "knock", "f": 220 },
-    { "at": "tri", "kind": "glass", "f": 659, "send": 0.5 },
-    { "at": "next", "kind": "knock", "f": 200 },
-    { "at": "bothW", "kind": "air", "dur": 0.6, "f0": 300, "f1": 2000, "send": 0.4 },
-    { "at": "crossW", "kind": "glass", "f": 880, "send": 0.5 },
-    { "at": "t5w", "kind": "knock", "f": 180 },
-    { "at": "cant", "kind": "knock", "f": 160 },
-    { "at": "bet", "kind": "glass", "f": 784, "send": 0.5 }
+    {
+      "at": "open",
+      "kind": "thump",
+      "offset": -0.5,
+      "send": 0.3
+    },
+    {
+      "at": "three",
+      "kind": "knock",
+      "f": 200
+    },
+    {
+      "at": "who",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "full",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    },
+    {
+      "at": "all",
+      "kind": "knock",
+      "f": 220
+    },
+    {
+      "at": "tri",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "next",
+      "kind": "knock",
+      "f": 200
+    },
+    {
+      "at": "bothW",
+      "kind": "air",
+      "dur": 0.6,
+      "f0": 300,
+      "f1": 2000,
+      "send": 0.4
+    },
+    {
+      "at": "crossW",
+      "kind": "glass",
+      "f": 880,
+      "send": 0.5
+    },
+    {
+      "at": "t5w",
+      "kind": "knock",
+      "f": 180
+    },
+    {
+      "at": "cant",
+      "kind": "knock",
+      "f": 160
+    },
+    {
+      "at": "bet",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    }
   ]
 }

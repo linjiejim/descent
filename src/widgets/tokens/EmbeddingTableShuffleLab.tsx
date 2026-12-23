@@ -15,7 +15,7 @@ export const MODE_LABEL: Record<Numbering, string> = { original: "原编号", mo
 
 export function note(mode: Numbering, r: Run, V: number): { tone: "neutral" | "good" | "bad"; text: string } {
   if (mode === "original") return { tone: "neutral", text: `原编号下，「${PREFIX}」后面分数最高的是「${r.top[0].ch}」。先记住这几个数，再换编号。` }
-  if (mode === "moved") return { tone: "good", text: `每个 token 都换了编号，它那一行也搬到了新的行号。${V} 个分数里有 ${r.changed} 个和原来不一样，接出来的还是「${r.text}」。` }
+  if (mode === "moved") return { tone: "good", text: `整张词表重新排了编号（个别可能碰巧没变），每一行也跟着搬到新的行号。${V} 个分数里有 ${r.changed} 个和原来不一样，接出来的还是「${r.text}」。` }
   return { tone: "bad", text: `编号换了，表没跟着换：按新编号取到的是别的字的行。${V} 个分数里有 ${r.changed} 个和原来不一样，接出来是「${r.text}」。` }
 }
 
@@ -23,7 +23,7 @@ function Shuffle({ play }: { play: PlayModel }) {
   const [mode, setMode] = React.useState<Numbering>("original")
   const [seed, setSeed] = React.useState(1)
   const r = React.useMemo(() => run(play, mode, seed), [play, mode, seed])
-  const chars = Array.from(PREFIX)
+  const chars = ["\n", ...Array.from(PREFIX)]
   const V = play.tok.vocabSize
   const max = Math.max(...r.top.map((s) => s.p))
   const n = note(mode, r, V)
@@ -39,14 +39,14 @@ function Shuffle({ play }: { play: PlayModel }) {
         </div>
       </LabControls>
       <LabStage>
-        <p className="m-0 mb-1 text-small text-muted-foreground">喂给模型的开头：每个字，它的编号，按这个编号取到的是哪个字原来的行。</p>
+        <p className="m-0 mb-1 text-small text-muted-foreground">喂给模型的开头，最前面是一个换行：每个 token，它的编号，按这个编号取到的是谁原来的行。</p>
         <ul className="m-0 flex list-none flex-wrap gap-1 p-0">
           {chars.map((c, i) => {
-            const id = r.ids[i + 1]
+            const id = r.ids[i]
             const fetched = mode === "ids-only" ? play.tok.chars[id] : c
             return (
               <li key={i} className="flex min-w-10 flex-col items-center rounded-sm border px-1 py-1">
-                <span className="text-body">{c}</span>
+                <span className="text-body">{c === "\n" ? "↵" : c}</span>
                 <span className="text-caption tabular text-muted-foreground">{id}</span>
                 <span className={`text-caption ${fetched === c ? "text-muted-foreground" : "font-semibold"}`}>行「{fetched === "\n" ? "换行" : fetched}」</span>
               </li>

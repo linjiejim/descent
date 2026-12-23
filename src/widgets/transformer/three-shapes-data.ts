@@ -26,6 +26,8 @@ export const RUNS = raw as unknown as {
   models: Record<Kind, { params: number; accuracy: number; tested: number }>
   cases: Case[]
 }
+/** Of the test questions, how many never came up in training: scripts/data/transformer/three-shapes-overlap.py. */
+export const NEW_QUESTIONS = 905
 const N = RUNS.n
 
 export const text = (ids: number[]) => ids.map((i) => RUNS.chars[i]).join("")

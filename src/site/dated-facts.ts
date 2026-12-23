@@ -26,8 +26,8 @@ export const DATED_FACTS: Record<string, DatedFact> = {
   "llama3-405b-params": { value: "4050 亿个参数", asOf: "2026-12", source: "https://arxiv.org/abs/2407.21783", note: "Llama 3 论文（2024）里最大的模型 405B 的可训练参数。" },
   "llama3-tokens": { value: "15.6 万亿个 token", asOf: "2026-12", source: "https://arxiv.org/abs/2407.21783", note: "Llama 3 405B 预训练用的文本 token 数。" },
   "llama3-vocab": { value: "12.8 万个 token", asOf: "2026-12", source: "https://arxiv.org/abs/2407.21783", note: "Llama 3 的词表大小（10 万个沿用 tiktoken，另加 2.8 万个）。" },
-  "qwen3-moe-experts": { value: "128 个专家，每个 token 用 8 个", asOf: "2026-12", source: "https://arxiv.org/abs/2505.09388", note: "Qwen3 技术报告里 MoE 款的配置。" },
-  "gpt-oss-120b-experts": { value: "128 个专家，每个 token 用 4 个", asOf: "2026-12", source: "https://arxiv.org/abs/2508.10925", note: "gpt-oss-120b 模型卡里每层的配置。" },
+  "qwen3-moe-experts": { value: "每个专家层 128 个专家，每个 token 在这一层用 8 个", asOf: "2026-12", source: "https://arxiv.org/abs/2505.09388", note: "Qwen3 技术报告里 MoE 款的配置。" },
+  "gpt-oss-120b-experts": { value: "每个专家层 128 个专家，每个 token 在这一层用 4 个", asOf: "2026-12", source: "https://arxiv.org/abs/2508.10925", note: "gpt-oss-120b 模型卡里每层的配置。" },
 }
 
 const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/

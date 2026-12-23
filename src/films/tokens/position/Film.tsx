@@ -256,7 +256,7 @@ function ChapterThree({ t, b }: { t: number; b: Beats }) {
         </React.Fragment>
       ))}
       <T x={50} y={46} size={3.2} weight={600} color={POS} o={o * grid * enter(t, b.leaked, 0.4)}>
-        位置漏进来一部分
+        看到的不一样，就有了顺序的线索
       </T>
 
       <T x={50} y={13} size={2.8} color={MUTED} o={o * paper * enter(t, b.year, 0.4)}>
@@ -272,7 +272,7 @@ function ChapterThree({ t, b }: { t: number; b: Beats }) {
         要带条件：不带掩码
       </T>
       <T x={50} y={42} size={2.8} color={MUTED} o={o * claim * enter(t, b.cond + 0.5, 0.4)}>
-        带掩码的模型，能从掩码里得到一部分位置信息
+        带掩码的多层模型，有机会分辨出一部分顺序
       </T>
     </>
   )
@@ -319,7 +319,7 @@ function ChapterFour({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         <path d={wave(6, 14, 86, 37, 5)} fill="none" stroke={DATA} strokeWidth={0.5} opacity={o * sines * enter(t, b.sinus + 0.3, 0.6)} />
       </Svg>
       <T x={50} y={47} size={2.8} color={MUTED} o={o * sines * enter(t, b.formula, 0.4)}>
-        横轴是第几位，不同的频率各占向量里的一格
+        横轴是第几位。每个频率占两格：一格正弦，一格余弦
       </T>
 
       <Term x={74} y={13} word="旋转位置编码" gloss="RoPE" size={3.6} o={o * rope * enter(t, b.ropeName, 0.4)} scale={lerp(1.15, 1, spring(t, b.ropeName))} />
@@ -343,7 +343,7 @@ function ChapterFour({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         打分用点积
       </T>
       <T x={74} y={41} size={3} weight={600} color={GOOD} o={o * rope * during(t, b.rel, b.value - 0.6, 0.4, 0.3)}>
-        点积只看相隔多远
+        点积只看位置差，谁在前也算
       </T>
       <T x={74} y={38} size={4.2} weight={600} color={GOOD} o={o * rope * enter(t, b.value, 0.4)} scale={1 + 0.15 * pulse(t, b.again, 1.4)} className="tabular">
         点积 {f2(slide < 0.99 ? ROPE_DOT : ROPE_MOVED)}

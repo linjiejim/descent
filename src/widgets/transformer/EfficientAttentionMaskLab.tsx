@@ -33,8 +33,8 @@ export function EfficientAttentionMaskLab() {
         <p className="mt-2 text-center text-caption text-muted-foreground">一行是在读的位置，一列是被读的位置</p>
       </LabStage>
       <LabReadouts>
-        <Readout label="要算的打分" value={`${n} 格`} sub={`全看是 ${full} 格`} />
-        <Readout label="每层要存的键和值" value={`${cache} 个向量`} sub={`全看、不分组是 ${fullCache} 个`} />
+        <Readout label="每个头要算的打分" value={`${n} 格`} sub={`全看是 ${full} 格；一层 ${QUERY_HEADS} 个头，各一张`} />
+        <Readout label="每层给下一步留的键和值" value={`${cache} 个向量`} sub={`全看、不分组是 ${fullCache} 个`} />
         <Readout label="两层能传多远" value={pattern === "window" ? `${Math.min(N - 1, reach(window, 2))} 个位置` : `${N - 1} 个位置`} sub="往前数" />
       </LabReadouts>
       <LabControls>
@@ -53,7 +53,7 @@ export function EfficientAttentionMaskLab() {
           ? "全看时窗口滑条不起作用。"
           : pattern === "sparse"
             ? `窗口之外，每隔 ${window} 个位置再留一个「路标」可读。`
-            : "窗口之外读不到，那些位置的键和值也不用再存。"}
+            : `窗口 ${window} 含当前这个位置，所以给下一步只留最近 ${window - 1} 个旧位置的键和值。`}
         分组只减少存下的键和值，打分的格数不变。
       </LabNote>
       <Challenge
@@ -64,7 +64,7 @@ export function EfficientAttentionMaskLab() {
             id: "quarter",
             text: `用滑动窗口：两层要够得到 ${N - 1} 个位置以前，存下的键和值不超过全看的四分之一`,
             met: goal,
-            status: `现在存 ${Math.round((cache / fullCache) * 100)}%，${pattern === "window" ? `两层够到 ${reach(window, 2)}` : "用的不是滑动窗口"}`,
+            status: `现在存 ${Math.round((cache / fullCache) * 100)}%，${pattern === "window" ? `两层够到 ${Math.min(N - 1, reach(window, 2))} 个位置以前` : "用的不是滑动窗口"}`,
             hint: "窗口有个下限，省下的另一半要靠几个查询头共享键和值。",
           },
         ]}

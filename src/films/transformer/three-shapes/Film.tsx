@@ -220,7 +220,7 @@ function ChapterFive({ t, b }: StageProps) {
         </React.Fragment>
       ))}
       <T x={50} y={50} size={2.8} color={MUTED} o={span(t, b.right, b.count - 0.3, 0.3, 0.3)}>
-        这一次：没练过的题都写对，光看输出认不出来
+        这一次：测试题都写对了，光看输出认不出来
       </T>
       <T x={50} y={50} size={2.8} color={MUTED} o={enter(t, b.count, 0.3)}>
         看：几行几列，哪一块读不到

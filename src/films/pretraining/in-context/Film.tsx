@@ -24,8 +24,8 @@ const CHAPTERS = chaptersOf(script, timing)
 const MUTED = "var(--muted-foreground)"
 const FAINT = "var(--faint-foreground)"
 
-/** The three codes shown in chapter 4: the lab's rounds 1…3. */
-export const FILM_NUMBERS = { keys: KEYS.length, values: VALUES.length, codes: [1, 2, 3].map((s) => makeRound(s).code) }
+/** The three codes shown in chapter 4: seeds the lab never reaches, so the film gives away none of its answers. */
+export const FILM_NUMBERS = { keys: KEYS.length, values: VALUES.length, codes: [501, 502, 503].map((s) => makeRound(s).code) }
 
 const PAIRS = [
   ["sea", "mer"],
@@ -210,10 +210,10 @@ function ChapterFour({ t, b }: StageProps) {
         下一题，换一套
       </T>
       <T x={50} y={42} size={3} o={enter(t, b.nomem) * o}>
-        训练时记不住某一套
+        记住上一题，也推不出这一题
       </T>
       <T x={50} y={49} size={3.4} weight={600} o={enter(t, b.only) * (1 - enter(t, b.live - 0.2, 0.3)) * o}>
-        只能从这一题的例子里读
+        要靠这一题的例子
       </T>
       <T x={50} y={49} size={3.4} weight={600} o={enter(t, b.live) * o}>
         考的是现场读懂规则

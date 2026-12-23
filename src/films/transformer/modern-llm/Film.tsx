@@ -111,10 +111,10 @@ function Three({ t, b }: StageProps) {
         {t > b.sw ? "SwiGLU" : "原来的 MLP"}
       </T>
       <Part x={22} y={y} w={14} h={h} label="放宽" color={MLPC} o={enter(t, b.mlp, 0.3) * out} />
-      <Part x={46} y={y} w={16} h={7} label="激活函数" o={enter(t, b.mlp + 0.2, 0.3) * out} />
+      <Part x={46} y={y} w={16} h={7} label={t > b.sw ? "Swish：门" : "激活函数"} o={enter(t, b.mlp + 0.2, 0.3) * out} />
       <Part x={80} y={y} w={14} h={h} label="收回" color={MLPC} o={enter(t, b.three - 0.4, 0.3) * out} />
       <Line d={`M29 ${y}H38M54 ${y}H${t > b.times ? 61 : 73}`} p={enter(t, b.mlp + 0.3, 0.5)} o={out} />
-      <Part x={22} y={39} w={14} h={h} label="门" color={ATT} o={gate * out} />
+      <Part x={22} y={39} w={14} h={h} label="另一路" color={ATT} o={gate * out} />
       <Line d={`M15 ${y}H10V39H15`} p={gate} o={out} />
       <Line d="M29 39H65V23" p={(t - b.door) / 0.8} o={out} color={ATT} sw={0.4} />
       <Part x={65} y={20} w={8} h={6} label="×" size={3.6} color={ATT} o={enter(t, b.times, 0.3) * out} />

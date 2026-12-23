@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render } from "@testing-library/react"
 import { DATA_NUMBERS } from "./DataNum"
 import { DataEngineerLab } from "./DataEngineerLab"
-import { DATA, honest, over, runOf } from "./data-core"
+import { DATA, HELD_GOAL, madeOf, noExam, over, runOf } from "./data-core"
 
 describe("pretraining/data", () => {
   it("has all eight combinations with three seeds each", () => {
@@ -16,9 +16,12 @@ describe("pretraining/data", () => {
     const [none, d, f, c] = [run(false, false, false), run(true, false, false), run(false, true, false), run(false, false, true)]
     expect(over(d, "held").hi).toBeLessThan(Math.min(over(none, "held").lo, over(f, "held").lo, over(c, "held").lo))
     expect(over(none, "examHit").lo).toBeGreaterThan(over(none, "heldHit").hi + 0.3)
-    expect(honest(d)).toBe(true)
-    expect(honest(c)).toBe(true)
-    expect(honest(none)).toBe(false)
+    // dedup alone lowers the loss enough but leaves every exam couplet in once: it must not pass the challenge
+    expect([over(d, "held").mean < HELD_GOAL, noExam(d)]).toEqual([true, false])
+    expect(over(c, "held").mean).toBeGreaterThan(HELD_GOAL)
+    for (const both of [run(true, false, true), run(true, true, true)]) expect([noExam(both), over(both, "held").mean < HELD_GOAL]).toEqual([true, true])
+    // after dedup nothing is counted as a copy
+    expect(madeOf(d)).toMatchObject({ clean: 3000, dup: 0, exam: 100 })
     expect(DATA_NUMBERS.heldDedup).toBe("3.98")
   })
 
