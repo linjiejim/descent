@@ -1,8 +1,8 @@
 /*
  * npm run films:lines -- [<chapter>/<lesson> …] [--url http://localhost:5291] [--step 2]
  *
- * Words with a line running through them, in every film (or the ones named). The kit's frame check finds text over
- * text and text off the stage; it does not look at curves, arrows and axes. This samples points along every visible
+ * One pass over every film (or the ones named), about five minutes for all: words off the stage or over other words
+ * (the kit's frame check), and words with a line running through them, which that check does not see. This samples points along every visible
  * stroke of a frame and reports the texts they pass through, with the times. A text on its own opaque background and
  * the faint grid strokes (--border) are left out.
  */
@@ -32,6 +32,8 @@ for (const key of keys) {
     const part = times.slice(i, i + 24)
     await page.goto(`${url}/dev/film/${key}?w=480&cols=4&t=${part.join(",")}`)
     await page.waitForSelector("body[data-ready]", { timeout: 20000 })
+    // the kit's own check: words off the stage or on other words
+    for (const { t, issue } of await page.evaluate(() => (window as unknown as { __filmAudit(): { t: number; issue: string }[] }).__filmAudit())) seen.set(issue, [...(seen.get(issue) ?? []), t])
     const hits = await page.evaluate(() => {
       const shown = (el: Element, stop: Element) => {
         let o = 1
@@ -113,5 +115,5 @@ for (const key of keys) {
   }
 }
 await browser.close()
-console.log(`${keys.length} films, ${found} texts with a line through them`)
+console.log(`${keys.length} films, ${found} findings`)
 process.exit(found ? 1 : 0)

@@ -388,6 +388,33 @@
     "约 30 分钟"
    ]
   },
+  "/learn/tokens/tokenization": {
+   "kicker": "把文字变成数字 · 第 1 课",
+   "title": "分词",
+   "summary": "文字先切成 token 再进模型；词表是从语料里反复合并最常见的相邻对学出来的。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/tokens/embedding-table": {
+   "kicker": "把文字变成数字 · 第 2 课",
+   "title": "向量表",
+   "summary": "编号只是行号；那一行数字是训练出来的参数，出口打分还可以再用一次。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/tokens/position": {
+   "kicker": "把文字变成数字 · 第 3 课",
+   "title": "位置",
+   "summary": "注意力按内容打分，顺序要另外给：学出来的位置向量、正弦编码和旋转编码。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
   "/learn/attention": {
    "kicker": "三 · Transformer",
    "title": "注意力",
@@ -397,10 +424,37 @@
     "约 40 分钟"
    ]
   },
+  "/learn/attention/attention-idea": {
+   "kicker": "注意力 · 第 1 课",
+   "title": "按内容取信息",
+   "summary": "当一回注意力：打分、权重、加权平均，权重跟着内容走。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
   "/learn/attention/qkv": {
    "kicker": "注意力 · 第 2 课",
    "title": "查询、键、值",
    "summary": "查询、键、值三套矩阵各自算什么，一步步算出注意力的输出。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/attention/heads-mask": {
+   "kicker": "注意力 · 第 3 课",
+   "title": "多头与因果掩码",
+   "summary": "几个头读同一份输入、各算各的注意力；因果掩码禁止看到后面的 token。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/attention/attention-cost": {
+   "kicker": "注意力 · 第 4 课",
+   "title": "注意力的代价",
+   "summary": "打分矩阵随长度平方涨，逐个生成累计下来也是平方级，所以上下文越长越贵。",
    "meta": [
     "进阶",
     "约 10 分钟"
@@ -415,6 +469,51 @@
     "约 50 分钟"
    ]
   },
+  "/learn/transformer/block": {
+   "kicker": "拼成 Transformer · 第 1 课",
+   "title": "一个 block",
+   "summary": "拆开一个 block：残差流、注意力、MLP 和归一化各管什么，怎样配合。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/transformer/three-shapes": {
+   "kicker": "拼成 Transformer · 第 2 课",
+   "title": "三种形态",
+   "summary": "只编码、只解码、编码加解码三种结构，各适合哪类任务。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/transformer/count-params": {
+   "kicker": "拼成 Transformer · 第 3 课",
+   "title": "数一数一个 GPT",
+   "summary": "按层数和宽度数出参数分布，并估算一次前向计算的计算量。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/transformer/modern-llm": {
+   "kicker": "拼成 Transformer · 第 4 课",
+   "title": "现代大模型改了什么",
+   "summary": "现代大模型在归一化、激活、位置编码、注意力和专家混合上做了哪些改动。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/transformer/efficient-attention": {
+   "kicker": "拼成 Transformer · 第 5 课",
+   "title": "省钱的注意力与长上下文",
+   "summary": "分组、滑动窗口、稀疏和线性注意力各省了什么，位置编码怎样撑到更长。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
   "/learn/pretraining": {
    "kicker": "四 · 炼成大模型",
    "title": "预训练",
@@ -422,6 +521,51 @@
    "meta": [
     "5 节课",
     "约 50 分钟"
+   ]
+  },
+  "/learn/pretraining/next-token": {
+   "kicker": "预训练 · 第 1 课",
+   "title": "训练目标",
+   "summary": "只靠预测下一个 token 这一个目标训练，模型为什么能学到这么多东西。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/pretraining/train-gpt": {
+   "kicker": "预训练 · 第 2 课",
+   "title": "亲手训练一个小 GPT",
+   "summary": "亲手训练一个小 GPT，看输出怎样从乱码一步步变成像样的诗。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/pretraining/data": {
+   "kicker": "预训练 · 第 3 课",
+   "title": "数据",
+   "summary": "模型读了什么：数据的来源、清洗、去重和各类数据的配比。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/pretraining/scale": {
+   "kicker": "预训练 · 第 4 课",
+   "title": "规模",
+   "summary": "参数、数据和算力怎么相互换算，一笔固定的算力预算该怎么分。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/pretraining/in-context": {
+   "kicker": "预训练 · 第 5 课",
+   "title": "训练出来了什么",
+   "summary": "上下文学习是什么，示例放进提示后模型的输出为什么会跟着变。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
    ]
   },
   "/learn/inference": {
@@ -433,6 +577,60 @@
     "约 60 分钟"
    ]
   },
+  "/learn/inference/sampling": {
+   "kicker": "生成与推理 · 第 1 课",
+   "title": "采样",
+   "summary": "温度、top-k 和 top-p 各自改动的是下一个 token 概率分布的哪个部分。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/inference/hallucination": {
+   "kicker": "生成与推理 · 第 2 课",
+   "title": "幻觉从哪来",
+   "summary": "模型按概率续写，没有查证这一步，所以会流畅地编出不存在的内容。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/inference/kv-cache": {
+   "kicker": "生成与推理 · 第 3 课",
+   "title": "推理为什么贵",
+   "summary": "逐 token 生成时每一步都要重算前文，KV 缓存省掉重复计算，代价是占内存。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/inference/quantization": {
+   "kicker": "生成与推理 · 第 4 课",
+   "title": "量化",
+   "summary": "用更少的比特存权重，模型变小变快，精度会掉多少。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/inference/speculative": {
+   "kicker": "生成与推理 · 第 5 课",
+   "title": "投机解码",
+   "summary": "用便宜的办法先猜几个 token，再由大模型一次核对，速度从哪里来。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/inference/serving": {
+   "kicker": "生成与推理 · 第 6 课",
+   "title": "从权重到服务",
+   "summary": "批处理、吞吐和延迟之间怎么取舍，才能把权重变成可用的服务。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
   "/learn/rl": {
    "kicker": "四 · 炼成大模型",
    "title": "强化学习",
@@ -440,6 +638,42 @@
    "meta": [
     "4 节课",
     "约 40 分钟"
+   ]
+  },
+  "/learn/rl/reward": {
+   "kicker": "强化学习 · 第 1 课",
+   "title": "没有标准答案怎么学",
+   "summary": "智能体靠试错和奖励学习，奖励、策略和价值是三个基本概念。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/rl/q-learning": {
+   "kicker": "强化学习 · 第 2 课",
+   "title": "Q 学习",
+   "summary": "用一张表记下每个状态下每个动作的价值，反复更新直到会走迷宫。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/rl/policy-gradient": {
+   "kicker": "强化学习 · 第 3 课",
+   "title": "策略梯度",
+   "summary": "不记价值表，直接用梯度把带来更高奖励的动作调得更常出现。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/rl/rl-landmarks": {
+   "kicker": "强化学习 · 第 4 课",
+   "title": "从下棋到大模型",
+   "summary": "强化学习从下棋到训练大模型做成了什么，难点又在哪里。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
    ]
   },
   "/learn/post-training": {
@@ -451,6 +685,69 @@
     "约 70 分钟"
    ]
   },
+  "/learn/post-training/sft": {
+   "kicker": "后训练 · 第 1 课",
+   "title": "指令微调",
+   "summary": "用聊天模板和有监督微调，把只会续写的模型变成会回答的助手。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/post-training/lora": {
+   "kicker": "后训练 · 第 2 课",
+   "title": "高效微调",
+   "summary": "只训练一小组附加参数，能做到什么，代价是什么。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/post-training/preference": {
+   "kicker": "后训练 · 第 3 课",
+   "title": "偏好对齐",
+   "summary": "只知道哪个回答更好时，RLHF 和 DPO 各自怎么把偏好训进模型。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/post-training/rlvr": {
+   "kicker": "后训练 · 第 4 课",
+   "title": "可验证的奖励",
+   "summary": "答案能自动判对错时，怎样把对错当成奖励，用强化学习训练模型。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/post-training/reasoning": {
+   "kicker": "后训练 · 第 5 课",
+   "title": "推理模型",
+   "summary": "多想一会儿为什么通常更准，写出来的推理过程又有多可信。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/post-training/distillation": {
+   "kicker": "后训练 · 第 6 课",
+   "title": "蒸馏",
+   "summary": "大模型怎么教小模型，几个专家模型又怎样合成一个。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/post-training/character": {
+   "kicker": "后训练 · 第 7 课",
+   "title": "模型的性格与规矩",
+   "summary": "系统提示、行为规范和拒答的做法，是怎样在训练和部署中形成的。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
   "/learn/diffusion": {
    "kicker": "五 · 语言之外",
    "title": "扩散与生成模型",
@@ -458,6 +755,51 @@
    "meta": [
     "5 节课",
     "约 50 分钟"
+   ]
+  },
+  "/learn/diffusion/generative": {
+   "kicker": "扩散与生成模型 · 第 1 课",
+   "title": "生成是什么",
+   "summary": "学出数据的分布再从中取样，这件事有几条不同的路线。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/diffusion/denoising": {
+   "kicker": "扩散与生成模型 · 第 2 课",
+   "title": "学会去噪",
+   "summary": "训练网络预测并去掉噪声，反复去噪就能把一团噪声变成图。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/diffusion/guidance": {
+   "kicker": "扩散与生成模型 · 第 3 课",
+   "title": "条件与引导",
+   "summary": "用文字条件和引导强度，让生成的图更贴近提示。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/diffusion/latent-diffusion": {
+   "kicker": "扩散与生成模型 · 第 4 课",
+   "title": "文生图系统",
+   "summary": "潜空间、文字编码器和去噪网络，怎样拼成一个文生图系统。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/diffusion/flow-matching": {
+   "kicker": "扩散与生成模型 · 第 5 课",
+   "title": "流匹配与少步采样",
+   "summary": "流匹配怎样把生成的路径变直，少步出图又靠哪些办法做到。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
    ]
   },
   "/learn/multimodal": {
@@ -469,6 +811,42 @@
     "约 40 分钟"
    ]
   },
+  "/learn/multimodal/vit": {
+   "kicker": "多模态 · 第 1 课",
+   "title": "图像变成 token",
+   "summary": "把图像切成小块，每一块当作一个 token，就能交给 Transformer 处理。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/multimodal/clip": {
+   "kicker": "多模态 · 第 2 课",
+   "title": "对齐图文",
+   "summary": "对比学习让匹配的图和文字在同一个空间里靠得更近。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/multimodal/vlm": {
+   "kicker": "多模态 · 第 3 课",
+   "title": "多模态大模型",
+   "summary": "图像怎样变成语言模型能读的向量，和文字排在一起处理。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/multimodal/video-world": {
+   "kicker": "多模态 · 第 4 课",
+   "title": "视频生成与世界模型",
+   "summary": "视频生成和世界模型在说什么，长程预测为什么会跑偏。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
   "/learn/interpretability": {
    "kicker": "六 · 看懂与衡量",
    "title": "可解释性",
@@ -476,6 +854,42 @@
    "meta": [
     "4 节课",
     "约 40 分钟"
+   ]
+  },
+  "/learn/interpretability/probing": {
+   "kicker": "可解释性 · 第 1 课",
+   "title": "模型里存了什么",
+   "summary": "探针和 logit lens 能从中间层读出哪些信息，又读不出哪些。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/interpretability/superposition": {
+   "kicker": "可解释性 · 第 2 课",
+   "title": "特征与叠加",
+   "summary": "特征比神经元多的时候，多个特征怎样叠在同一组神经元上。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/interpretability/sae": {
+   "kicker": "可解释性 · 第 3 课",
+   "title": "稀疏自编码器",
+   "summary": "用稀疏自编码器把叠在一起的特征拆开，得到更好读的单元。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/interpretability/circuits": {
+   "kicker": "可解释性 · 第 4 课",
+   "title": "回路与归因图",
+   "summary": "追踪一个回答在模型里一步步怎么算出来，并看清这种解释能到哪一步。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
    ]
   },
   "/learn/evals": {
@@ -487,6 +901,42 @@
     "约 40 分钟"
    ]
   },
+  "/learn/evals/noise": {
+   "kicker": "评测 · 第 1 课",
+   "title": "榜单差 1 分是不是噪声",
+   "summary": "一个分数带着多大的误差，差 1 分算不算真的差距。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/evals/benchmarks": {
+   "kicker": "评测 · 第 2 课",
+   "title": "基准怎么坏掉",
+   "summary": "数据污染、分数饱和和被针对性优化，都会让基准失去意义。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/evals/judging": {
+   "kicker": "评测 · 第 3 课",
+   "title": "评生成质量",
+   "summary": "人评、成对比较和模型当裁判三种办法，各有各的偏差。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/evals/your-evals": {
+   "kicker": "评测 · 第 4 课",
+   "title": "给自己的应用做评测",
+   "summary": "从十个真实例子起步，搭出一套能反复跑的应用评测。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
   "/learn/context": {
    "kicker": "七 · 把模型用起来",
    "title": "提示与上下文",
@@ -496,6 +946,51 @@
     "约 50 分钟"
    ]
   },
+  "/learn/context/window": {
+   "kicker": "提示与上下文 · 第 1 课",
+   "title": "上下文窗口",
+   "summary": "模型每次调用能看到的全部内容，都得装进这个有长度上限的窗口。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/context/prompting": {
+   "kicker": "提示与上下文 · 第 2 课",
+   "title": "提示怎么起作用",
+   "summary": "示例、格式要求和角色，哪样真的改变了模型的输出，怎么测出来。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/context/prompt-caching": {
+   "kicker": "提示与上下文 · 第 3 课",
+   "title": "提示缓存",
+   "summary": "缓存复用的是完全相同的前缀，哪些操作会让缓存失效，又该怎么排布提示。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/context/context-engineering": {
+   "kicker": "提示与上下文 · 第 4 课",
+   "title": "上下文工程",
+   "summary": "放什么、放在哪、放多少，决定了模型这一次能做得多好。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/context/context-rot": {
+   "kicker": "提示与上下文 · 第 5 课",
+   "title": "长上下文为什么会退化",
+   "summary": "窗口还没装满，掺进相似的无关内容，回答为什么就可能出错。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
   "/learn/retrieval": {
    "kicker": "七 · 把模型用起来",
    "title": "检索",
@@ -503,6 +998,51 @@
    "meta": [
     "5 节课",
     "约 50 分钟"
+   ]
+  },
+  "/learn/retrieval/vector-search": {
+   "kicker": "检索 · 第 1 课",
+   "title": "向量检索",
+   "summary": "把文本变成向量，再按向量的距离找出意思最近的内容。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/retrieval/rag": {
+   "kicker": "检索 · 第 2 课",
+   "title": "先查再答",
+   "summary": "RAG 的四个步骤：切块、召回、重排、生成，每一步各做什么。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/retrieval/agentic-search": {
+   "kicker": "检索 · 第 3 课",
+   "title": "让模型自己去查",
+   "summary": "固定流水线一次查完，Agent 则用工具边查边改查询，两者差在哪里。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/retrieval/rag-failures": {
+   "kicker": "检索 · 第 4 课",
+   "title": "RAG 怎么坏、怎么评",
+   "summary": "没查对和查对了没用上是两种错，评测要把它们分开看。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/retrieval/rag-or-finetune": {
+   "kicker": "检索 · 第 5 课",
+   "title": "微调、RAG 还是长上下文",
+   "summary": "按知识的变化频率、数据量和成本，选择适合的那条路。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
    ]
   },
   "/learn/agent": {
@@ -523,6 +1063,78 @@
     "约 10 分钟"
    ]
   },
+  "/learn/agent/tool-design": {
+   "kicker": "Agent 的解剖 · 第 2 课",
+   "title": "工具设计",
+   "summary": "工具的名字、描述和返回值都会进入上下文，本身就是写给模型的提示。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent/protocols": {
+   "kicker": "Agent 的解剖 · 第 3 课",
+   "title": "协议",
+   "summary": "函数调用、MCP 和 Agent 之间的协议，各自解决接入的哪一层问题。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent/workflows": {
+   "kicker": "Agent 的解剖 · 第 4 课",
+   "title": "工作流还是 Agent",
+   "summary": "几种常见的编排模式各适合什么，以及哪些场景其实不该用 Agent。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent/planning": {
+   "kicker": "Agent 的解剖 · 第 5 课",
+   "title": "规划与验证",
+   "summary": "先计划、边做边查、做完让别人审，三种做法各自的用处。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent/agent-context": {
+   "kicker": "Agent 的解剖 · 第 6 课",
+   "title": "上下文是稀缺资源",
+   "summary": "压缩、笔记和隔离三种办法，各自丢掉什么、留下什么。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent/memory-skills": {
+   "kicker": "Agent 的解剖 · 第 7 课",
+   "title": "记忆与技能",
+   "summary": "让 Agent 记住事情，并在需要时才加载某项做事的方法。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent/harness": {
+   "kicker": "Agent 的解剖 · 第 8 课",
+   "title": "驾驭层",
+   "summary": "模型之外的那一半：循环、会话记录和检查点怎样把一次次调用串成任务。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent/permissions": {
+   "kicker": "Agent 的解剖 · 第 9 课",
+   "title": "权限与隔离",
+   "summary": "沙箱、审批和凭证各管哪一层，怎样设置才不会给 Agent 过大的权限。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
   "/learn/agent-systems": {
    "kicker": "七 · 把模型用起来",
    "title": "Agent 系统",
@@ -530,6 +1142,60 @@
    "meta": [
     "6 节课",
     "约 60 分钟"
+   ]
+  },
+  "/learn/agent-systems/multi-agent": {
+   "kicker": "Agent 系统 · 第 1 课",
+   "title": "多 Agent",
+   "summary": "编排者把任务分给多个子代理，多花的 token 换来了什么。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent-systems/computer-use": {
+   "kicker": "Agent 系统 · 第 2 课",
+   "title": "会用电脑的 Agent",
+   "summary": "模型看屏幕截图并输出点击和输入，操作一台电脑。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent-systems/long-running": {
+   "kicker": "Agent 系统 · 第 3 课",
+   "title": "长时间自主",
+   "summary": "几小时的任务靠检查点、进度记录和验证来避免跑偏。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent-systems/super-agent": {
+   "kicker": "Agent 系统 · 第 4 课",
+   "title": "常驻 Agent 与「超级智能体」",
+   "summary": "这个词的几种用法，以及它背后几个能核实的工程特征。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent-systems/agent-evals": {
+   "kicker": "Agent 系统 · 第 5 课",
+   "title": "评 Agent",
+   "summary": "成功率、时间跨度和成本怎么量，Agent 基准又是怎么坏掉的。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/agent-systems/agent-failures": {
+   "kicker": "Agent 系统 · 第 6 课",
+   "title": "Agent 怎么出事",
+   "summary": "单步的小错怎样累积成大错，再看真实事故里到底发生了什么。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
    ]
   },
   "/learn/ship": {
@@ -541,6 +1207,51 @@
     "约 50 分钟"
    ]
   },
+  "/learn/ship/prompt-injection": {
+   "kicker": "安全、成本与上线 · 第 1 课",
+   "title": "提示注入",
+   "summary": "模型分不清指令和数据，所以这类攻击很难被彻底防住。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/ship/injection-defense": {
+   "kicker": "安全、成本与上线 · 第 2 课",
+   "title": "架构级防御",
+   "summary": "既然提示注入防不干净，系统要按这个前提来设计权限和数据流。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/ship/cost-latency": {
+   "kicker": "安全、成本与上线 · 第 3 课",
+   "title": "成本与延迟",
+   "summary": "选模型、做路由和用缓存，三件事怎么算清成本和延迟的账。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/ship/alignment": {
+   "kicker": "安全、成本与上线 · 第 4 课",
+   "title": "AI 安全",
+   "summary": "对齐问题具体指什么，前沿模型的风险又是怎么被评估出来的。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/ship/review-ai": {
+   "kicker": "安全、成本与上线 · 第 5 课",
+   "title": "审 AI 的产出",
+   "summary": "拿到 AI 给的一次结果，先查哪几样，才不会把错的当成对的。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
   "/learn/frontier": {
    "kicker": "八 · 前沿（持续更新）",
    "title": "前沿",
@@ -548,6 +1259,51 @@
    "meta": [
     "5 节课",
     "约 50 分钟"
+   ]
+  },
+  "/learn/frontier/beyond-attention": {
+   "kicker": "前沿 · 第 1 课",
+   "title": "注意力之外",
+   "summary": "线性注意力、混合架构、状态空间模型和扩散语言模型各在争什么。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/frontier/continual-learning": {
+   "kicker": "前沿 · 第 2 课",
+   "title": "持续学习与记忆",
+   "summary": "模型能不能边用边学：遗忘、合并与编辑各是怎么回事。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/frontier/ai-for-research": {
+   "kicker": "前沿 · 第 3 课",
+   "title": "AI 做科研",
+   "summary": "五个发表过的成果，一步步分清人、模型和程序各做了什么。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/frontier/embodied": {
+   "kicker": "前沿 · 第 4 课",
+   "title": "具身智能",
+   "summary": "语言模型怎样指挥机械臂：视觉-语言-动作模型、边看边纠正和从仿真到真机。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/frontier/agi-asi": {
+   "kicker": "前沿 · 第 5 课",
+   "title": "从 AGI 到 ASI",
+   "summary": "AGI 和 ASI 这两个词各指什么，怎么衡量，争论的焦点在哪里。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
    ]
   },
   "/glossary": {

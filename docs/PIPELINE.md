@@ -69,8 +69,9 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
 | 什么时候 | 跑什么 |
 | --- | --- |
 | 每写完一节 | `heavy.sh npx tsc --noEmit`；本课自己的测试文件加 `src/tests/lessons.test.tsx -t <课 slug>` |
-| 一章写完 | 本章 `src/widgets/<章>`、`src/films/<章>` 一次；公共的三个只测本章：`npx vitest run src/tests/films.test.tsx src/tests/lessons.test.tsx src/tests/design -t "<章>/|design guards"`（不加 `-t` 会把全课几十段片子重渲染一遍，占锁一分多钟）（设计守卫：字号只用规范里的类名，不写 `text-[1.6rem]` 这种）；每段片子出一次联系表（`--light-only`）逐张看，改掉压字、出框、空画面、画面和字幕对不上；`audit --prefix <章>` 一次 |
+| 一章写完 | 本章 `src/widgets/<章>`、`src/films/<章>` 一次；公共的几个只测本章：`npx vitest run src/tests/films.test.tsx src/tests/lessons.test.tsx src/tests/sliders.test.tsx src/tests/design -t "<章>/|design guards"`（不加 `-t` 会把全课几十段片子重渲染一遍，占锁一分多钟）（设计守卫：字号只用规范里的类名，不写 `text-[1.6rem]` 这种）；每段片子出一次联系表（`--light-only`）逐张看，改掉压字、出框、空画面、画面和字幕对不上；`audit --prefix <章>` 一次 |
 | 不跑 | 全套测试、`npm run build`、深色联系表、Codex（都由主理人最后统一做） |
+| 全部合并后（主理人） | `npm run og`，全套 `vitest`，`npm run build`，全课 `audit`，`npm run films:lines`（一趟查全部片子：文字出界、压字、被线穿过，约 5 分钟），深色联系表每章抽一段看 |
 
 交付说明一章一份：`docs/reviews/<章>/README.md`，每节三五行：实验和数值来源、拿不准的地方、要改 `curriculum.ts` 的。
 
