@@ -1,0 +1,53 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.8,
+  "chapters": [
+    { "at": "hook", "title": "一句话，很多步", "why": "说「AI 做了研究」，要问做了哪一步" },
+    { "at": "chain", "title": "研究的五步", "why": "分开看，才知道谁在出力" },
+    { "at": "check", "title": "能不能自动判对错", "why": "它决定模型能试多少次" },
+    { "at": "read", "title": "读结论时查什么", "why": "新不新、几次成几次、有没有更正" },
+    { "at": "do", "title": "接下来动手做什么", "why": "给五个成果分工，再看论文原话" }
+  ],
+  "lines": [
+    { "id": "hook", "text": "常能看到这样的标题：模型做出了新发现。", "beats": { "title": "标题", "new": "新发现" } },
+    { "id": "which", "text": "可一项研究有很多步，模型做的到底是哪一步？", "caption": "可一项研究有很多步，模型做的到底是哪一步？", "beats": { "steps": "很多步", "one": "哪一步" } },
+    { "id": "hands", "text": "一句「模型做的」，背后可能还有人和别的程序。", "beats": { "behind": "背后" }, "gapAfter": 0.9 },
+    { "id": "chain", "text": "本课在二零二六年写成。先把研究拆成五步。", "caption": "本课在 2026 年写成。先把研究拆成五步。", "beats": { "split": "拆成五步" } },
+    { "id": "s1", "text": "第一步，定问题，也定什么样的答案算好。", "beats": { "ask": "定问题", "good": "算好" } },
+    { "id": "s2", "text": "第二步出方案，第三步动手做实验。", "beats": { "plan": "出方案", "run": "做实验" } },
+    { "id": "s3", "text": "第四步判对错，第五步从结果里挑和解读。", "beats": { "judge": "判对错", "pick": "挑和解读" } },
+    { "id": "who3", "text": "每一步都可能由人做，也可能交给模型或程序。", "beats": { "anyone": "每一步" }, "gapAfter": 0.9 },
+    { "id": "check", "text": "这五步里，有一步很特别：判对错。", "beats": { "special": "很特别" } },
+    { "id": "auto", "text": "有些答案，跑一个程序就知道行不行。", "beats": { "program": "跑一个程序", "yes": "行不行" } },
+    { "id": "lean", "text": "比如数学证明写成严格的符号，程序能逐步检查。", "beats": { "proof": "数学证明", "stepcheck": "逐步检查" } },
+    { "id": "formal", "text": "这种能让程序检查的写法，叫形式语言。", "beats": { "formalw": "形式语言" } },
+    { "id": "many", "text": "有了这样的检查，模型错了也不要紧，可以一轮一轮地试。", "beats": { "wrong": "错了", "tries": "一轮一轮" } },
+    { "id": "hard", "text": "可一种材料到底做没做出来，没有这么干脆的裁判。", "beats": { "material": "材料", "nojudge": "裁判" } },
+    { "id": "measure", "text": "要靠实验去测，测量本身也可能看错。", "beats": { "test": "实验去测", "miss": "看错" } },
+    { "id": "peer", "text": "论文好不好，要请同行审稿，这叫同行评审。", "beats": { "review": "审稿", "peerw": "同行评审" }, "gapAfter": 0.9 },
+    { "id": "read", "text": "所以读到一个结论，先问三件事。", "beats": { "three": "三件事" } },
+    { "id": "q1", "text": "说它新，是对谁新，靠什么确认的？", "beats": { "newwho": "对谁新", "confirm": "确认" } },
+    { "id": "q2", "text": "试了多少次，成了几次，失败的有没有讲？", "beats": { "tries2": "试了多少次", "fail": "失败" } },
+    { "id": "q3", "text": "发表之后，有没有人质疑，作者有没有更正？", "beats": { "doubt": "质疑", "fix": "更正" } },
+    { "id": "use", "text": "这三件事，读别的研究结论时也用得上。", "beats": { "any": "用得上" }, "gapAfter": 0.9 },
+    { "id": "do", "text": "下面有五张卡，都是发表过的成果。", "beats": { "cards": "五张卡" } },
+    { "id": "choose", "text": "每一步由你来选：人，模型，还是写好的程序和机器。", "beats": { "person": "人", "model": "模型", "machine": "程序" } },
+    { "id": "watch", "text": "然后揭晓。盯住一样：哪几步每次都离不开人。", "beats": { "reveal": "揭晓", "watchw": "盯住" } }
+  ],
+  "sfx": [
+    { "at": "hook", "offset": -0.5, "kind": "thump", "send": 0.3 },
+    { "at": "one", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "split", "kind": "air", "dur": 0.8, "f0": 300, "f1": 2000, "send": 0.5 },
+    { "at": "pick", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "special", "kind": "knock", "f": 180 },
+    { "at": "stepcheck", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "formalw", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "nojudge", "kind": "knock", "f": 150 },
+    { "at": "peerw", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "fix", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "cards", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "send": 0.6 }
+  ]
+}

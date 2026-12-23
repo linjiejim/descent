@@ -596,4 +596,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "视觉-语言-动作模型", en: "Vision-language-action model, VLA", text: "看图像、读指令、直接输出机器人动作的模型。动作可以写成离散的 token，也可以由另外的模块生成连续值。", lesson: "frontier/embodied" },
   { term: "闭环", en: "Closed loop", text: "做完一步后重新观测结果，用观测到的差距修正下一步。只做一次、不回头看的叫开环。", lesson: "frontier/embodied" },
   // ---- end frontier/embodied ----
+  // ---- 8.1 前沿（frontier）· ai-for-research ----
+  { term: "形式语言", en: "Formal language", text: "把命题和证明写成严格符号、能让程序逐步检查的语言，数学里常用 Lean。", lesson: "frontier/ai-for-research" },
+  { term: "同行评审", en: "Peer review", text: "请同领域的研究者审稿打分，决定收不收。", lesson: "frontier/ai-for-research" },
+  // ---- end frontier/ai-for-research ----
 ]
