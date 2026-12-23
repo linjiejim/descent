@@ -576,4 +576,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.4 Agent 系统（agent-systems）· computer-use ----
   { term: "电脑操作", en: "Computer use", text: "模型看屏幕截图或读屏文本，输出点击和打字，由程序去执行。", lesson: "agent-systems/computer-use" },
   // ---- end agent-systems/computer-use ----
+  // ---- 7.4 Agent 系统（agent-systems）· super-agent ----
+  { term: "常驻 Agent", en: "Always-on agent", text: "一直在运行、除了人发话也能被事件叫起来干活的 Agent。", lesson: "agent-systems/super-agent" },
+  // ---- end agent-systems/super-agent ----
 ]

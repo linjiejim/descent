@@ -1,0 +1,262 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.6,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "word",
+   "title": "一个词，几种意思",
+   "why": "先别急着信名字"
+  },
+  {
+   "at": "events",
+   "title": "不等人开口",
+   "why": "事件把它叫醒"
+  },
+  {
+   "at": "many",
+   "title": "一个分派，几个干活",
+   "why": "几件事不挤在一段对话"
+  },
+  {
+   "at": "apart",
+   "title": "记录、大脑和手分开",
+   "why": "环境没了也能接着做"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "拨开关，推四件事"
+  }
+ ],
+ "lines": [
+  {
+   "id": "word",
+   "text": "你可能听过「超级智能体」这个词。",
+   "beats": {
+    "sa": "超级智能体"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "nodef",
+   "text": "它没有统一的定义，不同的人指的东西不一样。",
+   "beats": {
+    "none": "没有统一"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "kinds",
+   "text": "有的指工具特别多的产品，有的指一队分头干活的 Agent。",
+   "beats": {
+    "tools": "工具特别多",
+    "team": "一队"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "more",
+   "text": "有的是趋势预测里的词，还有的是一套系统架构的名字。",
+   "beats": {
+    "trend": "趋势",
+    "arch": "架构"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "split",
+   "text": "与其争名字，不如拆成能查证的工程特征。",
+   "beats": {
+    "feat": "工程特征"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "why",
+   "text": "每个特征，都问两件事：解决什么，多出什么。",
+   "beats": {
+    "solve": "解决什么",
+    "extra": "多出什么"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "events",
+   "text": "第一个：常驻。它不只等你发话。",
+   "beats": {
+    "resident": "常驻"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "wake",
+   "text": "测试挂了、来了消息，这些事件也能把它叫醒。",
+   "beats": {
+    "fail": "测试挂了",
+    "call": "叫醒"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "judge",
+   "text": "叫醒以后要先判断：这件事该不该接。",
+   "beats": {
+    "take": "该不该接"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "costev",
+   "text": "代价是：判断本身要花调用，无关的事也会来敲门。",
+   "beats": {
+    "knock": "敲门"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "many",
+   "text": "第二个：一个主控分派，几个会话干活。",
+   "beats": {
+    "router": "主控",
+    "workers": "几个会话"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "own",
+   "text": "每件事各用各的上下文，不挤在一段对话里。",
+   "beats": {
+    "sep": "各用各的"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "costmany",
+   "text": "代价是派活和交接：说不清楚，就会做重或做漏。",
+   "beats": {
+    "hand_over": "交接"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "apart",
+   "text": "第三个：把记录放在运行环境之外。",
+   "beats": {
+    "outside": "之外"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "log",
+   "text": "发生过什么，一条条追加在会话记录里。",
+   "beats": {
+    "append": "追加"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "die",
+   "text": "跑代码的环境坏了，换一台，照着记录接着做。",
+   "beats": {
+    "broke": "坏了",
+    "again": "接着做"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "costlog",
+   "text": "代价是记录要存好，环境要能照着重建。",
+   "beats": {
+    "store": "存好"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "chan",
+   "text": "第四个：接进你们本来就在用的聊天渠道。",
+   "beats": {
+    "channel": "渠道"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "risk",
+   "text": "能叫醒它的地方越多，混进假指令的机会也越多。",
+   "beats": {
+    "fake": "假指令"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "ours",
+   "text": "这四个特征是这门课的归纳，不是哪一家的定义。",
+   "beats": {
+    "summary": "归纳"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "you",
+   "text": "下面有四个开关和四件事，规则是为演示手写的。",
+   "beats": {
+    "switch": "开关",
+    "hand": "手写"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "push",
+   "text": "拨好开关，一件件推，看系统图多出什么。",
+   "beats": {
+    "step": "推",
+    "grow": "多出什么"
+   },
+   "gapAfter": 1
+  }
+ ],
+ "sfx": [
+  {
+   "at": "sa",
+   "sound": "thump"
+  },
+  {
+   "at": "none",
+   "sound": "knock"
+  },
+  {
+   "at": "feat",
+   "sound": "glass"
+  },
+  {
+   "at": "call",
+   "sound": "knock"
+  },
+  {
+   "at": "router",
+   "sound": "air"
+  },
+  {
+   "at": "outside",
+   "sound": "air"
+  },
+  {
+   "at": "broke",
+   "sound": "knock"
+  },
+  {
+   "at": "again",
+   "sound": "glass"
+  },
+  {
+   "at": "fake",
+   "sound": "knock"
+  },
+  {
+   "at": "switch",
+   "sound": "glass"
+  }
+ ]
+}
