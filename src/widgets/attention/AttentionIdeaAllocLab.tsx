@@ -35,7 +35,7 @@ export function verdict(r: Round, mine: number[] | null): string {
       : used === 1
         ? `你只挑了一个${asked}，别的${asked}的数字没进结果。`
         : matches(r).length === 3
-          ? `你的注意力只在${asked}上；三个${asked}分得越接近一样多，越接近平均。`
+          ? `你的注意力只在${asked}上。三个${asked}各分三分之一，正好等于平均；这里一次调 5%，只能凑近。别的分法也可能碰巧更准。`
           : `你的注意力只在${asked}上；各个${asked}分得一样多时，正好等于平均。`
   return `${head}这一局你的结果是 ${f2(answer)}，差 ${f2(err)}。${why}`
 }

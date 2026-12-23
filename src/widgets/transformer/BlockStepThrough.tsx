@@ -36,7 +36,7 @@ const STEPS: StepDef[] = [
   { key: "residIn", q: "x", short: "x", title: "进来的向量", note: "残差流走到这一层时的样子。第 1 层进来的是字的向量加位置的向量。", focus: ["x"] },
   { key: "norm1", q: "n", short: "归一化", title: "先归一化", note: "每个位置单独做：减平均、按波动缩放，再乘学出来的倍数、加偏移。", focus: ["n"] },
   { key: "attnOut", q: "a", short: "a", title: "注意力算一笔改动", note: "每个头按权重从自己和前面的位置取信息，各算 16 个数；拼成 64 个，再过一个线性层，就是要加上去的一笔。", focus: ["w", "a"] },
-  { key: "residMid", q: "mid", short: "x + a", title: "加回去", note: "注意力的结果不替换原来的向量，而是加上去。加的是归一化之前的 x。", focus: ["mid"] },
+  { key: "residMid", q: "mid", short: "x + a", title: "加回去", note: "注意力的结果不替换原来的向量，而是加上去。加的是归一化之前的 x。数都只写两位小数，照着加，末位可能差 0.01。", focus: ["mid"] },
   { key: "norm2", q: "n", short: "归一化", title: "再归一化", note: "MLP 读数之前，同样的归一化再做一次，用另一组倍数和偏移。", focus: ["n"] },
   { key: "mlpOut", q: "m", short: "m", title: "MLP 算一笔改动", note: "每个位置单独过两个线性层：64 个数放宽到 256 个，过 GELU，再收回 64 个。", focus: ["m"] },
   { key: "residOut", q: "out", short: "出去", title: "再加回去", note: "这就是这一层的输出，交给下一层。", focus: ["out"] },
@@ -247,10 +247,10 @@ function formula(step: number, s: Shown): string {
     0: [String.raw`\q{x}{x} = ${headTex(at(b.residIn))}`],
     1: [LN, String.raw`\begin{aligned} \mathrm{mean}(x) &= ${mean(at(b.residIn)).toFixed(3)} \\ \sqrt{\mathrm{var}(x)} &= ${std(at(b.residIn)).toFixed(3)} \\ \q{n}{\mathrm{LN}(\q{x}{x})} &= ${headTex(at(b.norm1))} \end{aligned}`],
     2: [String.raw`\q{a}{a_t} = \mathrm{Attn}\big(\q{n}{\mathrm{LN}(x)}_{0},\ldots,\q{n}{\mathrm{LN}(x)}_{t}\big)`, String.raw`\q{a}{a_{${s.pos}}} = ${headTex(at(b.attnOut))}`],
-    3: [String.raw`\begin{aligned} \q{mid}{x'} &= \q{x}{x} + \q{a}{a} \\ &= ${headTex(at(b.residIn))} \\ &\quad + ${headTex(at(b.attnOut))} \\ &= ${headTex(at(b.residMid))} \end{aligned}`],
+    3: [String.raw`\begin{aligned} \q{mid}{x'} &= \q{x}{x} + \q{a}{a} \\ &\approx ${headTex(at(b.residIn))} \\ &\quad + ${headTex(at(b.attnOut))} \\ &\approx ${headTex(at(b.residMid))} \end{aligned}`],
     4: [LN, String.raw`\q{n}{\mathrm{LN}(\q{mid}{x'})} = ${headTex(at(b.norm2))}`],
     5: [String.raw`\q{m}{m_t} = W_2\,\mathrm{GELU}\big(W_1\,\q{n}{\mathrm{LN}(x'_t)} + c_1\big) + c_2`, String.raw`\q{m}{m_{${s.pos}}} = ${headTex(at(b.mlpOut))}`],
-    6: [String.raw`\begin{aligned} \q{out}{y} &= \q{mid}{x'} + \q{m}{m} \\ &= ${headTex(at(b.residMid))} \\ &\quad + ${headTex(at(b.mlpOut))} \\ &= ${headTex(at(b.residOut))} \end{aligned}`],
+    6: [String.raw`\begin{aligned} \q{out}{y} &= \q{mid}{x'} + \q{m}{m} \\ &\approx ${headTex(at(b.residMid))} \\ &\quad + ${headTex(at(b.mlpOut))} \\ &\approx ${headTex(at(b.residOut))} \end{aligned}`],
   }
   return lines[step].join(String.raw` \\[6pt] `)
 }

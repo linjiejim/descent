@@ -511,7 +511,7 @@ function ChapterFour({ t, b, mv }: Ctx) {
         2017 年原论文
       </T>
       <T x={28} y={53.3} size={2.4} color={MUTED} o={enter(t, b.y2020, 0.3) * out}>
-        2020 年研究：开始时梯度更稳
+        2020 年研究：开始时梯度不易过大
       </T>
     </>
   )

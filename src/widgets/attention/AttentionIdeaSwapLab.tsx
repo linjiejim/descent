@@ -76,7 +76,7 @@ export function SwapView({ vectors }: { vectors: number[][] }) {
         <ul className="flex items-end gap-1" aria-label={`「${SENTENCE[asker]}」给各个字的权重`}>
           {order.map((c, p) => (
             <li key={c} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-              <span className="tabular text-caption text-muted-foreground">{Math.round(now.weights[p] * 100)}%</span>
+              <span className="tabular text-caption text-muted-foreground">{now.weights[p] < 0.005 ? "<0.5%" : `${Math.round(now.weights[p] * 100)}%`}</span>
               <span className="flex h-24 w-full items-end" aria-hidden>
                 <span className="block w-full rounded-t-xs" style={{ height: `${Math.max(1, (now.weights[p] / top) * 100)}%`, background: c === asker ? trace.data : trace.fourth }} />
               </span>
@@ -92,7 +92,7 @@ export function SwapView({ vectors }: { vectors: number[][] }) {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-caption text-faint-foreground">柱子最高的画满，数字是权重；蓝色是提问的字。</p>
+        <p className="mt-2 text-caption text-faint-foreground">柱子最高的画满，数字是权重。小于 0.5% 的也参与平均。蓝色是提问的字。</p>
       </LabStage>
       <LabReadouts>
         <Readout label="与原顺序相比，同一个字权重的最大变化" value={fmtShift(weightShift)} color={trace.fourth} />
