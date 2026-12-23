@@ -1,0 +1,29 @@
+{
+ "about": "context-rot-control 的汇总：每次调用的回答和接口报的 token 数。原文在 public/data/context/context-rot-control.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 2,
+ "runs": [
+  {
+   "id": "find",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 55,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 55,
+   "toolCalls": []
+  },
+  {
+   "id": "sum",
+   "text": "7",
+   "finish": "stop",
+   "input": 106,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 106,
+   "toolCalls": []
+  }
+ ]
+}

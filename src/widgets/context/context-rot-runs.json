@@ -1,0 +1,309 @@
+{
+ "about": "context-rot 的汇总：每次调用的回答和接口报的 token 数。原文在 public/data/context/context-rot.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 30,
+ "runs": [
+  {
+   "id": "find-short-1",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 678,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 678,
+   "toolCalls": []
+  },
+  {
+   "id": "find-short-2",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 702,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 702,
+   "toolCalls": []
+  },
+  {
+   "id": "find-short-3",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 689,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 689,
+   "toolCalls": []
+  },
+  {
+   "id": "find-short-4",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 680,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 680,
+   "toolCalls": []
+  },
+  {
+   "id": "find-short-5",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 695,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 695,
+   "toolCalls": []
+  },
+  {
+   "id": "find-medium-1",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 6518,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 6518,
+   "toolCalls": []
+  },
+  {
+   "id": "find-medium-2",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 6485,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 6485,
+   "toolCalls": []
+  },
+  {
+   "id": "find-medium-3",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 6500,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 6500,
+   "toolCalls": []
+  },
+  {
+   "id": "find-medium-4",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 6582,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 6582,
+   "toolCalls": []
+  },
+  {
+   "id": "find-medium-5",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 6509,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 6509,
+   "toolCalls": []
+  },
+  {
+   "id": "find-long-1",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 33772,
+   "output": 10,
+   "cacheHit": 6400,
+   "cacheMiss": 27372,
+   "toolCalls": []
+  },
+  {
+   "id": "find-long-2",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 34060,
+   "output": 10,
+   "cacheHit": 4736,
+   "cacheMiss": 29324,
+   "toolCalls": []
+  },
+  {
+   "id": "find-long-3",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 34153,
+   "output": 10,
+   "cacheHit": 256,
+   "cacheMiss": 33897,
+   "toolCalls": []
+  },
+  {
+   "id": "find-long-4",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 33983,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 33983,
+   "toolCalls": []
+  },
+  {
+   "id": "find-long-5",
+   "text": "三号货架顶层的蓝色铁盒里",
+   "finish": "stop",
+   "input": 34034,
+   "output": 10,
+   "cacheHit": 0,
+   "cacheMiss": 34034,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-short-1",
+   "text": "2",
+   "finish": "stop",
+   "input": 683,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 683,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-short-2",
+   "text": "4",
+   "finish": "stop",
+   "input": 705,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 705,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-short-3",
+   "text": "3",
+   "finish": "stop",
+   "input": 689,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 689,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-short-4",
+   "text": "6",
+   "finish": "stop",
+   "input": 681,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 681,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-short-5",
+   "text": "6",
+   "finish": "stop",
+   "input": 695,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 695,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-medium-1",
+   "text": "2",
+   "finish": "stop",
+   "input": 6521,
+   "output": 1,
+   "cacheHit": 768,
+   "cacheMiss": 5753,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-medium-2",
+   "text": "3",
+   "finish": "stop",
+   "input": 6481,
+   "output": 1,
+   "cacheHit": 384,
+   "cacheMiss": 6097,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-medium-3",
+   "text": "5",
+   "finish": "stop",
+   "input": 6494,
+   "output": 1,
+   "cacheHit": 640,
+   "cacheMiss": 5854,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-medium-4",
+   "text": "3",
+   "finish": "stop",
+   "input": 6576,
+   "output": 1,
+   "cacheHit": 512,
+   "cacheMiss": 6064,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-medium-5",
+   "text": "3",
+   "finish": "stop",
+   "input": 6504,
+   "output": 1,
+   "cacheHit": 768,
+   "cacheMiss": 5736,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-long-1",
+   "text": "6",
+   "finish": "stop",
+   "input": 33772,
+   "output": 1,
+   "cacheHit": 2304,
+   "cacheMiss": 31468,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-long-2",
+   "text": "0",
+   "finish": "stop",
+   "input": 34060,
+   "output": 1,
+   "cacheHit": 2944,
+   "cacheMiss": 31116,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-long-3",
+   "text": "0",
+   "finish": "stop",
+   "input": 34155,
+   "output": 1,
+   "cacheHit": 1792,
+   "cacheMiss": 32363,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-long-4",
+   "text": "6",
+   "finish": "stop",
+   "input": 33987,
+   "output": 1,
+   "cacheHit": 3072,
+   "cacheMiss": 30915,
+   "toolCalls": []
+  },
+  {
+   "id": "sum-long-5",
+   "text": "0",
+   "finish": "stop",
+   "input": 34028,
+   "output": 1,
+   "cacheHit": 3968,
+   "cacheMiss": 30060,
+   "toolCalls": []
+  }
+ ]
+}

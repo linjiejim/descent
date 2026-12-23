@@ -1,0 +1,124 @@
+{
+ "about": "每一个请求体和响应体原样保存（请求头不保存）。",
+ "recordedAt": "2026-12-24",
+ "settings": {
+  "model": "deepseek-flash",
+  "maxTokens": 1024,
+  "temperature": 0,
+  "extra": {
+   "thinking": {
+    "type": "disabled"
+   }
+  }
+ },
+ "calls": [
+  {
+   "id": "find",
+   "sentAt": "2026-12-23T19:58:21.893Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "下面是一份仓库记录和一个问题。只根据记录回答。"
+     },
+     {
+      "role": "user",
+      "content": "仓库记录：\n1. 仓库后门的备用钥匙放在三号货架顶层的蓝色铁盒里。\n\n问题：仓库后门的备用钥匙放在哪里？只回答位置。"
+     }
+    ]
+   },
+   "response": {
+    "id": "af19418a-e430-4e7d-b032-7582070e403e",
+    "object": "chat.completion",
+    "created": 1798055902,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "三号货架顶层的蓝色铁盒里"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 55,
+     "completion_tokens": 10,
+     "total_tokens": 65,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 55
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "sum",
+   "sentAt": "2026-12-23T19:58:22.867Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "下面是一份仓库记录和一个问题。只根据记录回答。"
+     },
+     {
+      "role": "user",
+      "content": "仓库记录：\n1. 张敏借走了 6 个托盘。\n2. 张敏归还了 2 个托盘。\n3. 张敏借走了 5 个托盘。\n4. 张敏归还了 3 个托盘。\n5. 张敏借走了 1 个托盘。\n\n问题：按这份记录，张敏现在还有几个托盘没归还？只回答一个数字。"
+     }
+    ]
+   },
+   "response": {
+    "id": "d262d054-555a-478b-a4a8-4c685f480b78",
+    "object": "chat.completion",
+    "created": 1798055902,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "7"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 106,
+     "completion_tokens": 1,
+     "total_tokens": 107,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 106
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  }
+ ]
+}

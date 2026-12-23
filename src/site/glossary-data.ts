@@ -487,4 +487,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.1 提示与上下文（context）· context-engineering ----
   { term: "上下文工程", en: "Context engineering", text: "决定这一次请求里给模型看什么、放在哪、放多少：挑资料、去掉过时的、给历史做摘要，目标是够用又干净的一份。", lesson: "context/context-engineering" },
   // ---- end context/context-engineering ----
+  // ---- 7.1 提示与上下文（context）· context-rot ----
+  { term: "长上下文退化", en: "Context rot", text: "窗口还装得下，回答质量却随放进去的材料变多而下降。下降多少要看模型和任务。", lesson: "context/context-rot" },
+  // ---- end context/context-rot ----
 ]
