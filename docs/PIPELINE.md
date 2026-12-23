@@ -43,6 +43,20 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
 - 开发服务器自己起一个，端口用派活时给的：`npx vite --port <端口> --strictPort`，放后台跑，记下它的 PID；交差前只杀这一个（`ps -p <pid> -o command=` 确认是自己的 vite 再杀）。
 - 已有的工作树（核查、修订接手时）直接用，不重建。
 
+## 按批走（2026-12-24 Jim 提的）
+
+一批 4–6 节，尽量同一章：**一起写 → 一起核查 → 主理人一次定取舍 → 一起修订 → 一起复核 → 一起合并 → 全套检查只跑一次**。
+
+| 阶段 | 每节各自跑 | 整批只跑一次 |
+| --- | --- | --- |
+| 主笔、修订 | `tsc`；本课的组件、片子测试，加 `films.test.tsx`、`lessons.test.tsx`；`films:sheets` 并逐张看；本课的 `audit` | |
+| 合并以后（主理人，在 main 上） | | `npm run og`、全套 `vitest`、`npm run build`、各章 `audit`、按章通读 |
+
+- **主笔和修订不跑全套测试，也不跑 `npm run build`**（主笔第 9 步里的这两条以这里为准）。改了公共文件（`src/lab`、`src/engine`、`src/films/*.tsx`、`src/tests`）的例外：加跑用到它的测试，并在交付说明里写明。
+- **核查仍然一节一节读**，只是同一批一起派。一个代理一口气核五节会变浅。
+- 每一批的第一节先核查：它暴露的通病写进上面「反复出现的问题」，同批还在写的马上用上。
+- 全套检查挂了，按失败的文件找到那一节，在 main 上修，不退回整批。
+
 ## 每个代理都要守的（派活时不再重复）
 
 - **流程文件看主目录的最新版**：`/Users/jim/Code/descent/docs/PIPELINE.md`、`AUTHORING.md`、`OUTLINE.md`，工作树里的可能旧。
