@@ -23,6 +23,9 @@ export interface DatedFact {
 /** The registry, by id. An id stays the same when the value is updated. */
 export const DATED_FACTS: Record<string, DatedFact> = {
   // e.g. "example-context-window": { value: "…", asOf: "2026-12", source: "https://…", note: "…" },
+  "llama3-405b-params": { value: "4050 亿个参数", asOf: "2026-12", source: "https://arxiv.org/abs/2407.21783", note: "Llama 3 论文（2024）里最大的模型 405B 的可训练参数。" },
+  "llama3-tokens": { value: "15.6 万亿个 token", asOf: "2026-12", source: "https://arxiv.org/abs/2407.21783", note: "Llama 3 405B 预训练用的文本 token 数。" },
+  "llama3-vocab": { value: "12.8 万个 token", asOf: "2026-12", source: "https://arxiv.org/abs/2407.21783", note: "Llama 3 的词表大小（10 万个沿用 tiktoken，另加 2.8 万个）。" },
 }
 
 const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/

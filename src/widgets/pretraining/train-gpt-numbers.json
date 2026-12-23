@@ -1,0 +1,529 @@
+{
+ "params": 35936,
+ "vocab": 303,
+ "couplets": 1015,
+ "trainCouplets": 913,
+ "heldCouplets": 101,
+ "chars": 13195,
+ "chance": 5.7137,
+ "first": "春青寂色见宿小绿台北犹头翠岁早外叶国天光醉道知波星秋作松旧归",
+ "example": "溪边花满枝，百鸟带香飞。",
+ "realPair": 0.4455,
+ "realCommon": 0.4386,
+ "stops": [
+  {
+   "step": 0,
+   "val": 5.7271,
+   "ok": 0,
+   "common": 0.1654,
+   "comma": 0,
+   "stop": 0,
+   "pair": 0.0566
+  },
+  {
+   "step": 25,
+   "val": 4.8897,
+   "ok": 0,
+   "common": 0.5032,
+   "comma": 0.14,
+   "stop": 0.06,
+   "pair": 0.1692
+  },
+  {
+   "step": 50,
+   "val": 4.6863,
+   "ok": 0.02,
+   "common": 0.38,
+   "comma": 0.12,
+   "stop": 0.04,
+   "pair": 0.123
+  },
+  {
+   "step": 100,
+   "val": 4.5736,
+   "ok": 0.02,
+   "common": 0.4539,
+   "comma": 0.14,
+   "stop": 0.14,
+   "pair": 0.114
+  },
+  {
+   "step": 200,
+   "val": 4.2415,
+   "ok": 0.32,
+   "common": 0.4491,
+   "comma": 0.76,
+   "stop": 0.38,
+   "pair": 0.1159
+  },
+  {
+   "step": 300,
+   "val": 4.202,
+   "ok": 0.64,
+   "common": 0.4183,
+   "comma": 0.8,
+   "stop": 0.74,
+   "pair": 0.133
+  },
+  {
+   "step": 400,
+   "val": 4.0948,
+   "ok": 0.72,
+   "common": 0.4087,
+   "comma": 0.8,
+   "stop": 0.8,
+   "pair": 0.1683
+  },
+  {
+   "step": 600,
+   "val": 4.0191,
+   "ok": 0.7,
+   "common": 0.4167,
+   "comma": 0.92,
+   "stop": 0.7,
+   "pair": 0.2398
+  },
+  {
+   "step": 800,
+   "val": 3.9372,
+   "ok": 0.78,
+   "common": 0.4048,
+   "comma": 0.9,
+   "stop": 0.78,
+   "pair": 0.2807
+  },
+  {
+   "step": 1200,
+   "val": 3.979,
+   "ok": 0.46,
+   "common": 0.4405,
+   "comma": 0.52,
+   "stop": 0.48,
+   "pair": 0.3465
+  },
+  {
+   "step": 1600,
+   "val": 3.9787,
+   "ok": 0.9,
+   "common": 0.4246,
+   "comma": 0.92,
+   "stop": 0.92,
+   "pair": 0.4378
+  },
+  {
+   "step": 2400,
+   "val": 4.0324,
+   "ok": 0.78,
+   "common": 0.4711,
+   "comma": 0.82,
+   "stop": 0.8,
+   "pair": 0.4501
+  },
+  {
+   "step": 3200,
+   "val": 4.0818,
+   "ok": 0.9,
+   "common": 0.4391,
+   "comma": 0.94,
+   "stop": 0.9,
+   "pair": 0.4975
+  }
+ ],
+ "train": [
+  {
+   "step": 100,
+   "loss": 4.7856
+  },
+  {
+   "step": 200,
+   "loss": 4.3423
+  },
+  {
+   "step": 300,
+   "loss": 4.1713
+  },
+  {
+   "step": 400,
+   "loss": 4.0683
+  },
+  {
+   "step": 500,
+   "loss": 3.9442
+  },
+  {
+   "step": 600,
+   "loss": 3.846
+  },
+  {
+   "step": 700,
+   "loss": 3.7619
+  },
+  {
+   "step": 800,
+   "loss": 3.694
+  },
+  {
+   "step": 900,
+   "loss": 3.6064
+  },
+  {
+   "step": 1000,
+   "loss": 3.5609
+  },
+  {
+   "step": 1100,
+   "loss": 3.497
+  },
+  {
+   "step": 1200,
+   "loss": 3.4337
+  },
+  {
+   "step": 1300,
+   "loss": 3.3916
+  },
+  {
+   "step": 1400,
+   "loss": 3.3435
+  },
+  {
+   "step": 1500,
+   "loss": 3.2977
+  },
+  {
+   "step": 1600,
+   "loss": 3.2772
+  },
+  {
+   "step": 1700,
+   "loss": 3.2496
+  },
+  {
+   "step": 1800,
+   "loss": 3.2311
+  },
+  {
+   "step": 1900,
+   "loss": 3.1919
+  },
+  {
+   "step": 2000,
+   "loss": 3.1452
+  },
+  {
+   "step": 2100,
+   "loss": 3.1398
+  },
+  {
+   "step": 2200,
+   "loss": 3.118
+  },
+  {
+   "step": 2300,
+   "loss": 3.1242
+  },
+  {
+   "step": 2400,
+   "loss": 3.0777
+  },
+  {
+   "step": 2500,
+   "loss": 3.0826
+  },
+  {
+   "step": 2600,
+   "loss": 3.0405
+  },
+  {
+   "step": 2700,
+   "loss": 3.0266
+  },
+  {
+   "step": 2800,
+   "loss": 3.0269
+  },
+  {
+   "step": 2900,
+   "loss": 3.0137
+  },
+  {
+   "step": 3000,
+   "loss": 3.0024
+  },
+  {
+   "step": 3100,
+   "loss": 3.0078
+  },
+  {
+   "step": 3200,
+   "loss": 2.9923
+  }
+ ],
+ "long": {
+  "steps": 12800,
+  "trainLoss": 2.5588,
+  "valLoss": 4.3783,
+  "copies": {
+   "samples": 1000,
+   "good": 792,
+   "whole": 0,
+   "halves": 1584,
+   "halfCopied": 6
+  },
+  "copies800": {
+   "samples": 1000,
+   "good": 784,
+   "whole": 0,
+   "halves": 1568,
+   "halfCopied": 0
+  },
+  "held": {
+   "halves": 202,
+   "halfCopied": 5,
+   "whole": 0,
+   "lines": 101
+  }
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "step": 25,
+   "ok": 0,
+   "common": 0.5032,
+   "mark": 0.1,
+   "pair": 0.1692,
+   "valLoss": 4.8897,
+   "passes": false
+  },
+  {
+   "seed": 1,
+   "step": 200,
+   "ok": 0.32,
+   "common": 0.4491,
+   "mark": 0.57,
+   "pair": 0.1159,
+   "valLoss": 4.2415,
+   "passes": false
+  },
+  {
+   "seed": 1,
+   "step": 400,
+   "ok": 0.72,
+   "common": 0.4087,
+   "mark": 0.8,
+   "pair": 0.1683,
+   "valLoss": 4.0948,
+   "passes": true
+  },
+  {
+   "seed": 1,
+   "step": 800,
+   "ok": 0.78,
+   "common": 0.4048,
+   "mark": 0.84,
+   "pair": 0.2807,
+   "valLoss": 3.9372,
+   "passes": true
+  },
+  {
+   "seed": 2,
+   "step": 25,
+   "ok": 0,
+   "common": 0.4202,
+   "mark": 0.1,
+   "pair": 0.1314,
+   "valLoss": 5.0225,
+   "passes": false
+  },
+  {
+   "seed": 2,
+   "step": 200,
+   "ok": 0,
+   "common": 0.4531,
+   "mark": 0.13,
+   "pair": 0.125,
+   "valLoss": 4.5641,
+   "passes": false
+  },
+  {
+   "seed": 2,
+   "step": 400,
+   "ok": 0.64,
+   "common": 0.4562,
+   "mark": 0.69,
+   "pair": 0.1858,
+   "valLoss": 4.2583,
+   "passes": true
+  },
+  {
+   "seed": 2,
+   "step": 800,
+   "ok": 0.84,
+   "common": 0.4323,
+   "mark": 0.88,
+   "pair": 0.1288,
+   "valLoss": 4.1207,
+   "passes": true
+  },
+  {
+   "seed": 3,
+   "step": 25,
+   "ok": 0,
+   "common": 0.4654,
+   "mark": 0.09,
+   "pair": 0.1923,
+   "valLoss": 4.9452,
+   "passes": false
+  },
+  {
+   "seed": 3,
+   "step": 200,
+   "ok": 0.08,
+   "common": 0.4794,
+   "mark": 0.28,
+   "pair": 0.1659,
+   "valLoss": 4.3352,
+   "passes": false
+  },
+  {
+   "seed": 3,
+   "step": 400,
+   "ok": 0.62,
+   "common": 0.4126,
+   "mark": 0.77,
+   "pair": 0.1542,
+   "valLoss": 4.2019,
+   "passes": true
+  },
+  {
+   "seed": 3,
+   "step": 800,
+   "ok": 0.72,
+   "common": 0.4794,
+   "mark": 0.79,
+   "pair": 0.2333,
+   "valLoss": 4.0981,
+   "passes": true
+  },
+  {
+   "seed": 4,
+   "step": 25,
+   "ok": 0,
+   "common": 0.3427,
+   "mark": 0.07,
+   "pair": 0.1208,
+   "valLoss": 4.8809,
+   "passes": false
+  },
+  {
+   "seed": 4,
+   "step": 200,
+   "ok": 0.58,
+   "common": 0.4694,
+   "mark": 0.63,
+   "pair": 0.1203,
+   "valLoss": 4.241,
+   "passes": false
+  },
+  {
+   "seed": 4,
+   "step": 400,
+   "ok": 0.78,
+   "common": 0.4623,
+   "mark": 0.85,
+   "pair": 0.1414,
+   "valLoss": 4.1333,
+   "passes": true
+  },
+  {
+   "seed": 4,
+   "step": 800,
+   "ok": 0.84,
+   "common": 0.4497,
+   "mark": 0.87,
+   "pair": 0.279,
+   "valLoss": 3.9468,
+   "passes": true
+  },
+  {
+   "seed": 5,
+   "step": 25,
+   "ok": 0,
+   "common": 0.4503,
+   "mark": 0.11,
+   "pair": 0.1289,
+   "valLoss": 5.0122,
+   "passes": false
+  },
+  {
+   "seed": 5,
+   "step": 200,
+   "ok": 0.02,
+   "common": 0.4032,
+   "mark": 0.05,
+   "pair": 0.1356,
+   "valLoss": 4.5401,
+   "passes": false
+  },
+  {
+   "seed": 5,
+   "step": 400,
+   "ok": 0.78,
+   "common": 0.3996,
+   "mark": 0.81,
+   "pair": 0.139,
+   "valLoss": 4.2423,
+   "passes": true
+  },
+  {
+   "seed": 5,
+   "step": 800,
+   "ok": 0.96,
+   "common": 0.4132,
+   "mark": 0.97,
+   "pair": 0.1654,
+   "valLoss": 4.1655,
+   "passes": true
+  },
+  {
+   "seed": 6,
+   "step": 25,
+   "ok": 0,
+   "common": 0.4203,
+   "mark": 0.12,
+   "pair": 0.1788,
+   "valLoss": 4.9453,
+   "passes": false
+  },
+  {
+   "seed": 6,
+   "step": 200,
+   "ok": 0.24,
+   "common": 0.4709,
+   "mark": 0.52,
+   "pair": 0.1237,
+   "valLoss": 4.3146,
+   "passes": false
+  },
+  {
+   "seed": 6,
+   "step": 400,
+   "ok": 0.52,
+   "common": 0.4181,
+   "mark": 0.56,
+   "pair": 0.1421,
+   "valLoss": 4.201,
+   "passes": false
+  },
+  {
+   "seed": 6,
+   "step": 800,
+   "ok": 0.88,
+   "common": 0.4652,
+   "mark": 0.93,
+   "pair": 0.202,
+   "valLoss": 4.0327,
+   "passes": true
+  }
+ ]
+}
