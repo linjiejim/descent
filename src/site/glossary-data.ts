@@ -512,4 +512,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 4.4 后训练（post-training）· rlvr ----
   { term: "可验证奖励", en: "Verifiable reward", text: "由程序查出对错、直接当奖励的分数，例如比对数学题的最后答案、跑测试用例。用它做强化学习常缩写成 RLVR。", lesson: "post-training/rlvr" },
   // ---- end post-training/rlvr ----
+  // ---- 4.4 后训练（post-training）· reasoning ----
+  { term: "思维链", en: "Chain of thought", text: "模型在给出答案前写出的一段中间步骤。它是生成出来的文字，不等于内部计算的记录。", lesson: "post-training/reasoning" },
+  { term: "推理模型", en: "Reasoning model", text: "训练成先写一大段过程、再给答案的语言模型。用更多的回答时计算换准确。", lesson: "post-training/reasoning" },
+  // ---- end post-training/reasoning ----
 ]
