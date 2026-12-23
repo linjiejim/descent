@@ -17,6 +17,9 @@ exec perl -e '
   my $t = time;
   unless (flock($f, LOCK_EX | LOCK_NB)) { print STDERR "heavy: 排队中\n"; flock($f, LOCK_EX) or die "lock: $!"; }
   printf STDERR "heavy: 等了 %d 秒，开始\n", time - $t if time - $t > 1;
+  my $s = time;
   my $rc = system(@ARGV);
+  # who waited how long and ran how long: .cache/pipeline/heavy.log
+  if (open(my $l, ">>", "$file.log")) { printf $l "%s\twait %d\trun %d\t%s\t%s\n", scalar(localtime), $s - $t, time - $s, $ENV{PWD} =~ s{.*/}{}r, substr(join(" ", @ARGV), 0, 120); }
   exit($rc == -1 ? 127 : ($rc & 127) ? 128 + ($rc & 127) : $rc >> 8);
 ' $lock "$@"
