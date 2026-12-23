@@ -410,4 +410,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.3 Agent 的解剖（agent）· planning ----
   { term: "外部反馈", en: "External feedback", text: "不靠模型自己判断的检查结果，比如跑测试的报错、程序逐条核对的结果，交回给模型去改。", lesson: "agent/planning" },
   // ---- end agent/planning ----
+  // ---- 4.4 后训练（post-training）· sft ----
+  { term: "指令微调", en: "Instruction tuning", text: "用「要求和回答」配对的数据接着训练预训练模型，让它按固定格式接收要求、给出回答。", lesson: "post-training/sft" },
+  { term: "聊天模板", en: "Chat template", text: "把对话里的各条消息按固定格式拼成一串 token 的规则，常用特殊 token 标出谁在说话、哪里结束。不同模型的格式可能不一样。", lesson: "post-training/sft" },
+  { term: "有监督微调", en: "Supervised fine-tuning (SFT)", text: "拿示范回答当正确答案，接着做下一个 token 预测，常常只在回答部分算损失。", lesson: "post-training/sft" },
+  // ---- end post-training/sft ----
+  // ---- 4.4 后训练（post-training）· lora ----
+  { term: "LoRA", en: "Low-rank adaptation", text: "冻住预训练模型的参数，只训练两个小矩阵，把它们的乘积加到原矩阵上。", lesson: "post-training/lora" },
+  { term: "秩", en: "Rank", text: "LoRA 里两个小矩阵相接处的宽度 r。乘出来的改动最多由 r 组行和列拼成，r 越小，要训练的数越少。", lesson: "post-training/lora" },
+  // ---- end post-training/lora ----
 ]
