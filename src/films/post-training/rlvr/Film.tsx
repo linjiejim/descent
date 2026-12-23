@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { trace } from "@/lab/colors"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, span, type LessonFilmDef, type StageProps } from "../../kit"
@@ -80,10 +81,10 @@ function ChapterTwo({ t, b, still }: StageProps) {
       </T>
       {TRIES.map((r, i) => {
         const x = 20 + i * 20
-        const y = 28 + (r.ok ? -7 : 7) * move
+        const y = 30 + (r.ok ? -5.5 : 5.5) * move
         const judged = enter(t, (r.ok ? b.one : b.b_zero) + i * 0.1)
         return (
-          <g key={i}>
+          <Fragment key={i}>
             <Box x={x} y={y} w={13} h={8} o={enter(t, b.many + i * 0.2)} color={judged > 0.5 ? (r.ok ? GOOD : BAD) : "var(--border)"} />
             <T x={x} y={y} size={3.6} o={enter(t, b.many + i * 0.2)}>
               {r.text}
@@ -91,7 +92,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
             <T x={x + 8.5} y={y} size={3} color={r.ok ? GOOD : BAD} o={judged}>
               {r.ok ? "1" : "0"}
             </T>
-          </g>
+          </Fragment>
         )
       })}
       <T x={50} y={44.5} size={3} color={GOOD} o={enter(t, b.up)}>
@@ -100,10 +101,10 @@ function ChapterTwo({ t, b, still }: StageProps) {
       <T x={50} y={49} size={3} color={BAD} o={enter(t, b.down)}>
         比平均差的：更不可能 ↓
       </T>
-      <T x={50} y={18} size={2.8} color={MUTED} o={enter(t, b.hide)}>
+      <T x={50} y={17} size={2.8} color={MUTED} o={span(t, b.hide, b.batch - 0.3)}>
         模型看不到标准答案，只拿到分
       </T>
-      <T x={50} y={38.5} size={2.8} o={span(t, b.batch, b.b_pg - 0.3)}>
+      <T x={50} y={17} size={2.8} o={enter(t, b.batch)}>
         一批接一批，能得分的写法越来越常见
       </T>
       <T x={50} y={54} size={3} o={enter(t, b.b_pg)}>
@@ -185,12 +186,12 @@ function ChapterFive({ t, b }: StageProps) {
         你当奖励设计师
       </T>
       {["只查算式成立", "只查题目抄对", "两样都查"].map((label, i) => (
-        <g key={label}>
+        <Fragment key={label}>
           <Box x={20 + i * 30} y={22} w={26} h={8} o={enter(t, b.three + i * 0.2)} />
           <T x={20 + i * 30} y={22} size={3} o={enter(t, b.three + i * 0.2)}>
             {label}
           </T>
-        </g>
+        </Fragment>
       ))}
       <T x={50} y={28.5} size={2.8} color={MUTED} o={enter(t, b.start)}>
         都从同一个起点模型练起

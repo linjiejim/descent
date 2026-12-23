@@ -11,6 +11,7 @@ import numbers from "./rlvr-numbers.json"
  */
 
 export const runsOf = (rule: RuleId) => numbers.runs[rule] as Look[][]
+const LAST = runsOf("truth")[0].length - 1
 const ASKED: Question[] = [
   [3, 4],
   [6, 9],
@@ -26,7 +27,7 @@ export function RlvrLab() {
   const [z, setZ] = React.useState<number>(ASKED[0][0] + ASKED[0][1])
   const [opened, setOpened] = React.useState<RuleId[]>([])
   const [seed, setSeed] = React.useState(0)
-  const [k, setK] = React.useState(0)
+  const [k, setK] = React.useState(LAST)
 
   const answer = `${x}+${y}=${z}`
   const paid = reward(RULES[rule], q, answer) === 1
@@ -52,7 +53,7 @@ export function RlvrLab() {
         ask(0)
         setOpened([])
         setSeed(0)
-        setK(0)
+        setK(LAST)
       }}
       actions={<Source kind="precomputed" detail={`scripts/data/post-training/rlvr-run.ts：${numbers.params} 个参数的小 GPT，先模仿示范（一半答的是问题本身），再按规则做策略梯度 ${RL.steps} 步，每步 ${RL.batch} 题。每套规则两个种子。上半部分的判分是现场算的。`} />}
     >

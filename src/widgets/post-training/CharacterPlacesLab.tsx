@@ -28,7 +28,7 @@ export function CharacterPlacesLab() {
         <ControlField label="请求" className="col-span-full">
           {REQUESTS.map((r) => (
             <Button key={r.id} size="sm" variant={r.id === id ? "primary" : "secondary"} aria-pressed={r.id === id} onClick={() => setId(r.id)}>
-              {r.text}
+              {r.label}
             </Button>
           ))}
         </ControlField>

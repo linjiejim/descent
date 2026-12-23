@@ -68,6 +68,9 @@ function ChapterOne({ t, b }: StageProps) {
       <Tok x={34} y={40} w={19} text={SUM.first} o={enter(t, b.steps1)} />
       <Tok x={53} y={40} w={15} text={SUM.second} o={enter(t, b.steps1 + 0.25)} />
       <Tok x={68} y={40} w={11} text={SUM.total} o={enter(t, b.steps1 + 0.5)} />
+      <T x={50} y={19.5} size={2.8} color={MUTED} o={enter(t, b.onemodel)}>
+        同一个模型，参数没变
+      </T>
       <T x={50} y={50} size={3.2} color={GOOD} o={enter(t, b.acc)}>
         很多时候更准
       </T>
@@ -81,8 +84,8 @@ function ChapterTwo({ t, b }: StageProps) {
       <T x={50} y={11} size={3.4} o={enter(t, b.onetok)}>
         一次只生成一个 token
       </T>
-      <Tok x={14} y={32} w={16} text="17×24=?" o={enter(t, b.gen)} />
-      <Tok x={38} y={32} w={20} text={SUM.first} o={enter(t, b.gen + 0.3)} />
+      <Tok x={14} y={32} w={16} text="17×24=?" o={enter(t, b.gen - 1.8)} />
+      <Tok x={38} y={32} w={20} text={SUM.first} o={enter(t, b.gen - 1.4)} />
       <Tok x={60} y={32} w={16} text={SUM.second} o={enter(t, b.next - 0.6)} color={t >= b.mid ? trace.data : "var(--border)"} />
       <Tok x={82} y={32} w={11} text={SUM.total} o={enter(t, b.next)} color={t >= b.next ? GOOD : "var(--border)"} />
       <Back x0={14} x1={38} y={32} o={enter(t, b.input)} />

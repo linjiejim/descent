@@ -110,8 +110,8 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={50} y={10} size={3.4} weight={600} o={enter(t, b.second)}>
         第二层：系统提示
       </T>
-      <Box x={lerp(8, 24, slide)} y={21} w={26} h={8} o={enter(t, b.sys)} color={trace.data} />
-      <T x={lerp(8, 24, slide)} y={21} size={3} color={trace.data} o={enter(t, b.sys)}>
+      <Box x={lerp(17, 24, slide)} y={21} w={26} h={8} o={enter(t, b.sys)} color={trace.data} />
+      <T x={lerp(17, 24, slide)} y={21} size={3} color={trace.data} o={enter(t, b.sys)}>
         系统提示
       </T>
       <Box x={55} y={21} w={28} h={8} o={enter(t, b.front - 0.6)} />
@@ -151,7 +151,7 @@ function ChapterFour({ t, b }: StageProps) {
         拒答也是训练和指示出来的
       </T>
       <Svg>
-        <path d="M14 27H86" stroke={MUTED} strokeWidth={0.4} opacity={enter(t, b.loose)} />
+        <path d="M14 27H86" stroke={MUTED} strokeWidth={0.4} opacity={enter(t, b.no + 0.6)} />
         <circle cx={50} cy={27} r={1.6} fill={trace.data} opacity={enter(t, b.line)} />
       </Svg>
       <T x={18} y={21} size={3} color={trace.error} o={enter(t, b.loose)}>

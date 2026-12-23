@@ -35,7 +35,7 @@ describe("post-training/character", () => {
     const view = render(<CharacterPlacesLab />)
     expect(view.container.textContent).not.toContain("照做")
     for (const r of REQUESTS) {
-      fireEvent.click(screen.getByRole("button", { name: r.text }))
+      fireEvent.click(screen.getByRole("button", { name: r.label }))
       fireEvent.click(screen.getByRole("button", { name: "放记录" }))
     }
     expect(view.container.textContent).toContain("6 / 6")
