@@ -542,4 +542,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.2 检索（retrieval）· rag-or-finetune ----
   { term: "长上下文", en: "Long context", text: "把整份资料直接放进这次输入。不会漏段，但每次调用都要重发，长了还可能被忽略。", lesson: "retrieval/rag-or-finetune" },
   // ---- end retrieval/rag-or-finetune ----
+  // ---- 6.2 评测（evals）· noise ----
+  { term: "配对比较", en: "Paired comparison", text: "两个模型答同一批题时，逐题算两者之差，再用这些差估计分差的误差。两个模型越常同对同错，误差通常越小。", lesson: "evals/noise" },
+  // ---- end evals/noise ----
 ]
