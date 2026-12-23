@@ -1,0 +1,303 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.9,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "open",
+      "title": "语言模型只收向量",
+      "why": "想让它看图，先把图变成向量"
+    },
+    {
+      "at": "enc",
+      "title": "编码器和投影层",
+      "why": "常见接法：变换一下，排在文字前"
+    },
+    {
+      "at": "other",
+      "title": "别的接法和语音",
+      "why": "交叉注意力，或者不要编码器"
+    },
+    {
+      "at": "recap",
+      "title": "往下动手",
+      "why": "一步步看张量的形状"
+    }
+  ],
+  "lines": [
+    {
+      "id": "open",
+      "text": "语言模型读字，靠的是每个字换成的向量。",
+      "beats": {
+        "char": "读字",
+        "vec": "向量"
+      }
+    },
+    {
+      "id": "only",
+      "text": "进了模型以后，里面流动的只有向量。",
+      "beats": {
+        "flow": "流动"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "idea",
+      "text": "那么图也变成一串向量，不就能一起读了？",
+      "beats": {
+        "img": "图也变成"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "enc",
+      "text": "第一步，图交给图像编码器。",
+      "beats": {
+        "encw": "图像编码器"
+      }
+    },
+    {
+      "id": "out",
+      "text": "每一小块出来一个向量。",
+      "beats": {
+        "each": "一个向量"
+      },
+      "gapAfter": 1.1
+    },
+    {
+      "id": "freeze",
+      "text": "它常常是现成的，接上来以后不再改。",
+      "beats": {
+        "ready": "现成",
+        "lock": "不再改"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "borrowed",
+      "text": "这里它是上一节练过图文配对的那个。",
+      "beats": {
+        "prev": "上一节"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "width",
+      "text": "可是它的向量，长度和语言模型对不上。",
+      "beats": {
+        "mis": "对不上"
+      }
+    },
+    {
+      "id": "proj",
+      "text": "所以中间加一个投影层：乘一个学出来的矩阵。",
+      "beats": {
+        "pj": "投影层"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "cat",
+      "text": "变换后的图像向量排在前面，问题的字接在后面。",
+      "beats": {
+        "front": "排在前面",
+        "back": "接在后面"
+      },
+      "gapAfter": 1.1
+    },
+    {
+      "id": "go",
+      "text": "语言模型照常给下一个字打分，一个一个写出回答。",
+      "beats": {
+        "next": "打分",
+        "write": "写出回答"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "same",
+      "text": "在它看来，前面那几个向量和别的字没两样。",
+      "beats": {
+        "alike": "没两样"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "llava",
+      "text": "二〇二三年的 LLaVA 就是这样接的，投影只是一个线性层。",
+      "caption": "2023 年的 LLaVA 就是这样接的，投影只是一个线性层。",
+      "beats": {
+        "lv": "LLaVA",
+        "lin": "线性层"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "train",
+      "text": "它先只训投影层，再连语言模型一起训。",
+      "beats": {
+        "pjonly": "只训",
+        "both": "一起训"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "other",
+      "text": "接法不止这一种。",
+      "beats": {
+        "not": "不止"
+      }
+    },
+    {
+      "id": "flam",
+      "text": "Flamingo 在语言模型层之间插进交叉注意力。",
+      "beats": {
+        "fl": "Flamingo",
+        "xa": "交叉注意力"
+      },
+      "gapAfter": 1.1
+    },
+    {
+      "id": "query",
+      "text": "文字发出查询，去读图像那边的键和值。",
+      "beats": {
+        "q": "查询",
+        "kv": "键和值"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "gemma",
+      "text": "还有的干脆不要单独的编码器。",
+      "beats": {
+        "noenc": "不要"
+      },
+      "gapAfter": 1.1
+    },
+    {
+      "id": "g4",
+      "text": "Gemma 4 的一款模型，把图像块直接投影进去。",
+      "beats": {
+        "gm": "Gemma 4",
+        "direct": "直接投影"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "audio",
+      "text": "声音也是同一个思路。",
+      "beats": {
+        "snd": "声音"
+      },
+      "gapAfter": 1.1
+    },
+    {
+      "id": "mel",
+      "text": "Whisper 先把声音画成一张频谱图，再交给编码器。",
+      "beats": {
+        "wh": "Whisper",
+        "spec": "频谱图"
+      },
+      "gapAfter": 1.1
+    },
+    {
+      "id": "chunk",
+      "text": "那款 Gemma 则把原始音频切成小段，投影进去。",
+      "beats": {
+        "cut": "小段"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "recap",
+      "text": "下面是一个很小的看图回答模型。",
+      "beats": {
+        "small": "很小"
+      }
+    },
+    {
+      "id": "four",
+      "text": "可以问它几个、什么颜色、什么形状。",
+      "beats": {
+        "qs": "几个"
+      },
+      "gapAfter": 1.1
+    },
+    {
+      "id": "watch",
+      "text": "一步一步走，盯住每张表有几行、几列。",
+      "beats": {
+        "row": "几行",
+        "col": "几列"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "open",
+      "kind": "thump",
+      "offset": -0.5,
+      "send": 0.3
+    },
+    {
+      "at": "vec",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "encw",
+      "kind": "knock",
+      "f": 240
+    },
+    {
+      "at": "lock",
+      "kind": "knock",
+      "f": 160
+    },
+    {
+      "at": "pj",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    },
+    {
+      "at": "front",
+      "kind": "air",
+      "dur": 0.6,
+      "f0": 300,
+      "f1": 2000,
+      "send": 0.4
+    },
+    {
+      "at": "write",
+      "kind": "glass",
+      "f": 880,
+      "send": 0.5
+    },
+    {
+      "at": "xa",
+      "kind": "knock",
+      "f": 200
+    },
+    {
+      "at": "direct",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "spec",
+      "kind": "knock",
+      "f": 220
+    },
+    {
+      "at": "col",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    }
+  ]
+}
