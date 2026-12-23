@@ -32,7 +32,7 @@ export interface Pick {
 export const inputOf = (p: Pick, docs = p.docs, rounds = p.rounds) =>
   SIZE.question + (p.system ? SIZE.system : 0) + (p.tools ? SIZE.tools : 0) + docs.reduce((s, d) => s + SIZE.docs[d], 0) + rounds.reduce((s, i) => s + SIZE.rounds[i], 0)
 
-/** What the program sends under its overflow rule. `ok` is false when nothing it may drop is left and it still doesn't fit. */
+/** Estimated input after applying the program’s overflow policy. `ok` is false when nothing it may drop is left and it still doesn't fit. */
 export function fit(p: Pick) {
   let docs = [...p.docs]
   let rounds = [...p.rounds].sort((a, b) => a - b)
@@ -43,7 +43,7 @@ export function fit(p: Pick) {
     while (over() && rounds.length) droppedRounds.push(rounds.shift()!)
   if (p.policy === "docs")
     while (over() && docs.length) droppedDocs.push(docs.pop()!)
-  return { asked: inputOf(p), sent: inputOf(p, docs, rounds), docs, rounds, droppedRounds, droppedDocs, ok: !over() }
+  return { asked: inputOf(p), estimated: inputOf(p, docs, rounds), docs, rounds, droppedRounds, droppedDocs, ok: !over() }
 }
 
 export const START: Pick = { system: true, tools: true, docs: DOCS.map((d) => d.id), rounds: HISTORY.map((_, i) => i), reserve: 100, limit: 900, policy: "history" }

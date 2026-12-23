@@ -28,8 +28,13 @@ describe("context/context-rot record", () => {
   it("reveals only after a bet", () => {
     const { container } = render(<ContextRotLab />)
     expect(container.querySelector("table")).toBeNull()
+    expect(screen.getByRole("group", { name: "找一句话从哪一档开始答错" }).parentElement?.textContent).toContain("只有要用的 55、")
+    expect(screen.getByRole("group", { name: "找五条再加减从哪一档开始答错" }).parentElement?.textContent).toContain("只有要用的 106、")
+    expect(container.textContent).not.toContain("对 1 / 1")
+    expect(Array.from(container.querySelectorAll("pre"), (pre) => pre.textContent)).toEqual([logOf("short", 1, "find"), logOf("short", 1, "sum")])
     fireEvent.click(screen.getByRole("button", { name: "直接看答案" }))
     expect(container.querySelector("table")).not.toBeNull()
+    expect(container.textContent).toContain("对 1 / 1")
     expect(container.textContent).not.toMatch(/NaN|undefined/)
   })
 })

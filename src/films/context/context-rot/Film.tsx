@@ -59,11 +59,11 @@ function Two({ t, b }: StageProps) {
   const z = b.how - 0.6
   return (
     <>
-      <Heads t={t} until={b.how} list={[[b.others, "别人测到了什么"], [b.mid, "埋在中间更容易错过", BAD], [b.ends, "开头和结尾往往好些"], [b.many, "18 个模型：越长成绩越低"], [b.unlike, "目标句和问题越不像，降得越快"], [b.distract, "一条相似句子也会让分数掉", BAD], [b.retest, "那批模型的结果，新模型要重测"], [b.open, "原因还没有定论"]]} />
+      <Heads t={t} until={b.how} list={[[b.others, "别人测到了什么"], [b.mid, "埋在中间更容易错过", BAD], [b.ends, "开头和结尾往往好些"], [b.many, "18 个模型：越长成绩越低"], [b.unlike, "问题和目标句的意思有多接近？"], [b.distract, "一条相似句子也会让分数掉", BAD], [b.retest, "那批模型的结果，新模型要重测"], [b.open, "原因还没有定论"]]} />
       <Log x={12} y={17} w={30} rows={22} mark={t > b.ends ? 0 : t > b.mid ? 11 : 4} twin={t > b.distract ? 13 : undefined} o={during(t, b.others, z)} />
       <Box x={72} y={23} w={40} h={8} o={during(t, b.mid, b.many - 0.3)} title="Lost in the Middle" lines={["2023 年的研究"]} />
       <Box x={72} y={23} w={40} h={8} o={during(t, b.many, z)} title="Chroma 的报告" lines={["2025 年，18 个模型"]} />
-      <Box x={72} y={35} w={40} h={7} o={during(t, b.unlike, z)} lines={["字面越不像，越难找"]} color={HI} />
+      <Box x={72} y={35} w={40} h={9} o={during(t, b.unlike, z)} lines={["问题和目标句的意思相差越远", "记录变长时，成绩降得越快"]} color={HI} />
       <Box x={72} y={45} w={40} h={7} o={during(t, b.distract, z)} lines={[t > b.open ? "为什么：未定论" : t > b.retest ? "换了模型要重测" : "红色那条是干扰句"]} color={t > b.retest ? MUTED : BAD} />
     </>
   )
@@ -80,7 +80,7 @@ function Three({ t, b }: StageProps) {
   ]
   return (
     <>
-      <Heads t={t} until={b.find} list={[[b.how, "自己的应用有没有问题？"], [b.bare, "先只放必要的内容问一次"], [b.grow, "一档一档加长，每档多问几次"], [b.same, "要用的内容不变，只变其余"], [b.luck, "只问一次，对错可能碰巧"], [b.blame, "才好判断是不是多出来的引起的"], [b.task, "任务分开看"], [b.absent, "一次没看到下降，不等于没有"]]} />
+      <Heads t={t} until={b.find} list={[[b.how, "自己的应用有没有问题？"], [b.bare, "只放必要的内容，先多问几次"], [b.grow, "一档一档加长，每档多问几次"], [b.same, "要用的内容不变，只变其余"], [b.luck, "只问一次，对错可能碰巧"], [b.blame, "比较各档答对的比例"], [b.task, "任务分开看"], [b.absent, "一次没看到下降，不等于没有"]]} />
       {bars.map((bar, i) => (
         <React.Fragment key={bar.label}>
           <Log x={10 + i * 22} y={17} w={17} rows={bar.rows} mark={0} o={during(t, bar.at, z)} />

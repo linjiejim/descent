@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { PromptCachingLab } from "./PromptCachingLab"
-import { ORDERS, RUNS, costPerDay, runOf, sequenceOf, steadyOf } from "./prompt-caching-core"
+import { ORDERS, RUNS, costPerDay, manualFirst, recordedMessage, runOf, sequenceOf, steadyOf } from "./prompt-caching-core"
+import raw from "../../../public/data/context/prompt-caching.raw.json"
 
 describe("context/prompt-caching record", () => {
   it("hits from the second request only when the manual comes first", () => {
@@ -11,6 +12,14 @@ describe("context/prompt-caching record", () => {
       expect(hits, o.join()).toEqual(o[0] === "manual" ? [0, 640, 640, 640] : [0, 0, 0, 0])
     }
     expect([runOf("edit").cacheHit, runOf("same").cacheHit, runOf("mtq-1").input]).toEqual([0, 640, 831])
+  })
+  it("quotes the input range and reproduces the recorded messages including manual codes", () => {
+    expect(manualFirst).toEqual({ min: 828, max: 831, hit: 640 })
+    for (const o of ORDERS) {
+      sequenceOf(o).forEach((r, i) => {
+        expect(recordedMessage(o, i)).toBe(raw.calls.find((c) => c.id === r.id)!.request.messages[0].content)
+      })
+    }
   })
   it("costs less with the fixed part first", () => {
     expect(steadyOf(ORDERS[0]).share).toBeGreaterThan(0.7)

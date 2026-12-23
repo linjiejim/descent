@@ -1,6 +1,6 @@
 /*
- * context/context-rot: a made-up warehouse log at three lengths, five shuffles of each. The lines that matter are
- * the same at every length; only the number of other lines grows. The recording script sends them, the lab shows
+ * context/context-rot: a made-up warehouse log at three lengths, five generated logs per length. The lines that matter are
+ * the same at every length; distractors and target positions vary. The recording script sends them, the lab shows
  * excerpts and the recorded answers.
  */
 import { rng } from "../../engine/rng.ts"
@@ -46,7 +46,7 @@ export function logOf(size: Size, seed: number, task: Task) {
   const other = () =>
     r.next() < 0.5 ? NOTES[r.int(NOTES.length)] : `${PEOPLE[r.int(PEOPLE.length)]}${r.next() < 0.6 ? "借走" : "归还"}了 ${1 + r.int(8)} 个${THINGS[r.int(THINGS.length)]}。`
   const lines = Array.from({ length: n - needed.length }, other)
-  // one needed line in each of equal stretches of the log, so they are spread out in every shuffle
+  // one needed line in each of equal stretches of the log, so they are spread out in every log
   const stretch = Math.floor(lines.length / needed.length)
   for (let k = needed.length - 1; k >= 0; k--) lines.splice(k * stretch + r.int(stretch), 0, needed[k])
   return lines.map((l, i) => `${i + 1}. ${l}`).join("\n")

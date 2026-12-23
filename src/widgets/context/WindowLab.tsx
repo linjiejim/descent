@@ -2,7 +2,7 @@ import * as React from "react"
 import { Challenge, Lab, LabNote, SliderField, Source, formatCount, trace } from "@/lab"
 import { Button } from "jim-learn/kit/ui"
 import { cn } from "jim-learn/kit/lib"
-import { RUNS, SIZE, START, fit, runOf, type Pick, type Policy } from "./window-core"
+import { FULL_SUM, RUNS, SIZE, START, fit, runOf, type Pick, type Policy } from "./window-core"
 import { DOCS, HISTORY, QUESTION } from "./window-shop"
 
 export const LAB_TITLE = "拼一次请求"
@@ -11,7 +11,7 @@ export const GOAL_LIMIT = 700
 
 const DETAIL = (
   <>
-    模型 {RUNS.model}（DeepSeek 的 OpenAI 兼容接口），{RUNS.recordedAt} 录制，关掉思考模式，温度 0，每个请求发一次。每一块的 token 数是「问题加这一块」的输入减去「只有问题」的输入，两个数都是接口报的；合计是页面把各块相加，和整包实发的数差 {Math.abs(SIZE.system + SIZE.tools + SIZE.question + Object.values(SIZE.docs).reduce((a, b) => a + b, 0) + SIZE.rounds.reduce((a, b) => a + b, 0) - runOf("answer-full").input)} 个。上限是为实验设的小数字，不是这个模型的窗口。店铺、对话都是编的。原文在 public/data/context/window.raw.json。
+    模型 {RUNS.model}（DeepSeek 的 OpenAI 兼容接口），{RUNS.recordedAt} 录制，关掉思考模式，温度 0，每个请求发一次。每一块的 token 数是「问题加这一块」的输入减去「只有问题」的输入，两个数都是接口报的；合计是页面把各块相加，和整包实发的数差 {Math.abs(FULL_SUM - runOf("answer-full").input)} 个。上限是为实验设的小数字，不是这个模型的窗口。店铺、对话都是编的。原文在 public/data/context/window.raw.json。
   </>
 )
 
@@ -44,7 +44,7 @@ export function WindowLab() {
     { label: "资料", n: r.docs.reduce((s, d) => s + SIZE.docs[d], 0), color: trace.fourth },
     { label: "这次的问题", n: SIZE.question, color: trace.weights },
   ]
-  const total = r.sent + p.reserve
+  const total = r.estimated + p.reserve
   const span = Math.max(p.limit, total)
   const allergyKept = r.rounds.includes(0)
   const full = runOf("answer-full")
@@ -80,7 +80,7 @@ export function WindowLab() {
         <SliderField label="给回答预留" value={p.reserve} min={0} max={300} step={50} onChange={(v) => set({ reserve: Math.round(v) })} format={(v) => `${v} token`} />
       </div>
       <div className="flex flex-col gap-2 px-4 py-3" aria-live="polite">
-        <div className="relative h-6 overflow-hidden rounded-md border bg-sunken" role="img" aria-label={`输入 ${r.sent} token，预留 ${p.reserve}，上限 ${p.limit}`}>
+        <div className="relative h-6 overflow-hidden rounded-md border bg-sunken" role="img" aria-label={`预计输入 ${r.estimated} token，预留 ${p.reserve}，上限 ${p.limit}`}>
           <div className="flex h-full">
             {parts.map((x) => (
               <div key={x.label} style={{ width: `${(x.n / span) * 100}%`, background: x.color }} />
@@ -99,10 +99,10 @@ export function WindowLab() {
           <li>虚线框：预留 {p.reserve}</li>
         </ul>
         <p className="tabular text-small">
-          发出去的输入 {formatCount(r.sent)}，加预留共 {formatCount(total)}，上限 {formatCount(p.limit)} token。
+          预计输入 {formatCount(r.estimated)}，加预留共 {formatCount(total)}，上限 {formatCount(p.limit)} token。
         </p>
         {!r.ok ? (
-          <LabNote tone="bad">{p.policy === "error" ? `超出 ${total - p.limit} token，程序不发这次请求。` : `能丢的都丢完了，还超出 ${total - p.limit} token。`}</LabNote>
+          <LabNote tone="bad">{p.policy !== "error" && "能丢的都丢完了，还"}超出 {total - p.limit} token，程序不发送这次请求。</LabNote>
         ) : r.droppedRounds.length || r.droppedDocs.length ? (
           <LabNote tone="warn">
             装不下，程序丢掉了

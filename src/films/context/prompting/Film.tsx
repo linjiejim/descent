@@ -23,7 +23,7 @@ import timing from "./timing.json"
 const CHAPTERS = chaptersOf(script, timing)
 /** A message of the film's own, not one of the lab's. */
 export const MESSAGE = "订单 DD-40001 的杯盖缺了一角，想换。"
-export const OBJECT = ['order_id: "DD-40001"', 'category: "质量"', 'action: "换货"']
+export const OBJECT = JSON.stringify({ order_id: "DD-40001", category: "质量", action: "换货" }, null, 2).split("\n")
 export const LAB_MESSAGES = CASES.map((c) => c.message)
 
 function One({ t, b }: StageProps) {
@@ -50,7 +50,7 @@ function Two({ t, b }: StageProps) {
     <>
       <Heads t={t} until={b.ex} list={[[b.shape, "先说清要什么样子"], [b.prog, "人读得懂，程序不一定", BAD], [b.which, "程序该从哪个字开始取？", BAD], [b.fix, "写明固定格式和字段名"], [b.ask, "这是请求，要看这次回答"], [b.limit, "有的接口能在生成时限制格式"], [b.val, "格式对了，值仍要查", BAD]]} />
       <Box x={26} y={31} w={42} h={18} o={during(t, b.human - 0.3, z)} dashed title="一段话" lines={["订单是 DD-40001，", "杯盖缺角，想换一个。"]} color={t > b.prog ? BAD : MUTED} />
-      <Box x={74} y={31} w={42} h={18} o={during(t, b.fix, z)} title="固定格式" lines={OBJECT} mono size={2.2} color={HI} />
+      <Box x={74} y={30} w={42} h={23} o={during(t, b.fix, z)} title="程序能读的 JSON" lines={OBJECT} mono size={2.2} color={HI} />
       <Box x={26} y={46} w={30} h={6} o={during(t, b.prog, b.fix - 0.2)} lines={["程序：取哪个词？"]} color={BAD} />
       <Box x={74} y={46} w={36} h={6} o={during(t, b.field, z)} lines={[t > b.val ? "形状对 ≠ 内容对" : t > b.limit ? "结构化输出：接口限制格式" : "字段名写进提示"]} color={t > b.val ? BAD : HI} />
     </>

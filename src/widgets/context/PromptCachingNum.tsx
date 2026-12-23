@@ -1,11 +1,10 @@
 /* Numbers the prompt caching lesson quotes, rendered from the record. */
 import { formatCount } from "@/lab"
-import { ORDERS, runOf, steadyOf } from "./prompt-caching-core"
+import { ORDERS, manualFirst, runOf, sequenceOf } from "./prompt-caching-core"
 
 const VALUES = {
-  hit: runOf("mtq-1").cacheHit,
-  input: runOf("mtq-1").input,
-  timeFirst: steadyOf(ORDERS[2]).hit,
+  ...manualFirst,
+  timeFirst: sequenceOf(ORDERS[2])[1].cacheHit,
   edit: runOf("edit").cacheHit,
   same: runOf("same").cacheHit,
 }

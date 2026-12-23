@@ -1,4 +1,4 @@
-/* context/context-rot: 2 questions × 3 lengths × 5 shuffles, once each. */
+/* context/context-rot: 2 questions × 3 lengths × 5 randomly generated logs, once each. */
 import { record } from "./suite.ts"
 import { SEEDS, SIZES, SYSTEM, TASKS, idOf, messageOf } from "../../../src/widgets/context/context-rot-shop.ts"
 

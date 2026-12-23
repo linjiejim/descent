@@ -57,11 +57,11 @@ function Three({ t, b }: StageProps) {
   const z = b.pick - 0.6
   return (
     <>
-      <Heads t={t} until={b.pick} list={[[b.place, "放哪"], [b.top, "厂商建议：长资料在前，问题在后"], [b.test, "换模型要自己测"], [b.reason, "每一段都要说得出为什么在"], [b.size, "放多少"], [b.small, "尽量少、信息量高"], [b.pay, "多一段多一份钱，也可能分走注意"], [b.sum, "太长时：旧内容缩成摘要"], [b.lose, "摘要会丢细节，要检查", BAD]]} />
+      <Heads t={t} until={b.pick} list={[[b.place, "放哪"], [b.top, "厂商建议：长资料在前，问题在后"], [b.test, "换模型要自己测"], [b.reason, "每一段都要说得出为什么在"], [b.size, "放多少"], [b.small, "尽量少、信息量高"], [b.pay, "按量计费时，输入越多越贵"], [b.sum, "太长时：旧内容缩成摘要"], [b.lose, "摘要会丢细节，要检查", BAD]]} />
       <Box x={30} y={25} w={36} h={14} o={during(t, b.place, z)} title="长资料" lines={["放前面"]} color={t > b.top ? HI : MUTED} />
       <Box x={30} y={40} w={36} h={7} o={during(t, b.place, z)} lines={["问题放最后"]} color={t > b.end ? HI : MUTED} />
       <Box x={74} y={26} w={34} h={8} o={during(t, b.small, z)} lines={["够用、干净的一小份"]} color={OK} />
-      <Box x={74} y={37} w={34} h={8} o={during(t, b.pay, z)} lines={[t > b.attn ? "无关内容也占注意" : "每个 token 都计费"]} color={t > b.attn ? BAD : FG} />
+      <Box x={74} y={37} w={34} h={8} o={during(t, b.pay, z)} lines={[t > b.attn ? "无关内容可能分走注意" : "输入 token 也计费"]} color={t > b.attn ? BAD : FG} />
       <Box x={74} y={48} w={34} h={7} o={during(t, b.sum, z)} lines={["旧对话 → 摘要"]} />
     </>
   )

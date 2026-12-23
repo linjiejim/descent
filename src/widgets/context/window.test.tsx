@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { fireEvent, render } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { GOAL_LIMIT, WindowLab } from "./WindowLab"
 import { FULL_SUM, SIZE, START, fit, inputOf, runOf } from "./window-core"
 
@@ -14,14 +14,22 @@ describe("context/window record", () => {
   it("says what the page says about the replies", () => {
     expect(runOf("answer-full").text).not.toContain("花生酥")
     expect(runOf("answer-dropped").text).toContain("花生酥")
+    expect(runOf("answer-dropped").text.match(/花生酥|芝麻花生糖/g)).toHaveLength(1)
     expect(runOf("answer-cut").finish).toBe("length")
   })
   it("applies the overflow rule, and the goal can be met", () => {
     expect(fit(START).droppedRounds[0]).toBe(0)
-    expect(fit({ ...START, policy: "error" }).ok).toBe(false)
+    expect(fit({ ...START, policy: "error" })).toMatchObject({ ok: false, estimated: 881 })
+    expect(runOf("answer-full").input).toBe(879)
     const goal = { ...START, docs: ["menu"], rounds: [0], limit: GOAL_LIMIT }
     expect(fit(goal)).toMatchObject({ ok: true, rounds: [0] })
     expect(inputOf(goal) + goal.reserve).toBeLessThanOrEqual(GOAL_LIMIT)
+  })
+  it("labels an oversized unsent request as an estimate", () => {
+    const { container } = render(<WindowLab />)
+    fireEvent.click(screen.getByText("直接报错"))
+    expect(container.textContent).toContain("预计输入 881")
+    expect(container.textContent).toContain("超出 81 token，程序不发送这次请求")
   })
   it("has no broken readout at either end", () => {
     const { container } = render(<WindowLab />)

@@ -47,7 +47,7 @@ function One({ t, b }: StageProps) {
           [b.all, "这些合起来才是这次的输入"],
           [b.only, "没放进这次输入的，这次用不上", BAD],
           [b.store, "有的接口替你存对话，要用仍得放进输入"],
-          [b.screen, "界面上翻得到的，不一定都发了"],
+          [b.screen, "界面上翻得到的，模型未必看得到"],
         ]}
       />
       {BLOCKS.map((x, i) => {
@@ -58,7 +58,7 @@ function One({ t, b }: StageProps) {
           <Box key={x.key} x={50} y={y + (1 - during(t, at - 0.15, Infinity, 0.6)) * 2} w={56} h={5.6} o={o} color={t > b.all && t < b.only ? HI : x.color} lines={[x.key === "ask" ? QUESTION : `${x.label}　${x.n} token`]} size={2.4} />
         )
       })}
-      <Term x={11} y={32} word="系统提示" gloss="放在最前面的说明" size={3} o={during(t, b.sys, b.only - 0.4)} />
+      <Term x={11} y={32} word="系统提示" gloss="程序给模型的总说明" size={3} o={during(t, b.sys, b.only - 0.4)} />
       <Term x={89} y={32} word="工具定义" gloss="名字、说明、参数" size={3} o={during(t, b.tool, b.only - 0.4)} />
     </>
   )
@@ -81,7 +81,7 @@ function Two({ t, b }: StageProps) {
         until={b.play}
         list={[
           [b.cap, "这份输入不能无限长"],
-          [b.win, "上限叫上下文窗口"],
+          [b.win, "上下文窗口决定总长度上限"],
           [b.share, "占得多的，可能不是你打的话"],
           [b.out, "回答也算在窗口里"],
           [b.full, "塞得太满，回答没地方写", BAD],
@@ -92,7 +92,7 @@ function Two({ t, b }: StageProps) {
           [b.who, "丢哪一块，写程序的人定"],
           [b.early, "开头交代的事，在最早几轮里"],
           [b.risk, "丢掉的要紧话，这次看不到", BAD],
-          [b.check, "回答不对劲，先看发了什么"],
+          [b.check, "回答不对劲，先查模型实际收到什么"],
         ]}
       />
       <Svg>
@@ -108,7 +108,7 @@ function Two({ t, b }: StageProps) {
       <T x={LIMIT_X} y={17.5} size={2.6} o={o * during(t, b.win)}>
         窗口上限
       </T>
-      <Term x={33} y={45} word="上下文窗口" gloss="一次请求的长度上限" size={3.4} o={during(t, b.win, b.full - 0.4)} />
+      <Term x={33} y={45} word="上下文窗口" gloss="输入和回答的总上限" size={3.4} o={during(t, b.win, b.full - 0.4)} />
       <T x={66} y={45} size={2.8} color={MUTED} o={during(t, b.tk, b.full - 0.4)}>
         按 token 数，不按字数
       </T>

@@ -2,14 +2,14 @@ import * as React from "react"
 import { Lab, LabNote, Source, formatCount } from "@/lab"
 import { Button } from "jim-learn/kit/ui"
 import { cn } from "jim-learn/kit/lib"
-import { CONTROL, LEVELS, RUNS, TASKS, cell, firstWrong, type Level, type Task } from "./context-rot-core"
+import { CONTROL, LEVELS, RUNS, SEEDS, TASKS, cell, firstWrong, type Level, type Task } from "./context-rot-core"
 import { logOf } from "./context-rot-shop"
 
 export const LAB_TITLE = "盲猜：从哪一档开始答错"
 
 const DETAIL = (
   <>
-    模型 {RUNS.model}（DeepSeek 的 OpenAI 兼容接口），{RUNS.recordedAt} 录制，关掉思考模式，温度 0。两个问题 × 三种长度 × 5 种打乱，各发一次，共 {RUNS.totalCalls} 次模型调用；另有只放要用的行的对照 {CONTROL.totalCalls} 次，每个问题 1 次。表里的 token 数是接口报的输入数的平均。记录是按固定种子生成的，原文在 public/data/context/context-rot.raw.json 和 context-rot-control.raw.json。
+    模型 {RUNS.model}（DeepSeek 的 OpenAI 兼容接口），{RUNS.recordedAt} 录制，关掉思考模式，温度 0。两个问题 × 三种长度 × 每档 {SEEDS.length} 份随机生成的记录，各发一次，共 {RUNS.totalCalls} 次模型调用。每题要用的内容不变，干扰内容和目标行的位置都会变。另有只放要用的行的对照 {CONTROL.totalCalls} 次，每个问题 1 次。各档的 token 数是接口报的输入数的平均。记录是按固定种子生成的，原文在 public/data/context/context-rot.raw.json 和 context-rot-control.raw.json。
   </>
 )
 
@@ -43,15 +43,18 @@ export function ContextRotLab() {
                 </button>
               ))}
             </div>
+            <p className="text-caption text-muted-foreground tabular">
+              各档平均输入（token，约数）　{LEVELS.map((l) => `${l.label} ${formatCount(cell(t.id, l.id).tokens)}`).join("、")}。
+            </p>
+            <details>
+              <summary className="cursor-pointer text-caption text-muted-foreground">看「{t.label}」的第一份短记录原文</summary>
+              <pre className="max-h-48 overflow-auto rounded-md border px-2.5 py-1.5 text-caption whitespace-pre-wrap">{logOf("short", SEEDS[0], t.id)}</pre>
+            </details>
           </div>
         ))}
         <p className="text-caption text-muted-foreground tabular">
-          四档：{LEVELS.map((l) => `${l.label}（${l.lines}，约 ${formatCount(cell("sum", l.id).tokens)} token）`).join("、")}。
+          {LEVELS.map((l) => `${l.label}（${l.lines}）`).join("、")}。
         </p>
-        <details>
-          <summary className="cursor-pointer text-caption text-muted-foreground">看「短」这一档的记录原文</summary>
-          <pre className="max-h-48 overflow-auto rounded-md border px-2.5 py-1.5 text-caption whitespace-pre-wrap">{logOf("short", 1, "sum")}</pre>
-        </details>
         {!open ? (
           <div className="flex flex-wrap gap-2">
             <Button size="sm" disabled={!ready} onClick={() => setOpen(true)}>
