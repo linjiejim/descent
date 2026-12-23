@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { createElement } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { BenchmarksLab, NEXT_LABEL, REVEAL_LABEL, verdict } from "./BenchmarksLab"
-import { BUDGET, CASES, N, PROBE_LABEL, contaminated, model, probe, score, type ModelId } from "./benchmarks"
+import { BUDGET, CASES, EXAM, EXAMPLE, FRESH, N, PROBE_LABEL, contaminated, model, probe, score, type ModelId } from "./benchmarks"
 
 afterEach(cleanup)
 
@@ -12,6 +12,10 @@ const scores = (id: ModelId) => [score(id, "exam-plain"), score(id, "exam-reword
 describe("benchmarks numbers", () => {
   it("the scores in the facts file", () => {
     expect(N).toBe(100)
+    expect(FRESH).toHaveLength(N)
+    expect(EXAMPLE).toEqual({ q: "30+31=", reworded: "30加31得" })
+    expect([...EXAM, ...FRESH].flat().every((x) => Number.isInteger(x) && x >= 0 && x <= 99)).toBe(true)
+    expect([EXAM, FRESH].map((paper) => paper.filter(([a, b]) => Math.min(a, b) < 10).length)).toEqual([19, 20])
     expect(scores("top")).toEqual([97, 98, 96])
     expect(scores("big")).toEqual([89, 89, 89])
     expect(scores("mid")).toEqual([76, 73, 70])

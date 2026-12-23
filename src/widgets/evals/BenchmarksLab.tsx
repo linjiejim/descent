@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Button, Lab, LabControls, LabNote, LabStage, Segmented, Source, trace } from "@/lab"
-import { BUDGET, CARD_NAMES, CASES, N, PROBE_LABEL, contaminated, model, probe, score, type Case, type Probe } from "./benchmarks"
+import { BUDGET, CARD_NAMES, CASES, EXAMPLE, FRESH, N, PROBE_LABEL, contaminated, model, probe, score, type Case, type Probe } from "./benchmarks"
 
 /*
  * 「四张成绩单，一张掺了水」: four tiny addition models and their scores on one exam of a hundred questions. One of them
@@ -19,7 +19,7 @@ export function verdict(c: Case, accused: number | null): string {
   const id = c.cards[bad]
   const head = accused === null ? `掺水的是${CARD_NAMES[bad]}。` : accused === bad ? `指认对了：掺水的是${CARD_NAMES[bad]}。` : `掺水的是${CARD_NAMES[bad]}，不是${CARD_NAMES[accused]}。`
   const both = model(id).leak.includes("reworded")
-  return `${head}它训练时读过考题${both ? "的两种说法" : "原文"}。换说法 ${score(id, "exam-plain")} → ${score(id, "exam-reworded")} 分，换新题 ${score(id, "exam-plain")} → ${score(id, "fresh-plain")} 分。${both ? "两种说法都漏了，换说法查不出来。" : ""}`
+  return `${head}它训练时读过考题${both ? "的两种说法" : "原文"}。换说法 ${score(id, "exam-plain")} → ${score(id, "exam-reworded")} 分，换新题 ${score(id, "exam-plain")} → ${score(id, "fresh-plain")} 分。${both ? "两种说法都漏了，这一次换说法没查出来。" : ""}`
 }
 
 export function BenchmarksLab() {
@@ -44,7 +44,7 @@ export function BenchmarksLab() {
       title={LAB_TITLE}
       hint={`选一张成绩单，做一项取证。一共 ${BUDGET} 次，用完指认哪一张掺了水。`}
       onReset={() => reset(0)}
-      actions={<Source kind="precomputed" detail="六个很小的加法模型，各训一次（scripts/data/evals/benchmarks-train.py，种子固定）。考卷是 100 道两位数加法。换说法是把「23+58=」写成「23加58得」，每个模型训练时两种写法都见过别的题。成绩按每个模型自己的回答现数。" />}
+      actions={<Source kind="precomputed" detail={`六个很小的加法模型，各训一次（scripts/data/evals/benchmarks-train.py，种子固定）。每题是两个 0 到 99 的整数相加。原卷 ${N} 道，新卷 ${FRESH.length} 道。换说法是把「${EXAMPLE.q}」写成「${EXAMPLE.reworded}」，每个模型训练时两种写法都见过别的题。成绩按每个模型自己的回答现数。`} />}
     >
       <LabStage>
         <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 @lg:grid-cols-4">

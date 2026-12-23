@@ -1,7 +1,7 @@
 import * as React from "react"
 import { trace } from "@/lab/colors"
 import { LAB_TITLE } from "@/widgets/evals/BenchmarksLab"
-import { EXAM, FRESH, N } from "@/widgets/evals/benchmarks"
+import { EXAMPLE, FRESH, N } from "@/widgets/evals/benchmarks"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, enter, lerp, type LessonFilmDef, type StageProps } from "../../kit"
 import { Box, Closing, FG, Line, MUTED, during, fade, move } from "../parts"
@@ -22,9 +22,8 @@ import timing from "./timing.json"
 const CHAPTERS = chaptersOf(script, timing)
 const DATA = trace.data
 const BAD = trace.error
-const Q = EXAM[0]
 const Q2 = FRESH[0]
-export const FILM_NUMBERS = { n: N, q: `${Q[0]}+${Q[1]}=`, reworded: `${Q[0]}加${Q[1]}得`, fresh: `${Q2[0]}+${Q2[1]}=` }
+export const FILM_NUMBERS = { n: N, ...EXAMPLE, fresh: `${Q2[0]}+${Q2[1]}=` }
 
 /** A page of questions: rows of lines, ticked from the top as `ticks` goes up. */
 function Paper({ x, y, o, ticks = 0, label }: { x: number; y: number; o: number; ticks?: number; label?: string }) {
@@ -100,11 +99,11 @@ function Two({ t, b, still }: StageProps) {
         {FILM_NUMBERS.q}
       </T>
       <T x={50} y={47} size={3} weight={500} o={during(t, b.memo, b.term - 0.2) * out}>
-        考场上见过原题，靠记住就能答
+        记住了原题，分数可能虚高
       </T>
       <Term x={25} y={48} word="污染" o={enter(t, b.term, 0.3) * early} color={BAD} />
       <T x={50} y={12} size={3} color={FG} o={gsm * out}>
-        GSM1k 论文（2024）：照 GSM8k 另出新题
+        GSM1k 论文（2024）：照 GSM8k 另出 1205 题
       </T>
       {[
         { y: 24, label: "原卷 GSM8k", w: 50, at: b.paper, c: MUTED },
@@ -195,7 +194,7 @@ function Four({ t, b }: StageProps) {
           })}
         </g>
       </Svg>
-      <Term x={50} y={50} word="饱和" gloss="挤在顶上，分不出高下" size={3.4} o={enter(t, b.term2, 0.3) * out * (1 - chase)} />
+      <Term x={50} y={50} word="饱和" gloss="接近满分，分差难和抽题误差区分" size={3.4} o={enter(t, b.term2, 0.3) * out * (1 - chase)} />
       <T x={50} y={11} size={3} weight={500} o={enter(t, b.goal, 0.3) * out}>
         榜单成了目标（示意）
       </T>

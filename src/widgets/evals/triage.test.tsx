@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { createElement } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { TriageLab, ALL_LABEL, triageNote } from "./TriageLab"
-import { CALLS, FAILURES, SIZE, STARTERS, WRONG_CATEGORY, caught, differ, output, passes, score } from "./triage"
+import { CALLS, FAILURES, RULE_LABEL, SIZE, STARTERS, WRONG_CATEGORY, caught, differ, output, passes, score } from "./triage"
 import { MESSAGES } from "./triage-set"
 
 afterEach(cleanup)
@@ -18,6 +18,11 @@ describe("the recorded replies", () => {
   })
   it("the starters do not tell the prompts apart under the lenient rule", () => {
     expect(STARTERS).toHaveLength(SIZE)
+    expect([score("v1", STARTERS, "first"), score("v2", STARTERS, "first")]).toEqual([10, 10])
+    expect([score("v1", STARTERS, "exact"), score("v2", STARTERS, "exact")]).toEqual([7, 10])
+    expect(differ(STARTERS, "exact")).toEqual(["p1", "p2", "p6"])
+    expect(passes("exact", " 物流\n", "物流")).toBe(true)
+    expect(passes("exact", "分类：物流", "物流")).toBe(false)
     expect([score("v1", STARTERS, "contains"), score("v2", STARTERS, "contains")]).toEqual([10, 10])
     expect(triageNote(STARTERS, "contains")).toContain("分不出")
     expect(differ(STARTERS, "exact").length).toBeGreaterThan(0)
@@ -32,6 +37,12 @@ describe("the recorded replies", () => {
 })
 
 describe("the experiment", () => {
+  it("changing the rule alone separates the starters", () => {
+    const { container } = render(createElement(TriageLab))
+    fireEvent.click(screen.getByText(RULE_LABEL.exact))
+    expect(container.textContent).toContain("7 / 10")
+    expect(container.textContent).toContain("多过 3 条")
+  })
   it("shows the full-pool scores on request", () => {
     const { container } = render(createElement(TriageLab))
     fireEvent.click(screen.getByText(ALL_LABEL))

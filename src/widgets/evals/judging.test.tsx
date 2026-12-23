@@ -12,9 +12,16 @@ describe("the recorded judge", () => {
   it("54 calls, six questions, all replies well formed", () => {
     expect(CALLS).toBe(54)
     expect(QUESTIONS).toHaveLength(6)
-    expect(judgeReplies()).toEqual({ total: 36, one: 27, two: 9, tie: 0 })
+    expect(judgeReplies()).toEqual({ total: 36, one: 29, two: 7, tie: 0 })
+  })
+  it("the rewrite added an explanation", () => {
+    const sky = QUESTIONS.find((q) => q.id === "sky")!
+    expect(sky.b).not.toContain("牛奶中的微粒")
+    expect(sky.long).toContain("牛奶中的微粒")
   })
   it("the tallies", () => {
+    const pairs = (["ab", "al", "bl"] as const).map(judgeTally)
+    expect(pairs.reduce((sum, p) => sum + p.same + 2 * p.first, 0)).toBe(judgeReplies().one)
     expect(judgeTally("ab")).toEqual({ same: 3, first: 3, second: 0, mixed: 0 })
     expect(judgeTally("al")).toEqual({ same: 4, first: 2, second: 0, mixed: 0 })
     expect(judgeTally("bl")).toEqual({ same: 0, first: 6, second: 0, mixed: 0 })
@@ -37,6 +44,12 @@ describe("the reader's rounds", () => {
       expect(r[5].q).not.toBe(r[6].q)
     }
   })
+  it("two ties count as agreement without picking either answer", () => {
+    expect(readerTally(rounds(0), Array<Slot>(12).fill(0))).toEqual({ same: 6, first: 0, second: 0, mixed: 0, saidFirst: 0, saidSecond: 0, ties: 12 })
+    const { container } = render(createElement(JudgeBlindLab))
+    for (let i = 0; i < 12; i++) fireEvent.click(screen.getByText(PICK[0]))
+    expect(container.textContent).toContain("两次判定一致（含两次都判平）")
+  })
   it("a reader who always takes the first gets six first-first", () => {
     const picks = Array<Slot>(12).fill(1)
     expect(readerTally(rounds(0), picks)).toMatchObject({ first: 6, same: 0 })
@@ -46,6 +59,8 @@ describe("the reader's rounds", () => {
     const { container } = render(createElement(JudgeBlindLab))
     for (let i = 0; i < 12; i++) fireEvent.click(screen.getByText(PICK[1]))
     expect(container.textContent).toContain("6 / 6")
+    expect(coinFirstTwice(6)).toBeCloseTo(1 / 4096, 12)
+    expect(container.textContent).toContain("小于 1%")
     expect(container.textContent).not.toMatch(/NaN|undefined/)
     cleanup()
     const again = render(createElement(JudgeBlindLab))

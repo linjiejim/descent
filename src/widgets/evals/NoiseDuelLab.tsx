@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Button, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Source, trace, useWidth } from "@/lab"
 import { pct0 } from "./noise-format"
-import { N_GAME, ROUNDS, binomialPmf, guessAtLeast, round, ruleRight, ruleScore, type Round } from "./noise"
+import { DISC, P_STRONG, P_WEAK, N_GAME, ROUNDS, binomialPmf, guessAtLeast, round, ruleRight, ruleScore, type Round } from "./noise"
 
 /*
  * 「谁更强，连判 20 局」: two models, one of them 1 percentage point stronger, sit the same 100 questions; the reader sees
@@ -57,7 +57,7 @@ function Spread({ mine }: { mine: number }) {
   const h = (v: number) => (v / peak) * (H - top - bottom)
   return (
     <div ref={ref}>
-      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block h-auto w-full" role="img" aria-label={`很多个 20 局里判对几局的分布。挑分高的平均判对 ${(ROUNDS * ruleRight(N_GAME)).toFixed(1)} 局，抛硬币 10 局；你这一局判对 ${mine} 局`}>
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block h-auto w-full" role="img" aria-label={`很多个 20 局里判对几局的分布。挑分高的平均判对 ${(ROUNDS * ruleRight(N_GAME)).toFixed(1)} 局，抛硬币 ${ROUNDS / 2} 局；你这一局判对 ${mine} 局`}>
         {rule.map((v, k) => (
           <g key={k}>
             <rect x={L + k * step + step * 0.12} y={H - bottom - h(coin[k])} width={step * 0.36} height={h(coin[k])} fill="var(--muted-foreground)" opacity={0.45} />
@@ -96,7 +96,7 @@ export function NoiseDuelLab() {
   }
   const skip = () => {
     setAuto(ROUNDS - picks.length)
-    setPicks(all.map((r, i) => picks[i] ?? r.rule ?? 0))
+    setPicks(all.map((r, i) => picks[i] ?? r.autoPick))
   }
   return (
     <Lab
@@ -106,7 +106,7 @@ export function NoiseDuelLab() {
       actions={
         <Source
           kind="live"
-          detail="设定出来的模拟：两个模型在一个很大的题库上真实正确率是 71% 和 70%，每局让两个模型答同一批 100 道题，有 7% 的题只有一个答对。哪个叫甲、哪个叫乙，每局随机。分数按带种子的伪随机数在你的浏览器里当场抽，「很多局」的分布按二项分布当场精确算。"
+          detail={`设定出来的模拟：两个模型在一个很大的题库上真实正确率是 ${pct0(P_STRONG)} 和 ${pct0(P_WEAK)}，题库里有 ${pct0(DISC)} 的题只有一个答对。每局独立随机抽 ${N_GAME} 道给两个模型同答。哪个叫甲、哪个叫乙，每局随机。分数按带种子的伪随机数在你的浏览器里当场抽，「很多局」的分布按二项分布当场精确算。`}
         />
       }
     >
@@ -161,15 +161,15 @@ export function NoiseDuelLab() {
       </LabControls>
       {done && (
         <LabReadouts>
-          <Readout label="这一局判对" value={`${right} / ${ROUNDS}`} color={trace.third} sub={auto ? `其中 ${auto} 局是自动按分高填的` : "你自己判的"} />
-          <Readout label="同样 20 局，挑分高的" value={`${ruleScore(all)} / ${ROUNDS}`} color={trace.data} sub="同分算半局" />
+          <Readout label="这一局判对" value={`${right} / ${ROUNDS}`} color={trace.third} sub={auto ? `其中 ${auto} 局是自动按分高填的，同分随机选一个` : "你自己判的"} />
+          <Readout label="同样 20 局，挑分高的" value={`${ruleScore(all)} / ${ROUNDS}`} color={trace.data} sub="同分按平均算半局，可能和随机补答不同" />
           <Readout label="挑分高的，长远看每局判对" value={pct0(p)} color={trace.data} sub="按这个设定精确算" />
-          <Readout label="全靠抛硬币也能判对这么多" value={pct0(guessAtLeast(right))} sub={`20 局里判对 ${right} 局以上的机会`} />
+          <Readout label="只抛硬币，至少判对这么多的概率" value={pct0(guessAtLeast(right))} sub={`20 局里判对 ${right} 局以上的机会`} />
         </LabReadouts>
       )}
       <LabNote>
         {done
-          ? `这一局你判对 ${right} 局。挑分高的在很多局里平均判对 ${(ROUNDS * p).toFixed(1)} 局，抛硬币平均 10 局，两座柱子大片重叠：单凭这 20 局，看不出谁判得好。`
+          ? `这一局你判对 ${right} 局。挑分高的在很多局里平均判对 ${(ROUNDS * p).toFixed(1)} 局，抛硬币平均 ${ROUNDS / 2} 局。只看 20 局通常很难分出高下，可以换几套题再比。`
           : "两个分数摆在眼前，实力只差 1 分。"}
       </LabNote>
     </Lab>

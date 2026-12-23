@@ -10,6 +10,7 @@ const all = script.lines.map((l) => `${l.text}${"caption" in l ? l.caption : ""}
 describe("基准怎么坏掉 film", () => {
   it("the fresh question is not on the exam", () => {
     expect(EXAM.some(([a, b]) => a === FRESH[0][0] && b === FRESH[0][1])).toBe(false)
+    expect(script.lines.find((l) => l.id === "gsm")?.caption).toContain("1205 道")
     expect(FILM_NUMBERS.q).not.toBe(FILM_NUMBERS.fresh)
   })
   it("names the experiment as the page does and keeps the prediction's answer off", () => {

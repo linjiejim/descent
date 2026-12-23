@@ -22,6 +22,10 @@ export function triageNote(ids: readonly string[], rule: Rule): string {
   return `这套评测里第二版比第一版多过 ${b - a} 条。`
 }
 
+export function StarterScores() {
+  return <span className="tabular">{score("v1", STARTERS, "exact")} 比 {score("v2", STARTERS, "exact")}</span>
+}
+
 export function TriageLab() {
   const [ids, setIds] = React.useState<string[]>(STARTERS)
   const [rule, setRule] = React.useState<Rule>("contains")
@@ -38,7 +42,7 @@ export function TriageLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="取消几条，换上更刁钻的留言，再选判分规则。盯住两版的分差和抓到的错法。"
+      hint="先只换判分规则，看两版分差。再换几条留言，看还能抓到哪些错法。"
       onReset={reset}
       actions={<Source kind="recorded" detail={`应用、留言、类别和标准答案都是为本课编的。两版提示的回复由模型 ${MODEL} 生成，温度 0，录制于 ${RECORDED}，一共 ${CALLS} 次调用。分数按这些回复现算。`} />}
     >
@@ -114,8 +118,8 @@ export function TriageLab() {
         </div>
       </LabControls>
       <LabReadouts>
-        <Readout label="第一版" value={`${score("v1", ids, rule)} / ${ids.length}`} color={trace.third} sub={full ? `全部 30 条：${score("v1", every, "exact")}（按程序的读法）` : "按你的规则"} />
-        <Readout label="第二版" value={`${score("v2", ids, rule)} / ${ids.length}`} color={trace.data} sub={full ? `全部 30 条：${score("v2", every, "exact")}（按程序的读法）` : "按你的规则"} />
+        <Readout label="第一版" value={`${score("v1", ids, rule)} / ${ids.length}`} color={trace.third} sub={full ? `全部 ${every.length} 条：${score("v1", every, "exact")}（按程序的读法）` : "按你的规则"} />
+        <Readout label="第二版" value={`${score("v2", ids, rule)} / ${ids.length}`} color={trace.data} sub={full ? `全部 ${every.length} 条：${score("v2", every, "exact")}（按程序的读法）` : "按你的规则"} />
         <Readout label="抓到的错法" value={`${got.length} / ${FAILURES.length}`} sub={got.length ? got.map((f) => f.label).join("；") : "一种也没抓到"} />
       </LabReadouts>
       <LabNote tone={score("v1", ids, rule) === score("v2", ids, rule) ? "warn" : "neutral"}>{triageNote(ids, rule)}</LabNote>
@@ -124,8 +128,8 @@ export function TriageLab() {
           id="evals/your-evals:catch"
           onRestart={reset}
           goals={[
-            { id: "rule", text: "判分规则和程序的读法一致：回复要和类别名一字不差", met: rule === "exact" && ids.length === SIZE, status: `现在：${RULE_LABEL[rule]}`, hint: "程序拿到多带了字的回复，会认不出类别。" },
-            { id: "all", text: "十条里抓到第一版的全部 4 种错法", met: ids.length === SIZE && got.length === FAILURES.length, status: `抓到 ${got.length} 种`, hint: "试试改地址、只问规则、留言里带指令的那几条。" },
+            { id: "rule", text: `判分规则和程序的读法一致：${RULE_LABEL.exact}`, met: rule === "exact" && ids.length === SIZE, status: `现在：${RULE_LABEL[rule]}`, hint: "程序拿到多带了字的回复，会认不出类别。" },
+            { id: "all", text: `十条里抓到第一版的全部 ${FAILURES.length} 种错法`, met: ids.length === SIZE && got.length === FAILURES.length, status: `抓到 ${got.length} 种`, hint: "试试改地址、只问规则、留言里带指令的那几条。" },
           ]}
         />
       </div>

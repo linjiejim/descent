@@ -542,7 +542,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end evals/noise ----
   // ---- 6.2 评测（evals）· benchmarks ----
   { term: "基准", en: "Benchmark", text: "一套固定的题和判分办法，用来比模型。分数只说明模型在这套题上的表现。", lesson: "evals/benchmarks" },
-  { term: "基准饱和", en: "Benchmark saturation", text: "模型的分数都挤在满分附近，这套题分不出高下了。", lesson: "evals/benchmarks" },
+  { term: "基准饱和", en: "Benchmark saturation", text: "模型分数挤在满分附近，题目很难再分出高下。单看分数高低还不能断定饱和。", lesson: "evals/benchmarks" },
   // ---- end evals/benchmarks ----
   // ---- 6.2 评测（evals）· judging ----
   { term: "成对比较", en: "Pairwise comparison", text: "给评审两个回答，只问哪个更好。比给单个回答打分容易，许多次胜负可以拟合成排名。", lesson: "evals/judging" },

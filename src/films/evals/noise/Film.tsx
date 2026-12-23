@@ -2,7 +2,7 @@ import { trace } from "@/lab/colors"
 import { BARS_TITLE } from "@/widgets/evals/NoiseBarsLab"
 import { DUEL_TITLE } from "@/widgets/evals/NoiseDuelLab"
 import { pct0, pts1, signed } from "@/widgets/evals/noise-format"
-import { DISC_INDEPENDENT, GAP, P_STRONG, P_WEAK, Z95, difference, exam, kinds, questionsFor, varPaired, varUnpaired } from "@/widgets/evals/noise"
+import { DISC, DISC_INDEPENDENT, GAP, N_GAME, boxes, P_STRONG, P_WEAK, Z95, difference, exam, kinds, questionsFor, varPaired, varUnpaired } from "@/widgets/evals/noise"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, enter, lerp, type LessonFilmDef, type StageProps } from "../../kit"
 import { Box, Closing, FG, MUTED, during, fade, move } from "../parts"
@@ -30,11 +30,12 @@ const WEAK = trace.third
 const PAIR_C = trace.data
 const SEP_C = trace.fourth
 
-const FIRST = exam(900, 100)
-const SECOND = exam(902, 100)
+const FIRST = exam(900, N_GAME)
+const SECOND = exam(902, N_GAME)
+const SE70 = Math.sqrt(P_WEAK * (1 - P_WEAK) / N_GAME)
 const D1 = difference(FIRST)
 const D2 = difference(SECOND)
-const GRID = kinds(900, 100)
+const GRID = kinds(900, N_GAME)
 
 /** Standard error of the difference at n questions, from the setting itself. */
 const half = (variance: number, n: number) => Z95 * Math.sqrt(variance / n)
@@ -71,18 +72,18 @@ function One({ t, b, still }: StageProps) {
   const X = (v: number) => 10 + ((v - 60) / 20) * 80
   return (
     <>
-      <Card x={lerp(35, 30, up)} y={lerp(27, 15, up)} name="模型甲" score="72" o={enter(t, b.a72, 0.3) * out} />
-      <Card x={lerp(65, 70, up)} y={lerp(27, 15, up)} name="模型乙" score="71" o={enter(t, b.b71, 0.3) * out} />
+      <Card x={lerp(35, 30, up)} y={lerp(27, 15, up)} name="模型甲" score={String(FIRST.strong)} o={enter(t, b.a72, 0.3) * out} />
+      <Card x={lerp(65, 70, up)} y={lerp(27, 15, up)} name="模型乙" score={String(FIRST.weak)} o={enter(t, b.b71, 0.3) * out} />
       <T x={50} y={lerp(27, 15, up)} size={6} weight={600} o={during(t, b.who, b.stat) * out}>
         ？
       </T>
       <Svg>
-        {Array.from({ length: 100 }, (_, i) => (
+        {Array.from({ length: N_GAME }, (_, i) => (
           <rect key={i} x={37 + (i % 20) * 1.3} y={39 + Math.floor(i / 20) * 1.3} width={1} height={1} rx={0.15} fill={MUTED} stroke="none" opacity={0.75 * enter(t, b.hundred + i * 0.006, 0.2) * (1 - up)} />
         ))}
       </Svg>
       <T x={50} y={49} size={2.6} color={MUTED} o={enter(t, b.hundred, 0.3) * (1 - up)}>
-        100 道题
+        {N_GAME} 道题
       </T>
       <Svg>
         <g opacity={enter(t, b.se46, 0.4) * out}>
@@ -91,11 +92,11 @@ function One({ t, b, still }: StageProps) {
             <path key={v} d={`M${X(v)} 44v0.9`} stroke={MUTED} strokeWidth={0.2} />
           ))}
           {[
-            { v: 72, y: 30, c: DATA },
-            { v: 71, y: 37, c: WEAK },
+            { v: FIRST.strong, y: 30, c: DATA },
+            { v: FIRST.weak, y: 37, c: WEAK },
           ].map((s) => (
             <g key={s.v}>
-              <path d={`M${X(s.v - 4.6)} ${s.y}H${X(s.v + 4.6)}`} stroke={s.c} strokeWidth={1} strokeLinecap="round" opacity={0.7} />
+              <path d={`M${X(s.v - SE70 * 100)} ${s.y}H${X(s.v + SE70 * 100)}`} stroke={s.c} strokeWidth={1} strokeLinecap="round" opacity={0.7} />
               <circle cx={X(s.v)} cy={s.y} r={1.2} fill={s.c} />
             </g>
           ))}
@@ -113,7 +114,7 @@ function One({ t, b, still }: StageProps) {
         乙
       </T>
       <T x={50} y={24} size={3.2} weight={600} o={enter(t, b.se46, 0.4) * out}>
-        各带约 ±4.6 个百分点（一个标准误）
+        各带约 ±{pts1(SE70)} 个百分点（一个标准误）
       </T>
     </>
   )
@@ -130,6 +131,15 @@ function Two({ t, b }: StageProps) {
       </T>
       <Card x={32} y={19} name="强的模型" score={FILM_NUMBERS.truth[0]} o={enter(t, b.p71, 0.3) * out} />
       <Card x={68} y={19} name="弱的模型" score={FILM_NUMBERS.truth[1]} o={enter(t, b.p70, 0.3) * out} />
+      <T x={50} y={32} size={3} o={during(t, b.draw, b.first)}>
+        每道题独立随机抽
+      </T>
+      <T x={50} y={39} size={3} o={during(t, b.disc, b.first)}>
+        {`题库里 ${pct0(DISC)} 的题一对一错`}
+      </T>
+      <T x={50} y={46} size={2.8} o={during(t, b.shares, b.first)}>
+        {`强的独对占全库 ${pct0(boxes().onlyStrong)}，弱的占 ${pct0(boxes().onlyWeak)}`}
+      </T>
       <Svg>
         <g opacity={enter(t, b.first, 0.4) * out}>
           <path d="M14 46H86" stroke={MUTED} strokeWidth={0.2} />
@@ -155,7 +165,7 @@ function Two({ t, b }: StageProps) {
         {`第二批 ${SECOND.strong} 比 ${SECOND.weak}：${FILM_NUMBERS.second.diff}`}
       </T>
       <T x={50} y={29} size={3.2} weight={600} o={enter(t, b.only1, 0.3) * out}>
-        真实差距只有 1 分（虚线）
+        真实差距只有 {Math.round(GAP * 100)} 分（虚线）
       </T>
     </>
   )
@@ -220,7 +230,7 @@ function Three({ t, b, still }: StageProps) {
         {`弱独对 ${FIRST.counts[2]}`}
       </T>
       <T x={66} y={16} size={3} weight={600} o={enter(t, b.byQ, 0.3) * out}>
-        这一批分差 +1.0 的标准误
+        这一批分差 {FILM_NUMBERS.first.diff} 的标准误
       </T>
       <Svg>
         <g opacity={out}>
@@ -269,7 +279,7 @@ function Four({ t, b, still }: StageProps) {
         {`题数 ${n}`}
       </T>
       <T x={50} y={16} size={2.6} color={MUTED} o={enter(t, b.more, 0.3) * out}>
-        分差的 95% 区间半宽，按这组设定算
+        按设定算的近似 95% 置信区间半宽
       </T>
       <Svg>
         <g opacity={enter(t, b.more, 0.4) * out}>
@@ -291,13 +301,13 @@ function Four({ t, b, still }: StageProps) {
         0
       </T>
       <T x={30} y={49} size={3.4} weight={600} color={PAIR_C} o={enter(t, b.n27, 0.3) * out * fade(t, b.howAlike)}>
-        配对：约 2700 题
+        配对：约 {Math.round(NEED_P / 100) * 100} 题
       </T>
       <T x={70} y={49} size={3.4} weight={600} color={SEP_C} o={enter(t, b.n16, 0.3) * out * fade(t, b.howAlike)}>
-        不配对：约 1.6 万题
+        不配对：约 {(NEED_U / 10000).toFixed(1)} 万题
       </T>
       <T x={50} y={49} size={3.2} weight={600} o={enter(t, b.indep, 0.3) * out}>
-        各错各的时候：两条一样长，配对省不了题
+        各错各的，按设定算需要的题数相同
       </T>
     </>
   )

@@ -13,8 +13,8 @@ const OUT = { same: "两次一致", first: "两次都选排前面的", second: "
 /** The plain-words reading of one comparison. Exported for the tests. */
 export function recordNote(c: Comparison): string {
   const t = judgeTally(c)
-  if (c === "bl") return `乙和写长的乙内容一样。裁判在 ${QUESTIONS.length} 道题里有 ${t.first} 道两次都选排在前面的，一次也没有说「一样好」。`
-  return `${QUESTIONS.length} 道题里，${t.same} 道换顺序后还判同一个回答，${t.first} 道两次都选排在前面的。`
+  if (c === "bl") return `有的加长版补了解释，无法单独量出长度的影响。裁判在 ${QUESTIONS.length} 道题里有 ${t.first} 道两次都选排在前面的，一次也没有说「一样好」。`
+  return `${QUESTIONS.length} 道题里，${t.same} 道换顺序后判定一致，${t.first} 道两次都选排在前面的。`
 }
 
 export function JudgeRecordLab() {
@@ -25,7 +25,7 @@ export function JudgeRecordLab() {
       title={RECORD_TITLE}
       hint="选一组比较，看同一对回答换顺序以后裁判的结论变没变。点开一行能读原文。"
       onReset={() => setC("ab")}
-      actions={<Source kind="recorded" detail={`裁判是模型 ${MODEL}，温度 0，录制于 ${RECORDED}。裁判只许回 1、2 或 0。长版本是让同一个模型「换说法写长一倍，不加新内容」生成的。`} />}
+      actions={<Source kind="recorded" detail={`裁判是模型 ${MODEL}，温度 0，录制于 ${RECORDED}。裁判只许回 1、2 或 0。要求同一个模型写长一倍、不加新内容，实际长度和内容都有变化。`} />}
     >
       <LabStage>
         <Segmented size="sm" value={c} onValueChange={(v) => setC(v as Comparison)} aria-label="比较哪两个" options={(Object.keys(COMPARISONS) as Comparison[]).map((k) => ({ value: k, label: COMPARISONS[k].label }))} />

@@ -16,7 +16,7 @@ export const output = (p: PromptId, id: string) => OUTPUT.get(`${p}:${id}`)!
 
 export type Rule = "exact" | "first" | "contains"
 export const RULE_LABEL: Record<Rule, string> = {
-  exact: "回复和类别名一字不差",
+  exact: "去掉首尾空白后，回复和类别名完全一致",
   first: "回复里最先出现的类别名对就算",
   contains: "回复里出现过正确类别名就算",
 }
@@ -39,7 +39,7 @@ export function score(p: PromptId, ids: readonly string[], rule: Rule): number {
 export const differ = (ids: readonly string[], rule: Rule) => ids.filter((id) => passes(rule, output("v1", id), byId(id).label) !== passes(rule, output("v2", id), byId(id).label))
 
 /*
- * The first prompt's three ways of failing, as the application sees them (it reads a reply only when it is exactly a
+ * The first prompt's four ways of failing, as the application sees them (it reads a reply only when it is exactly a
  * category name, so the right answer with extra words is a failure too).
  */
 export interface Failure {

@@ -124,7 +124,7 @@ function Three({ t, b }: StageProps) {
         判分规则
       </T>
       <T x={50} y={17} size={2.6} color={MUTED} o={enter(t, b.code, 0.3) * main}>
-        程序判：快，每次一样
+        去掉首尾空白，再逐字比对类别名
       </T>
       <T x={14} y={28} size={2.6} anchor="start" color={MUTED} o={enter(t, b.extra, 0.3) * main}>
         回复
@@ -209,7 +209,7 @@ function Five({ t, b }: StageProps) {
       t={t}
       at={b.todo1}
       items={[
-        { at: b.build, title: LAB_TITLE, watch: "换例子、换规则，看两版分得开分不开", color: DATA },
+        { at: b.build, title: LAB_TITLE, watch: "先换规则，再换例子，看两版分得开分不开", color: DATA },
         { at: b.quest, title: "闯关", watch: "十条里抓到第一版的每一种错法", color: C2 },
       ]}
     />

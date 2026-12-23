@@ -13,6 +13,8 @@ const MODELS = Object.fromEntries(runs.models.map((m) => [m.id, m])) as unknown 
 export const EXAM = runs.exam as [number, number][]
 export const FRESH = runs.fresh as [number, number][]
 export const N = EXAM.length
+const [a, b] = EXAM[0]
+export const EXAMPLE = { q: `${a}+${b}=`, reworded: `${a}加${b}得` }
 
 export const model = (id: ModelId) => MODELS[id]
 export const contaminated = (id: ModelId) => model(id).leak.length > 0

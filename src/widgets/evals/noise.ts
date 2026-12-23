@@ -78,13 +78,30 @@ export interface Diff {
   /** standard error from the per-question differences (+1, −1, 0) */
   sePaired: number
 }
+function pairedSE(n: number, disagreements: number, diff: number) {
+  return Math.sqrt(Math.max(0, disagreements / n - diff * diff) / n)
+}
+
+/** Enumerate small samples by disagreement count, then by the stronger model's wins. */
+export function smallSampleCoverage(n: number, disc: number) {
+  const share = boxes(disc).onlyStrong / disc
+  let coverage = 0
+  binomialPmf(n, disc).forEach((pm, m) => {
+    binomialPmf(m, share).forEach((pk, k) => {
+      const diff = (2 * k - m) / n
+      if (Math.abs(diff - GAP) <= Z95 * pairedSE(n, m, diff)) coverage += pm * pk
+    })
+  })
+  return coverage
+}
+
 export function difference(e: Exam): Diff {
   const { n, strong, weak, counts } = e
   const a = strong / n
   const b = weak / n
   const diff = a - b
   const seUnpaired = Math.sqrt((a * (1 - a) + b * (1 - b)) / n)
-  const sePaired = Math.sqrt(Math.max(0, (counts[1] + counts[2]) / n - diff * diff) / n)
+  const sePaired = pairedSE(n, counts[1] + counts[2], diff)
   return { diff, seUnpaired, sePaired }
 }
 
@@ -151,13 +168,15 @@ export interface Round {
   scores: [number, number]
   /** what the rule names: the label with the higher score, or null on a tie */
   rule: 0 | 1 | null
+  autoPick: 0 | 1
 }
 export function round(game: number, i: number): Round {
   const r = rng(31000 + game * 997 + i)
   const strongAt = (r.next() < 0.5 ? 0 : 1) as 0 | 1
   const e = exam(52000 + game * 991 + i, N_GAME)
   const scores: [number, number] = strongAt === 0 ? [e.strong, e.weak] : [e.weak, e.strong]
-  return { exam: e, strongAt, scores, rule: scores[0] === scores[1] ? null : scores[0] > scores[1] ? 0 : 1 }
+  const rule = scores[0] === scores[1] ? null : scores[0] > scores[1] ? 0 : 1
+  return { exam: e, strongAt, scores, rule, autoPick: rule ?? (r.next() < 0.5 ? 0 : 1) }
 }
 /** Rounds the rule gets on these rounds; a tie counts half. */
 export const ruleScore = (rounds: Round[]) => rounds.reduce((s, x) => s + (x.rule === null ? 0.5 : x.rule === x.strongAt ? 1 : 0), 0)

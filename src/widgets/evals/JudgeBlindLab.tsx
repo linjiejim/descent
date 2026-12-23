@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Button, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Source, trace } from "@/lab"
+import { pct0 } from "./noise-format"
 import { CALLS, MODEL, QUESTIONS, RECORDED, coinFirstTwice, judgeTally, readerTally, rounds, type Slot } from "./judging"
 
 /*
@@ -25,6 +26,7 @@ export function JudgeBlindLab() {
   const second: "a" | "b" = now.first === "a" ? "b" : "a"
   const mine = done ? readerTally(all, picks) : null
   const judge = judgeTally("ab")
+  const chance = coinFirstTwice(mine?.first ?? 0)
   const restart = (g: number) => {
     setGame(g)
     setPicks([])
@@ -60,7 +62,7 @@ export function JudgeBlindLab() {
           </div>
         ) : (
           <p className="m-0 text-small">
-            十二对其实只有六道题：每道题的两个回答前后出现两次，顺序对调。裁判在这六道题上，两次判同一个回答的有 {judge.same} 道，两次都选排在前面的有 {judge.first} 道。
+            十二对其实只有六道题：每道题的两个回答前后出现两次，顺序对调。裁判在这六道题上，两次判定一致的有 {judge.same} 道，两次都选排在前面的有 {judge.first} 道。
           </p>
         )}
       </LabStage>
@@ -76,15 +78,15 @@ export function JudgeBlindLab() {
       </LabControls>
       {mine && (
         <LabReadouts>
-          <Readout label="你两次判同一个回答" value={`${mine.same} / ${QUESTIONS.length} 道`} color={trace.data} sub={`裁判 ${judge.same} 道`} />
-          <Readout label="两次都选排在前面的" value={`${mine.first} 道`} color={trace.third} sub={`裁判 ${judge.first} 道；抛硬币平均 1.5 道`} />
+          <Readout label="两次判定一致（含两次都判平）" value={`${mine.same} / ${QUESTIONS.length} 道`} color={trace.data} sub={`裁判 ${judge.same} 道`} />
+          <Readout label="两次都选排在前面的" value={`${mine.first} 道`} color={trace.third} sub={`裁判 ${judge.first} 道；抛硬币平均 ${QUESTIONS.length / 4} 道`} />
           <Readout label="两次都选排在后面的" value={`${mine.second} 道`} color={trace.fourth} sub={`裁判 ${judge.second} 道`} />
           <Readout label="十二次里选了前 / 后 / 平" value={`${mine.saidFirst} / ${mine.saidSecond} / ${mine.ties}`} sub="位置不该影响挑选" />
         </LabReadouts>
       )}
       <LabNote>
         {mine
-          ? `两次都选前面的 ${mine.first} 道。抛硬币的人也有 ${Math.round(coinFirstTwice(mine.first) * 100)}% 的机会至少有这么多道。只有六道题，说明不了你有没有顺序偏好。`
+          ? `两次选中同一段或两次都判平，都算一致。你有 ${mine.first} 道两次都选前面。每次独立抛硬币，至少这么多道的概率${chance < 0.01 ? "" : "约为 "}${pct0(chance)}。概率越小越值得留意，还要用新题验证。`
           : skipped
             ? "想看自己的偏好，点「换一套顺序」从头评。"
             : "哪个回答排在前面，每次都可能不一样。"}

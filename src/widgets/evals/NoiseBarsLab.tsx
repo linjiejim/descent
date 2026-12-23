@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Button, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, SliderField, Source, trace, useWidth } from "@/lab"
 import { pct0, pts1, signed } from "./noise-format"
-import { DISC, DISC_STEPS, GAP, N_STEPS, P_STRONG, P_WEAK, Z95, difference, exam, questionsFor, varPaired, varUnpaired, type Diff } from "./noise"
+import { DISC, DISC_STEPS, GAP, N_STEPS, P_STRONG, P_WEAK, Z95, difference, exam, questionsFor, smallSampleCoverage, varPaired, varUnpaired, type Diff } from "./noise"
 
 /*
  * 「同一批成绩，两种误差条」: one batch of simulated grades, its score difference, and two 95% intervals for it: one that
@@ -47,14 +47,14 @@ function Bars({ d }: { d: Diff }) {
   ]
   return (
     <div ref={ref}>
-      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block h-auto w-full" role="img" aria-label={`分差 ${signed(d.diff)} 个百分点；不配对的 95% 区间半宽 ${pts1(Z95 * d.seUnpaired)}，配对的 ${pts1(Z95 * d.sePaired)}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block h-auto w-full" role="img" aria-label={`分差 ${signed(d.diff)} 个百分点；不配对的近似 95% 置信区间半宽 ${pts1(Z95 * d.seUnpaired)}，配对的 ${pts1(Z95 * d.sePaired)}`}>
         <line x1={sx(0)} x2={sx(0)} y1={24} y2={H - 30} stroke="var(--foreground)" strokeWidth={1.25} />
         <line x1={sx(GAP)} x2={sx(GAP)} y1={24} y2={H - 30} stroke="var(--foreground)" strokeWidth={1.25} strokeDasharray="3 3" />
         <text x={sx(0) - 4} y={16} textAnchor="end" fontSize={12} fill="var(--foreground)">
           0：一样强
         </text>
         <text x={sx(GAP) + 4} y={16} textAnchor="start" fontSize={12} fill="var(--foreground)">
-          真实差距 1
+          真实差距 {Math.round(GAP * 100)}
         </text>
         {rows.map((r) => {
           const lo = d.diff - Z95 * r.se
@@ -89,6 +89,8 @@ export function NoiseBarsLab() {
   const n = N_STEPS[ni]
   const disc = DISC_STEPS[di]
   const { e, d } = barsOf(batch, n, disc)
+  // Enumerate only sparse settings (at most 200 questions on these sliders).
+  const coverage = React.useMemo(() => n * disc < 10 ? smallSampleCoverage(n, disc) : null, [n, disc])
   const needP = questionsFor(varPaired(disc))
   const needU = questionsFor(varUnpaired)
   return (
@@ -100,11 +102,11 @@ export function NoiseBarsLab() {
         setDi(DISC_STEPS.indexOf(DISC as (typeof DISC_STEPS)[number]))
         setBatch(0)
       }}
-      actions={<Source kind="live" detail={`设定出来的模拟：两个模型真实正确率 ${pct0(P_STRONG)} 和 ${pct0(P_WEAK)}，答同一批题。题数拉大是在原有题目后面接着加题。误差条是分差 ± 1.96 个标准误，标准误用这一批成绩估算：不配对按两场无关的考试算，配对按每道题的差（+1、−1、0）算。`} />}
+      actions={<Source kind="live" detail={`设定出来的模拟：两个模型真实正确率 ${pct0(P_STRONG)} 和 ${pct0(P_WEAK)}，答同一批题。题数拉大是在原有题目后面接着加题。正态近似的误差条是分差 ± ${Z95} 个标准误，标准误用这一批成绩估算：不配对按两场无关的考试算，配对按每道题的差（+1、−1、0）算。`} />}
     >
       <LabStage>
         <Bars d={d} />
-        <p className="m-0 mt-1 text-caption text-muted-foreground">圆点是这一批的分差（强模型减弱模型，单位百分点），横条是 95% 区间</p>
+        <p className="m-0 mt-1 text-caption text-muted-foreground">圆点是这一批的分差（强模型减弱模型，单位百分点），横条是用正态近似算的 95% 置信区间。只有一个模型答对的题太少时，配对区间可能明显偏窄。</p>
       </LabStage>
       <LabControls columns={2}>
         <SliderField label={Q_LABEL} value={ni} onChange={(v) => setNi(Math.round(v))} min={0} max={N_STEPS.length - 1} step={1} format={(v) => `${N_STEPS[Math.round(v)]} 道`} color={trace.data} />
@@ -121,7 +123,10 @@ export function NoiseBarsLab() {
         <Readout label="配对的半宽" value={`±${pts1(Z95 * d.sePaired)}`} color={trace.data} sub="百分点" />
         <Readout label="半宽缩到 1 分要几题" value={`${needP}`} sub={`不配对要 ${needU}（按设定算）`} />
       </LabReadouts>
-      <LabNote>{barsNote(n, d)}</LabNote>
+      <LabNote tone={coverage !== null || d.sePaired === 0 ? "warn" : "neutral"}>
+        {barsNote(n, d)}
+        {coverage !== null && ` 这组设定平均只有 ${Math.round(n * disc)} 道题一对一错。反复抽题，配对区间约有 ${pct0(coverage)} 能盖住真实分差。`}
+      </LabNote>
     </Lab>
   )
 }

@@ -1,3 +1,4 @@
+import * as React from "react"
 import { trace } from "@/lab/colors"
 import { BLIND_TITLE } from "@/widgets/evals/JudgeBlindLab"
 import { RECORD_TITLE } from "@/widgets/evals/JudgeRecordLab"
@@ -140,30 +141,24 @@ function Three({ t, b }: StageProps) {
         模型裁判
       </T>
       <T x={50} y={11} size={3} weight={500} o={bars * out}>
-        论文（2023）：去掉平局后的一致率
+        MT-Bench 首轮对话，去掉平局后的一致率
       </T>
       {[
-        { at: b.g85, v: 85, y: 24, label: "裁判模型 和 人", c: DATA },
-        { at: b.g81, v: 81, y: 36, label: "人 和 人", c: MUTED },
+        { at: b.g85, v: 85, y: 24, label: "GPT-4 和专家", c: DATA },
+        { at: b.g81, v: 81, y: 36, label: "专家和专家", c: MUTED },
       ].map((r) => (
-        <Svg key={r.label}>
-          <rect x={34} y={r.y - 3} width={(r.v / 100) * 52 * enter(t, r.at, 0.7)} height={6} rx={0.8} fill={r.c} opacity={0.8 * out} stroke="none" />
-        </Svg>
+        <React.Fragment key={r.label}>
+          <Svg>
+            <rect x={34} y={r.y - 3} width={(r.v / 100) * 52 * enter(t, r.at, 0.7)} height={6} rx={0.8} fill={r.c} opacity={0.8 * out} stroke="none" />
+          </Svg>
+          <T x={32} y={r.y} size={2.6} anchor="end" o={enter(t, r.at, 0.3) * out}>
+            {r.label}
+          </T>
+          <T x={39 + (r.v / 100) * 52} y={r.y} size={3.4} weight={600} anchor="start" o={enter(t, r.at, 0.3) * out}>
+            {`${r.v}%`}
+          </T>
+        </React.Fragment>
       ))}
-      {[
-        { at: b.g85, y: 24, label: "裁判模型和人", v: "85%" },
-        { at: b.g81, y: 36, label: "人和人", v: "81%" },
-      ].map((r) => (
-        <T key={r.label} x={32} y={r.y} size={2.6} anchor="end" o={enter(t, r.at, 0.3) * out}>
-          {r.label}
-        </T>
-      ))}
-      <T x={84} y={24} size={3.4} weight={600} anchor="start" o={enter(t, b.g85, 0.3) * out}>
-        85%
-      </T>
-      <T x={82} y={36} size={3.4} weight={600} anchor="start" o={enter(t, b.g81, 0.3) * out}>
-        81%
-      </T>
       <T x={50} y={47} size={3} o={enter(t, b.fifth, 0.3) * out}>
         专家之间大约每 5 对有 1 对看法不同
       </T>

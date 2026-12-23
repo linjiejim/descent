@@ -20,6 +20,7 @@ describe("榜单差 1 分 film", () => {
     expect(line("sep")).toContain("6.4 个")
     expect(FILM_NUMBERS.second.diff).toBe("−3.0")
     expect(line("batch2")).toContain("低 3 分")
+    expect(line("rig")).toContain("题库里 7% 的题一对一错，强的独对占全库 4%，弱的占 3%")
     expect(FILM_NUMBERS.truth).toEqual(["71%", "70%"])
   })
   it("questions needed: about 2700 paired, about 16000 unpaired", () => {
