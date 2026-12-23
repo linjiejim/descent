@@ -28,6 +28,8 @@ export const DATED_FACTS: Record<string, DatedFact> = {
   "llama3-vocab": { value: "12.8 万个 token", asOf: "2026-12", source: "https://arxiv.org/abs/2407.21783", note: "Llama 3 的词表大小（10 万个沿用 tiktoken，另加 2.8 万个）。" },
   "qwen3-moe-experts": { value: "每个专家层 128 个专家，每个 token 在这一层用 8 个", asOf: "2026-12", source: "https://arxiv.org/abs/2505.09388", note: "Qwen3 技术报告里 MoE 款的配置。" },
   "gpt-oss-120b-experts": { value: "每个专家层 128 个专家，每个 token 在这一层用 4 个", asOf: "2026-12", source: "https://arxiv.org/abs/2508.10925", note: "gpt-oss-120b 模型卡里每层的配置。" },
+  "deepseek-window": { value: "上下文 100 万 token，单次最多输出 38.4 万", asOf: "2026-12", source: "https://api-docs.deepseek.com/quick_start/pricing", note: "DeepSeek 定价页写的是 1M 和 384K，本章记录用的是其中的 deepseek-flash。" },
+  "deepseek-flash-price": { value: "deepseek-flash 非高峰输入价：命中缓存 0.003 美元、未命中 0.15 美元每百万 token", asOf: "2026-12", source: "https://api-docs.deepseek.com/quick_start/pricing", note: "高峰时段是这两个数的两倍。不含输出价。" },
 }
 
 const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/

@@ -1,0 +1,276 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "l_open",
+      "title": "一次请求里有什么",
+      "why": "模型这一次只用得上发给它的内容"
+    },
+    {
+      "at": "l_limit",
+      "title": "窗口有上限",
+      "why": "输入和回答挤在同一个上限里"
+    },
+    {
+      "at": "l_over",
+      "title": "装不下怎么办",
+      "why": "丢哪一块，是程序定的规则"
+    },
+    {
+      "at": "l_you",
+      "title": "接下来动手做什么",
+      "why": "你来拼一次请求"
+    }
+  ],
+  "lines": [
+    {
+      "id": "l_open",
+      "text": "顾客问点心铺的客服：给我挑两款点心。",
+      "beats": {
+        "ask": "挑两款"
+      }
+    },
+    {
+      "id": "l_more",
+      "text": "可发给模型的，远不止这一句。",
+      "beats": {
+        "more": "远不止"
+      }
+    },
+    {
+      "id": "l_sys",
+      "text": "前面有一段系统提示：你是谁，要守什么规矩。",
+      "beats": {
+        "sys": "系统提示"
+      }
+    },
+    {
+      "id": "l_tool",
+      "text": "还有工具定义：有哪些工具，参数怎么填。",
+      "beats": {
+        "tool": "工具定义"
+      }
+    },
+    {
+      "id": "l_idle",
+      "text": "就算这次一个工具也没用上，这些定义照样占着地方。",
+      "beats": {
+        "idle": "照样占着"
+      }
+    },
+    {
+      "id": "l_hist",
+      "text": "还有之前聊过的每一轮，和查来的资料。",
+      "beats": {
+        "hist": "每一轮",
+        "doc": "资料"
+      }
+    },
+    {
+      "id": "l_grow",
+      "text": "程序每次都整段带上历史的话，聊得越久，这份输入越长。",
+      "beats": {
+        "grow": "越长"
+      }
+    },
+    {
+      "id": "l_all",
+      "text": "这些拼在一起，才是模型这一次的输入。",
+      "beats": {
+        "all": "拼在一起"
+      },
+      "gapAfter": 1
+    },
+    {
+      "id": "l_only",
+      "text": "这次没放进去的内容，这一次就用不上。",
+      "beats": {
+        "only": "没放进去"
+      }
+    },
+    {
+      "id": "l_store",
+      "text": "有的接口能替你存对话，但要用上，仍得放进这次输入。",
+      "beats": {
+        "store": "替你存",
+        "still": "仍得"
+      }
+    },
+    {
+      "id": "l_screen",
+      "text": "界面上翻得到的聊天记录，也不一定都发给了模型。",
+      "beats": {
+        "screen": "不一定"
+      }
+    },
+    {
+      "id": "l_limit",
+      "text": "这份输入不能无限长，上限叫上下文窗口。",
+      "beats": {
+        "cap": "无限长",
+        "win": "上下文窗口"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "l_unit",
+      "text": "它按 token 数，不按字数。",
+      "beats": {
+        "tk": "按 token"
+      },
+      "caption": "它按 token 数，不按字数。"
+    },
+    {
+      "id": "l_share",
+      "text": "占得多的那一块，可能根本不是你打的那句话。",
+      "beats": {
+        "share": "占得多"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "l_out",
+      "text": "模型写的回答，也算在这个窗口里。",
+      "beats": {
+        "out": "回答"
+      }
+    },
+    {
+      "id": "l_room",
+      "text": "输入塞得太满，回答就没地方写，可能断在半句。",
+      "beats": {
+        "full": "太满",
+        "cut": "半句"
+      }
+    },
+    {
+      "id": "l_save",
+      "text": "所以写程序时，要先给回答留出地方。",
+      "beats": {
+        "save": "留出地方"
+      }
+    },
+    {
+      "id": "l_over",
+      "text": "装不下时会怎样？",
+      "beats": {
+        "q": "怎样"
+      }
+    },
+    {
+      "id": "l_err",
+      "text": "有的接口直接报错，这次什么也不回答。",
+      "beats": {
+        "err": "报错"
+      }
+    },
+    {
+      "id": "l_trim",
+      "text": "有的程序自己删旧对话，或者把它缩成摘要。",
+      "beats": {
+        "drop": "删旧",
+        "sum": "摘要"
+      }
+    },
+    {
+      "id": "l_who",
+      "text": "丢哪一块，是写程序的人定的规则。",
+      "beats": {
+        "who": "写程序的人"
+      }
+    },
+    {
+      "id": "l_early",
+      "text": "开头交代过的事，偏偏就在最早那几轮里。",
+      "beats": {
+        "early": "最早那几轮"
+      }
+    },
+    {
+      "id": "l_risk",
+      "text": "丢掉的那块里要是有要紧的话，模型这次就看不到了。",
+      "beats": {
+        "risk": "要紧的话"
+      }
+    },
+    {
+      "id": "l_check",
+      "text": "所以回答不对劲时，先看这次到底发了什么。",
+      "beats": {
+        "check": "到底发了什么"
+      }
+    },
+    {
+      "id": "l_you",
+      "text": "下面你来拼这次请求，看每一块占多少。",
+      "beats": {
+        "play": "你来拼"
+      }
+    },
+    {
+      "id": "l_goal",
+      "text": "再设一个小上限，留住顾客的忌口，别超出去。",
+      "beats": {
+        "keep": "忌口",
+        "lim": "别超"
+      }
+    },
+    {
+      "id": "l_two",
+      "text": "最后，同一个问题有两份真实记录，拿来对一对。",
+      "beats": {
+        "two": "两份"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "l_open",
+      "sound": "thump"
+    },
+    {
+      "at": "more",
+      "sound": "air"
+    },
+    {
+      "at": "sys",
+      "sound": "knock"
+    },
+    {
+      "at": "tool",
+      "sound": "knock"
+    },
+    {
+      "at": "all",
+      "sound": "glass"
+    },
+    {
+      "at": "only",
+      "sound": "knock"
+    },
+    {
+      "at": "win",
+      "sound": "glass"
+    },
+    {
+      "at": "cut",
+      "sound": "knock"
+    },
+    {
+      "at": "err",
+      "sound": "knock"
+    },
+    {
+      "at": "who",
+      "sound": "glass"
+    },
+    {
+      "at": "play",
+      "sound": "glass"
+    }
+  ]
+}

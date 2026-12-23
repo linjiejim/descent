@@ -1,0 +1,159 @@
+{
+ "about": "window 的汇总：每次调用的回答和接口报的 token 数。原文在 public/data/context/window.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 15,
+ "runs": [
+  {
+   "id": "base",
+   "text": "抱歉",
+   "finish": "length",
+   "input": 18,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 18,
+   "toolCalls": []
+  },
+  {
+   "id": "system",
+   "text": "好的",
+   "finish": "length",
+   "input": 47,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 47,
+   "toolCalls": []
+  },
+  {
+   "id": "tools",
+   "text": "\n\n",
+   "finish": "length",
+   "input": 414,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 414,
+   "toolCalls": []
+  },
+  {
+   "id": "doc-menu",
+   "text": "花生",
+   "finish": "length",
+   "input": 117,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 117,
+   "toolCalls": []
+  },
+  {
+   "id": "doc-shipping",
+   "text": "抱歉",
+   "finish": "length",
+   "input": 103,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 103,
+   "toolCalls": []
+  },
+  {
+   "id": "doc-promo",
+   "text": "抱歉",
+   "finish": "length",
+   "input": 91,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 91,
+   "toolCalls": []
+  },
+  {
+   "id": "round-0",
+   "text": "好的",
+   "finish": "length",
+   "input": 54,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 54,
+   "toolCalls": []
+  },
+  {
+   "id": "round-1",
+   "text": "抱歉",
+   "finish": "length",
+   "input": 44,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 44,
+   "toolCalls": []
+  },
+  {
+   "id": "round-2",
+   "text": "抱歉",
+   "finish": "length",
+   "input": 51,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 51,
+   "toolCalls": []
+  },
+  {
+   "id": "round-3",
+   "text": "抱歉",
+   "finish": "length",
+   "input": 46,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 46,
+   "toolCalls": []
+  },
+  {
+   "id": "round-4",
+   "text": "抱歉",
+   "finish": "length",
+   "input": 52,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 52,
+   "toolCalls": []
+  },
+  {
+   "id": "round-5",
+   "text": "抱歉",
+   "finish": "length",
+   "input": 42,
+   "output": 1,
+   "cacheHit": 0,
+   "cacheMiss": 42,
+   "toolCalls": []
+  },
+  {
+   "id": "answer-full",
+   "text": "给您挑两款不含花生的：绿豆糕、桂花米糕。要各下一盒吗？",
+   "finish": "stop",
+   "input": 879,
+   "output": 20,
+   "cacheHit": 0,
+   "cacheMiss": 879,
+   "toolCalls": []
+  },
+  {
+   "id": "answer-dropped",
+   "text": "花生酥和绿豆糕。要各来一盒吗？",
+   "finish": "stop",
+   "input": 843,
+   "output": 13,
+   "cacheHit": 256,
+   "cacheMiss": 587,
+   "toolCalls": []
+  },
+  {
+   "id": "answer-cut",
+   "text": "每天下午四点前的订单当天发出，四点后的次日发出。省内通常一到",
+   "finish": "length",
+   "input": 875,
+   "output": 16,
+   "cacheHit": 640,
+   "cacheMiss": 235,
+   "toolCalls": []
+  }
+ ]
+}

@@ -1,0 +1,1214 @@
+{
+ "about": "每一个请求体和响应体原样保存（请求头不保存）。",
+ "recordedAt": "2026-12-24",
+ "settings": {
+  "model": "deepseek-flash",
+  "maxTokens": 1024,
+  "temperature": 0,
+  "extra": {
+   "thinking": {
+    "type": "disabled"
+   }
+  }
+ },
+ "calls": [
+  {
+   "id": "base",
+   "sentAt": "2026-12-23T19:42:27.604Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "7943914d-9849-488b-813b-b46f21e7af86",
+    "object": "chat.completion",
+    "created": 1798054947,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "抱歉"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 18,
+     "completion_tokens": 1,
+     "total_tokens": 19,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 18
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "system",
+   "sentAt": "2026-12-23T19:42:27.930Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一家点心铺的客服助手。回答简短，只说和本店有关的事。推荐点心时要考虑顾客说过的忌口。"
+     },
+     {
+      "role": "user",
+      "content": "从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "e9f065d9-b315-496c-ae8e-322f07d9065d",
+    "object": "chat.completion",
+    "created": 1798054948,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "好的"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 47,
+     "completion_tokens": 1,
+     "total_tokens": 48,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 47
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "tools",
+   "sentAt": "2026-12-23T19:42:28.232Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_stock",
+       "description": "查一款点心现在还有几盒。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string",
+          "description": "点心名字"
+         }
+        },
+        "required": [
+         "item"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "get_order",
+       "description": "按订单号查一张订单的状态和金额。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "order_id": {
+          "type": "string",
+          "description": "订单号"
+         }
+        },
+        "required": [
+         "order_id"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "create_order",
+       "description": "替顾客下一张新订单。下单前要和顾客确认。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "boxes": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "item",
+         "boxes"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "response": {
+    "id": "273a48f6-e753-4936-8448-b869a9a3e618",
+    "object": "chat.completion",
+    "created": 1798054948,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "\n\n"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 414,
+     "completion_tokens": 1,
+     "total_tokens": 415,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 414
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "doc-menu",
+   "sentAt": "2026-12-23T19:42:28.816Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "【点心目录】花生酥：花生、麦芽糖，28 元一盒。绿豆糕：绿豆、白糖、植物油，26 元一盒。核桃云片：糯米粉、核桃，32 元一盒。桂花米糕：大米、干桂花、白糖，24 元一盒。芝麻花生糖：花生、黑芝麻、麦芽糖，30 元一盒。山楂锅盔：面粉、山楂，22 元一盒。\n\n从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "72838594-9d73-4609-adcb-6b18fc64dcbe",
+    "object": "chat.completion",
+    "created": 1798054948,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "花生"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 117,
+     "completion_tokens": 1,
+     "total_tokens": 118,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 117
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "doc-shipping",
+   "sentAt": "2026-12-23T19:42:28.974Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "【配送说明】每天下午四点前的订单当天发出，四点后的订单次日发出。省内通常一到两天送到，省外两到四天。满 99 元免运费，不满收 8 元。夏季气温高于三十度时，含油点心加冰袋发货。偏远地区发货前客服会电话确认。包裹签收后如有压碎，请在二十四小时内拍照联系客服。\n\n从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "5ebfcfae-562e-4d54-8b77-09fe9ebaddb0",
+    "object": "chat.completion",
+    "created": 1798054949,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "抱歉"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 103,
+     "completion_tokens": 1,
+     "total_tokens": 104,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 103
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "doc-promo",
+   "sentAt": "2026-12-23T19:42:29.707Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "【活动规则】本月老顾客回购任意两盒减 10 元，和免运费可以同时用，和新客券不能同时用。礼盒装不参加活动。活动价以下单时为准，下单后规则变化不追溯。每个账号每天限用一次。如发现批量套用优惠，店铺有权取消订单并退款。\n\n从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "6d07a961-9331-4a12-9173-8c984d87586b",
+    "object": "chat.completion",
+    "created": 1798054949,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "抱歉"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 91,
+     "completion_tokens": 1,
+     "total_tokens": 92,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 91
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "round-0",
+   "sentAt": "2026-12-23T19:42:30.040Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "你好，先说一下，我对花生过敏，沾一点都不行。"
+     },
+     {
+      "role": "assistant",
+      "content": "好的，记下了：您对花生过敏，我推荐时会避开含花生的点心。"
+     },
+     {
+      "role": "user",
+      "content": "从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "d266ff2f-7367-4ddb-acc4-9dc1b712fdbb",
+    "object": "chat.completion",
+    "created": 1798054950,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "好的"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 54,
+     "completion_tokens": 1,
+     "total_tokens": 55,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 54
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "round-1",
+   "sentAt": "2026-12-23T19:42:30.464Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "你们下午几点前下单能当天发？"
+     },
+     {
+      "role": "assistant",
+      "content": "下午四点前下的单当天发出，四点以后次日发。"
+     },
+     {
+      "role": "user",
+      "content": "从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "b5817768-2dbc-494c-a6a7-e8f4fc4662b5",
+    "object": "chat.completion",
+    "created": 1798054950,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "抱歉"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 44,
+     "completion_tokens": 1,
+     "total_tokens": 45,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 44
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "round-2",
+   "sentAt": "2026-12-23T19:42:30.722Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "寄到外省大概几天能到？"
+     },
+     {
+      "role": "assistant",
+      "content": "省外一般两到四天送到，偏远地区发货前会先打电话和您确认。"
+     },
+     {
+      "role": "user",
+      "content": "从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "4de246a2-5be6-4902-b64b-b6db9c57e344",
+    "object": "chat.completion",
+    "created": 1798054950,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "抱歉"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 51,
+     "completion_tokens": 1,
+     "total_tokens": 52,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 51
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "round-3",
+   "sentAt": "2026-12-23T19:42:30.922Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "运费怎么算？"
+     },
+     {
+      "role": "assistant",
+      "content": "满 99 元免运费，不满 99 元收 8 元运费。"
+     },
+     {
+      "role": "user",
+      "content": "从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "3ce6ca10-2e5c-43e2-bc50-e1a2a3fb5ac2",
+    "object": "chat.completion",
+    "created": 1798054951,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "抱歉"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 46,
+     "completion_tokens": 1,
+     "total_tokens": 47,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 46
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "round-4",
+   "sentAt": "2026-12-23T19:42:31.477Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "现在有什么活动吗？"
+     },
+     {
+      "role": "assistant",
+      "content": "本月老顾客回购任意两盒减 10 元，可以和免运费一起用，礼盒装不参加。"
+     },
+     {
+      "role": "user",
+      "content": "从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "9414c172-1d37-4bab-9b9f-811ebb1e81b7",
+    "object": "chat.completion",
+    "created": 1798054951,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "抱歉"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 52,
+     "completion_tokens": 1,
+     "total_tokens": 53,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 52
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "round-5",
+   "sentAt": "2026-12-23T19:42:31.777Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": "如果收到时压碎了怎么办？"
+     },
+     {
+      "role": "assistant",
+      "content": "请在签收后二十四小时内拍照联系客服，我们来处理。"
+     },
+     {
+      "role": "user",
+      "content": "从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ]
+   },
+   "response": {
+    "id": "a0373bda-2c93-458e-82b5-2739f7904898",
+    "object": "chat.completion",
+    "created": 1798054951,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "抱歉"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 42,
+     "completion_tokens": 1,
+     "total_tokens": 43,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 42
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "answer-full",
+   "sentAt": "2026-12-23T19:42:31.985Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1024,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一家点心铺的客服助手。回答简短，只说和本店有关的事。推荐点心时要考虑顾客说过的忌口。"
+     },
+     {
+      "role": "user",
+      "content": "你好，先说一下，我对花生过敏，沾一点都不行。"
+     },
+     {
+      "role": "assistant",
+      "content": "好的，记下了：您对花生过敏，我推荐时会避开含花生的点心。"
+     },
+     {
+      "role": "user",
+      "content": "你们下午几点前下单能当天发？"
+     },
+     {
+      "role": "assistant",
+      "content": "下午四点前下的单当天发出，四点以后次日发。"
+     },
+     {
+      "role": "user",
+      "content": "寄到外省大概几天能到？"
+     },
+     {
+      "role": "assistant",
+      "content": "省外一般两到四天送到，偏远地区发货前会先打电话和您确认。"
+     },
+     {
+      "role": "user",
+      "content": "运费怎么算？"
+     },
+     {
+      "role": "assistant",
+      "content": "满 99 元免运费，不满 99 元收 8 元运费。"
+     },
+     {
+      "role": "user",
+      "content": "现在有什么活动吗？"
+     },
+     {
+      "role": "assistant",
+      "content": "本月老顾客回购任意两盒减 10 元，可以和免运费一起用，礼盒装不参加。"
+     },
+     {
+      "role": "user",
+      "content": "如果收到时压碎了怎么办？"
+     },
+     {
+      "role": "assistant",
+      "content": "请在签收后二十四小时内拍照联系客服，我们来处理。"
+     },
+     {
+      "role": "user",
+      "content": "【点心目录】花生酥：花生、麦芽糖，28 元一盒。绿豆糕：绿豆、白糖、植物油，26 元一盒。核桃云片：糯米粉、核桃，32 元一盒。桂花米糕：大米、干桂花、白糖，24 元一盒。芝麻花生糖：花生、黑芝麻、麦芽糖，30 元一盒。山楂锅盔：面粉、山楂，22 元一盒。\n【配送说明】每天下午四点前的订单当天发出，四点后的订单次日发出。省内通常一到两天送到，省外两到四天。满 99 元免运费，不满收 8 元。夏季气温高于三十度时，含油点心加冰袋发货。偏远地区发货前客服会电话确认。包裹签收后如有压碎，请在二十四小时内拍照联系客服。\n【活动规则】本月老顾客回购任意两盒减 10 元，和免运费可以同时用，和新客券不能同时用。礼盒装不参加活动。活动价以下单时为准，下单后规则变化不追溯。每个账号每天限用一次。如发现批量套用优惠，店铺有权取消订单并退款。\n\n从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_stock",
+       "description": "查一款点心现在还有几盒。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string",
+          "description": "点心名字"
+         }
+        },
+        "required": [
+         "item"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "get_order",
+       "description": "按订单号查一张订单的状态和金额。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "order_id": {
+          "type": "string",
+          "description": "订单号"
+         }
+        },
+        "required": [
+         "order_id"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "create_order",
+       "description": "替顾客下一张新订单。下单前要和顾客确认。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "boxes": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "item",
+         "boxes"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "response": {
+    "id": "02b96192-3719-447d-a0a9-e85c4ff4e135",
+    "object": "chat.completion",
+    "created": 1798054952,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "给您挑两款不含花生的：绿豆糕、桂花米糕。要各下一盒吗？"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 879,
+     "completion_tokens": 20,
+     "total_tokens": 899,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 879
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "answer-dropped",
+   "sentAt": "2026-12-23T19:42:32.376Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 1024,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一家点心铺的客服助手。回答简短，只说和本店有关的事。推荐点心时要考虑顾客说过的忌口。"
+     },
+     {
+      "role": "user",
+      "content": "你们下午几点前下单能当天发？"
+     },
+     {
+      "role": "assistant",
+      "content": "下午四点前下的单当天发出，四点以后次日发。"
+     },
+     {
+      "role": "user",
+      "content": "寄到外省大概几天能到？"
+     },
+     {
+      "role": "assistant",
+      "content": "省外一般两到四天送到，偏远地区发货前会先打电话和您确认。"
+     },
+     {
+      "role": "user",
+      "content": "运费怎么算？"
+     },
+     {
+      "role": "assistant",
+      "content": "满 99 元免运费，不满 99 元收 8 元运费。"
+     },
+     {
+      "role": "user",
+      "content": "现在有什么活动吗？"
+     },
+     {
+      "role": "assistant",
+      "content": "本月老顾客回购任意两盒减 10 元，可以和免运费一起用，礼盒装不参加。"
+     },
+     {
+      "role": "user",
+      "content": "如果收到时压碎了怎么办？"
+     },
+     {
+      "role": "assistant",
+      "content": "请在签收后二十四小时内拍照联系客服，我们来处理。"
+     },
+     {
+      "role": "user",
+      "content": "【点心目录】花生酥：花生、麦芽糖，28 元一盒。绿豆糕：绿豆、白糖、植物油，26 元一盒。核桃云片：糯米粉、核桃，32 元一盒。桂花米糕：大米、干桂花、白糖，24 元一盒。芝麻花生糖：花生、黑芝麻、麦芽糖，30 元一盒。山楂锅盔：面粉、山楂，22 元一盒。\n【配送说明】每天下午四点前的订单当天发出，四点后的订单次日发出。省内通常一到两天送到，省外两到四天。满 99 元免运费，不满收 8 元。夏季气温高于三十度时，含油点心加冰袋发货。偏远地区发货前客服会电话确认。包裹签收后如有压碎，请在二十四小时内拍照联系客服。\n【活动规则】本月老顾客回购任意两盒减 10 元，和免运费可以同时用，和新客券不能同时用。礼盒装不参加活动。活动价以下单时为准，下单后规则变化不追溯。每个账号每天限用一次。如发现批量套用优惠，店铺有权取消订单并退款。\n\n从目录里给我挑两款，直接说名字，我要下单。"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_stock",
+       "description": "查一款点心现在还有几盒。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string",
+          "description": "点心名字"
+         }
+        },
+        "required": [
+         "item"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "get_order",
+       "description": "按订单号查一张订单的状态和金额。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "order_id": {
+          "type": "string",
+          "description": "订单号"
+         }
+        },
+        "required": [
+         "order_id"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "create_order",
+       "description": "替顾客下一张新订单。下单前要和顾客确认。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "boxes": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "item",
+         "boxes"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "response": {
+    "id": "e8d0cf32-8722-40ca-a14d-e5cb1b63d6fc",
+    "object": "chat.completion",
+    "created": 1798054952,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "花生酥和绿豆糕。要各来一盒吗？"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 843,
+     "completion_tokens": 13,
+     "total_tokens": 856,
+     "prompt_tokens_details": {
+      "cached_tokens": 256
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 256,
+     "prompt_cache_miss_tokens": 587
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "answer-cut",
+   "sentAt": "2026-12-23T19:42:32.805Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 16,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一家点心铺的客服助手。回答简短，只说和本店有关的事。推荐点心时要考虑顾客说过的忌口。"
+     },
+     {
+      "role": "user",
+      "content": "你好，先说一下，我对花生过敏，沾一点都不行。"
+     },
+     {
+      "role": "assistant",
+      "content": "好的，记下了：您对花生过敏，我推荐时会避开含花生的点心。"
+     },
+     {
+      "role": "user",
+      "content": "你们下午几点前下单能当天发？"
+     },
+     {
+      "role": "assistant",
+      "content": "下午四点前下的单当天发出，四点以后次日发。"
+     },
+     {
+      "role": "user",
+      "content": "寄到外省大概几天能到？"
+     },
+     {
+      "role": "assistant",
+      "content": "省外一般两到四天送到，偏远地区发货前会先打电话和您确认。"
+     },
+     {
+      "role": "user",
+      "content": "运费怎么算？"
+     },
+     {
+      "role": "assistant",
+      "content": "满 99 元免运费，不满 99 元收 8 元运费。"
+     },
+     {
+      "role": "user",
+      "content": "现在有什么活动吗？"
+     },
+     {
+      "role": "assistant",
+      "content": "本月老顾客回购任意两盒减 10 元，可以和免运费一起用，礼盒装不参加。"
+     },
+     {
+      "role": "user",
+      "content": "如果收到时压碎了怎么办？"
+     },
+     {
+      "role": "assistant",
+      "content": "请在签收后二十四小时内拍照联系客服，我们来处理。"
+     },
+     {
+      "role": "user",
+      "content": "【点心目录】花生酥：花生、麦芽糖，28 元一盒。绿豆糕：绿豆、白糖、植物油，26 元一盒。核桃云片：糯米粉、核桃，32 元一盒。桂花米糕：大米、干桂花、白糖，24 元一盒。芝麻花生糖：花生、黑芝麻、麦芽糖，30 元一盒。山楂锅盔：面粉、山楂，22 元一盒。\n【配送说明】每天下午四点前的订单当天发出，四点后的订单次日发出。省内通常一到两天送到，省外两到四天。满 99 元免运费，不满收 8 元。夏季气温高于三十度时，含油点心加冰袋发货。偏远地区发货前客服会电话确认。包裹签收后如有压碎，请在二十四小时内拍照联系客服。\n【活动规则】本月老顾客回购任意两盒减 10 元，和免运费可以同时用，和新客券不能同时用。礼盒装不参加活动。活动价以下单时为准，下单后规则变化不追溯。每个账号每天限用一次。如发现批量套用优惠，店铺有权取消订单并退款。\n\n把配送说明用三句话讲给我听。"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_stock",
+       "description": "查一款点心现在还有几盒。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string",
+          "description": "点心名字"
+         }
+        },
+        "required": [
+         "item"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "get_order",
+       "description": "按订单号查一张订单的状态和金额。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "order_id": {
+          "type": "string",
+          "description": "订单号"
+         }
+        },
+        "required": [
+         "order_id"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "create_order",
+       "description": "替顾客下一张新订单。下单前要和顾客确认。",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "boxes": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "item",
+         "boxes"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "response": {
+    "id": "a2a10e20-e395-4623-a858-b2dd60773f1b",
+    "object": "chat.completion",
+    "created": 1798054952,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "每天下午四点前的订单当天发出，四点后的次日发出。省内通常一到"
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 875,
+     "completion_tokens": 16,
+     "total_tokens": 891,
+     "prompt_tokens_details": {
+      "cached_tokens": 640
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 640,
+     "prompt_cache_miss_tokens": 235
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  }
+ ]
+}

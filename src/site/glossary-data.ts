@@ -473,4 +473,15 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "审批", en: "Approval", text: "某些动作执行前先停下来等人同意。问得太多，人容易不细看就点同意。", lesson: "agent/permissions" },
   { term: "凭证", en: "Credential", text: "证明身份用的密钥或令牌。可以由代理程序保管，Agent 用得上身份但拿不到它。", lesson: "agent/permissions" },
   // ---- end agent/permissions ----
+  // ---- 7.1 提示与上下文（context）· window ----
+  { term: "上下文窗口（大模型）", en: "Context window", text: "一次请求里模型能用上的文字的总长度上限，按 token 算。系统提示、工具定义、历史、资料和这次要写的回答都算在里面。", lesson: "context/window" },
+  { term: "系统提示", en: "System prompt", text: "程序放在请求最前面的一段说明：你是谁、要遵守什么。它和其他内容一样占 token。", lesson: "context/window" },
+  // ---- end context/window ----
+  // ---- 7.1 提示与上下文（context）· prompting ----
+  { term: "提示", en: "Prompt", text: "这一次输入里由你写的那部分文字：要做什么、给什么材料、要什么样的输出。它不改模型的参数。", lesson: "context/prompting" },
+  { term: "结构化输出", en: "Structured output", text: "让回答按固定的结构给出，方便程序读。有些接口能在生成时就按给定的 JSON Schema 限制格式；值对不对仍要另查。", lesson: "context/prompting" },
+  // ---- end context/prompting ----
+  // ---- 7.1 提示与上下文（context）· prompt-caching ----
+  { term: "提示缓存", en: "Prompt caching", text: "服务方把请求开头处理过的部分留一阵，下次开头一字不差时直接复用，这部分按更低的价算。token 数不变。", lesson: "context/prompt-caching" },
+  // ---- end context/prompt-caching ----
 ]
