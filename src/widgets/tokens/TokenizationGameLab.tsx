@@ -154,7 +154,7 @@ export function TokenizationGameLab() {
       <LabStage>
         <Board lines={lines} onMerge={done ? undefined : merge} label="语料。点一个符号，它和右边那个在整段语料里一起合并。方向键换位置。" />
         <p className="mt-2 text-caption text-muted-foreground">
-          {r.from}。␣ 是空格。合并不能跨过标点和单词之间。
+          {r.from}。␣ 是空格。一串字母或汉字、一串标点各是一块，合并不跨块。
         </p>
       </LabStage>
       <LabReadouts>

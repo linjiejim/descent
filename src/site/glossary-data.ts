@@ -266,7 +266,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end neurons/neuron ----
   // ---- 3.1 把文字变成数字（tokens）· tokenization ----
   { term: "token", en: "Token", text: "模型处理文字的单位：分词器切出来的一段，每一段对应一个编号。可以是一个字、几个字、词的一部分，甚至一个字的几个字节。", lesson: "tokens/tokenization" },
-  { term: "分词器", en: "Tokenizer", text: "把文字切成 token、把 token 换回文字的程序。怎么切由词表和合并规则决定。", lesson: "tokens/tokenization" },
+  { term: "分词器", en: "Tokenizer", text: "把文字切成 token、把 token 换回文字的程序。本课这种分词器，怎么切由词表和合并规则决定。", lesson: "tokens/tokenization" },
   { term: "词表", en: "Vocabulary", text: "一个分词器所有能用的 token。每个 token 有一个编号。", lesson: "tokens/tokenization" },
   { term: "BPE", en: "Byte pair encoding", text: "字节对编码：从很小的单位起步，反复把语料里最常挨在一起的一对合成一块，每合一次词表多一个。编码新文字时按同样的顺序合并。", lesson: "tokens/tokenization" },
   { term: "字节", en: "Byte", text: "一个字节能表示 256 种值。按 UTF-8 编码，一个字符占 1 到 4 个字节，常用汉字占 3 个。", lesson: "tokens/tokenization" },

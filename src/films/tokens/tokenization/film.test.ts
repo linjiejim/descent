@@ -15,6 +15,7 @@ describe("分词 film: what it says is what it shows", () => {
   it("names the experiments and controls as the page does", () => {
     expect(text).toContain(LAB_TITLE)
     expect(text).toContain("合并次数")
+    expect(text).toContain(ANSWER_LABEL)
     expect(text).toContain("换一换语料")
     expect(TYPE_TITLE).toContain("切成什么")
     expect(MERGE_FIELD).toBe("合并次数")
@@ -28,6 +29,15 @@ describe("分词 film: what it says is what it shows", () => {
     expect(text).toContain("疑和是，合成了一个")
     expect(text).toContain("h 和 o 出现了三次")
     expect(FILM_DATA.toyA.cut[0]).toBe("hop")
+  })
+
+  it("cuts the sum on screen as the two groupings do", () => {
+    const { l2r, r2l } = FILM_DATA.addition
+    const sum = 8302080 + 3529456
+    for (const [i, n] of [8302080, 3529456, sum].entries()) {
+      expect(l2r[i]).toEqual(String(n).match(/\d{1,3}/g))
+      expect(r2l[i]).toEqual(n.toLocaleString("en-US").split(","))
+    }
   })
 
   it("gives away neither the game's corpora nor the prediction about strawberry under the poems tokenizer", () => {

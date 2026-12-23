@@ -26,8 +26,8 @@ export function cutNote(text: string, tokens: ReturnType<typeof cut>, k: number)
   if (!text) return "在框里打几个字，或者点一个例子。"
   const broken = tokens.filter((t) => !t.whole).length
   const chars = Array.from(text).length
-  const head = `${chars} 个字符、${utf8(text).length} 个字节，用 ${k} 次合并切成 ${tokens.length} 个 token。`
-  if (broken) return `${head}其中 ${broken} 个只是某个字的一部分，格子里写的是字节（十六进制）：这个字还没有合并成一个整 token。`
+  const head = `${chars} 个字符、${utf8(text).length} 个字节，启用前 ${k} 条合并规则，切成 ${tokens.length} 个 token。`
+  if (broken) return `${head}有 ${broken} 个 token 的边界切进了字的内部，单独解不出来，格子里写的是字节（十六进制）。`
   if (tokens.length < chars) return `${head}token 比字符少：有些常见的几个字符并成了一个 token。`
   if (tokens.length === chars) return `${head}这句话里每个字符正好一个 token。`
   return `${head}token 比字符多。`
@@ -53,7 +53,7 @@ export function TokenizationTypeLab() {
           <label htmlFor={id} className="text-small font-medium">
             输入文字（最多 {MAX_INPUT} 个字符）
           </label>
-          <textarea id={id} rows={2} value={text} maxLength={MAX_INPUT} onChange={(e) => setText(e.target.value)} className="w-full rounded-md border bg-background px-2 py-1.5 text-heading" />
+          <textarea id={id} rows={2} value={text} onChange={(e) => setText(Array.from(e.target.value).slice(0, MAX_INPUT).join(""))} className="w-full rounded-md border bg-background px-2 py-1.5 text-heading" />
           <div className="flex flex-wrap gap-2">
             {PRESETS.map((p) => (
               <Button key={p.id} variant="secondary" size="sm" onClick={() => setText(p.text)}>
@@ -65,7 +65,7 @@ export function TokenizationTypeLab() {
         <ControlField label={CORPUS_FIELD}>
           <Segmented aria-label={CORPUS_FIELD} size="sm" value={corpus} onValueChange={setCorpus} options={(["poems", "mixed"] as const).map((c) => ({ value: c, label: CORPUS_LABEL[c] }))} />
         </ControlField>
-        <SliderField label={MERGE_FIELD} value={k} onChange={(v) => setK(Math.round(v))} min={0} max={MAX_MERGES} step={1} format={(v) => String(Math.round(v))} color={trace.weights} disabled={!tok.bpe} />
+        <SliderField label={MERGE_FIELD} value={k} onChange={(v) => setK(Math.round(v))} min={0} max={MAX_MERGES} step={1} format={(v) => (tok.bpe && !tok.done && used < v ? `目标 ${Math.round(v)}，现用 ${used}` : String(Math.round(v)))} color={trace.weights} disabled={!tok.bpe} />
       </LabControls>
       <LabStage>
         {tok.bpe ? (
@@ -77,7 +77,7 @@ export function TokenizationTypeLab() {
               </li>
             ))}
           </ol>
-        ) : (
+        ) : tok.failed ? null : (
           <p className="text-small text-muted-foreground">分词器还没学好，稍等。</p>
         )}
       </LabStage>
@@ -85,7 +85,7 @@ export function TokenizationTypeLab() {
         <Readout label="字符" value={<span className="tabular">{Array.from(text).length}</span>} />
         <Readout label="UTF-8 字节" value={<span className="tabular">{utf8(text).length}</span>} />
         <Readout label="token" value={<span className="tabular">{tok.bpe ? tokens.length : "…"}</span>} />
-        <Readout label="词表大小" value={<span className="tabular">{256 + used}</span>} sub="256 + 合并次数" />
+        <Readout label="词表大小" value={<span className="tabular">{tok.bpe ? 256 + used : "…"}</span>} sub={tok.bpe ? `256 + ${used}` : "256 + 合并规则数"} />
       </LabReadouts>
       {tok.failed ? (
         <LabNote tone="bad">唐诗语料没读到，分词器学不了。刷新页面再试。</LabNote>

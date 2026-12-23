@@ -77,6 +77,7 @@ export const MAX_INPUT = 200
 export const PRESETS = [
   { id: "poem", label: "诗句", text: DEFAULT_TEXT },
   { id: "english", label: "英文", text: "The newest model reads a strawberry story." },
+  { id: "strawberry", label: "strawberry", text: "strawberry" },
   { id: "number", label: "数字", text: "12345 + 67890 = 80235" },
   { id: "code", label: "代码", text: "for (let i = 0; i < 10; i++) { count = count + 1 }" },
   { id: "typo", label: "错别字", text: "receive recieve" },
@@ -123,4 +124,9 @@ export const FILM_DATA = {
   toyA: { words: ["hop", "hope", "hoping"], cut: ["hop", "p", "e", "r"] },
   toyB: { words: ["paper", "super", "pepper"], cut: ["h", "o", "p", "per"] },
   newWord: "hopper",
+  /** 8302080 + 3529456 and its sum, cut in threes from the left, and grouped from the right. */
+  addition: {
+    l2r: [["830", "208", "0"], ["352", "945", "6"], ["118", "315", "36"]],
+    r2l: [["8", "302", "080"], ["3", "529", "456"], ["11", "831", "536"]],
+  },
 }

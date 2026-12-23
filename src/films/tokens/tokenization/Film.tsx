@@ -87,8 +87,8 @@ function ChapterOne({ t, b, still }: { t: number; b: Beats; still: boolean }) {
       <T x={50} y={11} size={2.8} color={MUTED} o={o * during(t, b.hook, b.cut)}>
         一句话，进模型之前
       </T>
-      <T x={50} y={11} size={2.8} color={MUTED} o={o * enter(t, b.example, 0.4)}>
-        用唐诗训练的小分词器 · 合并 2000 次
+      <T x={50} y={11} size={2.8} color={MUTED} o={o * enter(t, b.cut, 0.4)}>
+        用唐诗训练的小分词器 · 2000 条合并规则
       </T>
       {FILM_DATA.line.map((tok, i) => {
         const x = lerp(tight[i], open[i], split)
@@ -117,8 +117,8 @@ function ChapterOne({ t, b, still }: { t: number; b: Beats; still: boolean }) {
       <T x={50} y={40} size={3.2} weight={600} o={o * during(t, b.len, b.example - 0.3)}>
         模型一次能读多长
       </T>
-      <T x={50} y={45.5} size={3} color={DATA} o={o * during(t, b.byTokens, b.example - 0.3)} className="tabular">
-        通常按 token 数算：这一句是 {FILM_DATA.line.length} 个
+      <T x={50} y={45.5} size={2.8} color={DATA} o={o * during(t, b.byTokens, b.example - 0.3)} className="tabular">
+        GPT-2 按 token 数算（这句在小分词器里是 {FILM_DATA.line.length} 个）
       </T>
       <T x={50} y={42} size={2.8} color={MUTED} o={o * during(t, b.single, b.joined - 0.1)}>
         多数字：一个字一个 token
@@ -163,7 +163,7 @@ function ChapterTwo({ t, b, still }: { t: number; b: Beats; still: boolean }) {
       </T>
       <Box x={50} y={44} w={22} o={o * asWords * enter(t, b.unseen - 0.3, 0.3)} stroke={BAD} dash text="newish → ？" size={3} color={BAD} />
       <T x={50} y={50} size={2.6} color={BAD} o={o * asWords * enter(t, b.unseen, 0.4)}>
-        词表里没有的新词，认不出来
+        没收进去的新词，认不出来
       </T>
       {/* by letter, then in pieces */}
       <T x={50} y={10} size={3.2} weight={600} o={o * (1 - asWords) * (1 - enter(t, b.middle - 0.2, 0.4))}>
@@ -173,7 +173,7 @@ function ChapterTwo({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         折中：常见的合成一块
       </T>
       {PIECES.map((p, k) => (
-        <Box key={p} x={lerp(px(k), 30 + k * 13, toVocab)} y={lerp(23, 41, toVocab)} w={lerp(pieceW[k] + 1.2, 11, toVocab)} o={o * closed} stroke={NEW} />
+        <Box key={p} x={lerp(px(k), 30 + k * 13, toVocab)} y={lerp(23, 41, toVocab)} w={lerp(pieceW[k] + 1.2, 12, toVocab)} o={o * closed} stroke={NEW} />
       ))}
       {LETTERS.map((c, i) => {
         const k = PIECE_OF[i]
@@ -194,7 +194,7 @@ function ChapterTwo({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         </T>
       ))}
       <T x={50} y={33} size={2.8} color={MUTED} o={o * (1 - asWords) * during(t, b.small, b.long - 0.1)} className="tabular">
-        英文字母只有 26 个，词表很小
+        英文字母只有 26 个，能用的块很少
       </T>
       <T x={50} y={33} size={2.8} color={BAD} o={o * (1 - asWords) * during(t, b.long, b.middle - 0.2)} className="tabular">
         这几个词就要 {LETTERS.length} 块
@@ -205,6 +205,12 @@ function ChapterTwo({ t, b, still }: { t: number; b: Beats; still: boolean }) {
       <Svg>
         <rect x={20} y={35} width={60} height={13} rx={1.5} fill="none" stroke={NEW} strokeWidth={0.3} opacity={o * toVocab} />
       </Svg>
+      <T x={50} y={31} size={2.8} color={MUTED} o={o * enter(t, b.liao, 0.4)}>
+        学词表用的文字，叫语料
+      </T>
+      <T x={50} y={46} size={2.2} color={MUTED} o={o * enter(t, b.vocab + 0.5, 0.4)}>
+        这里只画了几项
+      </T>
       <Term x={50} y={52} word="词表" o={o * enter(t, b.vocab, 0.4)} size={3.6} color={NEW} scale={lerp(1.15, 1, spring(t, b.vocab))} />
     </>
   )
@@ -219,13 +225,13 @@ function WordRow({ x0, y, letters, m1, m2, o, hot1, hot2 }: { x0: number; y: num
   const group = m2 > 0.5 ? 3 : m1 > 0.5 ? 2 : 1
   return (
     <>
-      {group > 1 && <Box x={x0 + ((group - 1) * (step - 1.4)) / 2} y={y} w={4.8 + (group - 1) * (step - 1.4)} o={o} stroke={NEW} sw={0.4} />}
+      {group > 1 && <Box x={x0 + ((group - 1) * (step - 1.4)) / 2} y={y} w={4.8 + (group - 1) * (step - 1.4)} o={o} stroke={hot2 > 0.1 ? DATA : NEW} sw={hot2 > 0.1 ? 0.6 : 0.4} />}
       {letters.map((c, i) => {
         const squeeze = (i >= 1 ? 1.4 * m1 : 0) + (i >= 2 ? 1.4 * m2 : 0)
         const inGroup = group > 1 && i < group
         return (
           <React.Fragment key={i}>
-            {!inGroup && <Box x={x0 + i * step - squeeze} y={y} w={4.8} o={o} stroke={(i === 1 && hot1 > 0.1) || (i === 2 && hot2 > 0.1) ? DATA : "var(--border)"} />}
+            {!inGroup && <Box x={x0 + i * step - squeeze} y={y} w={4.8} o={o} stroke={(i < 2 && hot1 > 0.1) || (i === 2 && hot2 > 0.1) ? DATA : "var(--border)"} sw={(i < 2 && hot1 > 0.1) || (i === 2 && hot2 > 0.1) ? 0.6 : 0.22} />}
             <T x={x0 + i * step - squeeze} y={y} size={3} weight={600} color={inGroup ? NEW : FG} o={o}>
               {c}
             </T>
@@ -260,6 +266,9 @@ function ChapterThree({ t, b, still }: { t: number; b: Beats; still: boolean }) 
       <T x={23} y={10} size={2.8} color={MUTED} o={o * toy}>
         小语料：三个词
       </T>
+      <T x={23} y={42} size={2.4} color={MUTED} o={o * toy * enter(t, b.each, 0.4)}>
+        起步：26 个小写字母各是一块
+      </T>
       {TOY.map((w, r) => (
         <WordRow key={r} x0={12} y={18 + r * 9} letters={w} m1={m1} m2={m2} o={o * toy * enter(t, b.threeW + r * 0.25, 0.3)} hot1={during(t, b.pairs, b.ho + 1.6)} hot2={during(t, b.again, b.hop + 1.6)} />
       ))}
@@ -274,7 +283,7 @@ function ChapterThree({ t, b, still }: { t: number; b: Beats; still: boolean }) 
         ho + p：3 次
       </T>
       <T x={72} y={28} size={2.4} color={MUTED} o={o * toy * during(t, b.ho + 0.6, b.again - 0.1)}>
-        次数一样时取先出现的
+        本例并列取先出现的
       </T>
       {/* the vocabulary and the merge record */}
       <T x={72} y={36} size={2.8} color={MUTED} o={o * toy * enter(t, b.grow - 0.4, 0.4)}>
@@ -299,6 +308,9 @@ function ChapterThree({ t, b, still }: { t: number; b: Beats; still: boolean }) 
       {/* another corpus, another cut */}
       <T x={50} y={11} size={3.2} weight={600} o={o * dep}>
         同一个词，两份语料
+      </T>
+      <T x={50} y={16} size={2.4} color={MUTED} o={o * dep}>
+        都先放好 26 个小写字母，各学两条合并规则
       </T>
       {[FILM_DATA.toyA, FILM_DATA.toyB].map((toyC, k) => (
         <React.Fragment key={k}>
@@ -339,7 +351,7 @@ function ChapterFour({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         什么文字都能写成一串字节
       </T>
       <T x={32} y={11} size={3} color={MUTED} o={o * main * enter(t, b.utf8, 0.4)}>
-        UTF-8 编码
+        UTF-8 编码 · 字节用十六进制写
       </T>
       <T x={14} y={25} size={8} weight={600} o={o * main}>
         床
@@ -347,17 +359,17 @@ function ChapterFour({ t, b, still }: { t: number; b: Beats; still: boolean }) {
       {c.bytes.map((h, i) => (
         <Box key={h} x={lerp(30 + i * 12, 42, fuse)} y={25} w={10} h={8} o={o * main * enter(t, b.threeB + i * 0.25, 0.3) * (1 - fuse)} text={h} size={3.4} stroke={DATA} />
       ))}
-      <Box x={42} y={25} w={16} h={9} o={o * main * fuse} stroke={NEW} sw={0.5} text={c.id} size={4} color={NEW} />
+      <Box x={42} y={25} w={19} h={9} o={o * main * fuse} stroke={NEW} sw={0.5} text={`编号 ${c.id}`} size={3.2} color={NEW} />
       <T x={42} y={33} size={2.8} color={DATA} o={o * main * during(t, b.threeTok, b.one - 0.2)}>
-        还没合并：3 个 token
+        还没合并：一格一个 token，共 3 个
       </T>
       <T x={42} y={33} size={2.8} weight={600} color={NEW} o={o * main * enter(t, b.one + 0.3, 0.4)}>
-        合并够多：1 个 token（这个小分词器）
+        合并够多：并成 1 个 token（小分词器）
       </T>
       <Box x={82} y={18} w={7} h={7} o={o * main * enter(t, b.oneByte - 0.6, 0.4)} text="a" size={3.4} />
       <Box x={82} y={28} w={9} h={7} o={o * main * enter(t, b.oneByte, 0.4)} text="61" size={3.2} stroke={DATA} />
       <T x={82} y={35} size={2.4} color={MUTED} o={o * main * enter(t, b.oneByte, 0.4)}>
-        英文字母：1 个字节
+        字节 61（十六进制）
       </T>
       <T x={14} y={45} size={7} weight={600} o={o * main * enter(t, b.rareChar, 0.4)}>
         {FILM_DATA.rare.text}
@@ -366,15 +378,18 @@ function ChapterFour({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         <Box key={p} x={32 + i * 14} y={45} w={i ? 8 : 13} h={7} o={o * main * enter(t, b.rareChar + 0.3 + i * 0.2, 0.3)} text={p} size={3} stroke={BAD} dash />
       ))}
       <T x={66} y={45} size={2.8} color={BAD} o={o * main * enter(t, b.rareChar + 0.6, 0.4)}>
-        生僻字：仍是几块
+        这次「龘」仍分两块
       </T>
       <T x={50} y={15} size={3.2} weight={600} o={o * last}>
         这个小分词器只在唐诗上学过
       </T>
+      <T x={50} y={20} size={2.6} color={MUTED} o={o * last}>
+        等长文字的 token 数（示意）
+      </T>
       {[1, 0.35].map((f, i) => (
         <React.Fragment key={i}>
           <T x={28} y={26 + i * 11} size={2.8} anchor="end" o={o * last * enter(t, i ? b.mine + 0.8 : b.mine, 0.4)}>
-            {i ? "语料里少见的文字" : "语料里常见的字"}
+            {i ? "语料里少见的组合" : "语料里常见的组合"}
           </T>
           <Svg>
             <rect x={31} y={fx(23.5 + i * 11)} width={fx(52 * enter(t, i ? b.shatter : b.mine, 0.8) * (i ? 1 : f * 0.38))} height={5} rx={0.6} fill={i ? BAD : NEW} opacity={o * last} />
@@ -382,21 +397,15 @@ function ChapterFour({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         </React.Fragment>
       ))}
       <T x={50} y={48} size={3} color={BAD} o={o * last * enter(t, b.moreTok, 0.4)}>
-        切得碎，token 就多（示意）
+        少见的组合，可能切得更碎
       </T>
     </>
   )
 }
 
 // ── 5: what it costs ─────────────────────────────────────────────────────────
-const L2R = [
-  ["830", "208", "0"],
-  ["352", "945", "6"],
-]
-const R2L = [
-  ["8", "302", "080"],
-  ["3", "529", "456"],
-]
+const { l2r: L2R, r2l: R2L } = FILM_DATA.addition
+const ROW_Y = [18, 25.6, 34]
 
 function ChapterFive({ t, b, still }: { t: number; b: Beats; still: boolean }) {
   const o = enter(t, b.trouble + 0.2, 0.5) * (1 - enter(t, b.lab1 - 0.1, 0.5))
@@ -429,11 +438,8 @@ function ChapterFive({ t, b, still }: { t: number; b: Beats; still: boolean }) {
       <T x={50} y={24} size={5} weight={600} o={o * straw * (1 - enter(t, b.pieces - 0.1, 0.3))}>
         strawberry
       </T>
-      <T x={50} y={38} size={3.4} weight={600} o={o * straw * enter(t, b.howMany, 0.4)}>
-        里面有几个字母 r？
-      </T>
-      <T x={50} y={44} size={2.8} color={BAD} o={o * straw * enter(t, b.wrong, 0.4)}>
-        模型常会出错
+      <T x={50} y={40} size={3.2} weight={600} color={BAD} o={o * straw * enter(t, b.howMany, 0.4)}>
+        有些模型会数错单词里的字母
       </T>
       <T x={50} y={50} size={2.8} color={MUTED} o={o * straw * enter(t, b.open, 0.4)}>
         原因还没有定论，切法是被怀疑的一个
@@ -442,34 +448,41 @@ function ChapterFive({ t, b, still }: { t: number; b: Beats; still: boolean }) {
         Singh 与 Strouse 的研究：GPT-3.5、GPT-4
       </T>
       <T x={14} y={20} size={2.8} color={BAD} o={o * num * enter(t, b.left, 0.4) * (1 - realign)}>
-        从左往右切
+        从左起切
       </T>
       <T x={14} y={20} size={2.8} color={GOOD} o={o * num * realign}>
         从右往左分组
       </T>
       {(realign > 0.5 ? R2L : L2R).map((row, r) =>
         row.map((g, i) => {
-          const ys = 20 + r * 9
           // left-to-right: groups start at the first digit; right-to-left: they line up from the end
-          const x = realign > 0.5 ? [32, 46, 63][i] : [38, 53, 64.5][i]
-          return (
-            <Box key={`${r}-${g}`} x={x} y={ys + (r ? 1 : 0)} w={realign > 0.5 ? (i ? 14 : 8) : i === 2 ? 6 : 13} h={7.5} o={o * num * enter(t, b.arith + 0.3 + r * 0.3, 0.3)} stroke={realign > 0.5 ? GOOD : "var(--border)"} text={g} size={3.6} />
-          )
+          const right = realign > 0.5
+          const x = right ? [32, 46, 63][i] : [38, 53, 66][i]
+          const w = right ? (i ? 14 : 8) : i === 2 ? 3 + 2.6 * g.length : 13
+          const at = r < 2 ? b.arith + 0.3 + r * 0.3 : b.left + 1
+          const tail = !right && i === 2 && t >= b.tail
+          return <Box key={`${r}-${i}`} x={x} y={ROW_Y[r]} w={w} h={6.6} o={o * num * enter(t, at, 0.3)} stroke={right ? GOOD : tail ? BAD : "var(--border)"} sw={tail ? 0.6 : 0.22} text={g} size={3.6} />
         }),
       )}
-      {[0, 1].map((r) => (
-        <T key={r} x={26} y={20 + r * 10} size={3.4} o={o * num * enter(t, b.arith + 0.6, 0.4) * (r ? 1 : 0)}>
-          +
+      {(realign > 0.5 ? R2L : L2R).map((row, r) => (
+        <T key={r} x={83} y={ROW_Y[r]} size={2.6} color={realign > 0.5 ? GOOD : BAD} o={o * num * enter(t, b.tail + r * 0.2, 0.3)} className="tabular">
+          末组 {row[2].length} 位
         </T>
       ))}
-      <T x={50} y={40} size={3} o={o * num * enter(t, b.addComma, 0.4)} className="tabular">
+      <T x={26} y={ROW_Y[1]} size={3.4} o={o * num * enter(t, b.arith + 0.6, 0.4)}>
+        +
+      </T>
+      <Svg>
+        <line x1={23} x2={73} y1={29.8} y2={29.8} stroke="var(--foreground)" strokeWidth={0.25} opacity={o * num * enter(t, b.left + 1, 0.3)} />
+      </Svg>
+      <T x={50} y={41.5} size={3} o={o * num * enter(t, b.addComma, 0.4)} className="tabular">
         加逗号写成 8,302,080 和 3,529,456
       </T>
-      <T x={50} y={46} size={3.4} weight={600} color={GOOD} o={o * num * enter(t, b.up, 0.4)} className="tabular">
+      <T x={50} y={46.8} size={3.4} weight={600} color={GOOD} o={o * num * enter(t, b.up, 0.4)} className="tabular">
         加法题正确率：GPT-4 84.4% → 98.9%
       </T>
-      <T x={50} y={51.5} size={2.4} color={MUTED} o={o * num * enter(t, b.up + 0.3, 0.4)}>
-        论文测的是 2023 年 3 月版的模型
+      <T x={50} y={52} size={2.3} color={MUTED} o={o * num * enter(t, b.left + 1, 0.4)}>
+        图里只画数字组，逗号另占 token · 论文测的是 2023 年 3 月版模型
       </T>
     </>
   )
@@ -486,6 +499,9 @@ function ChapterSix({ t, b }: { t: number; b: Beats }) {
       <T x={50} y={11} size={3.6} weight={600} o={o * (1 - two)}>
         {LAB_TITLE}
       </T>
+      <T x={24} y={23} size={2.4} color={MUTED} o={o * (1 - two) * enter(t, b.play, 0.3)}>
+        示意
+      </T>
       {chips.map((c, i) => (
         <Box key={c} x={34 + i * 8} y={23} w={7} h={8} o={o * (1 - two) * enter(t, b.play + i * 0.1, 0.3)} text={c} size={3.6} stroke={i < 2 && t >= b.pick ? DATA : "var(--border)"} sw={i < 2 ? 0.22 + 0.4 * pulse(t, b.pick, 1.2) : 0.22} />
       ))}
@@ -493,7 +509,7 @@ function ChapterSix({ t, b }: { t: number; b: Beats }) {
         你和 BPE：谁剩下的 token 少
       </T>
       <T x={50} y={42} size={2.8} color={MUTED} o={o * (1 - two) * enter(t, b.hidden, 0.4)}>
-        交卷前看不到答案 · 也可以「{ANSWER_LABEL}」「{NEXT_LABEL}」
+        合完自动对答案 · 也能点「{ANSWER_LABEL}」「{NEXT_LABEL}」
       </T>
       <T x={50} y={10} size={3.6} weight={600} o={o * two}>
         {TYPE_TITLE}
