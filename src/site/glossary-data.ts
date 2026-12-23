@@ -539,4 +539,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.2 检索（retrieval）· rag-failures ----
   { term: "忠实度", en: "Faithfulness", text: "回答里说的话，在给它的资料里有没有依据。忠实不等于正确：资料错了，照说也算忠实。", lesson: "retrieval/rag-failures" },
   // ---- end retrieval/rag-failures ----
+  // ---- 7.2 检索（retrieval）· rag-or-finetune ----
+  { term: "长上下文", en: "Long context", text: "把整份资料直接放进这次输入。不会漏段，但每次调用都要重发，长了还可能被忽略。", lesson: "retrieval/rag-or-finetune" },
+  // ---- end retrieval/rag-or-finetune ----
 ]

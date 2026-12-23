@@ -1,0 +1,265 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "start",
+      "title": "先问缺什么",
+      "why": "缺资料和缺做法，治法不同"
+    },
+    {
+      "at": "ft",
+      "title": "微调",
+      "why": "它改的是模型的参数"
+    },
+    {
+      "at": "two",
+      "title": "检索和长上下文",
+      "why": "两种都把资料放进输入"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "六张卡，开方子"
+    }
+  ],
+  "lines": [
+    {
+      "id": "start",
+      "text": "模型答得不合要求，先别急着挑技术。",
+      "beats": {
+        "bad": "不合要求"
+      }
+    },
+    {
+      "id": "ask",
+      "text": "先问一句：缺的是一份资料，还是一种做法？",
+      "beats": {
+        "mat": "一份资料",
+        "way": "一种做法"
+      }
+    },
+    {
+      "id": "ex",
+      "text": "不知道今天的价格，是缺资料。",
+      "beats": {
+        "price": "价格"
+      }
+    },
+    {
+      "id": "ex2",
+      "text": "总不按你的格式写，是缺做法。",
+      "beats": {
+        "form": "格式"
+      }
+    },
+    {
+      "id": "prompt",
+      "text": "缺做法，先把要求和例子写进提示，量一量够不够。",
+      "beats": {
+        "try": "写进提示",
+        "measure": "量一量"
+      }
+    },
+    {
+      "id": "cheap",
+      "text": "提示改起来最便宜，改完马上能看到效果。",
+      "beats": {
+        "fast": "最便宜"
+      }
+    },
+    {
+      "id": "ft",
+      "text": "还不够，可以微调：拿你的样本接着训练。",
+      "beats": {
+        "tune": "微调",
+        "sample": "样本"
+      }
+    },
+    {
+      "id": "param",
+      "text": "微调改的是参数，改完每次调用都带着它。",
+      "beats": {
+        "weights": "参数"
+      }
+    },
+    {
+      "id": "hard",
+      "text": "可想靠它记住新事实，研究里发现很吃力。",
+      "beats": {
+        "fact": "新事实"
+      }
+    },
+    {
+      "id": "halu",
+      "text": "学会了的话，模型还可能更爱编。",
+      "beats": {
+        "make": "更爱编"
+      }
+    },
+    {
+      "id": "stale",
+      "text": "事实一变，还得再训一次。",
+      "beats": {
+        "again": "再训一次"
+      }
+    },
+    {
+      "id": "good2",
+      "text": "稳定的做法、固定的分类标准，才是它常见的用处。",
+      "beats": {
+        "use": "常见的用处"
+      }
+    },
+    {
+      "id": "two",
+      "text": "缺资料，就把资料放进输入，有两条路。",
+      "beats": {
+        "input": "放进输入",
+        "paths": "两条路"
+      }
+    },
+    {
+      "id": "long",
+      "text": "第一条，整份放进去，叫长上下文。",
+      "beats": {
+        "whole": "整份",
+        "lname": "长上下文"
+      }
+    },
+    {
+      "id": "good",
+      "text": "资料少又稳定时，它最省事，不会漏段。",
+      "beats": {
+        "stable": "最省事"
+      }
+    },
+    {
+      "id": "cost",
+      "text": "代价是每一问都要把整份重新发一遍。",
+      "beats": {
+        "each": "每一问"
+      }
+    },
+    {
+      "id": "mid",
+      "text": "放在长输入中间的内容，还容易被忽略。",
+      "beats": {
+        "middle": "中间"
+      }
+    },
+    {
+      "id": "rag",
+      "text": "第二条，每次只查出相关的几段，就是检索。",
+      "beats": {
+        "some": "几段",
+        "rname": "检索"
+      }
+    },
+    {
+      "id": "when",
+      "text": "资料多、常变、要给出处时，它合适。",
+      "beats": {
+        "many": "资料多",
+        "cite": "出处"
+      }
+    },
+    {
+      "id": "miss",
+      "text": "代价是要维护索引，还可能漏掉关键段。",
+      "beats": {
+        "index": "索引",
+        "lose": "漏掉"
+      }
+    },
+    {
+      "id": "mix",
+      "text": "两件事都缺，就组合：语气交给微调，价格当场查。",
+      "beats": {
+        "both": "组合"
+      }
+    },
+    {
+      "id": "test",
+      "text": "不管选哪条，先攒一批自己的问题，量过再定。",
+      "beats": {
+        "batch": "一批自己的问题"
+      }
+    },
+    {
+      "id": "noone",
+      "text": "有些情况没有唯一答案，要看账单和维护的人。",
+      "beats": {
+        "nosingle": "没有唯一答案"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面是六张需求卡，每张选一条路。",
+      "beats": {
+        "cards": "六张需求卡",
+        "pick": "选一条路"
+      }
+    },
+    {
+      "id": "three",
+      "text": "选之前想三件事：缺什么，多大多常变，问多少回。",
+      "beats": {
+        "trio": "三件事"
+      }
+    },
+    {
+      "id": "watch",
+      "text": "选完看四条路各自的理由，再动一动那笔账。",
+      "beats": {
+        "why": "理由",
+        "sum": "那笔账"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "bad",
+      "sound": "thump"
+    },
+    {
+      "at": "mat",
+      "sound": "glass"
+    },
+    {
+      "at": "way",
+      "sound": "glass"
+    },
+    {
+      "at": "tune",
+      "sound": "air"
+    },
+    {
+      "at": "again",
+      "sound": "knock"
+    },
+    {
+      "at": "lname",
+      "sound": "glass"
+    },
+    {
+      "at": "each",
+      "sound": "knock"
+    },
+    {
+      "at": "rname",
+      "sound": "glass"
+    },
+    {
+      "at": "both",
+      "sound": "glass"
+    },
+    {
+      "at": "cards",
+      "sound": "glass"
+    }
+  ]
+}
