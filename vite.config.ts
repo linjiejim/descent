@@ -30,7 +30,8 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   // strict: the film and share-card scripts expect this port, and a second course's dev server must not take it
   // fs.allow: a lesson worktree (.claude/worktrees/…) links node_modules to the main checkout's; let Vite read it there
-  server: { port: SITE.devPort, strictPort: true, fs: { allow: [import.meta.dirname, realpathSync(path.resolve(import.meta.dirname, "node_modules"))] } },
+  // watch.ignored: worktrees of lessons being written must not reload this checkout's pages (absolute, so a worktree's own server still watches itself)
+  server: { port: SITE.devPort, strictPort: true, watch: { ignored: [path.resolve(import.meta.dirname, ".claude") + "/**"] }, fs: { allow: [import.meta.dirname, realpathSync(path.resolve(import.meta.dirname, "node_modules"))] } },
   test: {
     environment: "jsdom",
     setupFiles: ["jim-learn/kit/testing/setup"],
