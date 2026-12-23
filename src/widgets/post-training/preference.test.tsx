@@ -47,12 +47,15 @@ describe("post-training/preference", () => {
     expect(r.before.follow).toBeCloseTo(numbers.before.follow)
   })
 
-  it("the record: ten pairs are unsteady, all pairs move every run", () => {
+  it("the record: ten pairs move the new answers, all pairs move them more, and obedience pays for it", () => {
     for (const r of numbers.rule) {
       const before = numbers.before[r.taste as "scene"]
-      expect(r.sizes[1].runs.every((x) => x.liked > before + 0.3)).toBe(true)
+      const mean = (k: number) => r.sizes[k].runs.reduce((a, x) => a + x.liked, 0) / r.sizes[k].runs.length
+      // what the prediction says: both sizes move the new answers, more pairs move them more
+      for (const s of r.sizes) expect(s.runs.every((x) => x.liked > before)).toBe(true)
+      expect(mean(1)).toBeGreaterThan(mean(0))
     }
-    expect(numbers.rule[0].sizes[0].runs.some((x) => x.liked < numbers.before.scene)).toBe(true)
+    expect(numbers.rule.flatMap((r) => r.sizes.flatMap((s) => s.runs)).every((x) => x.follow < numbers.before.follow)).toBe(true)
   })
 
   it("the lab: pick, let a rule pick, change the set", () => {

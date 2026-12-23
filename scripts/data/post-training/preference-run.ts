@@ -15,7 +15,6 @@ const packed = JSON.parse(read("post-training/sft/model.json")).model
 const sft = () => unpackModel(packed)
 
 const sets = [11, 12, 13].map((seed) => makePairs(task, sft(), HAND_PAIRS, seed))
-// Archived runs used the earlier format check. Strict filtering changes the pool.
 const pool = makePairs(task, sft(), 260, 5)
 const rule = (Object.keys(TASTES) as Taste[]).map((taste) => {
   const all = labelByRule(pool, taste)

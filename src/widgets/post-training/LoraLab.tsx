@@ -186,7 +186,7 @@ function SweepChart({ rank, done }: { rank: number; done: Record<number, Judged>
           </g>
         ))}
       </svg>
-      <figcaption className="text-caption text-muted-foreground">纵轴是听话率，横线是你训的，下面是训练参数量。每个点是一次旧记录，当时可能把模板标记也算作汉字。</figcaption>
+      <figcaption className="text-caption text-muted-foreground">纵轴是听话率，横线是你训的，下面是训练参数量。每个点是离线记录的一个种子。</figcaption>
     </figure>
   )
 }

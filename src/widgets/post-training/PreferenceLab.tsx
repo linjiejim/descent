@@ -218,7 +218,7 @@ function RuleChart({ taste, onTaste }: { taste: Taste; onTaste: (t: Taste) => vo
         ))}
       </svg>
       <figcaption className="text-caption text-muted-foreground">
-        横轴：每个听话的新回答平均有几个{taste === "scene" ? "景物字" : "人事字"}，不计开头字。虚线是训练前（{before.toFixed(2)}），每个点是一次训练。这批旧记录筛题时把模板标记也算作汉字，判分也沿用当时的规则。
+        横轴：每个听话的新回答平均有几个{taste === "scene" ? "景物字" : "人事字"}，不计开头字。虚线是训练前（{before.toFixed(2)}），每个点是一次训练。
       </figcaption>
     </figure>
   )

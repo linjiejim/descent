@@ -14,10 +14,10 @@ import { PreferenceNum } from "@/widgets/post-training/PreferenceNum"
 ## 先押一个
 
 <Predict
-  question="看一组旧记录。程序不计开头字，挑景物字更多的回答，平局跳过。每次抽 10 对，做 30 步 DPO，重复三次。听话的新回答里，平均每联的景物字数怎么变？"
-  options={["三次都增加", "有时增加，有时减少", "三次都减少"]}
+  question="让程序当标注员：哪个回答的景物字多就挑哪个。一次只给 10 对，一次给将近 200 对，各训三次。新写的回答里，景物字会怎么变？"
+  options={["10 对没动静，200 对才有变化", "两种都变多，对数多的变得更多", "两种一样多，10 对就够了"]}
   answer={1}
-  explain={<>三次都是挑中的回答在 10 对里全部胜出。再看新回答。训练前 <PreferenceNum k="asked" /> 问中有 <PreferenceNum k="obedient" /> 个听话，平均每联 <PreferenceNum k="sceneBefore" /> 个景物字；只给 10 对，三次是 <PreferenceNum k="sceneTen" />，有高有低；给 <PreferenceNum k="allPairs" /> 对，三次是 <PreferenceNum k="sceneAll" />，都往上走。</>}
+  explain={<>训练前平均每联 <PreferenceNum k="sceneBefore" /> 个景物字（开头字不算）。给 10 对，三次是 <PreferenceNum k="sceneTen" />；给 <PreferenceNum k="allPairs" /> 对，三次是 <PreferenceNum k="sceneAll" />。早先换一批题试过，10 对的三次里有一次反而变少，所以对数少时，方向也未必靠得住。</>}
 />
 
 ## 挑 10 对
@@ -73,4 +73,4 @@ InstructGPT（2022）的做法：先有监督微调；再让标注员给同一�
 - 没有标准答案时，可以只收集「哪个更好」。
 - RLHF 先训奖励模型，再做强化学习；DPO 直接用偏好对训练语言模型。
 - 这里两种方法都用训练前的模型作参照。
-- 这组旧记录里，抽 10 对的效果不稳定，用全部 <PreferenceNum k="allPairs" /> 对时，三次景物字均值都增加了。
+- 这个小模型上，10 对就能带动新回答，<PreferenceNum k="allPairs" /> 对带动得更多；听话率也跟着掉了一些。
