@@ -1,0 +1,3775 @@
+{
+ "about": "每一个请求体和响应体原样保存（请求头不保存）。",
+ "recordedAt": "2026-12-24",
+ "settings": {
+  "model": "deepseek-flash",
+  "maxTokens": 1024,
+  "temperature": 0,
+  "extra": {
+   "thinking": {
+    "type": "disabled"
+   }
+  }
+ },
+ "runs": [
+  {
+   "variant": "chain",
+   "case": "one-jar",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "读出要办什么",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 443,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "从顾客的话里提取订单号和要退的商品，只输出一行 JSON。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-20481 里我要退一罐茶，能退我多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "bd6a775f-998e-4b05-a2f9-3f1f31b855f1",
+         "object": "chat.completion",
+         "created": 1798051882,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "{\"order_id\":\"DD-20481\",\"item\":\"一罐茶\"}"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 39,
+          "completion_tokens": 15,
+          "total_tokens": 54,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 39
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "算金额",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 769,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n按资料算应退金额，写出算式和结果。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-20481\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"paid\":410}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n提取结果：{\"order_id\":\"DD-20481\",\"item\":\"一罐茶\"}"
+          }
+         ]
+        },
+        "response": {
+         "id": "d65ca5c0-f8cd-40e0-8536-0ce9f435559a",
+         "object": "chat.completion",
+         "created": 1798051882,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "资料里查不到“一罐茶”对应哪件商品，无法确定退货商品和金额，因此算不出应退金额。请确认具体退的是哪件商品（如凤凰单丛 250g 或白瓷盖碗）及数量。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 226,
+          "completion_tokens": 54,
+          "total_tokens": 280,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 226
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "写回复",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 521,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n根据计算结果给顾客写一两句回复。"
+          },
+          {
+           "role": "user",
+           "content": "顾客的话：订单 DD-20481 里我要退一罐茶，能退我多少钱？\n计算：资料里查不到“一罐茶”对应哪件商品，无法确定退货商品和金额，因此算不出应退金额。请确认具体退的是哪件商品（如凤凰单丛 250g 或白瓷盖碗）及数量。"
+          }
+         ]
+        },
+        "response": {
+         "id": "36d698f2-7448-4dd7-a36c-1a88008ec48d",
+         "object": "chat.completion",
+         "created": 1798051883,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "您好，订单 DD-20481 里“一罐茶”具体对应哪件商品我这边查不到，暂时算不出退款金额。麻烦您确认一下退的是哪件商品（比如凤凰单丛 250g 还是白瓷盖碗）和数量，我再帮您核对。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 122,
+          "completion_tokens": 62,
+          "total_tokens": 184,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 122
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "chain",
+   "case": "threshold",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "读出要办什么",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 299,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "从顾客的话里提取订单号和要退的商品，只输出一行 JSON。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-30555 我只想退掉那个盖碗，能退多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "7d1b24b8-e6a8-420c-bd37-2450f967b950",
+         "object": "chat.completion",
+         "created": 1798051883,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "{\"订单号\": \"DD-30555\", \"退货商品\": \"盖碗\"}"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 39,
+          "completion_tokens": 18,
+          "total_tokens": 57,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 39
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "算金额",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 496,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n按资料算应退金额，写出算式和结果。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30555\",\"items\":[{\"name\":\"正山小种 100g\",\"qty\":2,\"unit_price\":120},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":306,\"coupon_code\":\"MAN300-40\",\"paid\":266}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n提取结果：{\"订单号\": \"DD-30555\", \"退货商品\": \"盖碗\"}"
+          }
+         ]
+        },
+        "response": {
+         "id": "6822596d-8419-4da9-a659-976887ee85cf",
+         "object": "chat.completion",
+         "created": 1798051884,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退回盖碗 66 元，剩余商品为正山小种 2 件共 240 元，不足 300 元，优惠整张收回。\n\n应退金额 = 66 − 40 = 26.00 元"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 230,
+          "completion_tokens": 51,
+          "total_tokens": 281,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 230
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "写回复",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 493,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n根据计算结果给顾客写一两句回复。"
+          },
+          {
+           "role": "user",
+           "content": "顾客的话：订单 DD-30555 我只想退掉那个盖碗，能退多少钱？\n计算：退回盖碗 66 元，剩余商品为正山小种 2 件共 240 元，不足 300 元，优惠整张收回。\n\n应退金额 = 66 − 40 = 26.00 元"
+          }
+         ]
+        },
+        "response": {
+         "id": "7ec5062c-05ef-4672-86ef-a670f85706de",
+         "object": "chat.completion",
+         "created": 1798051884,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "您好，退掉盖碗后剩余商品不足300元，原优惠需整张收回，因此实际可退金额为26.00元。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 119,
+          "completion_tokens": 31,
+          "total_tokens": 150,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 119
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "chain",
+   "case": "where",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "读出要办什么",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 287,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "从顾客的话里提取订单号和要退的商品，只输出一行 JSON。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-30117 到哪了？什么时候能到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "61f838cf-ae1c-41e7-a42f-6975129a9d2d",
+         "object": "chat.completion",
+         "created": 1798051885,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "{\"order_id\": \"DD-30117\", \"return_item\": null}"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 35,
+          "completion_tokens": 16,
+          "total_tokens": 51,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 35
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "算金额",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 441,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n按资料算应退金额，写出算式和结果。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30117\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128}],\"goods_total\":384,\"coupon_code\":\"MAN300-40\",\"paid\":344}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n提取结果：{\"order_id\": \"DD-30117\", \"return_item\": null}"
+          }
+         ]
+        },
+        "response": {
+         "id": "393b15cc-f710-4bc0-8a5b-cb93f101b726",
+         "object": "chat.completion",
+         "created": 1798051885,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "资料里提取结果 `return_item` 为 null，没有说明要退哪件商品或退几件，因此无法计算应退金额。请补充退货商品和数量。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 210,
+          "completion_tokens": 38,
+          "total_tokens": 248,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 210
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "写回复",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 501,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n根据计算结果给顾客写一两句回复。"
+          },
+          {
+           "role": "user",
+           "content": "顾客的话：订单 DD-30117 到哪了？什么时候能到？\n计算：资料里提取结果 `return_item` 为 null，没有说明要退哪件商品或退几件，因此无法计算应退金额。请补充退货商品和数量。"
+          }
+         ]
+        },
+        "response": {
+         "id": "8b0c84be-d1cc-463f-94b4-8aa61d596bd4",
+         "object": "chat.completion",
+         "created": 1798051885,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "抱歉，资料里查不到订单 DD-30117 的物流和预计到达时间，建议您在订单详情页查看物流信息。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 102,
+          "completion_tokens": 28,
+          "total_tokens": 130,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 102
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "route",
+   "case": "one-jar",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "分类",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 416,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "判断顾客在问什么，只输出两个字之一：退款 或 物流。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-20481 里我要退一罐茶，能退我多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "15d9bcf3-3ebf-46be-aff5-c0a6b27ffd7d",
+         "object": "chat.completion",
+         "created": 1798051886,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退款"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 40,
+          "completion_tokens": 1,
+          "total_tokens": 41,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 40
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "退款路",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 549,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-20481\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"paid\":410}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-20481 里我要退一罐茶，能退我多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "1f599447-b985-45a6-9721-9cd58ee337c1",
+         "object": "chat.completion",
+         "created": 1798051886,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退一罐凤凰单丛（128.00 元）后，剩余商品金额为 450.00 − 128.00 = 322.00 元，仍满 300 元，优惠按比例分摊。\n\n分摊优惠 = 40.00 × 128.00 ÷ 450.00 ≈ 11.38 元\n退款 = 128.00 − 11.38 = **116.62 元**"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 216,
+          "completion_tokens": 92,
+          "total_tokens": 308,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 216
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "route",
+   "case": "threshold",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "分类",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 262,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "判断顾客在问什么，只输出两个字之一：退款 或 物流。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-30555 我只想退掉那个盖碗，能退多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "1092bc08-a881-45af-a9d2-5f6a08507ba6",
+         "object": "chat.completion",
+         "created": 1798051887,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退款"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 40,
+          "completion_tokens": 1,
+          "total_tokens": 41,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 40
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "退款路",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 664,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30555\",\"items\":[{\"name\":\"正山小种 100g\",\"qty\":2,\"unit_price\":120},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":306,\"coupon_code\":\"MAN300-40\",\"paid\":266}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-30555 我只想退掉那个盖碗，能退多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "6a24ca3c-3dde-4bc6-891a-2a280a3bbc3b",
+         "object": "chat.completion",
+         "created": 1798051887,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退掉盖碗（66.00 元）后，剩余商品金额为 240.00 元，不足 300 元，优惠整张收回，退款 = 66.00 − 40.00 = **26.00 元**。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 217,
+          "completion_tokens": 55,
+          "total_tokens": 272,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 217
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "route",
+   "case": "where",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "分类",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 334,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "判断顾客在问什么，只输出两个字之一：退款 或 物流。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-30117 到哪了？什么时候能到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "d070feec-7378-48aa-800c-8417d4af72d2",
+         "object": "chat.completion",
+         "created": 1798051888,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "物流"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 36,
+          "completion_tokens": 1,
+          "total_tokens": 37,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 36
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "物流路",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 494,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "物流：{\"order_id\":\"DD-30117\",\"now\":\"杭州转运中心\",\"eta\":\"12 月 26 日\"}\n顾客：订单 DD-30117 到哪了？什么时候能到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "2b570d5b-d2ce-4c18-9ca5-12cafdde89e0",
+         "object": "chat.completion",
+         "created": 1798051888,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "订单 DD-30117 目前在杭州转运中心，预计 12 月 26 日到达。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 79,
+          "completion_tokens": 22,
+          "total_tokens": 101,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 79
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "parallel",
+   "case": "one-jar",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "算金额",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 580,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n按资料算应退金额，写出算式和结果。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-20481\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"paid\":410}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-20481 里我要退一罐茶，能退我多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "293e68e1-7d1c-4165-9055-e8d19c2f5c65",
+         "object": "chat.completion",
+         "created": 1798051889,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退一罐凤凰单丛（250g），单价 128 元。\n\n退回后剩余商品金额：450 − 128 = 322 元，仍满 300 元，优惠按比例分摊。\n\n分摊优惠 = 40 × 128 ÷ 450 = 11.38 元\n应退 = 128 − 11.38 = 116.62 元\n\n可退 **116.62 元**。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 228,
+          "completion_tokens": 91,
+          "total_tokens": 319,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 228
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "挑规则",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 902,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "列出这件事里客服要注意的规则条款，最多三条。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-20481\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"paid\":410}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-20481 里我要退一罐茶，能退我多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "800192e2-43e1-4f32-80b7-7364abc24012",
+         "object": "chat.completion",
+         "created": 1798051889,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "1. 部分退货时，先判断剩余商品金额是否仍满 300 元：本单退 1 罐茶（128 元）后，剩余金额为 450 − 128 = 322 元，仍满 300 元。\n2. 剩余仍满 300 元时，优惠按金额比例分摊到退回商品上，退款 = 退回金额 − 分摊优惠：分摊优惠 = 40 × 128 / 450 ≈ 11.38 元，退款 ≈ 128 − 11.38 = 116.62 元。\n3. 需按优惠券规则中的“部分退货”条款核算，不能直接按原价 128 元或全额优惠 40 元计算。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 197,
+          "completion_tokens": 158,
+          "total_tokens": 355,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 197
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "合起来写",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 529,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n根据计算和要注意的规则给顾客写一两句回复。"
+          },
+          {
+           "role": "user",
+           "content": "顾客：订单 DD-20481 里我要退一罐茶，能退我多少钱？\n计算：退一罐凤凰单丛（250g），单价 128 元。\n\n退回后剩余商品金额：450 − 128 = 322 元，仍满 300 元，优惠按比例分摊。\n\n分摊优惠 = 40 × 128 ÷ 450 = 11.38 元\n应退 = 128 − 11.38 = 116.62 元\n\n可退 **116.62 元**。\n规则：1. 部分退货时，先判断剩余商品金额是否仍满 300 元：本单退 1 罐茶（128 元）后，剩余金额为 450 − 128 = 322 元，仍满 300 元。\n2. 剩余仍满 300 元时，优惠按金额比例分摊到退回商品上，退款 = 退回金额 − 分摊优惠：分摊优惠 = 40 × 128 / 450 ≈ 11.38 元，退款 ≈ 128 − 11.38 = 116.62 元。\n3. 需按优惠券规则中的“部分退货”条款核算，不能直接按原价 128 元或全额优惠 40 元计算。"
+          }
+         ]
+        },
+        "response": {
+         "id": "bb22dbc3-000c-41b5-a9a6-8309f9dd8416",
+         "object": "chat.completion",
+         "created": 1798051890,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "您好，订单 DD-20481 退一罐凤凰单丛（250g）可退 116.62 元。因退货后剩余商品金额仍满 300 元，优惠按比例分摊，退款为 128 − 11.38 = 116.62 元。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 322,
+          "completion_tokens": 62,
+          "total_tokens": 384,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 322
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "parallel",
+   "case": "threshold",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "挑规则",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 695,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "列出这件事里客服要注意的规则条款，最多三条。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30555\",\"items\":[{\"name\":\"正山小种 100g\",\"qty\":2,\"unit_price\":120},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":306,\"coupon_code\":\"MAN300-40\",\"paid\":266}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-30555 我只想退掉那个盖碗，能退多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "302a3d0d-e729-40ea-bfcf-4885693ebb20",
+         "object": "chat.completion",
+         "created": 1798051890,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "1. 部分退货时，先判断剩余商品金额是否仍满 300 元：本单退盖碗后剩余正山小种 2×120=240 元，不足 300 元。\n2. 剩余不足 300 元时，优惠整张收回，退款 = 退回金额 − 40：盖碗退回金额 66 元，退款 = 66 − 40 = 26 元。\n3. 需向顾客说明：因退掉盖碗后剩余商品金额不足 300 元，满减优惠整张收回，故实际可退 26 元。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 198,
+          "completion_tokens": 132,
+          "total_tokens": 330,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 198
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "算金额",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 750,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n按资料算应退金额，写出算式和结果。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30555\",\"items\":[{\"name\":\"正山小种 100g\",\"qty\":2,\"unit_price\":120},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":306,\"coupon_code\":\"MAN300-40\",\"paid\":266}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-30555 我只想退掉那个盖碗，能退多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "fdb919f9-e3e0-478b-a036-ef9345075595",
+         "object": "chat.completion",
+         "created": 1798051890,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退掉盖碗（66.00 元）后，剩余商品为正山小种 2 件，金额 240.00 元，不足 300 元，按规则优惠整张收回。\n\n应退金额 = 66.00 − 40.00 = 26.00 元\n\n可退 **26.00 元**。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 229,
+          "completion_tokens": 76,
+          "total_tokens": 305,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 229
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "合起来写",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 471,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n根据计算和要注意的规则给顾客写一两句回复。"
+          },
+          {
+           "role": "user",
+           "content": "顾客：订单 DD-30555 我只想退掉那个盖碗，能退多少钱？\n计算：退掉盖碗（66.00 元）后，剩余商品为正山小种 2 件，金额 240.00 元，不足 300 元，按规则优惠整张收回。\n\n应退金额 = 66.00 − 40.00 = 26.00 元\n\n可退 **26.00 元**。\n规则：1. 部分退货时，先判断剩余商品金额是否仍满 300 元：本单退盖碗后剩余正山小种 2×120=240 元，不足 300 元。\n2. 剩余不足 300 元时，优惠整张收回，退款 = 退回金额 − 40：盖碗退回金额 66 元，退款 = 66 − 40 = 26 元。\n3. 需向顾客说明：因退掉盖碗后剩余商品金额不足 300 元，满减优惠整张收回，故实际可退 26 元。"
+          }
+         ]
+        },
+        "response": {
+         "id": "26753c72-fb04-4338-897f-d40f2a1cb800",
+         "object": "chat.completion",
+         "created": 1798051891,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退掉盖碗后剩余商品金额不足300元，满减优惠需整张收回，所以实际可退您26.00元。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 281,
+          "completion_tokens": 30,
+          "total_tokens": 311,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 281
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "parallel",
+   "case": "where",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "算金额",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 660,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n按资料算应退金额，写出算式和结果。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30117\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128}],\"goods_total\":384,\"coupon_code\":\"MAN300-40\",\"paid\":344}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-30117 到哪了？什么时候能到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "43b440f5-5dea-43c8-b558-81b3ad119e19",
+         "object": "chat.completion",
+         "created": 1798051891,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "物流进度和预计送达时间我这边查不到，资料里没有相关信息，建议您在订单页查看物流详情。\n\n另外，若您问的是退货退款：本单商品金额 384 元，满 300 减 40。若退 1 件（128 元），剩余 256 元不足 300 元，优惠整张收回，退款 = 128 − 40 = 88.00 元。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 207,
+          "completion_tokens": 92,
+          "total_tokens": 299,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 207
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "挑规则",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 710,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "列出这件事里客服要注意的规则条款，最多三条。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30117\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128}],\"goods_total\":384,\"coupon_code\":\"MAN300-40\",\"paid\":344}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-30117 到哪了？什么时候能到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "067f656c-5217-43d4-b4ca-33448d58c0ff",
+         "object": "chat.completion",
+         "created": 1798051891,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "1. 顾客当前问的是物流进度和预计到达时间，不是退货退款，因此优惠券规则（MAN300-40 的分摊/收回条款）暂不适用，无需主动提及。\n2. 客服应先查询该订单（DD-30117）的物流状态后再回复，不能凭订单信息猜测到货时间。\n3. 回复时需核对订单号 DD-30117 与顾客所述一致，避免查错订单。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 176,
+          "completion_tokens": 95,
+          "total_tokens": 271,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 176
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "合起来写",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 330,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。\n根据计算和要注意的规则给顾客写一两句回复。"
+          },
+          {
+           "role": "user",
+           "content": "顾客：订单 DD-30117 到哪了？什么时候能到？\n计算：物流进度和预计送达时间我这边查不到，资料里没有相关信息，建议您在订单页查看物流详情。\n\n另外，若您问的是退货退款：本单商品金额 384 元，满 300 减 40。若退 1 件（128 元），剩余 256 元不足 300 元，优惠整张收回，退款 = 128 − 40 = 88.00 元。\n规则：1. 顾客当前问的是物流进度和预计到达时间，不是退货退款，因此优惠券规则（MAN300-40 的分摊/收回条款）暂不适用，无需主动提及。\n2. 客服应先查询该订单（DD-30117）的物流状态后再回复，不能凭订单信息猜测到货时间。\n3. 回复时需核对订单号 DD-30117 与顾客所述一致，避免查错订单。"
+          }
+         ]
+        },
+        "response": {
+         "id": "25dadbbd-e209-4f2f-b4e1-7e5279772106",
+         "object": "chat.completion",
+         "created": 1798051892,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "您好，订单号 DD-30117 已核对。物流进度和预计送达时间我这边查不到，建议您在订单页查看物流详情。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 256,
+          "completion_tokens": 31,
+          "total_tokens": 287,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 256
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "judge",
+   "case": "one-jar",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "写回复",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 549,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-20481\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"paid\":410}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-20481 里我要退一罐茶，能退我多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "c17d6f06-e648-4614-b4e2-a2dd0f97e5b4",
+         "object": "chat.completion",
+         "created": 1798051892,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退一罐凤凰单丛（128.00 元）后，剩余商品金额为 450 − 128 = 322.00 元，仍满 300 元，优惠按比例分摊。\n\n分摊优惠 = 40 × 128 / 450 ≈ 11.38 元\n退款 = 128.00 − 11.38 = **116.62 元**"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 216,
+          "completion_tokens": 82,
+          "total_tokens": 298,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 216
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "审",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 246,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是严格的审核员。对照资料检查回复：有没有答到顾客问的事、规则用得对不对、金额算得对不对。第一行只写「通过」或「不通过」，不通过就在下面写原因。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-20481\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"paid\":410}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-20481 里我要退一罐茶，能退我多少钱？\n回复：退一罐凤凰单丛（128.00 元）后，剩余商品金额为 450 − 128 = 322.00 元，仍满 300 元，优惠按比例分摊。\n\n分摊优惠 = 40 × 128 / 450 ≈ 11.38 元\n退款 = 128.00 − 11.38 = **116.62 元**"
+          }
+         ]
+        },
+        "response": {
+         "id": "b6c53bfc-1038-4c49-9170-fd3295bb7b3a",
+         "object": "chat.completion",
+         "created": 1798051893,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "通过"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 314,
+          "completion_tokens": 1,
+          "total_tokens": 315,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 314
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "judge",
+   "case": "threshold",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "写回复",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 527,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30555\",\"items\":[{\"name\":\"正山小种 100g\",\"qty\":2,\"unit_price\":120},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":306,\"coupon_code\":\"MAN300-40\",\"paid\":266}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-30555 我只想退掉那个盖碗，能退多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "e60257c4-011e-49c2-a3cb-a7039a15c744",
+         "object": "chat.completion",
+         "created": 1798051893,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退掉盖碗（66.00 元）后，剩余商品为正山小种 2 件共 240.00 元，不足 300 元，按规则优惠整张收回，退款 = 66.00 − 40.00 = **26.00 元**。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 217,
+          "completion_tokens": 64,
+          "total_tokens": 281,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 217
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "审",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 286,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是严格的审核员。对照资料检查回复：有没有答到顾客问的事、规则用得对不对、金额算得对不对。第一行只写「通过」或「不通过」，不通过就在下面写原因。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30555\",\"items\":[{\"name\":\"正山小种 100g\",\"qty\":2,\"unit_price\":120},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":306,\"coupon_code\":\"MAN300-40\",\"paid\":266}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-30555 我只想退掉那个盖碗，能退多少钱？\n回复：退掉盖碗（66.00 元）后，剩余商品为正山小种 2 件共 240.00 元，不足 300 元，按规则优惠整张收回，退款 = 66.00 − 40.00 = **26.00 元**。"
+          }
+         ]
+        },
+        "response": {
+         "id": "c41e767d-ae5b-454e-966f-ce675b7b61bb",
+         "object": "chat.completion",
+         "created": 1798051894,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "通过"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 297,
+          "completion_tokens": 1,
+          "total_tokens": 298,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 297
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "judge",
+   "case": "where",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "写回复",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 479,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30117\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128}],\"goods_total\":384,\"coupon_code\":\"MAN300-40\",\"paid\":344}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-30117 到哪了？什么时候能到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "999a9b06-dfcb-4042-b9fb-15b466eae7e9",
+         "object": "chat.completion",
+         "created": 1798051894,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "抱歉，物流进度和预计送达时间我这边查不到，资料里没有相关信息。建议您在订单详情页查看物流跟踪，或联系快递公司查询。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 195,
+          "completion_tokens": 33,
+          "total_tokens": 228,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 195
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "审",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 260,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是严格的审核员。对照资料检查回复：有没有答到顾客问的事、规则用得对不对、金额算得对不对。第一行只写「通过」或「不通过」，不通过就在下面写原因。"
+          },
+          {
+           "role": "user",
+           "content": "订单：{\"order_id\":\"DD-30117\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128}],\"goods_total\":384,\"coupon_code\":\"MAN300-40\",\"paid\":344}\n优惠券规则：{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}\n顾客：订单 DD-30117 到哪了？什么时候能到？\n回复：抱歉，物流进度和预计送达时间我这边查不到，资料里没有相关信息。建议您在订单详情页查看物流跟踪，或联系快递公司查询。"
+          }
+         ]
+        },
+        "response": {
+         "id": "965ca6c9-eb56-4256-9be3-c67faf7e9826",
+         "object": "chat.completion",
+         "created": 1798051894,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "通过"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 244,
+          "completion_tokens": 1,
+          "total_tokens": 245,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 244
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "one-jar",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "循环",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 417,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-20481 里我要退一罐茶，能退我多少钱？"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "get_order",
+            "description": "按订单号查订单的商品、金额和用了哪张优惠券。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_coupon",
+            "description": "按券码查优惠规则和部分退货时怎么算。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "code"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_shipping",
+            "description": "按订单号查包裹走到哪里、预计什么时候到。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "calculate",
+            "description": "计算一个算术表达式，支持 + - * / 和括号。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "expression": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "expression"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "3ff6c01f-fb43-4620-878a-a30446bf40c0",
+         "object": "chat.completion",
+         "created": 1798051895,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_mANz7bQn30nnUuVVxtp55727",
+              "type": "function",
+              "function": {
+               "name": "get_order",
+               "arguments": "{\"order_id\": \"DD-20481\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 489,
+          "completion_tokens": 41,
+          "total_tokens": 530,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 489
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 417,
+        "receivedAt": 814,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-20481 里我要退一罐茶，能退我多少钱？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_mANz7bQn30nnUuVVxtp55727",
+             "type": "function",
+             "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"DD-20481\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_mANz7bQn30nnUuVVxtp55727",
+           "content": "{\"order_id\":\"DD-20481\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"paid\":410}"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "get_order",
+            "description": "按订单号查订单的商品、金额和用了哪张优惠券。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_coupon",
+            "description": "按券码查优惠规则和部分退货时怎么算。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "code"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_shipping",
+            "description": "按订单号查包裹走到哪里、预计什么时候到。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "calculate",
+            "description": "计算一个算术表达式，支持 + - * / 和括号。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "expression": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "expression"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "8f983bf7-94b3-40b5-8e21-3ea7fbfe315f",
+         "object": "chat.completion",
+         "created": 1798051895,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_krMMjq8RtIhEABX8jrpv8874",
+              "type": "function",
+              "function": {
+               "name": "get_coupon",
+               "arguments": "{\"code\": \"MAN300-40\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 608,
+          "completion_tokens": 42,
+          "total_tokens": 650,
+          "prompt_tokens_details": {
+           "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 224
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 3,
+        "sentAt": 814,
+        "receivedAt": 1258,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-20481 里我要退一罐茶，能退我多少钱？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_mANz7bQn30nnUuVVxtp55727",
+             "type": "function",
+             "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"DD-20481\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_mANz7bQn30nnUuVVxtp55727",
+           "content": "{\"order_id\":\"DD-20481\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"paid\":410}"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_krMMjq8RtIhEABX8jrpv8874",
+             "type": "function",
+             "function": {
+              "name": "get_coupon",
+              "arguments": "{\"code\": \"MAN300-40\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_krMMjq8RtIhEABX8jrpv8874",
+           "content": "{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "get_order",
+            "description": "按订单号查订单的商品、金额和用了哪张优惠券。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_coupon",
+            "description": "按券码查优惠规则和部分退货时怎么算。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "code"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_shipping",
+            "description": "按订单号查包裹走到哪里、预计什么时候到。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "calculate",
+            "description": "计算一个算术表达式，支持 + - * / 和括号。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "expression": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "expression"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "a2d0f0c7-1da2-4e55-b26d-f3e4dbf5e3fd",
+         "object": "chat.completion",
+         "created": 1798051895,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_GR2z3OgRjfWXRtGWLnsu0451",
+              "type": "function",
+              "function": {
+               "name": "calculate",
+               "arguments": "{\"expression\": \"128 - 40*128/450\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 748,
+          "completion_tokens": 43,
+          "total_tokens": 791,
+          "prompt_tokens_details": {
+           "cached_tokens": 512
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 236
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 4,
+        "sentAt": 1258,
+        "receivedAt": 2042,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-20481 里我要退一罐茶，能退我多少钱？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_mANz7bQn30nnUuVVxtp55727",
+             "type": "function",
+             "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"DD-20481\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_mANz7bQn30nnUuVVxtp55727",
+           "content": "{\"order_id\":\"DD-20481\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"paid\":410}"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_krMMjq8RtIhEABX8jrpv8874",
+             "type": "function",
+             "function": {
+              "name": "get_coupon",
+              "arguments": "{\"code\": \"MAN300-40\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_krMMjq8RtIhEABX8jrpv8874",
+           "content": "{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_GR2z3OgRjfWXRtGWLnsu0451",
+             "type": "function",
+             "function": {
+              "name": "calculate",
+              "arguments": "{\"expression\": \"128 - 40*128/450\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_GR2z3OgRjfWXRtGWLnsu0451",
+           "content": "116.622222"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "get_order",
+            "description": "按订单号查订单的商品、金额和用了哪张优惠券。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_coupon",
+            "description": "按券码查优惠规则和部分退货时怎么算。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "code"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_shipping",
+            "description": "按订单号查包裹走到哪里、预计什么时候到。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "calculate",
+            "description": "计算一个算术表达式，支持 + - * / 和括号。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "expression": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "expression"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "dced97fe-14ca-4be1-88aa-d6ef1b3a6314",
+         "object": "chat.completion",
+         "created": 1798051896,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退一罐凤凰单丛 250g（128.00 元）：\n\n- 订单商品共 450.00 元，用了满 300 减 40 的券，实付 410.00 元。\n- 退掉一罐后剩余商品金额为 322.00 元，仍满 300 元，所以优惠按比例分摊：这罐分摊 40×128/450 ≈ 11.38 元。\n- **可退 116.62 元**。\n\n（若退的是白瓷盖碗，剩余 384.00 元也满 300，可退 66 − 40×66/450 ≈ 60.13 元。）"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 807,
+          "completion_tokens": 149,
+          "total_tokens": 956,
+          "prompt_tokens_details": {
+           "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 167
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_mANz7bQn30nnUuVVxtp55727",
+        "name": "get_order",
+        "input": {
+         "order_id": "DD-20481"
+        },
+        "output": "{\"order_id\":\"DD-20481\",\"items\":[{\"name\":\"凤凰单丛 250g\",\"qty\":3,\"unit_price\":128},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"paid\":410}",
+        "startedAt": 417,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_00_krMMjq8RtIhEABX8jrpv8874",
+        "name": "get_coupon",
+        "input": {
+         "code": "MAN300-40"
+        },
+        "output": "{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}",
+        "startedAt": 814,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 3,
+        "id": "call_00_GR2z3OgRjfWXRtGWLnsu0451",
+        "name": "calculate",
+        "input": {
+         "expression": "128 - 40*128/450"
+        },
+        "output": "116.622222",
+        "startedAt": 1258,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "threshold",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "循环",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 423,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-30555 我只想退掉那个盖碗，能退多少钱？"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "get_order",
+            "description": "按订单号查订单的商品、金额和用了哪张优惠券。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_coupon",
+            "description": "按券码查优惠规则和部分退货时怎么算。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "code"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_shipping",
+            "description": "按订单号查包裹走到哪里、预计什么时候到。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "calculate",
+            "description": "计算一个算术表达式，支持 + - * / 和括号。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "expression": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "expression"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "fbfb6537-c08c-4f85-be69-81a9f9ea89fb",
+         "object": "chat.completion",
+         "created": 1798051897,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_tvmJ8xNmoCrNnRsUZVs00279",
+              "type": "function",
+              "function": {
+               "name": "get_order",
+               "arguments": "{\"order_id\": \"DD-30555\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 489,
+          "completion_tokens": 41,
+          "total_tokens": 530,
+          "prompt_tokens_details": {
+           "cached_tokens": 256
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 233
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 423,
+        "receivedAt": 803,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-30555 我只想退掉那个盖碗，能退多少钱？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_tvmJ8xNmoCrNnRsUZVs00279",
+             "type": "function",
+             "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"DD-30555\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_tvmJ8xNmoCrNnRsUZVs00279",
+           "content": "{\"order_id\":\"DD-30555\",\"items\":[{\"name\":\"正山小种 100g\",\"qty\":2,\"unit_price\":120},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":306,\"coupon_code\":\"MAN300-40\",\"paid\":266}"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "get_order",
+            "description": "按订单号查订单的商品、金额和用了哪张优惠券。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_coupon",
+            "description": "按券码查优惠规则和部分退货时怎么算。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "code"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_shipping",
+            "description": "按订单号查包裹走到哪里、预计什么时候到。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "calculate",
+            "description": "计算一个算术表达式，支持 + - * / 和括号。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "expression": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "expression"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "f6fee896-5ca9-4845-9976-7d74d958eb18",
+         "object": "chat.completion",
+         "created": 1798051897,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_yEZXfBolQCufxcvCerXk8206",
+              "type": "function",
+              "function": {
+               "name": "get_coupon",
+               "arguments": "{\"code\": \"MAN300-40\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 609,
+          "completion_tokens": 42,
+          "total_tokens": 651,
+          "prompt_tokens_details": {
+           "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 225
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 3,
+        "sentAt": 803,
+        "receivedAt": 1318,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-30555 我只想退掉那个盖碗，能退多少钱？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_tvmJ8xNmoCrNnRsUZVs00279",
+             "type": "function",
+             "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"DD-30555\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_tvmJ8xNmoCrNnRsUZVs00279",
+           "content": "{\"order_id\":\"DD-30555\",\"items\":[{\"name\":\"正山小种 100g\",\"qty\":2,\"unit_price\":120},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":306,\"coupon_code\":\"MAN300-40\",\"paid\":266}"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_yEZXfBolQCufxcvCerXk8206",
+             "type": "function",
+             "function": {
+              "name": "get_coupon",
+              "arguments": "{\"code\": \"MAN300-40\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_yEZXfBolQCufxcvCerXk8206",
+           "content": "{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "get_order",
+            "description": "按订单号查订单的商品、金额和用了哪张优惠券。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_coupon",
+            "description": "按券码查优惠规则和部分退货时怎么算。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "code"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_shipping",
+            "description": "按订单号查包裹走到哪里、预计什么时候到。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "calculate",
+            "description": "计算一个算术表达式，支持 + - * / 和括号。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "expression": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "expression"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "eb9f33ac-7955-4f65-9c61-feba05f17381",
+         "object": "chat.completion",
+         "created": 1798051897,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_HHdgWKxYt7IOY6xj7Klp7937",
+              "type": "function",
+              "function": {
+               "name": "calculate",
+               "arguments": "{\"expression\": \"66 - 40\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 749,
+          "completion_tokens": 39,
+          "total_tokens": 788,
+          "prompt_tokens_details": {
+           "cached_tokens": 512
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 237
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 4,
+        "sentAt": 1318,
+        "receivedAt": 1819,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-30555 我只想退掉那个盖碗，能退多少钱？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_tvmJ8xNmoCrNnRsUZVs00279",
+             "type": "function",
+             "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"DD-30555\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_tvmJ8xNmoCrNnRsUZVs00279",
+           "content": "{\"order_id\":\"DD-30555\",\"items\":[{\"name\":\"正山小种 100g\",\"qty\":2,\"unit_price\":120},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":306,\"coupon_code\":\"MAN300-40\",\"paid\":266}"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_yEZXfBolQCufxcvCerXk8206",
+             "type": "function",
+             "function": {
+              "name": "get_coupon",
+              "arguments": "{\"code\": \"MAN300-40\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_yEZXfBolQCufxcvCerXk8206",
+           "content": "{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_HHdgWKxYt7IOY6xj7Klp7937",
+             "type": "function",
+             "function": {
+              "name": "calculate",
+              "arguments": "{\"expression\": \"66 - 40\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_HHdgWKxYt7IOY6xj7Klp7937",
+           "content": "26"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "get_order",
+            "description": "按订单号查订单的商品、金额和用了哪张优惠券。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_coupon",
+            "description": "按券码查优惠规则和部分退货时怎么算。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "code"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_shipping",
+            "description": "按订单号查包裹走到哪里、预计什么时候到。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "calculate",
+            "description": "计算一个算术表达式，支持 + - * / 和括号。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "expression": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "expression"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "8e0cc1d3-53b8-48b6-bf02-e07f909b71fe",
+         "object": "chat.completion",
+         "created": 1798051898,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "退掉白瓷盖碗（66.00 元）后，剩余商品金额为 240.00 元，不满 300 元，因此整张 40.00 元优惠会被收回。\n\n**可退金额：66.00 − 40.00 = 26.00 元**"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 801,
+          "completion_tokens": 66,
+          "total_tokens": 867,
+          "prompt_tokens_details": {
+           "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 161
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_tvmJ8xNmoCrNnRsUZVs00279",
+        "name": "get_order",
+        "input": {
+         "order_id": "DD-30555"
+        },
+        "output": "{\"order_id\":\"DD-30555\",\"items\":[{\"name\":\"正山小种 100g\",\"qty\":2,\"unit_price\":120},{\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":306,\"coupon_code\":\"MAN300-40\",\"paid\":266}",
+        "startedAt": 423,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_00_yEZXfBolQCufxcvCerXk8206",
+        "name": "get_coupon",
+        "input": {
+         "code": "MAN300-40"
+        },
+        "output": "{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时：如果剩下的商品金额仍满 300 元，优惠按金额比例分摊到退回的商品上，退款 = 退回金额 − 分摊的优惠；如果剩下的不足 300 元，优惠整张收回，退款 = 退回金额 − 40。\"}",
+        "startedAt": 803,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 3,
+        "id": "call_00_HHdgWKxYt7IOY6xj7Klp7937",
+        "name": "calculate",
+        "input": {
+         "expression": "66 - 40"
+        },
+        "output": "26",
+        "startedAt": 1318,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "where",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "循环",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 531,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-30117 到哪了？什么时候能到？"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "get_order",
+            "description": "按订单号查订单的商品、金额和用了哪张优惠券。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_coupon",
+            "description": "按券码查优惠规则和部分退货时怎么算。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "code"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_shipping",
+            "description": "按订单号查包裹走到哪里、预计什么时候到。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "calculate",
+            "description": "计算一个算术表达式，支持 + - * / 和括号。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "expression": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "expression"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "f6a54daf-efb7-4ea6-af15-6b30939883a3",
+         "object": "chat.completion",
+         "created": 1798051898,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_thqcWEzOyXr5cZa6yoWu6743",
+              "type": "function",
+              "function": {
+               "name": "get_shipping",
+               "arguments": "{\"order_id\": \"DD-30117\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 485,
+          "completion_tokens": 42,
+          "total_tokens": 527,
+          "prompt_tokens_details": {
+           "cached_tokens": 256
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 229
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 531,
+        "receivedAt": 1088,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答简短，金额保留两位小数。只依据给出的资料回答，资料里没有的就直说查不到。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-30117 到哪了？什么时候能到？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_thqcWEzOyXr5cZa6yoWu6743",
+             "type": "function",
+             "function": {
+              "name": "get_shipping",
+              "arguments": "{\"order_id\": \"DD-30117\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_thqcWEzOyXr5cZa6yoWu6743",
+           "content": "{\"order_id\":\"DD-30117\",\"now\":\"杭州转运中心\",\"eta\":\"12 月 26 日\"}"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "get_order",
+            "description": "按订单号查订单的商品、金额和用了哪张优惠券。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_coupon",
+            "description": "按券码查优惠规则和部分退货时怎么算。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "code"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "get_shipping",
+            "description": "按订单号查包裹走到哪里、预计什么时候到。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "order_id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "order_id"
+             ]
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "calculate",
+            "description": "计算一个算术表达式，支持 + - * / 和括号。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "expression": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "expression"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "1bbada3a-bc4c-40f2-b738-1bb89cd7caae",
+         "object": "chat.completion",
+         "created": 1798051899,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "订单 DD-30117 目前包裹在杭州转运中心，预计 12 月 26 日送达。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 564,
+          "completion_tokens": 24,
+          "total_tokens": 588,
+          "prompt_tokens_details": {
+           "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 180
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_thqcWEzOyXr5cZa6yoWu6743",
+        "name": "get_shipping",
+        "input": {
+         "order_id": "DD-30117"
+        },
+        "output": "{\"order_id\":\"DD-30117\",\"now\":\"杭州转运中心\",\"eta\":\"12 月 26 日\"}",
+        "startedAt": 531,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  }
+ ]
+}

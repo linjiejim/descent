@@ -394,4 +394,20 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "速度场", en: "Velocity field", text: "空间里每一处、每个时刻该往哪走、走多快。", lesson: "diffusion/flow-matching" },
   { term: "一致性模型", en: "Consistency model", text: "学着从路上任一处直接给出终点，可以一步生成。", lesson: "diffusion/flow-matching" },
   // ---- end diffusion/flow-matching ----
+  // ---- 7.3 Agent 的解剖（agent）· tool-design ----
+  { term: "工具结果", en: "Tool result", text: "程序执行工具后放回对话的文字。下一次调用时模型要读它，之后每一轮都占输入。", lesson: "agent/tool-design" },
+  // ---- end agent/tool-design ----
+  // ---- 7.3 Agent 的解剖（agent）· protocols ----
+  { term: "MCP", en: "Model Context Protocol", text: "程序和工具服务之间的一套协议：问有哪些工具、发调用、拿结果。模型看到的仍是工具定义和工具结果。", lesson: "agent/protocols" },
+  { term: "A2A", en: "Agent2Agent Protocol", text: "两个 Agent 之间的协议：对方公布自己会做什么，你交给它一个任务，按任务编号查状态、取结果。", lesson: "agent/protocols" },
+  // ---- end agent/protocols ----
+  // ---- 7.3 Agent 的解剖（agent）· workflows ----
+  { term: "工作流", en: "Workflow", text: "模型调用和工具按代码里预先写好的路径走。和它相对的是 Agent：下一步由模型的输出决定。", lesson: "agent/workflows" },
+  { term: "提示链", en: "Prompt chaining", text: "把任务拆成固定几步，上一步的输出交给下一步。", lesson: "agent/workflows" },
+  { term: "路由", en: "Routing", text: "先把输入分类，再交给为这一类准备的那条处理路。", lesson: "agent/workflows" },
+  { term: "评估者-优化者", en: "Evaluator-optimizer", text: "一个模型调用生成结果，另一个按标准评审，按意见修改。", lesson: "agent/workflows" },
+  // ---- end agent/workflows ----
+  // ---- 7.3 Agent 的解剖（agent）· planning ----
+  { term: "外部反馈", en: "External feedback", text: "不靠模型自己判断的检查结果，比如跑测试的报错、程序逐条核对的结果，交回给模型去改。", lesson: "agent/planning" },
+  // ---- end agent/planning ----
 ]

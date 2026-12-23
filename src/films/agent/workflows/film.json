@@ -1,0 +1,277 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "two",
+      "title": "步骤谁来定",
+      "why": "工作流写在代码里，Agent 由模型决定"
+    },
+    {
+      "at": "chain",
+      "title": "固定的几种拼法",
+      "why": "提示链、路由、并行，各解决一类事"
+    },
+    {
+      "at": "judge",
+      "title": "生成加评审",
+      "why": "一个写、一个审，审的人要看得到依据"
+    },
+    {
+      "at": "agent",
+      "title": "什么时候用 Agent",
+      "why": "灵活要多花钱，先试简单的"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "押五种做法的对错，再指认出错的一步"
+    }
+  ],
+  "lines": [
+    {
+      "id": "two",
+      "text": "同样调模型办事，有两类写法。",
+      "beats": {
+        "both": "两类写法"
+      }
+    },
+    {
+      "id": "flow",
+      "text": "一类是步骤写死在代码里，模型只填其中几格。这叫工作流。",
+      "beats": {
+        "fixed": "写死",
+        "wf": "工作流"
+      }
+    },
+    {
+      "id": "ag",
+      "text": "另一类让模型自己决定下一步做什么，这是 Agent。",
+      "beats": {
+        "self": "自己决定",
+        "agx": "Agent"
+      }
+    },
+    {
+      "id": "split",
+      "text": "区别只有一个：下一步由谁定。",
+      "beats": {
+        "who": "由谁定"
+      }
+    },
+    {
+      "id": "write",
+      "text": "工作流的好处是好预料，哪一步出错，一查就知道。",
+      "beats": {
+        "predict": "好预料",
+        "check": "一查就知道"
+      }
+    },
+    {
+      "id": "chain",
+      "text": "工作流有几种常见拼法。第一种叫提示链。",
+      "beats": {
+        "cname": "提示链"
+      }
+    },
+    {
+      "id": "pipe",
+      "text": "把事情拆成几步，上一步的输出交给下一步。",
+      "beats": {
+        "steps": "几步",
+        "pass": "交给下一步"
+      }
+    },
+    {
+      "id": "lose",
+      "text": "要当心：每一步只看得到交给它的东西。",
+      "beats": {
+        "seeonly": "只看得到"
+      }
+    },
+    {
+      "id": "extract",
+      "text": "第一步若只提取了几个字段，原话里别的信息就丢了。",
+      "beats": {
+        "fields": "几个字段",
+        "lost": "丢了"
+      }
+    },
+    {
+      "id": "route",
+      "text": "第二种叫路由：先分类，再走专门的那一条。",
+      "beats": {
+        "rname": "路由",
+        "sort": "先分类"
+      }
+    },
+    {
+      "id": "branch",
+      "text": "退款走退款的路，问物流走物流的路。",
+      "beats": {
+        "ref": "退款走",
+        "shp": "问物流"
+      }
+    },
+    {
+      "id": "miss",
+      "text": "但分类错了，或者没这一类，后面跟着错。",
+      "beats": {
+        "wrongc": "分类错了"
+      }
+    },
+    {
+      "id": "para",
+      "text": "第三种叫并行：几个调用同时做，再合起来。",
+      "beats": {
+        "pname": "并行",
+        "merge": "合起来"
+      }
+    },
+    {
+      "id": "vote",
+      "text": "也可以让同一件事做几遍，取多数。",
+      "beats": {
+        "votex": "几遍",
+        "major": "取多数"
+      }
+    },
+    {
+      "id": "judge",
+      "text": "还有一种是评估者和优化者：一个写，一个审。",
+      "beats": {
+        "jname": "评估者",
+        "writer": "一个写",
+        "checker": "一个审"
+      }
+    },
+    {
+      "id": "fix",
+      "text": "审不过，就按意见改一次再交。",
+      "beats": {
+        "redo": "改一次"
+      }
+    },
+    {
+      "id": "basis",
+      "text": "审的人靠什么审？靠给他看的那份依据。",
+      "beats": {
+        "onbasis": "依据"
+      }
+    },
+    {
+      "id": "indep",
+      "text": "依据不全，审稿的也看不出缺了什么。",
+      "beats": {
+        "partial": "依据不全"
+      }
+    },
+    {
+      "id": "agent",
+      "text": "最后才是 Agent 循环：模型自己挑工具，做到不再要工具为止。",
+      "beats": {
+        "loop": "循环",
+        "tools": "挑工具"
+      }
+    },
+    {
+      "id": "flex",
+      "text": "遇到事先没想到的情况，它可以换一条路。",
+      "beats": {
+        "other": "换一条路"
+      }
+    },
+    {
+      "id": "cost",
+      "text": "代价是调用更多、输入更长，出错也可能一步步叠加。",
+      "beats": {
+        "more": "调用更多",
+        "stack": "叠加"
+      }
+    },
+    {
+      "id": "limit",
+      "text": "所以要给循环设上限，也要留下每一步的记录。",
+      "beats": {
+        "cap": "设上限",
+        "log": "记录"
+      }
+    },
+    {
+      "id": "simple",
+      "text": "建议是先用最简单的做法，测出确实更好，才加复杂度。",
+      "beats": {
+        "easy": "最简单",
+        "measure": "测出"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面三条顾客消息，五种做法各跑过一次。",
+      "beats": {
+        "five": "五种做法"
+      }
+    },
+    {
+      "id": "watch",
+      "text": "先押对错，答错的，指认出错在哪一步。",
+      "beats": {
+        "bet": "押对错",
+        "find": "指认"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "both",
+      "sound": "thump"
+    },
+    {
+      "at": "fixed",
+      "sound": "knock"
+    },
+    {
+      "at": "self",
+      "sound": "glass"
+    },
+    {
+      "at": "who",
+      "sound": "knock"
+    },
+    {
+      "at": "cname",
+      "sound": "air"
+    },
+    {
+      "at": "rname",
+      "sound": "air"
+    },
+    {
+      "at": "pname",
+      "sound": "air"
+    },
+    {
+      "at": "jname",
+      "sound": "glass"
+    },
+    {
+      "at": "onbasis",
+      "sound": "knock"
+    },
+    {
+      "at": "loop",
+      "sound": "air"
+    },
+    {
+      "at": "stack",
+      "sound": "knock"
+    },
+    {
+      "at": "bet",
+      "sound": "glass"
+    }
+  ]
+}
