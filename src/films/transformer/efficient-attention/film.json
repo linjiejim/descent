@@ -1,0 +1,53 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    { "at": "open", "title": "全看很贵", "why": "上下文越长，要算要存的越多" },
+    { "at": "gqa", "title": "分组共享键值", "why": "少存几份键和值" },
+    { "at": "win", "title": "滑动窗口", "why": "只读附近，远处靠一层层传" },
+    { "at": "other", "title": "稀疏与线性", "why": "还有两条别的省法" },
+    { "at": "long", "title": "撑到更长", "why": "位置编码也要跟得上" },
+    { "at": "recap", "title": "往下动手", "why": "画可见范围，再养一个模型" }
+  ],
+  "lines": [
+    { "id": "open", "text": "注意力全看的时候，长度加一倍，打分的格子约变四倍。", "caption": "注意力全看的时候，长度加 1 倍，打分的格子约变 4 倍。", "beats": { "full": "全看", "x4": "四倍" } },
+    { "id": "cache", "text": "逐个生成时，前面每个位置的键和值还要一直存着。", "beats": { "keep": "一直存着" }, "gapAfter": 0.8 },
+    { "id": "four", "text": "下面几种省法，省的地方不一样。盯住两样：算多少，存多少。", "caption": "下面几种省法，省的地方不一样。盯住 2 样：算多少，存多少。", "beats": { "calc": "算多少", "store": "存多少" }, "gapAfter": 0.8 },
+    { "id": "gqa", "text": "第一种省法：几个查询头合用一套键和值。", "caption": "第 1 种省法：几个查询头合用一套键和值。", "beats": { "share": "合用" } },
+    { "id": "gqaname", "text": "这叫分组查询注意力，简称 GQA。存的份数按分组减少。", "beats": { "gqaw": "GQA", "less": "减少" } },
+    { "id": "gqasame", "text": "打分的格子没有少，省的是键和值。", "beats": { "same": "没有少" }, "gapAfter": 0.8 },
+    { "id": "win", "text": "第二种叫滑动窗口：每个位置只读最近的几个。", "caption": "第 2 种叫滑动窗口：每个位置只读最近的几个。", "beats": { "winw": "滑动窗口", "near": "最近" } },
+    { "id": "drop", "text": "滑出窗口的键和值可以丢掉，存的量不再增长。", "beats": { "out": "滑出", "flat": "不再增长" }, "gapAfter": 0.8 },
+    { "id": "price1", "text": "代价是这一层里，窗口外的东西直接读不到。", "beats": { "cost": "代价" } },
+    { "id": "relay", "text": "远处的信息也能传过来：每叠一层，最多再往前传窗口大小减一个位置。", "caption": "远处的信息也能传过来：每叠 1 层，最多再往前传窗口大小减 1 个位置。", "beats": { "far": "远处", "hop": "再往前" } },
+    { "id": "limit", "text": "层数不够，开头就传不到，那条路不存在。", "beats": { "none": "不存在" } },
+    { "id": "mix", "text": "有的模型让窗口层和全看层交替着放。", "beats": { "alt": "交替" }, "gapAfter": 0.8 },
+    { "id": "other", "text": "第三种叫稀疏注意力：按固定的花样，只挑一部分格子算。", "caption": "第 3 种叫稀疏注意力：按固定的花样，只挑一部分格子算。", "beats": { "sparse": "稀疏", "pattern": "花样" } },
+    { "id": "child", "text": "二〇一九年的一篇论文用它，把随长度平方增长压了下来。", "caption": "2019 年的一篇论文用它，把随长度平方增长压了下来。", "beats": { "y19": "二〇一九年" } },
+    { "id": "linear", "text": "第四种叫线性注意力：改掉打分的算法，前文并进固定大小的状态。", "caption": "第 4 种叫线性注意力：改掉打分的算法，前文并进固定大小的状态。", "beats": { "lin": "线性注意力", "state": "固定大小" } },
+    { "id": "price", "text": "状态大小固定，能记住的细节也就有限。代价换了个地方。", "beats": { "limit2": "有限" }, "gapAfter": 1.0 },
+    { "id": "long", "text": "上下文想加长，位置编码也要应付没见过的位置。", "beats": { "longer": "加长", "unseen": "没见过" } },
+    { "id": "interp", "text": "一种办法叫位置插值：把更长的位置按比例压回训练时的范围。", "beats": { "interpw": "位置插值", "squeeze": "压回" } },
+    { "id": "tune", "text": "那篇论文压完以后，还要再微调一小段。", "beats": { "ft": "微调" }, "gapAfter": 1.0 },
+    { "id": "recap", "text": "下面先画可见范围，当场算格子和存的量。", "beats": { "draw": "画", "count": "算格子" } },
+    { "id": "fetch", "text": "再看十二个训练过的小模型，能不能取回最前面那个符号。", "caption": "再看 12 个训练过的小模型，能不能取回最前面那个符号。", "beats": { "twelve": "十二个", "first": "最前面" } },
+    { "id": "grow", "text": "最后现训一个小 Transformer，过了线，就存成我的模型。", "beats": { "train": "现训", "save": "存成" } }
+  ],
+  "sfx": [
+    { "at": "open", "kind": "thump", "offset": -0.5, "send": 0.3 },
+    { "at": "x4", "kind": "knock", "f": 200 },
+    { "at": "share", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "gqaw", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "winw", "kind": "air", "dur": 0.6, "f0": 300, "f1": 2000, "send": 0.4 },
+    { "at": "flat", "kind": "knock", "f": 220 },
+    { "at": "hop", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "none", "kind": "knock", "f": 150 },
+    { "at": "sparse", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "lin", "kind": "knock", "f": 200 },
+    { "at": "squeeze", "kind": "air", "dur": 0.7, "f0": 2000, "f1": 300, "send": 0.4 },
+    { "at": "save", "kind": "glass", "f": 784, "send": 0.5 }
+  ]
+}
