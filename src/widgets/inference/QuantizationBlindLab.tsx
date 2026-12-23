@@ -95,11 +95,11 @@ function Board({ play }: { play: PlayModel }) {
         </ul>
         {shown && (
           <div className="mt-4 overflow-x-auto">
-            <table className="mx-auto border-collapse text-small tabular" aria-label="各种位数的大小和损失">
+            <table className="mx-auto border-collapse text-small tabular" aria-label="各种位数的估算大小和损失">
               <thead>
                 <tr className="text-muted-foreground">
                   <th className="px-2 text-left font-medium">权重</th>
-                  <th className="px-2 text-right font-medium">大小</th>
+                  <th className="px-2 text-right font-medium">打包大小（估算）</th>
                   <th className="px-2 text-right font-medium">没见过的诗上的损失</th>
                 </tr>
               </thead>
@@ -160,7 +160,7 @@ export function QuantizationBlindLab() {
     <Lab
       title={BLIND_TITLE}
       hint="先看诗，押哪一份最糊、哪一份是原版，再交卷。"
-      actions={<Source kind="live" detail="序章的唐诗小 GPT 在你的浏览器里舍入权重、写诗、算损失。偏置和 LayerNorm 的数不压。损失在训练时留出的 366 首里的前 100 首上算。" />}
+      actions={<Source kind="live" detail="序章的唐诗小 GPT 在你的浏览器里舍入权重、写诗、算损失。大小按矩阵整数打包、每组另存一个 32 位步长估算。偏置和 LayerNorm 仍用 32 位。浏览器计算时把权重还原成浮点数。损失在训练时留出的 366 首里的前 100 首上算。" />}
     >
       <ModelGate>{(play) => <Board play={play} />}</ModelGate>
     </Lab>

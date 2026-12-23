@@ -10,7 +10,7 @@ export const DRAFTER_LABEL: Record<DrafterId, string> = { table: "查表：只�
 export type Drafters = Record<DrafterId, Drafter>
 
 let pending: Promise<ArrayBuffer> | null = null
-const fetchDraft = () =>
+export const fetchDraft = () =>
   (pending ??= fetch(DRAFT_URL).then((r) => {
     if (!r.ok) throw new Error(`HTTP ${r.status}`)
     return r.arrayBuffer()

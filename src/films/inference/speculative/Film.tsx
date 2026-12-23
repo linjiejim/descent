@@ -1,6 +1,11 @@
+import { useEffect, useState } from "react"
+import { loadWeights, rng } from "@/engine"
+import { loadPlayModel } from "@/widgets/start/play-model"
+import { fetchDraft } from "@/widgets/inference/SpeculativeDraft"
+import { gptDrafter, keepChance, percent, round, type Guess } from "@/widgets/inference/speculative-core"
 import { trace } from "@/lab/colors"
 import { CHECK_TITLE, RULE_LABEL } from "@/widgets/inference/SpeculativeCheckLab"
-import { STEP_TITLE } from "@/widgets/inference/SpeculativeStepLab"
+import { OPENING, STEP_TITLE } from "@/widgets/inference/SpeculativeStepLab"
 import numbers from "@/widgets/inference/speculative-numbers.json"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, enter, lerp, spring, type LessonFilmDef, type StageProps } from "../../kit"
@@ -30,19 +35,24 @@ const OK = trace.good
 const NO = trace.error
 
 const EX = numbers.example
-const gpt5 = numbers.speed.find((r) => r.drafter === "gpt" && r.k === 3)!
+const gpt3 = numbers.speed.find((r) => r.drafter === "gpt" && r.k === 3)!
 const table3 = numbers.speed.find((r) => r.drafter === "table" && r.k === 3)!
 export const FILM_NUMBERS = {
   kept: EX.guesses[0],
   refused: EX.guesses[1],
   void: EX.dropped[0],
   extra: EX.extra,
-  gpt: gpt5.perCall,
+  gpt: gpt3.perCall,
   table: table3.perCall,
 }
 
 const during = (t: number, a: number, z: number, fin = 0.4, fout = 0.35) => Math.min(enter(t, a, fin), 1 - enter(t, z, fout))
-const pct = (x: number) => `${(x * 100).toFixed(2)}%`
+// The archived p and q were rounded separately. Replay the seed once, before displaying either.
+async function replay() {
+  const [play, buf] = await Promise.all([loadPlayModel(), fetchDraft()])
+  const ids = [play.nl, ...play.tok.encode(OPENING)]
+  return round(play.model, gptDrafter(loadWeights(buf).model), ids, EX.guesses.length + EX.dropped.length, rng(EX.seed)).guesses
+}
 
 function Box({ x, y, ch, o, color = MUTED, w = 9, fill = 0 }: { x: number; y: number; ch: string; o: number; color?: string; w?: number; fill?: number }) {
   return (
@@ -67,7 +77,7 @@ function Words({ t, b }: StageProps) {
     <>
       {head(b.write, b.every, "大模型跑一次，出一个字")}
       {head(b.every, b.more, "每跑一次，读一遍全部权重")}
-      {head(b.more, b.small, "一次多看几个位置，多花的时间不多")}
+      {head(b.more, b.small, "一次多看几个位置，往往只多花一点时间")}
       {head(b.small, b.once, "很小的草稿模型先猜几个字")}
       {head(b.once, b.two, "大模型跑一次，看完所有猜字")}
       {head(b.two, b.ge, "比两个概率：大模型的 p，草稿的 q")}
@@ -115,7 +125,7 @@ function Models({ t, b }: StageProps) {
       <T x={74} y={43} size={2.6} color={MUTED} o={out * during(t, b.weights, b.small - 0.4)}>
         每次读一遍全部权重
       </T>
-      {["正", "耿", "凉"].map((c, i) => (
+      {[...EX.guesses.map((g) => g.ch), ...EX.dropped].map((c, i) => (
         <Box key={`g${i}`} x={24 + i * 10} y={47} ch={c} o={out * enter(t, b.guess + i * 0.25, 0.3)} color={OK} fill={enter(t, b.all, 0.4) * 20} />
       ))}
       <T x={78} y={47} size={2.6} color={MUTED} o={out * enter(t, b.all, 0.35)}>
@@ -139,7 +149,7 @@ function Bar({ x, y, v, max, o, color, label }: { x: number; y: number; v: numbe
         {label}
       </T>
       <T x={x + Math.max(0.4, (v / max) * 34) + 1} y={y} size={2.4} o={o} anchor="start">
-        {pct(v)}
+        {percent(v, 4)}
       </T>
     </>
   )
@@ -147,25 +157,32 @@ function Bar({ x, y, v, max, o, color, label }: { x: number; y: number; v: numbe
 
 /** Chapter 3: one real round. */
 function Judge({ t, b }: StageProps) {
+  const [guesses, setGuesses] = useState<Guess[] | null>()
+  useEffect(() => {
+    let live = true
+    replay().then((g) => live && setGuesses(g), () => live && setGuesses(null))
+    return () => { live = false }
+  }, [])
   if (t < b.two - 0.3 || t > b.allk) return null
   const o = enter(t, b.two - 0.2, 0.4) * (1 - enter(t, b.allk - 0.45, 0.45))
-  const [g1, g2] = EX.guesses
+  if (!guesses) return <T x={50} y={30} size={3} o={o}>{guesses === null ? "模型未载入，无法显示这一轮的概率" : "正在计算这一轮的概率…"}</T>
+  const [g1, g2] = guesses
   const max1 = Math.max(g1.p, g1.q)
   const max2 = Math.max(g2.p, g2.q)
   const second = enter(t, b.less - 0.3, 0.4) * o
   return (
     <>
-      <Box x={16} y={20} ch={g1.ch} o={o} color={t >= b.take ? OK : MUTED} fill={t >= b.take ? 22 : 0} />
+      <Box x={16} y={20} ch={EX.guesses[0].ch} o={o} color={t >= b.take ? OK : MUTED} fill={t >= b.take ? 22 : 0} />
       <Bar x={30} y={18} v={g1.p} max={max1} o={o * enter(t, b.bars - 0.2, 0.3)} color={HI} label="p" />
       <Bar x={30} y={22.5} v={g1.q} max={max1} o={o * enter(t, b.bars, 0.3)} color={OK} label="q" />
-      <Box x={16} y={32} ch={g2.ch} o={second} color={t >= b.no ? NO : MUTED} fill={t >= b.no ? 22 : 0} />
+      <Box x={16} y={32} ch={EX.guesses[1].ch} o={second} color={t >= b.no ? NO : MUTED} fill={t >= b.no ? 22 : 0} />
       <Bar x={30} y={30} v={g2.p} max={max2} o={second} color={HI} label="p" />
       <Bar x={30} y={34.5} v={g2.q} max={max2} o={second} color={OK} label="q" />
-      <T x={82} y={32} size={3} weight={600} o={o * enter(t, b.ratio, 0.35)}>
-        p/q = {Math.round((g2.p / g2.q) * 100)}%
+      <T x={87} y={32} size={2.6} weight={600} o={o * enter(t, b.ratio, 0.35)}>
+        p/q ≈ {percent(keepChance(g2))}
       </T>
-      <T x={82} y={37} size={2.4} color={MUTED} o={o * enter(t, b.dice - 0.2, 0.35)}>
-        掷随机数
+      <T x={87} y={39} size={2.4} color={MUTED} o={o * enter(t, b.dice - 0.2, 0.35)}>
+        随机数 {g2.u.toFixed(2)}
       </T>
       <Box x={16} y={45} ch={EX.dropped[0]} o={o * enter(t, b.void - 0.3, 0.35)} color={MUTED} />
       <T x={28} y={45} size={2.6} color={MUTED} anchor="start" o={o * enter(t, b.void, 0.35)}>
@@ -255,7 +272,7 @@ function Price({ t, b }: StageProps) {
         </div>
       ))}
       <T x={50} y={48} size={2.4} color={MUTED} o={o * enter(t, b.acc, 0.35)}>
-        大模型每跑一次出几个字（每轮猜 3 个，这个小模型写 200 首）
+        每次平均写入字数（含换行，每轮猜 3 个，各写 200 首）
       </T>
     </>
   )

@@ -1,7 +1,7 @@
 import { trace } from "@/lab/colors"
 import { BLIND_TITLE } from "@/widgets/inference/QuantizationBlindLab"
 import { ROUND_TITLE } from "@/widgets/inference/QuantizationRoundLab"
-import { encode, levels } from "@/widgets/inference/quantization-core"
+import { encode, levels, usedCodes } from "@/widgets/inference/quantization-core"
 import numbers from "@/widgets/inference/quantization-numbers.json"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, enter, lerp, spring, type LessonFilmDef, type StageProps } from "../../kit"
@@ -15,7 +15,7 @@ import timing from "./timing.json"
  *
  * 1 权重是一堆小数    eight real weights as numbers → the count 33 万 → 1.3 MB, and 28 GB for 7e9 weights.
  * 2 缩放和舍入        the 8-bit ticks, then one weight blown up between two ticks: ÷ step, round, × step back.
- * 3 位数越少刻度越粗  three lines of the same eight weights at 8, 4 and 2 bits; the dots move further.
+ * 3 位数越少刻度越粗  three lines of the same eight weights at 8, 4 and 2 bits; the error bound grows.
  * 4 一个步长还是很多个 a made-up row with one large value (marked 示意): the small ones all land on 0; a step per row.
  * 5 动手              the two experiments' titles and the two columns to watch.
  *
@@ -42,7 +42,7 @@ export const FILM_NUMBERS = {
   ratio: W / eight.scale,
   code: eight.q[0],
   back: eight.q[0] * eight.scale,
-  levels: [8, 4, 2].map((b) => levels(b) * 2 + 1),
+  levels: [8, 4, 2].map(usedCodes),
 }
 
 const during = (t: number, a: number, z: number, fin = 0.4, fout = 0.35) => Math.min(enter(t, a, fin), 1 - enter(t, z, fout))
@@ -64,11 +64,11 @@ function Line({ y, bits, o, max = MAX }: { y: number; bits: number; o: number; m
 }
 
 function Dots({ y, values, bits, move, o, max = MAX, color = HI }: { y: number; values: readonly number[]; bits: number; move: number; o: number; max?: number; color?: string }) {
-  const step = max / levels(bits)
+  const { q, scale } = encode(values, bits)
   return (
     <Svg>
       {values.map((v, i) => (
-        <circle key={i} cx={xOf(lerp(v, Math.round(v / step) * step, move), max)} cy={y} r={0.9} fill={color} opacity={o * 0.9} />
+        <circle key={i} cx={xOf(lerp(v, q[i] * scale, move), max)} cy={y} r={0.9} fill={color} opacity={o * 0.9} />
       ))}
     </Svg>
   )
@@ -90,14 +90,14 @@ function Words({ t, b }: StageProps) {
       {head(b.question, b.notrain, "少占几位，会丢掉什么？")}
       {head(b.notrain, b.stepw, "不重新训练，直接改存下来的数")}
       {head(b.stepw, b.big, "定一个步长，只记是几步")}
-      {head(b.big, b.div, "步长 = 最大的绝对值 ÷ 127")}
+      {head(b.big, b.div, `这里用 8 位，步长 = 最大绝对值 ÷ ${levels(8)}`)}
       {head(b.div, b.use, "权重 ÷ 步长，再四舍五入")}
       {head(b.use, b.off, "用的时候：整数 × 步长")}
       {head(b.off, b.tiny, "读回来，最多偏半个步长")}
-      {head(b.tiny, b.b8, "步长越小，舍掉的越少")}
-      {head(b.b8, b.bits2, "位数决定有几个整数可用")}
+      {head(b.tiny, b.b8, "步长越小，误差上限越小")}
+      {head(b.b8, b.bits2, "正负刻度对称，留一种编码不用")}
       {head(b.bits2, b.rough, "位数减半，档数远不止减半")}
-      {head(b.rough, b.table, "刻度越粗，偏得越远")}
+      {head(b.rough, b.table, "实际偏多少，看离最近的刻度有多远")}
       {head(b.table, b.wide, "一张表里有一个特别大的数")}
       {head(b.wide, b.way, "步长被撑大，小数挤到零附近", WARN)}
       {head(b.way, b.cost, "每一行单独定一个步长", OK)}
@@ -158,7 +158,7 @@ function Rounding({ t, b }: StageProps) {
       <Line y={17} bits={8} o={o} />
       <Dots y={17} values={SAMPLE} bits={8} move={0} o={o} />
       <T x={50} y={22.5} size={2.3} color={MUTED} o={o}>
-        8 位的刻度：−127 到 127
+        这里用 8 位，取 −{levels(8)} 到 {levels(8)}
       </T>
       <Svg>
         <line x1={20} x2={80} y1={35} y2={35} stroke={MUTED} strokeWidth={0.2} opacity={o} />
@@ -192,9 +192,9 @@ function Coarse({ t, b }: StageProps) {
   if (t < b.b8 - 0.2 || t > b.table) return null
   const out = 1 - enter(t, b.table - 0.45, 0.45)
   const rows = [
-    { bits: 8, at: b.n255, y: 19, label: "8 位：255 个整数" },
-    { bits: 4, at: b.n15, y: 33, label: "4 位：15 个" },
-    { bits: 2, at: b.three, y: 47, label: "2 位：−1、0、+1" },
+    { bits: 8, at: b.n255, y: 19 },
+    { bits: 4, at: b.n15, y: 33 },
+    { bits: 2, at: b.three, y: 47 },
   ]
   return (
     <>
@@ -203,7 +203,7 @@ function Coarse({ t, b }: StageProps) {
           <Line y={r.y} bits={r.bits} o={enter(t, r.at - 0.4, 0.4) * out} />
           <Dots y={r.y} values={SAMPLE} bits={r.bits} move={enter(t, r.at + 0.4, 1.2)} o={enter(t, r.at - 0.4, 0.4) * out} color={r.bits === 2 ? WARN : HI} />
           <T x={50} y={r.y - 4.4} size={2.8} weight={600} o={enter(t, r.at - 0.3, 0.35) * out}>
-            {r.label}
+            {r.bits} 位有 {2 ** r.bits} 种编码，这里用 {usedCodes(r.bits)} 个整数（−{levels(r.bits)} 到 {levels(r.bits)}）
           </T>
         </div>
       ))}
@@ -252,7 +252,7 @@ function Last({ t, b }: StageProps) {
       </T>
       <Term x={50} y={31} word={BLIND_TITLE} size={3.6} o={enter(t, b.five - 0.2, 0.4)} scale={lerp(1.1, 1, spring(t, b.five))} />
       <T x={36} y={45} size={3.4} color={HI} weight={600} o={enter(t, b.size - 0.1, 0.4)}>
-        大小
+        估算大小
       </T>
       <T x={64} y={45} size={3.4} color={OK} weight={600} o={enter(t, b.loss - 0.1, 0.4)}>
         损失

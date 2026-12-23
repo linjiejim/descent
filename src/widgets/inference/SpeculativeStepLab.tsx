@@ -3,7 +3,7 @@ import { rng } from "@/engine"
 import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Segmented, SliderField, Source, trace } from "@/lab"
 import type { PlayModel } from "../start/play-model"
 import { DRAFTER_LABEL, DraftGate, type Drafters } from "./SpeculativeDraft"
-import { MAX_DRAFT, extend, round, type DrafterId, type Round } from "./speculative-core"
+import { MAX_DRAFT, writeRound, keepChance, percent, round, type DrafterId, type Round } from "./speculative-core"
 
 export const STEP_TITLE = "草稿猜，大模型核对"
 export const OPENING = "春风"
@@ -12,7 +12,7 @@ interface State {
   ids: number[]
   /** who supplied each character after the opening */
   from: ("draft" | "model")[]
-  last: Round | null
+  last: (Round & ReturnType<typeof writeRound>) | null
   calls: number
   done: boolean
 }
@@ -37,11 +37,10 @@ function Board({ play, drafters }: { play: PlayModel; drafters: Drafters }) {
 
   const advance = (state: State): State => {
     const step = round(play.model, drafters[draft], state.ids, k, random.current)
-    const e = extend(play, state.ids, step.out)
-    const added = e.ids.length - state.ids.length
+    const e = writeRound(play, state.ids, step)
     const kept = step.guesses.filter((g) => g.kept).length
-    const from = [...state.from, ...Array.from({ length: added }, (_, i) => (i < kept ? ("draft" as const) : ("model" as const)))]
-    return { ids: e.ids, from, last: step, calls: state.calls + 1, done: e.done }
+    const from = [...state.from, ...Array.from({ length: e.added }, (_, i) => (i < kept ? ("draft" as const) : ("model" as const)))]
+    return { ids: e.ids, from, last: { ...step, ...e }, calls: state.calls + 1, done: e.done }
   }
   const all = () => {
     let x = s
@@ -53,10 +52,17 @@ function Board({ play, drafters }: { play: PlayModel; drafters: Drafters }) {
   const written = s.ids.slice(1 + OPENING.length)
   const fromDraft = s.from.filter((f) => f === "draft").length
 
+  const last = s.last
+  const endRow = last?.stop && (
+    <tr className="text-muted-foreground">
+      <td className="px-2" colSpan={6}>{last.stop}，这首诗结束。{last.truncated && "后面的结果不写入。"}</td>
+    </tr>
+  )
+
   return (
     <>
       <LabStage>
-        <p className="m-0 mb-3 text-center text-title" aria-label="写到这里的诗">
+        <p className="m-0 mb-3 text-center text-heading" aria-label="写到这里的诗">
           <span className="text-muted-foreground">{OPENING}</span>
           {written.map((id, i) => (
             <span key={i} style={{ color: s.from[i] === "draft" ? trace.good : trace.data }}>
@@ -64,7 +70,7 @@ function Board({ play, drafters }: { play: PlayModel; drafters: Drafters }) {
             </span>
           ))}
         </p>
-        {s.last ? (
+        {last ? (
           <div className="overflow-x-auto">
             <table className="mx-auto border-collapse text-small tabular" aria-label="这一轮">
               <thead>
@@ -78,36 +84,40 @@ function Board({ play, drafters }: { play: PlayModel; drafters: Drafters }) {
                 </tr>
               </thead>
               <tbody>
-                {s.last.guesses.map((g, i) => (
-                  <tr key={i}>
-                    <td className="px-2 font-medium">{word(g.id)}</td>
-                    <td className="px-2 text-right">{(g.q * 100).toFixed(2)}%</td>
-                    <td className="px-2 text-right">{(g.p * 100).toFixed(2)}%</td>
-                    <td className="px-2 text-right">{Math.round(Math.min(1, g.p / g.q) * 100)}%</td>
-                    <td className="px-2 text-right">{g.u.toFixed(2)}</td>
-                    <td className="px-2" style={{ color: g.kept ? trace.good : trace.error }}>
-                      {g.kept ? "收下" : "拒绝"}
-                    </td>
-                  </tr>
+                {last.guesses.map((g, i) => (
+                  <React.Fragment key={i}>
+                    <tr>
+                      <td className="px-2 font-medium">{word(g.id)}</td>
+                      <td className="px-2 text-right">{percent(g.q, 4)}</td>
+                      <td className="px-2 text-right">{percent(g.p, 4)}</td>
+                      <td className="px-2 text-right">{percent(keepChance(g))}</td>
+                      <td className="px-2 text-right">{g.u.toFixed(2)}</td>
+                      <td className="px-2" style={{ color: i >= last.added ? undefined : g.kept ? trace.good : trace.error }}>
+                        {i >= last.added ? "未写入" : g.kept ? "收下" : "拒绝"}
+                      </td>
+                    </tr>
+                    {last.truncated && i + 1 === last.added && endRow}
+                  </React.Fragment>
                 ))}
-                {s.last.dropped.map((id, i) => (
+                {last.dropped.map((id, i) => (
                   <tr key={`d${i}`} className="text-muted-foreground">
                     <td className="px-2">{word(id)}</td>
                     <td className="px-2" colSpan={5}>
-                      前面拒了，作废
+                      {last.truncated ? "未写入" : "前面拒了，作废"}
                     </td>
                   </tr>
                 ))}
-                {s.last.extra && (
+                {last.extra && (
                   <tr>
-                    <td className="px-2 font-medium" style={{ color: trace.data }}>
-                      {word(s.last.extra.id)}
+                    <td className="px-2 font-medium" style={{ color: last.truncated ? undefined : trace.data }}>
+                      {word(last.extra.id)}
                     </td>
                     <td className="px-2 text-muted-foreground" colSpan={5}>
-                      {s.last.extra.from === "refused" ? "大模型给的替补：从 p 超出 q 的部分里抽" : "全收下了，大模型再多给一个"}
+                      {last.truncated ? "未写入" : last.extra.from === "refused" ? "大模型给的替补：从 p 超出 q 的部分里抽" : "全收下了，大模型再多给一个"}
                     </td>
                   </tr>
                 )}
+                {!last.truncated && endRow}
               </tbody>
             </table>
           </div>

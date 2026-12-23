@@ -20,6 +20,7 @@ export const ALL_BITS: Bits[] = [32, ...BITS]
 
 /** The largest integer a b-bit symmetric code uses: 127, 7, 3, 1. */
 export const levels = (bits: number): number => 2 ** (bits - 1) - 1
+export const usedCodes = (bits: number) => 2 * levels(bits) + 1
 
 /** Integer codes and the scale of one group. */
 export function encode(w: ArrayLike<number>, bits: number): { q: Int32Array; scale: number } {

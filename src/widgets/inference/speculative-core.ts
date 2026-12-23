@@ -112,6 +112,10 @@ export interface Round {
   out: number[]
 }
 
+export const percent = (x: number, digits = 1) => `${(x * 100).toFixed(digits)}%`
+/** Only a proposed token reaches this decision, so q > 0. */
+export const keepChance = ({ p, q }: Pick<Guess, "p" | "q">) => Math.min(1, p / q)
+
 export const accepts = (u: number, p: number, q: number): boolean => u * q < p
 
 export function round(model: GPT, drafter: Drafter, ids: readonly number[], k: number, random: Rng, rule: Rule = "paper"): Round {
@@ -152,11 +156,20 @@ export function extend(play: PlayModel, ids: readonly number[], out: readonly nu
   return { ids: next, done: false }
 }
 
+/** A refused guess and its replacement share one output position. */
+export function writeRound(play: PlayModel, ids: readonly number[], step: Round) {
+  const e = extend(play, ids, step.out)
+  const added = e.ids.length - ids.length
+  const stop = !e.done ? null : e.ids.at(-1) === play.nl ? "已写到换行" : "已达到长度上限"
+  return { ...e, added, stop, truncated: added < step.out.length }
+}
+
 export interface Tally {
   /** characters written (the closing newline counts) */
   chars: number
   /** runs of the large model: one per round, against one per character when writing one at a time */
   calls: number
+  /** Only proposals that reached a decision, before truncating the output. */
   guesses: number
   kept: number
 }

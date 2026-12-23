@@ -31,8 +31,9 @@ const COLORS = [trace.data, trace.good, trace.weights, trace.second]
 
 /** Four requests arriving together, on a machine with two places. */
 export const FILM_QUEUE: Req[] = [6, 2, 2, 2].map((len, id) => ({ id, arrive: 0, len }))
-const STATIC = runStatic(FILM_QUEUE, "eager", 2)
-const CONT = runContinuous(FILM_QUEUE, 2)
+const PLACES = 2
+const STATIC = runStatic(FILM_QUEUE, "eager", PLACES)
+const CONT = runContinuous(FILM_QUEUE, PLACES)
 export const FILM_NUMBERS = { staticEnd: STATIC.end, contEnd: CONT.end }
 
 const during = (t: number, a: number, z: number, fin = 0.4, fout = 0.35) => Math.min(enter(t, a, fin), 1 - enter(t, z, fout))
@@ -79,9 +80,9 @@ function Words({ t, b }: StageProps) {
       {head(b.req, b.each, "服务：收请求、跑模型、发回字")}
       {head(b.each, b.glue, "每走一步，读一遍权重")}
       {head(b.glue, b.big, "拼成一批，读一次大家用")}
-      {head(b.big, b.plain, "批越大，每一步越慢一点")}
+      {head(b.big, b.plain, "本实验里，批越大，每一步越慢")}
       {head(b.plain, b.together, "静态批处理")}
-      {head(b.together, b.how_long, "一起开始，全做完才结束")}
+      {head(b.together, b.how_long, "一起开始，整批交付完整结果")}
       {head(b.how_long, b.short, "最长的那个决定这批要多久")}
       {head(b.short, b.newreq, "短的写完了，位置还被占着", NO)}
       {head(b.newreq, b.other, "新来的只能排队")}
@@ -89,9 +90,9 @@ function Words({ t, b }: StageProps) {
       {head(b.onestep, b.back, "每走一步，重新安排一次")}
       {head(b.back, b.fill, "写完的立刻返回，让出位置", OK)}
       {head(b.fill, b.mix, "排队的马上补进来", OK)}
-      {head(b.mix, b.rulers, "长短越参差，省得越多")}
+      {head(b.mix, b.rulers, "短的先写完，有人排队就能补位")}
       {head(b.rulers, b.large, "两把尺子")}
-      {head(b.large, b.limit, "批开得大：吞吐高，每个人走得慢")}
+      {head(b.large, b.limit, "本实验满员时，批越大，总吞吐越高")}
       {head(b.limit, b.split, "能放几个，还受缓存内存限制")}
       {head(b.split, b.yourturn, "缓存分成小块，少浪费内存")}
       {head(b.yourturn, b.versus, "下面换你当排班员")}
@@ -148,18 +149,18 @@ function Schedules({ t, b }: StageProps) {
   return (
     <>
       <T x={50} y={40} size={2.8} weight={600} o={o * during(t, b.name1, b.together)}>
-        静态批处理：一批一起开始、一起结束
+        静态批可以逐字发，整批一起结束
       </T>
       <Gantt served={STATIC} y={20} upto={t >= b.together ? staticUpto : 0} o={o} label="静态批" />
       <T x={52} y={34} size={2.3} color={MUTED} o={o * enter(t, b.together, 0.4)}>
-        四个请求，长度 6、2、2、2；机器同时放两个
+        {FILM_QUEUE.length} 个请求，长度 {FILM_QUEUE.map((q) => q.len).join("、")}，同时放 {PLACES} 个
       </T>
       <T x={xOf(STATIC.spans.find((s) => s.id === 1)!.end) + 14} y={27} size={2.4} color={NO} o={o * during(t, b.held, b.other)}>
         空着，但占住
       </T>
       <Gantt served={CONT} y={40} upto={t >= b.onestep ? contUpto : 0} o={o * enter(t, b.other, 0.4)} label="连续批" />
       <T x={xOf(CONT.end)} y={53} size={2.6} color={OK} weight={600} anchor="end" o={o * enter(t, b.gain, 0.4)}>
-        更早做完
+        这次早 {STATIC.end - CONT.end} ms 做完
       </T>
     </>
   )
@@ -173,10 +174,10 @@ function Rulers({ t, b }: StageProps) {
       <Term x={28} y={24} word="吞吐" gloss="每秒写出多少个字" o={o * enter(t, b.thr - 0.2, 0.35)} scale={lerp(1.15, 1, spring(t, b.thr))} />
       <Term x={72} y={24} word="首字等待" gloss="发出请求到看见第一个字" o={o * enter(t, b.ttft - 0.2, 0.35)} scale={lerp(1.15, 1, spring(t, b.ttft))} />
       <T x={28} y={41} size={3} color={OK} weight={600} o={o * enter(t, b.large, 0.35)}>
-        大批：吞吐高
+        总吞吐更高
       </T>
       <T x={72} y={41} size={3} color={NO} weight={600} o={o * enter(t, b.everyone, 0.35)}>
-        每个人走得慢
+        单个请求生成更慢
       </T>
     </>
   )

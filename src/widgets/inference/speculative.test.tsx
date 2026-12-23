@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 import { rng } from "../../engine/rng"
 import { loadWeights } from "../../engine/serialize"
 import { makePlayModel, type Corpus } from "../start/play-model"
-import { MAX_DRAFT, RULES, distance, firstCharExact, gptDrafter, round, tableDrafter, tally, targetProbs, extend } from "./speculative-core"
+import { MAX_DRAFT, MAX_LEN, RULES, distance, firstCharExact, firstCharShares, keepChance, percent, writeRound, gptDrafter, round, tableDrafter, tally, targetProbs, extend } from "./speculative-core"
 import data from "./speculative-numbers.json"
 import { TEXT_NUMBERS } from "./SpeculativeNum"
 
@@ -23,6 +23,47 @@ const ids = [play.nl, ...play.tok.encode("春风")]
 describe("inference/speculative", () => {
   it("the draft model reads the same vocabulary", () => {
     expect(draft.tokenizer!.chars).toEqual(play.tok.chars)
+  })
+
+  it("computes the film decision before rounding either probability", () => {
+    const r = round(play.model, drafters.gpt, ids, 3, rng(data.example.seed))
+    const g = r.guesses[1]
+    expect(play.tok.chars[g.id]).toBe("耿")
+    expect(keepChance(g)).toBeCloseTo(0.1147065, 6)
+    expect([percent(g.p, 4), percent(g.q, 4), percent(keepChance(g))]).toEqual(["0.0224%", "0.1953%", "11.5%"])
+    expect(g.kept).toBe(false)
+  })
+
+  it("labels all three shares and preserves mass for tokens the table never proposes", () => {
+    const p = targetProbs(play.model, ids, 1)[0]
+    const q = drafters.table(ids)
+    const shares = firstCharShares(p, q, "paper", 10000, 3)
+    const i = play.tok.encode("吹")[0]
+    expect([p[i], shares[i], q[i]].map((x) => percent(x))).toEqual(["6.2%", "6.3%", "7.1%"])
+    const missing = q.findIndex((x, j) => x === 0 && p[j] > 0)
+    expect(missing).toBeGreaterThanOrEqual(0)
+    expect(firstCharExact(p, q, "paper")[missing]).toBeCloseTo(p[missing], 8)
+    expect(distance(p, firstCharExact(p, q, "fromP"))).toBeCloseTo(0.19794, 5)
+  })
+
+  it("marks both replacement and bonus outputs past the stop as unwritten", () => {
+    for (const seed of [1, 2]) {
+      const random = rng(seed)
+      let ctx = ids
+      for (;;) {
+        const step = round(play.model, drafters.gpt, ctx, 3, random)
+        const e = writeRound(play, ctx, step)
+        if (e.done) {
+          expect(step.extra?.from).toBe(seed === 1 ? "refused" : "bonus")
+          expect(e).toMatchObject({ added: 2, stop: "已写到换行", truncated: true })
+          expect(e.ids.slice(ctx.length)).toEqual(play.tok.encode("。\n"))
+          break
+        }
+        ctx = e.ids
+      }
+    }
+    const step = round(play.model, drafters.gpt, ids, 3, rng(data.example.seed))
+    expect(writeRound(play, Array(MAX_LEN).fill(ids[1]), step)).toMatchObject({ added: 1, stop: "已达到长度上限", truncated: true })
   })
 
   it("one character: the paper rule gives p back exactly, the other two do not", () => {
@@ -80,6 +121,12 @@ describe("inference/speculative", () => {
     const t = tally(play, drafters.gpt, 3, "春风", 200)
     const row = data.speed.find((r) => r.drafter === "gpt" && r.k === 3)!
     expect([t.chars, t.calls, t.kept]).toEqual([row.chars, row.calls, row.kept])
+    expect(t.guesses).toBe(row.guesses)
+    for (const r of data.speed.filter((r) => r.k === 3)) {
+      expect(r.guesses).toBeLessThan(r.calls * r.k)
+      expect(r.accept).toBeCloseTo(r.kept / r.guesses, 3)
+      expect(r.drafter === "gpt" ? TEXT_NUMBERS.acceptGpt : TEXT_NUMBERS.acceptTable).toBe(percent(r.kept / r.guesses, 0))
+    }
     expect(TEXT_NUMBERS.gpt3).toBe("2.11")
   }, 240_000)
 })

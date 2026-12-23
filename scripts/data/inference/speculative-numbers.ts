@@ -32,7 +32,7 @@ for (let seed = 1; seed < 500 && !example; seed++) {
   if (kept.length >= 1 && bad && bad.p < bad.q * 0.6 && kept.some((g) => g.p > g.q) && r.dropped.length === 1)
     example = {
       seed,
-      guesses: r.guesses.map((g) => ({ ch: play.tok.chars[g.id], p: Math.round(g.p * 1e4) / 1e4, q: Math.round(g.q * 1e4) / 1e4, kept: g.kept })),
+      guesses: r.guesses.map((g) => ({ ch: play.tok.chars[g.id], p: g.p, q: g.q, kept: g.kept })),
       dropped: r.dropped.map((i) => play.tok.chars[i]),
       extra: play.tok.chars[r.extra!.id],
     }

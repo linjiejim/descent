@@ -429,17 +429,17 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "软标签", en: "Soft targets", text: "不只给一个正确答案，而是给每个候选一个概率。相对地，只给正确答案叫硬标签。", lesson: "post-training/distillation" },
   // ---- end post-training/distillation ----
   // ---- 4.2 生成与推理（inference）· quantization ----
-  { term: "量化", en: "Quantization", text: "用更少的位数存权重或中间结果：定一个步长，把数舍成整数，用时乘回步长。体积变小，代价是舍入误差。", lesson: "inference/quantization" },
+  { term: "量化", en: "Quantization", text: "用更少的位数存权重或中间结果：定一个步长，把数舍成整数，用时乘回步长。本课为让正负刻度对称，留一种编码不用，舍入误差最多半个步长。", lesson: "inference/quantization" },
   // ---- end inference/quantization ----
   // ---- 4.2 生成与推理（inference）· speculative ----
   { term: "投机解码", en: "Speculative decoding", text: "先让便宜的草稿猜几个 token，大模型一次核对，按概率比接受或拒绝。输出分布和只用大模型一样。", lesson: "inference/speculative" },
-  { term: "草稿模型", en: "Draft model", text: "投机解码里负责先猜的小模型，也可以是一张查表；猜得越像大模型，收下的越多。", lesson: "inference/speculative" },
+  { term: "草稿模型", en: "Draft model", text: "投机解码里负责先猜的小模型，也可以是一张查表；只对轮到判定的猜字算接受率，拒绝后剩下的猜字作废。", lesson: "inference/speculative" },
   // ---- end inference/speculative ----
   // ---- 4.2 生成与推理（inference）· serving ----
-  { term: "静态批处理", en: "Static batching", text: "把几个请求拼成一批一起算，整批里最长的那个做完才一起结束。", lesson: "inference/serving" },
+  { term: "静态批处理", en: "Static batching", text: "把几个请求拼成一批一起算，可以逐字发，等最长的请求写完才一起交付完整结果、腾出位置。", lesson: "inference/serving" },
   { term: "连续批处理", en: "Continuous batching", text: "每让模型走一步就重新安排批里有谁：做完的离开，排队的补进来。也叫按迭代调度。", lesson: "inference/serving" },
   { term: "吞吐", en: "Throughput", text: "单位时间里服务一共生成多少 token。", lesson: "inference/serving" },
-  { term: "首字等待", en: "Time to first token", text: "从发出请求到看见第一个生成的 token 用了多久。", lesson: "inference/serving" },
+  { term: "首字等待", en: "Time to first token", text: "从发出请求到看见第一个生成的 token 用了多久，包括排队时间。", lesson: "inference/serving" },
   // ---- end inference/serving ----
   // ---- 5.2 多模态（multimodal）· vit ----
   { term: "图像块", en: "Patch", text: "把图像切成大小相同的小方块，每块摊平后经过线性变换，当作一个 token 交给 Transformer。", lesson: "multimodal/vit" },

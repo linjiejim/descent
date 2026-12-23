@@ -48,6 +48,12 @@ describe("inference/serving", () => {
     expect(metrics(q, runStatic(q, "full"))).toEqual(c)
   })
 
+  it("less queueing can outweigh slower steps for the first token", () => {
+    const q = makeQueue(1)
+    const wait = (limit: number) => metrics(q, runContinuous(q, limit)).firstWait
+    expect(wait(6)).toBeLessThan(wait(4))
+  })
+
   it("quoted numbers", () => {
     expect(TEXT_NUMBERS).toEqual({ eagerRate: "33.6", contRate: "50.5", eagerFirst: "800", contFirst: "204", one: "25", eight: "9" })
   })

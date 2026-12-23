@@ -3,7 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { makePlayModel, type Corpus } from "../start/play-model"
-import { ALL_BITS, encode, heldOut, levels, meanLoss, quantize, sizeBytes, writePoems, type Grouping } from "./quantization-core"
+import { ALL_BITS, encode, heldOut, levels, usedCodes, meanLoss, quantize, sizeBytes, writePoems, type Grouping } from "./quantization-core"
 import { dealFor } from "./QuantizationBlindLab"
 import data from "./quantization-numbers.json"
 
@@ -13,6 +13,12 @@ const bin = fs.readFileSync(path.join(ROOT, "public/data/start/tang-wujue-gpt.bi
 const play = makePlayModel(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength) as ArrayBuffer, corpus)
 
 describe("inference/quantization", () => {
+  it("reserves one code for symmetry and keeps all vector parameters at 32 bits", () => {
+    for (const bits of [2, 4, 8]) expect(usedCodes(bits)).toBe(2 ** bits - 1)
+    const vectors = [...play.model.params.values()].filter((t) => t.shape.length < 2)
+    expect(vectors.reduce((sum, t) => sum + t.size, 0)).toBe(1792)
+  })
+
   it("codes stay in range and read back within half a step, also for an all-zero group", () => {
     for (const bits of [2, 3, 4, 8]) {
       const w = [0.9, -0.31, 0.02, -1.2]

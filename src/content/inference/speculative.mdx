@@ -15,15 +15,17 @@ import { SNum } from "@/widgets/inference/SpeculativeNum"
 ## 走几轮
 
 <Predict
-  question="草稿模型换成只看前一个字的查表，输出的字在统计上还一样吗？"
-  options={["一样，只是收下的少了", "不一样，会更像查表的写法", "只有查表猜中的地方一样"]}
-  answer={0}
-  explain="分布相同这件事对任意草稿都成立。草稿差，只是拒得多、省得少。"
+  question="查表草稿从不猜某个字，大模型却给它留了概率。投机解码还能写出它吗？"
+  options={["不能，草稿没猜就没机会", "能，拒绝草稿后有机会补出它", "能，但只能等整轮猜字都被收下"]}
+  answer={1}
+  explain="这个字的 q 是 0，p 大于 0。它的概率全在 p 超出 q 的部分里，拒绝后就有机会抽到。"
 />
 
 <SpeculativeStepLab />
 
-每轮猜 3 个时，小模型草稿（<SNum k="draftParams" /> 参数）的猜字约 <SNum k="acceptGpt" /> 被收下，大模型每跑一次得 <SNum k="gpt3" /> 个字；查表草稿只收下约 <SNum k="acceptTable" />，得 <SNum k="table3" /> 个。逐字写是 1 个。猜得更多，小模型草稿从 <SNum k="gpt1" /> 涨到 <SNum k="gpt5" />，涨得越来越慢。
+每轮猜 3 个，只看轮到判定的猜字，小模型草稿（<SNum k="draftParams" /> 参数）约有 <SNum k="acceptGpt" /> 被收下，查表草稿约有 <SNum k="acceptTable" />。一旦拒绝，后面的猜字作废，不算进这个比例。
+
+各写 200 首，大模型每跑一次，平均分别写入 <SNum k="gpt3" /> 和 <SNum k="table3" /> 个字（含换行）。逐字写是 1 个。小模型每轮从猜 1 个改到猜 5 个，每次写入的字数从 <SNum k="gpt1" /> 涨到 <SNum k="gpt5" />。
 
 ## 抽很多次核对
 
@@ -36,11 +38,11 @@ import { SNum } from "@/widgets/inference/SpeculativeNum"
 
 <SpeculativeCheckLab />
 
-用原论文的规则，抽得越多越接近大模型；照 p 重抽，查表草稿下的总差距有 <SNum k="fromP" />，抽多少次都在。
+抽得越多，抽样误差通常越小。用原规则，总差距趋近 0。拒绝后照 p 重抽，查表草稿下的总差距会趋近约 <SNum k="fromP" />。
 
 <Deeper title="为什么两条路加起来正好是 p">
 
-对一个字 $x$，设大模型给 $p$、草稿给 $q$。草稿猜到它并被收下的机会是 $q \cdot \min(1, p/q) = \min(p, q)$。
+对一个字 $x$，设大模型给 $p$、草稿给 $q$。当 $q>0$ 时，草稿猜到它并被收下的机会是 $q \cdot \min(1, p/q) = \min(p, q)$。当 $q=0$ 时，草稿抽不到它，这条路的概率也是 $\min(p,q)=0$。
 
 一次猜字被拒的总机会是 $1 - \sum_y \min(p_y, q_y)$，而 $\sum_y (p_y - q_y)^+$ 恰好等于这个数。所以从 $(p-q)^+$ 归一化后抽，$x$ 得到的总量正好是 $(p-q)^+$。两项相加：$\min(p,q) + (p-q)^+ = p$。
 
@@ -63,7 +65,7 @@ import { SNum } from "@/widgets/inference/SpeculativeNum"
 />
 
 <Quiz
-  question="每轮猜 4 个字，四个全部收下。这一轮一共得到几个字？大模型跑了几次？"
+  question="每轮猜 4 个字，四个全部收下，还没到停笔的时候。这一轮一共得到几个字？大模型跑了几次？"
   options={["4 个字，1 次", "5 个字，1 次", "5 个字，5 次"]}
   answer={1}
   hints={["全收下时大模型还多给一个。", "", "大模型一次看完所有位置。"]}
@@ -74,5 +76,5 @@ import { SNum } from "@/widgets/inference/SpeculativeNum"
 
 - 草稿先猜，大模型一次看完，按概率比决定收不收。
 - 拒绝后从 $p$ 超出 $q$ 的部分里补，输出分布和逐字生成一样。
-- 省多少看草稿猜得准不准；猜错的只是白算，不改变结果。
-- 规则改一点，分布就偏了。
+- 省多少看草稿猜得准不准；作废的猜字白算了，输出分布不变。
+- 拒绝后照 p 重抽，分布可能会偏。

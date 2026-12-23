@@ -2,7 +2,7 @@ import * as React from "react"
 import { Lab, LabControls, LabNote, LabStage, SliderField, Source } from "@/lab"
 import { ModelGate } from "../start/ModelGate"
 import type { PlayModel } from "../start/play-model"
-import { encode, levels } from "./quantization-core"
+import { encode, levels, usedCodes } from "./quantization-core"
 
 export const ROUND_TITLE = "把八个权重压成整数"
 /** Eight weights of one matrix of the model, taken as they are. */
@@ -47,7 +47,7 @@ function Board({ play }: { play: PlayModel }) {
         <SliderField label="每个权重用几位" value={bits} onChange={(v) => setBits(Math.round(v))} min={2} max={8} step={1} format={(v) => `${Math.round(v)} 位`} />
       </LabControls>
       <LabNote>
-        {bits} 位能写 {levels(bits) * 2 + 1} 个整数（−{levels(bits)} 到 {levels(bits)}），这八个数里最大的绝对值除以 {levels(bits)}，得到步长 {scale.toFixed(4)}。读回来和原值最多差 {err.toFixed(4)}。
+        {bits} 位有 {2 ** bits} 种编码。这里为让正负刻度对称，选用 {usedCodes(bits)} 个整数（−{levels(bits)} 到 {levels(bits)}）。最大绝对值除以 {levels(bits)}，得到步长 {scale.toFixed(4)}。这八个数的最大实际偏差是 {err.toFixed(4)}。
       </LabNote>
     </>
   )

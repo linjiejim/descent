@@ -2,7 +2,7 @@ import * as React from "react"
 import { ControlField, Lab, LabControls, LabNote, LabStage, Segmented, Source, trace } from "@/lab"
 import type { PlayModel } from "../start/play-model"
 import { DRAFTER_LABEL, DraftGate, type Drafters } from "./SpeculativeDraft"
-import { distance, firstCharExact, firstCharShares, targetProbs, type DrafterId, type Rule } from "./speculative-core"
+import { percent, distance, firstCharExact, firstCharShares, targetProbs, type DrafterId, type Rule } from "./speculative-core"
 
 export const CHECK_TITLE = "抽很多次，分布变了没有"
 export const RULE_LABEL: Record<Rule, string> = { paper: "原论文的规则", fromP: "拒了从 p 里重抽", keepAll: "草稿全收" }
@@ -36,14 +36,14 @@ function Board({ play, drafters }: { play: PlayModel; drafters: Drafters }) {
         <p className="m-0 mb-3 text-small text-muted-foreground">「{CHECK_CONTEXT}」后面那一个字。灰条是逐字生成应有的概率 p，彩条是这套办法抽出来的比例；右边是草稿给的 q。</p>
         <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label="各个字的比例">
           {chars.map((i) => (
-            <li key={i} className="m-0 grid grid-cols-[2rem_1fr_8.5rem] items-center gap-2 text-small tabular">
+            <li key={i} className="m-0 grid grid-cols-[1rem_1fr] sm:grid-cols-[2rem_1fr_13rem] items-center gap-2 text-small tabular">
               <span className="font-medium">{play.tok.chars[i]}</span>
               <span className="flex flex-col gap-0.5">
                 <span className="block h-2 rounded-sm" style={{ width: `${(p[i] / top) * 100}%`, background: "var(--muted-foreground)", opacity: 0.5 }} />
                 <span className="block h-2 rounded-sm" style={{ width: `${(shares[i] / top) * 100}%`, background: rule === "paper" ? trace.good : trace.error }} />
               </span>
-              <span className="text-right text-muted-foreground">
-                p {(p[i] * 100).toFixed(1)} · 抽到 {(shares[i] * 100).toFixed(1)} · q {(q[i] * 100).toFixed(1)}
+              <span className="col-start-2 text-right text-muted-foreground sm:col-start-3">
+                p {percent(p[i])} · 抽到 {percent(shares[i])} · q {percent(q[i])}
               </span>
             </li>
           ))}
@@ -61,8 +61,9 @@ function Board({ play, drafters }: { play: PlayModel; drafters: Drafters }) {
         </ControlField>
       </LabControls>
       <LabNote tone={rule === "paper" ? undefined : "warn"}>
-        全部 {play.tok.vocabSize} 个字上，抽出的比例和 p 的总差距是 {(d * 100).toFixed(1)}%（0 是完全一样）。
-按公式算，抽无穷多次应该是 {(exact * 100).toFixed(1)}%。{rule === "paper" ? "剩下的只是抽样的抖动，抽得越多越小。" : "抽得再多也降不下去：分布变了。"}
+        这次总差距是 {percent(d)}。抽得越多，抽样误差通常越小，总差距会趋近 {percent(exact)}。
+        {rule === "paper" ? "趋近 0，说明分布相同。" : "这条规则改变了分布，差距不会消失。"}
+        把全部 {play.tok.vocabSize.toLocaleString("en-US")} 个字的抽中比例和 p 逐个相减，取绝对值相加再除以 2，就是总差距。一个字多出的概率在别处少了，直接相加会算两遍。
       </LabNote>
     </>
   )
