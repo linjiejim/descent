@@ -286,4 +286,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "位置向量", en: "Position embedding", text: "位置表里的一行：第几位就取第几行，加到这个位置的 token 向量上。学出来的位置向量和模型的其他数字一起训练，表只有训练时定下的那么多行。", lesson: "tokens/position" },
   { term: "旋转位置编码", en: "Rotary position embedding, RoPE", text: "在注意力里把查询和键按各自的位置旋转一个角度，两者的点积里位置只以相隔多远出现。Su 等人 2021 年提出。", lesson: "tokens/position" },
   // ---- end tokens/position ----
+  // ---- 3.1 把文字变成数字（tokens）· embedding-table ----
+  { term: "向量表", en: "Embedding table", text: "一张参数表，行数是词表大小，列数是模型的宽度。第 i 行是编号 i 的 token 进模型时换成的那串数，和别的参数一起训练出来。也叫嵌入矩阵。", lesson: "tokens/embedding-table" },
+  { term: "one-hot", en: "One-hot vector", text: "一个长度等于词表大小的向量，只有一个位置是 1，其余是 0。拿它乘向量表，得到的就是对应的那一行。", lesson: "tokens/embedding-table" },
+  { term: "权重共享", en: "Weight tying", text: "同一张向量表用两次：入口按编号取行，出口和每一行做点积给下一个 token 打分。有的模型这样做，有的两头各用一张表。", lesson: "tokens/embedding-table" },
+  // ---- end tokens/embedding-table ----
 ]
