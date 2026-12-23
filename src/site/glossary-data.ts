@@ -275,4 +275,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "停靠点", en: "Checkpoint", text: "训练里停下来看一眼模型的那些步数。本课在第 0、25、50……3200 步看：让模型试写一批联句，量四项读数，算验证损失。工程里的 checkpoint 是训练状态的快照，可以只含权重；要接着训时，常连优化器状态一起存。", lesson: "pretraining/train-gpt" },
   { term: "合格联句", en: "Well-formed couplet", text: "本课的一把尺子：五个字、逗号、五个字、句号，然后换行。只量形状，不量意思通不通。", lesson: "pretraining/train-gpt" },
   // ---- end pretraining/train-gpt ----
+  // ---- 4.1 预训练（pretraining）· next-token ----
+  { term: "预训练", en: "Pre-training", text: "把大量文本切成 token，训练模型做下一个 token 预测的阶段。它是一个大模型训练的头一步，之后通常还有后训练。也有模型的预训练目标不是猜下一个，比如 BERT。", lesson: "pretraining/next-token" },
+  { term: "下一个 token 预测", en: "Next-token prediction", text: "训练目标：看着前文，给下一个 token 的每一种可能一个概率。损失是正确 token 那份概率的信息量，各个位置取平均。", lesson: "pretraining/next-token" },
+  { term: "自监督", en: "Self-supervision", text: "训练用的正确答案直接取自数据本身，不用人另外标注。语言模型里，答案就是文本里紧接着的下一个 token。", lesson: "pretraining/next-token" },
+  { term: "BERT", en: "Bidirectional Encoder Representations from Transformers", text: "2018 年提出的一种预训练模型：随机遮住一部分 token，看两边的字来猜被遮的，不是只看前文猜下一个。", lesson: "pretraining/next-token" },
+  // ---- end pretraining/next-token ----
 ]
