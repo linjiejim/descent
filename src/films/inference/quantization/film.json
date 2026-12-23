@@ -145,7 +145,7 @@
     "off": "读回来",
     "half": "半个步长"
    },
-   "gapAfter": 0.9
+   "gapAfter": 1.3
   },
   {
    "id": "lesser",
@@ -216,7 +216,7 @@
     "wide": "撑大",
     "zero": "零附近"
    },
-   "gapAfter": 0.9
+   "gapAfter": 1.3
   },
   {
    "id": "rows",

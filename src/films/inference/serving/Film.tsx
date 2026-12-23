@@ -147,7 +147,9 @@ function Schedules({ t, b }: StageProps) {
   const contUpto = CONT.end * Math.min(1, Math.max(0, (t - b.onestep) / (b.mix - b.onestep)))
   return (
     <>
-      <Term x={50} y={17} word="静态批处理" gloss="一批一起开始、一起结束" size={3.2} o={o * during(t, b.plain, b.together)} scale={lerp(1.1, 1, spring(t, b.name1))} />
+      <T x={50} y={40} size={2.8} weight={600} o={o * during(t, b.name1, b.together)}>
+        静态批处理：一批一起开始、一起结束
+      </T>
       <Gantt served={STATIC} y={20} upto={t >= b.together ? staticUpto : 0} o={o} label="静态批" />
       <T x={52} y={34} size={2.3} color={MUTED} o={o * enter(t, b.together, 0.4)}>
         四个请求，长度 6、2、2、2；机器同时放两个
@@ -156,7 +158,7 @@ function Schedules({ t, b }: StageProps) {
         空着，但占住
       </T>
       <Gantt served={CONT} y={40} upto={t >= b.onestep ? contUpto : 0} o={o * enter(t, b.other, 0.4)} label="连续批" />
-      <T x={xOf(CONT.end) + 1} y={45} size={2.6} color={OK} weight={600} anchor="start" o={o * enter(t, b.gain, 0.4)}>
+      <T x={xOf(CONT.end)} y={53} size={2.6} color={OK} weight={600} anchor="end" o={o * enter(t, b.gain, 0.4)}>
         更早做完
       </T>
     </>

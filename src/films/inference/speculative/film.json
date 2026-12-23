@@ -248,7 +248,8 @@
    "beats": {
     "save": "省多少",
     "acc": "猜得准"
-   }
+   },
+   "gapAfter": 1.6
   },
   {
    "id": "poor",
@@ -257,7 +258,7 @@
     "bad": "猜得差",
     "few": "省不了"
    },
-   "gapAfter": 0.8
+   "gapAfter": 2.3
   },
   {
    "id": "you",

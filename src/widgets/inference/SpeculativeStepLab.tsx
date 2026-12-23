@@ -81,8 +81,8 @@ function Board({ play, drafters }: { play: PlayModel; drafters: Drafters }) {
                 {s.last.guesses.map((g, i) => (
                   <tr key={i}>
                     <td className="px-2 font-medium">{word(g.id)}</td>
-                    <td className="px-2 text-right">{(g.q * 100).toFixed(1)}%</td>
-                    <td className="px-2 text-right">{(g.p * 100).toFixed(1)}%</td>
+                    <td className="px-2 text-right">{(g.q * 100).toFixed(2)}%</td>
+                    <td className="px-2 text-right">{(g.p * 100).toFixed(2)}%</td>
                     <td className="px-2 text-right">{Math.round(Math.min(1, g.p / g.q) * 100)}%</td>
                     <td className="px-2 text-right">{g.u.toFixed(2)}</td>
                     <td className="px-2" style={{ color: g.kept ? trace.good : trace.error }}>

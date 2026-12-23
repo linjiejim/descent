@@ -109,10 +109,10 @@ function Models({ t, b }: StageProps) {
       {["风", "吹", "柳"].map((c, i) => (
         <Box key={i} x={30 + i * 10} y={47} ch={c} o={out * during(t, b.one + i * 0.9, b.small - 0.4)} color={HI} fill={18} />
       ))}
-      <T x={66} y={47} size={2.4} color={MUTED} o={out * during(t, b.one, b.small - 0.4)}>
+      <T x={74} y={47} size={2.4} color={MUTED} o={out * during(t, b.one, b.small - 0.4)}>
         跑一次，一个字
       </T>
-      <T x={66} y={43} size={2.6} color={MUTED} o={out * during(t, b.weights, b.small - 0.4)}>
+      <T x={74} y={43} size={2.6} color={MUTED} o={out * during(t, b.weights, b.small - 0.4)}>
         每次读一遍全部权重
       </T>
       {["正", "耿", "凉"].map((c, i) => (
