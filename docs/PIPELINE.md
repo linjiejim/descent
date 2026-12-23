@@ -43,6 +43,39 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
 - 开发服务器自己起一个，端口用派活时给的：`npx vite --port <端口> --strictPort`，放后台跑，记下它的 PID；交差前只杀这一个（`ps -p <pid> -o command=` 确认是自己的 vite 再杀）。
 - 已有的工作树（核查、修订接手时）直接用，不重建。
 
+## 冲刺打法（2026-12-24 01:25 起，Jim 定的；和下文冲突时以这一节为准）
+
+目标：先把剩下的课全部写出来，再统一测试、审查、修复。Codex 审查放到最后。
+
+**一章一棵树，章内串行。** 一个代理包一章（7 节以上的分两段，前后两个代理接力，用同一棵树）：
+
+```bash
+git -C /Users/jim/Code/descent worktree add .claude/worktrees/ch-<章> -b chapter/<章> main
+ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/worktrees/ch-<章>/node_modules
+```
+
+规范和样板只读一遍，然后一节接一节写，**写完一节提交一节**（`<章>/<课>：初稿`），中途断了前面的不丢。一节控制在 20 分钟左右。
+
+每一节要交的，一样不少，但做精不做多：
+
+1. **事实底稿** `docs/facts/<章>/<课>.md`：只列课文里真用到的断言，10 条上下，打开正文核实。最后的审查靠它。读不到来源的话就不写那句。
+2. **一个主实验**，形式按 OUTLINE，要好玩（见 AUTHORING「让人想玩」）。第二个实验只在一个讲不清时才加，做小的。先复用 `src/lab`、`src/engine` 和前面章节里现成的东西。
+3. **字幕片 2–3 分钟，4–5 章，16–22 句**。画面用 `src/films/kit.tsx` 里的零件，一章一两个主画面，求清楚，不求多。
+4. **正文**：不超过 700 个汉字，回想题、押注题、至少 2 道小测、哪里会错、小结。
+5. **测试**：正文引用的关键数字、控件拖到两端不出 NaN。一个文件，不用面面俱到。
+
+检查：
+
+| 什么时候 | 跑什么 |
+| --- | --- |
+| 每写完一节 | `heavy.sh npx tsc --noEmit`；本课自己的测试文件加 `src/tests/lessons.test.tsx -t <课 slug>` |
+| 一章写完 | 本章 `src/widgets/<章>`、`src/films/<章>`、`films.test.tsx`、`lessons.test.tsx` 一次；每段片子出一次联系表（`--light-only`）逐张看，改掉压字、出框、空画面、画面和字幕对不上；`audit --prefix <章>` 一次 |
+| 不跑 | 全套测试、`npm run build`、深色联系表、Codex（都由主理人最后统一做） |
+
+交付说明一章一份：`docs/reviews/<章>/README.md`，每节三五行：实验和数值来源、拿不准的地方、要改 `curriculum.ts` 的。
+
+省时间不等于放松这三条：事实没打开来源不写；示意的数不冒充真算的；一次实验的结果不说成规律。
+
 ## 按批走（2026-12-24 Jim 提的）
 
 一批 4–6 节，尽量同一章：**一起写 → 一起核查 → 主理人一次定取舍 → 一起修订 → 一起复核 → 一起合并 → 全套检查只跑一次**。
@@ -64,9 +97,11 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
 - **临时文件和日志放自己树里的 `.cache/tmp/`**（不入库）。几个代理共用同一个草稿目录，放那里会互相覆盖。
 - **测试和提交分开跑。** 先看测试命令自己的退出码，再提交；不串在一条命令里。
 - **浏览器面板**：自己新开标签页，每次调用都带自己的 `tabId`，用完关掉；不动别人的标签页，尤其是停在 5291 的。
-- **不下载文件**，查资料用 WebFetch / WebSearch 直接读。
+- **查资料**先用 WebFetch / WebSearch 读网页版（论文优先 `arxiv.org/html/<编号>`）。读不到正文的公开论文、教材，可以临时下载 PDF 到自己树的 `.cache/tmp/`，**用完即删**（2026-12-24 Jim 允许）。别的文件（数据集、模型、安装包）不下载。
 - **叫法**：全课统一用「token」「语料」「参数」「词表」；不用「记号」「教材」「字典」。先查 `src/site/glossary-data.ts`。
-- **交差前**：停掉自己起的开发服务器，删掉 `.cache/films/frames` 和 `.cache/tmp`。
+- **交差前**：停掉自己起的开发服务器，删掉 `.cache/tmp`。`.cache/films/frames` 留着：画面的来源没变时，核查直接用这一份，不重截。
+- **截帧用主目录的脚本**：`node /Users/jim/Code/descent/scripts/films/sheets.ts <章>/<课> --url http://localhost:<端口>`。它在来源没变时跳过，第一张图失败就停。端口被占（`lsof -ti tcp:<端口> -sTCP:LISTEN`）就换一个，别的项目也在用这一段，不杀别人的进程。
+- **排队的命令要短**：几个小脚本合成一条再排；几秒钟就跑完、只占一个核的小脚本不用排。
 
 第二批核查里反复出现的问题，写的时候就避开：
 
@@ -95,7 +130,7 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
 - 录真实大模型调用：密钥在 `~/jim-skills/.secrets/descent-llm.env`（DeepSeek 的 OpenAI 兼容接口），用时 `set -a; source …; set +a`，并用 `DESCENT_LLM_MODEL=deepseek-flash` 覆盖文件里拼错的模型名。密钥的值不进对话、日志、提交。录制脚本照 `scripts/data/agent/` 的写法，原始记录入库。
 - **片子不配音，做成字幕片**（2026-12-23 Jim 定的）：时间轴用 `npm run films:draft` 估算，不跑 `npm run films build`，不碰 MiniMax。没有声音，字幕是唯一的讲解，规矩见 AUTHORING「字幕片」。
 - **重任务一次只跑一个**（2026-12-24 Jim 定的，本机负载太高）：vitest、`tsc`、`npm run build`、`films:sheets`、`audit`、训练和扫参脚本，一律写成 `/Users/jim/Code/descent/scripts/pipeline/heavy.sh <命令>`。它是所有工作树和代理共用的一把锁，排到了才跑，退出码原样传回。排队可能要几分钟，放后台跑、等完成通知，别因为等得久就绕过它或重复提交。该跑的测试一个不少，只是依次跑。读写文件、查资料、开着没负载的开发服务器不用排队。
-- **硬盘紧**（2026-12-23 满过一次）：开工前 `df -h /System/Volumes/Data`，可用少于 2 GB 就停下来告诉主理人，不自己删别人的东西。自己出的联系表、临时文件交差前删掉（核查会重出）。
+- **硬盘紧**（2026-12-23 满过一次）：开工前 `df -h /System/Volumes/Data`，可用少于 2 GB 就停下来告诉主理人，不自己删别人的东西。临时文件交差前删掉。
 
 ## 主笔
 

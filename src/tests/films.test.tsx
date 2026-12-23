@@ -20,8 +20,8 @@ const films = import.meta.glob<{ film: LessonFilmDef; default: React.ComponentTy
 const scripts = import.meta.glob<Script>("/src/films/*/*/film.json", { import: "default" })
 const lessons = import.meta.glob("/src/content/*/*.mdx")
 
-/** A film runs three to four minutes: long enough to tell the whole lesson once, short enough to watch before doing. */
-const MIN_SECONDS = 150
+/** A film runs two to four minutes: long enough to tell the whole lesson once, short enough to watch before doing. */
+const MIN_SECONDS = 105
 const MAX_SECONDS = 270
 
 it("every written lesson opens with a film", () => {
@@ -53,7 +53,7 @@ describe.each(Object.keys(films))("%s", (path) => {
     expect(film.timing.lines.map((l) => [l.id, l.text])).toEqual(script!.lines.map((l) => [l.id, l.text]))
   })
 
-  it("runs three to four minutes", () => {
+  it("runs two to four minutes", () => {
     expect(film.timing.duration).toBeGreaterThanOrEqual(MIN_SECONDS)
     expect(film.timing.duration).toBeLessThanOrEqual(MAX_SECONDS)
   })

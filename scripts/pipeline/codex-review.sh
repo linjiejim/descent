@@ -16,13 +16,22 @@ log=/Users/jim/Code/descent/.cache/pipeline/$chapter-$slug-$mode.log
 mkdir -p ${log:h}
 cd $tree || { echo "$key: no worktree"; exit 1 }
 
-# the film as committed, light and dark
-npx vite --port $port --strictPort > ${log}.vite 2>&1 &
+# the film as committed, light and dark. The port given is where the search for a free one starts: other projects
+# on this machine use the same range
+root=/Users/jim/Code/descent
+while lsof -ti tcp:$port -sTCP:LISTEN > /dev/null; do (( port++ )); done
+npx vite --port $port --strictPort --bypass-lock > ${log}.vite 2>&1 &
 vite=$!
 for i in {1..60}; do curl -s -o /dev/null http://localhost:$port/ && break; sleep 1; done
-/Users/jim/Code/descent/scripts/pipeline/heavy.sh npm run -s films:sheets $key -- --url http://localhost:$port > ${log}.sheets 2>&1
+if kill -0 $vite 2>/dev/null; then
+  $root/scripts/pipeline/heavy.sh node $root/scripts/films/sheets.ts $key --url http://localhost:$port > ${log}.sheets 2>&1
+else
+  echo "vite did not start, see ${log}.vite" > ${log}.sheets
+fi
 kill $vite 2>/dev/null
 wait $vite 2>/dev/null
+# without the sheets the review would miss the whole picture side
+grep -q "all sheets" ${log}.sheets || grep -q "problem line" ${log}.sheets || { echo "$key $mode: no contact sheets, Codex not started: $(tail -2 ${log}.sheets)"; exit 1 }
 
 if [[ $mode == check ]]; then
   prompt="你是 Descent 课程（/Users/jim/Code/descent）的独立核查，这一课是 $key，你现在就在它的工作树里。
