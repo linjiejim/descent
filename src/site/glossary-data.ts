@@ -419,4 +419,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "LoRA", en: "Low-rank adaptation", text: "冻住预训练模型的参数，只训练两个小矩阵，把它们的乘积加到原矩阵上。", lesson: "post-training/lora" },
   { term: "秩", en: "Rank", text: "LoRA 里两个小矩阵相接处的宽度 r。乘出来的改动最多由 r 组行和列拼成，r 越小，要训练的数越少。", lesson: "post-training/lora" },
   // ---- end post-training/lora ----
+  // ---- 4.4 后训练（post-training）· preference ----
+  { term: "RLHF", en: "Reinforcement learning from human feedback", text: "用人对回答的比较结果来做强化学习：常见做法是先训一个奖励模型预测人更喜欢哪个，再让语言模型争取高分，同时限制它别离原模型太远。", lesson: "post-training/preference" },
+  { term: "奖励模型", en: "Reward model", text: "给一个回答打分的模型，训练目标是让人更喜欢的回答得分更高。", lesson: "post-training/preference" },
+  { term: "DPO", en: "Direct preference optimization", text: "直接用「哪个回答更好」的数据训练语言模型：提高挑中回答相对参照模型的概率，压低落选的，不另训奖励模型。", lesson: "post-training/preference" },
+  // ---- end post-training/preference ----
+  // ---- 4.4 后训练（post-training）· distillation ----
+  { term: "蒸馏", en: "Knowledge distillation", text: "让小模型（学生）学大模型（老师）给出的概率分布或生成的数据，把老师的行为搬到更小的模型上。", lesson: "post-training/distillation" },
+  { term: "软标签", en: "Soft targets", text: "不只给一个正确答案，而是给每个候选一个概率。相对地，只给正确答案叫硬标签。", lesson: "post-training/distillation" },
+  // ---- end post-training/distillation ----
 ]
