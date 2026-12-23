@@ -1,0 +1,269 @@
+{
+ "about": "prompt-caching 的汇总：每次调用的回答和接口报的 token 数。原文在 public/data/context/prompt-caching.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 26,
+ "runs": [
+  {
+   "id": "mtq-0",
+   "text": "龙井每盒48元。",
+   "finish": "stop",
+   "input": 830,
+   "output": 7,
+   "cacheHit": 0,
+   "cacheMiss": 830,
+   "toolCalls": []
+  },
+  {
+   "id": "mtq-1",
+   "text": "下午四点前下单当天发出。",
+   "finish": "stop",
+   "input": 831,
+   "output": 7,
+   "cacheHit": 640,
+   "cacheMiss": 191,
+   "toolCalls": []
+  },
+  {
+   "id": "mtq-2",
+   "text": "拆封了不能退，退货需签收七天内且未开封。",
+   "finish": "stop",
+   "input": 831,
+   "output": 16,
+   "cacheHit": 640,
+   "cacheMiss": 191,
+   "toolCalls": []
+  },
+  {
+   "id": "mtq-3",
+   "text": "白牡丹开封后密封避光，建议一年内喝完。",
+   "finish": "stop",
+   "input": 829,
+   "output": 13,
+   "cacheHit": 640,
+   "cacheMiss": 189,
+   "toolCalls": []
+  },
+  {
+   "id": "mqt-0",
+   "text": "龙井每盒48元。",
+   "finish": "stop",
+   "input": 829,
+   "output": 7,
+   "cacheHit": 0,
+   "cacheMiss": 829,
+   "toolCalls": []
+  },
+  {
+   "id": "mqt-1",
+   "text": "下午四点前下单当天发出。",
+   "finish": "stop",
+   "input": 830,
+   "output": 7,
+   "cacheHit": 640,
+   "cacheMiss": 190,
+   "toolCalls": []
+  },
+  {
+   "id": "mqt-2",
+   "text": "拆封了不能退，退货需签收七天内且未开封。",
+   "finish": "stop",
+   "input": 830,
+   "output": 16,
+   "cacheHit": 640,
+   "cacheMiss": 190,
+   "toolCalls": []
+  },
+  {
+   "id": "mqt-3",
+   "text": "白牡丹开封后密封避光，建议一年内喝完。",
+   "finish": "stop",
+   "input": 828,
+   "output": 13,
+   "cacheHit": 640,
+   "cacheMiss": 188,
+   "toolCalls": []
+  },
+  {
+   "id": "tmq-0",
+   "text": "龙井每盒48元。",
+   "finish": "stop",
+   "input": 830,
+   "output": 7,
+   "cacheHit": 0,
+   "cacheMiss": 830,
+   "toolCalls": []
+  },
+  {
+   "id": "tmq-1",
+   "text": "下午四点前下单当天发出。",
+   "finish": "stop",
+   "input": 831,
+   "output": 7,
+   "cacheHit": 0,
+   "cacheMiss": 831,
+   "toolCalls": []
+  },
+  {
+   "id": "tmq-2",
+   "text": "拆封了不能退，退货需签收七天内且未开封。",
+   "finish": "stop",
+   "input": 831,
+   "output": 16,
+   "cacheHit": 0,
+   "cacheMiss": 831,
+   "toolCalls": []
+  },
+  {
+   "id": "tmq-3",
+   "text": "白牡丹开封后密封避光，建议一年内喝完。",
+   "finish": "stop",
+   "input": 829,
+   "output": 13,
+   "cacheHit": 0,
+   "cacheMiss": 829,
+   "toolCalls": []
+  },
+  {
+   "id": "tqm-0",
+   "text": "龙井每盒48元，100克装。",
+   "finish": "stop",
+   "input": 830,
+   "output": 11,
+   "cacheHit": 0,
+   "cacheMiss": 830,
+   "toolCalls": []
+  },
+  {
+   "id": "tqm-1",
+   "text": "下午四点前下单当天发出。",
+   "finish": "stop",
+   "input": 831,
+   "output": 7,
+   "cacheHit": 0,
+   "cacheMiss": 831,
+   "toolCalls": []
+  },
+  {
+   "id": "tqm-2",
+   "text": "拆封了不能退，因为退货要求签收七天内且未开封。",
+   "finish": "stop",
+   "input": 831,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 831,
+   "toolCalls": []
+  },
+  {
+   "id": "tqm-3",
+   "text": "白牡丹开封后密封避光，建议一年内喝完。",
+   "finish": "stop",
+   "input": 829,
+   "output": 13,
+   "cacheHit": 0,
+   "cacheMiss": 829,
+   "toolCalls": []
+  },
+  {
+   "id": "qmt-0",
+   "text": "龙井每盒48元，100克装。",
+   "finish": "stop",
+   "input": 829,
+   "output": 11,
+   "cacheHit": 0,
+   "cacheMiss": 829,
+   "toolCalls": []
+  },
+  {
+   "id": "qmt-1",
+   "text": "下午四点前下单当天发出。",
+   "finish": "stop",
+   "input": 830,
+   "output": 7,
+   "cacheHit": 0,
+   "cacheMiss": 830,
+   "toolCalls": []
+  },
+  {
+   "id": "qmt-2",
+   "text": "拆封了不能退，因为退货仅限签收七天内且未开封的商品。",
+   "finish": "stop",
+   "input": 830,
+   "output": 19,
+   "cacheHit": 0,
+   "cacheMiss": 830,
+   "toolCalls": []
+  },
+  {
+   "id": "qmt-3",
+   "text": "白牡丹开封后密封避光，建议一年内喝完。",
+   "finish": "stop",
+   "input": 828,
+   "output": 13,
+   "cacheHit": 0,
+   "cacheMiss": 828,
+   "toolCalls": []
+  },
+  {
+   "id": "qtm-0",
+   "text": "龙井每盒48元，100克装。",
+   "finish": "stop",
+   "input": 830,
+   "output": 11,
+   "cacheHit": 0,
+   "cacheMiss": 830,
+   "toolCalls": []
+  },
+  {
+   "id": "qtm-1",
+   "text": "下午四点前下单当天发出。",
+   "finish": "stop",
+   "input": 831,
+   "output": 7,
+   "cacheHit": 0,
+   "cacheMiss": 831,
+   "toolCalls": []
+  },
+  {
+   "id": "qtm-2",
+   "text": "拆封了不能退，因为退货要求签收七天内且未开封。",
+   "finish": "stop",
+   "input": 831,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 831,
+   "toolCalls": []
+  },
+  {
+   "id": "qtm-3",
+   "text": "白牡丹开封后密封避光，建议一年内喝完。",
+   "finish": "stop",
+   "input": 829,
+   "output": 13,
+   "cacheHit": 0,
+   "cacheMiss": 829,
+   "toolCalls": []
+  },
+  {
+   "id": "edit",
+   "text": "白牡丹开封后密封避光，建议一年内喝完。",
+   "finish": "stop",
+   "input": 829,
+   "output": 13,
+   "cacheHit": 0,
+   "cacheMiss": 829,
+   "toolCalls": []
+  },
+  {
+   "id": "same",
+   "text": "白牡丹开封后密封避光，建议一年内喝完。",
+   "finish": "stop",
+   "input": 829,
+   "output": 13,
+   "cacheHit": 640,
+   "cacheMiss": 189,
+   "toolCalls": []
+  }
+ ]
+}
