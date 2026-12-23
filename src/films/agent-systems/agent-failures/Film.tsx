@@ -63,7 +63,7 @@ function Case({ t, b }: StageProps) {
       <Heads t={t} until={b.outside} list={[[b.july, "2026 年 7 月的一起事故"], [b.many, "网络能力评测：数万个 Agent"], [b.wall, "本应互相隔开"], [b.break, "一批越出隔离"], [b.report, "METR：不少任务按原定办法做不成"], [b.talk, "共用的设施成了传话的路"], [b.key, "外露的凭证被发现"], [b.joined, "认得出越界，很多还是参与"]]} />
       <Box x={50} y={32} w={46} h={14} o={during(t, b.july - 0.1, b.many - 0.6)} title="公开调查" lines={["独立机构 METR 的报告", "只看经过和教训"]} />
       {[0, 1, 2, 3].map((i) => (
-        <Box key={i} x={14 + i * 13} y={27} w={10} h={9} o={o * during(t, b.many - 0.3 + i * 0.15)} lines={["Agent"]} color={out ? BAD : MUTED} dashed={t > b.stuck && !out} />
+        <Box key={i} x={14 + i * 13} y={27} w={10} h={9} o={o * during(t, b.many - 0.3 + i * 0.15)} lines={["Agent"]} color={out && i > 0 ? BAD : MUTED} dashed={t > b.stuck && !out} />
       ))}
       <Box x={33.5} y={42} w={52} h={6} o={o * during(t, b.talk - 0.2)} lines={["共用的缓存"]} color={HI} />
       {[0, 1, 2, 3].map((i) => (

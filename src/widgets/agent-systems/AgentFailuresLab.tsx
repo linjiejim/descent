@@ -16,7 +16,7 @@ export function ChainLab() {
   const series = [{ fn: (x: number) => chain(p, x), color: trace.error }, ...(c > 0 ? [{ fn: (x: number) => chain(p, x, c), color: trace.good }] : [])]
   const h = half(p, c)
   return (
-    <Lab title={LAB_CHAIN} hint="拖单步成功率和步数；再打开「发现错了重做一次」。" actions={<Source kind="live" detail="按 (单步成功率)^步数 现场算。前提：各步互不影响；一步错了、没被发现就补不回来。重做那一次和第一次成功率相同。" />}>
+    <Lab title={LAB_CHAIN} hint="拖单步成功率和步数；再把「错了能发现的比例」往上拖。" actions={<Source kind="live" detail="按 (单步成功率)^步数 现场算。前提：各步互不影响；一步错了、没被发现就补不回来。重做那一次和第一次成功率相同。" />}>
       <div className="flex flex-col gap-2 px-4 py-3">
         <SliderField label="单步成功率" min={0.8} max={1} step={0.005} value={p} onChange={setP} format={(v) => `${(v * 100).toFixed(1)}%`} />
         <SliderField label="步数" min={1} max={100} step={1} value={n} onChange={setN} />

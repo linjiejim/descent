@@ -46,6 +46,7 @@ export function AgentEvalsLab() {
             <div key={b.name} className="rounded-md border p-2.5">
               <p className="text-small font-medium">{b.name} · 第 1 次运行</p>
               <p className="max-h-40 overflow-y-auto text-small whitespace-pre-wrap">{trials(b.way)[0].answer}</p>
+              <p className="text-small font-medium tabular">最后给出：应付 {trials(b.way)[0].said} 元</p>
               <SliderField label={`${b.name}十次里能对几次`} min={0} max={10} step={1} value={guess[b.way]} onChange={(v) => setGuess({ ...guess, [b.way]: v })} disabled={shown} />
               {shown && (
                 <p className="text-small tabular">

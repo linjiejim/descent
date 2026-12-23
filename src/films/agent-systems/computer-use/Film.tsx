@@ -39,7 +39,7 @@ function NoApi({ t, b }: StageProps) {
     <>
       <Heads t={t} until={b.cycle} list={[[b.tool, "工具：一个写好的接口"], [b.ui, "很多软件只有给人用的界面"], [b.like, "让模型看屏幕、移鼠标、打字"], [b.cu, "电脑操作（computer use）"], [b.nowait, "不用等软件开接口"]]} />
       <Box x={24} y={32} w={24} h={10} o={o * during(t, b.api, b.ui)} title="查订单" lines={["程序接口"]} />
-      <Win x={x} y={32} o={o * during(t, b.api + 0.2)} hot={t > b.like} />
+      <Win x={x} y={32} o={o} hot={t > b.like} />
     </>
   )
 }

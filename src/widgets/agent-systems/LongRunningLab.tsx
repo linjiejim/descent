@@ -69,7 +69,7 @@ export function LongRunningLab() {
         )}
         {done && (
           <LabNote tone={verdict === answer ? undefined : "warn"}>
-            第一个做错的是第 {answer + 1} 步：{action(steps[answer])}，这件前面已经改过了。窗口里只剩最近几轮，看不出前面改过哪些。之后它从头改了一遍，走到联名商品时通知早已不在输入里，{wrongItems("trim").map((i) => i.id).join("、")} 也打了折。
+            第一个做错的是第 {answer + 1} 步：{action(steps[answer])}，这件前面已经改过了。这次输入里只有任务清单和前面 {KEEP_TURNS} 轮，看不到 P01 改过。之后它从头改了一遍，走到联名商品时通知早已不在输入里，{wrongItems("trim").map((i) => i.id).join("、")} 也打了折。
           </LabNote>
         )}
       </div>
