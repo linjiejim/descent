@@ -1,0 +1,272 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "why",
+      "title": "上下文装不下",
+      "why": "任务一长，历史越堆越多"
+    },
+    {
+      "at": "zip",
+      "title": "压缩",
+      "why": "改写成摘要，细节可能丢"
+    },
+    {
+      "at": "note",
+      "title": "笔记",
+      "why": "写到外面，用时再读"
+    },
+    {
+      "at": "sub",
+      "title": "隔离",
+      "why": "分给另一个上下文，只收结果"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "你来决定留下哪三条"
+    }
+  ],
+  "lines": [
+    {
+      "id": "why",
+      "text": "Agent 每做一步，记录就长一截。",
+      "beats": {
+        "grow": "长一截"
+      }
+    },
+    {
+      "id": "more",
+      "text": "工具查回来的网页、菜单、报错，全都堆在里面。",
+      "beats": {
+        "junk": "全都堆在里面"
+      }
+    },
+    {
+      "id": "send",
+      "text": "如果接口不替你存对话，这些每次都要重新发。",
+      "beats": {
+        "again": "重新发"
+      }
+    },
+    {
+      "id": "full",
+      "text": "模型一次能读的长度有上限，总有一天放不下。",
+      "beats": {
+        "cap": "有上限"
+      }
+    },
+    {
+      "id": "rot",
+      "text": "装得下也未必好：东西越多，越不容易准确找回。",
+      "beats": {
+        "find": "越不容易"
+      }
+    },
+    {
+      "id": "budget",
+      "text": "所以要挑：下一步到底该带上什么。",
+      "beats": {
+        "pick": "要挑"
+      }
+    },
+    {
+      "id": "ctx",
+      "text": "挑什么、怎么放，有人叫它上下文工程。",
+      "beats": {
+        "eng": "上下文工程"
+      }
+    },
+    {
+      "id": "zip",
+      "text": "第一种办法是压缩：把旧内容改写成一段摘要。",
+      "beats": {
+        "zname": "压缩",
+        "sum": "一段摘要"
+      }
+    },
+    {
+      "id": "lose",
+      "text": "短了很多，可是细节可能就没了。",
+      "beats": {
+        "gone": "没了"
+      }
+    },
+    {
+      "id": "example",
+      "text": "比如当时顺口提过的一句要求，摘要里可能就没有。",
+      "beats": {
+        "say1": "一句要求"
+      }
+    },
+    {
+      "id": "guess",
+      "text": "难处在于，现在说不准以后哪一条有用。",
+      "beats": {
+        "unknown": "说不准"
+      }
+    },
+    {
+      "id": "clear",
+      "text": "比较稳的一招，是先清掉很早的查询原文。",
+      "beats": {
+        "raw": "查询原文"
+      }
+    },
+    {
+      "id": "keep",
+      "text": "网址留着，正文丢掉，要用时再读一遍。",
+      "beats": {
+        "url": "网址留着"
+      }
+    },
+    {
+      "id": "rest",
+      "text": "能这样找回来的东西，清掉就不太怕。",
+      "beats": {
+        "safe": "不太怕"
+      }
+    },
+    {
+      "id": "note",
+      "text": "第二种办法是记笔记：边做边写到上下文外面。",
+      "beats": {
+        "nname": "记笔记",
+        "outside": "外面"
+      }
+    },
+    {
+      "id": "read",
+      "text": "要用的时候，再把笔记读回来。",
+      "beats": {
+        "back": "读回来"
+      }
+    },
+    {
+      "id": "list",
+      "text": "比如一张待办清单，做完一项就划掉一项。",
+      "beats": {
+        "todo": "待办清单"
+      }
+    },
+    {
+      "id": "miss",
+      "text": "当时没记下的，以后照样找不到。",
+      "beats": {
+        "notin": "没记下"
+      }
+    },
+    {
+      "id": "when",
+      "text": "所以记什么、什么时候记，也是要想的事。",
+      "beats": {
+        "whenq": "什么时候记"
+      }
+    },
+    {
+      "id": "sub",
+      "text": "第三种办法是隔离：让另一次模型调用单独做一段活。",
+      "beats": {
+        "sname": "隔离",
+        "other": "另一次模型"
+      }
+    },
+    {
+      "id": "back2",
+      "text": "它看过很多材料，主线只收回一小段结论。",
+      "beats": {
+        "lots": "很多材料",
+        "brief": "一小段"
+      }
+    },
+    {
+      "id": "blind",
+      "text": "主线清爽了，它怎么得出的，也就看不到了。",
+      "beats": {
+        "unseen": "看不到"
+      }
+    },
+    {
+      "id": "cost",
+      "text": "三种办法各有代价，常常混着用。",
+      "beats": {
+        "mix": "混着用"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面换你来当压缩的人。",
+      "beats": {
+        "yourturn": "换你"
+      }
+    },
+    {
+      "id": "five",
+      "text": "五条记录只能留三条，再看后面的问题答不答得出。",
+      "beats": {
+        "three": "三条",
+        "ask": "问题"
+      }
+    },
+    {
+      "id": "how",
+      "text": "四个问题，看你留的记录能答上几个。",
+      "beats": {
+        "count": "几个"
+      }
+    },
+    {
+      "id": "watch",
+      "text": "盯住一件事：缺了信息时，回答会不会说缺。",
+      "beats": {
+        "say": "会不会说"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "grow",
+      "sound": "thump"
+    },
+    {
+      "at": "find",
+      "sound": "knock"
+    },
+    {
+      "at": "zname",
+      "sound": "air"
+    },
+    {
+      "at": "gone",
+      "sound": "knock"
+    },
+    {
+      "at": "url",
+      "sound": "glass"
+    },
+    {
+      "at": "nname",
+      "sound": "air"
+    },
+    {
+      "at": "notin",
+      "sound": "knock"
+    },
+    {
+      "at": "sname",
+      "sound": "air"
+    },
+    {
+      "at": "unseen",
+      "sound": "knock"
+    },
+    {
+      "at": "yourturn",
+      "sound": "glass"
+    }
+  ]
+}

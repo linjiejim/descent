@@ -456,4 +456,12 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 5.2 多模态（multimodal）· video-world ----
   { term: "世界模型", en: "World model", text: "预测环境接下来会怎样（有时还按给定的动作）的模型。这个词的用法并不统一。", lesson: "multimodal/video-world" },
   // ---- end multimodal/video-world ----
+  // ---- 7.3 Agent 的解剖（agent）· agent-context ----
+  { term: "压缩", en: "Compaction", text: "把上下文里的旧内容改写成更短的摘要，用摘要接着往下做。没写进摘要的细节，后面就用不上。", lesson: "agent/agent-context" },
+  { term: "子代理", en: "Sub-agent", text: "在单独的上下文里做一段活的模型调用或 Agent，只把结果交回给主线。", lesson: "agent/agent-context" },
+  // ---- end agent/agent-context ----
+  // ---- 7.3 Agent 的解剖（agent）· memory-skills ----
+  { term: "记忆", en: "Memory", text: "Agent 存在模型外面、以后再放进输入的内容，比如对话记录和笔记。模型参数并没有因此改变。", lesson: "agent/memory-skills" },
+  { term: "技能", en: "Skill", text: "一套做事的说明写成的文件（可带脚本和资料）。平时输入里只放名字和说明，用到时才读全文。", lesson: "agent/memory-skills" },
+  // ---- end agent/memory-skills ----
 ]

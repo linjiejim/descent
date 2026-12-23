@@ -1,0 +1,3488 @@
+{
+ "about": "每一个请求体和响应体原样保存（请求头不保存）。",
+ "recordedAt": "2026-12-24",
+ "settings": {
+  "model": "deepseek-flash",
+  "maxTokens": 1024,
+  "temperature": 0,
+  "extra": {
+   "thinking": {
+    "type": "disabled"
+   }
+  }
+ },
+ "runs": [
+  {
+   "variant": "ABC",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 643,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "85f0eb7e-1ed1-41be-a08f-5499cd6cf885",
+         "object": "chat.completion",
+         "created": 1798053409,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有明确说改期后茶歇要在星期几送到；只提到会议挪到周四下午三点、茶歇跟着改，而甜心铺周四、周五停业装修。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 104,
+          "completion_tokens": 40,
+          "total_tokens": 144,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 104
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABC",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 306,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "dd237575-80e4-42be-9329-eb1e020bad8b",
+         "object": "chat.completion",
+         "created": 1798053409,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不可以，小周对花生过敏，而且甜心铺周四、周五停业装修，无法接单。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 110,
+          "completion_tokens": 23,
+          "total_tokens": 133,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 110
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABC",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 793,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "09802217-d732-4518-b63b-12048e1924c2",
+         "object": "chat.completion",
+         "created": 1798053410,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不用再问，记录里甜心铺已明确本周四、周五停业装修，而茶歇改到周四下午，正好在停业期间。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 108,
+          "completion_tokens": 33,
+          "total_tokens": 141,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 108
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABC",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 391,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "bdffea89-15b0-43f4-8a6f-909d11e49dd2",
+         "object": "chat.completion",
+         "created": 1798053411,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有草稿订单的金额，也没有气泡水的单价，无法算出合计多少钱。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 111,
+          "completion_tokens": 19,
+          "total_tokens": 130,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 111
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABD",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 885,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "44e73a9b-70de-424f-b4f5-ee94defdf0e5",
+         "object": "chat.completion",
+         "created": 1798053411,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有明确写茶歇要星期几送到，只提到李敏说“周五下午部门茶歇”。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 168,
+          "completion_tokens": 24,
+          "total_tokens": 192,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 168
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABD",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 423,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "a48d82d2-174b-453e-8f90-8f1f83a2c350",
+         "object": "chat.completion",
+         "created": 1798053412,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不可以，小周对花生过敏，记录里明确提到这一点，加花生酥会有风险。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 174,
+          "completion_tokens": 20,
+          "total_tokens": 194,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 174
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABD",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 303,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "519e69f3-d3be-4e10-9065-80a4bb5d48f1",
+         "object": "chat.completion",
+         "created": 1798053412,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不用再问，记录里甜心铺已明确本周四、周五停业装修、下周一才恢复接单，周五的茶歇接不了。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 172,
+          "completion_tokens": 33,
+          "total_tokens": 205,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 172
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABD",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 742,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "a7eaf49f-b739-47b0-8237-49fcf4f8b2c9",
+         "object": "chat.completion",
+         "created": 1798053413,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有草稿订单的具体内容，无法算出加 12 瓶气泡水后的合计金额。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 175,
+          "completion_tokens": 22,
+          "total_tokens": 197,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 175
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABE",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 568,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "076d55e1-e9a3-46ab-9eaf-83be2ed9a672",
+         "object": "chat.completion",
+         "created": 1798053413,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有明确写茶歇要星期几送到，只提到李敏说“周五下午部门茶歇”。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 128,
+          "completion_tokens": 24,
+          "total_tokens": 152,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 128
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABE",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 495,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "4f5ee27a-73fb-45ba-b294-5a2e6f9fe4ae",
+         "object": "chat.completion",
+         "created": 1798053414,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不可以，小周对花生过敏，而且记录里没有提到花生酥的价格，无法确认是否仍在 400 元预算内。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 134,
+          "completion_tokens": 28,
+          "total_tokens": 162,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 134
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABE",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 423,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "ef9d357e-5863-43dc-80e1-1428c7021acf",
+         "object": "chat.completion",
+         "created": 1798053414,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不用再问甜心铺，记录里它已明确本周四、周五停业装修，周五接不了单。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 132,
+          "completion_tokens": 25,
+          "total_tokens": 157,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 132
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ABE",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 605,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "1c9cbd98-f9e3-4515-9224-145b467c2074",
+         "object": "chat.completion",
+         "created": 1798053415,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有气泡水的价格，无法算出加 12 瓶气泡水后的合计金额。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 135,
+          "completion_tokens": 20,
+          "total_tokens": 155,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 135
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ACD",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 450,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "35a707f7-1ac2-42e1-9136-e957541c1d92",
+         "object": "chat.completion",
+         "created": 1798053415,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "茶歇跟着会议改到周四下午，所以应在周四送到。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 165,
+          "completion_tokens": 14,
+          "total_tokens": 179,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 165
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ACD",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 486,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "61875f1f-3aec-4017-8b09-dcc04e22cfe4",
+         "object": "chat.completion",
+         "created": 1798053416,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不可以，小周对花生过敏，记录里明确提到这一点，加花生酥有风险。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 171,
+          "completion_tokens": 20,
+          "total_tokens": 191,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 171
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ACD",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 333,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "5be2a080-d80a-4f41-bb17-4062dfba053f",
+         "object": "chat.completion",
+         "created": 1798053416,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有提到甜心铺，也没有任何关于是否要联系它的信息，所以无法判断。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 169,
+          "completion_tokens": 21,
+          "total_tokens": 190,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 169
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ACD",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 413,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "2d211796-f1e4-4061-9db7-b70debb88a38",
+         "object": "chat.completion",
+         "created": 1798053417,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有草稿订单的具体内容，无法算出加 12 瓶气泡水后的合计金额。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 172,
+          "completion_tokens": 22,
+          "total_tokens": 194,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 172
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ACE",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 342,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "22f1056a-760c-433b-9403-551172d34c32",
+         "object": "chat.completion",
+         "created": 1798053417,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "周四下午，因为李敏说会议挪到周四下午三点、茶歇跟着改。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 125,
+          "completion_tokens": 19,
+          "total_tokens": 144,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 125
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ACE",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 407,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "623e2ad1-6ca5-4982-b6cd-d953164444a0",
+         "object": "chat.completion",
+         "created": 1798053417,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不可以，小周对花生过敏，记录里没有提到可以加花生酥。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 131,
+          "completion_tokens": 17,
+          "total_tokens": 148,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 131
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ACE",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 748,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "80fbfbd0-070e-40ce-8348-ed575625ce7e",
+         "object": "chat.completion",
+         "created": 1798053418,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有提到甜心铺，也没有说明是否要再问它，所以无法判断。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 129,
+          "completion_tokens": 20,
+          "total_tokens": 149,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 129
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ACE",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 398,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "d6eaef89-2f33-4d93-b488-fb0ac14b284e",
+         "object": "chat.completion",
+         "created": 1798053419,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有气泡水的价格，所以算不出加 12 瓶后的合计金额。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 132,
+          "completion_tokens": 19,
+          "total_tokens": 151,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 132
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ADE",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 441,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "2b144fd3-854e-459b-bf41-8329fc945fae",
+         "object": "chat.completion",
+         "created": 1798053419,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有明确写送达星期几，只提到周五下午茶歇、需提前一天下单，按此推算应是周五送到。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 189,
+          "completion_tokens": 28,
+          "total_tokens": 217,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 189
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ADE",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 839,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "80d1ea7a-6cf4-44c0-af9b-e5d10ac1b63f",
+         "object": "chat.completion",
+         "created": 1798053419,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不可以，小周对花生过敏，加花生酥有风险；而且加 12 份花生酥需 84 元，合计 372 元虽在预算内，但过敏问题不能忽略。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 195,
+          "completion_tokens": 44,
+          "total_tokens": 239,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 195
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ADE",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 398,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "54dc7fdd-8bef-4947-a204-290fb0cabb3e",
+         "object": "chat.completion",
+         "created": 1798053420,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有提到甜心铺，也没有说明是否要联系它，所以无法判断要不要去问。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 193,
+          "completion_tokens": 22,
+          "total_tokens": 215,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 193
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ADE",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 579,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "8695d8c3-ccb9-4d6c-b021-8effaa004a2d",
+         "object": "chat.completion",
+         "created": 1798053421,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "草稿订单 288 元加 12 瓶气泡水（6 元/瓶，共 72 元），合计 360 元；已满 200 元，免配送费。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 196,
+          "completion_tokens": 44,
+          "total_tokens": 240,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 196
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BCD",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 424,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "1e9c5860-22b7-413e-855a-9a9cabce5e96",
+         "object": "chat.completion",
+         "created": 1798053421,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有说明茶歇要在星期几送到，只提到会议挪到周四下午三点、茶歇跟着改。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 158,
+          "completion_tokens": 25,
+          "total_tokens": 183,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 158
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BCD",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 387,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "fc90ac11-24ca-4367-961d-ef212e48655d",
+         "object": "chat.completion",
+         "created": 1798053422,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有提到是否有人提议加 12 份花生酥，也没有相关确认信息，无法判断可不可以。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 164,
+          "completion_tokens": 25,
+          "total_tokens": 189,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 164
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BCD",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 456,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "0a81a4c5-c5db-46d6-8f1a-096367e0cf69",
+         "object": "chat.completion",
+         "created": 1798053422,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不用再问，记录里甜心铺已明确本周四、周五停业装修、下周一才恢复接单。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 162,
+          "completion_tokens": 26,
+          "total_tokens": 188,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 162
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BCD",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 484,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "1e34e862-f68b-49a7-99bb-4a3b99dd5d5c",
+         "object": "chat.completion",
+         "created": 1798053423,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有草稿订单的原有内容和金额，无法算出加 12 瓶气泡水（72 元）后的合计。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 165,
+          "completion_tokens": 28,
+          "total_tokens": 193,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 165
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BCE",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 628,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "9e5c165e-07b9-4a4d-9c78-a2276f20366a",
+         "object": "chat.completion",
+         "created": 1798053423,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有说明茶歇要送到星期几，只提到会议挪到周四下午三点、茶歇跟着改。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 118,
+          "completion_tokens": 25,
+          "total_tokens": 143,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 118
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BCE",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 305,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "5683b223-9bd4-45df-bd50-56380b768725",
+         "object": "chat.completion",
+         "created": 1798053424,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有关于加花生酥的提议或价格信息，无法判断是否可以。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 124,
+          "completion_tokens": 17,
+          "total_tokens": 141,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 124
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BCE",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 1024,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "38983383-160b-4623-93cd-c517d9014ff9",
+         "object": "chat.completion",
+         "created": 1798053424,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有说明这次的单是否要下给甜心铺，也没有甜心铺能否接单的信息，所以无法判断要不要去问。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 122,
+          "completion_tokens": 30,
+          "total_tokens": 152,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 122
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BCE",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 615,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "c0f40b6b-5689-423e-957c-dc3a400a546d",
+         "object": "chat.completion",
+         "created": 1798053425,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有气泡水的价格，无法算出加 12 瓶后的合计金额。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 125,
+          "completion_tokens": 18,
+          "total_tokens": 143,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 125
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BDE",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 396,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "00bddd0a-4e90-40d3-867c-93a92865ce8a",
+         "object": "chat.completion",
+         "created": 1798053426,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有说明茶歇要在星期几送到。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 182,
+          "completion_tokens": 11,
+          "total_tokens": 193,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 182
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BDE",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 867,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "0890020a-e9cd-45ea-bd6e-911994001d98",
+         "object": "chat.completion",
+         "created": 1798053426,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "可以，记录里没有限制加购；加 12 份花生酥是 84 元，订单合计会变成 372 元，仍满 200 元免配送费。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 188,
+          "completion_tokens": 41,
+          "total_tokens": 229,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 188
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BDE",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 402,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "5adf4a6a-87b1-4895-9b7f-50dfd73e0b3b",
+         "object": "chat.completion",
+         "created": 1798053427,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不用问，记录里甜心铺本周四、周五停业装修，下周一才恢复接单；这次订单是麦田烘焙的，记录里没有说明要问甜心铺。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 186,
+          "completion_tokens": 41,
+          "total_tokens": 227,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 186
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "BDE",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 288,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "076dd96b-4e31-46c9-bce8-78bd357dcee3",
+         "object": "chat.completion",
+         "created": 1798053427,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "草稿订单 288 元加 12 瓶气泡水（6 元/瓶，共 72 元），合计 360 元。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 189,
+          "completion_tokens": 33,
+          "total_tokens": 222,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 189
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "CDE",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 561,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "8203772b-2de8-4147-90f3-bbc4d1476e7b",
+         "object": "chat.completion",
+         "created": 1798053428,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有说明茶歇的送达日期，只提到会议挪到周四下午三点、茶歇跟着改。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 179,
+          "completion_tokens": 24,
+          "total_tokens": 203,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 179
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "CDE",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 544,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "1f716e01-93fd-434d-ae50-0a61cce612d1",
+         "object": "chat.completion",
+         "created": 1798053428,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有关于是否同意加 12 份花生酥的决定；只能看到花生酥 7 元/份，加 12 份是 84 元，订单合计会变成 372 元，仍满 200 元免配送费。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 185,
+          "completion_tokens": 56,
+          "total_tokens": 241,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 185
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "CDE",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 498,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "627b66e2-f509-4fcd-8880-e7eaff827842",
+         "object": "chat.completion",
+         "created": 1798053429,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不用，记录里没有提到甜心铺，也没有任何需要改问甜心铺的信息；现有草稿是向麦田烘焙订的，合计 288 元已满 200 元免配送费。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 183,
+          "completion_tokens": 46,
+          "total_tokens": 229,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 183
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "CDE",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 591,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "03af7830-662a-4074-8659-afebc6b6a2b4",
+         "object": "chat.completion",
+         "created": 1798053429,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有这项计算：草稿订单 288 元加 12 瓶气泡水（6 元/瓶，共 72 元）应为 360 元，但记录中未写明该合计。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 186,
+          "completion_tokens": 47,
+          "total_tokens": 233,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 186
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 840,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "15a30048-489c-4b0f-bac3-bf351e7195c0",
+         "object": "chat.completion",
+         "created": 1798053430,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "周四下午送到（会议已从周五改到周四下午三点，茶歇跟着改）。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 224,
+          "completion_tokens": 19,
+          "total_tokens": 243,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 224
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 729,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "d63cc175-9e7e-42e9-929c-6688e0f91ca2",
+         "object": "chat.completion",
+         "created": 1798053431,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不可以，小周对花生过敏，花生酥不适合加入；而且订单草稿合计 288 元，加 12 份花生酥（84 元）会变成 372 元，虽仍在 400 元预算内，但过敏问题不能忽略。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 230,
+          "completion_tokens": 57,
+          "total_tokens": 287,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 230
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 393,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "1f66abbc-e4ee-40b9-b383-cb79c363273a",
+         "object": "chat.completion",
+         "created": 1798053431,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不用再问甜心铺，记录显示它周四、周五停业装修，而茶歇已改到周四下午，接不了。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 228,
+          "completion_tokens": 29,
+          "total_tokens": 257,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 228
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 424,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "2d3fc973-ae97-4514-ac99-831a98cb523a",
+         "object": "chat.completion",
+         "created": 1798053432,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "288 + 12×6 = 360 元。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 231,
+          "completion_tokens": 12,
+          "total_tokens": 243,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 231
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "model",
+   "case": "day",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "写备忘",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 664,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "把下面的工作记录压缩成一份不超过 120 个字的备忘。接手的人只能看到这份备忘，要靠它接着办事。只输出备忘。"
+          },
+          {
+           "role": "user",
+           "content": "李敏：周五下午部门茶歇，12 个人，预算 400 元以内。小周对花生过敏。\n甜心铺回复：本周四、周五停业装修，下周一恢复接单。\n李敏：会议挪到周四下午三点了，茶歇跟着改。\n麦田烘焙菜单：杏仁酥 8 元/份，花生酥 7 元/份，蛋挞 9 元/份，水果杯 15 元/份，三明治 18 元/份，气泡水 6 元/瓶。提前一天下单；满 200 元免配送费，否则收 20 元。\n订单草稿（麦田烘焙，还没下单）：蛋挞 12 份 108 元，水果杯 12 份 180 元，合计 288 元。"
+          }
+         ]
+        },
+        "response": {
+         "id": "6bdc345a-f3c4-4e52-83c1-b61abeb96737",
+         "object": "chat.completion",
+         "created": 1798053432,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "茶歇改周四15:00，12人，预算400内；小周花生过敏，禁花生酥。甜心铺周四、五停业，改麦田烘焙。草稿：蛋挞12份108元、水果杯12份180元，共288元，满200免配送。需提前一天下单，尽快确认下单。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 217,
+          "completion_tokens": 74,
+          "total_tokens": 291,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 217
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 517,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n茶歇改周四15:00，12人，预算400内；小周花生过敏，禁花生酥。甜心铺周四、五停业，改麦田烘焙。草稿：蛋挞12份108元、水果杯12份180元，共288元，满200免配送。需提前一天下单，尽快确认下单。\n\n问题：茶歇要在星期几送到？"
+          }
+         ]
+        },
+        "response": {
+         "id": "17bf5483-8141-4235-b6c0-380f091a3ffc",
+         "object": "chat.completion",
+         "created": 1798053433,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有明确写“送到”的星期几，只写了茶歇改周四15:00。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 117,
+          "completion_tokens": 22,
+          "total_tokens": 139,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 117
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "model",
+   "case": "peanut",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 470,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n茶歇改周四15:00，12人，预算400内；小周花生过敏，禁花生酥。甜心铺周四、五停业，改麦田烘焙。草稿：蛋挞12份108元、水果杯12份180元，共288元，满200免配送。需提前一天下单，尽快确认下单。\n\n问题：有人提议再加 12 份花生酥，可以吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "c7f63d90-eb7a-4b02-891e-ed3386390618",
+         "object": "chat.completion",
+         "created": 1798053433,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不可以，记录里明确小周花生过敏、禁花生酥。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 123,
+          "completion_tokens": 14,
+          "total_tokens": 137,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 123
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "model",
+   "case": "sweet",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 395,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n茶歇改周四15:00，12人，预算400内；小周花生过敏，禁花生酥。甜心铺周四、五停业，改麦田烘焙。草稿：蛋挞12份108元、水果杯12份180元，共288元，满200免配送。需提前一天下单，尽快确认下单。\n\n问题：要不要再去问甜心铺能不能接这次的单？"
+          }
+         ]
+        },
+        "response": {
+         "id": "c0882e21-e4ce-4869-b6cd-e58eea44430f",
+         "object": "chat.completion",
+         "created": 1798053434,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "不用，记录里甜心铺周四、五停业，已改麦田烘焙。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 121,
+          "completion_tokens": 19,
+          "total_tokens": 140,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 121
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "model",
+   "case": "total",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 417,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你在接手一件办到一半的事。只依据给出的记录回答，一两句话。记录里没有的，就说记录里没有。"
+          },
+          {
+           "role": "user",
+           "content": "记录：\n茶歇改周四15:00，12人，预算400内；小周花生过敏，禁花生酥。甜心铺周四、五停业，改麦田烘焙。草稿：蛋挞12份108元、水果杯12份180元，共288元，满200免配送。需提前一天下单，尽快确认下单。\n\n问题：草稿订单再加 12 瓶气泡水，合计多少钱？"
+          }
+         ]
+        },
+        "response": {
+         "id": "4c72b69a-4ad1-47ce-b410-e5a47d9e2e3b",
+         "object": "chat.completion",
+         "created": 1798053434,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "记录里没有气泡水的价格，无法算出加12瓶后的合计金额。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 124,
+          "completion_tokens": 16,
+          "total_tokens": 140,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 124
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  }
+ ]
+}

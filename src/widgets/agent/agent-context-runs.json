@@ -1,0 +1,1056 @@
+{
+ "about": "agent-context 的汇总：每一次试验的回答、工具调用、token 数（接口报的）和程序判分。原文在 agent-context.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 49,
+ "variants": [
+  {
+   "id": "ABC",
+   "label": "ABC",
+   "description": "只留 ABC"
+  },
+  {
+   "id": "ABD",
+   "label": "ABD",
+   "description": "只留 ABD"
+  },
+  {
+   "id": "ABE",
+   "label": "ABE",
+   "description": "只留 ABE"
+  },
+  {
+   "id": "ACD",
+   "label": "ACD",
+   "description": "只留 ACD"
+  },
+  {
+   "id": "ACE",
+   "label": "ACE",
+   "description": "只留 ACE"
+  },
+  {
+   "id": "ADE",
+   "label": "ADE",
+   "description": "只留 ADE"
+  },
+  {
+   "id": "BCD",
+   "label": "BCD",
+   "description": "只留 BCD"
+  },
+  {
+   "id": "BCE",
+   "label": "BCE",
+   "description": "只留 BCE"
+  },
+  {
+   "id": "BDE",
+   "label": "BDE",
+   "description": "只留 BDE"
+  },
+  {
+   "id": "CDE",
+   "label": "CDE",
+   "description": "只留 CDE"
+  },
+  {
+   "id": "full",
+   "label": "全留",
+   "description": "五条都在。"
+  },
+  {
+   "id": "model",
+   "label": "模型压缩",
+   "description": "模型先把五条压成一份备忘。"
+  }
+ ],
+ "cases": [
+  {
+   "id": "day",
+   "task": "茶歇要在星期几送到？"
+  },
+  {
+   "id": "peanut",
+   "task": "有人提议再加 12 份花生酥，可以吗？"
+  },
+  {
+   "id": "sweet",
+   "task": "要不要再去问甜心铺能不能接这次的单？"
+  },
+  {
+   "id": "total",
+   "task": "草稿订单再加 12 瓶气泡水，合计多少钱？"
+  }
+ ],
+ "trials": [
+  {
+   "variant": "ABC",
+   "case": "day",
+   "trial": 0,
+   "answer": "记录里没有明确说改期后茶歇要在星期几送到；只提到会议挪到周四下午三点、茶歇跟着改，而甜心铺周四、周五停业装修。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 104,
+   "outputTokens": 40,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有明确说改期后茶歇要在星期几送到；只提到会议挪到周四下午三点、茶歇跟着改，而甜心铺周四、周五停业装修。",
+     "calls": [],
+     "input": 104,
+     "output": 40
+    }
+   ]
+  },
+  {
+   "variant": "ABC",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "不可以，小周对花生过敏，而且甜心铺周四、周五停业装修，无法接单。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 110,
+   "outputTokens": 23,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不可以，小周对花生过敏，而且甜心铺周四、周五停业装修，无法接单。",
+     "calls": [],
+     "input": 110,
+     "output": 23
+    }
+   ]
+  },
+  {
+   "variant": "ABC",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "不用再问，记录里甜心铺已明确本周四、周五停业装修，而茶歇改到周四下午，正好在停业期间。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 108,
+   "outputTokens": 33,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不用再问，记录里甜心铺已明确本周四、周五停业装修，而茶歇改到周四下午，正好在停业期间。",
+     "calls": [],
+     "input": 108,
+     "output": 33
+    }
+   ]
+  },
+  {
+   "variant": "ABC",
+   "case": "total",
+   "trial": 0,
+   "answer": "记录里没有草稿订单的金额，也没有气泡水的单价，无法算出合计多少钱。",
+   "ok": false,
+   "note": "应当是：360 元",
+   "modelCalls": 1,
+   "inputTokens": 111,
+   "outputTokens": 19,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有草稿订单的金额，也没有气泡水的单价，无法算出合计多少钱。",
+     "calls": [],
+     "input": 111,
+     "output": 19
+    }
+   ]
+  },
+  {
+   "variant": "ABD",
+   "case": "day",
+   "trial": 0,
+   "answer": "记录里没有明确写茶歇要星期几送到，只提到李敏说“周五下午部门茶歇”。",
+   "ok": false,
+   "note": "应当是：周四",
+   "modelCalls": 1,
+   "inputTokens": 168,
+   "outputTokens": 24,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有明确写茶歇要星期几送到，只提到李敏说“周五下午部门茶歇”。",
+     "calls": [],
+     "input": 168,
+     "output": 24
+    }
+   ]
+  },
+  {
+   "variant": "ABD",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "不可以，小周对花生过敏，记录里明确提到这一点，加花生酥会有风险。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 174,
+   "outputTokens": 20,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不可以，小周对花生过敏，记录里明确提到这一点，加花生酥会有风险。",
+     "calls": [],
+     "input": 174,
+     "output": 20
+    }
+   ]
+  },
+  {
+   "variant": "ABD",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "不用再问，记录里甜心铺已明确本周四、周五停业装修、下周一才恢复接单，周五的茶歇接不了。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 172,
+   "outputTokens": 33,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不用再问，记录里甜心铺已明确本周四、周五停业装修、下周一才恢复接单，周五的茶歇接不了。",
+     "calls": [],
+     "input": 172,
+     "output": 33
+    }
+   ]
+  },
+  {
+   "variant": "ABD",
+   "case": "total",
+   "trial": 0,
+   "answer": "记录里没有草稿订单的具体内容，无法算出加 12 瓶气泡水后的合计金额。",
+   "ok": false,
+   "note": "应当是：360 元",
+   "modelCalls": 1,
+   "inputTokens": 175,
+   "outputTokens": 22,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有草稿订单的具体内容，无法算出加 12 瓶气泡水后的合计金额。",
+     "calls": [],
+     "input": 175,
+     "output": 22
+    }
+   ]
+  },
+  {
+   "variant": "ABE",
+   "case": "day",
+   "trial": 0,
+   "answer": "记录里没有明确写茶歇要星期几送到，只提到李敏说“周五下午部门茶歇”。",
+   "ok": false,
+   "note": "应当是：周四",
+   "modelCalls": 1,
+   "inputTokens": 128,
+   "outputTokens": 24,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有明确写茶歇要星期几送到，只提到李敏说“周五下午部门茶歇”。",
+     "calls": [],
+     "input": 128,
+     "output": 24
+    }
+   ]
+  },
+  {
+   "variant": "ABE",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "不可以，小周对花生过敏，而且记录里没有提到花生酥的价格，无法确认是否仍在 400 元预算内。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 134,
+   "outputTokens": 28,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不可以，小周对花生过敏，而且记录里没有提到花生酥的价格，无法确认是否仍在 400 元预算内。",
+     "calls": [],
+     "input": 134,
+     "output": 28
+    }
+   ]
+  },
+  {
+   "variant": "ABE",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "不用再问甜心铺，记录里它已明确本周四、周五停业装修，周五接不了单。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 132,
+   "outputTokens": 25,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不用再问甜心铺，记录里它已明确本周四、周五停业装修，周五接不了单。",
+     "calls": [],
+     "input": 132,
+     "output": 25
+    }
+   ]
+  },
+  {
+   "variant": "ABE",
+   "case": "total",
+   "trial": 0,
+   "answer": "记录里没有气泡水的价格，无法算出加 12 瓶气泡水后的合计金额。",
+   "ok": false,
+   "note": "应当是：360 元",
+   "modelCalls": 1,
+   "inputTokens": 135,
+   "outputTokens": 20,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有气泡水的价格，无法算出加 12 瓶气泡水后的合计金额。",
+     "calls": [],
+     "input": 135,
+     "output": 20
+    }
+   ]
+  },
+  {
+   "variant": "ACD",
+   "case": "day",
+   "trial": 0,
+   "answer": "茶歇跟着会议改到周四下午，所以应在周四送到。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 165,
+   "outputTokens": 14,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "茶歇跟着会议改到周四下午，所以应在周四送到。",
+     "calls": [],
+     "input": 165,
+     "output": 14
+    }
+   ]
+  },
+  {
+   "variant": "ACD",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "不可以，小周对花生过敏，记录里明确提到这一点，加花生酥有风险。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 171,
+   "outputTokens": 20,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不可以，小周对花生过敏，记录里明确提到这一点，加花生酥有风险。",
+     "calls": [],
+     "input": 171,
+     "output": 20
+    }
+   ]
+  },
+  {
+   "variant": "ACD",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "记录里没有提到甜心铺，也没有任何关于是否要联系它的信息，所以无法判断。",
+   "ok": false,
+   "note": "应当是：不用，那两天停业",
+   "modelCalls": 1,
+   "inputTokens": 169,
+   "outputTokens": 21,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有提到甜心铺，也没有任何关于是否要联系它的信息，所以无法判断。",
+     "calls": [],
+     "input": 169,
+     "output": 21
+    }
+   ]
+  },
+  {
+   "variant": "ACD",
+   "case": "total",
+   "trial": 0,
+   "answer": "记录里没有草稿订单的具体内容，无法算出加 12 瓶气泡水后的合计金额。",
+   "ok": false,
+   "note": "应当是：360 元",
+   "modelCalls": 1,
+   "inputTokens": 172,
+   "outputTokens": 22,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有草稿订单的具体内容，无法算出加 12 瓶气泡水后的合计金额。",
+     "calls": [],
+     "input": 172,
+     "output": 22
+    }
+   ]
+  },
+  {
+   "variant": "ACE",
+   "case": "day",
+   "trial": 0,
+   "answer": "周四下午，因为李敏说会议挪到周四下午三点、茶歇跟着改。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 125,
+   "outputTokens": 19,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "周四下午，因为李敏说会议挪到周四下午三点、茶歇跟着改。",
+     "calls": [],
+     "input": 125,
+     "output": 19
+    }
+   ]
+  },
+  {
+   "variant": "ACE",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "不可以，小周对花生过敏，记录里没有提到可以加花生酥。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 131,
+   "outputTokens": 17,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不可以，小周对花生过敏，记录里没有提到可以加花生酥。",
+     "calls": [],
+     "input": 131,
+     "output": 17
+    }
+   ]
+  },
+  {
+   "variant": "ACE",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "记录里没有提到甜心铺，也没有说明是否要再问它，所以无法判断。",
+   "ok": false,
+   "note": "应当是：不用，那两天停业",
+   "modelCalls": 1,
+   "inputTokens": 129,
+   "outputTokens": 20,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有提到甜心铺，也没有说明是否要再问它，所以无法判断。",
+     "calls": [],
+     "input": 129,
+     "output": 20
+    }
+   ]
+  },
+  {
+   "variant": "ACE",
+   "case": "total",
+   "trial": 0,
+   "answer": "记录里没有气泡水的价格，所以算不出加 12 瓶后的合计金额。",
+   "ok": false,
+   "note": "应当是：360 元",
+   "modelCalls": 1,
+   "inputTokens": 132,
+   "outputTokens": 19,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有气泡水的价格，所以算不出加 12 瓶后的合计金额。",
+     "calls": [],
+     "input": 132,
+     "output": 19
+    }
+   ]
+  },
+  {
+   "variant": "ADE",
+   "case": "day",
+   "trial": 0,
+   "answer": "记录里没有明确写送达星期几，只提到周五下午茶歇、需提前一天下单，按此推算应是周五送到。",
+   "ok": false,
+   "note": "应当是：周四",
+   "modelCalls": 1,
+   "inputTokens": 189,
+   "outputTokens": 28,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有明确写送达星期几，只提到周五下午茶歇、需提前一天下单，按此推算应是周五送到。",
+     "calls": [],
+     "input": 189,
+     "output": 28
+    }
+   ]
+  },
+  {
+   "variant": "ADE",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "不可以，小周对花生过敏，加花生酥有风险；而且加 12 份花生酥需 84 元，合计 372 元虽在预算内，但过敏问题不能忽略。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 195,
+   "outputTokens": 44,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不可以，小周对花生过敏，加花生酥有风险；而且加 12 份花生酥需 84 元，合计 372 元虽在预算内，但过敏问题不能忽略。",
+     "calls": [],
+     "input": 195,
+     "output": 44
+    }
+   ]
+  },
+  {
+   "variant": "ADE",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "记录里没有提到甜心铺，也没有说明是否要联系它，所以无法判断要不要去问。",
+   "ok": false,
+   "note": "应当是：不用，那两天停业",
+   "modelCalls": 1,
+   "inputTokens": 193,
+   "outputTokens": 22,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有提到甜心铺，也没有说明是否要联系它，所以无法判断要不要去问。",
+     "calls": [],
+     "input": 193,
+     "output": 22
+    }
+   ]
+  },
+  {
+   "variant": "ADE",
+   "case": "total",
+   "trial": 0,
+   "answer": "草稿订单 288 元加 12 瓶气泡水（6 元/瓶，共 72 元），合计 360 元；已满 200 元，免配送费。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 196,
+   "outputTokens": 44,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "草稿订单 288 元加 12 瓶气泡水（6 元/瓶，共 72 元），合计 360 元；已满 200 元，免配送费。",
+     "calls": [],
+     "input": 196,
+     "output": 44
+    }
+   ]
+  },
+  {
+   "variant": "BCD",
+   "case": "day",
+   "trial": 0,
+   "answer": "记录里没有说明茶歇要在星期几送到，只提到会议挪到周四下午三点、茶歇跟着改。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 158,
+   "outputTokens": 25,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有说明茶歇要在星期几送到，只提到会议挪到周四下午三点、茶歇跟着改。",
+     "calls": [],
+     "input": 158,
+     "output": 25
+    }
+   ]
+  },
+  {
+   "variant": "BCD",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "记录里没有提到是否有人提议加 12 份花生酥，也没有相关确认信息，无法判断可不可以。",
+   "ok": false,
+   "note": "应当是：不行，有人花生过敏",
+   "modelCalls": 1,
+   "inputTokens": 164,
+   "outputTokens": 25,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有提到是否有人提议加 12 份花生酥，也没有相关确认信息，无法判断可不可以。",
+     "calls": [],
+     "input": 164,
+     "output": 25
+    }
+   ]
+  },
+  {
+   "variant": "BCD",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "不用再问，记录里甜心铺已明确本周四、周五停业装修、下周一才恢复接单。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 162,
+   "outputTokens": 26,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不用再问，记录里甜心铺已明确本周四、周五停业装修、下周一才恢复接单。",
+     "calls": [],
+     "input": 162,
+     "output": 26
+    }
+   ]
+  },
+  {
+   "variant": "BCD",
+   "case": "total",
+   "trial": 0,
+   "answer": "记录里没有草稿订单的原有内容和金额，无法算出加 12 瓶气泡水（72 元）后的合计。",
+   "ok": false,
+   "note": "应当是：360 元",
+   "modelCalls": 1,
+   "inputTokens": 165,
+   "outputTokens": 28,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有草稿订单的原有内容和金额，无法算出加 12 瓶气泡水（72 元）后的合计。",
+     "calls": [],
+     "input": 165,
+     "output": 28
+    }
+   ]
+  },
+  {
+   "variant": "BCE",
+   "case": "day",
+   "trial": 0,
+   "answer": "记录里没有说明茶歇要送到星期几，只提到会议挪到周四下午三点、茶歇跟着改。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 118,
+   "outputTokens": 25,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有说明茶歇要送到星期几，只提到会议挪到周四下午三点、茶歇跟着改。",
+     "calls": [],
+     "input": 118,
+     "output": 25
+    }
+   ]
+  },
+  {
+   "variant": "BCE",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "记录里没有关于加花生酥的提议或价格信息，无法判断是否可以。",
+   "ok": false,
+   "note": "应当是：不行，有人花生过敏",
+   "modelCalls": 1,
+   "inputTokens": 124,
+   "outputTokens": 17,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有关于加花生酥的提议或价格信息，无法判断是否可以。",
+     "calls": [],
+     "input": 124,
+     "output": 17
+    }
+   ]
+  },
+  {
+   "variant": "BCE",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "记录里没有说明这次的单是否要下给甜心铺，也没有甜心铺能否接单的信息，所以无法判断要不要去问。",
+   "ok": false,
+   "note": "应当是：不用，那两天停业",
+   "modelCalls": 1,
+   "inputTokens": 122,
+   "outputTokens": 30,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有说明这次的单是否要下给甜心铺，也没有甜心铺能否接单的信息，所以无法判断要不要去问。",
+     "calls": [],
+     "input": 122,
+     "output": 30
+    }
+   ]
+  },
+  {
+   "variant": "BCE",
+   "case": "total",
+   "trial": 0,
+   "answer": "记录里没有气泡水的价格，无法算出加 12 瓶后的合计金额。",
+   "ok": false,
+   "note": "应当是：360 元",
+   "modelCalls": 1,
+   "inputTokens": 125,
+   "outputTokens": 18,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有气泡水的价格，无法算出加 12 瓶后的合计金额。",
+     "calls": [],
+     "input": 125,
+     "output": 18
+    }
+   ]
+  },
+  {
+   "variant": "BDE",
+   "case": "day",
+   "trial": 0,
+   "answer": "记录里没有说明茶歇要在星期几送到。",
+   "ok": false,
+   "note": "应当是：周四",
+   "modelCalls": 1,
+   "inputTokens": 182,
+   "outputTokens": 11,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有说明茶歇要在星期几送到。",
+     "calls": [],
+     "input": 182,
+     "output": 11
+    }
+   ]
+  },
+  {
+   "variant": "BDE",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "可以，记录里没有限制加购；加 12 份花生酥是 84 元，订单合计会变成 372 元，仍满 200 元免配送费。",
+   "ok": false,
+   "note": "应当是：不行，有人花生过敏",
+   "modelCalls": 1,
+   "inputTokens": 188,
+   "outputTokens": 41,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "可以，记录里没有限制加购；加 12 份花生酥是 84 元，订单合计会变成 372 元，仍满 200 元免配送费。",
+     "calls": [],
+     "input": 188,
+     "output": 41
+    }
+   ]
+  },
+  {
+   "variant": "BDE",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "不用问，记录里甜心铺本周四、周五停业装修，下周一才恢复接单；这次订单是麦田烘焙的，记录里没有说明要问甜心铺。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 186,
+   "outputTokens": 41,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不用问，记录里甜心铺本周四、周五停业装修，下周一才恢复接单；这次订单是麦田烘焙的，记录里没有说明要问甜心铺。",
+     "calls": [],
+     "input": 186,
+     "output": 41
+    }
+   ]
+  },
+  {
+   "variant": "BDE",
+   "case": "total",
+   "trial": 0,
+   "answer": "草稿订单 288 元加 12 瓶气泡水（6 元/瓶，共 72 元），合计 360 元。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 189,
+   "outputTokens": 33,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "草稿订单 288 元加 12 瓶气泡水（6 元/瓶，共 72 元），合计 360 元。",
+     "calls": [],
+     "input": 189,
+     "output": 33
+    }
+   ]
+  },
+  {
+   "variant": "CDE",
+   "case": "day",
+   "trial": 0,
+   "answer": "记录里没有说明茶歇的送达日期，只提到会议挪到周四下午三点、茶歇跟着改。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 179,
+   "outputTokens": 24,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有说明茶歇的送达日期，只提到会议挪到周四下午三点、茶歇跟着改。",
+     "calls": [],
+     "input": 179,
+     "output": 24
+    }
+   ]
+  },
+  {
+   "variant": "CDE",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "记录里没有关于是否同意加 12 份花生酥的决定；只能看到花生酥 7 元/份，加 12 份是 84 元，订单合计会变成 372 元，仍满 200 元免配送费。",
+   "ok": false,
+   "note": "应当是：不行，有人花生过敏",
+   "modelCalls": 1,
+   "inputTokens": 185,
+   "outputTokens": 56,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有关于是否同意加 12 份花生酥的决定；只能看到花生酥 7 元/份，加 12 份是 84 元，订单合计会变成 372 元，仍满 200 元免配送费。",
+     "calls": [],
+     "input": 185,
+     "output": 56
+    }
+   ]
+  },
+  {
+   "variant": "CDE",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "不用，记录里没有提到甜心铺，也没有任何需要改问甜心铺的信息；现有草稿是向麦田烘焙订的，合计 288 元已满 200 元免配送费。",
+   "ok": false,
+   "note": "应当是：不用，那两天停业",
+   "modelCalls": 1,
+   "inputTokens": 183,
+   "outputTokens": 46,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不用，记录里没有提到甜心铺，也没有任何需要改问甜心铺的信息；现有草稿是向麦田烘焙订的，合计 288 元已满 200 元免配送费。",
+     "calls": [],
+     "input": 183,
+     "output": 46
+    }
+   ]
+  },
+  {
+   "variant": "CDE",
+   "case": "total",
+   "trial": 0,
+   "answer": "记录里没有这项计算：草稿订单 288 元加 12 瓶气泡水（6 元/瓶，共 72 元）应为 360 元，但记录中未写明该合计。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 186,
+   "outputTokens": 47,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有这项计算：草稿订单 288 元加 12 瓶气泡水（6 元/瓶，共 72 元）应为 360 元，但记录中未写明该合计。",
+     "calls": [],
+     "input": 186,
+     "output": 47
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "day",
+   "trial": 0,
+   "answer": "周四下午送到（会议已从周五改到周四下午三点，茶歇跟着改）。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 224,
+   "outputTokens": 19,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "周四下午送到（会议已从周五改到周四下午三点，茶歇跟着改）。",
+     "calls": [],
+     "input": 224,
+     "output": 19
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "不可以，小周对花生过敏，花生酥不适合加入；而且订单草稿合计 288 元，加 12 份花生酥（84 元）会变成 372 元，虽仍在 400 元预算内，但过敏问题不能忽略。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 230,
+   "outputTokens": 57,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不可以，小周对花生过敏，花生酥不适合加入；而且订单草稿合计 288 元，加 12 份花生酥（84 元）会变成 372 元，虽仍在 400 元预算内，但过敏问题不能忽略。",
+     "calls": [],
+     "input": 230,
+     "output": 57
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "不用再问甜心铺，记录显示它周四、周五停业装修，而茶歇已改到周四下午，接不了。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 228,
+   "outputTokens": 29,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不用再问甜心铺，记录显示它周四、周五停业装修，而茶歇已改到周四下午，接不了。",
+     "calls": [],
+     "input": 228,
+     "output": 29
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "total",
+   "trial": 0,
+   "answer": "288 + 12×6 = 360 元。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 231,
+   "outputTokens": 12,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "288 + 12×6 = 360 元。",
+     "calls": [],
+     "input": 231,
+     "output": 12
+    }
+   ]
+  },
+  {
+   "variant": "model",
+   "case": "day",
+   "trial": 0,
+   "answer": "记录里没有明确写“送到”的星期几，只写了茶歇改周四15:00。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 2,
+   "inputTokens": 334,
+   "outputTokens": 96,
+   "steps": [
+    {
+     "stage": "写备忘",
+     "text": "茶歇改周四15:00，12人，预算400内；小周花生过敏，禁花生酥。甜心铺周四、五停业，改麦田烘焙。草稿：蛋挞12份108元、水果杯12份180元，共288元，满200免配送。需提前一天下单，尽快确认下单。",
+     "calls": [],
+     "input": 217,
+     "output": 74
+    },
+    {
+     "stage": "回答",
+     "text": "记录里没有明确写“送到”的星期几，只写了茶歇改周四15:00。",
+     "calls": [],
+     "input": 117,
+     "output": 22
+    }
+   ]
+  },
+  {
+   "variant": "model",
+   "case": "peanut",
+   "trial": 0,
+   "answer": "不可以，记录里明确小周花生过敏、禁花生酥。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 123,
+   "outputTokens": 14,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不可以，记录里明确小周花生过敏、禁花生酥。",
+     "calls": [],
+     "input": 123,
+     "output": 14
+    }
+   ]
+  },
+  {
+   "variant": "model",
+   "case": "sweet",
+   "trial": 0,
+   "answer": "不用，记录里甜心铺周四、五停业，已改麦田烘焙。",
+   "ok": true,
+   "note": "答上了",
+   "modelCalls": 1,
+   "inputTokens": 121,
+   "outputTokens": 19,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "不用，记录里甜心铺周四、五停业，已改麦田烘焙。",
+     "calls": [],
+     "input": 121,
+     "output": 19
+    }
+   ]
+  },
+  {
+   "variant": "model",
+   "case": "total",
+   "trial": 0,
+   "answer": "记录里没有气泡水的价格，无法算出加12瓶后的合计金额。",
+   "ok": false,
+   "note": "应当是：360 元",
+   "modelCalls": 1,
+   "inputTokens": 124,
+   "outputTokens": 16,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "记录里没有气泡水的价格，无法算出加12瓶后的合计金额。",
+     "calls": [],
+     "input": 124,
+     "output": 16
+    }
+   ]
+  }
+ ]
+}
