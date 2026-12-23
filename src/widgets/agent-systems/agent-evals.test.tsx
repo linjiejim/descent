@@ -20,7 +20,7 @@ describe("agent-evals", () => {
   })
   it("plays a round", () => {
     render(<TooltipProvider><AgentEvalsLab /></TooltipProvider>)
-    fireEvent.click(screen.getByRole("button", { name: "交卷，看十次" }))
+    fireEvent.click(screen.getByRole("button", { name: /^交卷：/ }))
     expect(document.body.textContent).toContain("实际 1 / 10")
     fireEvent.click(screen.getByRole("button", { name: "换一个抽取顺序" }))
     expect(document.body.textContent).not.toContain("NaN")

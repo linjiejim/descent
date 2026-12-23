@@ -59,7 +59,7 @@ export function AgentEvalsLab() {
         {!shown && (
           <div className="flex gap-2">
             <Button size="sm" onClick={() => setShown(true)}>
-              交卷，看十次
+              交卷：{BLIND.map((b) => `${b.name} ${guess[b.way]} 次`).join("，")}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setShown(true)}>
               直接看答案

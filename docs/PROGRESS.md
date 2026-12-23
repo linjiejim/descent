@@ -2,7 +2,7 @@
 
 主理人维护，别人不改。流程见 [PIPELINE.md](PIPELINE.md)。状态：待写 → 在写 → 待核 → 待修 → 待合 → 已合（片子未配音）/ 已合（已配音）。
 
-批次：样板课 3 节、试点 2 节（2026-12-05、12-07）；第一批 31 节（序章、数学补给、阶段一、阶段二）2026-12-08 全部合并，按章通读过，片子都还没配音。2026-12-23 Jim 定：片子不配音，做成字幕片（下文「片子未配音」就是字幕片，不是欠账）；剩下 84 节全部写完，顺序是第二批 16 节（Transformer、预训练）→ 阶段四其余 17 节 → 阶段七 29 节 → 阶段五、六、八 22 节。
+批次：样板课 3 节、试点 2 节（2026-12-05、12-07）；第一批 31 节（序章、数学补给、阶段一、阶段二）2026-12-08 全部合并，按章通读过，片子都还没配音。2026-12-23 Jim 定：片子不配音，做成字幕片（下文「片子未配音」就是字幕片，不是欠账）；第二批 84 节（阶段三到阶段八）2026-12-24 全部合并，按章统一审查和修改，再按阶段通读。
 
 ## 序章（`prologue`）
 
@@ -62,116 +62,116 @@
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `tokens/tokenization` | 分词 | 待写 |  |
-| `tokens/embedding-table` | 向量表 | 待写 |  |
-| `tokens/position` | 位置 | 待写 |  |
-| `attention/attention-idea` | 按内容取信息 | 待写 |  |
+| `tokens/tokenization` | 分词 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `tokens/embedding-table` | 向量表 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `tokens/position` | 位置 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `attention/attention-idea` | 按内容取信息 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
 | `attention/qkv` | 查询、键、值 | 已合（已配音） | 样板课 |
-| `attention/heads-mask` | 多头与因果掩码 | 待写 |  |
-| `attention/attention-cost` | 注意力的代价 | 待写 |  |
-| `transformer/block` | 一个 block | 待写 |  |
-| `transformer/three-shapes` | 三种形态 | 待写 |  |
-| `transformer/count-params` | 数一数一个 GPT | 待写 |  |
-| `transformer/modern-llm` | 现代大模型改了什么 | 待写 |  |
-| `transformer/efficient-attention` | 省钱的注意力与长上下文 | 待写 |  |
+| `attention/heads-mask` | 多头与因果掩码 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `attention/attention-cost` | 注意力的代价 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `transformer/block` | 一个 block | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `transformer/three-shapes` | 三种形态 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `transformer/count-params` | 数一数一个 GPT | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `transformer/modern-llm` | 现代大模型改了什么 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `transformer/efficient-attention` | 省钱的注意力与长上下文 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
 
 ## 四 · 炼成大模型（`llm`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `pretraining/next-token` | 训练目标 | 待写 |  |
-| `pretraining/train-gpt` | 亲手训练一个小 GPT | 待写 |  |
-| `pretraining/data` | 数据 | 待写 |  |
-| `pretraining/scale` | 规模 | 待写 |  |
-| `pretraining/in-context` | 训练出来了什么 | 待写 |  |
-| `inference/sampling` | 采样 | 待写 |  |
-| `inference/hallucination` | 幻觉从哪来 | 待写 |  |
-| `inference/kv-cache` | 推理为什么贵 | 待写 |  |
-| `inference/quantization` | 量化 | 待写 |  |
-| `inference/speculative` | 投机解码 | 待写 |  |
-| `inference/serving` | 从权重到服务 | 待写 |  |
-| `rl/reward` | 没有标准答案怎么学 | 待写 |  |
-| `rl/q-learning` | Q 学习 | 待写 |  |
-| `rl/policy-gradient` | 策略梯度 | 待写 |  |
-| `rl/rl-landmarks` | 从下棋到大模型 | 待写 |  |
-| `post-training/sft` | 指令微调 | 待写 |  |
-| `post-training/lora` | 高效微调 | 待写 |  |
-| `post-training/preference` | 偏好对齐 | 待写 |  |
-| `post-training/rlvr` | 可验证的奖励 | 待写 |  |
-| `post-training/reasoning` | 推理模型 | 待写 |  |
-| `post-training/distillation` | 蒸馏 | 待写 |  |
-| `post-training/character` | 模型的性格与规矩 | 待写 |  |
+| `pretraining/next-token` | 训练目标 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `pretraining/train-gpt` | 亲手训练一个小 GPT | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `pretraining/data` | 数据 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `pretraining/scale` | 规模 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `pretraining/in-context` | 训练出来了什么 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `inference/sampling` | 采样 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `inference/hallucination` | 幻觉从哪来 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `inference/kv-cache` | 推理为什么贵 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `inference/quantization` | 量化 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `inference/speculative` | 投机解码 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `inference/serving` | 从权重到服务 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `rl/reward` | 没有标准答案怎么学 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `rl/q-learning` | Q 学习 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `rl/policy-gradient` | 策略梯度 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `rl/rl-landmarks` | 从下棋到大模型 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `post-training/sft` | 指令微调 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `post-training/lora` | 高效微调 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `post-training/preference` | 偏好对齐 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `post-training/rlvr` | 可验证的奖励 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `post-training/reasoning` | 推理模型 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `post-training/distillation` | 蒸馏 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `post-training/character` | 模型的性格与规矩 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
 
 ## 五 · 语言之外（`beyond-language`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `diffusion/generative` | 生成是什么 | 待写 |  |
-| `diffusion/denoising` | 学会去噪 | 待写 |  |
-| `diffusion/guidance` | 条件与引导 | 待写 |  |
-| `diffusion/latent-diffusion` | 文生图系统 | 待写 |  |
-| `diffusion/flow-matching` | 流匹配与少步采样 | 待写 |  |
-| `multimodal/vit` | 图像变成 token | 待写 |  |
-| `multimodal/clip` | 对齐图文 | 待写 |  |
-| `multimodal/vlm` | 多模态大模型 | 待写 |  |
-| `multimodal/video-world` | 视频生成与世界模型 | 待写 |  |
+| `diffusion/generative` | 生成是什么 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `diffusion/denoising` | 学会去噪 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `diffusion/guidance` | 条件与引导 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `diffusion/latent-diffusion` | 文生图系统 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `diffusion/flow-matching` | 流匹配与少步采样 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `multimodal/vit` | 图像变成 token | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `multimodal/clip` | 对齐图文 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `multimodal/vlm` | 多模态大模型 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `multimodal/video-world` | 视频生成与世界模型 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
 
 ## 六 · 看懂与衡量（`understand`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `interpretability/probing` | 模型里存了什么 | 待写 |  |
-| `interpretability/superposition` | 特征与叠加 | 待写 |  |
-| `interpretability/sae` | 稀疏自编码器 | 待写 |  |
-| `interpretability/circuits` | 回路与归因图 | 待写 |  |
-| `evals/noise` | 榜单差 1 分是不是噪声 | 待写 |  |
-| `evals/benchmarks` | 基准怎么坏掉 | 待写 |  |
-| `evals/judging` | 评生成质量 | 待写 |  |
-| `evals/your-evals` | 给自己的应用做评测 | 待写 |  |
+| `interpretability/probing` | 模型里存了什么 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `interpretability/superposition` | 特征与叠加 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `interpretability/sae` | 稀疏自编码器 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `interpretability/circuits` | 回路与归因图 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `evals/noise` | 榜单差 1 分是不是噪声 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `evals/benchmarks` | 基准怎么坏掉 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `evals/judging` | 评生成质量 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `evals/your-evals` | 给自己的应用做评测 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
 
 ## 七 · 把模型用起来（`apply`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `context/window` | 上下文窗口 | 待写 |  |
-| `context/prompting` | 提示怎么起作用 | 待写 |  |
-| `context/prompt-caching` | 提示缓存 | 待写 |  |
-| `context/context-engineering` | 上下文工程 | 待写 |  |
-| `context/context-rot` | 长上下文为什么会退化 | 待写 |  |
-| `retrieval/vector-search` | 向量检索 | 待写 |  |
-| `retrieval/rag` | 先查再答 | 待写 |  |
-| `retrieval/agentic-search` | 让模型自己去查 | 待写 |  |
-| `retrieval/rag-failures` | RAG 怎么坏、怎么评 | 待写 |  |
-| `retrieval/rag-or-finetune` | 微调、RAG 还是长上下文 | 待写 |  |
+| `context/window` | 上下文窗口 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `context/prompting` | 提示怎么起作用 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `context/prompt-caching` | 提示缓存 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `context/context-engineering` | 上下文工程 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `context/context-rot` | 长上下文为什么会退化 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `retrieval/vector-search` | 向量检索 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `retrieval/rag` | 先查再答 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `retrieval/agentic-search` | 让模型自己去查 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `retrieval/rag-failures` | RAG 怎么坏、怎么评 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `retrieval/rag-or-finetune` | 微调、RAG 还是长上下文 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
 | `agent/loop` | Agent 是循环里的模型 | 已合（已配音） | 样板课 |
-| `agent/tool-design` | 工具设计 | 待写 |  |
-| `agent/protocols` | 协议 | 待写 |  |
-| `agent/workflows` | 工作流还是 Agent | 待写 |  |
-| `agent/planning` | 规划与验证 | 待写 |  |
-| `agent/agent-context` | 上下文是稀缺资源 | 待写 |  |
-| `agent/memory-skills` | 记忆与技能 | 待写 |  |
-| `agent/harness` | 驾驭层 | 待写 |  |
-| `agent/permissions` | 权限与隔离 | 待写 |  |
-| `agent-systems/multi-agent` | 多 Agent | 待写 |  |
-| `agent-systems/computer-use` | 会用电脑的 Agent | 待写 |  |
-| `agent-systems/long-running` | 长时间自主 | 待写 |  |
-| `agent-systems/super-agent` | 常驻 Agent 与「超级智能体」 | 待写 |  |
-| `agent-systems/agent-evals` | 评 Agent | 待写 |  |
-| `agent-systems/agent-failures` | Agent 怎么出事 | 待写 |  |
-| `ship/prompt-injection` | 提示注入 | 待写 |  |
-| `ship/injection-defense` | 架构级防御 | 待写 |  |
-| `ship/cost-latency` | 成本与延迟 | 待写 |  |
-| `ship/alignment` | AI 安全 | 待写 |  |
-| `ship/review-ai` | 审 AI 的产出 | 待写 |  |
+| `agent/tool-design` | 工具设计 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent/protocols` | 协议 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent/workflows` | 工作流还是 Agent | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent/planning` | 规划与验证 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent/agent-context` | 上下文是稀缺资源 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent/memory-skills` | 记忆与技能 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent/harness` | 驾驭层 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent/permissions` | 权限与隔离 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent-systems/multi-agent` | 多 Agent | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent-systems/computer-use` | 会用电脑的 Agent | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent-systems/long-running` | 长时间自主 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent-systems/super-agent` | 常驻 Agent 与「超级智能体」 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent-systems/agent-evals` | 评 Agent | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `agent-systems/agent-failures` | Agent 怎么出事 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `ship/prompt-injection` | 提示注入 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `ship/injection-defense` | 架构级防御 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `ship/cost-latency` | 成本与延迟 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `ship/alignment` | AI 安全 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `ship/review-ai` | 审 AI 的产出 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
 
 ## 八 · 前沿（持续更新）（`frontier-stage`）
 
 | 课 | 标题 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| `frontier/beyond-attention` | 注意力之外 | 待写 |  |
-| `frontier/continual-learning` | 持续学习与记忆 | 待写 |  |
-| `frontier/ai-for-research` | AI 做科研 | 待写 |  |
-| `frontier/embodied` | 具身智能 | 待写 |  |
-| `frontier/agi-asi` | 从 AGI 到 ASI | 待写 |  |
+| `frontier/beyond-attention` | 注意力之外 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `frontier/continual-learning` | 持续学习与记忆 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `frontier/ai-for-research` | AI 做科研 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `frontier/embodied` | 具身智能 | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
+| `frontier/agi-asi` | 从 AGI 到 ASI | 已合（片子未配音） | 第二批；Sonnet 主笔，Codex 按章审查，按意见修改，主理人看过差异；按章通读对过前后衔接 |
 
 

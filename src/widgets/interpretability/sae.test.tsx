@@ -4,8 +4,9 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { makePlayModel, type Corpus } from "../start/play-model"
 import data from "./sae-film.json"
+import stored from "./sae-rounds.json"
 import { splitPoems } from "./interp-activations"
-import { ROUNDS, activation, filmExamples, makeRound, quiz, spots, type Sae } from "./sae-core"
+import { ROUNDS, activation, filmExamples, makeRound, pageRounds, quiz, spots, type Sae } from "./sae-core"
 
 const ROOT = path.resolve(__dirname, "../../..")
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p))
@@ -41,6 +42,12 @@ describe("interpretability/sae", () => {
 
   it("uses the same examples as the film", () => {
     expect(filmExamples(play, sae)).toEqual(data.examples)
+  }, 60_000)
+
+  it("the stored rounds of the lab are what the weights give", () => {
+    expect(pageRounds(play, sae)).toEqual(stored)
+    // rounding must not turn a lit item into an unlit one
+    for (const r of stored) expect(r.items.filter((s) => s.a > 0)).toHaveLength(3)
   }, 60_000)
 
   it("every round has six examples and a half-and-half quiz", () => {

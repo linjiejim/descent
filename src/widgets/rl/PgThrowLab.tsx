@@ -33,6 +33,9 @@ export function PgThrowLab() {
   const algo = React.useMemo(() => reinforce(START, seed, SHOTS, LR, true), [seed])
   const done = peek || shots.length >= SHOTS
   const last = shots[shots.length - 1]
+  // where the two knobs point: the direction is the angle, the length the speed; not the path the ball will take
+  const turn = (knobs.angle * Math.PI) / 180
+  const aim = { x: Math.cos(turn) * knobs.speed * 0.12, y: Math.sin(turn) * knobs.speed * 0.12 }
   const throwOne = () => setShots((s) => (s.length >= SHOTS ? s : [...s, throwShot(knobs, z[s.length])]))
   const again = (next: number) => {
     setSeed(next)
@@ -47,6 +50,7 @@ export function PgThrowLab() {
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={last ? `第 ${shots.length} 球，得分 ${last.reward.toFixed(2)}` : "篮圈和出手点"} className="mx-auto block w-full max-w-md">
           <line x1={0} x2={W} y1={Y(-0.6)} y2={Y(-0.6)} stroke="var(--border)" />
           <circle cx={X(0)} cy={Y(0)} r={3} fill={trace.data} />
+          {!done && <line x1={X(0)} y1={Y(0)} x2={X(aim.x)} y2={Y(aim.y)} stroke={trace.data} strokeWidth={3} strokeLinecap="round" />}
           <line x1={X(HOOP.x)} x2={X(HOOP.x)} y1={Y(HOOP.y - 0.2)} y2={Y(HOOP.y + 0.2)} stroke={trace.good} strokeWidth={4} />
           <text x={X(HOOP.x)} y={Y(HOOP.y + 0.2) - 6} textAnchor="middle" fontSize={11} fill="var(--muted-foreground)">
             篮圈
@@ -80,7 +84,7 @@ export function PgThrowLab() {
       </LabReadouts>
       <LabNote>
         {!done
-          ? "算法从同一组起始旋钮出发，每投一球，按这球得分比平时高多少，挪一下旋钮。"
+          ? "手里伸出的短线是你定的角度，线越长，出手越快。算法从同一组起始旋钮出发，每投一球，按这球得分比平时高多少，挪一下旋钮。"
           : `算法停在 ${algo.final.angle.toFixed(1)}°、${algo.final.speed.toFixed(2)} 米/秒（虚线），照这组旋钮继续投，平均每球约 ${expectedScore(algo.final).toFixed(2)} 分；你现在的旋钮是 ${expectedScore(knobs).toFixed(2)} 分。一局的高低有手抖的运气。`}
       </LabNote>
     </Lab>

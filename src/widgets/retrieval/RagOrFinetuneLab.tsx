@@ -26,6 +26,7 @@ function Calculator() {
   const [day, setDay] = React.useState(DAYS.indexOf(MANUAL.perDay))
   const [win, setWin] = React.useState(WINDOWS.indexOf(MANUAL.window))
   const b = bill(DOCS[doc], DAYS[day], WINDOWS[win])
+  const over = DOCS[doc] / WINDOWS[win]
   return (
     <div className="flex flex-col gap-2 px-4 py-3">
       <p className="text-small font-medium">算一笔输入账（示意）</p>
@@ -45,7 +46,7 @@ function Calculator() {
           <tbody>
             <tr>
               <td>每问放整份</td>
-              <td className="tabular">{b.fits ? formatCount(b.long) : DOCS[doc] === WINDOWS[win] ? "资料占满窗口，放不下问答" : "一次放不下"}</td>
+              <td className="tabular">{b.fits ? formatCount(b.long) : over > 1 ? `一次放不下，资料约是窗口的 ${over.toFixed(over < 10 ? 1 : 0)} 倍` : "资料占满窗口，放不下问答"}</td>
             </tr>
             <tr>
               <td>检索：每问最多放 {formatCount(RETRIEVED)}</td>

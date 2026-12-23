@@ -1,13 +1,12 @@
 /*
  * interpretability/sae: a sparse autoencoder on the residual stream after block 1 of the poem model
- * (scripts/data/interpretability/sae-train.py → public/data/interpretability/sae/sae.json). The page runs its
- * encoder on the model's own activations; nothing about which feature fires where is stored.
+ * (scripts/data/interpretability/sae-train.py → public/data/interpretability/sae/sae.json). Running it over the
+ * thousand poems of the lab takes about ten seconds in a browser, so scripts/data/interpretability/sae-film.ts runs
+ * this file once and stores the four rounds (sae-rounds.json); the test recomputes them from the weights.
  */
 import { rng } from "../../engine/index.ts"
 import type { PlayModel } from "../start/play-model.ts"
 import { idsOf, residuals, splitPoems } from "./interp-activations.ts"
-
-export const SAE_URL = "/data/interpretability/sae/sae.json"
 
 export interface Sae {
   features: number
@@ -44,12 +43,6 @@ function layer1(play: PlayModel, poem: number): Float32Array {
   let x = m.get(poem)
   if (!x) m.set(poem, (x = residuals(play, idsOf(play, play.corpus.poems[poem][2]))[1]))
   return x
-}
-
-/** Every poem the lab looks at; the page computes them a few at a time before the first round. */
-export const labPoems = (play: PlayModel): number[] => [...splitPoems(play).train.slice(0, EXAMPLE_POEMS), ...splitPoems(play).held]
-export function warm(play: PlayModel, poems: readonly number[]): void {
-  for (const p of poems) layer1(play, p)
 }
 
 export function spots(play: PlayModel, sae: Sae, f: number, poems: readonly number[]): Spot[] {
@@ -127,6 +120,15 @@ export function makeRound(play: PlayModel, sae: Sae, f: number, seed = 4) {
 
 export function quiz(play: PlayModel, sae: Sae, f: number, seed = 4): Spot[] {
   return makeRound(play, sae, f, seed).items
+}
+
+/** What the lab shows for each of ROUNDS, as stored in sae-rounds.json. */
+export function pageRounds(play: PlayModel, sae: Sae) {
+  const show = (s: Spot) => ({ ...around(play, s), a: Math.round(s.a * 10) / 10 })
+  return ROUNDS.map((r) => {
+    const { ex, items, periods } = makeRound(play, sae, r.f)
+    return { f: r.f, ex: ex.map(show), items: items.map(show), periods }
+  })
 }
 
 /** What the film shows: a feature that is not one of the four the reader names (so the film gives no round away). */
