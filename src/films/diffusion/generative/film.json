@@ -1,0 +1,285 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.6,
+ "tail": 1.8,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "生成是什么",
+   "why": "学出一个分布，再从里面取样"
+  },
+  {
+   "at": "memo",
+   "title": "背下来不行",
+   "why": "新的样本不在见过的点上"
+  },
+  {
+   "at": "routes",
+   "title": "四条路线",
+   "why": "同一件事，几种不同的做法"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "你来猜新点会落在哪"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "前面的模型，大多在回答问题。",
+   "beats": {
+    "ans": "回答问题"
+   }
+  },
+  {
+   "id": "make",
+   "text": "现在换一件事，让模型造出新东西。",
+   "beats": {
+    "new": "造出新东西"
+   }
+  },
+  {
+   "id": "like",
+   "text": "给它一堆例子，它要拿出一个像的，又不是照抄的。",
+   "beats": {
+    "ex": "一堆例子",
+    "alike": "像的",
+    "copy": "照抄"
+   }
+  },
+  {
+   "id": "name",
+   "text": "能干这件事的，叫生成模型。",
+   "beats": {
+    "gm": "生成模型"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "points",
+   "text": "把每个例子，看成纸上的一个点。",
+   "beats": {
+    "dot": "一个点"
+   }
+  },
+  {
+   "id": "dense",
+   "text": "有的地方点很密，有的地方几乎没有。",
+   "beats": {
+    "den": "很密",
+    "none": "几乎没有"
+   }
+  },
+  {
+   "id": "dist",
+   "text": "哪里出现得多，哪里出现得少，这就是分布。",
+   "beats": {
+    "d": "分布"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "two",
+   "text": "生成要做两步：学出分布，再从里面采样。",
+   "beats": {
+    "learn": "学出分布",
+    "samp": "采样"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "memo",
+   "text": "只把见过的点记下来，行不行？",
+   "beats": {
+    "rem": "记下来"
+   }
+  },
+  {
+   "id": "fresh",
+   "text": "新来的点，很多会落在记过的位置旁边。",
+   "beats": {
+    "nw": "新来的点",
+    "side": "旁边"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "share",
+   "text": "所以没见过的位置，也要分到一点可能。",
+   "beats": {
+    "sh": "分到一点"
+   }
+  },
+  {
+   "id": "wide",
+   "text": "可也不能到处都给，空白处会冒出假样本。",
+   "beats": {
+    "all": "到处都给",
+    "fake": "假样本"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "balance",
+   "text": "该给哪里、给多少，只能靠例子来学。",
+   "beats": {
+    "ex2": "靠例子"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "routes",
+   "text": "怎么学这个分布？常见的路线有四条。",
+   "beats": {
+    "four": "四条"
+   }
+  },
+  {
+   "id": "ar",
+   "text": "第一条叫自回归，一次只添一小块。",
+   "beats": {
+    "r1": "自回归",
+    "piece": "一小块"
+   }
+  },
+  {
+   "id": "gpt",
+   "text": "前面那个一个字一个字写诗的模型，就是这样。",
+   "beats": {
+    "poem": "写诗"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "vae",
+   "text": "第二条叫变分自编码器，抽一串随机数，再解码。",
+   "beats": {
+    "r2": "变分自编码器",
+    "rand": "随机数",
+    "dec": "解码"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "gan",
+   "text": "第三条叫生成对抗网络，一个造，一个挑毛病。",
+   "beats": {
+    "r3": "生成对抗网络",
+    "mk": "一个造",
+    "judge": "挑毛病"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "diff",
+   "text": "第四条叫扩散，从一团噪声开始，一步步去掉噪声。",
+   "beats": {
+    "r4": "扩散",
+    "noise": "一团噪声",
+    "steps": "一步步"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "ahead",
+   "text": "这一章接下来，主要走扩散这条路。",
+   "beats": {
+    "way": "这条路"
+   }
+  },
+  {
+   "id": "compare",
+   "text": "四条路线各有长短，这里只讲它们怎么造样本。",
+   "beats": {
+    "pros": "各有长短"
+   }
+  },
+  {
+   "id": "you",
+   "text": "下面先由你来当一回模型。",
+   "beats": {
+    "role": "当一回模型"
+   }
+  },
+  {
+   "id": "paint",
+   "text": "看着四十个点，把新点会出现的格子涂上。",
+   "caption": "看着 40 个点，把新点会出现的格子涂上。",
+   "beats": {
+    "forty": "四十个点",
+    "grid": "涂上"
+   }
+  },
+  {
+   "id": "score",
+   "text": "交卷以后，用两百个新点给你打分。",
+   "caption": "交卷以后，用 200 个新点给你打分。",
+   "beats": {
+    "two100": "两百个",
+    "mark": "打分"
+   }
+  },
+  {
+   "id": "watch",
+   "text": "盯住意外程度，这个数越低越好。",
+   "beats": {
+    "sur": "意外程度",
+    "low": "越低越好"
+   },
+   "gapAfter": 1.2
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "gm",
+   "sound": "glass"
+  },
+  {
+   "at": "d",
+   "sound": "glass"
+  },
+  {
+   "at": "samp",
+   "sound": "glass"
+  },
+  {
+   "at": "side",
+   "sound": "knock"
+  },
+  {
+   "at": "fake",
+   "sound": "knock"
+  },
+  {
+   "at": "r1",
+   "sound": "glass"
+  },
+  {
+   "at": "r2",
+   "sound": "glass"
+  },
+  {
+   "at": "r3",
+   "sound": "glass"
+  },
+  {
+   "at": "r4",
+   "sound": "glass"
+  },
+  {
+   "at": "role",
+   "sound": "air"
+  },
+  {
+   "at": "mark",
+   "sound": "glass"
+  }
+ ]
+}

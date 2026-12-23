@@ -1,0 +1,116 @@
+/** The 2-D models: two shapes, a noise-prediction net (diffusion) and two velocity nets (straight paths, and reflowed). */
+import { rng, type MLP } from "@/engine"
+import weights from "./points-weights.json"
+import { forward, gaussians, inputs, loadNet, type PackedLayer } from "./diffusion-net"
+
+export type Shape = "moons" | "ring"
+export const SHAPES: { value: Shape; label: string }[] = [
+  { value: "moons", label: "月牙" },
+  { value: "ring", label: "环" },
+]
+const COND: Record<Shape | "none", number> = { moons: 0, ring: 1, none: 2 }
+
+const nets = new Map<string, MLP>()
+function net(name: "eps" | "vel" | "reflow"): MLP {
+  let n = nets.get(name)
+  if (!n) nets.set(name, (n = loadNet((weights as Record<string, PackedLayer[]>)[name])))
+  return n
+}
+
+export const NOISE = 0.06
+
+/** The skeleton of a shape at s in [0, 1): what train.py samples around. */
+export function onShape(shape: Shape, s: number): [number, number] {
+  if (shape === "ring") return [1.1 * Math.cos(s * 2 * Math.PI), 1.1 * Math.sin(s * 2 * Math.PI)]
+  const t = ((s * 2) % 1) * Math.PI
+  return s < 0.5 ? [Math.cos(t) - 0.5, Math.sin(t) - 0.25] : [0.5 - Math.cos(t), 0.25 - Math.sin(t)]
+}
+
+/** n real points of a shape, flat [x0, y0, x1, y1, …]. */
+export function realPoints(shape: Shape, n: number, seed: number): Float32Array {
+  const r = rng(seed)
+  const out = new Float32Array(2 * n)
+  for (let i = 0; i < n; i++) {
+    const [x, y] = onShape(shape, r.next())
+    out[2 * i] = x + NOISE * r.normal(0, 1)
+    out[2 * i + 1] = y + NOISE * r.normal(0, 1)
+  }
+  return out
+}
+
+/** The noise the eps net reads off noisy points at noise level u (0 clean, 1 pure noise). */
+export function predictNoise(x: Float32Array, u: number, shape: Shape | "none"): Float32Array {
+  return forward(net("eps"), inputs(x, 2, u, COND[shape], 3), x.length / 2)
+}
+
+export type Spacing = "even" | "noisy" | "clean"
+export const START_U = 0.98
+
+/** The N + 1 noise levels a sampler walks through, from START_U down to 0. */
+export function levels(steps: number, spacing: Spacing): number[] {
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const s = i / steps
+    return START_U * (spacing === "even" ? 1 - s : spacing === "noisy" ? 1 - s * s : (1 - s) * (1 - s))
+  })
+}
+
+const clamp = (v: number, lim: number) => (v > lim ? lim : v < -lim ? -lim : v)
+
+/** One deterministic (DDIM) step from level u to level next, given the predicted noise. */
+export function ddimStep(x: Float32Array, eps: Float32Array, u: number, next: number, lim = 2.5): Float32Array {
+  const a = (u * Math.PI) / 2
+  const b = (next * Math.PI) / 2
+  return x.map((v, i) => {
+    const x0 = clamp((v - Math.sin(a) * eps[i]) / Math.cos(a), lim)
+    return Math.cos(b) * x0 + Math.sin(b) * eps[i]
+  })
+}
+
+export const startNoise = (n: number, seed: number) => gaussians(2 * n, seed)
+
+/** Every frame of a diffusion sampling run: frames[0] is the noise, frames[steps] the result. */
+export function diffusionFrames(shape: Shape, steps: number, spacing: Spacing, n: number, seed: number): Float32Array[] {
+  const u = levels(steps, spacing)
+  const frames = [startNoise(n, seed)]
+  for (let i = 0; i < steps; i++) frames.push(ddimStep(frames[i], predictNoise(frames[i], u[i], shape), u[i], u[i + 1]))
+  return frames
+}
+
+/** Every frame of a flow-matching run: plain Euler steps of the learned velocity from t = 0 to 1. */
+export function flowFrames(which: "vel" | "reflow", shape: Shape, steps: number, n: number, seed: number): Float32Array[] {
+  const frames = [startNoise(n, seed)]
+  for (let i = 0; i < steps; i++) {
+    const x = frames[i]
+    const v = forward(net(which), inputs(x, 2, i / steps, COND[shape], 3), n)
+    frames.push(x.map((p, j) => p + v[j] / steps))
+  }
+  return frames
+}
+
+const skeleton = new Map<Shape, [number, number][]>()
+const bones = (shape: Shape) => {
+  let s = skeleton.get(shape)
+  if (!s) skeleton.set(shape, (s = Array.from({ length: 80 }, (_, i) => onShape(shape, i / 80))))
+  return s
+}
+
+/**
+ * How far a set of points is from a shape, in the plot's units: the average of "each point to the nearest spot of
+ * the shape" (are they on it?) and "each spot of the shape to the nearest point" (is all of it covered?).
+ */
+export function shapeDistance(points: Float32Array, shape: Shape): number {
+  const n = points.length / 2
+  const b = bones(shape)
+  const near = new Float32Array(b.length).fill(Infinity)
+  let on = 0
+  for (let i = 0; i < n; i++) {
+    let best = Infinity
+    for (let k = 0; k < b.length; k++) {
+      const d = Math.hypot(points[2 * i] - b[k][0], points[2 * i + 1] - b[k][1])
+      if (d < best) best = d
+      if (d < near[k]) near[k] = d
+    }
+    on += best
+  }
+  return (on / n + near.reduce((s, d) => s + d, 0) / b.length) / 2
+}
