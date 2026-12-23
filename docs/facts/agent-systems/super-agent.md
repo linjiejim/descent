@@ -11,4 +11,4 @@
 | 5 | 原型架构：主会话 router 做接/转/停/忽略的决定；每个 Ticket 一个会话；外部载荷转成 Trigger；状态在一个 SQLite 文件 | 定论（仓库文档） | https://raw.githubusercontent.com/deepseek-ai/dsh-superagent-prototype/main/docs/007-architecture.md | 开 | Deeper |
 | 6 | Anthropic Managed Agents（2026-04-08）：session、harness、sandbox 解耦，可独立出错和替换；session 是只追加日志；凭证不让沙箱里的代码够到 | 该公司做法 | https://www.anthropic.com/engineering/managed-agents | 开 | Deeper |
 | 7 | OpenAI Agents API（2026-09-10）：会话、环境、并行子代理、自动压缩 | 该公司做法 | https://openai.com/index/introducing-the-agents-api/ | 开 | Deeper |
-| 8 | 实验是手写规则（示意） | 本课设置 | `super-agent-core.ts` | 开 | 实验 |
+| 8 | 实验用手写规则，不调用模型。半夜测试失败无人发消息，后续三件事都以接下故障为前提。实际交给模型判断才有这笔调用 | 本课设置 | `super-agent-core.ts` | 开 | 实验 |

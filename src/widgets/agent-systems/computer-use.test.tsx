@@ -15,11 +15,23 @@ describe("computer-use", () => {
   it("replays each recording to the verdict it was recorded with", () => {
     for (const t of RUNS.trials) expect(trialOf(t.case, t.variant as "shot" | "text").ok).toBe(t.ok)
   })
+  it("includes the last observation in both the timeline and token total", () => {
+    for (const raw of RUNS.trials) {
+      const t = trialOf(raw.case, raw.variant as "shot" | "text")
+      expect(t.steps).toHaveLength(t.modelCalls)
+      expect(t.steps.reduce((total, s) => total + s.input, 0)).toBe(t.inputTokens)
+      if (t.ok) {
+        expect(t.steps.at(-1)!.actions).toEqual([])
+        expect(t.steps.at(-1)!.report).toBe(raw.report)
+        expect(raw.report).toContain("松会议室")
+      }
+    }
+  })
   it("has the numbers the page tells", () => {
     expect(RUNS.totalCalls).toBe(34)
     const t = trialOf("plain", "shot")
     expect([t.ok, t.modelCalls, t.inputTokens]).toEqual([false, 14, 34629])
-    expect(t.actions.slice(2).every(({ action }, i) => action.kind === "click" && action.x === (i % 2 ? 555 : 203))).toBe(true)
+    expect(t.steps.slice(2).flatMap((s) => s.actions).every((action, i) => action.kind === "click" && action.x === (i % 2 ? 555 : 203))).toBe(true)
     expect([trialOf("plain", "text").modelCalls, trialOf("plain", "text").inputTokens]).toEqual([6, 8865])
   })
   it("lets the reader book by the screen-reader list", () => {
@@ -35,6 +47,9 @@ describe("computer-use", () => {
     expect(document.body.textContent).toContain("你提交了：四个条件都对")
     press(/^看模型怎么做$/)
     expect(document.body.textContent).toContain("这一次没订成")
+    press(/^先弹出公告$/)
+    fireEvent.change(screen.getByRole("slider"), { target: { value: String(trialOf("popup", "shot").modelCalls) } })
+    expect(document.body.textContent).toContain(trialOf("popup", "shot").report)
     cleanup()
   })
 })

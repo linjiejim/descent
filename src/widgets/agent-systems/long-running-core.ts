@@ -31,6 +31,8 @@ export function firstOff(way: Way): number {
   })
 }
 
+export const firstWrongPrice = (way: Way) => stepsOf(way).findIndex((s) => s.set && s.set.price !== want(s.set.id))
+
 /** Prices after the first n steps. */
 export function prices(way: Way, n = Infinity): Record<string, number> {
   const out: Record<string, number> = Object.fromEntries(ITEMS.map((i) => [i.id, i.price]))

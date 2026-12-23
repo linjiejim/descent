@@ -29,6 +29,6 @@ export const want = (id: string, noticed = true) => {
 
 export const VARIANTS = [
   { id: "trim", label: "只带最近三轮", description: "为了省上下文，程序每次只发任务和最近三轮对话。这个限制是我们故意加的。" },
-  { id: "note", label: "加一份进度文件", description: "同样只带最近三轮，但模型可以写一份进度文件，程序每次都把文件内容发给它。" },
+  { id: "note", label: "加一份进度文件", description: "同样只带最近三轮。程序还提前说明旧对话会被去掉，要求及时把条件和进度写进文件，每次调用都带上文件内容。" },
   { id: "full", label: "整段都带着", description: "对照：每次都把完整对话发回去。" },
 ] as const

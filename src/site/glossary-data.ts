@@ -571,7 +571,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "编造出处", en: "Fabricated citation", text: "模型给出了实际不存在的文献或来源。一时查不到，先标成「未核实」。", lesson: "ship/review-ai" },
   // ---- end ship/review-ai ----
   // ---- 7.4 Agent 系统（agent-systems）· multi-agent ----
-  { term: "编排者", en: "Orchestrator", text: "多 Agent 系统里负责拆任务、派给子代理、汇总结论的那个模型调用。", lesson: "agent-systems/multi-agent" },
+  { term: "编排者", en: "Orchestrator", text: "多 Agent 系统里负责拆任务、派给子代理、汇总结论的主 Agent。它可能要调用模型多次。", lesson: "agent-systems/multi-agent" },
   // ---- end agent-systems/multi-agent ----
   // ---- 7.4 Agent 系统（agent-systems）· computer-use ----
   { term: "电脑操作", en: "Computer use", text: "模型看屏幕截图或读屏文本，输出点击和打字，由程序去执行。", lesson: "agent-systems/computer-use" },

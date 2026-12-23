@@ -37,8 +37,8 @@ function Strip({ t, b }: StageProps) {
           w={7.6}
           h={7}
           o={o * during(t, b.steps + i * 0.18)}
-          lines={[i === 1 && t > b.key ? "条件" : `${i + 1}`]}
-          color={i === 1 && t > b.key ? HI : bad && i >= 6 && t < b.outside ? BAD : t > b.check && i < 6 ? OK : MUTED}
+          lines={[i === 1 && t > b.key ? "原文" : i === 6 && t > b.extra ? "线索" : `${i + 1}`]}
+          color={i === 1 && t > b.key ? HI : i === 6 && t > b.extra && t < b.outside ? HI : bad && i >= 8 && t < b.outside ? BAD : t > b.check && i < 6 ? OK : MUTED}
         />
       ))}
       <Box x={frameX} y={26} w={36} h={11} o={frame} color={HI} />
@@ -60,7 +60,7 @@ function Words({ t, b }: StageProps) {
           [b.each, "每做一步，对话多一段"],
           [b.drop, "装不下：丢掉或压缩旧内容"],
           [b.key, "丢掉的可能正好要紧"],
-          [b.extra, "中途的条件不在了"],
+          [b.extra, "条件原文没了，回复里可能还有线索"],
           [b.lost, "做过哪些，也可能看不出来"],
           [b.done, "报告照样可能说全部完成"],
           [b.silent, "这几种错不会自己报警"],
@@ -108,7 +108,7 @@ function You({ t, b }: StageProps) {
       {Array.from({ length: N }, (_, i) => (
         <Box key={i} x={x(i)} y={26} w={7.6} h={7} o={during(t, b.lab + i * 0.05)} lines={["?"]} color={MUTED} />
       ))}
-      {[["拖时间轴", b.drag], ["有限次查看", b.peek], ["指认一步", b.pick]].map(([s, at], i) => (
+      {[["拖时间轴", b.drag], ["有限次查看", b.peek], ["重复也算跑偏", b.pick]].map(([s, at], i) => (
         <Box key={s} x={22 + i * 28} y={43} w={24} h={9} o={during(t, (at as number) - 0.2)} lines={[s as string]} color={HI} />
       ))}
     </>

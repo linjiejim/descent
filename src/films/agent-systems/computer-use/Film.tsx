@@ -49,7 +49,7 @@ function Loop({ t, b }: StageProps) {
   const o = during(t, b.cycle - 0.4, b.two - 0.7)
   return (
     <>
-      <Heads t={t} until={b.two} list={[[b.cycle, "还是那个循环"], [b.act, "模型输出一个动作"], [b.prog, "动鼠标的是程序"], [b.back, "再截一张，看变成什么样"], [b.hit, "点中没有，只能从新图里看"], [b.end, "做完，或步数到上限才停"]]} />
+      <Heads t={t} until={b.two} list={[[b.cycle, "还是那个循环"], [b.act, "模型输出一个动作"], [b.prog, "动鼠标的是程序"], [b.back, "再截一张，看变成什么样"], [b.hit, "看新截图，检查点中了没有"], [b.end, "模型结束或到上限就停，再查结果"]]} />
       <Win x={22} y={32} o={o} hot={t > b.prog} />
       <Box x={76} y={32} w={24} h={14} o={o} title="模型" />
       <Arrow from={[39, 27]} to={[62, 27]} o={o * during(t, b.shot)} color={HI} />
@@ -66,9 +66,9 @@ function See({ t, b }: StageProps) {
   const o = during(t, b.two - 0.4, b.miss - 0.8)
   return (
     <>
-      <Heads t={t} until={b.miss} list={[[b.two, "看屏幕的两种法子"], [b.pix, "一：截图，直接看像素"], [b.txt, "二：读屏文本，一份清单"], [b.need, "清单要软件能提供"], [b.any, "截图哪里都能截"]]} />
+      <Heads t={t} until={b.miss} list={[[b.two, "看屏幕的两种法子"], [b.pix, "一：截图，直接看像素"], [b.txt, "二：读屏文本，这次程序加了坐标"], [b.need, "能列什么取决于接口"], [b.any, "看截图要自己找位置"]]} />
       <Win x={26} y={33} o={o} hot={false} label="截图" />
-      <Box x={72} y={33} w={34} h={24} o={o * during(t, b.txt - 0.2)} title="读屏文本" lines={["输入框 (50, 31)", "按钮 取消 (44, 39)", "按钮 提交 (56, 39)"]} color={t > b.list ? HI : MUTED} />
+      <Box x={72} y={33} w={34} h={24} o={o * during(t, b.txt - 0.2)} title="程序整理的清单" lines={["输入框 ＋ 中心坐标", "取消 ＋ 中心坐标", "提交 ＋ 中心坐标"]} color={t > b.list ? HI : MUTED} />
     </>
   )
 }
@@ -80,7 +80,7 @@ function Risk({ t, b }: StageProps) {
   const inj = during(t, b.inj - 0.2, b.lab - 0.8)
   return (
     <>
-      <Heads t={t} until={b.lab} list={[[b.miss, "坐标差一点，就点到旁边"], [b.done, "有时没看清，就当做成了"], [b.grow, "每步添一张图，对话越来越长"], [b.inj, "屏幕上的字可能藏假指令"], [b.confirm, "付款、删除：执行前让人确认"], [b.limit, "定步数上限，记下每一步"]]} />
+      <Heads t={t} until={b.lab} list={[[b.miss, "坐标差一点，就点到旁边"], [b.done, "有时没看清，就当做成了"], [b.grow, "旧图都留着，输入越来越长"], [b.inj, "屏幕上的字可能藏假指令"], [b.confirm, "付款、删除：执行前让人确认"], [b.limit, "定步数上限，记下每一步"]]} />
       <Box x={38} y={32} w={18} h={9} o={miss} title="取消" />
       <Box x={60} y={32} w={18} h={9} o={miss} title="提交" />
       <Box x={glide(t, b.miss, 60, 48, 0.6)} y={38} w={3} h={3} o={miss} color={HI} />

@@ -87,7 +87,7 @@ export function MultiAgentLab() {
             {v.label}：{v.description}
           </p>
         ))}
-        <p className="text-caption text-muted-foreground">录制时的调用上限：单个 Agent 12 次，每个子代理 4 次。</p>
+        <p className="text-caption text-muted-foreground">首次录制的调用上限：单个 Agent 12 次，每个子代理 4 次。</p>
         {!open && (
           <>
             {BETS.map((b) => (
@@ -140,17 +140,17 @@ export function MultiAgentLab() {
           </div>
           {team.got < team.of && (
             <LabNote tone="warn">
-              缺的项：{FACTS[caseId].filter((_, i) => !team.marks[i]).map((f) => f.label).join("、")}。编排者这次只派了 {team.subagents} 个子代理，它读到第 4 次调用时被程序停下，没来得及交结论。
+              缺的项：{FACTS[caseId].filter((_, i) => !team.marks[i]).map((f) => f.label).join("、")}。编排者这次只派了 {team.subagents} 个子代理，只让它查订单页。子代理第 {team.trial.steps.filter((s) => s.stage === "子代理 1").length} 次调用提出继续读，程序没执行就停了，子代理没交回结论。
             </LabNote>
           )}
           {caseId === "parcel" && (
             <Button variant="secondary" size="sm" className="self-start" aria-pressed={wide} onClick={() => setWide((w) => !w)}>
-              {wide ? "收起补录的那次" : "把子代理的上限放到 12 次再看"}
+              {wide ? "收起补录的那次" : "看补录（上限 12 次，分工也变了）"}
             </Button>
           )}
           {caseId === "parcel" && wide && (
             <LabNote>
-              答全了。但这次编排者派了 {CAPPED.subagents} 个子代理，它们各自把订单链条又查了一遍。
+              这次答全了。编排者也换了分工，派了 {CAPPED.subagents} 个子代理。有的还读了无关的营地资料。只放宽上限够不够，这两次看不出来。
             </LabNote>
           )}
           {columns.map((x) => (

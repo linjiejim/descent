@@ -47,7 +47,7 @@ function System({ t, b }: StageProps) {
           [b.resident, "一：常驻"],
           [b.fail, "事件也能叫醒它"],
           [b.take, "先判断该不该接"],
-          [b.knock, "代价：判断也要花调用"],
+          [b.knock, "交给模型判断要花调用"],
           [b.router, "二：主控分派"],
           [b.sep, "各用各的上下文"],
           [b.hand_over, "代价：派活和交接"],

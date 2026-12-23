@@ -5,7 +5,7 @@
 export type Feature = "events" | "workers" | "durable" | "channels"
 
 export const FEATURES: { id: Feature; label: string; adds: string; cost: string }[] = [
-  { id: "events", label: "常驻，订阅事件", adds: "事件入口", cost: "无关的事件也可能叫醒它，要花调用去判断" },
+  { id: "events", label: "常驻，订阅事件", adds: "事件入口", cost: "无关的事件也可能叫醒它，交给模型判断才会花模型调用" },
   { id: "workers", label: "主控加多个会话", adds: "主控 + 工作会话", cost: "派活和交接多花调用，会话之间要对得上" },
   { id: "durable", label: "记录放在运行环境之外", adds: "会话记录", cost: "要存、要能按记录重建环境" },
   { id: "channels", label: "接进聊天等渠道", adds: "聊天渠道", cost: "进来的入口变多，夹带假指令的机会也变多" },

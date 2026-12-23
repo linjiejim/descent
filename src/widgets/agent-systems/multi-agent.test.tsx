@@ -14,6 +14,7 @@ describe("multi-agent", () => {
     expect(pick(run("team", "parcel"))).toEqual([6, 3301, 0, 4])
     expect([CAPPED.calls, CAPPED.input, CAPPED.got, CAPPED.subagents]).toEqual([23, 28164, 4, 4])
     expect(run("team", "camps").ms).toBeGreaterThan(run("single", "camps").ms)
+    expect(run("single", "camps").trial.steps[1].calls.filter((c) => c.name === "read_page")).toHaveLength(12)
     expect(TOTAL_CALLS).toBe(53)
   })
   it("has every subagent of the capped run stopped by the cap", () => {
@@ -27,7 +28,7 @@ describe("multi-agent", () => {
     expect(document.body.textContent).toContain("三样里押中")
     fireEvent.click(screen.getByRole("button", { name: "追一个破损包裹" }))
     fireEvent.click(screen.getByRole("button", { name: "直接看记录" }))
-    fireEvent.click(screen.getByRole("button", { name: "把子代理的上限放到 12 次再看" }))
+    fireEvent.click(screen.getByRole("button", { name: "看补录（上限 12 次，分工也变了）" }))
     expect(document.body.textContent).toContain("答全了")
     cleanup()
   })

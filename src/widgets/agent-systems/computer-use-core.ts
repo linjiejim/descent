@@ -11,8 +11,12 @@ export const WAYS: { id: Way; label: string }[] = [
 
 export function trialOf(caseId: string, way: Way) {
   const t = runs.trials.find((x) => x.case === caseId && x.variant === way)!
-  const actions = t.steps.flatMap((s) => (s.actions as Action[]).map((action) => ({ action, input: s.input })))
-  return { ...t, actions, ...grade(replay(caseId, actions.map((a) => a.action))) }
+  const steps = t.steps.map((s, i) => ({
+    ...s,
+    actions: s.actions as Action[],
+    report: i === t.steps.length - 1 ? t.report : "",
+  }))
+  return { ...t, steps, ...grade(replay(caseId, steps.flatMap((s) => s.actions))) }
 }
 
 export const TABLE = CASES.flatMap((c) => WAYS.map((w) => ({ case: c, way: w, t: trialOf(c.id, w.id) })))

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TooltipProvider } from "jim-learn/kit/ui"
 import { describe, expect, it } from "vitest"
 import { LongRunningLab } from "./LongRunningLab"
-import { RUNS, firstOff, prices, stepsOf, totals, windowOf, wrongItems } from "./long-running-core"
+import { RUNS, firstOff, firstWrongPrice, prices, stepsOf, totals, windowOf, wrongItems } from "./long-running-core"
 import { NOTICE } from "./long-running-shop"
 
 describe("long-running", () => {
@@ -14,6 +14,10 @@ describe("long-running", () => {
     expect([totals("full").calls, totals("full").input, totals("full").wrong]).toEqual([9, 7327, 1])
   })
   it("goes off at the re-done item, with nothing wrong before it", () => {
+    expect(wrongItems("trim", 7)).toEqual([])
+    expect(prices("trim", 8)).toEqual(prices("trim", 7))
+    expect(firstWrongPrice("trim")).toBe(10)
+    expect(windowOf(10).some((s) => s.say.includes("联名"))).toBe(true)
     expect(firstOff("trim")).toBe(7)
     expect(stepsOf("trim")[7].set).toEqual({ id: "P01", price: 64 })
     expect(firstOff("note")).toBe(-1)
@@ -29,7 +33,7 @@ describe("long-running", () => {
     render(<TooltipProvider><LongRunningLab /></TooltipProvider>)
     fireEvent.click(screen.getByRole("button", { name: "查这一步收到了什么" }))
     fireEvent.click(screen.getByRole("button", { name: "指认这一步" }))
-    expect(document.body.textContent).toContain("第一个做错的是第 8 步")
+    expect(document.body.textContent).toContain("第 8 步第一次重复改价")
     fireEvent.click(screen.getByRole("button", { name: "整段都带着" }))
     cleanup()
   })

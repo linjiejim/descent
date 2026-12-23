@@ -16,6 +16,12 @@ export function stats(way: Way) {
   return { n, ok, rate: ok / n, anyOk: ok > 0, allOk: ok === n, tokens, perSuccess: ok ? Math.round(tokens / ok) : Infinity, calls: all.reduce((s, t) => s + t.modelCalls, 0) }
 }
 
+/** At the call limit the recorder keeps the original JSON request without a tool result. */
+export function calculation(call: { input: unknown; output?: string }) {
+  const input = typeof call.input === "string" ? JSON.parse(call.input) : call.input
+  return `（${input.expression}）${call.output === undefined ? "，已到调用上限，未执行" : ` → ${call.output}`}`
+}
+
 /** A 95% Wilson interval for k successes in n: how much a small sample can tell. */
 export function wilson(k: number, n: number): [number, number] {
   const z = 1.96

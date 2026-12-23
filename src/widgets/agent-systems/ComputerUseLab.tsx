@@ -10,7 +10,7 @@ export const LAB_TITLE = "只看屏幕，订一间会议室"
 
 const DETAIL = (
   <>
-    模型 {RUNS.model}（DeepSeek 的 OpenAI 兼容接口），{RUNS.recordedAt} 录制，关掉思考模式，温度 0，每种情况每种看法只跑一次，最多 {RUNS.maxSteps} 步。网页是为这一课做的，会议室和预订都是编的。模型看到的是同一套画面代码渲染出的 {W}×{H} 浅色截图。原文在 public/data/agent-systems/。
+    模型 {RUNS.model}（DeepSeek 的 OpenAI 兼容接口），{RUNS.recordedAt} 录制，关掉思考模式，温度 0，每种情况每种看法只跑一次，最多 {RUNS.maxSteps} 步。网页是为这一课做的，会议室和预订都是编的。截图版看到的是同一套画面代码渲染出的 {W}×{H} 浅色截图。原文在 public/data/agent-systems/。
   </>
 )
 
@@ -51,9 +51,10 @@ export function ComputerUseLab() {
   const act = (a: Action) => setMine((m) => (state.booked || m.length >= 40 ? m : [...m, a]))
   const reset = () => (setMine([]), setText(""))
   const theirs = trialOf(caseId, way)
-  const at = Math.min(step, theirs.actions.length - 1)
-  const before = replay(caseId, theirs.actions.slice(0, at).map((a) => a.action))
-  const cur = theirs.actions[at]
+  const at = Math.min(step, theirs.steps.length - 1)
+  const before = replay(caseId, theirs.steps.slice(0, at).flatMap((s) => s.actions))
+  const cur = theirs.steps[at]
+  const click = cur.actions.find((a) => a.kind === "click")
   const front = elements(state)
   const clickable = front.slice(front.findLastIndex((e) => e.kind === "cover") + 1).filter((e) => e.act)
 
@@ -117,11 +118,14 @@ export function ComputerUseLab() {
               </button>
             ))}
           </div>
-          <SliderField label="模型的第几步" min={1} max={theirs.actions.length} step={1} value={at + 1} onChange={(v) => setStep(v - 1)} />
+          <SliderField label="模型的第几次调用" min={1} max={theirs.steps.length} step={1} value={at + 1} onChange={(v) => setStep(v - 1)} />
           <p className="text-small" aria-live="polite">
-            第 {at + 1} 步：{describe(cur.action)}。这一次调用输入 {formatCount(cur.input)} token。红圈是它点的位置，画面是点之前的。
+            第 {at + 1} 次调用，输入 {formatCount(cur.input)} token。
+            {cur.actions.length ? cur.actions.map(describe).join("、") + "。画面是操作前的。" : "查看预订结果，没有再操作。"}
+            {click && "红圈是点击位置。"}
+            {cur.report ? <>交回报告：{cur.report}</> : cur.say && <>模型回复：{cur.say}</>}
           </p>
-          <Screen state={before} mark={cur.action.kind === "click" ? cur.action : undefined} />
+          <Screen state={before} mark={click} />
           <LabNote tone={theirs.ok ? undefined : "warn"}>
             {theirs.ok ? `这一次订成了：${theirs.modelCalls} 次调用。` : `这一次没订成：${theirs.modelCalls} 次调用用完，${theirs.note}。`}
           </LabNote>

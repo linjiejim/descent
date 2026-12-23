@@ -2,8 +2,8 @@ import * as React from "react"
 import { Lab, LabNote, SliderField, Source, formatCount } from "@/lab"
 import { Button } from "jim-learn/kit/ui"
 import { cn } from "jim-learn/kit/lib"
-import { KEEP_TURNS, TASK, VARIANTS } from "./long-running-shop.ts"
-import { RUNS, action, firstOff, stepsOf, totals, windowOf, wrongItems, type Way } from "./long-running-core"
+import { KEEP_TURNS, TASK, VARIANTS, want } from "./long-running-shop.ts"
+import { RUNS, action, firstOff, firstWrongPrice, stepsOf, totals, windowOf, wrongItems, type Way } from "./long-running-core"
 
 export const LAB_TITLE = "哪一步开始跑偏"
 export const LOOKS = 3
@@ -23,13 +23,15 @@ export function LongRunningLab() {
   const [verdict, setVerdict] = React.useState<number | "give-up" | null>(null)
   const [way, setWay] = React.useState<Way>("note")
   const answer = firstOff("trim")
+  const wrong = firstWrongPrice("trim")
+  const item = steps[wrong].set!
   const step = steps[at]
   const open = looked.includes(at)
   const done = verdict !== null
   const other = stepsOf(way)
 
   return (
-    <Lab title={LAB_TITLE} hint={`拖时间轴看每一步做了什么。可以查 ${LOOKS} 次那一步收到了什么，然后指认第一个做错的步。`} actions={<Source kind="recorded" detail={DETAIL} />}>
+    <Lab title={LAB_TITLE} hint={`拖时间轴找第一次重复改价或改错价。重复改同一件，价格没变也算跑偏。可以查 ${LOOKS} 次输入。`} actions={<Source kind="recorded" detail={DETAIL} />}>
       <div className="flex flex-col gap-2 px-4 py-3">
         <p className="text-small whitespace-pre-wrap">{TASK}</p>
         <p className="text-caption text-muted-foreground">改完 P02 时，工具结果里带回一条通知。程序每次只发任务和最近 {KEEP_TURNS} 轮对话。</p>
@@ -69,14 +71,14 @@ export function LongRunningLab() {
         )}
         {done && (
           <LabNote tone={verdict === answer ? undefined : "warn"}>
-            第一个做错的是第 {answer + 1} 步：{action(steps[answer])}，这件前面已经改过了。这次输入里只有任务清单和前面 {KEEP_TURNS} 轮，看不到 P01 改过。之后它从头改了一遍，走到联名商品时通知早已不在输入里，{wrongItems("trim").map((i) => i.id).join("、")} 也打了折。
+            第 {answer + 1} 步第一次重复改价，{action(steps[answer])}，价格没变。第 {wrong + 1} 步才第一次改错价，{action(steps[wrong])}，应保持 {want(item.id)} 元。这时通知原文已不在输入里，之前的回复还提到要跳过联名商品，它却没照做。
           </LabNote>
         )}
       </div>
       {done && (
         <div className="flex flex-col gap-2 px-4 py-3">
           <p className="text-small">
-            检查点：程序每改一个价就记下当时的价格表。前 {answer} 步改的价都是对的，回到那一份只需撤掉后面的改动，不用整批重来。
+            按记录重算，第 {answer} 步结束时{wrongItems("trim", answer).length === 0 ? "价格已全对" : "还有价格不对"}。如果当时存下价格表作为检查点，就能在支持恢复的系统里退回这一步。这次没有实际存表或回退。
           </p>
           <div className="table-wrap">
             <table>

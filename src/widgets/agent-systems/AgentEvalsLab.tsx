@@ -4,7 +4,7 @@ import { rng } from "@/engine"
 import { Button } from "jim-learn/kit/ui"
 import { cn } from "jim-learn/kit/lib"
 import { TASK } from "./agent-evals-shop.ts"
-import { CAPS, RUNS, VARIANTS, amountDue, stats, trials, wilson, type Way } from "./agent-evals-core"
+import { CAPS, RUNS, VARIANTS, amountDue, calculation, stats, trials, wilson, type Way } from "./agent-evals-core"
 
 export const LAB_TITLE = "看一次，还是看十次"
 
@@ -24,7 +24,7 @@ const chip = (on: boolean) => cn("h-7 rounded-md border px-2.5 text-small text-m
 const pct = (x: number) => `${Math.round(x * 100)}%`
 
 export function AgentEvalsLab() {
-  const [guess, setGuess] = React.useState<Record<Way, number>>({ calc: 5, plain: 5 })
+  const [guess, setGuess] = React.useState<Way | null>(null)
   const [shown, setShown] = React.useState(false)
   const [n, setN] = React.useState(1)
   const [seed, setSeed] = React.useState(0)
@@ -33,12 +33,13 @@ export function AgentEvalsLab() {
   const all = trials(way)
   // seed 0 is the order they were recorded in, so n = 1 is the run shown first
   const order = seed === 0 ? all : rng(seed).shuffle([...all])
-  const k = order.slice(0, n).filter((t) => t.ok).length
+  const visible = order.slice(0, n)
+  const k = visible.filter((t) => t.ok).length
   const [lo, hi] = wilson(k, n)
-  const t = all[open]
+  const t = visible.find((r) => r.trial === open) ?? visible[0]
 
   return (
-    <Lab title={LAB_TITLE} hint="两个方案做同一道算账题。各看一次运行，先估它十次能对几次。" actions={<Source kind="recorded" detail={DETAIL} />}>
+    <Lab title={LAB_TITLE} hint="两个方案做同一道算账题。各看第一次的回答，猜哪一边更稳。" actions={<Source kind="recorded" detail={DETAIL} />}>
       <div className="flex flex-col gap-2 px-4 py-3">
         <p className="text-small font-medium">{TASK}</p>
         <div className="grid gap-2 @2xl:grid-cols-2">
@@ -47,10 +48,14 @@ export function AgentEvalsLab() {
               <p className="text-small font-medium">{b.name} · 第 1 次运行</p>
               <p className="max-h-40 overflow-y-auto text-small whitespace-pre-wrap">{trials(b.way)[0].answer}</p>
               <p className="text-small font-medium tabular">最后给出：应付 {trials(b.way)[0].said} 元</p>
-              <SliderField label={`${b.name}十次里能对几次`} min={0} max={10} step={1} value={guess[b.way]} onChange={(v) => setGuess({ ...guess, [b.way]: v })} disabled={shown} />
+              {!shown && (
+                <button type="button" className={chip(guess === b.way)} aria-pressed={guess === b.way} onClick={() => setGuess(b.way)}>
+                  猜{b.name}更稳
+                </button>
+              )}
               {shown && (
                 <p className="text-small tabular">
-                  {VARIANTS.find((v) => v.id === b.way)!.label}。实际 {stats(b.way).ok} / 10，你估 {guess[b.way]}。
+                  {VARIANTS.find((v) => v.id === b.way)!.label}。实际 {stats(b.way).ok} / {stats(b.way).n}。{guess === b.way && "你选了这个方案。"}
                 </p>
               )}
             </div>
@@ -58,8 +63,8 @@ export function AgentEvalsLab() {
         </div>
         {!shown && (
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => setShown(true)}>
-              交卷：{BLIND.map((b) => `${b.name} ${guess[b.way]} 次`).join("，")}
+            <Button size="sm" disabled={!guess} onClick={() => setShown(true)}>
+              交卷，看十次
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setShown(true)}>
               直接看答案
@@ -77,7 +82,7 @@ export function AgentEvalsLab() {
               </button>
             ))}
           </div>
-          <SliderField label="看几次" min={1} max={10} step={1} value={n} onChange={setN} />
+          <SliderField label="看几次" min={1} max={all.length} step={1} value={n} onChange={setN} />
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="secondary" onClick={() => setSeed(seed + 1)}>
               换一个抽取顺序
@@ -88,7 +93,7 @@ export function AgentEvalsLab() {
           </div>
           <div className="flex flex-wrap gap-1" role="group" aria-label="看过的几次">
             {order.map((r, i) => (
-              <button key={r.trial} type="button" aria-label={`第 ${r.trial + 1} 次运行`} aria-pressed={open === r.trial} disabled={i >= n} onClick={() => setOpen(r.trial)} className={cn(chip(open === r.trial), "w-16", i >= n && "opacity-40")}>
+              <button key={r.trial} type="button" aria-label={`第 ${r.trial + 1} 次运行`} aria-pressed={t.trial === r.trial} disabled={i >= n} onClick={() => setOpen(r.trial)} className={cn(chip(t.trial === r.trial), "w-16", i >= n && "opacity-40")}>
                 {i >= n ? "未看" : r.ok ? "对" : "错"}
               </button>
             ))}
@@ -98,7 +103,7 @@ export function AgentEvalsLab() {
           </LabNote>
           <div className="rounded-md border p-2.5 text-small">
             <p className="font-medium">
-              第 {t.trial + 1} 次运行的轨迹（{t.modelCalls} 次模型调用，上限 {CAPS[way]} 次）
+              当前轨迹来自第 {t.trial + 1} 次录制（{t.modelCalls} 次模型调用，上限 {CAPS[way]} 次）
             </p>
             <ol className="flex flex-col gap-1">
               {t.steps.map((s, i) => (
@@ -106,7 +111,7 @@ export function AgentEvalsLab() {
                   {s.calls.map((c, j) => (
                     <p key={j}>
                       调 <code>{c.name}</code>
-                      {c.name === "calculate" && `（${String((c.input as { expression?: unknown }).expression)}）→ ${(c as { output?: string }).output}`}
+                      {c.name === "calculate" && calculation(c)}
                     </p>
                   ))}
                   {s.text && <p className="whitespace-pre-wrap">{s.text}</p>}
@@ -115,6 +120,7 @@ export function AgentEvalsLab() {
             </ol>
             {!t.ok && t.modelCalls >= CAPS[way] && <p className="font-medium">到了调用上限，程序停下了，它还没来得及给出金额。</p>}
           </div>
+          <p className="text-small text-muted-foreground">下表把失败的用量也算进去。要换成钱，还得看各类 token 的单价。</p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -131,8 +137,9 @@ export function AgentEvalsLab() {
                     ["成功率", (s: ReturnType<typeof stats>) => `${s.ok} / ${s.n}`],
                     ["至少对一次", (s: ReturnType<typeof stats>) => (s.anyOk ? "是" : "否")],
                     ["十次全对", (s: ReturnType<typeof stats>) => (s.allOk ? "是" : "否")],
+                    ["模型调用次数", (s: ReturnType<typeof stats>) => String(s.calls)],
                     ["token 合计", (s: ReturnType<typeof stats>) => formatCount(s.tokens)],
-                    ["每成功一次花的 token", (s: ReturnType<typeof stats>) => formatCount(s.perSuccess)],
+                    ["全部 token 数 ÷ 成功次数", (s: ReturnType<typeof stats>) => formatCount(s.perSuccess)],
                   ] as const
                 ).map(([label, show]) => (
                   <tr key={label}>

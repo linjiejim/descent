@@ -3,10 +3,10 @@ import { ChainLab, IncidentLab } from "@/widgets/agent-systems/AgentFailuresLab"
 
 <Recall
   from="agent-systems/agent-evals"
-  question="一个 Agent 同一道题十次对了九次。用它连做很多件这样的事，要担心什么？"
+  question="假设每件事做对的概率都是九成，彼此独立，错了不能重做。连做很多件，要担心什么？"
   options={["不用担心，九成很高", "错误会累积，全部做对的机会比九成低", "只要第一件对了，后面都对"]}
   answer={1}
-  explain="每一件都可能错。件数越多，全对越难。"
+  explain="每多做一件，全对的概率就再乘一次 0.9。"
 />
 
 片子讲了小错怎样连成大错，以及一起公开调查过的事故。下面先算账，再看事故。
@@ -20,8 +20,8 @@ import { ChainLab, IncidentLab } from "@/widgets/agent-systems/AgentFailuresLab"
   step={1}
   unit="%"
   initial={80}
-  answer={36}
-  explain="0.95 自己乘 20 次，约等于 0.358。"
+  answer={Math.round(chain(0.95, 20) * 100)}
+  explain={`0.95 自己乘 20 次，约等于 ${chain(0.95, 20).toFixed(3)}。`}
 />
 
 <ChainLab />
@@ -53,7 +53,7 @@ $$ P(\text{全对}) = p^n $$
 />
 
 <Quiz
-  question="「单步 95%，20 步约 36%」这个算法，下面哪种情况最不适用？"
+  question={`「单步 95%，20 步约 ${Math.round(chain(0.95, 20) * 100)}%」这个算法，下面哪种情况最不适用？`}
   options={["每步互不相干，错了没有任何提示", "每步做完跑测试，失败就知道并能重做", "步数很多"]}
   answer={1}
   hints={["这正是公式假定的情形。", "", "步数多少不改变公式的前提。"]}
@@ -69,5 +69,5 @@ $$ P(\text{全对}) = p^n $$
 ## 小结
 
 - 步数越多，单步的小错越容易让整件事失败；前提是各步独立、错了补不回。
-- 能发现、能撤回、能停下，比单步提高一点更实在。
-- 隔离、凭证、任务出口、过程监控，要在模型外面做。
+- 除了提高单步成功率，还能加检查、撤回和停机机制。能改善多少，要看能拦住多少错。
+- 隔离、外部访问和凭证限制、任务出口、过程监控，要在模型外面做。

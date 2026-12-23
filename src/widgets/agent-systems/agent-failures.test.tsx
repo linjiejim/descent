@@ -15,6 +15,7 @@ describe("agent-failures", () => {
     expect(chain(0.95, half(0.95) + 1)).toBeLessThan(0.5)
   })
   it("has one fact per defence", () => {
+    expect(DOSSIER.find((d) => d.id === "spoof")!.fact).toMatch(/挑出.*1,300.*7%.*不能代表全部评测/)
     expect(new Set(DOSSIER.map((d) => d.guard)).size).toBe(GUARDS.length)
   })
   it("survives the ends and plays the case", () => {
