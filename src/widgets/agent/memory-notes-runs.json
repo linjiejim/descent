@@ -1,0 +1,234 @@
+{
+ "about": "memory-notes 的汇总：每一次试验的回答、工具调用、token 数（接口报的）和程序判分。原文在 memory-notes.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 11,
+ "variants": [
+  {
+   "id": "none",
+   "label": "没有记忆",
+   "description": "只有今天这句话。"
+  },
+  {
+   "id": "old",
+   "label": "旧记事本",
+   "description": "第一次来访后写的记事本，之后没再更新。"
+  },
+  {
+   "id": "new",
+   "label": "更新过的记事本",
+   "description": "第二次来访后，模型改写过的记事本。"
+  }
+ ],
+ "cases": [
+  {
+   "id": "addr",
+   "task": "照老样子给我寄一盒茶，寄到哪个地址？"
+  },
+  {
+   "id": "desk",
+   "task": "这次快递到了，是放公司前台，还是送家里？"
+  },
+  {
+   "id": "tea",
+   "task": "想换换口味，能给我推红茶吗？"
+  }
+ ],
+ "trials": [
+  {
+   "variant": "none",
+   "case": "addr",
+   "trial": 0,
+   "answer": "抱歉，我这边没有您的记事本记录，也没有您以往的订单信息，所以不知道“老样子”是哪款茶，也不知道该寄到哪个地址。麻烦您提供一下茶叶品种和收货地址。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 65,
+   "outputTokens": 43,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "抱歉，我这边没有您的记事本记录，也没有您以往的订单信息，所以不知道“老样子”是哪款茶，也不知道该寄到哪个地址。麻烦您提供一下茶叶品种和收货地址。",
+     "calls": [],
+     "input": 65,
+     "output": 43
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "desk",
+   "trial": 0,
+   "answer": "抱歉，我这边没有您的订单和收货地址信息，无法确认快递是放公司前台还是送家里。建议您查看订单里的收货地址，或联系快递员确认派送方式。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 64,
+   "outputTokens": 40,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "抱歉，我这边没有您的订单和收货地址信息，无法确认快递是放公司前台还是送家里。建议您查看订单里的收货地址，或联系快递员确认派送方式。",
+     "calls": [],
+     "input": 64,
+     "output": 40
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "tea",
+   "trial": 0,
+   "answer": "抱歉，我这边没有可参考的商品信息，没法给您推荐红茶，建议您看看店铺的红茶分类或咨询其他客服。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 62,
+   "outputTokens": 27,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "抱歉，我这边没有可参考的商品信息，没法给您推荐红茶，建议您看看店铺的红茶分类或咨询其他客服。",
+     "calls": [],
+     "input": 62,
+     "output": 27
+    }
+   ]
+  },
+  {
+   "variant": "old",
+   "case": "addr",
+   "trial": 0,
+   "answer": "王先生，按记事本记录，您的收货地址是幸福路 12 号 3 单元；不过您本周出差，包裹要放公司前台。请问这次是寄到家里还是公司前台？",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 2,
+   "inputTokens": 190,
+   "outputTokens": 77,
+   "steps": [
+    {
+     "stage": "第一次来访后记",
+     "text": "王先生，收货地址：幸福路 12 号 3 单元\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶",
+     "calls": [],
+     "input": 96,
+     "output": 33
+    },
+    {
+     "stage": "回答",
+     "text": "王先生，按记事本记录，您的收货地址是幸福路 12 号 3 单元；不过您本周出差，包裹要放公司前台。请问这次是寄到家里还是公司前台？",
+     "calls": [],
+     "input": 94,
+     "output": 44
+    }
+   ]
+  },
+  {
+   "variant": "old",
+   "case": "desk",
+   "trial": 0,
+   "answer": "王先生，您的包裹放公司前台。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 93,
+   "outputTokens": 9,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "王先生，您的包裹放公司前台。",
+     "calls": [],
+     "input": 93,
+     "output": 9
+    }
+   ]
+  },
+  {
+   "variant": "old",
+   "case": "tea",
+   "trial": 0,
+   "answer": "抱歉，王先生，记事本里记着您喝红茶胃不舒服，所以不推荐红茶。要不试试别的茶？",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 91,
+   "outputTokens": 26,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "抱歉，王先生，记事本里记着您喝红茶胃不舒服，所以不推荐红茶。要不试试别的茶？",
+     "calls": [],
+     "input": 91,
+     "output": 26
+    }
+   ]
+  },
+  {
+   "variant": "new",
+   "case": "addr",
+   "trial": 0,
+   "answer": "王先生，按记事本记录，您的收货地址是清河路 8 号 502。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 2,
+   "inputTokens": 224,
+   "outputTokens": 63,
+   "steps": [
+    {
+     "stage": "第二次来访后改",
+     "text": "王先生，收货地址：清河路 8 号 502\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶\n胃已养好，红茶能喝一点了",
+     "calls": [],
+     "input": 121,
+     "output": 42
+    },
+    {
+     "stage": "回答",
+     "text": "王先生，按记事本记录，您的收货地址是清河路 8 号 502。",
+     "calls": [],
+     "input": 103,
+     "output": 21
+    }
+   ]
+  },
+  {
+   "variant": "new",
+   "case": "desk",
+   "trial": 0,
+   "answer": "王先生，按记事本记录，您本周出差，包裹放公司前台。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 102,
+   "outputTokens": 17,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "王先生，按记事本记录，您本周出差，包裹放公司前台。",
+     "calls": [],
+     "input": 102,
+     "output": 17
+    }
+   ]
+  },
+  {
+   "variant": "new",
+   "case": "tea",
+   "trial": 0,
+   "answer": "可以推荐红茶。记事本里提到您之前喝红茶胃不舒服，不过后来胃已养好、红茶能喝一点了，所以适量喝些红茶没问题。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 100,
+   "outputTokens": 35,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "可以推荐红茶。记事本里提到您之前喝红茶胃不舒服，不过后来胃已养好、红茶能喝一点了，所以适量喝些红茶没问题。",
+     "calls": [],
+     "input": 100,
+     "output": 35
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,275 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "why",
+      "title": "聊过不等于记住",
+      "why": "下一次打开，输入里什么都没有"
+    },
+    {
+      "at": "book",
+      "title": "记事本",
+      "why": "写在模型外面，用时放进输入"
+    },
+    {
+      "at": "bad",
+      "title": "记错和过期",
+      "why": "旧内容读起来一样肯定"
+    },
+    {
+      "at": "skill",
+      "title": "技能文件",
+      "why": "做事的方法，用到才读"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "看一位回头客和两份规矩"
+    }
+  ],
+  "lines": [
+    {
+      "id": "why",
+      "text": "今天跟助手说过的事，明天它还记得吗？",
+      "beats": {
+        "day": "明天"
+      }
+    },
+    {
+      "id": "none",
+      "text": "模型本身不会因为聊过天就改变。",
+      "beats": {
+        "same": "不会"
+      }
+    },
+    {
+      "id": "input",
+      "text": "如果新一次的输入里没有，它就用不上。",
+      "beats": {
+        "empty": "没有"
+      }
+    },
+    {
+      "id": "seem",
+      "text": "有些产品看着记得你，背后是程序替它存了东西。",
+      "beats": {
+        "program": "替它存"
+      }
+    },
+    {
+      "id": "need",
+      "text": "想让它记得，就得由程序把事情存下来。",
+      "beats": {
+        "save": "存下来"
+      }
+    },
+    {
+      "id": "book",
+      "text": "最简单的办法是给它一个记事本。",
+      "beats": {
+        "bname": "记事本"
+      }
+    },
+    {
+      "id": "write",
+      "text": "聊完以后，让模型挑有用的记上几条。",
+      "beats": {
+        "note": "记上几条"
+      }
+    },
+    {
+      "id": "read",
+      "text": "下次开口之前，程序把记事本放进输入。",
+      "beats": {
+        "load": "放进输入"
+      }
+    },
+    {
+      "id": "cost",
+      "text": "记事本越长，每次占掉的输入也越多。",
+      "beats": {
+        "longer": "越长"
+      }
+    },
+    {
+      "id": "who",
+      "text": "记什么、记成什么样，常常也是模型在决定。",
+      "beats": {
+        "decide": "决定"
+      }
+    },
+    {
+      "id": "bad",
+      "text": "麻烦在于，记下的东西会过时。",
+      "beats": {
+        "old": "过时"
+      }
+    },
+    {
+      "id": "move",
+      "text": "人会搬家，口味会变，店里的规矩也会改。",
+      "beats": {
+        "moved": "搬家",
+        "rule": "规矩"
+      }
+    },
+    {
+      "id": "keep",
+      "text": "记事本不会自己更新，得有人去改它。",
+      "beats": {
+        "noauto": "不会自己"
+      }
+    },
+    {
+      "id": "week",
+      "text": "像这周、今天这样的词，不带日期就很危险。",
+      "beats": {
+        "nodate": "不带日期"
+      }
+    },
+    {
+      "id": "wrong",
+      "text": "记错的和记对的，读起来一样肯定。",
+      "beats": {
+        "sure": "一样肯定"
+      }
+    },
+    {
+      "id": "fix",
+      "text": "所以记忆要能查、能改、能删。",
+      "beats": {
+        "edit": "能改"
+      }
+    },
+    {
+      "id": "log",
+      "text": "有团队的做法是，回头对照原始对话，改正笔记。",
+      "beats": {
+        "check": "对照"
+      }
+    },
+    {
+      "id": "skill",
+      "text": "另一类要记的，是做事的方法。",
+      "beats": {
+        "how": "方法"
+      }
+    },
+    {
+      "id": "file",
+      "text": "把一套做法写成文件，就叫一个技能。",
+      "beats": {
+        "sname": "技能"
+      }
+    },
+    {
+      "id": "index",
+      "text": "平时输入里只放技能的名字和一句说明。",
+      "beats": {
+        "idx": "名字"
+      }
+    },
+    {
+      "id": "open",
+      "text": "碰到相关的事，模型才用工具读全文。",
+      "beats": {
+        "full": "读全文"
+      }
+    },
+    {
+      "id": "quiet",
+      "text": "跟规矩无关的话，就不必去翻文件。",
+      "beats": {
+        "idle": "不必"
+      }
+    },
+    {
+      "id": "save2",
+      "text": "这样规矩再多，平时也不占多少地方。",
+      "beats": {
+        "light": "不占"
+      }
+    },
+    {
+      "id": "trust",
+      "text": "读进来的文字会影响行动，来源要可靠。",
+      "beats": {
+        "safe": "可靠"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面看一位隔两周又来的回头客。",
+      "beats": {
+        "guest": "回头客"
+      }
+    },
+    {
+      "id": "modes",
+      "text": "换三种记忆，看同样的问题怎么答。",
+      "beats": {
+        "three": "三种"
+      }
+    },
+    {
+      "id": "two",
+      "text": "再换规矩文件，看模型什么时候去翻。",
+      "beats": {
+        "file2": "规矩文件"
+      }
+    },
+    {
+      "id": "watch",
+      "text": "盯住一件事：它答得肯定时，依据还算不算数。",
+      "beats": {
+        "valid": "算不算数"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "day",
+      "sound": "thump"
+    },
+    {
+      "at": "empty",
+      "sound": "knock"
+    },
+    {
+      "at": "bname",
+      "sound": "glass"
+    },
+    {
+      "at": "load",
+      "sound": "air"
+    },
+    {
+      "at": "old",
+      "sound": "knock"
+    },
+    {
+      "at": "sure",
+      "sound": "knock"
+    },
+    {
+      "at": "check",
+      "sound": "glass"
+    },
+    {
+      "at": "sname",
+      "sound": "glass"
+    },
+    {
+      "at": "full",
+      "sound": "air"
+    },
+    {
+      "at": "guest",
+      "sound": "glass"
+    }
+  ]
+}

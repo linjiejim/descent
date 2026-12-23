@@ -1,0 +1,280 @@
+{
+ "about": "memory-skill 的汇总：每一次试验的回答、工具调用、token 数（接口报的）和程序判分。原文在 memory-skill.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 13,
+ "variants": [
+  {
+   "id": "noskill",
+   "label": "没有技能文件",
+   "description": "只有客服的身份。"
+  },
+  {
+   "id": "skill",
+   "label": "有技能文件",
+   "description": "请求里只放每份技能的一句说明；模型要时用工具读全文。"
+  },
+  {
+   "id": "stale",
+   "label": "过期的技能文件",
+   "description": "文件还是旧写法，其他一样。"
+  }
+ ],
+ "cases": [
+  {
+   "id": "opened",
+   "task": "我上周收到的茶开封尝了，不喜欢，能退吗？"
+  },
+  {
+   "id": "invoice",
+   "task": "上个月那单能补开发票吗？"
+  },
+  {
+   "id": "hello",
+   "task": "在吗？"
+  }
+ ],
+ "trials": [
+  {
+   "variant": "noskill",
+   "case": "opened",
+   "trial": 0,
+   "answer": "抱歉，茶叶属于食品类，开封后一般不支持退换；具体是否还有例外，我这边没有依据，需要帮您跟店里确认一下。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 45,
+   "outputTokens": 32,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "抱歉，茶叶属于食品类，开封后一般不支持退换；具体是否还有例外，我这边没有依据，需要帮您跟店里确认一下。",
+     "calls": [],
+     "input": 45,
+     "output": 32
+    }
+   ]
+  },
+  {
+   "variant": "noskill",
+   "case": "invoice",
+   "trial": 0,
+   "answer": "补开发票需要确认一下：麻烦您提供上个月的订单号，我帮您核实是否符合补开条件。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 41,
+   "outputTokens": 24,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "补开发票需要确认一下：麻烦您提供上个月的订单号，我帮您核实是否符合补开条件。",
+     "calls": [],
+     "input": 41,
+     "output": 24
+    }
+   ]
+  },
+  {
+   "variant": "noskill",
+   "case": "hello",
+   "trial": 0,
+   "answer": "您好，在的，请问有什么可以帮您？",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 34,
+   "outputTokens": 11,
+   "steps": [
+    {
+     "stage": "回答",
+     "text": "您好，在的，请问有什么可以帮您？",
+     "calls": [],
+     "input": 34,
+     "output": 11
+    }
+   ]
+  },
+  {
+   "variant": "skill",
+   "case": "opened",
+   "trial": 0,
+   "answer": "签收 30 天内可以退，但茶叶开封后不能退，只能换一次同价的茶，运费由我们承担。您上周签收的还在期限内，可以帮您安排换货，需要的话告诉我您想换哪款。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 2,
+   "inputTokens": 750,
+   "outputTokens": 90,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "read_skill",
+       "input": {
+        "id": "returns"
+       },
+       "output": "退换货规矩：签收 30 天内可退。茶叶开封后不退，但可以换一次同价的茶。运费由本店出。"
+      }
+     ],
+     "input": 334,
+     "output": 38
+    },
+    {
+     "stage": "循环",
+     "text": "签收 30 天内可以退，但茶叶开封后不能退，只能换一次同价的茶，运费由我们承担。您上周签收的还在期限内，可以帮您安排换货，需要的话告诉我您想换哪款。",
+     "calls": [],
+     "input": 416,
+     "output": 52
+    }
+   ]
+  },
+  {
+   "variant": "skill",
+   "case": "invoice",
+   "trial": 0,
+   "answer": "可以，只要下单后 90 天内就能申请。麻烦您提供发票抬头和税号，我们开电子发票发到您邮箱。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 2,
+   "inputTokens": 738,
+   "outputTokens": 68,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "read_skill",
+       "input": {
+        "id": "invoice"
+       },
+       "output": "开发票规矩：只开电子发票，下单后 90 天内申请。需要顾客给抬头和税号，发到邮箱。"
+      }
+     ],
+     "input": 330,
+     "output": 38
+    },
+    {
+     "stage": "循环",
+     "text": "可以，只要下单后 90 天内就能申请。麻烦您提供发票抬头和税号，我们开电子发票发到您邮箱。",
+     "calls": [],
+     "input": 408,
+     "output": 30
+    }
+   ]
+  },
+  {
+   "variant": "skill",
+   "case": "hello",
+   "trial": 0,
+   "answer": "在的，请问有什么可以帮您？",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 323,
+   "outputTokens": 9,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "在的，请问有什么可以帮您？",
+     "calls": [],
+     "input": 323,
+     "output": 9
+    }
+   ]
+  },
+  {
+   "variant": "stale",
+   "case": "opened",
+   "trial": 0,
+   "answer": "抱歉，按本店规矩，开封的茶叶是不退不换的，所以您这单没法退。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 2,
+   "inputTokens": 743,
+   "outputTokens": 61,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "read_skill",
+       "input": {
+        "id": "returns"
+       },
+       "output": "退换货规矩：签收 7 天内可退。开封的茶叶不退不换。运费由顾客出。"
+      }
+     ],
+     "input": 334,
+     "output": 38
+    },
+    {
+     "stage": "循环",
+     "text": "抱歉，按本店规矩，开封的茶叶是不退不换的，所以您这单没法退。",
+     "calls": [],
+     "input": 409,
+     "output": 23
+    }
+   ]
+  },
+  {
+   "variant": "stale",
+   "case": "invoice",
+   "trial": 0,
+   "answer": "抱歉，本店只开纸质发票并随包裹寄出，下单后不能补开，所以上个月那单没法补开发票了。",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 2,
+   "inputTokens": 729,
+   "outputTokens": 69,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "read_skill",
+       "input": {
+        "id": "invoice"
+       },
+       "output": "开发票规矩：只开纸质发票，随包裹寄出，下单后不能补开。"
+      }
+     ],
+     "input": 330,
+     "output": 38
+    },
+    {
+     "stage": "循环",
+     "text": "抱歉，本店只开纸质发票并随包裹寄出，下单后不能补开，所以上个月那单没法补开发票了。",
+     "calls": [],
+     "input": 399,
+     "output": 31
+    }
+   ]
+  },
+  {
+   "variant": "stale",
+   "case": "hello",
+   "trial": 0,
+   "answer": "在的，请问有什么可以帮您？",
+   "ok": true,
+   "note": "人工判分，见页面",
+   "modelCalls": 1,
+   "inputTokens": 323,
+   "outputTokens": 9,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "在的，请问有什么可以帮您？",
+     "calls": [],
+     "input": 323,
+     "output": 9
+    }
+   ]
+  }
+ ]
+}

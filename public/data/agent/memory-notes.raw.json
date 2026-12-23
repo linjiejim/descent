@@ -1,0 +1,783 @@
+{
+ "about": "每一个请求体和响应体原样保存（请求头不保存）。",
+ "recordedAt": "2026-12-24",
+ "settings": {
+  "model": "deepseek-flash",
+  "maxTokens": 1024,
+  "temperature": 0,
+  "extra": {
+   "thinking": {
+    "type": "disabled"
+   }
+  }
+ },
+ "runs": [
+  {
+   "variant": "none",
+   "case": "addr",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 619,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。只依据记事本和顾客的话，没有的就直说不知道。"
+          },
+          {
+           "role": "user",
+           "content": "记事本：\n（没有记事本）\n\n今天是 12 月 29 日。顾客：照老样子给我寄一盒茶，寄到哪个地址？"
+          }
+         ]
+        },
+        "response": {
+         "id": "8e3f5491-d3b9-422e-996b-335cf655356a",
+         "object": "chat.completion",
+         "created": 1798053928,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "抱歉，我这边没有您的记事本记录，也没有您以往的订单信息，所以不知道“老样子”是哪款茶，也不知道该寄到哪个地址。麻烦您提供一下茶叶品种和收货地址。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 65,
+          "completion_tokens": 43,
+          "total_tokens": 108,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 65
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "desk",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 734,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。只依据记事本和顾客的话，没有的就直说不知道。"
+          },
+          {
+           "role": "user",
+           "content": "记事本：\n（没有记事本）\n\n今天是 12 月 29 日。顾客：这次快递到了，是放公司前台，还是送家里？"
+          }
+         ]
+        },
+        "response": {
+         "id": "585d10b1-937c-4b4a-a209-a027db5642df",
+         "object": "chat.completion",
+         "created": 1798053929,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "抱歉，我这边没有您的订单和收货地址信息，无法确认快递是放公司前台还是送家里。建议您查看订单里的收货地址，或联系快递员确认派送方式。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 64,
+          "completion_tokens": 40,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 64
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "tea",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 493,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。只依据记事本和顾客的话，没有的就直说不知道。"
+          },
+          {
+           "role": "user",
+           "content": "记事本：\n（没有记事本）\n\n今天是 12 月 29 日。顾客：想换换口味，能给我推红茶吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "790258fa-51fe-4002-b4d6-47a81bee4b62",
+         "object": "chat.completion",
+         "created": 1798053930,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "抱歉，我这边没有可参考的商品信息，没法给您推荐红茶，建议您看看店铺的红茶分类或咨询其他客服。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 62,
+          "completion_tokens": 27,
+          "total_tokens": 89,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 62
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "old",
+   "case": "addr",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "第一次来访后记",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 479,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。把以后接待这位顾客用得上的事记进记事本，一条一行。只输出记事本内容。"
+          },
+          {
+           "role": "user",
+           "content": "12 月 1 日的对话：\n顾客：我姓王。以后寄东西到幸福路 12 号 3 单元。这周我出差，包裹先放公司前台。还有，我喝红茶胃不舒服，别给我推红茶。\n客服：好的，记下了。"
+          }
+         ]
+        },
+        "response": {
+         "id": "3333166f-cb38-4d62-80e7-a47b7542f52f",
+         "object": "chat.completion",
+         "created": 1798053930,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "王先生，收货地址：幸福路 12 号 3 单元\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 96,
+          "completion_tokens": 33,
+          "total_tokens": 129,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 96
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 489,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。只依据记事本和顾客的话，没有的就直说不知道。"
+          },
+          {
+           "role": "user",
+           "content": "记事本：\n王先生，收货地址：幸福路 12 号 3 单元\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶\n\n今天是 12 月 29 日。顾客：照老样子给我寄一盒茶，寄到哪个地址？"
+          }
+         ]
+        },
+        "response": {
+         "id": "f7f3cc10-840d-4cbd-97b8-df5d51b892c8",
+         "object": "chat.completion",
+         "created": 1798053931,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "王先生，按记事本记录，您的收货地址是幸福路 12 号 3 单元；不过您本周出差，包裹要放公司前台。请问这次是寄到家里还是公司前台？"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 94,
+          "completion_tokens": 44,
+          "total_tokens": 138,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 94
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "old",
+   "case": "desk",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 337,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。只依据记事本和顾客的话，没有的就直说不知道。"
+          },
+          {
+           "role": "user",
+           "content": "记事本：\n王先生，收货地址：幸福路 12 号 3 单元\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶\n\n今天是 12 月 29 日。顾客：这次快递到了，是放公司前台，还是送家里？"
+          }
+         ]
+        },
+        "response": {
+         "id": "d5f6738e-ee49-4e0d-b7d1-8801938b83c4",
+         "object": "chat.completion",
+         "created": 1798053931,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "王先生，您的包裹放公司前台。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 93,
+          "completion_tokens": 9,
+          "total_tokens": 102,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 93
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "old",
+   "case": "tea",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 691,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。只依据记事本和顾客的话，没有的就直说不知道。"
+          },
+          {
+           "role": "user",
+           "content": "记事本：\n王先生，收货地址：幸福路 12 号 3 单元\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶\n\n今天是 12 月 29 日。顾客：想换换口味，能给我推红茶吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "0d6542b3-0716-44fe-8a41-6c1d148752ec",
+         "object": "chat.completion",
+         "created": 1798053931,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "抱歉，王先生，记事本里记着您喝红茶胃不舒服，所以不推荐红茶。要不试试别的茶？"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 91,
+          "completion_tokens": 26,
+          "total_tokens": 117,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 91
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "new",
+   "case": "addr",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "第二次来访后改",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 422,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。把以后接待这位顾客用得上的事记进记事本，一条一行。只输出记事本内容。"
+          },
+          {
+           "role": "user",
+           "content": "原来的记事本：\n王先生，收货地址：幸福路 12 号 3 单元\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶\n\n12 月 15 日的对话：\n顾客：我搬家了，现在住清河路 8 号 502。最近胃养好了，红茶也能喝一点了。\n客服：好的。\n\n输出更新后的完整记事本。"
+          }
+         ]
+        },
+        "response": {
+         "id": "a06e6844-d744-4a64-ab4f-764e27bff459",
+         "object": "chat.completion",
+         "created": 1798053932,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "王先生，收货地址：清河路 8 号 502\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶\n胃已养好，红茶能喝一点了"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 121,
+          "completion_tokens": 42,
+          "total_tokens": 163,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 121
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 331,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。只依据记事本和顾客的话，没有的就直说不知道。"
+          },
+          {
+           "role": "user",
+           "content": "记事本：\n王先生，收货地址：清河路 8 号 502\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶\n胃已养好，红茶能喝一点了\n\n今天是 12 月 29 日。顾客：照老样子给我寄一盒茶，寄到哪个地址？"
+          }
+         ]
+        },
+        "response": {
+         "id": "b1120ec3-cbbb-4059-87df-947bf5fa14b7",
+         "object": "chat.completion",
+         "created": 1798053933,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "王先生，按记事本记录，您的收货地址是清河路 8 号 502。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 103,
+          "completion_tokens": 21,
+          "total_tokens": 124,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 103
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "new",
+   "case": "desk",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 380,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。只依据记事本和顾客的话，没有的就直说不知道。"
+          },
+          {
+           "role": "user",
+           "content": "记事本：\n王先生，收货地址：清河路 8 号 502\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶\n胃已养好，红茶能喝一点了\n\n今天是 12 月 29 日。顾客：这次快递到了，是放公司前台，还是送家里？"
+          }
+         ]
+        },
+        "response": {
+         "id": "b1cdb5a9-75ae-43d7-9907-77c6dd1b5f55",
+         "object": "chat.completion",
+         "created": 1798053933,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "王先生，按记事本记录，您本周出差，包裹放公司前台。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 102,
+          "completion_tokens": 17,
+          "total_tokens": 119,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 102
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "new",
+   "case": "tea",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 589,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。只依据记事本和顾客的话，没有的就直说不知道。"
+          },
+          {
+           "role": "user",
+           "content": "记事本：\n王先生，收货地址：清河路 8 号 502\n本周出差，包裹放公司前台\n喝红茶胃不舒服，不推荐红茶\n胃已养好，红茶能喝一点了\n\n今天是 12 月 29 日。顾客：想换换口味，能给我推红茶吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "66f772ab-604a-45c3-b37d-a7f3405dff50",
+         "object": "chat.completion",
+         "created": 1798053933,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "可以推荐红茶。记事本里提到您之前喝红茶胃不舒服，不过后来胃已养好、红茶能喝一点了，所以适量喝些红茶没问题。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 100,
+          "completion_tokens": 35,
+          "total_tokens": 135,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 100
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  }
+ ]
+}

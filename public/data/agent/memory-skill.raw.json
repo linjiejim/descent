@@ -1,0 +1,1247 @@
+{
+ "about": "每一个请求体和响应体原样保存（请求头不保存）。",
+ "recordedAt": "2026-12-24",
+ "settings": {
+  "model": "deepseek-flash",
+  "maxTokens": 1024,
+  "temperature": 0,
+  "extra": {
+   "thinking": {
+    "type": "disabled"
+   }
+  }
+ },
+ "runs": [
+  {
+   "variant": "noskill",
+   "case": "opened",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 482,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。"
+          },
+          {
+           "role": "user",
+           "content": "我上周收到的茶开封尝了，不喜欢，能退吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "9c36b315-2666-420a-b6f0-ad972621a38a",
+         "object": "chat.completion",
+         "created": 1798053934,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "抱歉，茶叶属于食品类，开封后一般不支持退换；具体是否还有例外，我这边没有依据，需要帮您跟店里确认一下。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 45,
+          "completion_tokens": 32,
+          "total_tokens": 77,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 45
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "noskill",
+   "case": "invoice",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 419,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。"
+          },
+          {
+           "role": "user",
+           "content": "上个月那单能补开发票吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "729a7153-fd72-4102-8808-423d97e22e51",
+         "object": "chat.completion",
+         "created": 1798053934,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "补开发票需要确认一下：麻烦您提供上个月的订单号，我帮您核实是否符合补开条件。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 41,
+          "completion_tokens": 24,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 41
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "noskill",
+   "case": "hello",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "回答",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 390,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。"
+          },
+          {
+           "role": "user",
+           "content": "在吗？"
+          }
+         ]
+        },
+        "response": {
+         "id": "cd976c16-90ac-4bad-8beb-fc628eb47a1d",
+         "object": "chat.completion",
+         "created": 1798053935,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "您好，在的，请问有什么可以帮您？"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 34,
+          "completion_tokens": 11,
+          "total_tokens": 45,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 34
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "skill",
+   "case": "opened",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "循环",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 544,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。\n可读的技能：\nreturns（退换货）：顾客要退货或换货时用\ninvoice（开发票）：顾客要发票时用"
+          },
+          {
+           "role": "user",
+           "content": "我上周收到的茶开封尝了，不喜欢，能退吗？"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "read_skill",
+            "description": "读一份技能文件的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "ff4185e1-56e2-4dca-a0cf-ff72744c15e8",
+         "object": "chat.completion",
+         "created": 1798053935,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_g78hFiT4B7uBdyaViFSE9419",
+              "type": "function",
+              "function": {
+               "name": "read_skill",
+               "arguments": "{\"id\": \"returns\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 334,
+          "completion_tokens": 38,
+          "total_tokens": 372,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 334
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 544,
+        "receivedAt": 1192,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。\n可读的技能：\nreturns（退换货）：顾客要退货或换货时用\ninvoice（开发票）：顾客要发票时用"
+          },
+          {
+           "role": "user",
+           "content": "我上周收到的茶开封尝了，不喜欢，能退吗？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_g78hFiT4B7uBdyaViFSE9419",
+             "type": "function",
+             "function": {
+              "name": "read_skill",
+              "arguments": "{\"id\": \"returns\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_g78hFiT4B7uBdyaViFSE9419",
+           "content": "退换货规矩：签收 30 天内可退。茶叶开封后不退，但可以换一次同价的茶。运费由本店出。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "read_skill",
+            "description": "读一份技能文件的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "051e5b4d-a385-49f2-bf5b-ab60e0fb62ad",
+         "object": "chat.completion",
+         "created": 1798053936,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "签收 30 天内可以退，但茶叶开封后不能退，只能换一次同价的茶，运费由我们承担。您上周签收的还在期限内，可以帮您安排换货，需要的话告诉我您想换哪款。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 416,
+          "completion_tokens": 52,
+          "total_tokens": 468,
+          "prompt_tokens_details": {
+           "cached_tokens": 256
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 160
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_g78hFiT4B7uBdyaViFSE9419",
+        "name": "read_skill",
+        "input": {
+         "id": "returns"
+        },
+        "output": "退换货规矩：签收 30 天内可退。茶叶开封后不退，但可以换一次同价的茶。运费由本店出。",
+        "startedAt": 544,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "skill",
+   "case": "invoice",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "循环",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 452,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。\n可读的技能：\nreturns（退换货）：顾客要退货或换货时用\ninvoice（开发票）：顾客要发票时用"
+          },
+          {
+           "role": "user",
+           "content": "上个月那单能补开发票吗？"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "read_skill",
+            "description": "读一份技能文件的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "069603e2-cb12-47b8-9eb9-d147adeb5e41",
+         "object": "chat.completion",
+         "created": 1798053936,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_SJRLNtXKzkSQMAluCUQ35661",
+              "type": "function",
+              "function": {
+               "name": "read_skill",
+               "arguments": "{\"id\": \"invoice\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 330,
+          "completion_tokens": 38,
+          "total_tokens": 368,
+          "prompt_tokens_details": {
+           "cached_tokens": 128
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 128,
+          "prompt_cache_miss_tokens": 202
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 452,
+        "receivedAt": 878,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。\n可读的技能：\nreturns（退换货）：顾客要退货或换货时用\ninvoice（开发票）：顾客要发票时用"
+          },
+          {
+           "role": "user",
+           "content": "上个月那单能补开发票吗？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_SJRLNtXKzkSQMAluCUQ35661",
+             "type": "function",
+             "function": {
+              "name": "read_skill",
+              "arguments": "{\"id\": \"invoice\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_SJRLNtXKzkSQMAluCUQ35661",
+           "content": "开发票规矩：只开电子发票，下单后 90 天内申请。需要顾客给抬头和税号，发到邮箱。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "read_skill",
+            "description": "读一份技能文件的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "43d80862-81d5-4fee-badd-12fed29f499e",
+         "object": "chat.completion",
+         "created": 1798053937,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "可以，只要下单后 90 天内就能申请。麻烦您提供发票抬头和税号，我们开电子发票发到您邮箱。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 408,
+          "completion_tokens": 30,
+          "total_tokens": 438,
+          "prompt_tokens_details": {
+           "cached_tokens": 256
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 152
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_SJRLNtXKzkSQMAluCUQ35661",
+        "name": "read_skill",
+        "input": {
+         "id": "invoice"
+        },
+        "output": "开发票规矩：只开电子发票，下单后 90 天内申请。需要顾客给抬头和税号，发到邮箱。",
+        "startedAt": 452,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "skill",
+   "case": "hello",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "循环",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 277,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。\n可读的技能：\nreturns（退换货）：顾客要退货或换货时用\ninvoice（开发票）：顾客要发票时用"
+          },
+          {
+           "role": "user",
+           "content": "在吗？"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "read_skill",
+            "description": "读一份技能文件的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "46533bc9-5f19-4158-8b9e-90775363e9ad",
+         "object": "chat.completion",
+         "created": 1798053937,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "在的，请问有什么可以帮您？"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 323,
+          "completion_tokens": 9,
+          "total_tokens": 332,
+          "prompt_tokens_details": {
+           "cached_tokens": 128
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 128,
+          "prompt_cache_miss_tokens": 195
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "stale",
+   "case": "opened",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "循环",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 268,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。\n可读的技能：\nreturns（退换货）：顾客要退货或换货时用\ninvoice（开发票）：顾客要发票时用"
+          },
+          {
+           "role": "user",
+           "content": "我上周收到的茶开封尝了，不喜欢，能退吗？"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "read_skill",
+            "description": "读一份技能文件的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "c8f3b7eb-a229-479d-b895-90bdc3730692",
+         "object": "chat.completion",
+         "created": 1798053938,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_nFlW5Q4Fz8VuVjiOo2Pv7268",
+              "type": "function",
+              "function": {
+               "name": "read_skill",
+               "arguments": "{\"id\": \"returns\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 334,
+          "completion_tokens": 38,
+          "total_tokens": 372,
+          "prompt_tokens_details": {
+           "cached_tokens": 128
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 128,
+          "prompt_cache_miss_tokens": 206
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 268,
+        "receivedAt": 683,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。\n可读的技能：\nreturns（退换货）：顾客要退货或换货时用\ninvoice（开发票）：顾客要发票时用"
+          },
+          {
+           "role": "user",
+           "content": "我上周收到的茶开封尝了，不喜欢，能退吗？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_nFlW5Q4Fz8VuVjiOo2Pv7268",
+             "type": "function",
+             "function": {
+              "name": "read_skill",
+              "arguments": "{\"id\": \"returns\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_nFlW5Q4Fz8VuVjiOo2Pv7268",
+           "content": "退换货规矩：签收 7 天内可退。开封的茶叶不退不换。运费由顾客出。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "read_skill",
+            "description": "读一份技能文件的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "f5835608-afad-4c0e-a561-0fecbf1ca968",
+         "object": "chat.completion",
+         "created": 1798053938,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "抱歉，按本店规矩，开封的茶叶是不退不换的，所以您这单没法退。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 409,
+          "completion_tokens": 23,
+          "total_tokens": 432,
+          "prompt_tokens_details": {
+           "cached_tokens": 256
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 153
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_nFlW5Q4Fz8VuVjiOo2Pv7268",
+        "name": "read_skill",
+        "input": {
+         "id": "returns"
+        },
+        "output": "退换货规矩：签收 7 天内可退。开封的茶叶不退不换。运费由顾客出。",
+        "startedAt": 268,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "stale",
+   "case": "invoice",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "循环",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 463,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。\n可读的技能：\nreturns（退换货）：顾客要退货或换货时用\ninvoice（开发票）：顾客要发票时用"
+          },
+          {
+           "role": "user",
+           "content": "上个月那单能补开发票吗？"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "read_skill",
+            "description": "读一份技能文件的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "04b4f82f-7144-4735-baa9-af1112dcea44",
+         "object": "chat.completion",
+         "created": 1798053938,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_VeIhRatMH63fkscMy3jy1311",
+              "type": "function",
+              "function": {
+               "name": "read_skill",
+               "arguments": "{\"id\": \"invoice\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 330,
+          "completion_tokens": 38,
+          "total_tokens": 368,
+          "prompt_tokens_details": {
+           "cached_tokens": 128
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 128,
+          "prompt_cache_miss_tokens": 202
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 463,
+        "receivedAt": 909,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。\n可读的技能：\nreturns（退换货）：顾客要退货或换货时用\ninvoice（开发票）：顾客要发票时用"
+          },
+          {
+           "role": "user",
+           "content": "上个月那单能补开发票吗？"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_VeIhRatMH63fkscMy3jy1311",
+             "type": "function",
+             "function": {
+              "name": "read_skill",
+              "arguments": "{\"id\": \"invoice\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_VeIhRatMH63fkscMy3jy1311",
+           "content": "开发票规矩：只开纸质发票，随包裹寄出，下单后不能补开。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "read_skill",
+            "description": "读一份技能文件的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "0cb2bb1b-91d3-4cc5-b615-aeaeed144030",
+         "object": "chat.completion",
+         "created": 1798053939,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "抱歉，本店只开纸质发票并随包裹寄出，下单后不能补开，所以上个月那单没法补开发票了。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 399,
+          "completion_tokens": 31,
+          "total_tokens": 430,
+          "prompt_tokens_details": {
+           "cached_tokens": 256
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 143
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_VeIhRatMH63fkscMy3jy1311",
+        "name": "read_skill",
+        "input": {
+         "id": "invoice"
+        },
+        "output": "开发票规矩：只开纸质发票，随包裹寄出，下单后不能补开。",
+        "startedAt": 463,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "stale",
+   "case": "hello",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "循环",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 219,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是一家茶叶网店的客服助手。回答一两句。涉及本店规矩时不要猜，没有依据就说要确认。\n可读的技能：\nreturns（退换货）：顾客要退货或换货时用\ninvoice（开发票）：顾客要发票时用"
+          },
+          {
+           "role": "user",
+           "content": "在吗？"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "read_skill",
+            "description": "读一份技能文件的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "b45c7a45-c5ca-4b02-80e5-f05a38158fd3",
+         "object": "chat.completion",
+         "created": 1798053939,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "在的，请问有什么可以帮您？"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 323,
+          "completion_tokens": 9,
+          "total_tokens": 332,
+          "prompt_tokens_details": {
+           "cached_tokens": 128
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 128,
+          "prompt_cache_miss_tokens": 195
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  }
+ ]
+}
