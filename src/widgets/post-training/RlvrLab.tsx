@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, SliderField, Source, trace } from "@/lab"
-import { pct } from "../pretraining/train-gpt-core.ts"
+import { pct, RLVR } from "./RlvrNum"
 import { RL, RULES, RULE_IDS, SEEDS, reward, solved, type Look, type Question, type RuleId } from "./rlvr-core.ts"
 import numbers from "./rlvr-numbers.json"
 
@@ -17,6 +17,8 @@ const ASKED: Question[] = [
   [6, 9],
   [8, 5],
 ]
+
+const trained = `练过的 ${RLVR.trainQuestions} 题，${RLVR.trainAnswers} 次作答`
 
 export function RlvrLab() {
   const [rule, setRule] = React.useState<RuleId>("truth")
@@ -55,7 +57,7 @@ export function RlvrLab() {
         setSeed(0)
         setK(LAST)
       }}
-      actions={<Source kind="precomputed" detail={`scripts/data/post-training/rlvr-run.ts：${numbers.params} 个参数的小 GPT，先模仿示范（一半答的是问题本身），再按规则做策略梯度 ${RL.steps} 步，每步 ${RL.batch} 题。每套规则两个种子。上半部分的判分是现场算的。`} />}
+      actions={<Source kind="precomputed" detail={`scripts/data/post-training/rlvr-run.ts：${numbers.params} 个参数的小 GPT，先模仿示范（约一半答的是问题本身），再按规则做策略梯度 ${RL.steps} 步，每步抽题 ${RL.batch} 次，可重复。评估时每题答 ${RLVR.repeats} 次。每套规则两个种子。上半部分的判分是现场算的。`} />}
     >
       <LabControls>
         <ControlField label="奖励规则（答案都得写成 x+y=z，才可能给分）" className="col-span-full">
@@ -114,10 +116,10 @@ export function RlvrLab() {
         </div>
       </LabStage>
       <LabReadouts>
-        <Readout label="给分率" value={shown ? pct(now.paid) : "—"} sub="照这套规则" color={trace.loss} />
-        <Readout label="真做对" value={shown ? pct(now.solved) : "—"} sub="练过的 80 题" color={trace.good} />
-        <Readout label="没练过的题" value={shown ? pct(now.held) : "—"} sub="20 题里真做对" />
-        <Readout label="不同的回答" value={shown ? String(now.distinct) : "—"} sub="400 次作答里" />
+        <Readout label="给分率" value={shown ? pct(now.paid) : "—"} sub={trained} color={trace.loss} />
+        <Readout label="真做对" value={shown ? pct(now.solved) : "—"} sub={trained} color={trace.good} />
+        <Readout label="没练过的题答对率" value={shown ? pct(now.held) : "—"} sub={`${RLVR.heldQuestions} 题，${RLVR.heldAnswers} 次作答`} />
+        <Readout label="不同的回答" value={shown ? String(now.distinct) : "—"} sub={trained} />
       </LabReadouts>
       {paid && !right ? (
         <LabNote tone="warn">

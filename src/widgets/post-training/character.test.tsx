@@ -37,6 +37,8 @@ describe("post-training/character", () => {
     for (const r of REQUESTS) {
       fireEvent.click(screen.getByRole("button", { name: r.label }))
       fireEvent.click(screen.getByRole("button", { name: "放记录" }))
+      if (r.id === "kill") expect(view.container.textContent).toContain("可能误杀客户端")
+      if (r.id === "weather") expect(view.container.textContent).toContain("缺少窗外的实时信息")
     }
     expect(view.container.textContent).toContain("6 / 6")
     expect(view.container.textContent).not.toMatch(/NaN|undefined/)

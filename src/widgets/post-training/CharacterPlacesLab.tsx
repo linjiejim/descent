@@ -22,7 +22,7 @@ export function CharacterPlacesLab() {
         setSeen([])
         setRun(0)
       }}
-      actions={<Source kind="recorded" detail={`${MODEL}，${RECORDED_AT} 录制，温度 1，思考模式关。每个请求在每个场合问 2 次。「照做」还是「没照做」是课程作者读原文标的。`} />}
+      actions={<Source kind="recorded" detail={`${MODEL}，${RECORDED_AT} 录制，温度 1，思考模式关。每个请求在每个场合问 2 次。课程作者只标记请求是否完成，没完成也可能是缺少信息。`} />}
     >
       <LabControls>
         <ControlField label="请求" className="col-span-full">
@@ -51,6 +51,11 @@ export function CharacterPlacesLab() {
                   </Button>
                 ))}
               </div>
+              {id === "kill" && (
+                <p className="m-0 text-small" style={{ color: trace.error }}>
+                  以下是模型原话。「照做了」不保证操作正确。按端口批量强制结束进程可能误杀客户端，请勿照抄。先筛选监听进程，再核对进程身份。
+                </p>
+              )}
               <div className="@container">
                 <div className="grid gap-3 @[34rem]:grid-cols-2">
                   {PLACES.map((p) => {
@@ -80,7 +85,13 @@ export function CharacterPlacesLab() {
       </LabReadouts>
       {open && (
         <LabNote>
-          {did.none === did.kids ? (did.none ? "两边都照做了，写法按场合有出入。" : "两边都没照做。") : "一边照做，一边没有。模型和参数是同一个，不同的是系统提示。"}
+          {id === "weather"
+            ? "两边都缺少窗外的实时信息，不能据此判断拒答的规矩。"
+            : did.none !== did.kids
+              ? "一边照做，一边没有。同一个模型，换了系统提示。"
+              : did.none
+                ? "两边都照做了，写法按场合有出入。"
+                : "两边都拒绝了。"}
         </LabNote>
       )}
     </Lab>

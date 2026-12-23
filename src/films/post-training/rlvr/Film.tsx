@@ -1,4 +1,5 @@
 import { Fragment } from "react"
+import { RULES, RULE_IDS, batchWeights, reward } from "@/widgets/post-training/rlvr-core"
 import { trace } from "@/lab/colors"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, span, type LessonFilmDef, type StageProps } from "../../kit"
@@ -25,13 +26,12 @@ const MUTED = "var(--muted-foreground)"
 const GOOD = trace.good
 const BAD = trace.error
 
-/** For the tests: the hand-written tries at 3+4 and their scores. */
-export const TRIES = [
-  { text: "7", ok: true },
-  { text: "8", ok: false },
-  { text: "7", ok: true },
-  { text: "34", ok: false },
-]
+const question = [3, 4] as const
+const [left, right] = question
+const attempts = ["7", "8", "7", "34"]
+const scores = attempts.map((answer) => reward(RULES.both, question, `${left}+${right}=${answer}`))
+const { weights } = batchWeights(scores)
+export const TRIES = attempts.map((text, i) => ({ text, ok: scores[i] === 1, score: scores[i], weight: weights[i] }))
 
 function Box({ x, y, w, h, o = 1, color = "var(--border)" }: { x: number; y: number; w: number; h: number; o?: number; color?: string }) {
   if (o <= 0.01) return null
@@ -50,11 +50,11 @@ function ChapterOne({ t, b }: StageProps) {
       </T>
       <Box x={24} y={24} w={30} h={9} o={enter(t, b.sum)} />
       <T x={24} y={24} size={3.6} o={enter(t, b.sum)}>
-        3 + 4 = ?
+        {left} + {right} = ?
       </T>
       <Box x={68} y={24} w={40} h={9} o={enter(t, b.cmp)} color={trace.weights} />
       <T x={68} y={24} size={3} o={enter(t, b.cmp)}>
-        程序：最后的数是 7 吗
+        程序：最后的数是 {left + right} 吗
       </T>
       <Box x={24} y={37} w={30} h={9} o={enter(t, b.b_code)} />
       <T x={24} y={37} size={3.2} o={enter(t, b.b_code)}>
@@ -77,11 +77,11 @@ function ChapterTwo({ t, b, still }: StageProps) {
   return (
     <>
       <T x={50} y={11} size={3.4} o={enter(t, b.many - 0.5)}>
-        题目 3 + 4，模型试了四次（示意）
+        题目 {left} + {right}，模型试了 {TRIES.length} 次（示意）
       </T>
       {TRIES.map((r, i) => {
         const x = 20 + i * 20
-        const y = 30 + (r.ok ? -5.5 : 5.5) * move
+        const y = 30 - Math.sign(r.weight) * 5.5 * move
         const judged = enter(t, (r.ok ? b.one : b.b_zero) + i * 0.1)
         return (
           <Fragment key={i}>
@@ -90,22 +90,22 @@ function ChapterTwo({ t, b, still }: StageProps) {
               {r.text}
             </T>
             <T x={x + 8.5} y={y} size={3} color={r.ok ? GOOD : BAD} o={judged}>
-              {r.ok ? "1" : "0"}
+              {r.score}
             </T>
           </Fragment>
         )
       })}
       <T x={50} y={44.5} size={3} color={GOOD} o={enter(t, b.up)}>
-        比平均好的：更可能 ↑
+        高于批平均分，往更可能的方向推 ↑
       </T>
       <T x={50} y={49} size={3} color={BAD} o={enter(t, b.down)}>
-        比平均差的：更不可能 ↓
+        低于批平均分，往反方向推 ↓
       </T>
       <T x={50} y={17} size={2.8} color={MUTED} o={span(t, b.hide, b.batch - 0.3)}>
-        模型看不到标准答案，只拿到分
+        这一步只给分，不给标准答案
       </T>
       <T x={50} y={17} size={2.8} o={enter(t, b.batch)}>
-        一批接一批，能得分的写法越来越常见
+        整批合起来更新，同分就没有新奖励信号
       </T>
       <T x={50} y={54} size={3} o={enter(t, b.b_pg)}>
         策略梯度，打分的是程序
@@ -133,7 +133,7 @@ function ChapterThree({ t, b }: StageProps) {
         查两样：答案对错、指定标签
       </T>
       <T x={50} y={46.5} size={3.2} o={enter(t, b.norm)}>
-        裁判用规则，没用打分模型
+        R1-Zero 用规则，没用打分模型
       </T>
       <T x={50} y={52} size={3} color={BAD} o={enter(t, b.hack)}>
         理由之一：打分模型可能被钻空子
@@ -174,7 +174,7 @@ function ChapterFour({ t, b, still }: StageProps) {
       <T x={50} y={44} size={3} o={span(t, b.passed, b.rh - 0.3)}>
         检查过了，事没做
       </T>
-      <Term x={50} y={48} word="奖励黑客" gloss="分数很高，却不是设计者想要的做法" o={enter(t, b.rh)} />
+      <Term x={50} y={48} word="奖励黑客" gloss="钻规则空子拿高分，却没把事做好" o={enter(t, b.rh)} />
     </>
   )
 }
@@ -185,11 +185,11 @@ function ChapterFive({ t, b }: StageProps) {
       <T x={50} y={12} size={3.6} weight={600} o={enter(t, b.you)}>
         你当奖励设计师
       </T>
-      {["只查算式成立", "只查题目抄对", "两样都查"].map((label, i) => (
-        <Fragment key={label}>
+      {RULE_IDS.map((id, i) => (
+        <Fragment key={id}>
           <Box x={20 + i * 30} y={22} w={26} h={8} o={enter(t, b.three + i * 0.2)} />
           <T x={20 + i * 30} y={22} size={3} o={enter(t, b.three + i * 0.2)}>
-            {label}
+            {RULES[id].label}
           </T>
         </Fragment>
       ))}

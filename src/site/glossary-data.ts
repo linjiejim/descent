@@ -514,7 +514,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end post-training/rlvr ----
   // ---- 4.4 后训练（post-training）· reasoning ----
   { term: "思维链", en: "Chain of thought", text: "模型在给出答案前写出的一段中间步骤。它是生成出来的文字，不等于内部计算的记录。", lesson: "post-training/reasoning" },
-  { term: "推理模型", en: "Reasoning model", text: "训练成先写一大段过程、再给答案的语言模型。用更多的回答时计算换准确。", lesson: "post-training/reasoning" },
+  { term: "推理模型", en: "Reasoning model", text: "经过专门训练、能在作答时投入更多计算的语言模型。常先生成中间步骤，过程可长可短，也未必全部展示。", lesson: "post-training/reasoning" },
   // ---- end post-training/reasoning ----
   // ---- 4.4 后训练（post-training）· character ----
   { term: "系统提示", en: "System prompt", text: "部署时拼在对话最前面的一段文字，用来交代身份、风格和范围。它是输入的一部分，不改模型的参数。", lesson: "post-training/character" },

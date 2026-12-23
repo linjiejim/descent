@@ -28,6 +28,7 @@ export const perRound = (variant: "direct" | "steps") => [0, 1, 2, 3].map((k) =>
 
 export const COUNTS = {
   problems: String(PROBLEMS.length),
+  rounds: String(new Set(pick("direct").map((t) => t.trial)).size),
   direct: String(right(pick("direct"))),
   directTotal: String(pick("direct").length),
   directRound: range(perRound("direct")),

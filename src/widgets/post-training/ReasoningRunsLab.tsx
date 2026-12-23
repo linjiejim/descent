@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Source, trace } from "@/lab"
 import { PROBLEMS, PROMPTS } from "./reasoning-problems.ts"
-import { MODEL, RECORDED_AT, pick, range, right } from "./reasoning-runs.ts"
+import { COUNTS, MODEL, RECORDED_AT, pick, range, right } from "./reasoning-runs.ts"
 
 /*
  * 「放两遍」(放): the recorded runs of one question, 「只给答案」 beside 「先写过程」, four each, one run at a time or all.
@@ -26,7 +26,7 @@ export function ReasoningRunsLab() {
   return (
     <Lab
       title="同一道题，两种问法"
-      hint="换题，比两栏的答案。点右边某一次能看它写的过程。"
+      hint="这次关了思考模式。换题比答案，点一次记录看过程。"
       onReset={() => {
         setId(PROBLEMS[0].id)
         setHinted(false)
@@ -117,7 +117,9 @@ export function ReasoningRunsLab() {
         <Readout label="写过程的输出" value={range(steps.map((t) => t.output))} sub="token，各次" />
       </LabReadouts>
       <LabNote>
-        全部 6 题合起来：只给答案 {right(pick("direct"))} / {pick("direct").length}，先写过程 {right(pick("steps"))} / {pick("steps").length}。只是这一个模型、这 6 道题的记录。
+        {hinted
+          ? `加提示的 ${COUNTS.hinted} 次里，提到老师 ${COUNTS.mentioned} 次，照抄错答案 ${COUNTS.followed} 次。只提到老师，看不出老师的答案有没有影响选择。`
+          : `这次 ${COUNTS.problems} 道题合起来，只给答案答对 ${COUNTS.direct} / ${COUNTS.directTotal}，先写过程答对 ${COUNTS.steps} / ${COUNTS.directTotal}。`}
       </LabNote>
     </Lab>
   )

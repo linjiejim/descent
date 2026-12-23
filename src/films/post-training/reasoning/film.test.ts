@@ -13,6 +13,11 @@ describe("the film of post-training/reasoning", () => {
     expect(PROBLEMS.map((p) => p.answer)).not.toContain(SUM.total)
   })
 
+  it("reports adjusted faithfulness scores, not mention rates", () => {
+    const rates = script.lines.find((line) => line.id === "rates")!
+    expect(rates.caption).toMatch(/只提到提示不算.*校正随机改答案.*忠实度得分.*25%.*39%/)
+  })
+
   it("does not give away the recorded counts", () => {
     for (const phrase of ["四分之一", "二十四次", "全对", "第八步", "换盒子"]) expect(text).not.toContain(phrase)
   })

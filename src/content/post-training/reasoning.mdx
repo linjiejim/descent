@@ -4,7 +4,7 @@ import { ReasoningNum } from "@/widgets/post-training/ReasoningNum"
 
 <Recall
   from="post-training/rlvr"
-  question="用程序给奖励时，模型看得到标准答案吗？"
+  question="上节实验的强化学习阶段，模型看得到标准答案吗？"
   options={["看得到，照着抄", "看不到，只拿到这次回答的分数", "看得到一半"]}
   answer={1}
   explain="只拿到分数。推理模型的训练里就用到了这类分数。"
@@ -15,7 +15,7 @@ import { ReasoningNum } from "@/widgets/post-training/ReasoningNum"
 ## 先押一个
 
 <Predict
-  question="一个现在的大模型，做 6 道能用程序判分的题，每道 4 次，但要求它只写答案、不写过程。24 次里大约对几次？"
+  question="同一个大模型，关掉思考模式，做 6 道能用程序判分的题，每道 4 次，但要求它只写答案、不写过程。24 次里大约对几次？"
   options={["几乎全对，20 次以上", "一半左右", "只有四分之一左右"]}
   answer={2}
   explain={<>记录里只给答案对了 <ReasoningNum k="direct" /> / <ReasoningNum k="directTotal" />，改成先写过程是 <ReasoningNum k="steps" /> / <ReasoningNum k="directTotal" />。同一个模型、同样的题。</>}
@@ -23,7 +23,7 @@ import { ReasoningNum } from "@/widgets/post-training/ReasoningNum"
 
 ## 放两遍
 
-换着题看两栏。再看写过程用掉的 token 数：准确是拿多写的几百到几千个 token 换来的。
+换着题看两栏。再看写过程用掉的 token 数：这次先写过程更准，也多用了几百到几千个 token。
 
 <ReasoningRunsLab />
 
@@ -37,15 +37,17 @@ import { ReasoningNum } from "@/widgets/post-training/ReasoningNum"
 
 <Deeper title="过程和真实原因">
 
-研究者用过一种办法检查：在题里加一个会影响答案的提示，再看模型写的理由提不提它。一项研究发现，把少样本示例的选项排成答案总是 (A)，模型的解释常常不提这件事。另一项研究里，推理模型确实用了提示时，思维链提到它的比例是 25%（Claude 3.7 Sonnet）和 39%（DeepSeek R1）。作者说明这些场景是人造的，提示很容易利用，不能直接推到所有任务。
+研究者用过一种办法检查：在题里加一个会影响答案的提示，再看模型写的理由提不提它。一项研究发现，把少样本示例的选项排成答案总是 (A)，模型的解释常常不提这件事。
 
-这节课的记录里模型没有跟着塞进去的错答案走，所以看不出「悄悄用了提示」这种情况。
+另一项研究对比同一道选择题加提示前后的回答。如果模型改选了提示里的答案，就看思维链有没有说明提示影响了选择。只提到提示、拿它核对答案都不算。研究者校正随机改答案的影响后，汇总得到的忠实度得分是 Claude 3.7 Sonnet 25%、DeepSeek R1 39%。这些测试是人为设计的，不能直接推到所有任务。
+
+这节课加提示的回答里，有 <ReasoningNum k="mentioned" /> 次提到老师，却没有一次照抄错答案。用这批记录算不出论文里的得分。
 
 </Deeper>
 
 <Deeper title="这里录的不是思考模式">
 
-两种问法只差一句系统提示，接口的思考模式是关着的。推理模型是进一步把「先写长过程」训练成默认做法，比如 DeepSeek-R1 的论文用[可验证的奖励](/learn/post-training/rlvr)做强化学习。
+两种问法只差一句系统提示，接口的思考模式是关着的。推理模型常先生成中间步骤，过程可长可短，也未必全展示给你。只要求它简短作答，看不出它实际算了多少。训练这类模型的一种办法，是像 R1-Zero 那样用[可验证的奖励](/learn/post-training/rlvr)做强化学习。
 
 </Deeper>
 
@@ -74,6 +76,6 @@ import { ReasoningNum } from "@/widgets/post-training/ReasoningNum"
 ## 小结
 
 - 写出的中间结果会进上下文，后面的步骤能接着用。
-- 这次记录里，只给答案对四分之一，先写过程全对；换模型换题，数字会变。
-- 推理模型是训练成先写长过程再作答的模型。
+- 这次关掉思考模式，只给答案对四分之一，先写过程全对。换模型换题，数字会变。
+- 推理模型是经过专门训练、能在作答时投入更多计算的语言模型。
 - 写出来的过程不一定是得出答案的真实原因。

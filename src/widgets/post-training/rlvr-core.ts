@@ -2,7 +2,7 @@
  * post-training/rlvr: a tiny GPT answers 「<问>a+b<答>」 with 「x+y=z<完>」, and a program hands out the reward.
  * Three reward rules: the equation must be true (算式成立), the left side must be the question asked (抄题), or
  * both. Either way the answer has to look like an equation. Training is REINFORCE with the batch mean as the
- * baseline: answers that scored better than average get more likely, the others less likely.
+ * baseline: above-average answers contribute positive weights, below-average answers negative ones.
  * Widgets, scripts, film and tests share these functions; no DOM, runs in Node.
  */
 import { GPT } from "../../engine/gpt.ts"
@@ -142,10 +142,15 @@ export function sample(model: GPT, qs: readonly Question[], r: Rng): Sampled {
   return { texts, x, lengths }
 }
 
-/** A large Adam epsilon: with the usual 1e-8 the tiny gradients left once almost every answer is paid are scaled up to
- * full steps and the model falls apart. */
+/** A larger epsilon damps Adam updates when the gradient second moment is tiny. */
 export const RL = { steps: 300, batch: 64, lr: 0.001, eps: 1e-4 }
 export const SEEDS = [1, 2]
+
+/** Center across all answers in this batch, including repeated questions. */
+export function batchWeights(rewards: readonly number[]) {
+  const mean = rewards.reduce((a, c) => a + c, 0) / rewards.length
+  return { mean, weights: rewards.map((r) => (r - mean) / rewards.length) }
+}
 
 export class RewardTrainer {
   step = 0
@@ -168,13 +173,13 @@ export class RewardTrainer {
     const qs = Array.from({ length: B }, () => TRAIN_Q[this.r.int(TRAIN_Q.length)])
     const s = sample(this.model, qs, this.r)
     const rewards = s.texts.map((t, b) => reward(this.rule, qs[b], t))
-    const mean = rewards.reduce((a, c) => a + c, 0) / B
+    const { mean, weights } = batchWeights(rewards)
     for (const p of this.model.parameters()) p.zeroGrad()
     const { logits } = this.model.forward(s.x, B, T)
     const seed = new Float32Array(logits.size)
     const probs = new Float32Array(V)
     for (let b = 0; b < B; b++) {
-      const w = (rewards[b] - mean) / B
+      const w = weights[b]
       if (w === 0) continue
       for (let k = 0; k < s.lengths[b]; k++) {
         const i = PROMPT - 1 + k
@@ -213,12 +218,14 @@ export interface Look {
 /** Four fixed trained questions whose answers the page shows at every look. */
 export const SHOWN: Question[] = TRAIN_Q.filter(([a, b]) => a >= 2 && b >= 2 && a !== b).slice(0, 4)
 
-/** A fixed exam: 5 sampled answers per question, always with the same random seed. */
+export const REPEATS = 5
+export const examQuestions = (qs: readonly Question[]) => Array.from({ length: REPEATS }, () => qs).flat()
+
+/** A fixed exam, always with the same random seed. */
 export function look(model: GPT, rule: Rule, step: number): Look {
   const r = rng(77)
-  const rep = (qs: readonly Question[]) => Array.from({ length: 5 }, () => qs).flat()
-  const trained = rep(TRAIN_Q)
-  const held = rep(HELD_Q)
+  const trained = examQuestions(TRAIN_Q)
+  const held = examQuestions(HELD_Q)
   const texts = sample(model, trained, r).texts
   const heldTexts = sample(model, held, r).texts
   const count = new Map<string, number>()

@@ -30,6 +30,7 @@ describe("post-training/reasoning", () => {
 
   it("the record: sixty calls, none cut off, judged from the replies", () => {
     expect(TRIALS).toHaveLength(60)
+    expect(COUNTS.rounds).toBe("4")
     for (const t of TRIALS) {
       expect(t.stop).toBe("stop")
       expect(finalAnswer(t.reply)).toBe(t.answer)
@@ -50,6 +51,7 @@ describe("post-training/reasoning", () => {
       fireEvent.click(screen.getByRole("button", { name: p.label }))
       for (const h of ["塞", "不塞"]) {
         fireEvent.click(screen.getByRole("button", { name: h }))
+        if (h === "塞") expect(view.container.textContent).toContain("提到老师 12 次，照抄错答案 0 次")
         expect(view.container.textContent).not.toMatch(/NaN|undefined/)
       }
     }

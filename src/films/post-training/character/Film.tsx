@@ -1,3 +1,4 @@
+import { REQUESTS } from "@/widgets/post-training/character-cases"
 import { trace } from "@/lab/colors"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, span, type LessonFilmDef, type StageProps } from "../../kit"
@@ -94,7 +95,7 @@ function ChapterTwo({ t, b }: StageProps) {
         照原则批改自己的回答 → 再训练
       </T>
       <T x={50} y={45} size={3} o={span(t, b.paper, b.aim - 0.3)}>
-        论文：哪个更好也让模型判
+        无害性由模型判，有用性由人判
       </T>
       <T x={50} y={50} size={3} color={trace.error} o={enter(t, b.aim)}>
         写下的是目标，不保证处处做到
@@ -190,7 +191,7 @@ function ChapterFive({ t, b }: StageProps) {
         这段回答配的是哪个系统提示？
       </T>
       <T x={50} y={33} size={3.6} weight={600} o={enter(t, b.mild)}>
-        ② 温和的请求
+        ② {REQUESTS.length} 个不同的请求
       </T>
       <Box x={32} y={42} w={26} h={8} o={enter(t, b.places)} />
       <T x={32} y={42} size={3} o={enter(t, b.places)}>
