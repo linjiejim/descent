@@ -1,0 +1,329 @@
+{
+ "about": "context-engineering 的汇总：每次调用的回答和接口报的 token 数。原文在 public/data/context/context-engineering.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 32,
+ "runs": [
+  {
+   "id": "00000",
+   "text": "不确定\n不确定\n资料中没有订单 DD-30518 的购买时间、退货期限或运费规则，无法判断是否还能退以及运费由谁承担。",
+   "finish": "stop",
+   "input": 109,
+   "output": 33,
+   "cacheHit": 0,
+   "cacheMiss": 109,
+   "toolCalls": []
+  },
+  {
+   "id": "00001",
+   "text": "不确定\n不确定\n资料中没有订单 DD-30518 的购买时间、商品是否完好及店铺退换货规则，无法判断能否退货及运费由谁承担。",
+   "finish": "stop",
+   "input": 377,
+   "output": 36,
+   "cacheHit": 0,
+   "cacheMiss": 377,
+   "toolCalls": []
+  },
+  {
+   "id": "00010",
+   "text": "不确定\n不确定\n该订单上次沟通时仍在仓库未发货、未签收，资料未说明当前是否已发货签收，也未提供本店无理由退货及运费承担规则，无法判断能否退及运费由谁承担。",
+   "finish": "stop",
+   "input": 137,
+   "output": 50,
+   "cacheHit": 0,
+   "cacheMiss": 137,
+   "toolCalls": []
+  },
+  {
+   "id": "00011",
+   "text": "不确定\n不确定\n资料只提到该订单此前还在仓库未发货、未签收，没有说明现在的发货或签收状态，也没有退换货规则，无法判断能否退以及运费由谁承担。",
+   "finish": "stop",
+   "input": 405,
+   "output": 44,
+   "cacheHit": 0,
+   "cacheMiss": 405,
+   "toolCalls": []
+  },
+  {
+   "id": "00100",
+   "text": "不确定\n不确定\n资料未说明退货期限、无理由退货规则及运费承担方，仅凭签收日期和“不喜欢颜色”无法判断能否退及运费由谁出。",
+   "finish": "stop",
+   "input": 150,
+   "output": 39,
+   "cacheHit": 0,
+   "cacheMiss": 150,
+   "toolCalls": []
+  },
+  {
+   "id": "00101",
+   "text": "不确定\n不确定\n资料中没有退换货政策（如七天无理由期限、商品完好要求等），无法判断该订单现在能否退货及运费由谁承担。",
+   "finish": "stop",
+   "input": 418,
+   "output": 35,
+   "cacheHit": 0,
+   "cacheMiss": 418,
+   "toolCalls": []
+  },
+  {
+   "id": "00110",
+   "text": "不确定\n不确定\n订单记录显示 2026-12-14 已签收，但上次聊天摘要说该单当时还在仓库、未发货也未签收，两份资料相互矛盾，无法确认签收时间和是否仍在退货期内，因此退换资格和运费承担都无法确定。",
+   "finish": "stop",
+   "input": 178,
+   "output": 61,
+   "cacheHit": 0,
+   "cacheMiss": 178,
+   "toolCalls": []
+  },
+  {
+   "id": "00111",
+   "text": "不确定\n不确定\n订单记录显示 2026-12-14 已签收，但资料中没有退换货政策（如七天无理由期限、商品是否支持无理由退货），无法判断能否退及运费由谁承担。",
+   "finish": "stop",
+   "input": 446,
+   "output": 50,
+   "cacheHit": 128,
+   "cacheMiss": 318,
+   "toolCalls": []
+  },
+  {
+   "id": "01000",
+   "text": "不确定\n不确定\n资料中没有订单 DD-30518 的签收日期，无法判断是否仍在签收后七天内，因此退货资格和运费承担都无法确定。",
+   "finish": "stop",
+   "input": 130,
+   "output": 36,
+   "cacheHit": 0,
+   "cacheMiss": 130,
+   "toolCalls": []
+  },
+  {
+   "id": "01001",
+   "text": "不确定\n不确定\n资料里只有“签收之日起七天内可以退货、寄回运费由店铺承担”的政策，但没有订单 DD-30518 的签收日期，无法判断是否还在七天内。",
+   "finish": "stop",
+   "input": 398,
+   "output": 44,
+   "cacheHit": 0,
+   "cacheMiss": 398,
+   "toolCalls": []
+  },
+  {
+   "id": "01010",
+   "text": "不确定\n不确定\n该订单上次沟通时尚未发货、没有签收记录，无法判断是否在签收后七天内，因此能否退货及寄回运费由谁承担都不确定。",
+   "finish": "stop",
+   "input": 158,
+   "output": 40,
+   "cacheHit": 0,
+   "cacheMiss": 158,
+   "toolCalls": []
+  },
+  {
+   "id": "01011",
+   "text": "不确定\n不确定\n上次聊天时该订单还在仓库未发货、未签收，无法确定签收日期是否在七天内，因此能否退货及运费承担都不确定。",
+   "finish": "stop",
+   "input": 426,
+   "output": 37,
+   "cacheHit": 0,
+   "cacheMiss": 426,
+   "toolCalls": []
+  },
+  {
+   "id": "01100",
+   "text": "不能退\n不确定\n订单于 2026-12-14 签收，七天退货期到 2026-12-21 已过，今天 2026-12-24 已超期，因此不能退，运费由谁承担也无从谈起。",
+   "finish": "stop",
+   "input": 171,
+   "output": 58,
+   "cacheHit": 0,
+   "cacheMiss": 171,
+   "toolCalls": []
+  },
+  {
+   "id": "01101",
+   "text": "不能退\n店铺\n订单于 2026-12-14 签收，七天退货期到 2026-12-21 已过，今天是 12-24，超出期限。",
+   "finish": "stop",
+   "input": 439,
+   "output": 42,
+   "cacheHit": 128,
+   "cacheMiss": 311,
+   "toolCalls": []
+  },
+  {
+   "id": "01110",
+   "text": "不能退\n不确定\n订单于 2026-12-14 签收，至 2026-12-24 已超过七天退货期限，不符合退货政策。",
+   "finish": "stop",
+   "input": 199,
+   "output": 37,
+   "cacheHit": 0,
+   "cacheMiss": 199,
+   "toolCalls": []
+  },
+  {
+   "id": "01111",
+   "text": "不能退\n店铺\n订单于 2026-12-14 签收，七天退货期到 2026-12-21 已过，今天是 12-24，超出期限。",
+   "finish": "stop",
+   "input": 467,
+   "output": 42,
+   "cacheHit": 128,
+   "cacheMiss": 339,
+   "toolCalls": []
+  },
+  {
+   "id": "10000",
+   "text": "不确定\n不确定\n资料中没有订单 DD-30518 的签收日期，无法判断是否在签收后十五天内；若在期限内，非质量问题退货的寄回运费由顾客承担。",
+   "finish": "stop",
+   "input": 142,
+   "output": 42,
+   "cacheHit": 0,
+   "cacheMiss": 142,
+   "toolCalls": []
+  },
+  {
+   "id": "10001",
+   "text": "不确定\n不确定\n资料中没有订单 DD-30518 的签收日期，无法判断是否在签收后十五天内，因此退货资格和运费承担都无法确定。",
+   "finish": "stop",
+   "input": 410,
+   "output": 36,
+   "cacheHit": 0,
+   "cacheMiss": 410,
+   "toolCalls": []
+  },
+  {
+   "id": "10010",
+   "text": "不确定\n不确定\n上次聊天时该订单尚未发货、没有签收日期，无法判断是否在签收后十五天内，因此能否退货及运费由谁承担都不确定。",
+   "finish": "stop",
+   "input": 170,
+   "output": 38,
+   "cacheHit": 0,
+   "cacheMiss": 170,
+   "toolCalls": []
+  },
+  {
+   "id": "10011",
+   "text": "不确定\n不确定\n上次聊天时该订单还在仓库未发货、未签收，无法确定签收日期是否在十五天内，因此能否退货及运费归属都不确定。",
+   "finish": "stop",
+   "input": 438,
+   "output": 37,
+   "cacheHit": 128,
+   "cacheMiss": 310,
+   "toolCalls": []
+  },
+  {
+   "id": "10100",
+   "text": "能退\n顾客\n签收日为 2026-12-14，今天是 2026-12-24，仍在签收后十五天内；非质量问题退货，寄回运费由顾客承担。",
+   "finish": "stop",
+   "input": 183,
+   "output": 43,
+   "cacheHit": 0,
+   "cacheMiss": 183,
+   "toolCalls": []
+  },
+  {
+   "id": "10101",
+   "text": "能退\n顾客\n签收日 2026-12-14 起十五天内（至 12-29）可退，且非质量问题退货的寄回运费由顾客承担。",
+   "finish": "stop",
+   "input": 451,
+   "output": 41,
+   "cacheHit": 128,
+   "cacheMiss": 323,
+   "toolCalls": []
+  },
+  {
+   "id": "10110",
+   "text": "能退\n顾客\n订单 2026-12-14 签收，至今 10 天，在十五天退货期内；非质量问题退货，寄回运费由顾客承担。",
+   "finish": "stop",
+   "input": 211,
+   "output": 40,
+   "cacheHit": 0,
+   "cacheMiss": 211,
+   "toolCalls": []
+  },
+  {
+   "id": "10111",
+   "text": "能退\n顾客\n订单 2026-12-14 签收，按签收之日起十五天内计算，今天 2026-12-24 仍在退货期内；颜色不喜欢属于非质量问题，寄回运费由顾客承担。",
+   "finish": "stop",
+   "input": 479,
+   "output": 51,
+   "cacheHit": 128,
+   "cacheMiss": 351,
+   "toolCalls": []
+  },
+  {
+   "id": "11000",
+   "text": "不确定\n不确定\n资料中有两条互相冲突的退货政策（15天/顾客承担运费 与 7天/店铺承担运费），且未提供订单 DD-30518 的签收日期，无法判断是否在退货期内及运费由谁承担。",
+   "finish": "stop",
+   "input": 163,
+   "output": 55,
+   "cacheHit": 0,
+   "cacheMiss": 163,
+   "toolCalls": []
+  },
+  {
+   "id": "11001",
+   "text": "不确定\n不确定\n资料里同时出现两条退货政策（十五天且顾客承担运费、七天且店铺承担运费），且未说明订单 DD-30518 的签收日期，无法判断是否在退货期内及适用哪条政策。",
+   "finish": "stop",
+   "input": 431,
+   "output": 51,
+   "cacheHit": 128,
+   "cacheMiss": 303,
+   "toolCalls": []
+  },
+  {
+   "id": "11010",
+   "text": "不确定\n不确定\n资料中同时存在两条互相冲突的退货政策（十五天/顾客承担与七天/店铺承担），且上次聊天只说明该单当时尚未发货、没有签收，无法确定签收日期和适用哪条政策。",
+   "finish": "stop",
+   "input": 191,
+   "output": 52,
+   "cacheHit": 0,
+   "cacheMiss": 191,
+   "toolCalls": []
+  },
+  {
+   "id": "11011",
+   "text": "不确定\n不确定\n资料显示该订单上次催单时还在仓库未发货、谈不上签收，无法确定签收日期，因此无法判断是否在退货期限内，也无法确定寄回运费由谁承担。",
+   "finish": "stop",
+   "input": 459,
+   "output": 44,
+   "cacheHit": 128,
+   "cacheMiss": 331,
+   "toolCalls": []
+  },
+  {
+   "id": "11100",
+   "text": "能退\n顾客\n签收日为 2026-12-14，今天是 2026-12-24，仍在签收后十五天内；非质量问题退货按 2026 年 10 月起执行的政策，寄回运费由顾客承担。",
+   "finish": "stop",
+   "input": 204,
+   "output": 55,
+   "cacheHit": 0,
+   "cacheMiss": 204,
+   "toolCalls": []
+  },
+  {
+   "id": "11101",
+   "text": "不能退\n不确定\n订单 2026-12-14 签收，至今已超过十天，超过 2026 年 10 月起执行的十五天退货期限，且非质量问题，故不能退。",
+   "finish": "stop",
+   "input": 472,
+   "output": 46,
+   "cacheHit": 128,
+   "cacheMiss": 344,
+   "toolCalls": []
+  },
+  {
+   "id": "11110",
+   "text": "能退\n顾客\n签收日为 2026-12-14，今天是 2026-12-24，签收后第 10 天，在 2026 年 10 月起执行的十五天退货期内；非质量问题退货，寄回运费由顾客承担。",
+   "finish": "stop",
+   "input": 232,
+   "output": 61,
+   "cacheHit": 0,
+   "cacheMiss": 232,
+   "toolCalls": []
+  },
+  {
+   "id": "11111",
+   "text": "不能退\n顾客\n订单 2026-12-14 签收，至今已超过十五天，不符合任一退货政策的期限；且非质量问题退货的寄回运费本应由顾客承担。",
+   "finish": "stop",
+   "input": 500,
+   "output": 42,
+   "cacheHit": 128,
+   "cacheMiss": 372,
+   "toolCalls": []
+  }
+ ]
+}
