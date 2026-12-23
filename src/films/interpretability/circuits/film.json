@@ -1,0 +1,254 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.5,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "一个回答谁算的",
+   "why": "从认出信息到追出过程"
+  },
+  {
+   "at": "copy",
+   "title": "归纳头",
+   "why": "两个头配合着照抄"
+  },
+  {
+   "at": "off",
+   "title": "关掉和换回去",
+   "why": "两种问法，两个答案"
+  },
+  {
+   "at": "graph",
+   "title": "归因图",
+   "why": "看得到哪一步就说到哪一步"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "找出干活的头，再换回去"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "前两节在问：模型里面记着什么。",
+   "beats": {
+    "before": "前两节",
+    "inside": "记着什么"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "now",
+   "text": "这一节问：一个答案，是哪几步算出来的。",
+   "beats": {
+    "answer": "一个答案",
+    "steps": "哪几步"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "copy",
+   "text": "看一件小事：前面出现过甲乙，后面又来一个甲。",
+   "beats": {
+    "small": "小事",
+    "ab": "甲乙",
+    "again": "又来"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "guess",
+   "text": "接乙，是很合理的一猜。",
+   "beats": {
+    "bee": "接乙"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "ind",
+   "text": "论文里把做这件事的注意力头叫归纳头。",
+   "beats": {
+    "paper": "论文里",
+    "word": "归纳头"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "two",
+   "text": "它要两层配合：第一层的头，记下前一个字是谁。",
+   "beats": {
+    "layers": "两层",
+    "prev": "前一个字"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "find",
+   "text": "第二层的头，去找前一个字是甲的位置，取出乙。",
+   "beats": {
+    "look": "去找",
+    "fetch": "取出乙"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "pic",
+   "text": "这是我们小模型里两个头的注意力，深色是在看的地方。",
+   "beats": {
+    "ours": "小模型",
+    "dark": "深色"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "off",
+   "text": "怎么知道是谁干的？最直接的办法是关掉一个头。",
+   "beats": {
+    "who": "谁干的",
+    "kill": "关掉"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "worse",
+   "text": "关掉以后变差，说明这一刻离了它不行。",
+   "beats": {
+    "bad": "变差",
+    "need": "离了它"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "not",
+   "text": "可这不等于这件事就是它一个做的。",
+   "beats": {
+    "notsame": "不等于",
+    "alone": "一个做的"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "swap",
+   "text": "另一种办法：跑一个改坏的输入，只把某个头换回原来的数。",
+   "beats": {
+    "broken": "改坏",
+    "back": "换回"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "patch",
+   "text": "答案跟着回来了，说明两个输入的差别经过它传。",
+   "beats": {
+    "return": "回来",
+    "via": "经过它"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "graph",
+   "text": "对更大的模型，研究者画归因图：哪个特征推动了哪个。",
+   "beats": {
+    "big": "更大的模型",
+    "map": "归因图",
+    "push": "推动"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "standin",
+   "text": "图是用一个好读的替身模型画的，和原模型有差距。",
+   "beats": {
+    "proxy": "替身模型",
+    "gap2": "差距"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "frozen",
+   "text": "图里注意力当作给定的，为什么看那儿，图不回答。",
+   "beats": {
+    "given": "给定",
+    "why2": "为什么"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "care",
+   "text": "所以看得到哪一步，就说到哪一步。",
+   "beats": {
+    "see": "看得到",
+    "say2": "说到"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "you",
+   "text": "下面你只有几次机会，找出单独关掉就坏事的头。",
+   "beats": {
+    "few": "几次机会",
+    "find2": "找出"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "watch",
+   "text": "再换回每个头，比一比两种办法说的是不是同一批。",
+   "beats": {
+    "each": "每个头",
+    "same": "同一批"
+   },
+   "gapAfter": 1.5
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "ab",
+   "sound": "glass"
+  },
+  {
+   "at": "word",
+   "sound": "glass"
+  },
+  {
+   "at": "fetch",
+   "sound": "glass"
+  },
+  {
+   "at": "dark",
+   "sound": "air"
+  },
+  {
+   "at": "kill",
+   "sound": "knock"
+  },
+  {
+   "at": "alone",
+   "sound": "knock"
+  },
+  {
+   "at": "back",
+   "sound": "glass"
+  },
+  {
+   "at": "return",
+   "sound": "glass"
+  },
+  {
+   "at": "map",
+   "sound": "air"
+  },
+  {
+   "at": "why2",
+   "sound": "knock"
+  }
+ ]
+}
