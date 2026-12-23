@@ -1,0 +1,291 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "why",
+      "title": "给多大的权",
+      "why": "权限决定出错时能坏到哪"
+    },
+    {
+      "at": "box",
+      "title": "沙箱",
+      "why": "文件和网络，两头都要关"
+    },
+    {
+      "at": "ask",
+      "title": "审批",
+      "why": "问得太多，人就不细看"
+    },
+    {
+      "at": "cred",
+      "title": "凭证",
+      "why": "能用身份，不必拿到密钥"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "配权限，放它跑四件差事"
+    }
+  ],
+  "lines": [
+    {
+      "id": "why",
+      "text": "会调用工具的模型，能改文件，能花钱。",
+      "beats": {
+        "act": "改文件"
+      }
+    },
+    {
+      "id": "wrong",
+      "text": "它会看错、认错，也可能被读到的内容带偏。",
+      "beats": {
+        "err": "看错",
+        "lead": "带偏"
+      }
+    },
+    {
+      "id": "reach",
+      "text": "所以要先问：出错的时候，它够得着什么。",
+      "beats": {
+        "far": "够得着"
+      }
+    },
+    {
+      "id": "wide",
+      "text": "权给得越宽，一次出错能波及的就越多。",
+      "beats": {
+        "broad": "越宽"
+      }
+    },
+    {
+      "id": "prompt",
+      "text": "只在提示里嘱咐它小心，挡不住。",
+      "beats": {
+        "talk": "嘱咐"
+      }
+    },
+    {
+      "id": "hard",
+      "text": "限制要放在模型外面，由程序和系统来执行。",
+      "beats": {
+        "outside": "外面"
+      }
+    },
+    {
+      "id": "three0",
+      "text": "常见的做法有三道：沙箱、审批和凭证。",
+      "beats": {
+        "gates": "三道"
+      }
+    },
+    {
+      "id": "box",
+      "text": "第一道是沙箱：划出它能碰的范围。",
+      "beats": {
+        "bname": "沙箱"
+      }
+    },
+    {
+      "id": "files",
+      "text": "文件这头，只给任务用得上的文件夹。",
+      "beats": {
+        "folder": "文件夹"
+      }
+    },
+    {
+      "id": "net",
+      "text": "网络那头，只放行名单里的地址。",
+      "beats": {
+        "list": "名单"
+      }
+    },
+    {
+      "id": "other2",
+      "text": "名单要短，名单里的地址照样收得到东西。",
+      "beats": {
+        "short": "要短"
+      }
+    },
+    {
+      "id": "both",
+      "text": "两头缺一个，另一个就容易被绕过去。",
+      "beats": {
+        "miss": "缺一个"
+      }
+    },
+    {
+      "id": "rule",
+      "text": "有团队建议：三样东西，别同时给全。",
+      "beats": {
+        "three": "三样"
+      }
+    },
+    {
+      "id": "name",
+      "text": "读外来内容、碰私人数据、能改状态或向外发。",
+      "beats": {
+        "a": "外来内容",
+        "b": "私人数据",
+        "c": "向外发"
+      }
+    },
+    {
+      "id": "must",
+      "text": "三样都要时，就得有人或别的检查把关。",
+      "beats": {
+        "guard": "把关"
+      }
+    },
+    {
+      "id": "ask",
+      "text": "第二道是审批：某些步骤先问过人。",
+      "beats": {
+        "aname": "审批"
+      }
+    },
+    {
+      "id": "tired",
+      "text": "有团队发现，权限提示绝大多数都被点了同意。",
+      "beats": {
+        "yes": "同意"
+      }
+    },
+    {
+      "id": "fatigue",
+      "text": "问得太多，人就不细看了。",
+      "beats": {
+        "blur": "不细看"
+      }
+    },
+    {
+      "id": "where",
+      "text": "所以把提问留给难撤回的动作。",
+      "beats": {
+        "hardundo": "难撤回"
+      }
+    },
+    {
+      "id": "every",
+      "text": "查资料这类只读的事，就少问几次。",
+      "beats": {
+        "ro": "少问"
+      }
+    },
+    {
+      "id": "cred",
+      "text": "第三道是凭证：它用什么身份办事。",
+      "beats": {
+        "cname": "凭证"
+      }
+    },
+    {
+      "id": "proxy",
+      "text": "可以让代理程序保管密钥，请求经过时才加上。",
+      "beats": {
+        "pkeep": "保管"
+      }
+    },
+    {
+      "id": "never",
+      "text": "这样它办得成事，却拿不到密钥本身。",
+      "beats": {
+        "nokey": "拿不到"
+      }
+    },
+    {
+      "id": "scope",
+      "text": "凭证本身也只给用得上的那一点权限。",
+      "beats": {
+        "small": "那一点"
+      }
+    },
+    {
+      "id": "tight",
+      "text": "当然，收得太紧，活就干不完。",
+      "beats": {
+        "cost": "干不完"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面你给一个办公助理配权限。",
+      "beats": {
+        "yours": "配权限"
+      }
+    },
+    {
+      "id": "run",
+      "text": "配好就放它跑四件差事。",
+      "beats": {
+        "four": "四件"
+      }
+    },
+    {
+      "id": "see",
+      "text": "看哪件卡住了，卡在哪一步。",
+      "beats": {
+        "stuck": "卡住"
+      }
+    },
+    {
+      "id": "sim",
+      "text": "这是按规则写的模拟，用来看取舍。",
+      "beats": {
+        "simu": "模拟"
+      }
+    },
+    {
+      "id": "watch",
+      "text": "盯住两头：做没做完，和出错时够得着什么。",
+      "beats": {
+        "both2": "两头"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "act",
+      "sound": "thump"
+    },
+    {
+      "at": "lead",
+      "sound": "knock"
+    },
+    {
+      "at": "bname",
+      "sound": "air"
+    },
+    {
+      "at": "miss",
+      "sound": "knock"
+    },
+    {
+      "at": "three",
+      "sound": "glass"
+    },
+    {
+      "at": "aname",
+      "sound": "air"
+    },
+    {
+      "at": "blur",
+      "sound": "knock"
+    },
+    {
+      "at": "cname",
+      "sound": "air"
+    },
+    {
+      "at": "nokey",
+      "sound": "glass"
+    },
+    {
+      "at": "yours",
+      "sound": "glass"
+    }
+  ]
+}
