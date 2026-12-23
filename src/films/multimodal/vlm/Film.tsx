@@ -88,10 +88,10 @@ function Pipe({ t, b }: StageProps) {
       <T x={43} y={39} size={2.6} color={MUTED} o={span(t, b.prev, b.cat - 0.2, 0.3, 0.3)}>
         上一节练过图文配对的那个
       </T>
-      <T x={38} y={33} size={2.6} color={MUTED} o={span(t, b.alike, b.lv - 0.2, 0.3, 0.3)}>
+      <T x={64} y={33} size={2.6} color={MUTED} o={span(t, b.alike, b.lv - 0.2, 0.3, 0.3)}>
         对语言模型来说，都是一列向量
       </T>
-      <T x={62} y={34} size={2.6} color={MUTED} o={span(t, b.each, b.mis - 0.2, 0.3, 0.3)}>
+      <T x={62} y={11} size={2.6} color={MUTED} o={span(t, b.each, b.mis - 0.2, 0.3, 0.3)}>
         每小块一个（画 4 个）
       </T>
       <T x={76} y={23} size={2.8} o={span(t, b.mis, b.pj - 0.2, 0.3, 0.3)}>
@@ -117,13 +117,13 @@ function Pipe({ t, b }: StageProps) {
           {c}
         </T>
       ))}
-      <T x={60} y={12} size={3.2} weight={600} o={enter(t, b.lv, 0.3) * out}>
+      <T x={73} y={12} size={3.2} weight={600} o={enter(t, b.lv, 0.3) * out}>
         LLaVA（2023）
       </T>
-      <T x={60} y={17} size={2.8} color={MUTED} o={enter(t, b.lin, 0.3) * out}>
+      <T x={73} y={17} size={2.8} color={MUTED} o={enter(t, b.lin, 0.3) * out}>
         投影 = 一个线性层
       </T>
-      <T x={60} y={22} size={2.8} color={MUTED} o={enter(t, b.pjonly, 0.3) * out}>
+      <T x={73} y={22} size={2.8} color={MUTED} o={enter(t, b.pjonly, 0.3) * out}>
         先只训投影{t > b.both ? "，再连语言模型一起" : ""}
       </T>
     </>

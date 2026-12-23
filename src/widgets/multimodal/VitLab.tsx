@@ -17,7 +17,7 @@ function Strip({ cov, color, patch }: { cov: number[]; color: number; patch: num
     <ol className="flex flex-wrap gap-0.5" aria-label={`切出的 ${n * n} 个 token，按送进模型的顺序`}>
       {Array.from({ length: n * n }, (_, k) => (
         <li key={k} data-token>
-          <svg viewBox={`0 0 ${patch} ${patch}`} style={{ width: patch * 3.5, height: patch * 3.5 }} aria-hidden>
+          <svg viewBox={`0 0 ${patch} ${patch}`} style={{ width: patch * 6, height: patch * 6 }} aria-hidden>
             <rect width={patch} height={patch} fill="var(--muted)" />
             {Array.from({ length: patch * patch }, (_, i) => {
               const v = cov[(Math.floor(k / n) * patch + Math.floor(i / patch)) * SIDE + (k % n) * patch + (i % patch)]

@@ -27,3 +27,5 @@
 ## 其他
 - 公共文件只改了 `src/site/glossary-data.ts`（新增本章分组）。
 - 深色联系表、全套测试、build、Codex 按冲刺打法没跑。
+- 章末检查（2026-12-24）：`tsc`、本章组件和片子测试、`films`/`lessons` 的本章用例、设计守卫、四段浅色联系表、`audit --prefix multimodal`（1280 和 390 宽）都过。
+- 草稿时长 vit 1:54、clip 1:57、vlm 1:51、video-world 1:51，略短于 2 分钟的下限目标；每段 23–27 句，超过 16–22 句。

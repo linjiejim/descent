@@ -98,7 +98,7 @@ export function ClipLab() {
         )}
       </LabStage>
       <LabReadouts>
-        <Readout label="你配对了" value={open ? `${mine} / 6` : "—"} />
+        <Readout label="你配对了" value={open && guess.some((g) => g !== null) ? `${mine} / 6` : "—"} />
         <Readout label="模型配对了" value={open ? `${its} / 6` : "—"} />
         <Readout label="这一批的损失" value={m ? m.loss.toFixed(2) : "—"} sub="全靠猜是 1.79" />
         <Readout label="1000 张新图、48 句里选一" value={share(model(batch).test)} />

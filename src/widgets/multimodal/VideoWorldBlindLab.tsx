@@ -104,7 +104,7 @@ export function VideoWorldBlindLab() {
       </LabStage>
       <LabReadouts>
         <Readout label="画面" value={`${shown + 1} / ${frames}`} sub="帧" />
-        <Readout label="这一局认对" value={open ? `${right} / 4` : "—"} />
+        <Readout label="这一局认对" value={open && guess.some((g) => g !== null) ? `${right} / 4` : "—"} />
         <Readout label="累计认对" value={score.all ? `${score.right} / ${score.all}` : "—"} />
       </LabReadouts>
       <LabControls>
