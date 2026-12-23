@@ -1,0 +1,52 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.8,
+  "chapters": [
+    { "at": "hook", "title": "做成过什么", "why": "棋、游戏到聊天模型，都用过它" },
+    { "at": "selfplay", "title": "下棋：和自己下", "why": "胜负由规则给，想下多少盘下多少盘" },
+    { "at": "atari", "title": "游戏和语言模型", "why": "分从哪来，决定了能试多少次" },
+    { "at": "hack", "title": "分数给歪了", "why": "模型照分数走，不照你心里想的走" },
+    { "at": "do", "title": "接下来动手做什么", "why": "给五个案例看病历，再复现一次钻空子" }
+  ],
+  "lines": [
+    { "id": "hook", "text": "强化学习做成过什么？下棋、打电子游戏，还有训练聊天模型。", "beats": { "chess": "下棋", "game": "打电子游戏", "chat": "聊天模型" } },
+    { "id": "ask", "text": "看每一个时，问两件事：分是谁给的，想多试一次要付什么代价。", "beats": { "who": "分是谁给", "cost": "代价" }, "gapAfter": 0.9 },
+
+    { "id": "selfplay", "text": "先看下棋。赢了得分，输了不得分，这个判断由规则做。", "beats": { "win": "赢了", "rule": "规则" } },
+    { "id": "td", "text": "一九九零年代的双陆棋程序，靠和自己下棋学会下棋。", "caption": "1990 年代的双陆棋程序 TD-Gammon，靠和自己下棋学会下棋。", "beats": { "tdg": "双陆棋", "self": "和自己下棋" } },
+    { "id": "go", "text": "围棋程序阿尔法狗，先学人类棋谱，再和自己下，越下越强。", "caption": "围棋程序 AlphaGo，先学人类棋谱，再和自己下，越下越强。", "beats": { "human": "人类棋谱", "selfg": "和自己下" } },
+    { "id": "zero", "text": "后来的版本连棋谱都不要，只给规则，从随机走子开始。", "beats": { "onlyrule": "只给规则", "random": "随机走子" }, "gapAfter": 0.9 },
+
+    { "id": "atari", "text": "再看电子游戏。一个网络直接看画面，分数涨了记正分，跌了记负分。", "beats": { "screen": "看画面", "up": "涨了", "down": "跌了" } },
+    { "id": "emu", "text": "游戏在模拟器里跑，输了重来，几乎不花什么代价。", "beats": { "sim": "模拟器", "again": "重来" } },
+    { "id": "many", "text": "能这样重来，才经得起成千上万次试错。", "beats": { "trials": "试错" } },
+    { "id": "rlhf", "text": "语言模型就不同了。一段回答好不好，没有规则可以判。", "beats": { "answer": "回答好不好", "norule": "没有规则" } },
+    { "id": "rank", "text": "办法是请人把几个回答排个序，用这些排序训一个打分模型。", "beats": { "people": "请人", "order": "排个序", "scorer": "打分模型" } },
+    { "id": "rlhfname", "text": "再让语言模型在这个分上变高，这叫RLHF。", "caption": "再让语言模型在这个分上变高，这叫 RLHF。", "beats": { "rise": "变高", "name": "这叫" }, "gapAfter": 0.9 },
+    { "id": "bias", "text": "要记住，这个分反映的是打分那批人的偏好。", "beats": { "pref": "偏好" } },
+
+    { "id": "hack", "text": "可分数和你想要的东西，常常不是一回事。", "beats": { "gap": "不是一回事" } },
+    { "id": "boat", "text": "一个划船游戏按撞到靶子给分，不按划完赛道给分。", "beats": { "targets": "靶子", "finish": "划完赛道" } },
+    { "id": "loop", "text": "训出来的小船在原地打转，一遍遍撞靶子，分还挺高。", "beats": { "circle": "原地打转", "high": "分还挺高" } },
+    { "id": "name2", "text": "这叫奖励黑客：它照分数办事，不照你心里想的办事。", "beats": { "rh": "奖励黑客" }, "gapAfter": 0.9 },
+
+    { "id": "do", "text": "下面先给五个案例看病历，每个选两项：分从哪来，靠什么拿到新的分。", "beats": { "five": "五个案例", "two": "两项" } },
+    { "id": "watch", "text": "然后在小网格里复现一次钻空子。盯住一样：改靶子的分值，走法怎么跟着变。", "beats": { "grid": "小网格", "watchw": "盯住", "change": "怎么跟着变" } }
+  ],
+  "sfx": [
+    { "at": "hook", "offset": -0.5, "kind": "thump", "send": 0.3 },
+    { "at": "who", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "rule", "kind": "knock", "f": 180 },
+    { "at": "self", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "selfg", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "screen", "kind": "air", "dur": 0.8, "f0": 300, "f1": 2000, "send": 0.5 },
+    { "at": "norule", "kind": "knock", "f": 150 },
+    { "at": "name", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "circle", "kind": "air", "dur": 0.8, "f0": 2000, "f1": 300, "send": 0.5 },
+    { "at": "rh", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "grid", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "send": 0.6 }
+  ]
+}

@@ -359,4 +359,14 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "Q 学习", en: "Q-learning", text: "给每个状态和动作记一个 Q 值，每走一步把它朝「奖励 + 折扣 × 下一状态最高的 Q 值」挪一段。", lesson: "rl/q-learning" },
   { term: "折扣", en: "Discount factor", text: "一个不大于 1 的数 γ。越晚拿到的奖励，乘它的次数越多，现在看来越小。", lesson: "rl/q-learning" },
   // ---- end rl/q-learning ----
+  // ---- 4.3 强化学习（rl）· policy-gradient ----
+  { term: "策略梯度", en: "Policy gradient", text: "不记每个动作值多少，直接沿让总奖励变高的方向调策略的参数。", lesson: "rl/policy-gradient" },
+  { term: "REINFORCE", en: "REINFORCE", text: "最基本的策略梯度规则：得分高于基线，就让刚才的动作更容易再出现，低于就相反。", lesson: "rl/policy-gradient" },
+  { term: "基线", en: "Baseline", text: "给得分当参照的数，比如之前的平均分。它不随这次动作变，平均方向不变，抖动可以小很多。", lesson: "rl/policy-gradient" },
+  // ---- end rl/policy-gradient ----
+  // ---- 4.3 强化学习（rl）· rl-landmarks ----
+  { term: "自我对弈", en: "Self-play", text: "让模型和自己下棋或对抗，用胜负当奖励，对手随着它一起变强。", lesson: "rl/rl-landmarks" },
+  { term: "奖励黑客", en: "Reward hacking", text: "智能体找到让分数很高、却不是设计者想要结果的做法。错在分数和目的不一致。", lesson: "rl/rl-landmarks" },
+  { term: "RLHF", en: "Reinforcement learning from human feedback", text: "先用人对回答的比较训一个打分模型，再用强化学习让模型在这个分上变高。", lesson: "rl/rl-landmarks" },
+  // ---- end rl/rl-landmarks ----
 ]
