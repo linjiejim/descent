@@ -1,0 +1,45 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.8,
+  "tail": 1.6,
+  "chapters": [
+    { "at": "open", "title": "为什么要自己的评测", "why": "公开榜单量不到你的应用" },
+    { "at": "ten", "title": "十条起步", "why": "例子从真实的难处来" },
+    { "at": "rule", "title": "判分规则", "why": "要量程序真正用到的东西" },
+    { "at": "loop", "title": "改了就重跑", "why": "同一套题比两版" },
+    { "at": "todo1", "title": "往下动手", "why": "给客服分类搭一套评测" }
+  ],
+  "lines": [
+    { "id": "open", "text": "公开基准测的是别人的题。你的应用行不行，得拿自己的题来测。", "beats": {"public": "公开基准", "own": "自己的题"} },
+    { "id": "app", "text": "比如一家网店：客户发来留言，模型要分到退款、物流这样几类里。", "beats": {"shop": "一家网店", "msg": "客户发来留言", "cats": "几类里"}, "gapAfter": 1.0 },
+    { "id": "ten", "text": "起步不用多。挑十条左右的例子，每条写好正确答案。", "caption": "起步不用多。挑十条左右的例子，每条写好正确答案。", "beats": {"few": "十条左右", "gold": "正确答案"} },
+    { "id": "mix", "text": "直白的要有，难的更要有：一条里两件事，反话，和问题无关的话。", "beats": {"plain": "直白的", "two": "两件事", "tone": "反话", "odd": "无关的话"}, "gapAfter": 1.0 },
+    { "id": "real", "text": "线上出过的错，是最好的例子。出一个，加一个。", "beats": {"err": "出过的错", "add": "加一个"}, "gapAfter": 1.0 },
+    { "id": "gold2", "text": "标准答案也要先定清楚：改地址的留言，算物流，还是算其他？", "beats": {"unclear": "先定清楚", "addr": "改地址"} },
+    { "id": "gold3", "text": "把归类的规矩写下来，换一个人标，也能标得一样。", "beats": {"write": "写下来", "other": "换一个人"}, "gapAfter": 1.0 },
+    { "id": "rule", "text": "然后定判分规则。能用程序判的，就用程序判，每次结果一样。", "beats": {"decide": "判分规则", "code": "程序判"} },
+    { "id": "rule2", "text": "规则要跟程序读回复的方式一致。多带几个字，人看着没错，程序可能认不出。", "beats": {"match": "一致", "extra": "多带几个字", "fail": "认不出"}, "gapAfter": 1.0 },
+    { "id": "judge", "text": "语气好不好这类事，程序判不了，再请人或模型当裁判。", "beats": {"soft": "语气", "human": "请人", "model": "模型当裁判"}, "gapAfter": 1.0 },
+    { "id": "loop", "text": "有了这套题，每改一版提示或换个模型，就重跑一遍。", "beats": {"rerun": "重跑一遍"} },
+    { "id": "loop2", "text": "两版用同一套题，才好比。差一两条，多半还看不出高下。", "beats": {"same": "同一套题", "small": "差一两条"}, "gapAfter": 0.9 },
+    { "id": "log", "text": "每一版的分数记下来，改坏了能马上发现。", "beats": {"record": "记下来", "broke": "改坏了"}, "gapAfter": 1.0 },
+    { "id": "hold", "text": "别一直对着同几条改。留一批平时不看的，专门用来验收。", "beats": {"tune": "对着同几条", "held": "平时不看"}, "gapAfter": 1.0 },
+    { "id": "todo1", "text": "下面给网店客服搭一套十条的评测。", "caption": "下面给网店客服搭一套十条的评测。", "beats": {"build": "搭一套十条"} },
+    { "id": "todo2", "text": "两版提示的回复已经录好。换例子，换规则，看两版分得开分不开。", "beats": {"recorded": "已经录好", "swap": "换例子", "apart": "分得开"} },
+    { "id": "todo3", "text": "再闯一关：十条里，抓到第一版的每一种错法。", "beats": {"quest": "闯一关", "every": "每一种错法"} }
+  ],
+  "sfx": [
+    { "at": "open", "offset": -0.5, "kind": "thump", "send": 0.3 },
+    { "at": "own", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "gold", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "err", "kind": "knock", "f": 170 },
+    { "at": "code", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "fail", "kind": "knock", "f": 160 },
+    { "at": "model", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "rerun", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "held", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "todo1", "offset": -0.3, "kind": "air", "dur": 0.7, "f0": 300, "f1": 2400, "send": 0.5 }
+  ]
+}

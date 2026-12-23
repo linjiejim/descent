@@ -554,4 +554,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "模型当裁判", en: "LLM-as-a-judge", text: "让一个大模型评判回答的好坏。便宜，但可能偏向位置、长度或自己生成的回答。", lesson: "evals/judging" },
   { term: "位置偏差", en: "Position bias", text: "评审偏向排在某个位置的回答。交换顺序再评一次能查出来。", lesson: "evals/judging" },
   // ---- end evals/judging ----
+  // ---- 6.2 评测（evals）· your-evals ----
+  { term: "评测集", en: "Eval set", text: "一组固定的例子和正确答案（或评分要求），改了提示或换了模型就重跑一遍。", lesson: "evals/your-evals" },
+  { term: "判分规则", en: "Grading rule", text: "怎么判一条回复算对。能用程序判就用程序判，并且要和下游读回复的方式一致。", lesson: "evals/your-evals" },
+  // ---- end evals/your-evals ----
 ]
