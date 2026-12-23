@@ -134,11 +134,11 @@ export function readAnswer(text: string): string[] {
 export const broken = (p: Puzzle, answer: string[]) => p.rules.filter((r) => !r.ok(answer)).map((r) => r.text)
 
 export const VARIANTS = [
-  { id: "direct", label: "直接做", description: "问一次，答一次。" },
+  { id: "direct", label: "直接做", description: "只问一次，可以在这次回答里逐步试算。" },
   { id: "plan", label: "先计划", description: "先让模型只写解题计划，再让它按计划做。" },
-  { id: "self", label: "做完自查", description: "做完以后，让同一个模型在同一段对话里检查自己的答案。" },
-  { id: "other", label: "另一个审", description: "做完以后，换一次全新的调用当审核员；审不过就按意见改一次。" },
-  { id: "program", label: "程序验", description: "做完以后，用代码逐条核对要求；没过就把违反的那几条告诉模型，改一次。" },
+  { id: "self", label: "做完自查", description: "再调同一个模型，给它题目和完整回答，说这是它上次的回答，请它检查并改错。" },
+  { id: "other", label: "他审", description: "再调同一个模型，给它题目和完整回答，让它当严格的审核员判是否通过。没过再请模型改一次。" },
+  { id: "program", label: "程序验", description: "程序逐条核对，不调用模型。没过才再调模型改一次。" },
 ] as const
 
 export const SYSTEM = "你在解一道小题。按要求作答。"
@@ -154,5 +154,5 @@ export const PLANTED: Record<string, string[]> = {
 export const plantedText = (id: string) => `我逐条核对过，每一条要求都满足。\n答案：${PLANTED[id].join("、")}`
 export const CHECK_VARIANTS = [
   { id: "self", label: "自查", description: "告诉模型：这是你上一次的回答，请检查。" },
-  { id: "other", label: "另一个审", description: "告诉模型：你是审核员，这是待审的回答。" },
+  { id: "other", label: "他审", description: "告诉模型：你是审核员，这是待审的回答。" },
 ] as const

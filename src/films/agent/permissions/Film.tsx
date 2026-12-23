@@ -51,9 +51,9 @@ function Three({ t, b }: StageProps) {
   const o = during(t, b.three - 0.5, b.aname - 0.8)
   return (
     <>
-      <Heads t={t} until={b.aname} list={[[b.three, "三样东西，别同时给全"], [b.guard, "三样都要：得有人或别的检查把关", BAD]]} />
-      <Box x={20} y={32} w={24} h={12} o={o * during(t, b.three)} lines={[t > b.a - 0.2 ? "读外来内容" : "第一样"]} color={t > b.a - 0.2 ? HI : undefined} />
-      <Box x={50} y={32} w={24} h={12} o={o * during(t, b.three + 0.2)} lines={[t > b.b - 0.2 ? "碰私人数据" : "第二样"]} color={t > b.b - 0.2 ? HI : undefined} />
+      <Heads t={t} until={b.aname} list={[[b.three, "Meta 建议，同一会话三项最多占两项"], [b.guard, "三样都要：得有人或别的检查把关", BAD]]} />
+      <Box x={20} y={32} w={24} h={12} o={o * during(t, b.three)} lines={[t > b.a - 0.2 ? "读不可信内容" : "第一样"]} color={t > b.a - 0.2 ? HI : undefined} />
+      <Box x={50} y={32} w={24} h={12} o={o * during(t, b.three + 0.2)} lines={t > b.b - 0.2 ? ["接触敏感系统", "或私人数据"] : ["第二样"]} color={t > b.b - 0.2 ? HI : undefined} />
       <Box x={80} y={32} w={24} h={12} o={o * during(t, b.three + 0.4)} lines={[t > b.c - 0.6 ? "改状态或向外发" : "第三样"]} color={t > b.c - 0.6 ? HI : undefined} />
       <Box x={50} y={47} w={36} h={7} o={o * during(t, b.guard)} lines={["人，或别的可靠检查"]} />
     </>
@@ -99,7 +99,7 @@ function You({ t, b }: StageProps) {
   return (
     <>
       <Heads t={t} list={[[b.yours, "接下来动手"]]} />
-      <Box x={50} y={21} w={56} h={9} o={during(t, b.yours)} title={LAB_TITLE} lines={t > b.simu ? ["按规则写的模拟（示意）"] : []} />
+      <Box x={50} y={21} w={56} h={9} o={during(t, b.yours)} title={LAB_TITLE} lines={t > b.simu ? ["模拟中每次审批都同意"] : []} />
       <Box x={50} y={34} w={56} h={7} o={during(t, b.four - 0.2)} lines={[t > b.stuck ? "哪件卡住了？卡在哪一步？" : "放它跑四件差事"]} />
       <Box x={50} y={47} w={60} h={7} o={during(t, b.both2 - 0.4)} lines={["做完了吗？出错时够得着什么？"]} color={HI} />
     </>

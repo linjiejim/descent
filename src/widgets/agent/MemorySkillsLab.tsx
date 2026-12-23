@@ -26,13 +26,13 @@ export function MemorySkillsLab() {
         <div role="group" aria-label="选规矩文件" className="flex flex-wrap gap-1">
           {SKILL_MODES.map((m) => (
             <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => setMode(m.id)} className={chip(mode === m.id)}>
-              {m.label}　<span className="tabular">{right(SKILL_GRADES[m.id])}/3</span>
+              {m.label}　<span className="tabular">{right(SKILL_GRADES[m.id])}/{SKILL_QUESTIONS.length}</span>
             </button>
           ))}
         </div>
         {mode !== "noskill" && (
           <p className="rounded-md bg-sunken px-2.5 py-1.5 text-small whitespace-pre-wrap">
-            每次请求都带着的只有目录：{"\n"}
+            一开始带着的技能目录（另有读取工具的说明）{"\n"}
             {Object.values(SKILLS).map((s) => `${s.name}：${s.about}`).join("\n")}
           </p>
         )}
@@ -47,8 +47,11 @@ export function MemorySkillsLab() {
       <div className="flex flex-col gap-2 px-4 py-3" aria-live="polite">
         <p className="text-small">顾客：{SKILL_QUESTIONS[i].q}</p>
         {mode !== "noskill" && (
-          <p className="text-small text-muted-foreground">{read ? `模型用工具读了「${read.name}」：${read.text}` : "模型没有读任何文件。"}</p>
+          <p className="text-small text-muted-foreground">{read ? `模型要求读「${read.name}」，程序把正文放进下一次请求：${read.text}` : "模型没有读任何文件。"}</p>
         )}
+        <p className="tabular text-caption text-muted-foreground">
+          {t.steps.map((step, j) => `第 ${j + 1} 次输入 ${step.input} token`).join("，")}
+        </p>
         <p className="text-small whitespace-pre-wrap">客服：{t.answer}</p>
         <LabNote tone={g === "答对" ? undefined : "warn"}>
           {g}。应当是：{SKILL_QUESTIONS[i].expect}。

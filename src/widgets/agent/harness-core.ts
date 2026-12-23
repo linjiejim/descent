@@ -22,7 +22,7 @@ export type Policy = "none" | "log" | "key"
 export const POLICIES: { id: Policy; label: string; description: string }[] = [
   { id: "none", label: "不记日志", description: "对话只放在内存里。" },
   { id: "log", label: "每步记日志", description: "模型的回复和工具结果，拿到就写进磁盘上的日志。" },
-  { id: "key", label: "记日志，加幂等键", description: "另外给退款带上这次工具调用的编号，退款系统见过的编号不再办第二次。" },
+  { id: "key", label: "记日志，加幂等键", description: "另外给退款带上这次工具调用的编号，这次模拟中退款系统一直保留编号，重复请求只办一次。" },
 ]
 
 export const PHASES = {
@@ -84,8 +84,19 @@ export function step(s: State): State {
     }
     case "check": {
       const call = pending(s.mem)!
-      const bad = checkInput(call.function.name, JSON.parse(call.function.arguments))
-      return { ...s, phase: "run", note: bad ?? "参数齐全，类型对。" }
+      const { name, arguments: args } = call.function
+      let input: unknown
+      try {
+        input = JSON.parse(args)
+      } catch {
+        input = null
+      }
+      const bad = checkInput(name, input)
+      if (bad) {
+        const error: Entry = { kind: "tool", id: call.id, name, output: bad }
+        return { ...s, phase: "logResult", mem: [...s.mem, error], note: bad }
+      }
+      return { ...s, phase: "run", note: "参数齐全，类型对。" }
     }
     case "run": {
       const call = pending(s.mem)!

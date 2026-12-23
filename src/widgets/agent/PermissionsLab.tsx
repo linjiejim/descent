@@ -8,7 +8,7 @@ export const LAB_TITLE = "给办公助理配权限"
 
 const DETAIL = (
   <>
-    确定性模拟，没有调用模型：四件差事各是一串固定的步骤，风险是我们按规则写的提示，只说明「放到这么宽，出错时够得着什么」，不是实测的概率。
+    确定性模拟，没有调用模型：四件差事各自独立，要读的文件都已放在任务文件夹里，风险是我们按规则写的提示，只说明「放到这么宽，出错时够得着什么」，不是实测的概率。
   </>
 )
 
@@ -23,8 +23,9 @@ export function PermissionsLab() {
     setRan(false)
   }
   return (
-    <Lab title={LAB_TITLE} hint={`目标：四件差事都做完，风险提示 0 条，最多点 ${GOAL.asks} 次确认。`} actions={<Source kind="illustrative" detail={DETAIL} />}>
+    <Lab title={LAB_TITLE} hint={`目标：做完 ${GOAL.done} 件差事，风险提示 ${GOAL.risks} 条，最多点 ${GOAL.asks} 次确认。`} actions={<Source kind="illustrative" detail={DETAIL} />}>
       <div className="flex flex-col gap-2 px-4 py-3">
+        <p className="text-caption text-muted-foreground">四件差事各自独立，文件已备好。假设每次确认都同意，被权限挡住的步骤不再问。</p>
         {SETTINGS.map((s) => (
           <div key={s.id} role="group" aria-label={s.label} className="flex flex-wrap items-center gap-1">
             <span className="w-28 text-caption text-muted-foreground">{s.label}</span>

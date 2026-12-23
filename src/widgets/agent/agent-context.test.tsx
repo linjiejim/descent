@@ -16,6 +16,11 @@ describe("agent-context", () => {
     expect([BEST_PICK, scoreOf("model"), scoreOf("full")]).toEqual([2, 2, 4])
   })
   it("the facts the page states about single answers", () => {
+    expect(gradeOf("ADE", "day")).toBe("答错")
+    expect(gradeOf("CDE", "total")).toBe("答对")
+    expect(gradeOf("CDE", "sweet")).toBe("没答出")
+    expect(MEMO).toContain("周四")
+    expect(gradeOf("model", "day")).toBe("没答出")
     expect(gradeOf("BDE", "peanut")).toBe("答错")
     expect(trialOf("BDE", "peanut").answer.startsWith("可以")).toBe(true)
     expect(MEMO).not.toContain("气泡水")

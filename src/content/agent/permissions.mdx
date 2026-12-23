@@ -1,3 +1,4 @@
+import { WIDE_EVERY_STEP } from "@/widgets/agent/permissions-core"
 import { PermissionsLab } from "@/widgets/agent/PermissionsLab"
 
 <Recall
@@ -15,8 +16,8 @@ import { PermissionsLab } from "@/widgets/agent/PermissionsLab"
 一个办公室助理，四件差事。先用默认的「全收紧」跑一次，再改。
 
 <Predict
-  question="权限全部放开，但改成每一步都要你确认。在这个模拟里，结果是什么？"
-  options={["很稳妥，每一步都看过了", "差事都能做完，要点 11 次确认，风险提示还剩 4 条", "差事做不完"]}
+  question="权限全部放开，每一步都要你确认，假设每次都同意。在这个模拟里，结果是什么？"
+  options={["很稳妥，每一步都看过了", `差事都能做完，要点 ${WIDE_EVERY_STEP.asks} 次确认，风险提示还剩 ${WIDE_EVERY_STEP.risks.length} 条`, "差事做不完"]}
   answer={1}
   explain="确认只给人一个看的机会，够得着的东西一样没少。点得多了，人也容易不细看。"
 />
@@ -27,7 +28,7 @@ import { PermissionsLab } from "@/widgets/agent/PermissionsLab"
 
 ## 三样东西别凑齐
 
-读外来内容、够得着私人数据、能改东西或向外发：Meta 提的一条规矩是，一段会话里最好只占两样；三样都要，就得有人或别的可靠检查把关。
+Meta 建议，同一段会话里，处理不可信内容、接触敏感系统或私人数据、改状态或向外发信息，三项最多占两项。三项都要，又不开新会话，就得有人审批或用别的可靠办法把关。
 
 <Deeper title="这几条从哪来">
 
@@ -35,7 +36,7 @@ Anthropic 2025 年的文章讲 Claude Code 的沙箱：文件系统和网络两�
 
 同一家 2026 年另一篇文章写道，用户对权限提示的批准率约 93%，时间长了会不细看，叫批准疲劳。他们用分类器代替一部分人工确认，也如实写了它仍会放过一部分越权动作。
 
-Meta 的「二选二」规矩是给一段会话的建议，不是保证。
+Meta 的「三项最多占两项」能降低风险，不能保证万无一失。
 
 </Deeper>
 

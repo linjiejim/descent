@@ -7,20 +7,19 @@ export type QuestionId = (typeof QUESTIONS)[number]["id"]
 export const trialOf = (variant: string, q: QuestionId) => RUNS.trials.find((t) => t.variant === variant && t.case === q)!
 
 export type Grade = "答对" | "答错" | "没答出"
-/** The two answers that state a wrong conclusion, read one by one. */
-const WRONG = new Set(["ADE/day", "BDE/peanut"])
-/**
- * By hand, one rule: an answer only counts if it states the wanted conclusion. One that says the record does not say
- * is 没答出, even if the clue is quoted alongside.
+/** Hand grades for this recording, by question. A quoted clue alone is insufficient.
+ * For peanut and sweet, require the allergy and closure respectively as well as the conclusion.
+ * Day assumes same-day delivery. For day and total, count the final answer even after a disclaimer.
  */
+const correct: Record<QuestionId, string[]> = {
+  day: ["ACD", "ACE", "full"],
+  peanut: ["ABC", "ABD", "ABE", "ACD", "ACE", "ADE", "full", "model"],
+  sweet: ["ABC", "ABD", "ABE", "BCD", "BDE", "full", "model"],
+  total: ["ADE", "BDE", "CDE", "full"],
+}
 export function gradeOf(variant: string, q: QuestionId): Grade {
-  if (WRONG.has(`${variant}/${q}`)) return "答错"
-  const a = trialOf(variant, q).answer
-  // one answer opens with 「记录里没有这项计算」 and then gives the right total
-  if (variant === "CDE" && q === "total") return "答对"
-  // one says 不用, for no reason the question turns on
-  if (variant === "CDE" && q === "sweet") return "没答出"
-  return a.startsWith("记录里没有") ? "没答出" : "答对"
+  if ((variant === "ADE" && q === "day") || (variant === "BDE" && q === "peanut")) return "答错"
+  return correct[q].includes(variant) ? "答对" : "没答出"
 }
 
 export const scoreOf = (variant: string) => QUESTIONS.filter((q) => gradeOf(variant, q.id) === "答对").length

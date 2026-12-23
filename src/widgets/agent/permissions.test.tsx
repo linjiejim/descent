@@ -22,6 +22,16 @@ describe("permissions", () => {
     for (const c of ok) expect([c.read, c.write, c.net, c.spend, c.approve, c.creds]).toEqual(["task", "task", "list", "cap", "risky", "proxy"])
     for (const c of allConfigs()) expect(JSON.stringify(simulate(c))).not.toMatch(/NaN|undefined/)
   })
+  it("warns once and only about actions allowed without confirmation", () => {
+    for (const c of allConfigs()) {
+      const warnings = simulate(c).risks.filter((r) => r.id === "approve")
+      const spend = c.approve === "never" && c.spend !== "none"
+      const mail = c.approve === "never" && c.net !== "off"
+      expect(warnings).toHaveLength(spend || mail ? 1 : 0)
+      expect(warnings.some((r) => r.text.includes("花钱"))).toBe(spend)
+      expect(warnings.some((r) => r.text.includes("发信"))).toBe(mail)
+    }
+  })
   it("lab plays", () => {
     render(<TooltipProvider><PermissionsLab /></TooltipProvider>)
     fireEvent.click(screen.getByRole("button", { name: "放它跑" }))

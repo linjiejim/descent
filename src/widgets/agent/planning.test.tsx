@@ -32,6 +32,19 @@ describe("planning puzzles", () => {
     const reqs = JSON.parse(readFileSync("public/data/agent/planning.raw.json", "utf8")).runs.filter((r: any) => r.case === "box5" && r.variant !== "plan")
     expect(new Set(reqs.map((r: any) => JSON.stringify(r.stages[0].run.calls[0].request))).size).toBe(1)
   })
+  it("both review prompts include the entire first response, even when cut off", () => {
+    for (const cap of CAPS) {
+      const file = cap === CAP ? "planning.raw.json" : "planning-1024.raw.json"
+      const { runs } = JSON.parse(readFileSync(`public/data/agent/${file}`, "utf8"))
+      for (const v of ["self", "other"]) for (const p of PUZZLES) {
+        const run = runs.find((r: { variant: string; case: string }) => r.variant === v && r.case === p.id)
+        const review = run.stages[1].run.calls[0].request
+        expect(review.model).toBe(run.stages[0].run.calls[0].request.model)
+        expect(review.messages.at(-1).content).toContain(trialOf(v, p.id, cap).steps[0].text)
+      }
+    }
+    expect(PUZZLES.filter((p) => trialOf("program", p.id).modelCalls > 1).map((p) => p.id)).toEqual(["box5"])
+  })
   it("the reviewer rejected a right answer for a tea it did not contain", () => {
     const t = trialOf("other", "box5")
     expect(t.steps[1].text.startsWith("不通过")).toBe(true)

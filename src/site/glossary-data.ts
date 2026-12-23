@@ -54,9 +54,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "乘加", en: "Multiply-accumulate, MAC", text: "做一次乘法，把结果加到一个和上。点积和矩阵乘法都由它组成，常用它的次数数计算量。", lesson: "attention/attention-cost" },
   { term: "KV 缓存", en: "KV cache", text: "逐个生成时把前面每个位置算好的键和值存起来，新的一步只给新位置打分。它随长度、层数和宽度占内存。", lesson: "attention/attention-cost" },
   // ---- 7.3 Agent 的解剖（agent）· loop ----
-  { term: "工具", en: "Tool", text: "程序交给模型使用的一项操作，比如查订单、做算术。模型只能输出调用它的请求，执行的是程序。", lesson: "agent/loop" },
+  { term: "工具", en: "Tool", text: "程序交给模型使用的一项操作，比如查订单、做算术。模型提出调用请求，执行的是程序。", lesson: "agent/loop" },
   { term: "工具定义", en: "Tool definition", text: "随请求发给模型的一段说明：工具的名字、用途、参数格式。它和其他内容一样占输入 token。", lesson: "agent/loop" },
-  { term: "工具调用", en: "Tool call, function calling", text: "模型输出的一段结构化文字，写明要调用哪个工具、参数是什么。由程序执行，结果作为新消息放回对话。", lesson: "agent/loop" },
+  { term: "工具调用", en: "Tool call, function calling", text: "模型按约定格式提出的请求，写明要调用哪个工具、参数是什么。由程序执行，结果作为新消息放回对话。", lesson: "agent/loop" },
   { term: "Agent", en: "Agent", text: "把模型放进循环的程序：调模型、执行模型要的工具、把结果放回、再调模型，直到模型不再要工具或程序叫停。", lesson: "agent/loop" },
   { term: "Agent 循环", en: "Agent loop", text: "Agent 的骨架：调用模型，按它输出的工具调用执行工具，把结果放回对话，再调用模型，如此反复。", lesson: "agent/loop" },
   { term: "停止条件", en: "Stopping condition", text: "Agent 循环什么时候结束：模型不再要工具（通常是给出了回答，也可能是输出被截断等其他原因），或者程序自己设的上限（比如最多调用几次）到了。", lesson: "agent/loop" },
@@ -457,16 +457,16 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "世界模型", en: "World model", text: "预测环境下一步状态的模型，有时还会用到动作。可以只预测压缩后的状态，不必画出画面。这个词的用法并不统一。", lesson: "multimodal/video-world" },
   // ---- end multimodal/video-world ----
   // ---- 7.3 Agent 的解剖（agent）· agent-context ----
-  { term: "压缩", en: "Compaction", text: "把上下文里的旧内容改写成更短的摘要，用摘要接着往下做。没写进摘要的细节，后面就用不上。", lesson: "agent/agent-context" },
+  { term: "压缩", en: "Compaction", text: "把上下文里的旧内容改写成更短的摘要，用摘要接着往下做。漏掉的细节光看摘要找不到，原记录还能读时可以回查。", lesson: "agent/agent-context" },
   { term: "子代理", en: "Sub-agent", text: "在单独的上下文里做一段活的模型调用或 Agent，只把结果交回给主线。", lesson: "agent/agent-context" },
   // ---- end agent/agent-context ----
   // ---- 7.3 Agent 的解剖（agent）· memory-skills ----
   { term: "记忆", en: "Memory", text: "Agent 存在模型外面、以后再放进输入的内容，比如对话记录和笔记。模型参数并没有因此改变。", lesson: "agent/memory-skills" },
-  { term: "技能", en: "Skill", text: "一套做事的说明写成的文件（可带脚本和资料）。平时输入里只放名字和说明，用到时才读全文。", lesson: "agent/memory-skills" },
+  { term: "技能", en: "Skill", text: "一套做事的说明写成的文件（可带脚本和资料）。先带目录，按需读正文。目录和读取工具的说明也占输入。", lesson: "agent/memory-skills" },
   // ---- end agent/memory-skills ----
   // ---- 7.3 Agent 的解剖（agent）· harness ----
   { term: "驾驭层", en: "Harness", text: "模型之外的那套程序：拼上下文、调模型、校验和执行工具、记日志、断了以后续跑。", lesson: "agent/harness" },
-  { term: "幂等键", en: "Idempotency key", text: "随一个动作请求带上的编号。接收方见过这个编号就不再做第二次，重试才不会办两遍。", lesson: "agent/harness" },
+  { term: "幂等键", en: "Idempotency key", text: "标记同一次操作的编号。重试沿用它，支持幂等的接收方就能在记录有效期内认出重复，避免办两遍。", lesson: "agent/harness" },
   // ---- end agent/harness ----
   // ---- 7.3 Agent 的解剖（agent）· permissions ----
   { term: "沙箱", en: "Sandbox", text: "由系统强制划出的运行范围：程序能读写哪些文件、能连哪些网络地址。", lesson: "agent/permissions" },

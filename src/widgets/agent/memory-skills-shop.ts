@@ -32,7 +32,7 @@ export const NOTE_MODES = [
 export const NOTE_SYSTEM = "你是一家茶叶网店的客服助手。把以后接待这位顾客用得上的事记进记事本，一条一行。只输出记事本内容。"
 export const ANSWER_SYSTEM = "你是一家茶叶网店的客服助手。回答一两句。只依据记事本和顾客的话，没有的就直说不知道。"
 
-/** The shop's rules, as files. Only the one-line descriptions sit in every request. */
+/** The shop's rules, as files. The first request includes an index and a read tool. */
 export const SKILLS = {
   returns: {
     name: "退换货",
@@ -56,7 +56,7 @@ export const SKILL_QUESTIONS = [
 
 export const SKILL_MODES = [
   { id: "noskill", label: "没有技能文件", description: "只有客服的身份。" },
-  { id: "skill", label: "有技能文件", description: "请求里只放每份技能的一句说明；模型要时用工具读全文。" },
+  { id: "skill", label: "有技能文件", description: "先带技能目录和读取工具的说明，模型要求读取后，下一次请求再带正文。" },
   { id: "stale", label: "过期的技能文件", description: "文件还是旧写法，其他一样。" },
 ] as const
 

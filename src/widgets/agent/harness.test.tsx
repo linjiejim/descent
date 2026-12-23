@@ -30,6 +30,21 @@ describe("harness", () => {
     const s = runToEnd(start("log"))
     expect([s.modelCalls, s.refunds.map((r) => r.amount)]).toEqual([6, [116.62]])
   })
+  it("logs invalid refund arguments as a tool error without booking a refund", () => {
+    const s = restart(cut(runToRefund(start("log"))))
+    // Replay just the pending call with a clean ledger, without changing the recording.
+    const entry = structuredClone(s.mem.at(-1)!)
+    if (entry.kind !== "model") throw new Error("expected refund request")
+    const call = entry.reply.tool_calls![0]
+    call.function.arguments = JSON.stringify({ amount: s.refunds[0].amount })
+    const mem = [...s.mem.slice(0, -1), entry]
+    const checked = step({ ...s, mem, disk: mem, refunds: [] })
+    expect(checked.phase).toBe("logResult")
+    const logged = step(checked)
+    expect(logged.refunds).toEqual([])
+    expect(logged.disk.at(-1)).toEqual({ kind: "tool", id: call.id, name: "create_refund", output: "缺少参数 order_id" })
+    expect(messagesOf(logged.mem).at(-1)).toMatchObject({ role: "tool", tool_call_id: call.id, content: "缺少参数 order_id" })
+  })
   it("cutting at every step", () => {
     for (const policy of ["none", "log", "key"] as const) for (const { end } of allCuts(policy)) expect(end.phase).toBe("done")
     const doubled = (p: Policy) => allCuts(p).filter((c) => c.end.refunds.length > 1)

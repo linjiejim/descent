@@ -8,7 +8,7 @@ export const LAB_TITLE = "五条记录，只能留三条"
 
 const DETAIL = (
   <>
-    模型 {RUNS.model}，{RUNS.recordedAt} 录制，关掉思考模式，温度 0，每种留法每个问题各问一次。10 种留法、全留和模型压缩共 {RUNS.totalCalls} 次模型调用。人物和店铺是编的。对错是我们逐条人工判的：给出了该有的结论才算答对；回答说记录里没写，就算没答出。原文在 public/data/agent/agent-context.raw.json。
+    模型 {RUNS.model}，{RUNS.recordedAt} 录制，关掉思考模式，温度 0，每种留法每个问题各问一次。{PICKS.length} 种留法、全留和模型压缩共 {RUNS.totalCalls} 次模型调用。人物和店铺是编的。我们对照完整记录人工判分。星期几和合计看最终答案，花生酥和甜心铺还得分别说出过敏和停业。结论错算答错，只复述线索或漏了关键依据算没答出。原文在 public/data/agent/agent-context.raw.json。
   </>
 )
 
@@ -43,7 +43,7 @@ export function AgentContextLab() {
     <Lab title={LAB_TITLE} hint="接手的模型只看得到你留下的三条，然后要回答四个问题。" actions={<Source kind="recorded" detail={DETAIL} />}>
       <div className="flex flex-col gap-1.5 px-4 py-3">
         <p className="text-caption text-muted-foreground">
-          要回答的问题：{QUESTIONS.map((q) => q.q).join(" ／ ")}
+          按茶歇当天送达判分。要回答的问题：{QUESTIONS.map((q) => q.q).join(" ／ ")}
         </p>
         <div role="group" aria-label="选要留下的记录" className="flex flex-col gap-1">
           {ITEMS.map((i) => (
@@ -69,7 +69,7 @@ export function AgentContextLab() {
       {sent && (
         <div className="flex flex-col gap-2 px-4 py-3" aria-live="polite">
           <LabNote>
-            你留的是 {sent.split("").join("、")}：答对 {scoreOf(sent)} / 4。
+            你留的是 {sent.split("").join("、")}：答对 {scoreOf(sent)} / {QUESTIONS.length}。
           </LabNote>
           <Answers variant={sent} />
         </div>
@@ -80,7 +80,7 @@ export function AgentContextLab() {
             [
               ["model", "看模型压的备忘"],
               ["full", "看五条全留"],
-              ["all", "直接看 10 种留法"],
+              ["all", `直接看 ${PICKS.length} 种留法`],
             ] as const
           ).map(([id, label]) => (
             <button key={id} type="button" aria-pressed={other === id} onClick={() => setOther(other === id ? null : id)} className={chip(other === id)}>
@@ -91,16 +91,16 @@ export function AgentContextLab() {
         {other === "model" && (
           <>
             <p className="rounded-md bg-sunken px-2.5 py-1.5 text-small whitespace-pre-wrap">{MEMO}</p>
-            <LabNote>只凭这份备忘：答对 {scoreOf("model")} / 4。</LabNote>
+            <LabNote>只看备忘的模型答对 {scoreOf("model")} / {QUESTIONS.length}。</LabNote>
           </>
         )}
-        {other === "full" && <LabNote>五条都在：答对 {scoreOf("full")} / 4。</LabNote>}
+        {other === "full" && <LabNote>五条都在：答对 {scoreOf("full")} / {QUESTIONS.length}。</LabNote>}
         {(other === "model" || other === "full") && <Answers variant={other} />}
         {other === "all" && (
           <p className="tabular text-small">
             {PICKS.map((p) => (
               <span key={p} className="mr-3 inline-block">
-                {p}　{scoreOf(p)}/4
+                {p}　{scoreOf(p)}/{QUESTIONS.length}
               </span>
             ))}
           </p>

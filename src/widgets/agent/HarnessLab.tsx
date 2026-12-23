@@ -15,7 +15,11 @@ const DETAIL = (
 const ORDER: Phase[] = ["build", "call", "logReply", "check", "run", "logResult"]
 const chip = (on: boolean) => cn("h-7 rounded-md border px-2.5 text-small text-muted-foreground hover:text-foreground", on && "border-foreground font-medium text-foreground")
 
-const line = (e: Entry) => (e.kind === "model" ? (e.reply.tool_calls ? `模型：调用 ${e.reply.tool_calls[0].function.name} ${e.reply.tool_calls[0].function.arguments}` : `模型：${e.reply.content}`) : `结果（${e.name}）：${e.output}`)
+function line(e: Entry) {
+  if (e.kind === "tool") return `结果（${e.name}）：${e.output}`
+  const calls = e.reply.tool_calls?.map((c) => `调用 ${c.function.name} ${c.function.arguments}`) ?? []
+  return `模型：${[...calls, e.reply.content].filter(Boolean).join("　")}`
+}
 
 function Store({ title, items, empty }: { title: string; items: Entry[]; empty: string }) {
   return (
@@ -90,7 +94,7 @@ export function HarnessLab() {
           模型调用 {s.modelCalls} 次　退款 {s.refunds.length} 笔，共 {s.refunds.reduce((a, r) => a + r.amount, 0).toFixed(2)} 元
         </p>
         {s.refunds.length > 1 && <LabNote tone="bad">同一件事退了 {s.refunds.length} 次钱。</LabNote>}
-        {over && s.refunds.length === 1 && <LabNote>办完了，退款正好 1 笔。</LabNote>}
+        {over && s.refunds.length === 1 && <LabNote>办完了，退款正好 {s.refunds.length} 笔。</LabNote>}
       </div>
     </Lab>
   )

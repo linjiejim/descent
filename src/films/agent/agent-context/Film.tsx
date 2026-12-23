@@ -35,14 +35,14 @@ function Squeeze({ t, b }: StageProps) {
   const clearing = during(t, b.raw - 0.4, b.nname - 0.8)
   return (
     <>
-      <Heads t={t} until={b.nname} list={[[b.zname, "压缩：旧内容改写成摘要"], [b.gone, "细节可能就没了", BAD], [b.say1, "比如顺口提过的一句要求", BAD], [b.unknown, "说不准以后哪条有用"], [b.raw, "稳一点：先清很早的查询原文"], [b.url, "网址留着，要用再读"], [b.safe, "找得回来的，清掉不太怕"]]} />
+      <Heads t={t} until={b.nname} list={[[b.zname, "压缩：旧内容改写成摘要"], [b.gone, "摘要可能漏掉细节", BAD], [b.say1, "比如顺口提过的一句要求", BAD], [b.unknown, "说不准以后哪条有用"], [b.raw, "先确认能取回同一份原文"], [b.url, "能取回原文，才只留网址"], [b.safe, "网页会变，重要条款另存"]]} />
       {[0, 1, 2, 3].map((n) => (
         <Box key={n} x={24} y={22 + n * 7} w={28} h={5} o={o * (1 - clearing)} lines={["一段旧记录"]} />
       ))}
       <Arrow from={[40, 32]} to={[58, 32]} o={o * (1 - clearing) * during(t, b.sum - 0.3)} />
       <Box x={75} y={32} w={28} h={10} o={o * (1 - clearing) * during(t, b.sum)} title="摘要" lines={[t > b.gone ? "有些细节不在了" : "短很多"]} color={t > b.gone ? BAD : HI} />
       <Box x={28} y={33} w={34} h={14} o={clearing} title="查询返回" lines={t > b.url ? ["网址：留着", "正文：清掉了"] : ["网址", "正文一大段"]} color={t > b.url ? HI : undefined} />
-      <Box x={74} y={33} w={30} h={10} o={clearing * during(t, b.url + 0.5)} lines={["要用时，按网址再读"]} dashed />
+      <Box x={74} y={33} w={30} h={10} o={clearing * during(t, b.url + 0.5)} lines={["已确认能取回原文"]} dashed />
     </>
   )
 }
@@ -52,12 +52,12 @@ function Notes({ t, b }: StageProps) {
   const o = during(t, b.nname - 0.4, b.sname - 0.8)
   return (
     <>
-      <Heads t={t} until={b.sname} list={[[b.nname, "记笔记：写到上下文外面"], [b.back, "要用时再读回来"], [b.todo, "比如待办清单：做完划掉"], [b.notin, "没记下的，照样找不到", BAD], [b.whenq, "记什么、什么时候记"]]} />
+      <Heads t={t} until={b.sname} list={[[b.nname, "记笔记：写到上下文外面"], [b.back, "要用时再读回来"], [b.todo, "比如待办清单：做完划掉"], [b.notin, "没记下的，光翻笔记找不到", BAD], [b.whenq, "记什么、什么时候记"]]} />
       <Box x={24} y={33} w={28} h={16} o={o} title="上下文" lines={["正在做的这一步"]} />
       <Box x={76} y={33} w={28} h={16} o={o * during(t, b.outside - 0.3)} title="笔记" lines={["记下的几条"]} dashed />
       <Arrow from={[39, 29]} to={[61, 29]} o={o * during(t, b.outside)} />
       <Arrow from={[61, 38]} to={[39, 38]} o={o * during(t, b.back)} dashed />
-      <Box x={50} y={49} w={34} h={6} o={o * during(t, b.notin)} lines={["没记的：不在任何地方"]} color={BAD} />
+      <Box x={50} y={49} w={34} h={6} o={o * during(t, b.notin)} lines={["原记录还在就回查"]} color={BAD} />
     </>
   )
 }
@@ -86,7 +86,7 @@ function You({ t, b }: StageProps) {
       {[0, 1, 2, 3, 4].map((n) => (
         <Box key={n} x={18 + n * 16} y={32} w={13} h={10} o={during(t, b.three - 0.6 + n * 0.12)} lines={[`记录 ${n + 1}`]} color={t > b.three && n < 3 ? HI : undefined} dashed={t > b.three && n > 2} />
       ))}
-      <Box x={50} y={46} w={56} h={7} o={during(t, b.ask - 0.2)} lines={[t > b.say ? "缺了信息时，回答会不会说缺？" : t > b.count ? "四个问题，能答上几个？" : "后面的问题，答得出吗？"]} color={HI} />
+      <Box x={50} y={46} w={56} h={7} o={during(t, b.ask - 0.2)} lines={[t > b.say ? "缺了信息时，回答会不会说缺？" : t > b.count ? "接手的模型实际答对几个？" : "后面的问题，答得出吗？"]} color={HI} />
     </>
   )
 }

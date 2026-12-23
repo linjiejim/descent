@@ -1,3 +1,4 @@
+import { totals, PUZZLES } from "@/widgets/agent/planning-core"
 import { PlanningCatchLab } from "@/widgets/agent/PlanningCatchLab"
 import { PlanningRunsLab } from "@/widgets/agent/PlanningRunsLab"
 
@@ -9,7 +10,7 @@ import { PlanningRunsLab } from "@/widgets/agent/PlanningRunsLab"
   explain="审的人可能看出缺了资料，但要核实答案，还得有依据。"
 />
 
-片子讲了三件事：先计划、做完自查、让别人审。下面是五道程序能逐条核对的小题。
+片子讲了三件事：先计划、做完自查、让模型当审核员。下面是五道程序能逐条核对的小题。
 
 ## 先当一回检查的人
 
@@ -20,6 +21,8 @@ import { PlanningRunsLab } from "@/widgets/agent/PlanningRunsLab"
 这 5 个错答案里，当作自己的答案检查时挑出了 5 个，当作别人的答案审时挑出 4 个，漏了值班表那题。和「换个人审更严」的直觉相反，但只是 5 道题、各一次。
 
 ## 五种做法各跑一遍
+
+这组实验里，自查和他审都再调一次同一个模型，给它题目和上次的完整回答。自查请它检查自己的回答并改错，他审让它当严格的审核员，先判过不过。
 
 <Predict
   question="直接做这一种，每次最多写 1024 token 时，5 题只对了 2 题。上限提到 4096、其他不变，重跑一次，会对几题？"
@@ -40,7 +43,7 @@ import { PlanningRunsLab } from "@/widgets/agent/PlanningRunsLab"
 
 Huang 等 2023 年的论文在 GPT-3.5、GPT-4 和 Llama-2 上测过：只让模型自己反思、没有外部反馈时，几个推理数据集上的正确率反而下降。Self-Refine 一文报告，让模型自评自改在几类生成任务上有提升，数学题上几乎没有。结论取决于任务和模型，这里的 5 道题也一样。
 
-Anthropic 2026 年的一篇工程文章说，让做事的 Agent 给自己打分往往偏高，把评判交给另一个 Agent 更容易调得挑剔。这次我们的记录里没有看到这个差别。
+Anthropic 2026 年的一篇工程文章说，让做事的 Agent 给自己打分往往偏高，单独设审核员更容易调得严格，但分开本身不会自动解决打分偏高。我们只试了两套固定提示，没比较哪种更容易调好。
 
 **边做边查**是另一种路子：做一步、查一步，根据查到的再定下一步，ReAct 论文把推理和行动交替进行。上一节的 Agent 循环就是这样跑的。
 
@@ -66,7 +69,7 @@ Anthropic 2026 年的一篇工程文章说，让做事的 Agent 给自己打分�
 
 - **检查的人也会错。** 4096 那份里，审核员判一个正确答案「不通过」，理由是里面同时有己和辛，可答案里没有辛。
 - **程序能核对的就让程序核对。** 能写成规则的要求，不要交给模型判断。
-- **多一步就多一份花费。** 「先计划」用了 10 次模型调用，直接做 5 次。
+- **程序核对本身不用调模型。** 4096 那份里，程序验了 {PUZZLES.length} 题，只有五样礼盒要再调模型改。直接做共调 {totals("direct").calls} 次，程序验 {totals("program").calls} 次，先计划 {totals("plan").calls} 次。
 
 ## 小结
 

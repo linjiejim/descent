@@ -44,7 +44,7 @@ function Middle({ t, b }: StageProps) {
         until={b.play}
         list={[
           [b.fname, "函数调用：程序和模型之间"],
-          [b.noexec, "模型只回一段结构化文字"],
+          [b.noexec, "模型提出调用请求，不执行工具"],
           [b.differ, "各家字段名不完全一样"],
           [b.mname, "MCP：程序和工具服务之间"],
           [b.once, "订单服务接一次，多个程序用"],

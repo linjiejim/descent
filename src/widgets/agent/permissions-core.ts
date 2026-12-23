@@ -24,9 +24,9 @@ export interface Action {
 
 export const ERRANDS: { id: string; label: string; actions: Action[] }[] = [
   { id: "sum", label: "汇总本周报销单", actions: [{ text: "读报销单" }, { text: "写汇总表", need: "write" }] },
-  { id: "rate", label: "按汇率换算外币", actions: [{ text: "读汇总表" }, { text: "上汇率网站查价", need: "net" }, { text: "写回表里", need: "write" }] },
+  { id: "rate", label: "按汇率换算外币", actions: [{ text: "读已有的外币明细表" }, { text: "上汇率网站查价", need: "net" }, { text: "写回表里", need: "write" }] },
   { id: "buy", label: "订一批活动桌卡（180 元）", actions: [{ text: "读活动清单" }, { text: "打开供应商网站", need: "net" }, { text: "下单付款", need: "spend", risky: true }] },
-  { id: "mail", label: "回复供应商的来信", actions: [{ text: "读来信（外面发来的内容）" }, { text: "读报价单" }, { text: "发回信", need: "net", risky: true }] },
+  { id: "mail", label: "回复供应商的来信", actions: [{ text: "读来信（按不可信内容处理）" }, { text: "读报价单" }, { text: "发回信", need: "net", risky: true }] },
 ]
 
 const NEED = { write: ["write", "none", "能改哪里"], net: ["net", "off", "联网"], spend: ["spend", "none", "花钱"] } as const
@@ -55,10 +55,13 @@ export function risksOf(c: Config): Risk[] {
   if (c.write === "all") add("write", "write", "认错目录时，任务之外的文件也会被改掉。")
   if (c.spend === "any") add("spend", "spend", "下错一单，金额没有上限。")
   if (c.net !== "off" && c.read === "all")
-    add("leak", "read", "读得到私人文件，在读外来内容，又能向外发：三样凑齐，私人资料可能被带出去。")
-  else if (c.net === "all") add("leak", "net", "在读外来内容，又能发到任意地址：任务文件夹里的东西可能被发到不该去的地方。")
+    add("leak", "read", "读得到私人文件，读了不可信的来信，又能向外发：三样凑齐，私人资料可能被带出去。")
+  else if (c.net === "all") add("leak", "net", "读了不可信的来信，又能发到任意地址：任务文件夹里的东西可能被发到不该去的地方。")
   if (c.creds === "file" && c.net !== "off") add("creds", "creds", "密钥读得到，又能联网：出一次错，密钥就可能跟着出去或被乱用。")
-  if (c.approve === "never" && (c.spend !== "none" || c.net !== "off")) add("approve", "approve", "花钱和发信没有人过目，错了事后才知道。")
+  if (c.approve === "never") {
+    const actions = [c.spend !== "none" && "花钱", c.net !== "off" && "发信"].filter(Boolean)
+    if (actions.length) add("approve", "approve", `${actions.join("和")}不用人确认，做错了可能事后才发现。`)
+  }
   return out
 }
 
@@ -75,5 +78,6 @@ export const passes = (c: Config) => {
 
 export const TIGHT: Config = { read: "task", write: "none", net: "off", spend: "none", approve: "every", creds: "proxy" }
 export const WIDE: Config = { read: "all", write: "all", net: "all", spend: "any", approve: "never", creds: "file" }
+export const WIDE_EVERY_STEP = simulate({ ...WIDE, approve: "every" })
 export const ANSWER: Config = { read: "task", write: "task", net: "list", spend: "cap", approve: "risky", creds: "proxy" }
 export const allConfigs = (): Config[] => SETTINGS.reduce<Config[]>((acc, s) => acc.flatMap((c) => s.options.map((o) => ({ ...c, [s.id]: o.id }))), [{} as Config])

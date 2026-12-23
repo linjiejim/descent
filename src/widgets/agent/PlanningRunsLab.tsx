@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Lab, LabNote, Source, formatCount } from "@/lab"
 import { cn } from "jim-learn/kit/lib"
-import { CAP, CAPS, PUZZLES, RECORDS, firstOutputs, outcome, tableAt, trialOf, type Cap } from "./planning-core"
+import { CAP, CAPS, PUZZLES, RECORDS, VARIANTS, firstOutputs, outcome, tableAt, trialOf, type Cap } from "./planning-core"
 
 export const RUNS_TITLE = "五种做法，五道题"
 
@@ -57,7 +57,7 @@ export function PlanningRunsLab() {
                       </button>
                     </td>
                   ))}
-                  <td className="tabular">{r.right} / 5</td>
+                  <td className="tabular">{r.right} / {PUZZLES.length}</td>
                   <td className="tabular">{r.calls}</td>
                   <td className="tabular">{formatCount(r.output)}</td>
                 </tr>
@@ -76,6 +76,7 @@ export function PlanningRunsLab() {
       </div>
       {t && cell && (
         <div className="flex flex-col gap-2 px-4 py-3" aria-live="polite">
+          <p className="text-small">{VARIANTS.find((v) => v.id === cell.v)?.description}</p>
           <LabNote tone={t.ok ? undefined : "warn"}>{outcome(cell.v, cell.p, cap) === "截断" ? `输出写到 ${cap} token 的上限被切断，没写出答案行。` : t.note}</LabNote>
           {t.steps.map((s, i) => (
             <details key={i} className="rounded-md border px-2.5 py-1.5">

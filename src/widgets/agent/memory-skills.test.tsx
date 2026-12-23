@@ -20,6 +20,8 @@ describe("memory-skills", () => {
   })
   it("a file is read only when the question needs it, and the stale one is repeated", () => {
     expect([readIn("skill", "opened")?.name, readIn("skill", "invoice")?.name, readIn("skill", "hello")]).toEqual(["退换货", "开发票", null])
+    expect(["noskill", "skill", "stale"].map((m) => skillTrial(m, "hello").steps.map((s) => s.input))).toEqual([[34], [323], [323]])
+    expect(skillTrial("skill", "opened").steps.map((s) => s.input)).toEqual([334, 416])
     expect(skillTrial("stale", "opened").answer).toContain("不退不换")
   })
   it("labs play", () => {

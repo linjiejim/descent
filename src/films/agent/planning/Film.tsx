@@ -19,7 +19,7 @@ function One({ t, b }: StageProps) {
   const o = during(t, b.many - 0.3, b.pname - 1)
   return (
     <>
-      <Heads t={t} until={b.pname} list={[[b.many, "一道有好几条要求的题"], [b.one, "漏一条，整个答案就错了", BAD], [b.steps, "办法：让它多走几步"]]} />
+      <Heads t={t} until={b.pname} list={[[b.many, "一道有好几条要求的题"], [b.one, "漏一条，整个答案就错了", BAD], [b.straight, "一次回答里也能逐步试算"], [b.steps, "办法：让它多走几步"]]} />
       {[1, 2, 3, 4].map((n) => (
         <Box key={n} x={30} y={14 + n * 9} w={28} h={7} o={o * during(t, b.many + n * 0.2)} lines={[`要求 ${n}${n === 3 && t > b.one ? "：没满足" : ""}`]} color={n === 3 && t > b.one ? BAD : MUTED} />
       ))}
@@ -54,7 +54,7 @@ function Review({ t, b }: StageProps) {
   const other = during(t, b.oname - 0.3, b.ext - 0.7)
   return (
     <>
-      <Heads t={t} until={b.ext} list={[[b.sname, "自查：回头检查自己的答案"], [b.samem, "还是那个模型，那些信息"], [b.oname, "让别人审：一次全新的模型调用"], [b.noctx, "它看的是题目和答案"], [b.cannot, "它也会看错", BAD]]} />
+      <Heads t={t} until={b.ext} list={[[b.sname, "自查：再调同一个模型"], [b.samem, "当作自己的回答，检查并改错"], [b.oname, "他审：同一个模型当审核员，先判过不过"], [b.noctx, "审核员也能看到解题过程"], [b.cannot, "它也会看错", BAD]]} />
       <Box x={26} y={30} w={24} h={14} o={self} title="模型" lines={["先答，再查"]} />
       <Box x={74} y={30} w={24} h={14} o={self} title="它的答案" />
       <Arrow from={[38.5, 26]} to={[61.5, 26]} o={self} />
@@ -62,7 +62,7 @@ function Review({ t, b }: StageProps) {
       <Box x={24} y={30} w={24} h={12} o={other} title="作答的模型调用" />
       <Box x={74} y={30} w={24} h={12} o={other} title="审核的模型调用" color={t > b.cannot ? BAD : HI} />
       <Arrow from={[36.5, 30]} to={[61, 30]} o={other * during(t, b.fresh)} />
-      <Box x={50} y={46} w={40} h={6} o={other * during(t, b.noctx, b.cannot - 0.3)} lines={["只递过去：题目 + 答案"]} />
+      <Box x={50} y={46} w={40} h={6} o={other * during(t, b.noctx, b.cannot - 0.3)} lines={["题目 + 上次的完整回答"]} />
     </>
   )
 }
@@ -72,7 +72,7 @@ function Outside({ t, b }: StageProps) {
   const o = during(t, b.ext - 0.4, b.judge2 - 0.9)
   return (
     <>
-      <Heads t={t} until={b.judge2} list={[[b.ext, "一种不靠模型判断的检查"], [b.code, "要求写成代码，逐条核对"], [b.tests, "写代码时：跑测试"], [b.extra, "每多一步，多一份花费"]]} />
+      <Heads t={t} until={b.judge2} list={[[b.ext, "一种不靠模型判断的检查"], [b.code, "要求写成代码，逐条核对"], [b.tests, "写代码时：跑测试"], [b.extra, "程序核对不调模型，请模型修改才再花钱"]]} />
       <Box x={24} y={30} w={20} h={11} o={o} title="模型" />
       <Box x={72} y={30} w={28} h={14} o={o * during(t, b.code - 0.2)} dashed title={t > b.tests ? "测试" : "程序核对"} lines={t > b.each2 ? ["第 1 条 ✓", "第 2 条 ✗"] : []} color={HI} />
       <Arrow from={[34.5, 27]} to={[57.5, 27]} o={o * during(t, b.code)} />

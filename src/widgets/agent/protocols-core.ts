@@ -56,7 +56,7 @@ export const TRACKS: Track[] = [
         from: "model",
         to: "program",
         title: "一个工具调用",
-        note: "模型输出的只是结构化的文字：名字和参数。",
+        note: "模型提出工具调用，写明名字和参数。",
         wire: j({ role: "assistant", tool_calls: [{ id: "call_1", type: "function", function: { name: "get_order", arguments: '{"order_id":"DD-20481"}' } }] }),
       },
       {

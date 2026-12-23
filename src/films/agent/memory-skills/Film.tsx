@@ -50,8 +50,8 @@ function Skills({ t, b }: StageProps) {
   const o = during(t, b.how - 0.5, b.guest - 0.8)
   return (
     <>
-      <Heads t={t} until={b.guest} list={[[b.how, "另一类要记的：做事的方法"], [b.sname, "写成文件，叫一个技能"], [b.idx, "平时只放名字和一句说明"], [b.full, "用到时才读全文"], [b.idle, "无关的话，不必去翻"], [b.light, "规矩多，平时也不占地方"], [b.safe, "来源要可靠", BAD]]} />
-      <Box x={24} y={33} w={30} h={24} o={o} title="每次的输入" lines={t > b.idx ? ["技能甲：一句说明", "技能乙：一句说明"] : []} />
+      <Heads t={t} until={b.guest} list={[[b.how, "另一类要记的：做事的方法"], [b.sname, "写成文件，叫一个技能"], [b.idx, "先带目录和读取工具的说明"], [b.full, "要求读取后，下次请求带正文"], [b.idle, "无关的话，不必去翻"], [b.light, "目录和工具说明也占输入"], [b.safe, "来源要可靠", BAD]]} />
+      <Box x={24} y={33} w={30} h={24} o={o} title={t > b.full ? "下一次请求" : "第一次请求"} lines={t > b.idx ? ["技能甲、乙的目录", "读取工具说明", ...(t > b.full ? ["技能甲正文"] : [])] : []} />
       <Box x={76} y={25} w={30} h={10} o={o * during(t, b.sname - 0.2)} dashed title="技能甲" lines={["全文"]} color={t > b.full ? HI : undefined} />
       <Box x={76} y={41} w={30} h={10} o={o * during(t, b.sname)} dashed title="技能乙" lines={["全文"]} />
       <Arrow from={[60.5, 25]} to={[39.5, 29]} o={o * during(t, b.full)} color={HI} />
