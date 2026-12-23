@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Button, Challenge, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Segmented, Source, trace } from "@/lab"
+import { Button, Challenge, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Source, trace } from "@/lab"
 import { CALLS, FAILURES, MODEL, RECORDED, RULE_LABEL, SIZE, STARTERS, byId, caught, differ, output, passes, score, type Rule } from "./triage"
 import { MESSAGES, PROMPTS } from "./triage-set"
 
@@ -98,7 +98,13 @@ export function TriageLab() {
       </LabStage>
       <LabControls>
         <div className="col-span-full flex flex-wrap items-center gap-2">
-          <Segmented size="sm" value={rule} onValueChange={(v) => setRule(v as Rule)} aria-label="判分规则" options={RULES.map((r) => ({ value: r, label: RULE_LABEL[r] }))} />
+          <div role="group" aria-label="判分规则" className="flex flex-wrap gap-2">
+            {RULES.map((r) => (
+              <Button key={r} variant={r === rule ? "primary" : "secondary"} size="sm" aria-pressed={r === rule} onClick={() => setRule(r)} className="h-auto whitespace-normal py-1 text-left">
+                {RULE_LABEL[r]}
+              </Button>
+            ))}
+          </div>
           <Button variant="secondary" size="sm" onClick={() => setIds(STARTERS)}>
             {RESET_LABEL}
           </Button>
