@@ -59,7 +59,8 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
   - 别的真实数据集，先用合成数据或当场算的数据做；非真实数据不可的，在交付说明里写明，主理人去问 Jim。查资料时打开网页读（WebSearch、WebFetch）不受限。
 - Python 用 `/Users/jim/Code/descent/.venv/bin/python`（有 PyTorch 2.15、numpy），离线算的数据脚本放 `scripts/data/<章>/`，带种子，能重跑出同样的文件。
 - 录真实大模型调用：密钥在 `~/jim-skills/.secrets/descent-llm.env`（DeepSeek 的 OpenAI 兼容接口），用时 `set -a; source …; set +a`，并用 `DESCENT_LLM_MODEL=deepseek-flash` 覆盖文件里拼错的模型名。密钥的值不进对话、日志、提交。录制脚本照 `scripts/data/agent/` 的写法，原始记录入库。
-- **先不配音**（2026-12-07 Jim 定的）：片子照写照画，时间轴用 `npm run films:draft` 估算，不跑 `npm run films build`，不碰 MiniMax。
+- **片子不配音，做成字幕片**（2026-12-23 Jim 定的）：时间轴用 `npm run films:draft` 估算，不跑 `npm run films build`，不碰 MiniMax。没有声音，字幕是唯一的讲解，规矩见 AUTHORING「字幕片」。
+- **硬盘紧**（2026-12-23 满过一次）：开工前 `df -h /System/Volumes/Data`，可用少于 2 GB 就停下来告诉主理人，不自己删别人的东西。自己出的联系表、临时文件交差前删掉（核查会重出）。
 
 ## 主笔
 
@@ -92,6 +93,7 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
 
 - 读者在实验里动什么、看到什么规律（OUTLINE 的「形式」一列：调、推、关、诊、放、养）；
 - 押注题押的是哪个真实的误解，片子讲的规律怎么用一次才答得出；
+- 形式里有扮、赛、盲、搭、破的（见 AUTHORING「让人想玩」）：读者先做哪一步，和什么对答案，用哪把尺子打分，一局多久，怎么「直接看答案」；想到比 OUTLINE 写的更好玩、又更说明问题的做法，就用它，交付说明里写明；
 - 闯关的目标和判定的数；
 - 数值来源（现场算、预计算、真实记录、示意），示意能不用就不用。
 - 标了「养」的课，用 `src/lab/MyModel.tsx` 的 `<MyModelCard>` 把读者的模型存下来（`stage` 见 `MY_MODEL_STAGES`），存下的数要是读者自己训练出来的。
@@ -144,7 +146,8 @@ npm run films:sheets <章>/<课> -- --url http://localhost:<端口>
 
 ```bash
 npx tsc --noEmit
-npx vitest run                # 只允许 seo.test.ts 的 share cards 那一条失败
+# 全套测试拆成三份同时跑（各 2 个进程，不挤别人）；只允许 seo.test.ts 的 share cards 那一条失败
+for i in 1 2 3; do npx vitest run --shard=$i/3 --maxWorkers=2 --testTimeout=60000 > /tmp/<章>-<课>-$i.log 2>&1 & done; wait; grep -hE "FAIL|Tests " /tmp/<章>-<课>-*.log
 npm run build
 npm run audit -- --url http://localhost:<端口> --prefix <章>/<课>
 ```

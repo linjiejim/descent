@@ -11,4 +11,4 @@ npm test        # vitest
 npm run build   # 类型检查 + 每页一份 HTML
 ```
 
-目录：`src/curriculum/curriculum.ts` 是全课目录，课文在 `src/content/<章>/<课>.mdx`，没有课文的课显示「编写中」。英文版还没发布，只在开发环境的 `/en` 能看到。目前是脚手架：目录和课文都是占位。
+目录：`src/curriculum/curriculum.ts` 是全课目录，课文在 `src/content/<章>/<课>.mdx`，没有课文的课显示「编写中」。英文版还没发布，只在开发环境的 `/en` 能看到。各课进度见 [docs/PROGRESS.md](docs/PROGRESS.md)，怎么写见 [docs/AUTHORING.md](docs/AUTHORING.md)。

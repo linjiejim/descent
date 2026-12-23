@@ -1,6 +1,7 @@
 import * as React from "react"
 import { FilmPlayer } from "jim-learn/kit/films"
 import { cn } from "jim-learn/kit/lib"
+import { Segmented } from "jim-learn/kit/ui"
 import { chapterAt, type LessonFilmDef } from "./kit"
 
 // floored, so the first chapter (which starts after the film's short lead-in) reads 0:00
@@ -8,6 +9,13 @@ const clock = (s: number) => {
   const v = Math.max(0, Math.floor(s))
   return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`
 }
+
+const RATES = [
+  { value: "0.75", label: "0.75×" },
+  { value: "1", label: "1×" },
+  { value: "1.25", label: "1.25×" },
+  { value: "1.5", label: "1.5×" },
+]
 
 /**
  * A lesson's film with its chapters listed under it: what the lesson wants remembered, one line each, and why.
@@ -31,6 +39,16 @@ export function LessonFilm({ film }: { film: LessonFilmDef }) {
     return () => events.forEach((e) => audio.removeEventListener(e, sync))
   }, [])
 
+  // the kit's player has no speed control; its clock is the audio element, so the element's rate is the film's.
+  // defaultPlaybackRate too: the first play loads the file, and loading resets the rate to the default
+  const [rate, setRate] = React.useState("1")
+  React.useEffect(() => {
+    const audio = root.current?.querySelector("audio")
+    if (!audio) return
+    audio.defaultPlaybackRate = Number(rate)
+    audio.playbackRate = Number(rate)
+  }, [rate])
+
   const jump = (to: number) => {
     const bar = root.current?.querySelector<HTMLInputElement>('input[type="range"]')
     const audio = root.current?.querySelector("audio")
@@ -46,13 +64,16 @@ export function LessonFilm({ film }: { film: LessonFilmDef }) {
   }
 
   const current = now === null ? -1 : chapterAt(film.chapters, now)
-  // timing estimated from the text, silence for sound (scripts/films/draft.ts): the voice is still to be recorded
-  const draft = (film.timing as { draft?: boolean }).draft === true
+  // a captioned film without a voice: timing estimated from the text, silence for sound (scripts/films/draft.ts)
+  const silent = (film.timing as { draft?: boolean }).draft === true
 
   return (
     <div ref={root} className="flex flex-col gap-3">
       <FilmPlayer film={film} />
-      {draft && <p className="px-1 text-caption text-muted-foreground">这段片子的配音还没录，先开着字幕看；节奏按念出来的速度排好了。</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <p className="text-caption text-muted-foreground">{silent ? "这段片子没有配音，看字幕就行。空格暂停，左右键退进 5 秒。" : "空格暂停，左右键退进 5 秒。"}</p>
+        <Segmented size="sm" value={rate} onValueChange={setRate} aria-label="播放速度" options={RATES} />
+      </div>
       <section aria-label="这节课的知识点" className="rounded-lg border px-2 py-2">
         <p className="px-2 pb-1 text-caption text-muted-foreground">这节课的知识点 · 点一行跳到片子里讲它的地方</p>
         <ol className="flex flex-col">

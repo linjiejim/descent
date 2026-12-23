@@ -96,6 +96,38 @@ function timeOf(cl: Clause[], text: string, idx: number): number {
   return cl[cl.length - 1].t1
 }
 
+/** The most characters a caption shows at once, unless one clause alone is longer. */
+const CAPTION_MAX = 26
+
+/** A sentence as captions: its clauses joined while they fit, each piece timed by the spoken clauses it covers. */
+function captionPieces(text: string, spokenClauses: Clause[]): { t0: number; t1: number; text: string }[] {
+  const parts = text.match(/[^，；：]+[，；：]?/g) ?? [text]
+  const t0 = spokenClauses[0].t0
+  const t1 = spokenClauses[spokenClauses.length - 1].t1
+  const total = parts.reduce((n, p) => n + p.length, 0)
+  // the caption may be written differently from what is spoken (0.03 for 零点零三): same commas, same times; else by length
+  const own = spokenClauses.length === parts.length
+  let before = 0
+  const timed = parts.map((p, i) => {
+    const a = own ? spokenClauses[i].t0 : t0 + ((t1 - t0) * before) / total
+    before += p.length
+    return { t0: a, t1: own ? spokenClauses[i].t1 : t0 + ((t1 - t0) * before) / total, text: p }
+  })
+  const out: { t0: number; t1: number; text: string }[] = []
+  // the fewest pieces that fit, filled evenly, so a long sentence doesn't leave a two-character tail
+  const goal = Math.min(CAPTION_MAX, Math.ceil(total / Math.ceil(total / CAPTION_MAX)) + 4)
+  for (const p of timed) {
+    const last = out[out.length - 1]
+    if (last && [...(last.text + p.text)].length <= goal) {
+      last.text += p.text
+      last.t1 = p.t1
+    } else out.push({ ...p })
+  }
+  // a piece stays up until the next one starts: the pause at a comma is reading time
+  for (let i = 0; i + 1 < out.length; i++) out[i].t1 = out[i + 1].t0
+  return out
+}
+
 const r3 = (x: number) => Math.round(x * 1000) / 1000
 
 function draft(dir: string) {
@@ -124,19 +156,17 @@ function draft(dir: string) {
       if (name in beats) throw new Error(`beat '${name}' is used twice: line ids and beat names share one namespace`)
       beats[name] = r3(start + bt)
     }
-    // one caption per sentence, as the real build does
+    // the film is watched without a voice (docs/AUTHORING.md「字幕片」), so a caption is what the reader reads:
+    // one sentence, and a long sentence cut at its commas into pieces short enough to take in beside the picture
     const shown = (line.caption ?? line.text).match(/[^。！？!?]+[。！？!?]?/g) ?? []
-    const spans: [number, number][] = []
-    let sentStart = 0
-    for (const c of cl) {
-      if (ENDS.includes(line.text[c.b - 1]) || c === cl[cl.length - 1]) {
-        const first = cl.find((k) => k.a === sentStart)!
-        spans.push([start + first.t0, start + c.t1])
-        sentStart = c.b
-      }
-    }
-    if (shown.length === spans.length) spans.forEach(([a, b], i) => captions.push({ start: r3(a), end: r3(b), text: shown[i].trim() }))
-    else captions.push({ start: r3(spans[0][0]), end: r3(spans[spans.length - 1][1]), text: shown.join("").trim() })
+    const sentences: Clause[][] = [[]]
+    cl.forEach((c, i) => {
+      sentences[sentences.length - 1].push(c)
+      if (ENDS.includes(line.text[c.b - 1]) && i < cl.length - 1) sentences.push([])
+    })
+    const push = (a: number, b: number, text: string) => captions.push({ start: r3(start + a), end: r3(start + b), text: text.trim() })
+    if (shown.length === sentences.length) shown.forEach((text, i) => captionPieces(text, sentences[i]).forEach((p) => push(p.t0, p.t1, p.text)))
+    else push(cl[0].t0, cl[cl.length - 1].t1, shown.join(""))
     t = start + dur + (line.gapAfter ?? gap)
   }
   const duration = film.lines.length ? t - gap + (film.tail ?? 1.5) : t
