@@ -6,7 +6,6 @@
 import { recordSuite, type Ctx, type Suite } from "../agent/suite.ts"
 import type { ToolDef, ToolOutput } from "../agent/toy-tools.ts"
 import { CASES, FACTS, PAGES, VARIANTS, found } from "../../../src/widgets/agent-systems/multi-agent-shop.ts"
-import { DIRS } from "./dirs.ts"
 
 export const AGENT_TOOLS: ToolDef[] = [
   { name: "list_pages", description: "列出资料库里所有页面的编号和标题。", inputSchema: { type: "object", properties: {} } },
@@ -40,7 +39,7 @@ export const suite: Suite = {
   variants: VARIANTS.map((v) => ({ ...v })),
   cases: CASES.map(({ id, task }) => ({ id, task })),
   maxTokens: 4096,
-  ...DIRS,
+  chapter: "agent-systems",
   flow: (ctx, v, c) => flow(ctx, v.id, c.task),
   judge({ answer }, _v, c) {
     const n = found(c.id, answer).filter(Boolean).length

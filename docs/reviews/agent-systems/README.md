@@ -28,7 +28,7 @@
 - 偏离 OUTLINE：「实录」没有新录模型，用现场算和公开报告。
 
 ## 公共改动
-- `scripts/data/agent/suite.ts`：Suite 加可选的 `outDir`、`srcDir`、`temperature`，每步多记 `ms` 和 `cut`；7.3 的默认行为不变。
+- `scripts/data/agent/suite.ts`：Suite 加可选的 `temperature`，存放目录用已有的 `chapter`，每步多记 `ms` 和 `cut`；7.3 的默认行为不变。
 - `glossary-data.ts`、`dated-facts.ts` 各加几行。
 - 片子从 `films/agent/agent-parts.tsx` 引零件。
 

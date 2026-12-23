@@ -11,7 +11,6 @@ import fs from "node:fs"
 import path from "node:path"
 import { assertNoSecret } from "../agent/record.ts"
 import { ITEMS, KEEP_TURNS, NOTICE, NOTICE_AFTER, TASK, VARIANTS } from "../../../src/widgets/agent-systems/long-running-shop.ts"
-import { DIRS } from "./dirs.ts"
 
 const env = (k: string) => {
   const v = process.env[k]
@@ -28,6 +27,7 @@ const NOTE = fn("save_note", "覆盖写进度文件。写在里面的内容每�
 const SYSTEM = "你是店里的运营助手，用工具干活。每次只调用一个工具，拿到结果再做下一步。"
 const SYSTEM_NOTE = `${SYSTEM}你看到的对话只保留最近几轮，更早的会被去掉。凡是后面还要用到的要求和进度，立刻用 save_note 记进进度文件。`
 const MAX_STEPS = 18
+const ROOT = path.resolve(import.meta.dirname, "../../..")
 
 let used = 0
 let recorded = model
@@ -37,8 +37,8 @@ const trials: unknown[] = []
 function save() {
   const recordedAt = new Date().toLocaleDateString("en-CA")
   for (const [file, value] of [
-    [path.join(DIRS.outDir, "long-running.raw.json"), { about: "每个请求体和响应体原样保存（请求头不保存）。", recordedAt, runs: raw }],
-    [path.join(DIRS.srcDir, "long-running-runs.json"), { about: "每一步：改了哪个价、这次请求里有没有那条通知、进度文件内容。原文在 public/data/agent-systems/long-running.raw.json。", model: recorded, recordedAt, totalCalls: used, trials }],
+    [path.join(ROOT, "public/data/agent-systems/long-running.raw.json"), { about: "每个请求体和响应体原样保存（请求头不保存）。", recordedAt, runs: raw }],
+    [path.join(ROOT, "src/widgets/agent-systems/long-running-runs.json"), { about: "每一步：改了哪个价、这次请求里有没有那条通知、进度文件内容。原文在 public/data/agent-systems/long-running.raw.json。", model: recorded, recordedAt, totalCalls: used, trials }],
   ] as const) {
     const out = `${JSON.stringify(value, null, 1)}\n`
     assertNoSecret(out, key)

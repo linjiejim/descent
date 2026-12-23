@@ -60,9 +60,6 @@ export interface Suite {
   temperature?: number
   /** Output cap per call; 1024 if not set. */
   maxTokens?: number
-  /** Where the raw bodies and the summary go, when a chapter other than 7.3 records; absolute paths. */
-  outDir?: string
-  srcDir?: string
   flow(ctx: Ctx, variant: Variant, c: Case): Promise<string>
   judge(t: { answer: string; stages: Stage[] }, variant: Variant, c: Case): Verdict
 }
@@ -165,8 +162,8 @@ export async function recordSuite(suite: Suite): Promise<void> {
       trials,
     }
     const full = { about: "每一个请求体和响应体原样保存（请求头不保存）。", recordedAt, settings, runs: raw }
-    const rawDir = suite.outDir ?? path.join(OUT, "..", suite.chapter ?? "agent")
-    const srcDir = suite.srcDir ?? path.join(SRC, "..", suite.chapter ?? "agent")
+    const rawDir = path.join(OUT, "..", suite.chapter ?? "agent")
+    const srcDir = path.join(SRC, "..", suite.chapter ?? "agent")
     mkdirSync(rawDir, { recursive: true })
     mkdirSync(srcDir, { recursive: true })
     for (const [file, value] of [

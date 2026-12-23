@@ -6,7 +6,6 @@
 import { recordSuite, type Suite } from "../agent/suite.ts"
 import { evaluate, type ToolDef, type ToolOutput } from "../agent/toy-tools.ts"
 import { RETURNED, RULES, TASK, VARIANTS, grade, orderText } from "../../../src/widgets/agent-systems/agent-evals-shop.ts"
-import { DIRS } from "./dirs.ts"
 
 const NONE = { type: "object", properties: {} }
 const LOOKUP: ToolDef[] = [
@@ -32,7 +31,7 @@ export const suite: Suite = {
   trials: 10,
   maxTokens: 4096,
   temperature: 1,
-  ...DIRS,
+  chapter: "agent-systems",
   flow: (ctx, v, c) => ctx.agent("循环", { system: "你是客服助手。只按工具返回的内容和规则计算。", task: c.task, tools: v.id === "calc" ? [...LOOKUP, CALC] : LOOKUP, run, maxCalls: v.id === "calc" ? 4 : 3 }),
   judge: ({ answer }) => grade(answer),
 }
