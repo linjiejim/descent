@@ -60,6 +60,7 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
 - Python 用 `/Users/jim/Code/descent/.venv/bin/python`（有 PyTorch 2.15、numpy），离线算的数据脚本放 `scripts/data/<章>/`，带种子，能重跑出同样的文件。
 - 录真实大模型调用：密钥在 `~/jim-skills/.secrets/descent-llm.env`（DeepSeek 的 OpenAI 兼容接口），用时 `set -a; source …; set +a`，并用 `DESCENT_LLM_MODEL=deepseek-flash` 覆盖文件里拼错的模型名。密钥的值不进对话、日志、提交。录制脚本照 `scripts/data/agent/` 的写法，原始记录入库。
 - **片子不配音，做成字幕片**（2026-12-23 Jim 定的）：时间轴用 `npm run films:draft` 估算，不跑 `npm run films build`，不碰 MiniMax。没有声音，字幕是唯一的讲解，规矩见 AUTHORING「字幕片」。
+- **重任务一次只跑一个**（2026-12-24 Jim 定的，本机负载太高）：vitest、`tsc`、`npm run build`、`films:sheets`、`audit`、训练和扫参脚本，一律写成 `/Users/jim/Code/descent/scripts/pipeline/heavy.sh <命令>`。它是所有工作树和代理共用的一把锁，排到了才跑，退出码原样传回。排队可能要几分钟，放后台跑、等完成通知，别因为等得久就绕过它或重复提交。该跑的测试一个不少，只是依次跑。读写文件、查资料、开着没负载的开发服务器不用排队。
 - **硬盘紧**（2026-12-23 满过一次）：开工前 `df -h /System/Volumes/Data`，可用少于 2 GB 就停下来告诉主理人，不自己删别人的东西。自己出的联系表、临时文件交差前删掉（核查会重出）。
 
 ## 主笔
@@ -145,9 +146,10 @@ npm run films:sheets <章>/<课> -- --url http://localhost:<端口>
 写的过程中只跑自己的测试（`npx vitest run src/widgets/<章> src/films/<章>/<课> src/tests/films.test.tsx src/tests/lessons.test.tsx`）：同时有五六个代理在这台机器上跑，全套测试只在这一步跑。
 
 ```bash
+# 每一条都套上 heavy.sh（见「共享文件的规矩」）
 npx tsc --noEmit
-# 全套测试拆成三份同时跑（各 2 个进程，不挤别人）；只允许 seo.test.ts 的 share cards 那一条失败
-for i in 1 2 3; do npx vitest run --shard=$i/3 --maxWorkers=2 --testTimeout=60000 > /tmp/<章>-<课>-$i.log 2>&1 & done; wait; grep -hE "FAIL|Tests " /tmp/<章>-<课>-*.log
+# 全套测试一次跑完，只允许 seo.test.ts 的 share cards 那一条失败
+npx vitest run --maxWorkers=4 --testTimeout=60000
 npm run build
 npm run audit -- --url http://localhost:<端口> --prefix <章>/<课>
 ```

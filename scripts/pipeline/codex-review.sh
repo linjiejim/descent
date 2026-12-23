@@ -20,7 +20,7 @@ cd $tree || { echo "$key: no worktree"; exit 1 }
 npx vite --port $port --strictPort > ${log}.vite 2>&1 &
 vite=$!
 for i in {1..60}; do curl -s -o /dev/null http://localhost:$port/ && break; sleep 1; done
-npm run -s films:sheets $key -- --url http://localhost:$port > ${log}.sheets 2>&1
+/Users/jim/Code/descent/scripts/pipeline/heavy.sh npm run -s films:sheets $key -- --url http://localhost:$port > ${log}.sheets 2>&1
 kill $vite 2>/dev/null
 wait $vite 2>/dev/null
 
