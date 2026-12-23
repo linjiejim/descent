@@ -49,7 +49,7 @@ export function RlCasesLab() {
         <p className="m-0 mt-2 font-medium">{c.name}</p>
         <p className="m-0 text-small text-muted-foreground">{c.what}</p>
         {row("奖励从哪来？", SOURCES, a.source, c.source, (source) => set({ source }))}
-        {row("想要一个新的、靠得住的分，靠什么？", MORE, a.more, c.more, (more) => set({ more }))}
+        {row("要核对这次表现到底好不好，最终靠什么？", MORE, a.more, c.more, (more) => set({ more }))}
         <div className="mt-3 flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" disabled={revealed} onClick={() => setOpen((o) => [...o, c.id])}>
             揭晓
@@ -68,7 +68,7 @@ export function RlCasesLab() {
         <Readout label="看过几个" value={`${open.length} / ${CASES.length}`} />
         <Readout label="判对几项" value={`${right} / ${open.length * 2}`} />
       </LabReadouts>
-      <LabNote>{open.length === CASES.length ? "五个里前四个的分由规则或模拟器自动给；语言模型回答得好不好，没有规则可查，要人来比。" : "先想：这件事，谁能说「这次做得好」？"}</LabNote>
+      <LabNote>{open.length === CASES.length ? "五个里前四个由规则或模拟器判定；开放式的回答有没有帮助，很难靠现成规则判，要人来比。" : "先想：这件事，谁能说「这次做得好」？"}</LabNote>
     </Lab>
   )
 }

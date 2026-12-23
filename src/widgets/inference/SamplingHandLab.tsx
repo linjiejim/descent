@@ -69,6 +69,9 @@ function Game({ play }: { play: PlayModel }) {
     left += b.p
     return { ...b, from, to: left }
   })
+  // rounding must never put the number drawn outside the interval it falls in: add digits until it doesn't
+  const inside = (d: number) => segments.every((g) => (u >= g.from && u < g.to) === (Number(u.toFixed(d)) >= Number(g.from.toFixed(d)) && Number(u.toFixed(d)) < Number(g.to.toFixed(d))))
+  const digits = [3, 4, 5, 6].find(inside) ?? 6
 
   return (
     <>
@@ -83,7 +86,7 @@ function Game({ play }: { play: PlayModel }) {
           ) : (
             <>
               <p className="m-0 text-center text-small">
-                抽到的数：<span className="tabular font-semibold">{u.toFixed(3)}</span>
+                抽到的数：<span className="tabular font-semibold">{u.toFixed(digits)}</span>
               </p>
               <div className="relative flex h-8 w-full overflow-hidden rounded-md" role="img" aria-label={`0 到 1 的尺子，分给 ${segments.length} 个字：${segments.map((s) => `${s.ch} ${pct(s.p)}`).join("，")}`}>
                 {segments.map((s, i) => (
@@ -103,7 +106,7 @@ function Game({ play }: { play: PlayModel }) {
                   <Button key={s.id} size="sm" variant={wrong === i ? "ghost" : "secondary"} onClick={() => choose(i)}>
                     <span className="font-semibold">{s.ch}</span>
                     <span className="tabular ml-1 text-caption text-muted-foreground">
-                      {s.from.toFixed(2)}–{s.to.toFixed(2)}
+                      {s.from.toFixed(digits)}–{s.to.toFixed(digits)}
                     </span>
                   </Button>
                 ))}
@@ -129,7 +132,7 @@ function Game({ play }: { play: PlayModel }) {
       </LabControls>
       <LabNote tone={wrong !== null ? "warn" : "neutral"}>
         {wrong !== null
-          ? `${u.toFixed(3)} 不在「${segments[wrong].ch}」那一段（${segments[wrong].from.toFixed(2)} 到 ${segments[wrong].to.toFixed(2)}）。看那条竖线压在哪一段上。`
+          ? `${u.toFixed(digits)} 不在「${segments[wrong].ch}」那一段（${segments[wrong].from.toFixed(digits)} 到 ${segments[wrong].to.toFixed(digits)}）。看那条竖线压在哪一段上。`
           : done
             ? `写成了「${text}」。每个字都是按概率抽的：段越长，抽中的机会越大，但短的段也有机会。`
             : last

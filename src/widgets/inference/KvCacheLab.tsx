@@ -4,7 +4,7 @@ import { ModelGate } from "../start/ModelGate"
 import type { PlayModel } from "../start/play-model"
 import { LINE, cacheNumbers, cachedStep, lineIds, newCache, runCost, stepCost, total, wan } from "./kv-cache-core"
 
-export const LAB_TITLE = "一格一格生成「床前看月光」"
+export const LAB_TITLE = "一格一格读入「床前看月光」"
 export const MODE_LABEL = { full: "每步全算", cached: "只算新的一行" } as const
 type Mode = keyof typeof MODE_LABEL
 

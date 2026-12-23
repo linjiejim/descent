@@ -81,7 +81,7 @@ export function PgThrowLab() {
       <LabNote>
         {!done
           ? "算法从同一组起始旋钮出发，每投一球，按这球得分比平时高多少，挪一下旋钮。"
-          : `算法停在 ${algo.final.angle.toFixed(1)}°、${algo.final.speed.toFixed(2)} 米/秒（虚线），这组旋钮平均每球 ${expectedScore(algo.final).toFixed(2)} 分；你现在的旋钮是 ${expectedScore(knobs).toFixed(2)} 分。一局的高低有手抖的运气。`}
+          : `算法停在 ${algo.final.angle.toFixed(1)}°、${algo.final.speed.toFixed(2)} 米/秒（虚线），照这组旋钮继续投，平均每球约 ${expectedScore(algo.final).toFixed(2)} 分；你现在的旋钮是 ${expectedScore(knobs).toFixed(2)} 分。一局的高低有手抖的运气。`}
       </LabNote>
     </Lab>
   )

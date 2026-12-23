@@ -29,7 +29,7 @@ export function RewardBanditLab() {
   const last = play.arms.length - 1
 
   return (
-    <Lab title="你和两个算法比拉杆" hint="五台机器，赢的概率各不相同，事先都不告诉你。一共拉 30 次。也可以按键盘 1 到 5。" onReset={() => again(1)} actions={<Source kind="live" detail="每台机器的概率和每次拉杆的输赢，由种子在浏览器里当场生成。同一台机器的第 n 次拉杆，结果对你和两个算法是一样的。" />}>
+    <Lab title="你和两个算法比拉杆" hint="五台机器，赢的概率各不相同，事先都不告诉你。一共拉 30 次。点一下机器以后，也可以按键盘 1 到 5。" onReset={() => again(1)} actions={<Source kind="live" detail="每台机器的概率和每次拉杆的输赢，由种子在浏览器里当场生成。同一台机器的第 n 次拉杆，结果对你和两个算法是一样的。" />}>
       <LabStage>
         <div
           onKeyDown={(e) => {

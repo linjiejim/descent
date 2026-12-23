@@ -212,7 +212,7 @@ function Three({ t, b }: StageProps) {
       {head(b.long, b.k - 0.3, "长尾：后面还有几千个小概率的字")}
       {head(b.k - 0.2, b.pp - 0.3, "top-k = 2：只留前 2 个")}
       {head(b.pp - 0.2, b.sharp - 0.3, `top-p = ${TOPP}：从高往低加，够了就停`)}
-      {head(b.sharp - 0.2, b.after - 0.3, "分布越尖，top-p 留下的越少")}
+      {head(b.sharp - 0.2, b.after - 0.3, "同样的 top-p，分布越尖留下的越少")}
       {head(b.after - 0.2, b.say - 0.4, "剩下的按比例放大到 100%")}
       <T x={50} y={52} size={2.6} color={MUTED} o={during(t, b.many, b.k - 0.3)}>
         画面只画得下前 6 个
@@ -225,9 +225,9 @@ function Three({ t, b }: StageProps) {
       ))}
       {/* the same p on a sharper table: only one character is needed */}
       <T x={89} y={rowY(2)} size={2.4} color={PICK} o={during(t, b.few - 0.3, b.after - 0.3)} className="tabular">
-        例：温度 0.5
+        温度 0.5 时
         <br />
-        top-p 0.5 只留 1 个
+        同样 {TOPP}，只留 1 个
       </T>
     </>
   )

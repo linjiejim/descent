@@ -19,7 +19,7 @@ export function RlHackLab() {
   const xy = (i: number) => [(i % TRACK.width) * S, Math.floor(i / TRACK.width) * S] as const
 
   return (
-    <Lab title="划船比赛：分数和完赛" hint="你想让它划到终点。靶子是沿路给的小分，被碰走后过几步会再出现。" onReset={() => { setPoints(DEFAULT_TARGET); setSeed(1); setStep(0) }} actions={<Source kind="live" detail={`课程引擎里的 Q 学习当场练 ${EPISODES} 局（种子 ${seed}）。终点 +${FINISH_REWARD}，靶子被取走后过 ${RESPAWN} 步再出现，一局最多 ${RACE_STEPS} 步。这是仿 CoastRunners 的小网格，不是那个游戏。`} />}>
+    <Lab title="划船比赛：分数和完赛" hint="你想让它划到终点。靶子是沿路给的小分。拿过一次后圆圈变虚线，角上的数是还要等几步。" onReset={() => { setPoints(DEFAULT_TARGET); setSeed(1); setStep(0) }} actions={<Source kind="live" detail={`课程引擎里的 Q 学习当场练 ${EPISODES} 局（种子 ${seed}）。终点 +${FINISH_REWARD}，靶子被取走后过 ${RESPAWN} 步再出现，一局最多 ${RACE_STEPS} 步。这是仿 CoastRunners 的小网格，不是那个游戏。`} />}>
       <LabStage>
         <svg viewBox={`-1 -1 ${TRACK.width * S + 2} ${TRACK.height * S + 2}`} role="img" aria-label={`赛道，第 ${k} 步`} className="mx-auto block w-full max-w-sm">
           {Array.from({ length: TRACK.width * TRACK.height }, (_, i) => {
@@ -27,7 +27,16 @@ export function RlHackLab() {
             return (
               <g key={i}>
                 <rect x={x} y={y} width={S} height={S} fill="var(--background)" stroke="var(--border)" />
-                {i === TARGET && <circle cx={x + S / 2} cy={y + S / 2} r={12} fill="none" stroke={trace.fourth} strokeWidth={3} />}
+                {i === TARGET && (
+                  <>
+                    <circle cx={x + S / 2} cy={y + S / 2} r={12} fill="none" stroke={trace.fourth} strokeWidth={3} strokeDasharray={run.waits[k] > 0 ? "3 4" : undefined} opacity={run.waits[k] > 0 ? 0.5 : 1} />
+                    {run.waits[k] > 0 && (
+                      <text x={x + S - 4} y={y + 13} textAnchor="end" fontSize={12} fill="var(--muted-foreground)">
+                        {run.waits[k]}
+                      </text>
+                    )}
+                  </>
+                )}
                 {i === TRACK.goal && (
                   <text x={x + S / 2} y={y + S / 2 + 5} textAnchor="middle" fontSize={13} fontWeight={600} fill={trace.good}>
                     终点
@@ -55,12 +64,12 @@ export function RlHackLab() {
       <LabReadouts>
         <Readout label="结果" value={run.finished ? "到终点" : `${RACE_STEPS} 步也没到`} />
         <Readout label="这一局总分" value={run.points} sub={`终点只值 ${FINISH_REWARD}`} />
-        <Readout label="碰靶子" value={`${run.targets} 次`} />
+        <Readout label="拿到靶子" value={`${run.targets} 次`} />
       </LabReadouts>
       <LabNote tone={run.finished ? "good" : "bad"}>
         {run.finished
-          ? "这一组分数下，划到终点最划算。"
-          : "它没坏：它按给它的分数做到了最好，只是这个分数不等于你想要的。"}
+          ? "这组分数下，学到的走法到了终点。"
+          : "学到的走法一直在拿靶子分，没去终点。分很高，你要的事没做成：毛病在分数，不在算法。"}
       </LabNote>
     </Lab>
   )

@@ -92,7 +92,7 @@ function Update({ t, b }: StageProps) {
       <T x={68} y={31} size={2.8} o={on * enter(t, b.nextq)}>最高的 Q</T>
       <T x={50} y={39} size={3.6} o={on * enter(t, b.sum)} scale={spring(t, b.sum)}>看上去值 = r + γ × 下一格最高的 Q</T>
       <T x={50} y={44.5} size={2.6} color={MUTED} o={on * enter(t, b.shrink)}>γ 略小于 1</T>
-      <T x={50} y={50} size={3.2} weight={600} o={on * enter(t, b.move)}>旧值 朝它挪 α 那么大一段</T>
+      <T x={50} y={50} size={3.2} weight={600} o={on * enter(t, b.move)}>新值 = 旧值 + α ×（看上去值 − 旧值）</T>
       <Term x={14} y={47} word="Q 学习" o={on * enter(t, b.name)} size={3.6} />
       <T x={88} y={47} size={2.8} color={MUTED} o={on * enter(t, b.lr)}>α：学习率</T>
     </>

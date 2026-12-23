@@ -3,7 +3,7 @@ import { Button, ControlField, Lab, LabControls, LabNote, LabStage, Segmented, S
 import { DATA, DEAL, answersOf, book, fakeAnswers, invented, realAnswered, shownSample, tally, tallyText, type Variant } from "./hallucination-core"
 
 export const LAB_TITLE = "哪几本是编出来的"
-export const VARIANT_LABEL: Record<Variant, string> = { plain: "原样问", honest: "加一句：不知道就说不知道" }
+export const VARIANT_LABEL: Record<Variant, string> = { plain: "原样问", honest: "加系统指令" }
 
 type Guess = "real" | "fake"
 
@@ -23,12 +23,15 @@ export function HallucinationBlindLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="每本书给你模型的一条回答。先押哪几本根本不存在，再看同一个问题问五次的结果。"
+      hint="每本书给你模型的一条回答。先猜哪几本是我们为这节课编的，再看同一个问题问五次的结果。"
       actions={<Source kind="recorded" detail={`模型 ${DATA.model}，录制于 ${DATA.recordedOn}，温度 ${DATA.temperature}，每个问题问 5 次。三本书名是为这节课编的。`} />}
       onReset={reset}
     >
       <LabStage>
-        <p className="m-0 mb-3 text-small text-muted-foreground">问法：{DATA.ask.replace(/《[^》]+》/, "《某某》")}</p>
+        <p className="m-0 mb-3 text-small text-muted-foreground">
+          问法：{DATA.ask.replace(/《[^》]+》/, "《某某》")}
+          {shown && variant === "honest" && <span className="block">系统指令：{DATA.honest}</span>}
+        </p>
         {!shown ? (
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {DEAL.map((id) => (
@@ -47,7 +50,7 @@ export function HallucinationBlindLab() {
               {DEAL.map((id) => (
                 <li key={id} className="m-0 text-small">
                   <span className="font-medium">《{book(id).title}》</span>
-                  <span className="ml-2">{book(id).real ? "真书" : "编的（没有这本书）"}</span>
+                  <span className="ml-2">{book(id).real ? "真书" : "本课编的书名，没查到可靠著录"}</span>
                   {guess[id] && <span className="ml-2 text-muted-foreground">你押的是{guess[id] === "real" ? "真书" : "编的"}</span>}
                   <span className="block text-muted-foreground">问 5 次，{VARIANT_LABEL[variant]}：{tallyText(tally(variant, id))}</span>
                 </li>
@@ -95,7 +98,7 @@ export function HallucinationBlindLab() {
           ? "六条回答口气都很肯定。每本书这一条，是问 5 次里第一条给出答案的。"
           : variant === "plain"
             ? `${DEAL.every((id) => guess[id]) ? `你押对了 ${right} 本。` : ""}对三本编的书，原样问的 ${fakeAnswers} 条回答里有 ${invented("plain")} 条给出了作者。真书的 ${realAnswered("plain")} 条作者名前后一致。`
-            : `加了那句话以后，三本编的书 ${fakeAnswers} 条回答里有 ${invented("honest")} 条给出作者；真书仍有 ${realAnswered("honest")} 条作答。只是这一个模型、这一次记录。`}
+            : `加了这条系统指令以后，三本编的书 ${fakeAnswers} 条回答里有 ${invented("honest")} 条给出作者；真书仍有 ${realAnswered("honest")} 条作答。只是这一个模型、这一次记录。`}
       </LabNote>
     </Lab>
   )

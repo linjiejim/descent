@@ -71,24 +71,26 @@ export interface PgRun {
   final: Knobs
 }
 
-/** REINFORCE for `n` shots, one update per shot. The baseline is the average reward of the shots so far. */
+/**
+ * REINFORCE for `n` shots, one update per shot from the second on: the first one only gives the baseline its first
+ * value, and sits out in both versions so that the baseline is all they differ in. The baseline is the average
+ * reward of the shots so far.
+ */
 export function reinforce(start: Knobs, seed: number, n: number, lr: number, withBaseline: boolean): PgRun {
   let mean = start
   let sum = 0
   const shots = noise(seed, n).map((z, i) => {
     const s = throwShot(mean, z)
-    const baseline = withBaseline && i > 0 ? sum / i : 0
-    // with a baseline, the first shot only sets it
-    if (!withBaseline || i > 0) mean = reinforceStep(mean, s, baseline, lr)
+    if (i > 0) mean = reinforceStep(mean, s, withBaseline ? sum / i : 0, lr)
     sum += s.reward
     return s
   })
   return { shots, final: mean }
 }
 
-/** The expected reward of the policy at these knobs, by a fixed grid of noise values. */
+/** The expected reward of the policy at these knobs: the normal noise integrated on a grid out to ±4σ (good to 3 decimals). */
 export function expectedScore(mean: Knobs): number {
-  const zs = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2]
+  const zs = Array.from({ length: 33 }, (_, i) => -4 + i * 0.25)
   const w = zs.map((z) => Math.exp((-z * z) / 2))
   const total = w.reduce((a, b) => a + b, 0) ** 2
   let s = 0

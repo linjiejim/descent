@@ -3,7 +3,7 @@ import { Button, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Cont
 import { ModelGate } from "../start/ModelGate"
 import type { PlayModel } from "../start/play-model"
 import { SamplingBars } from "./SamplingBars"
-import { BATCH, OPENING, batchStats, batchStreams, distributionAfter, isShaped, kept, openingIds, topBars, writePoem } from "./sampling-core"
+import { BATCH, OPENING, batchStats, batchStreams, distributionAfter, isShaped, kept, openingIds, pct, topBars, writePoem } from "./sampling-core"
 
 export const LAB_TITLE = "三个旋钮，写五十首"
 const TOPK_MAX = 100
@@ -62,6 +62,8 @@ function Knobs({ play }: { play: PlayModel }) {
   const note =
     temperature === 0
       ? "温度 0：每一步都挑概率最高的那个字，抽签没有了。下面这两个旋钮此时不起作用。"
+      : temperature !== 1 && (topK > 0 || topP < 1)
+        ? `先按温度把表${temperature > 1 ? "拉平" : "拉尖"}，再砍掉一批字，剩下的按比例放大到合计 100%。右边是这几步合起来的结果。`
       : temperature > 1
         ? "温度大于 1：高的压低、低的抬高，排在后面的生僻字抽中的机会变多。名次没有变。"
         : temperature < 1
@@ -114,7 +116,7 @@ function Knobs({ play }: { play: PlayModel }) {
       </LabControls>
       <LabReadouts>
         <Readout label="还能抽到的字" value={<span className="tabular">{n} 个</span>} sub={`词表一共 ${play.tok.vocabSize} 个`} />
-        <Readout label="最可能的一个" value={<span className="tabular">「{best.ch}」{Math.round(best.p * 100)}%</span>} />
+        <Readout label="最可能的一个" value={<span className="tabular">「{best.ch}」{pct(best.p)}</span>} />
         <Readout label="不一样的诗" value={<span className="tabular">{stats.n ? `${stats.distinct} / ${stats.n}` : "—"}</span>} sub={batch.running ? `写着 ${stats.n} / ${BATCH}` : undefined} />
         <Readout label="合格式的诗" value={<span className="tabular">{stats.n ? `${stats.shaped} / ${stats.n}` : "—"}</span>} sub="四句五言，标点和收尾都对" />
       </LabReadouts>

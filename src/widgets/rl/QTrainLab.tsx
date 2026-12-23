@@ -94,7 +94,9 @@ export function QTrainLab() {
             ? `照表走 ${SHORTEST} 步到旗子。起点的分 ${Math.max(...run.q[MAZE.start]).toFixed(2)}，是从旗子那头一格一格传过来的。`
             : toTreat
               ? "照表走会去吃糖。要么旗子的分还没传到起点，要么折扣太小，远处的 10 分打完折还不如近处的 2 分。"
-              : "照表走还到不了终点：分数还没传到起点。"}
+              : Math.max(...run.q[MAZE.start]) > 0
+                ? "起点已经有分，照表走还是没到终点：看看沿路有没有几个方向并列最高。折扣等于 1 时，绕路不扣分，容易来回打转。"
+                : "照表走还到不了终点：分数还没传到起点。"}
       </LabNote>
       <Challenge id={CHALLENGE_ID} onRestart={reset} goals={goals} />
     </Lab>

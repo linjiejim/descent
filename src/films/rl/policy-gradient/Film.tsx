@@ -113,7 +113,7 @@ function Plane({ t, b }: StageProps) {
       <T x={12} y={37} size={2.6} color={trace.error} o={names * span(t, b.low, b.rule - 0.2)}>偏得远：低</T>
       <T x={12} y={26} size={3} color={trace.good} o={names * span(t, b.good, b.bad - 0.2)}>比平时好：靠近</T>
       <T x={12} y={26} size={3} color={trace.error} o={names * enter(t, b.away)}>比平时差：远离</T>
-      <T x={12} y={33} size={2.6} color={MUTED} o={names * enter(t, b.much)}>差越多，挪越远</T>
+      <T x={12} y={33} size={2.6} color={MUTED} o={names * enter(t, b.much)}>示意方向，真实的步子更小</T>
       <Term x={87} y={28} word="REINFORCE" gloss="一种策略梯度方法" o={on * enter(t, b.rf - 0.1)} size={3.6} />
     </>
   )
@@ -155,7 +155,7 @@ function Closing({ t, b }: StageProps) {
       <Term x={32} y={17} word="你" gloss="拧旋钮，30 球" color={trace.data} o={on * enter(t, b.you)} />
       <Term x={68} y={17} word="算法" gloss="同样的手抖，30 球" color={trace.weights} o={enter(t, b.same2)} />
       <T x={50} y={31} size={3.4} o={enter(t, b.many)}>再看很多个种子</T>
-      <T x={50} y={40} size={3} o={enter(t, b.where)}>盯住一：旋钮最后停在哪</T>
+      <T x={50} y={40} size={3} o={enter(t, b.where)}>盯住一：最后那组旋钮平均得几分</T>
       <T x={50} y={47} size={3} o={enter(t, b.spread)}>盯住二：种子之间差多大</T>
     </>
   )

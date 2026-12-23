@@ -115,7 +115,7 @@ function Scores({ t, b }: StageProps) {
       {["回答甲", "回答乙", "回答丙"].map((s, i) => (
         <T key={s} x={22} y={[18, 28, 38][i]} size={2.8} o={lm * enter(t, b.answer + i * 0.2)}>{s}</T>
       ))}
-      <T x={50} y={47} size={3.2} o={lm * span(t, b.norule - 0.1, b.people - 0.3)}>好不好：没有规则可判</T>
+      <T x={50} y={47} size={3.2} o={lm * span(t, b.norule - 0.1, b.people - 0.3)}>有没有帮助：很难靠规则判</T>
       <T x={41} y={23} size={2.6} color={MUTED} o={lm * enter(t, b.people)}>人来排序</T>
       <T x={60} y={28} size={3.2} color={trace.weights} o={lm * enter(t, b.scorer)}>打分模型</T>
       <T x={87} y={28} size={3} o={lm * enter(t, b.rise)}>语言模型</T>

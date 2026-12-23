@@ -54,6 +54,8 @@ export function trainRace(targetReward: number, episodes: number, seed: number, 
 
 export interface Race {
   path: number[]
+  /** at each square of the path: moves until the target pays again (0: it is there) */
+  waits: number[]
   finished: boolean
   points: number
   targets: number
@@ -63,17 +65,19 @@ export interface Race {
 export function race(q: QTable, targetReward: number): Race {
   let pos = TRACK.start
   let wait = 0
-  const out: Race = { path: [pos], finished: false, points: 0, targets: 0 }
+  const out: Race = { path: [pos], waits: [wait], finished: false, points: 0, targets: 0 }
   for (let t = 0; t < RACE_STEPS; t++) {
     const s = stateOf(pos, wait)
     const res = raceStep(pos, wait, q[s].indexOf(Math.max(...q[s])), targetReward)
     out.path.push(res.pos)
+    out.waits.push(res.wait)
     out.points += res.reward
     if (res.done) {
       out.finished = true
       return out
     }
-    if (res.reward) out.targets++
+    // also when a target is worth nothing: this counts takings, not points
+    if (res.wait === RESPAWN) out.targets++
     pos = res.pos
     wait = res.wait
   }

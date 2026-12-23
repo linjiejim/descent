@@ -86,7 +86,7 @@ function Words({ t, b }: StageProps) {
     <>
       {head(b.write, b.before, "模型写字，一个一个写")}
       {head(b.before, b.line, "写下一个字前，先读进前面的内容")}
-      {head(b.line, b.first1, `用小模型写「${LINE}」，一步加一个字`)}
+      {head(b.line, b.first1, `把「${LINE}」逐字喂给小模型`)}
       {head(b.first1, b.naive, "第一步读换行，第二步多读「床」")}
       {head(b.naive, b.sent, "最笨的做法：每一步从头算")}
       {head(b.sent, b.six, "句子越长，前面这一堆越大")}
@@ -95,10 +95,10 @@ function Words({ t, b }: StageProps) {
       {head(b.sees, b.add1, "每个位置只看自己和前面的字")}
       {head(b.add1, b.once1, "添新字，前面的数一个也不变", OK)}
       {head(b.once1, b.keys, "不变的东西，算一次就够")}
-      {head(b.keys, b.nottext, "下一步只需要前面位置的键和值")}
+      {head(b.keys, b.nottext, "旧位置只要留下键和值")}
       {head(b.nottext, b.newstep, "缓存里存的是数，不是文字")}
       {head(b.newstep, b.q1, "新的一步，只算新的那个位置")}
-      {head(b.q1, b.six3, "新位置的查询，去对缓存里的键")}
+      {head(b.q1, b.six3, "新位置的查询，去对所有的键，包括自己的")}
       {head(b.six3, b.result, "走完 6 步：只算了 6 次位置")}
       {head(b.result, b.cost, "结果和从头重算完全一样", OK)}
       {head(b.cost, b.each, "代价：内存")}
@@ -106,7 +106,7 @@ function Words({ t, b }: StageProps) {
       {head(b.longer, b.talk, "上下文越长，缓存越大")}
       {head(b.talk, b.llm, "对话越长，要留的缓存越多")}
       {head(b.llm, b.study, "缓存要一遍遍从内存读出来")}
-      {head(b.study, b.walk, "论文：批量大、上下文长时，读缓存最花时间")}
+      {head(b.study, b.walk, "论文：批量大、上下文长时，读缓存可能比读权重费时")}
       <T x={84} y={30} size={5} weight={600} o={during(t, b.n21, b.oldq - 0.2)} color={HI}>
         21 次
       </T>

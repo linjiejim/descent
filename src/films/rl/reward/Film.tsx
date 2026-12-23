@@ -170,8 +170,8 @@ function Machines({ t, b }: StageProps) {
       <Term x={50} y={40} word="探索" gloss="有时试试别的" o={span(t, b.exploreW - 0.1, b.epsW - 0.3)} />
       <T x={50} y={50} size={2.8} color={MUTED} o={span(t, b.cost - 0.2, b.epsW - 0.3)}>多探索：付代价。不探索：可能错过好机器</T>
       <T x={50} y={37} size={3.8} weight={600} o={span(t, b.epsW - 0.2, b.bonus - 0.3)}>ε-贪心</T>
-      <T x={50} y={43.5} size={3} o={span(t, b.mostly - 0.1, b.bonus - 0.3)}>大多数时候：拉平均最高的</T>
-      <T x={50} y={49} size={3} color={trace.third} o={span(t, b.rare - 0.1, b.bonus - 0.3)}>小概率 ε：随便拉一台</T>
+      <T x={50} y={43.5} size={3} o={span(t, b.mostly - 0.1, b.bonus - 0.3)}>其余时候：拉平均最高的</T>
+      <T x={50} y={49} size={3} color={trace.third} o={span(t, b.rare - 0.1, b.bonus - 0.3)}>ε 的概率：随便拉一台</T>
       <T x={50} y={37} size={3.8} weight={600} o={span(t, b.bonus - 0.2, b.do - 0.3)}>给拉得少的加分（UCB）</T>
       <T x={50} y={44} size={3} o={span(t, b.bonus, b.do - 0.3)}>挑「平均得分 + 加分」最高的那台</T>
       <T x={50} y={49.5} size={2.6} color={MUTED} o={span(t, b.chance - 0.2, b.do - 0.3)}>拉得越多，加分越小</T>

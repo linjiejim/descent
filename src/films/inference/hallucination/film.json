@@ -1,277 +1,277 @@
 {
- "voice": "Chinese (Mandarin)_Sincere_Adult",
- "speed": 1.0,
- "lead": 0.9,
- "gap": 0.5,
- "tail": 1.6,
- "chapters": [
-  {
-   "at": "hook",
-   "title": "流畅，但没这回事",
-   "why": "这类输出叫幻觉"
-  },
-  {
-   "at": "how",
-   "title": "它并没有在查",
-   "why": "每一步都是往下续写"
-  },
-  {
-   "at": "why",
-   "title": "为什么不认不知道",
-   "why": "打分方式可能在奖励猜测"
-  },
-  {
-   "at": "you",
-   "title": "接下来动手做什么",
-   "why": "盲猜哪几本是编的，再看五次回答"
-  }
- ],
- "lines": [
-  {
-   "id": "hook",
-   "text": "问模型一本古书，它可能张口就来。",
-   "beats": {
-    "book": "古书",
-    "out": "张口就来"
-   }
-  },
-  {
-   "id": "look",
-   "text": "作者、朝代、内容，说得头头是道。",
-   "beats": {
-    "au": "作者",
-    "dy": "朝代",
-    "ct": "内容"
-   }
-  },
-  {
-   "id": "but",
-   "text": "可这本书，也许根本不存在。",
-   "beats": {
-    "maybe": "也许",
-    "none": "不存在"
-   },
-   "gapAfter": 0.8
-  },
-  {
-   "id": "tone0",
-   "text": "回答的口气，和讲真事的时候一模一样。",
-   "beats": {
-    "same1": "口气",
-    "true1": "真事"
-   }
-  },
-  {
-   "id": "name",
-   "text": "看着合理，其实是错的内容，叫幻觉。",
-   "beats": {
-    "plausible": "看着合理",
-    "word": "幻觉"
-   },
-   "gapAfter": 0.9
-  },
-  {
-   "id": "how",
-   "text": "常见的想法是，模型在一个大库里查资料。",
-   "beats": {
-    "db": "大库",
-    "find": "查资料"
-   }
-  },
-  {
-   "id": "nodb",
-   "text": "只说模型本身，它没有这一步。",
-   "beats": {
-    "no": "没有这一步"
-   },
-   "gapAfter": 0.7
-  },
-  {
-   "id": "next",
-   "text": "它做的，是看着前文，给下一个字一张概率表。",
-   "beats": {
-    "see": "看着前文",
-    "tab": "概率表"
-   }
-  },
-  {
-   "id": "pick",
-   "text": "从表里抽一个，接在后面，再来一次。",
-   "beats": {
-    "draw": "抽一个",
-    "again": "再来一次"
-   }
-  },
-  {
-   "id": "nochk",
-   "text": "整个过程里，没有一步在核对真假。",
-   "beats": {
-    "check": "核对"
-   },
-   "gapAfter": 0.9
-  },
-  {
-   "id": "search",
-   "text": "给它接上搜索和资料，那是另外加的一步。",
-   "beats": {
-    "add": "搜索",
-    "extra": "另外加的"
-   }
-  },
-  {
-   "id": "rare",
-   "text": "写得很顺的套话学得牢，冷门的事实就未必。",
-   "beats": {
-    "smooth": "很顺",
-    "cold": "冷门的事实"
-   }
-  },
-  {
-   "id": "why",
-   "text": "那不知道的时候，为什么不直说？",
-   "beats": {
-    "idk": "不知道",
-    "say": "直说"
-   }
-  },
-  {
-   "id": "paper",
-   "text": "一篇二〇二五年的论文认为，打分方式有关系。",
-   "caption": "一篇 2025 年的论文认为，打分方式有关系。",
-   "beats": {
-    "year": "二〇二五年",
-    "score": "打分方式"
-   }
-  },
-  {
-   "id": "rule",
-   "text": "如果只看对错：答对一分，答错和不答都是零分。",
-   "caption": "如果只看对错：答对 1 分，答错和不答都是 0 分。",
-   "beats": {
-    "right": "答对一分",
-    "zero": "零分"
-   },
-   "gapAfter": 0.8
-  },
-  {
-   "id": "exam",
-   "text": "论文说，很多评测就是按这个思路打分的。",
-   "beats": {
-    "bench": "评测",
-    "way": "这个思路"
-   }
-  },
-  {
-   "id": "bet",
-   "text": "那哪怕只有三成把握，猜一个也比不答强。",
-   "caption": "那哪怕只有三成把握，猜一个也比不答强。",
-   "beats": {
-    "thirty": "三成把握",
-    "better": "比不答强"
-   },
-   "gapAfter": 0.9
-  },
-  {
-   "id": "main",
-   "text": "这是目前一种有影响的解释，不是唯一原因。",
-   "beats": {
-    "one": "一种",
-    "only": "唯一原因"
-   }
-  },
-  {
-   "id": "fix",
-   "text": "论文建议改打分，答错要扣分，不知道不扣分。",
-   "beats": {
-    "change": "改打分",
-    "penal": "扣分",
-    "free": "不扣分"
-   },
-   "gapAfter": 0.6
-  },
-  {
-   "id": "once",
-   "text": "论文还认为，语料里只出现过一次的事实，更难学牢。",
-   "beats": {
-    "data": "语料里",
-    "single": "只出现过一次"
-   }
-  },
-  {
-   "id": "check0",
-   "text": "要事实，就打开原始来源，核对一下。",
-   "beats": {
-    "src": "原始来源",
-    "verify": "核对"
-   }
-  },
-  {
-   "id": "you",
-   "text": "下面给你六本书，每本一条回答。",
-   "beats": {
-    "six": "六本书",
-    "ans": "一条回答"
-   }
-  },
-  {
-   "id": "blind",
-   "text": "先猜哪几本是编的，再看同一问题问五次。",
-   "caption": "先猜哪几本是编的，再看同一问题问 5 次。",
-   "beats": {
-    "guess": "猜",
-    "five": "问五次"
-   }
-  },
-  {
-   "id": "watch",
-   "text": "盯住两件事：口气，和前后是不是一致。",
-   "beats": {
-    "two": "两件事",
-    "tone": "口气",
-    "same": "一致"
-   }
-  }
- ],
- "sfx": [
-  {
-   "at": "hook",
-   "sound": "thump"
-  },
-  {
-   "at": "none",
-   "sound": "knock"
-  },
-  {
-   "at": "word",
-   "sound": "glass"
-  },
-  {
-   "at": "no",
-   "sound": "knock"
-  },
-  {
-   "at": "tab",
-   "sound": "glass"
-  },
-  {
-   "at": "check",
-   "sound": "knock"
-  },
-  {
-   "at": "score",
-   "sound": "air"
-  },
-  {
-   "at": "right",
-   "sound": "glass"
-  },
-  {
-   "at": "better",
-   "sound": "glass"
-  },
-  {
-   "at": "six",
-   "sound": "glass"
-  }
- ]
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "hook",
+      "title": "流畅，但没这回事",
+      "why": "这类输出叫幻觉"
+    },
+    {
+      "at": "how",
+      "title": "它并没有在查",
+      "why": "每一步都是往下续写"
+    },
+    {
+      "at": "why",
+      "title": "为什么不认不知道",
+      "why": "打分方式可能在奖励猜测"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "盲猜哪几本是编的，再看五次回答"
+    }
+  ],
+  "lines": [
+    {
+      "id": "hook",
+      "text": "问模型一本古书，它可能张口就来。",
+      "beats": {
+        "book": "古书",
+        "out": "张口就来"
+      }
+    },
+    {
+      "id": "look",
+      "text": "作者、朝代、内容，说得头头是道。",
+      "beats": {
+        "au": "作者",
+        "dy": "朝代",
+        "ct": "内容"
+      }
+    },
+    {
+      "id": "but",
+      "text": "可这本书，也许根本不存在。",
+      "beats": {
+        "maybe": "也许",
+        "none": "不存在"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "tone0",
+      "text": "回答的口气，和讲真事的时候一模一样。",
+      "beats": {
+        "same1": "口气",
+        "true1": "真事"
+      }
+    },
+    {
+      "id": "name",
+      "text": "看着合理，其实是错的内容，叫幻觉。",
+      "beats": {
+        "plausible": "看着合理",
+        "word": "幻觉"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "how",
+      "text": "常见的想法是，模型在一个大库里查资料。",
+      "beats": {
+        "db": "大库",
+        "find": "查资料"
+      }
+    },
+    {
+      "id": "nodb",
+      "text": "只说模型本身，它没有这一步。",
+      "beats": {
+        "no": "没有这一步"
+      },
+      "gapAfter": 0.7
+    },
+    {
+      "id": "next",
+      "text": "它做的，是看着前文，给下一个字一张概率表。",
+      "beats": {
+        "see": "看着前文",
+        "tab": "概率表"
+      }
+    },
+    {
+      "id": "pick",
+      "text": "从表里抽一个，接在后面，再来一次。",
+      "beats": {
+        "draw": "抽一个",
+        "again": "再来一次"
+      }
+    },
+    {
+      "id": "nochk",
+      "text": "整个过程里，没有一步在核对真假。",
+      "beats": {
+        "check": "核对"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "search",
+      "text": "给它接上搜索和资料，那是另外加的一步。",
+      "beats": {
+        "add": "搜索",
+        "extra": "另外加的"
+      }
+    },
+    {
+      "id": "rare",
+      "text": "写得很顺的套话学得牢，冷门的事实就未必。",
+      "beats": {
+        "smooth": "很顺",
+        "cold": "冷门的事实"
+      }
+    },
+    {
+      "id": "why",
+      "text": "那不知道的时候，为什么不直说？",
+      "beats": {
+        "idk": "不知道",
+        "say": "直说"
+      }
+    },
+    {
+      "id": "paper",
+      "text": "一篇二〇二五年的论文认为，打分方式有关系。",
+      "caption": "一篇 2025 年的论文认为，打分方式有关系。",
+      "beats": {
+        "year": "二〇二五年",
+        "score": "打分方式"
+      }
+    },
+    {
+      "id": "rule",
+      "text": "如果只看对错：答对一分，答错和不答都是零分。",
+      "caption": "如果只看对错：答对 1 分，答错和不答都是 0 分。",
+      "beats": {
+        "right": "答对一分",
+        "zero": "零分"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "exam",
+      "text": "论文说，很多评测就是按这个思路打分的。",
+      "beats": {
+        "bench": "评测",
+        "way": "这个思路"
+      }
+    },
+    {
+      "id": "bet",
+      "text": "那哪怕只有三成把握，猜一个也比不答强。",
+      "caption": "那哪怕只有三成把握，猜一个也比不答强。",
+      "beats": {
+        "thirty": "三成把握",
+        "better": "比不答强"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "main",
+      "text": "这是目前一种有影响的解释，不是唯一原因。",
+      "beats": {
+        "one": "一种",
+        "only": "唯一原因"
+      }
+    },
+    {
+      "id": "fix",
+      "text": "论文建议改打分，答错要扣分，不知道不扣分。这样没把握时，猜就不划算了。",
+      "beats": {
+        "change": "改打分",
+        "penal": "扣分",
+        "free": "不扣分"
+      },
+      "gapAfter": 0.6
+    },
+    {
+      "id": "once",
+      "text": "论文还分析了生日这类没规律的事实。语料里只出现一次的占比越高，没见过的往往也越多。",
+      "beats": {
+        "data": "没规律的事实",
+        "single": "只出现一次"
+      }
+    },
+    {
+      "id": "check0",
+      "text": "要事实，就打开原始来源，核对一下。",
+      "beats": {
+        "src": "原始来源",
+        "verify": "核对"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面给你六本书，每本一条回答。",
+      "beats": {
+        "six": "六本书",
+        "ans": "一条回答"
+      }
+    },
+    {
+      "id": "blind",
+      "text": "先猜哪几本是编的，再看同一问题问五次。",
+      "caption": "先猜哪几本是编的，再看同一问题问 5 次。",
+      "beats": {
+        "guess": "猜",
+        "five": "问五次"
+      }
+    },
+    {
+      "id": "watch",
+      "text": "盯住两件事：口气，和前后是不是一致。",
+      "beats": {
+        "two": "两件事",
+        "tone": "口气",
+        "same": "一致"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "hook",
+      "sound": "thump"
+    },
+    {
+      "at": "none",
+      "sound": "knock"
+    },
+    {
+      "at": "word",
+      "sound": "glass"
+    },
+    {
+      "at": "no",
+      "sound": "knock"
+    },
+    {
+      "at": "tab",
+      "sound": "glass"
+    },
+    {
+      "at": "check",
+      "sound": "knock"
+    },
+    {
+      "at": "score",
+      "sound": "air"
+    },
+    {
+      "at": "right",
+      "sound": "glass"
+    },
+    {
+      "at": "better",
+      "sound": "glass"
+    },
+    {
+      "at": "six",
+      "sound": "glass"
+    }
+  ]
 }

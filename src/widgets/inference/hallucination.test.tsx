@@ -31,8 +31,8 @@ describe("inference/hallucination", () => {
 
   it("keeps the answer off the page until the reader hands in", () => {
     const { container } = render(<HallucinationBlindLab />)
-    expect(container.textContent).not.toContain("没有这本书）")
+    expect(container.textContent).not.toContain("本课编的书名，没查到可靠著录")
     fireEvent.click(screen.getByRole("button", { name: "直接看答案" }))
-    expect(container.textContent).toContain("没有这本书）")
+    expect(container.textContent).toContain("本课编的书名，没查到可靠著录")
   })
 })

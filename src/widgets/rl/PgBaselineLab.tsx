@@ -31,7 +31,7 @@ export function PgBaselineLab() {
   }, [shots, lr])
 
   return (
-    <Lab title={`${SEEDS} 个种子：有基线和没基线`} hint="每个点是一个种子最后停下的旋钮平均每球能得几分。越靠右越好。" onReset={() => { setShots("100"); setLr(LR) }} actions={<Source kind="live" detail={`${SEEDS} 个种子（1 到 ${SEEDS}），都从同一组旋钮出发，在浏览器里当场跑完。`} />}>
+    <Lab title={`${SEEDS} 个种子：有基线和没基线`} hint="每个点是一个种子最后停下的旋钮，照它继续投，平均每球能得几分。越靠右越好。" onReset={() => { setShots("100"); setLr(LR) }} actions={<Source kind="live" detail={`${SEEDS} 个种子（1 到 ${SEEDS}），都从同一组旋钮出发，在浏览器里当场跑完；平均得分按手抖的分布数值积分。`} />}>
       <LabStage>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="两排点：各种子最后的平均得分" className="mx-auto block w-full max-w-md">
           {[0, 0.5, 1].map((v) => (
@@ -57,7 +57,7 @@ export function PgBaselineLab() {
         <Readout label="没基线：平均" value={data ? mean(data.without).toFixed(2) : "…"} sub={data ? `不到 0.5 分的 ${below(data.without, 0.5)} 个` : undefined} color={trace.error} />
       </LabReadouts>
       <LabNote>
-        {lr <= 0.4 ? "步子很小：两种都走得慢。" : lr >= 3 ? "步子很大：旋钮容易一下子跳远，种子之间差得更开。" : "两种用的是同一批种子和同样的步子，只差减不减基线。"}
+        {lr <= 0.4 ? "步子很小：两种都走得慢。" : lr >= 3 ? "步子很大：旋钮容易一下子跳远，种子之间差得更开。" : "两种用的是同一批种子和同样的步子，第一球都只看不挪，只差减不减基线。"}
       </LabNote>
     </Lab>
   )

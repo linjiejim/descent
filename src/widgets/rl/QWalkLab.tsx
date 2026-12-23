@@ -47,7 +47,7 @@ export function QWalkLab() {
   return (
     <Lab
       title="你先走一遍：地图看不见"
-      hint="从左上角出发，碰到过的格子才现形。走到旗子得 10 分，掉进坑扣 10 分。可以用方向键。"
+      hint="从左上角出发，碰到过的格子才现形。走到旗子得 10 分，掉进坑扣 10 分。点一下方向按钮以后，也可以用键盘方向键。"
       onReset={() => {
         setW(fresh)
         setShown(false)

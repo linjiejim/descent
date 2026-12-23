@@ -190,7 +190,7 @@ function Three({ t, b, still }: StageProps) {
         论文建议：答错扣分，不知道不扣分
       </T>
       <T x={50} y={9} size={3.2} weight={600} o={during(t, b.data - 0.2, b.src - 0.4)}>
-        论文还认为：只出现一次的事实更难学牢
+        论文还分析了：只出现一次的事实
       </T>
       <T x={50} y={9} size={3.4} weight={600} o={during(t, b.src - 0.2, b.six - 0.9)}>
         要事实：打开原始来源核对
@@ -204,15 +204,15 @@ function Three({ t, b, still }: StageProps) {
             ？分
           </T>
           <T x={34} y={r.y} size={3} anchor="start" weight={600} color={i === 0 ? OK : proposal && i === 1 ? BAD : MUTED} o={table * enter(t, (i === 0 ? b.right : b.zero) - 0.1, 0.3)}>
-            {proposal && i === 1 ? "扣分" : r.score}
+            {proposal && i === 1 ? "扣 1 分" : r.score}
           </T>
         </div>
       ))}
       <Svg>
-        <rect x={52} y={17.5} width={Math.max(0.1, 0.3 * 36 * grow)} height={4} rx={0.4} fill={HI} opacity={table * enter(t, b.thirty - 0.2, 0.3)} />
+        <rect x={52} y={17.5} width={Math.max(0.1, 0.3 * 36 * grow * (proposal ? 0 : 1))} height={4} rx={0.4} fill={HI} opacity={table * enter(t, b.thirty - 0.2, 0.3)} />
       </Svg>
       <T x={52} y={25} size={2.6} anchor="start" o={table * enter(t, b.thirty, 0.3)}>
-        猜：期望 0.3 分
+        猜：期望 {proposal ? "−0.4 分（答错扣 1 分）" : "0.3 分"}
       </T>
       <T x={52} y={36} size={2.6} anchor="start" color={MUTED} o={table * enter(t, b.better - 0.3, 0.3)}>
         不答：0 分
@@ -221,7 +221,7 @@ function Three({ t, b, still }: StageProps) {
         1 次
       </T>
       <T x={50} y={38} size={2.8} color={MUTED} o={during(t, b.single, b.src - 0.5)}>
-        某条事实在语料里只出现过一次
+        这样的事实占比高，没见过的多半也多
       </T>
     </>
   )

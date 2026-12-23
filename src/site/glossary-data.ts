@@ -351,13 +351,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "策略", en: "Policy", text: "从看到的情况到动作的对应，可以是固定的，也可以带随机。", lesson: "rl/reward" },
   { term: "价值", en: "Value", text: "从某个情况出发，往后总共能指望拿到的奖励。", lesson: "rl/reward" },
   { term: "探索与利用", en: "Exploration and exploitation", text: "利用是选目前看来最好的动作，探索是试别的，以便看清它们到底多好。", lesson: "rl/reward" },
-  { term: "ε-贪心", en: "ε-greedy", text: "大多数时候选目前最好的动作，以小概率 ε 随机选一个。", lesson: "rl/reward" },
+  { term: "ε-贪心", en: "ε-greedy", text: "以概率 ε 从全部动作里随机选一个，其余时候选目前估计最好的。ε = 0.1 就是一成机会随机选。", lesson: "rl/reward" },
   { term: "UCB", en: "Upper confidence bound", text: "给每个动作的平均分加一项加分，试得越少加分越大，挑加分后最高的。", lesson: "rl/reward" },
   // ---- end rl/reward ----
   // ---- 4.3 强化学习（rl）· q-learning ----
   { term: "Q 值", en: "Action value", text: "在某个状态下做某个动作、之后都走好，能指望的总奖励（未来的打过折）。", lesson: "rl/q-learning" },
   { term: "Q 学习", en: "Q-learning", text: "给每个状态和动作记一个 Q 值，每走一步把它朝「奖励 + 折扣 × 下一状态最高的 Q 值」挪一段。", lesson: "rl/q-learning" },
-  { term: "折扣", en: "Discount factor", text: "一个不大于 1 的数 γ。越晚拿到的奖励，乘它的次数越多，现在看来越小。", lesson: "rl/q-learning" },
+  { term: "折扣", en: "Discount factor", text: "0 到 1 之间的数 γ。奖励每晚一步，就多乘一次 γ：γ 小于 1 时，越远的奖励或惩罚影响越小；等于 1 就是不打折。", lesson: "rl/q-learning" },
   // ---- end rl/q-learning ----
   // ---- 4.3 强化学习（rl）· policy-gradient ----
   { term: "策略梯度", en: "Policy gradient", text: "不记每个动作值多少，直接沿让总奖励变高的方向调策略的参数。", lesson: "rl/policy-gradient" },
