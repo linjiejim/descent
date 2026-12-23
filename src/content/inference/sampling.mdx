@@ -1,0 +1,86 @@
+import { SamplingHandLab } from "@/widgets/inference/SamplingHandLab"
+import { SamplingKnobLab } from "@/widgets/inference/SamplingKnobLab"
+import { SampNum } from "@/widgets/inference/SamplingNum"
+
+<Recall
+  from="pretraining/next-token"
+  question="看着前文，模型对下一个 token 交上来的是什么？"
+  options={["一个最有把握的 token", "给词表里每个 token 的一份概率", "从语料里查到的原句"]}
+  answer={1}
+  explain="交上来的是一张概率表。这节课讲怎么从表里挑出一个。"
+/>
+
+片子讲了从概率表里**采样**，还有三个旋钮：**温度**、**top-k**、**top-p**。下面先由你来抽。
+
+## 当一回采样器
+
+<Predict
+  question={<>「春风」后面排第一的字占 <SampNum k="plainTop" />，「床前」后面排第一的只占 <SampNum k="bedTop" />。都用 top-p = 0.8，哪个开头留下的字更多？</>}
+  options={["「春风」", "「床前」", "一样多，top-p 是同一个数"]}
+  answer={1}
+  explain={<>分布越平，要累计到 0.8 就得收越多的字：「春风」留 <SampNum k="keptSpring" /> 个，「床前」留 <SampNum k="keptBed" /> 个。</>}
+/>
+
+尺子长 1，每个字占一段，段长就是它的概率。页面抽一个数，你说它落在哪一段。写完一句再开一局。
+
+<SamplingHandLab />
+
+## 改旋钮
+
+先押一个，再去拖。
+
+<Predict
+  question="开头固定「春风」，温度从 1 调到 2，写 50 首。合格式的（四句五言）大约会有几首？"
+  options={["和温度 1 差不多，只是用词更新鲜", "几乎没有", "更多，因为可选的字多了"]}
+  answer={1}
+  explain={<>实测温度 1 时 <SampNum k="oneShaped" /> 首合格式，温度 2 时只有 <SampNum k="twoShaped" /> 首。标点和换行的位置也被抽乱了。</>}
+/>
+
+拖温度，盯右边那组条的高低差，名次不会变。再点「写五十首」，看不一样的有几首、合格式的有几首。把温度拖到 0 试一次。
+
+<SamplingKnobLab />
+
+温度 0 时 <SampNum k="greedyDistinct" /> 种诗：五十首一模一样，都合格式，却反复用「月」字。温度 1 时五十首全不相同，<SampNum k="oneShaped" /> 首合格式。
+
+<Deeper title="这三个旋钮的式子">
+
+模型给词表里每个字一个分数 $z_i$。除以温度 $T$ 再过 softmax：
+
+$$
+p_i = \frac{e^{z_i/T}}{\sum_j e^{z_j/T}}
+$$
+
+$T>0$ 时 $z_i>z_j$ 总推出 $p_i>p_j$，所以名次不变。任意两个字的概率比是 $e^{(z_i-z_j)/T}$：$T$ 越大越接近 1，整张表越平；$T$ 趋向 0 时，最高分独占（并列时平分）。本课引擎里温度 0 直接取最高分。
+
+top-k 只留分数最高的 $k$ 个，top-p 从最高的开始累计，直到和达到 $p$；两者都把剩下的重新归一到合计 1。这个引擎的顺序是先温度、再 top-k、再 top-p，所以温度也会影响 top-p 留下几个字。
+
+top-p 这个做法叫核采样，由 Holtzman 等人 2019 年提出；他们还指出，只挑最高概率的做法容易写出重复、平淡的文字。
+
+</Deeper>
+
+## 一个常见的误解
+
+温度不是创造力旋钮。它只改这张表的高低差，没给模型添任何知识。低温把概率集中到前几个字，重复多；高温让排在后面的字多被抽到，格式和意思都可能散掉。合适的值要看任务，试过才知道。
+
+<Quiz
+  question="温度从 1 调到 0.5，下一个字的名次会怎样？"
+  options={["名次打乱，原来排第二的可能变第一", "名次不变，第一名的概率变大", "名次不变，所有字的概率都变大"]}
+  answer={1}
+  hints={["除以同一个正数，大小顺序不会变。", "", "概率合计永远是 1，不会所有字都变大。"]}
+  explain="除以 0.5 等于把分数差放大一倍，高的更高。"
+/>
+
+<Quiz
+  question="同样设 top-p = 0.9，下一个字的分布一会儿很尖、一会儿很平。留下的字数会怎样？"
+  options={["总是同一个数", "尖时少、平时多", "尖时多、平时少"]}
+  answer={1}
+  hints={["固定个数是 top-k。", "", "分布尖时前几个字就能凑够。"]}
+  explain="top-p 按累计概率截，个数随分布形状变。"
+/>
+
+## 小结
+
+- 模型给出整张概率表，写字要靠从表里抽一个。
+- 温度改高低差，不改名次；趋向 0 就只挑最高的。
+- top-k 按个数砍长尾，top-p 按累计概率砍，砍完重新归一。
+- 温度不增加知识，合适的值要靠批量写出来数。

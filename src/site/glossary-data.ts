@@ -308,4 +308,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "GELU", en: "Gaussian Error Linear Unit", text: "一种激活函数，x·Φ(x)，Φ 是标准正态分布的累积分布函数。大体像 ReLU，但没有折角，负半边略低于 0。", lesson: "transformer/block" },
   { term: "前置归一化", en: "Pre-layer normalization, pre-LN", text: "把层归一化放在子层的输入端，子层的结果加回没归一化的残差流。2017 年原论文放在相加之后，叫后置归一化。", lesson: "transformer/block" },
   // ---- end transformer/block ----
+  // ---- 4.2 生成与推理（inference）· sampling ----
+  { term: "温度", en: "Temperature", text: "采样前把模型给的分数除以的一个正数。小于 1 让高的更高，大于 1 让分布更平，名次不变；0 表示直接取最高分。", lesson: "inference/sampling" },
+  { term: "top-k", en: "Top-k sampling", text: "只从概率最高的 k 个 token 里抽，其余记为 0，再按比例放大。", lesson: "inference/sampling" },
+  { term: "top-p", en: "Nucleus sampling", text: "从概率最高的开始累计，加够 p 就停，只从这些里抽。留几个随分布形状变，也叫核采样。", lesson: "inference/sampling" },
+  // ---- end inference/sampling ----
 ]
