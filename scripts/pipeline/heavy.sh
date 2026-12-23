@@ -19,7 +19,7 @@ exec perl -e '
   unless (flock($f, LOCK_EX | LOCK_NB)) { print STDERR "heavy: 排队中\n"; flock($f, LOCK_EX) or die "lock: $!"; }
   printf STDERR "heavy: 等了 %d 秒，开始\n", time - $t if time - $t > 1;
   my $s = time;
-  # nobody holds the lock past the limit: 4 minutes, or DESCENT_HEAVY_MAX seconds (the lead's full runs)
+  # nobody holds the lock past the limit: 4 minutes, or DESCENT_HEAVY_MAX seconds for the full runs
   my $max = $ENV{DESCENT_HEAVY_MAX} || 240;
   my $pid = fork();
   if (!$pid) { setpgrp(0, 0); exec(@ARGV) or exit(127); }
