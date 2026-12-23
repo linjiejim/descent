@@ -127,11 +127,13 @@ function Ready({ play }: { play: PlayModel }) {
     if (at(off) === undefined) compute(batch, [off])
   }
 
+  const picked = done && combo.length > 1 ? at(combo) : undefined
+
   return (
     <>
       <LabStage>
         <p className="m-0 mb-2 text-small">
-          第 {batch + 1} 批：{BATCH} 首训练时没见过的诗。{opened ? "条越长，猜下一个字猜得越差。" : "先押一个：只拆掉一样，哪一样让损失涨得最多？"}
+          第 {batch + 1} 批：{BATCH} 首留出作验证的诗。真实的下一个字分到的概率越低，损失罚得越多。{opened ? "条越长，平均损失越高。" : "先押一个：只拆掉一样，哪一样让损失涨得最多？"}
         </p>
         {opened ? (
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-small" aria-label="各种拆法的损失">
@@ -140,7 +142,7 @@ function Ready({ play }: { play: PlayModel }) {
               <Bar key={p} name={partName(p)} value={at([p])} max={max} mine={bet === p} top={worst === p} uniform={uniform} />
             ))}
             {combo.length > 1 && <Bar name={`这一组（${combo.length} 样）`} value={at(combo)} max={max} uniform={uniform} />}
-            <li className="text-caption text-faint-foreground">虚线：给 {play.model.config.vocabSize} 个字同样的概率，损失是 {fmt2(uniform)}。</li>
+            <li className="text-caption text-faint-foreground">红条：只拆一样时损失最高的那一个。虚线：给 {play.model.config.vocabSize} 个字同样的概率，损失是 {fmt2(uniform)}。</li>
           </ul>
         ) : (
           <PartButtons label="押哪一样" parts={parts} pressed={(p) => bet === p} onPress={setBet} />
@@ -167,7 +169,7 @@ function Ready({ play }: { play: PlayModel }) {
             <p className="m-0 text-small text-muted-foreground">现在可以随便拆几样：按下的就是拆掉的。</p>
             <PartButtons label="拆掉哪几样" parts={parts} pressed={(p) => combo.includes(p)} onPress={toggle} />
             <p className="m-0 text-small">
-              这样拆的模型接「{SENTENCE}」（每次挑概率最高的字）：<span className="font-medium">{written || "（直接换行，什么也没写）"}</span>
+              另作示例，这样拆的模型接「{SENTENCE}」（每次挑概率最高的字，接着自己写的往下写）：<span className="font-medium">{written || "（直接换行，什么也没写）"}</span>
             </p>
           </div>
         )}
@@ -176,7 +178,7 @@ function Ready({ play }: { play: PlayModel }) {
         {busy
           ? `正在算：${busy.done} / ${busy.total}…`
           : done && worst
-            ? `这一批上，原样的损失是 ${fmt2(at([])!)}。涨得最多的是拆掉${partName(worst)}，到 ${fmt2(at([worst])!)}${bet && bet !== worst ? `；你押的${partName(bet)}是 ${fmt2(at([bet])!)}` : bet === worst ? "，就是你押的那一样" : ""}。`
+            ? `这一批上，原样的损失是 ${fmt2(at([])!)}。只拆一样时，涨得最多的是拆掉${partName(worst)}，到 ${fmt2(at([worst])!)}${bet && bet !== worst ? `；你押的${partName(bet)}是 ${fmt2(at([bet])!)}` : bet === worst ? "，就是你押的那一样" : ""}。${picked !== undefined ? `现在拆的这一组（${combo.length} 样）是 ${fmt2(picked)}，比原样${picked >= at([])! ? "多" : "少"} ${fmt2(Math.abs(picked - at([])!))}。` : ""}`
             : "这是训练好以后动手拆，没有重新训练。"}
       </LabNote>
     </>
@@ -187,13 +189,13 @@ export function BlockAblateLab() {
   const [round, setRound] = React.useState(0)
   return (
     <Lab
-      title="拆掉一样，看它写得差多少"
-      hint="归一化指那一层的两次归一化一起跳过，数原样送进注意力和 MLP；拆掉注意力或 MLP，就是它那一笔不加。"
+      title="拆零件：看平均损失涨多少"
+      hint="每层可拆三样：注意力、MLP、归一化。拆掉注意力或 MLP，就是它那一笔不加；拆掉归一化，就是那一层的两次归一化一起跳过，数原样送进两个子层。"
       onReset={() => setRound((r) => r + 1)}
       actions={
         <Source
           kind="live"
-          detail="同一个写诗小模型，留出的诗是训练脚本按种子 1 分出的最后 366 首，每批 48 首，算每个字（含结尾换行）的平均交叉熵。你的浏览器里现场算，不重新训练。"
+          detail="同一个写诗小模型。留出的诗是训练脚本（scripts/data/start/train-play.ts，种子 1）分出的最后 366 首：它们没参与算梯度，但挑哪一步的权重时看过它们。每批 48 首，算每个字和标点（含结尾换行）的平均交叉熵。你的浏览器里现场算，不重新训练。"
         />
       }
     >

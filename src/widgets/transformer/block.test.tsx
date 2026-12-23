@@ -97,6 +97,16 @@ describe("the ablation experiment", () => {
     expect(plain).toBeLessThan(uniformLoss(play))
   })
 
+  // what the page warns about: two removals together need not add up, and a pair can cost more than the worst single one
+  it("two removals together do not add up", { timeout: 60_000 }, () => {
+    const poems = batchPoems(play, 0)
+    const loss = (...off: PartKey[]) => meanLoss(play, poems, new Set(off))
+    const plain = loss()
+    const mlp = loss("0:mlp")
+    expect(Math.abs(loss("0:attn", "0:mlp") - plain - (loss("0:attn") - plain + (mlp - plain)))).toBeGreaterThan(1)
+    expect(loss("0:mlp", "0:norm")).toBeGreaterThan(mlp)
+  })
+
   it("writes something different, or nothing, with parts left out", () => {
     const plain = continueGreedy(play, new Set())
     expect(plain.length).toBeGreaterThan(0)
@@ -131,12 +141,13 @@ describe("the experiments on the page", () => {
     fireEvent.click(screen.getByRole("button", { name: "第 2 层 注意力" }))
     fireEvent.click(run_)
     await waitFor(() => screen.getByText(/涨得最多的是/), { timeout: 90_000 })
-    expect(screen.getByText(/涨得最多的是/).textContent).toContain("第 1 层的MLP")
+    expect(screen.getByText(/涨得最多的是/).textContent).toContain("只拆一样时，涨得最多的是拆掉第 1 层的MLP")
     const combine = screen.getByRole("group", { name: "拆掉哪几样" })
     fireEvent.click(within(combine).getByRole("button", { name: "第 1 层 注意力" }))
     fireEvent.click(within(combine).getByRole("button", { name: "第 2 层 MLP" }))
     await waitFor(() => screen.getByText("这一组（2 样）"), { timeout: 30_000 })
     await waitFor(() => expect(container.textContent).not.toContain("正在算"), { timeout: 60_000 })
+    expect(screen.getByText(/涨得最多的是/).textContent).toContain("现在拆的这一组（2 样）")
     expect(container.textContent).not.toMatch(/NaN|undefined/)
     fireEvent.click(screen.getByRole("button", { name: "换一批诗" }))
     expect(screen.getByText(/第 2 批/)).toBeTruthy()

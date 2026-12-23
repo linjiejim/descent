@@ -298,8 +298,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end tokens/embedding-table ----
   // ---- 3.3 拼成 Transformer（transformer）· block ----
   { term: "block", en: "Transformer block", text: "Transformer 里重复叠放的单元。本课的模型里，一个 block 先做注意力、再做 MLP，两者都是读归一化过的向量、把结果加回残差流。", lesson: "transformer/block" },
-  { term: "残差流", en: "Residual stream", text: "每个位置上从第一层传到最后一层的那个向量。各个零件从它读数，把算出的结果加回它上面。", lesson: "transformer/block" },
-  { term: "MLP", en: "Multilayer perceptron, position-wise feed-forward network", text: "block 里的第二个子层：两层线性变换夹一个激活函数，中间通常更宽。每个位置单独计算，各位置用同一套参数；论文里叫逐位置的前馈网络。", lesson: "transformer/block" },
+  { term: "残差流", en: "Residual stream", text: "每个位置上从第一层传到最后一层的那个向量。各个子层从它读数，把算出的结果加回它上面。", lesson: "transformer/block" },
+  { term: "MLP", en: "Multilayer perceptron, position-wise feed-forward network", text: "本课模型里 block 的第二个子层：两层线性变换夹一个激活函数，中间通常更宽。每个位置单独计算，各位置用同一套参数；论文里叫逐位置的前馈网络。", lesson: "transformer/block" },
   { term: "GELU", en: "Gaussian Error Linear Unit", text: "一种激活函数，x·Φ(x)，Φ 是标准正态分布的累积分布函数。大体像 ReLU，但没有折角，负半边略低于 0。", lesson: "transformer/block" },
   { term: "前置归一化", en: "Pre-layer normalization, pre-LN", text: "把层归一化放在子层的输入端，子层的结果加回没归一化的残差流。2017 年原论文放在相加之后，叫后置归一化。", lesson: "transformer/block" },
   // ---- end transformer/block ----

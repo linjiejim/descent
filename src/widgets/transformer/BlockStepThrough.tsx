@@ -35,12 +35,21 @@ interface StepDef extends Step {
 const STEPS: StepDef[] = [
   { key: "residIn", q: "x", short: "x", title: "进来的向量", note: "残差流走到这一层时的样子。第 1 层进来的是字的向量加位置的向量。", focus: ["x"] },
   { key: "norm1", q: "n", short: "归一化", title: "先归一化", note: "每个位置单独做：减平均、按波动缩放，再乘学出来的倍数、加偏移。", focus: ["n"] },
-  { key: "attnOut", q: "a", short: "a", title: "注意力算一笔改动", note: "每个位置按权重从自己和前面的位置取信息，结果是要加上去的一笔。", focus: ["w", "a"] },
+  { key: "attnOut", q: "a", short: "a", title: "注意力算一笔改动", note: "每个头按权重从自己和前面的位置取信息，各算 16 个数；拼成 64 个，再过一层线性变换，就是要加上去的一笔。", focus: ["w", "a"] },
   { key: "residMid", q: "mid", short: "x + a", title: "加回去", note: "注意力的结果不替换原来的向量，而是加上去。加的是归一化之前的 x。", focus: ["mid"] },
   { key: "norm2", q: "n", short: "归一化", title: "再归一化", note: "MLP 读数之前，同样的归一化再做一次，用另一组倍数和偏移。", focus: ["n"] },
   { key: "mlpOut", q: "m", short: "m", title: "MLP 算一笔改动", note: "每个位置单独过两层线性变换：64 个数放宽到 256 个，过 GELU，再收回 64 个。", focus: ["m"] },
   { key: "residOut", q: "out", short: "出去", title: "再加回去", note: "这就是这一层的输出，交给下一层。", focus: ["out"] },
 ]
+
+/** The first and last steps read differently at the second block: what comes in, and where it goes next. */
+function stepsFor(layer: number, nLayer: number): StepDef[] {
+  return STEPS.map((s, i) => {
+    if (i === 0 && layer > 0) return { ...s, note: `残差流走到这一层时的样子：第 ${layer + 1} 层进来的就是第 ${layer} 层的输出。` }
+    if (i === STEPS.length - 1 && layer === nLayer - 1) return { ...s, note: "这是最后一个 block 的输出。接下来做最后一次归一化，再给每个字打分。" }
+    return s
+  })
+}
 
 const SWAPPED = SENTENCE.replace(SWAP_FROM, SWAP_TO)
 
@@ -162,7 +171,7 @@ function Numbers({ step, s, gains }: { step: number; s: Shown; gains: Gains }) {
         <>
           <table className="tabular w-full text-right">
             <caption className="mb-1 text-left text-caption text-faint-foreground">
-              <Q q="w">这一位给各位置的权重（每个头一行，加起来是 1）</Q>
+              <Q q="w">这一位给各位置的权重（每个头一行，舍入前加起来是 1）</Q>
             </caption>
             <thead className="text-caption text-faint-foreground">
               <tr>
@@ -258,8 +267,10 @@ const BLOCK_MARKS = [
   { q: "out", text: "out" },
 ]
 
-function code(step: number) {
-  if (step === 0) return <CodeExcerpt source={gptSource} region="gpt-forward" file="src/engine/gpt.ts" highlight={[1, 2, 3]} marks={[{ q: "x", text: "x" }]} />
+function code(step: number, layer: number, nLayer: number) {
+  // gpt-forward: lines 1–3 make the first block's input, line 4 runs the blocks one after another, line 5 is the last normalization
+  if (step === 0) return <CodeExcerpt source={gptSource} region="gpt-forward" file="src/engine/gpt.ts" highlight={layer === 0 ? [1, 2, 3] : [4]} marks={[{ q: "x", text: "x" }]} />
+  if (step === 6 && layer === nLayer - 1) return <CodeExcerpt source={gptSource} region="gpt-forward" file="src/engine/gpt.ts" highlight={[4, 5]} />
   if (step === 1 || step === 4) return <CodeExcerpt source={opsSource} region="layer-norm" file="src/engine/ops.ts" marks={[{ q: "n", text: "y" }]} />
   return <CodeExcerpt source={gptSource} region="block-forward" file="src/engine/gpt.ts" highlight={BLOCK_LINES[step]} marks={BLOCK_MARKS} />
 }
@@ -303,23 +314,26 @@ function Ready({ play }: { play: PlayModel }) {
         </div>
       </LabControls>
       <StepThrough
-        steps={STEPS}
+        steps={stepsFor(layer, play.model.blocks.length)}
         quantities={QUANTITIES}
         label="一个 block 的单步推演"
         views={{
           picture: (step) => (
             <>
               <Picture step={step} s={s} />
+              <p className="m-0 mt-2 text-caption text-muted-foreground">
+                {swapped ? "挪了：换字前后，这一步的两个向量相减，差的长度。" : "长度：向量里每个数平方、相加，再开根号。"}
+              </p>
               {step === 2 && (
                 <p className="m-0 mt-2 text-caption text-muted-foreground">
-                  <Q q="w">「{charName(chars[pos])}」的权重（4 个头的平均）：{chars.slice(0, pos + 1).map((c, i) => `${charName(c)} ${fmt2(weights[i])}`).join("，")}</Q>
+                  <Q q="w">「{charName(chars[pos])}」的权重（4 个头的平均，只为方便比较）：{chars.slice(0, pos + 1).map((c, i) => `${charName(c)} ${fmt2(weights[i])}`).join("，")}</Q>
                 </p>
               )}
             </>
           ),
           numbers: (step) => <Numbers step={step} s={s} gains={gains} />,
           formula: (step) => <MarkedTex block>{formula(step, s)}</MarkedTex>,
-          code,
+          code: (step) => code(step, layer, play.model.blocks.length),
         }}
       />
     </>

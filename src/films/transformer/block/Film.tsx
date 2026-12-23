@@ -25,24 +25,24 @@ import timing from "./timing.json"
 const CHAPTERS = chaptersOf(script, timing)
 
 /*
- * 一个 block, about 3 min 12 s, five chapters. The vectors, lengths, weights and the standard deviation are block 1
+ * 一个 block, about 3 and a half minutes, five chapters. The vectors, lengths, weights and the standard deviation are block 1
  * of the poem model of start/play reading 床前看月光， (block-numbers.ts; film.test.ts holds it to the model).
  * The ablation numbers are left out: the reader bets on them in experiment 2. All times are beats.
  *
- * 1 一个 block: 「注意力」 box alone; a dashed frame closes around it and MLP and 归一化 join: a block. The block
+ * 1 一个 block: 「注意力」 box alone; a dashed frame closes around it, MLP joins and each gets a 归一化 in front: a block. The block
  *   shrinks and a second one stacks above it. The sentence's cards come up below, each growing a strip of its 64
  *   real numbers.
  *   → the comma's strip carries the cut: it glides to the left end of a long line.
  * 2 残差流: the line is the stream; a branch leaves it, goes through a part and comes back at ⊕. The comma's
  *   vector before, the addition and the sum, as three strips with their lengths. 「残差连接」 and the open question.
- *   → the part box carries the cut: it splits into the two parts of chapter 3.
- * 3 两个零件: attention and MLP boxes; the seven positions with arcs into the comma, thickness = real head-averaged
- *   weight; the MLP's two layers 64 → 256 → 64 with GELU drawn against ReLU; three positions each through the same
- *   MLP; only the comma's lights.
+ *   → the sublayer box carries the cut: it splits into the two sublayers of chapter 3.
+ * 3 两个子层: attention and MLP boxes; the seven positions with arcs into the comma, thickness = real head-averaged
+ *   weight; the MLP's two layers 64 → 256 → 64 with GELU drawn against ReLU; what three positions' MLPs read (after
+ *   attention is added back and normalized), each through the same MLP; only the comma's lights.
  *   → the comma's strip carries the cut into chapter 4.
- * 4 归一化放在哪: bars of the comma's numbers, then normalized (std 0.15 → 1), gain and offset; two wirings side by
+ * 4 归一化放在哪: bars of the comma's numbers, then standardized (std 0.15 → about 1), times the gain, plus the offset (0.82); two wirings side by
  *   side: pre-LN (this model) and post-LN (2017), with the 2020 study under pre.
- * 5 往下动手: from the recap line, the two additions as one pipeline, the final LayerNorm and the score; the two experiment cards; the
+ * 5 往下动手: from the recap line, the two additions as one stream (x, x′), the final LayerNorm and the score; the two experiment cards; the
  *   inference-time caveat.
  */
 
@@ -84,7 +84,7 @@ function Part({ x, y, w = 16, h = 6, label, color, o = 1, size = 3, hl = 0 }: { 
 }
 
 /** A vector drawn as a strip of coloured cells: blue above zero, orange below, stronger = larger. Vertical or horizontal. */
-function Strip({ v, x, y, len, thick, o = 1, vertical = false, hl = false }: { v: readonly number[]; x: number; y: number; len: number; thick: number; o?: number; vertical?: boolean; hl?: boolean }) {
+function Strip({ v, x, y, len, thick, o = 1, vertical = false, hl = false, full = FULL }: { v: readonly number[]; x: number; y: number; len: number; thick: number; o?: number; vertical?: boolean; hl?: boolean; full?: number }) {
   if (o <= 0.001) return null
   const c = len / v.length
   return (
@@ -99,7 +99,7 @@ function Strip({ v, x, y, len, thick, o = 1, vertical = false, hl = false }: { v
             height={vertical ? c + 0.02 : thick}
             fill={value >= 0 ? X : trace.loss}
             stroke="none"
-            opacity={Math.min(1, Math.abs(value) / FULL)}
+            opacity={Math.min(1, Math.abs(value) / full)}
           />
         ))}
         <rect x={vertical ? x - thick / 2 : x - len / 2} y={vertical ? y - len / 2 : y - thick / 2} width={vertical ? thick : len} height={vertical ? len : thick} fill="none" stroke={hl ? FG : MUTED} strokeWidth={hl ? 0.35 : 0.2} />
@@ -137,7 +137,20 @@ const fade = (t: number, out: number) => 1 - enter(t, out, 0.5)
 
 const CARD_X = (i: number) => 17 + i * 11
 /** where chapter 2 starts from: the comma's strip */
-const C1_COMMA = { x: CARD_X(COMMA), y: 40 }
+const C1_COMMA = { x: CARD_X(COMMA), y: 38.8 }
+const CARD_LEN = 8
+
+/** The inside of one block: two sublayers, each with a normalization in front of it. */
+function Pairs({ y, h, gather, att, mlp, norm }: { y: number; h: number; gather: number; att: number; mlp: number; norm: number }) {
+  return (
+    <>
+      <Part x={lerp(50, 42, gather)} y={y} w={13} h={h} size={2.8} label="注意力" color={ATT} o={att} />
+      <Part x={71} y={y} w={13} h={h} size={2.8} label="MLP" color={MLPC} o={mlp} />
+      <Part x={29} y={y} w={11} h={h} size={2.6} label="归一化" color={NORM} o={norm} />
+      <Part x={58} y={y} w={11} h={h} size={2.6} label="归一化" color={NORM} o={norm} />
+    </>
+  )
+}
 
 function ChapterOne({ t, b, mv }: Ctx) {
   if (t > b.stream + 1.2) return null
@@ -152,20 +165,16 @@ function ChapterOne({ t, b, mv }: Ctx) {
     <>
       {/* the frame that packs the parts */}
       <Box x={50} y={blockY} w={w} h={h} o={enter(t, b.others, 0.5) * out} stroke={FG} dash="1.2 0.8" />
-      <Part x={lerp(50, 30, mv(b.others, 0.8))} y={blockY} w={14} h={lerp(7, 5.5, shrink)} label="注意力" color={ATT} o={enter(t, b.attn, 0.4) * out} />
-      <Part x={50} y={blockY} w={14} h={lerp(7, 5.5, shrink)} label="MLP" color={MLPC} o={enter(t, b.others + 0.2, 0.4) * out} />
-      <Part x={70} y={blockY} w={14} h={lerp(7, 5.5, shrink)} label="归一化" color={NORM} o={enter(t, b.others + 0.4, 0.4) * out} />
+      <Pairs y={blockY} h={lerp(7, 5.5, shrink)} gather={mv(b.others, 0.8)} att={enter(t, b.attn, 0.4) * out} mlp={enter(t, b.others + 0.2, 0.4) * out} norm={enter(t, b.others + 0.4, 0.4) * out} />
       <T x={50} y={blockY - h / 2 - 3} size={4.4} weight={600} o={enter(t, b.blockWord, 0.3) * out * (1 - shrink)} scale={0.85 + 0.15 * spring(t, b.blockWord)}>
         block
       </T>
       <T x={50} y={40} size={2.8} color={MUTED} o={span(t, b.tf, b.others - 0.2, 0.4, 0.3)}>
-        Transformer 的零件之一
+        Transformer 的一部分
       </T>
       {/* the second block, stacked below the first */}
       <Box x={50} y={blockY + stack * 11.5} w={w} h={h} o={stack * out} stroke={FG} dash="1.2 0.8" />
-      <Part x={30} y={blockY + stack * 11.5} w={14} h={5.5} label="注意力" color={ATT} o={stack * out} />
-      <Part x={50} y={blockY + stack * 11.5} w={14} h={5.5} label="MLP" color={MLPC} o={stack * out} />
-      <Part x={70} y={blockY + stack * 11.5} w={14} h={5.5} label="归一化" color={NORM} o={stack * out} />
+      <Pairs y={blockY + stack * 11.5} h={5.5} gather={1} att={stack * out} mlp={stack * out} norm={stack * out} />
       <T x={15} y={blockY} size={2.6} color={MUTED} o={enter(t, b.two, 0.3) * out}>
         block 1
       </T>
@@ -181,15 +190,22 @@ function ChapterOne({ t, b, mv }: Ctx) {
         const comma = i === COMMA
         return (
           <React.Fragment key={i}>
-            <T x={CARD_X(i)} y={48.5} size={c === "换行" ? 2.6 : 3.6} weight={500} o={enter(t, at, 0.3) * (comma ? 1 : out)}>
+            <T x={CARD_X(i)} y={45.8} size={c === "换行" ? 2.6 : 3.4} weight={500} o={enter(t, at, 0.3) * out}>
               {c}
             </T>
-            <Strip v={N.residIn[i]} x={CARD_X(i)} y={C1_COMMA.y} len={11} thick={3} vertical o={enter(t, b.each + i * 0.08, 0.4) * (comma ? 1 : out) * vecIn} />
+            <T x={CARD_X(i)} y={49.4} size={2.4} color={MUTED} o={enter(t, at + 0.3, 0.3) * out}>
+              <span className="tabular">{i}</span>
+            </T>
+            {/* from b.stream on the comma's strip is chapter two's, which carries it away */}
+            <Strip v={N.residIn[i]} x={CARD_X(i)} y={C1_COMMA.y} len={CARD_LEN} thick={3} vertical o={enter(t, b.each + i * 0.08, 0.4) * (comma ? (t < b.stream ? 1 : 0) : out) * vecIn} />
           </React.Fragment>
         )
       })}
+      <T x={8} y={49.4} size={2.4} color={MUTED} o={enter(t, b.read + 0.3, 0.3) * out}>
+        位置
+      </T>
       <T x={50} y={53} size={2.8} color={MUTED} o={enter(t, b.n64, 0.3) * out}>
-        每个字一个向量：64 个数（蓝正橙负）
+        每个位置一个向量：64 个数（蓝正橙负）
       </T>
     </>
   )
@@ -219,11 +235,11 @@ function ChapterTwo({ t, b, mv }: Ctx) {
   return (
     <>
       <Line d={`M14 ${STREAM_Y}H90`} p={lineP} sw={1} color={X} o={out} />
-      <Strip v={N.x} x={sx} y={sy} len={11} thick={3} vertical o={out} />
+      <Strip v={N.x} x={sx} y={sy} len={CARD_LEN} thick={3} vertical o={out} />
       <Term x={50} y={34} word="残差流" gloss="从头流到尾的这串向量" o={enter(t, b.streamWord, 0.3) * out * (1 - enter(t, b.plus - 0.3, 0.3))} />
       {/* the branch: read, compute, add back */}
       <Line d={`M30 ${STREAM_Y}V13H${PART_X - 7}`} p={branch} o={out} />
-      <Part x={PART_X} y={13} w={14} h={6} label="零件" color={FG} o={enter(t, b.readIn, 0.3) * out} />
+      <Part x={PART_X} y={13} w={14} h={6} label="子层" color={FG} o={enter(t, b.readIn, 0.3) * out} />
       <Line d={`M${PART_X + 7} 13H68V${STREAM_Y - 2}`} p={back} o={out} />
       <Plus x={68} y={STREAM_Y} o={enter(t, b.addBack, 0.3) * out} />
       <T x={30} y={10} size={2.6} color={MUTED} o={enter(t, b.readIn, 0.3) * out}>
@@ -239,7 +255,7 @@ function ChapterTwo({ t, b, mv }: Ctx) {
         是加，不是换
       </T>
       <T x={50} y={40} size={2.8} color={MUTED} o={span(t, b.still, b.comma - 0.2, 0.3, 0.3) * out}>
-        原来的向量还在，上面多了一笔
+        往下传的是原来的向量加上改动
       </T>
       {/* the comma's three vectors */}
       <T x={14} y={31} size={2.6} color={MUTED} anchor="start" o={lensOut * out}>
@@ -256,6 +272,9 @@ function ChapterTwo({ t, b, mv }: Ctx) {
           </T>
         </React.Fragment>
       ))}
+      <T x={42} y={31} size={2.4} color={MUTED} anchor="start" o={enter(t, b.l1, 0.3) * fade(t, b.resWord - 0.3) * out}>
+        长度＝各数平方和开根号
+      </T>
       <T x={90} y={31} size={2.4} color={MUTED} anchor="end" o={span(t, b.notSum, b.resWord - 0.3, 0.3, 0.3) * out}>
         不是 1.20 + 0.76
       </T>
@@ -297,7 +316,7 @@ function ChapterThree({ t, b, mv }: Ctx) {
       <Part x={lerp(38, 30, split)} y={10} w={22} h={7} label="注意力" color={ATT} o={enter(t, b.parts + 0.4, 0.3) * out} hl={span(t, b.first, b.mlpWord - 0.3)} />
       <Part x={lerp(62, 70, split)} y={10} w={22} h={7} label="MLP" color={MLPC} o={enter(t, b.parts + 0.4, 0.3) * out} hl={enter(t, b.mlpWord, 0.3)} />
       <T x={50} y={24} size={3} color={MUTED} o={span(t, b.twoParts, b.first - 0.2, 0.3, 0.3)}>
-        两个零件，两笔改动
+        两个子层，各写回一笔改动
       </T>
       {/* attention: arcs into the comma */}
       {CHARS.map((c, i) => (
@@ -324,6 +343,9 @@ function ChapterThree({ t, b, mv }: Ctx) {
       <T x={50} y={53} size={2.8} color={MUTED} o={span(t, b.pull, b.avg - 0.2, 0.3, 0.2) * attSection}>
         从自己和前面的位置取信息
       </T>
+      <T x={50} y={19} size={2.6} color={MUTED} o={enter(t, b.avg + 0.6, 0.3) * attSection}>
+        四个头各算 16 个数，拼成 64 个再变换；平均只为方便看
+      </T>
       {/* MLP: two linear layers around GELU */}
       <T x={70} y={16.5} size={2.6} color={MUTED} o={enter(t, b.ffn, 0.3) * mlpSection}>
         论文里叫前馈网络
@@ -347,21 +369,24 @@ function ChapterThree({ t, b, mv }: Ctx) {
       <T x={48.5} y={37} size={2.4} color={MUTED} o={enter(t, b.two2 + 0.3, 0.3) * mlpSection}>
         线性变换
       </T>
+      <T x={38} y={17} size={2.6} color={MUTED} o={enter(t, b.relu, 0.3) * mlpSection}>
+        原论文用 ReLU
+      </T>
       <T x={38} y={20.5} size={2.6} weight={500} o={enter(t, b.gelu, 0.3) * mlpSection}>
-        中间过 GELU
+        这个模型用 GELU
       </T>
       <T x={6} y={20.5} size={2.6} color={MUTED} anchor="start" o={enter(t, b.widen, 0.3) * mlpSection}>
         放宽到 4 倍
       </T>
       {/* GELU against ReLU */}
       <Line d="M66 44H94M80 26V48" p={enter(t, b.gelu, 0.4)} o={mlpSection} color={FAINT} />
-      <Line d={curve((x) => Math.max(0, x), 80, 44, 4.5, 5.5)} p={enter(t, b.gelu, 0.8)} o={mlpSection} color={MUTED} dash="0.8 0.6" />
+      <Line d={curve((x) => Math.max(0, x), 80, 44, 4.5, 5.5)} p={enter(t, b.gelu, 0.8)} o={mlpSection} color={MUTED} />
       <Line d={curve(gelu, 80, 44, 4.5, 5.5)} p={easeInOut((t - b.gelu) / 1.2)} o={mlpSection} color={MLPC} sw={0.5} />
-      <T x={72} y={30} size={2.4} color={MLPC} o={enter(t, b.gelu, 0.3) * mlpSection}>
-        GELU
+      <T x={78.5} y={30} size={2.4} color={MLPC} anchor="end" o={enter(t, b.gelu, 0.3) * mlpSection}>
+        橙线：GELU 近似
       </T>
-      <T x={72} y={34} size={2.4} color={MUTED} o={enter(t, b.gelu, 0.3) * mlpSection}>
-        虚线：ReLU
+      <T x={78.5} y={34} size={2.4} color={MUTED} anchor="end" o={enter(t, b.gelu, 0.3) * mlpSection}>
+        灰线：ReLU
       </T>
       {/* every position through the same MLP */}
       {[2, 4, COMMA].map((i, k) => {
@@ -369,7 +394,7 @@ function ChapterThree({ t, b, mv }: Ctx) {
         const lit = i === COMMA
         return (
           <React.Fragment key={i}>
-            <Strip v={N.residIn[i]} x={x} y={23} len={16} thick={3} o={own * (lit ? 1 : 1 - 0.75 * pickC)} hl={lit && pickC > 0.5} />
+            <Strip v={N.mlpIn[i]} full={2.5} x={x} y={23} len={16} thick={3} o={own * (lit ? 1 : 1 - 0.75 * pickC)} hl={lit && pickC > 0.5} />
             <Line d={`M${x} 25V31`} p={own} o={own * (lit ? 1 : 1 - 0.75 * pickC)} />
             <Part x={x} y={34.5} w={18} h={6} label="同一个 MLP" size={2.6} color={MLPC} o={own * (lit ? 1 : 1 - 0.75 * pickC)} hl={lit ? pickC : 0} />
             <Line d={`M${x} 37.5V43`} p={own} o={own * (lit ? 1 : 1 - 0.75 * pickC)} />
@@ -379,8 +404,11 @@ function ChapterThree({ t, b, mv }: Ctx) {
           </React.Fragment>
         )
       })}
-      <T x={50} y={17} size={2.6} color={MUTED} o={enter(t, b.shared, 0.3) * own}>
+      <T x={50} y={15.2} size={2.6} color={MUTED} o={enter(t, b.shared, 0.3) * own}>
         各位置单独算，参数是同一套
+      </T>
+      <T x={50} y={19} size={2.4} color={MUTED} o={own}>
+        进 MLP 的：注意力加回、再归一化后的向量
       </T>
       <T x={50} y={53.5} size={2.6} color={MUTED} o={enter(t, b.carry, 0.3) * own}>
         别的字的信息，靠前面的注意力搬过来
@@ -391,27 +419,28 @@ function ChapterThree({ t, b, mv }: Ctx) {
 
 // ── chapter 4: where the normalization goes ──────────────────────────────────
 
+/** the comma's first 32 numbers: as they come in, standardized, times the gain, plus the offset */
 const BARS = N.x.slice(0, 32)
-const NBARS = N.norm.slice(0, 32)
 
 function Flow({ x, t, b, pre, o }: { x: number; t: number; b: Record<string, number>; pre: boolean; o: number }) {
   if (o <= 0.001) return null
   const y0 = 17
   return (
     <>
-      <Line d={`M${x - 8} ${y0}V47`} p={enter(t, pre ? b.copy : b.y2017, 0.8)} sw={0.9} color={X} o={o} />
+      {/* after-the-sum wiring: the main line stops at the normalization box and goes on below it */}
+      <Line d={pre ? `M${x - 8} ${y0}V47` : `M${x - 8} ${y0}V40.3M${x - 8} 45.7V47`} p={enter(t, pre ? b.copy : b.y2017, 0.8)} sw={0.9} color={X} o={o} />
       <Line d={`M${x - 8} 21H${x + 6}V25`} p={enter(t, pre ? b.copy : b.y2017, 0.8)} o={o} />
       {pre ? (
         <>
           <Part x={x + 6} y={28} w={14} h={5.4} label="归一化" size={2.6} color={NORM} o={o} />
           <Line d={`M${x + 6} 30.7V33.3`} p={1} o={o} />
-          <Part x={x + 6} y={36} w={14} h={5.4} label="零件" size={2.6} color={FG} o={o} />
+          <Part x={x + 6} y={36} w={14} h={5.4} label="子层" size={2.6} color={FG} o={o} />
           <Line d={`M${x + 6} 38.7V42H${x - 6}`} p={1} o={o} />
           <Plus x={x - 8} y={42} o={o} />
         </>
       ) : (
         <>
-          <Part x={x + 6} y={28} w={14} h={5.4} label="零件" size={2.6} color={FG} o={o} />
+          <Part x={x + 6} y={28} w={14} h={5.4} label="子层" size={2.6} color={FG} o={o} />
           <Line d={`M${x + 6} 30.7V36H${x - 6}`} p={1} o={o} />
           <Plus x={x - 8} y={36} o={o} />
           <Part x={x - 8} y={43} w={14} h={5.4} label="归一化" size={2.6} color={NORM} o={o} />
@@ -430,7 +459,8 @@ function ChapterFour({ t, b, mv }: Ctx) {
   const barSection = fade(t, b.copy - 0.3) * out * enter(t, b.norm, 0.4)
   const norm = mv(b.unit - 0.3, 0.9)
   const gain = enter(t, b.g, 0.3)
-  const shift = enter(t, b.c, 0.3)
+  const times = mv(b.g, 0.6)
+  const plus = mv(b.c, 0.6)
   const flows = enter(t, b.copy - 0.1, 0.4) * out
   return (
     <>
@@ -445,8 +475,9 @@ function ChapterFour({ t, b, mv }: Ctx) {
       <Svg>
         <g opacity={barSection * enter(t, b.norm + 0.3, 0.4)}>
           {BARS.map((v, i) => {
-            const h = lerp(v, NBARS[i], norm) * 4.5
-            return <rect key={i} x={14 + i * 2.25} y={h > 0 ? 33 - h : 33} width={1.6} height={Math.abs(h)} fill={v >= 0 ? X : trace.loss} stroke="none" />
+            const u = lerp(lerp(lerp(v, N.z[i], norm), N.gained[i], times), N.norm[i], plus)
+            const h = u * 4.5
+            return <rect key={i} x={14 + i * 2.25} y={h > 0 ? 33 - h : 33} width={1.6} height={Math.abs(h)} fill={u >= 0 ? X : trace.loss} stroke="none" />
           })}
         </g>
       </Svg>
@@ -455,11 +486,14 @@ function ChapterFour({ t, b, mv }: Ctx) {
       </T>
       <T x={50} y={48} size={3.4} weight={600} o={enter(t, b.small, 0.3) * fade(t, b.g - 0.2) * barSection}>
         <span className="tabular">
-          标准差 {fmt2(N.xStd)}{norm > 0.5 ? " → 1" : ""}
+          标准差 {fmt2(N.xStd)}{norm > 0.5 ? " → 约 1" : ""}
         </span>
       </T>
-      <T x={50} y={48} size={3} o={gain * barSection}>
-        再乘学出来的倍数{shift > 0.5 ? "，加偏移" : ""}
+      <T x={50} y={48} size={3} o={gain * fade(t, b.c + 0.4) * barSection}>
+        再乘学出来的倍数{t > b.c ? "，加偏移" : ""}
+      </T>
+      <T x={50} y={48} size={3.4} weight={600} o={enter(t, b.c + 0.7, 0.3) * barSection}>
+        <span className="tabular">乘倍数、加偏移后：标准差 {fmt2(N.normStd)}</span>
       </T>
       <T x={50} y={53} size={2.6} color={MUTED} o={gain * barSection}>
         倍数和偏移每个数各一组，训练出来的
@@ -468,7 +502,7 @@ function ChapterFour({ t, b, mv }: Ctx) {
       <Flow x={28} t={t} b={b} pre o={flows} />
       <Flow x={74} t={t} b={b} pre={false} o={enter(t, b.y2017, 0.4) * out} />
       <T x={50} y={6.5} size={2.8} color={MUTED} o={enter(t, b.keep, 0.3) * fade(t, b.preWord) * flows}>
-        残差流上的向量不动
+        归一化这一步不改主路
       </T>
       <T x={28} y={50} size={2.4} color={MUTED} o={enter(t, b.gpt2, 0.3) * out}>
         这个模型、GPT-2
@@ -507,6 +541,18 @@ function ChapterFive({ t, b }: Ctx) {
           </React.Fragment>
         )
       })}
+      {/* one stream: what leaves the first addition (x′) is what the second sublayer starts from */}
+      <Line d="M92 17V21.5H8V30M6.8 28L8 30L9.2 28" p={enter(t, b.r3 + 0.2, 0.8)} sw={0.5} color={X} o={out} />
+      <Line d="M92 31V37.5H38V40.6M36.8 38.8L38 40.6L39.2 38.8" p={enter(t, b.finalNorm - 0.3, 0.6)} sw={0.5} color={X} o={out} />
+      <T x={6} y={14} size={2.8} o={enter(t, b.recap + 0.2, 0.3) * out}>
+        x
+      </T>
+      <T x={81} y={14.2} size={2.8} weight={600} o={enter(t, b.r3 + 0.2, 0.3) * out}>
+        x′
+      </T>
+      <T x={12.5} y={33.8} size={2.8} weight={600} o={enter(t, b.r3 + 0.6, 0.3) * out}>
+        x′
+      </T>
       <Part x={38} y={44} w={24} h={6} label="最后一次归一化" size={2.6} color={NORM} o={enter(t, b.finalNorm, 0.3) * out} />
       <Line d="M50 44H62" p={enter(t, b.score, 0.4)} o={out} />
       <Part x={72} y={44} w={20} h={6} label="给下一个字打分" size={2.6} color={FG} o={enter(t, b.score, 0.3) * out} />
@@ -529,12 +575,15 @@ function ChapterFive({ t, b }: Ctx) {
         实验二
       </T>
       <T x={73} y={24} size={2.8} o={enter(t, b.cut, 0.3)}>
-        拆掉某层的一样零件
+        拆零件：某层拆掉一样
       </T>
-      <T x={73} y={30} size={2.6} color={MUTED} o={enter(t, b.unseen, 0.3)}>
-        看没练过的诗上的损失
+      <T x={73} y={27.5} size={2.6} color={MUTED} o={enter(t, b.cut + 0.3, 0.3)}>
+        注意力、MLP 或归一化
       </T>
-      <T x={73} y={34} size={2.8} weight={600} o={enter(t, b.betW, 0.3)}>
+      <T x={73} y={31} size={2.6} color={MUTED} o={enter(t, b.unseen, 0.3)}>
+        看留出的诗上的损失
+      </T>
+      <T x={73} y={34.6} size={2.8} weight={600} o={enter(t, b.betW, 0.3)}>
         先押，再看
       </T>
       <T x={50} y={46} size={3} weight={500} o={enter(t, b.after, 0.3)}>
