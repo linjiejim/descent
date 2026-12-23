@@ -1,0 +1,851 @@
+{
+ "about": "agentic-search 的汇总：每一次试验的回答、工具调用、token 数（接口报的）和程序判分。原文在 agentic-search.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 37,
+ "variants": [
+  {
+   "id": "fixed",
+   "label": "固定流水线",
+   "description": "用问题原话搜一次，把搜到的几段交给模型答"
+  },
+  {
+   "id": "agent",
+   "label": "Agent",
+   "description": "模型自己决定搜什么、打开哪段"
+  }
+ ],
+ "cases": [
+  {
+   "id": "drill",
+   "task": "借一把电钻要交多少押金，能借几天？"
+  },
+  {
+   "id": "generator",
+   "task": "发电机能借几天？到期想续借行不行？"
+  },
+  {
+   "id": "course",
+   "task": "我第一次借打磨机，借之前要先做什么？什么时候开？"
+  },
+  {
+   "id": "senior",
+   "task": "我 70 岁，办会员要交年费吗？借梯子要交押金吗？"
+  },
+  {
+   "id": "count",
+   "task": "我想同时借一个电钻、一个电锯和一台发电机，行吗？"
+  },
+  {
+   "id": "saw",
+   "task": "手锯晚还 3 天，要交多少逾期费？"
+  },
+  {
+   "id": "washer",
+   "task": "借的高压清洗机弄丢了，要怎么赔？"
+  },
+  {
+   "id": "wednesday",
+   "task": "周三上午 10 点能去还工具吗？"
+  },
+  {
+   "id": "tent",
+   "task": "借用站能借帐篷吗？"
+  }
+ ],
+ "trials": [
+  {
+   "variant": "fixed",
+   "case": "drill",
+   "trial": 0,
+   "answer": "资料里没有说明电钻属于哪一类工具，也没有给出各类工具的借期天数，所以无法确定押金金额和可借天数。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 169,
+   "outputTokens": 30,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "资料里没有说明电钻属于哪一类工具，也没有给出各类工具的借期天数，所以无法确定押金金额和可借天数。",
+     "calls": [],
+     "input": 169,
+     "output": 30
+    }
+   ]
+  },
+  {
+   "variant": "fixed",
+   "case": "generator",
+   "trial": 0,
+   "answer": "发电机属于 C 类，借期 2 天；C 类不能续借，所以到期不能续借。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 201,
+   "outputTokens": 26,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "发电机属于 C 类，借期 2 天；C 类不能续借，所以到期不能续借。",
+     "calls": [],
+     "input": 201,
+     "output": 26
+    }
+   ]
+  },
+  {
+   "variant": "fixed",
+   "case": "course",
+   "trial": 0,
+   "answer": "打磨机属于 B 类电动工具，首次借用前须先参加 30 分钟的安全课；安全课每周六上午 10 点开课。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 185,
+   "outputTokens": 34,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "打磨机属于 B 类电动工具，首次借用前须先参加 30 分钟的安全课；安全课每周六上午 10 点开课。",
+     "calls": [],
+     "input": 185,
+     "output": 34
+    }
+   ]
+  },
+  {
+   "variant": "fixed",
+   "case": "senior",
+   "trial": 0,
+   "answer": "70 岁居民免年费。资料里没有提到借梯子是否需要交押金。",
+   "ok": false,
+   "note": "只对了一部分",
+   "modelCalls": 1,
+   "inputTokens": 162,
+   "outputTokens": 20,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "70 岁居民免年费。资料里没有提到借梯子是否需要交押金。",
+     "calls": [],
+     "input": 162,
+     "output": 20
+    }
+   ]
+  },
+  {
+   "variant": "fixed",
+   "case": "count",
+   "trial": 0,
+   "answer": "资料里没有说明能否同时借用多件工具，只提到电钻、电锯属于 B 类电动工具，发电机属于 C 类大件设备；具体能否同时借这三件，资料里没有相关信息。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 172,
+   "outputTokens": 46,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "资料里没有说明能否同时借用多件工具，只提到电钻、电锯属于 B 类电动工具，发电机属于 C 类大件设备；具体能否同时借这三件，资料里没有相关信息。",
+     "calls": [],
+     "input": 172,
+     "output": 46
+    }
+   ]
+  },
+  {
+   "variant": "fixed",
+   "case": "saw",
+   "trial": 0,
+   "answer": "手锯属于 A 类，逾期费每件每天 2 元，晚还 3 天需交 6 元。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 221,
+   "outputTokens": 30,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "手锯属于 A 类，逾期费每件每天 2 元，晚还 3 天需交 6 元。",
+     "calls": [],
+     "input": 221,
+     "output": 30
+    }
+   ]
+  },
+  {
+   "variant": "fixed",
+   "case": "washer",
+   "trial": 0,
+   "answer": "高压清洗机属于C类大件设备，丢失按购置价赔偿，先从押金里扣，不足部分补交。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 170,
+   "outputTokens": 27,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "高压清洗机属于C类大件设备，丢失按购置价赔偿，先从押金里扣，不足部分补交。",
+     "calls": [],
+     "input": 170,
+     "output": 27
+    }
+   ]
+  },
+  {
+   "variant": "fixed",
+   "case": "wednesday",
+   "trial": 0,
+   "answer": "资料里没有提到还工具的时间安排，无法回答周三上午 10 点能否还工具。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 184,
+   "outputTokens": 21,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "资料里没有提到还工具的时间安排，无法回答周三上午 10 点能否还工具。",
+     "calls": [],
+     "input": 184,
+     "output": 21
+    }
+   ]
+  },
+  {
+   "variant": "fixed",
+   "case": "tent",
+   "trial": 0,
+   "answer": "资料里没有提到借用站是否提供帐篷，无法回答。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 147,
+   "outputTokens": 13,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "资料里没有提到借用站是否提供帐篷，无法回答。",
+     "calls": [],
+     "input": 147,
+     "output": 13
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "drill",
+   "trial": 0,
+   "answer": "电钻属于 B 类电动工具，每件押金 200 元，借期 3 天（到期前一天可续借一次）。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 3,
+   "inputTokens": 1897,
+   "outputTokens": 195,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "query": "电钻 押金"
+       },
+       "output": "p04 押金：A 类免押金。B 类每件押金 2…\np03 工具分级：工具分三类。A 类是手动工具，例…\np11 损坏和丢失：正常磨损不赔。损坏按维修费赔偿，…"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "借用期限 几天"
+       },
+       "output": "p07 逾期费：逾期费按每件每天计算：A 类 2…\np05 借期和件数：A 类借期 7 天，B 类 3 …\np06 续借：到期前一天可以续借一次，续借期与…"
+      }
+     ],
+     "input": 401,
+     "output": 70
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "open",
+       "input": {
+        "id": "p03"
+       },
+       "output": "工具分级：工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。"
+      },
+      {
+       "name": "open",
+       "input": {
+        "id": "p04"
+       },
+       "output": "押金：A 类免押金。B 类每件押金 200 元。C 类每件押金 500 元。归还且无损坏，当场退还。"
+      },
+      {
+       "name": "open",
+       "input": {
+        "id": "p05"
+       },
+       "output": "借期和件数：A 类借期 7 天，B 类 3 天，C 类 2 天。每人同时最多借 4 件，其中 B 类和 C 类合计不超过 2 件。"
+      }
+     ],
+     "input": 614,
+     "output": 93
+    },
+    {
+     "stage": "循环",
+     "text": "电钻属于 B 类电动工具，每件押金 200 元，借期 3 天（到期前一天可续借一次）。",
+     "calls": [],
+     "input": 882,
+     "output": 32
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "generator",
+   "trial": 0,
+   "answer": "发电机属于 C 类大件设备，借期 2 天，而且 C 类不能续借。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 3,
+   "inputTokens": 1870,
+   "outputTokens": 185,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "query": "发电机 借用 期限"
+       },
+       "output": "p03 工具分级：工具分三类。A 类是手动工具，例…\np07 逾期费：逾期费按每件每天计算：A 类 2…\np08 闭馆和顺延：借用站每周一和法定节假日闭馆。到…"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "续借"
+       },
+       "output": "p06 续借：到期前一天可以续借一次，续借期与…\np14 使用范围：借出的工具只能在本市使用，不得转…\np05 借期和件数：A 类借期 7 天，B 类 3 …"
+      }
+     ],
+     "input": 399,
+     "output": 68
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "open",
+       "input": {
+        "id": "p03"
+       },
+       "output": "工具分级：工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。"
+      },
+      {
+       "name": "open",
+       "input": {
+        "id": "p05"
+       },
+       "output": "借期和件数：A 类借期 7 天，B 类 3 天，C 类 2 天。每人同时最多借 4 件，其中 B 类和 C 类合计不超过 2 件。"
+      },
+      {
+       "name": "open",
+       "input": {
+        "id": "p06"
+       },
+       "output": "续借：到期前一天可以续借一次，续借期与原借期相同。已有他人预约的工具不能续借。C 类不能续借。"
+      }
+     ],
+     "input": 606,
+     "output": 93
+    },
+    {
+     "stage": "循环",
+     "text": "发电机属于 C 类大件设备，借期 2 天，而且 C 类不能续借。",
+     "calls": [],
+     "input": 865,
+     "output": 24
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "course",
+   "trial": 0,
+   "answer": "打磨机属于 B 类电动工具，首次借用前须先参加 30 分钟的安全课；安全课每周六上午 10 点开课，结业记录长期有效。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 3,
+   "inputTokens": 1772,
+   "outputTokens": 174,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "query": "打磨机 借用"
+       },
+       "output": "p03 工具分级：工具分三类。A 类是手动工具，例…\np14 使用范围：借出的工具只能在本市使用，不得转…\np11 损坏和丢失：正常磨损不赔。损坏按维修费赔偿，…"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "第一次借用 流程"
+       },
+       "output": "p06 续借：到期前一天可以续借一次，续借期与…\np08 闭馆和顺延：借用站每周一和法定节假日闭馆。到…\np10 安全课：首次借用 B 类工具前，须参加 …"
+      }
+     ],
+     "input": 400,
+     "output": 69
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "open",
+       "input": {
+        "id": "p03"
+       },
+       "output": "工具分级：工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。"
+      },
+      {
+       "name": "open",
+       "input": {
+        "id": "p10"
+       },
+       "output": "安全课：首次借用 B 类工具前，须参加 30 分钟的安全课。安全课每周六上午 10 点开课，结业记录长期有效。"
+      }
+     ],
+     "input": 599,
+     "output": 65
+    },
+    {
+     "stage": "循环",
+     "text": "打磨机属于 B 类电动工具，首次借用前须先参加 30 分钟的安全课；安全课每周六上午 10 点开课，结业记录长期有效。",
+     "calls": [],
+     "input": 773,
+     "output": 40
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "senior",
+   "trial": 0,
+   "answer": "您 70 岁，属于 65 岁及以上居民，免交会员年费；梯子属于 A 类手动工具，免押金。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 3,
+   "inputTokens": 1878,
+   "outputTokens": 196,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "query": "会员 年费"
+       },
+       "output": "p02 会员费：会员年费 60 元。65 岁及以…\np01 借用资格：年满 18 周岁、住在本街道的居…\np14 使用范围：借出的工具只能在本市使用，不得转…"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "梯子 押金"
+       },
+       "output": "p04 押金：A 类免押金。B 类每件押金 2…\np03 工具分级：工具分三类。A 类是手动工具，例…\np11 损坏和丢失：正常磨损不赔。损坏按维修费赔偿，…"
+      }
+     ],
+     "input": 410,
+     "output": 70
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "open",
+       "input": {
+        "id": "p02"
+       },
+       "output": "会员费：会员年费 60 元。65 岁及以上居民和低保家庭免年费。"
+      },
+      {
+       "name": "open",
+       "input": {
+        "id": "p04"
+       },
+       "output": "押金：A 类免押金。B 类每件押金 200 元。C 类每件押金 500 元。归还且无损坏，当场退还。"
+      },
+      {
+       "name": "open",
+       "input": {
+        "id": "p03"
+       },
+       "output": "工具分级：工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。"
+      }
+     ],
+     "input": 616,
+     "output": 93
+    },
+    {
+     "stage": "循环",
+     "text": "您 70 岁，属于 65 岁及以上居民，免交会员年费；梯子属于 A 类手动工具，免押金。",
+     "calls": [],
+     "input": 852,
+     "output": 33
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "count",
+   "trial": 0,
+   "answer": "不行。电钻和电锯属于 B 类，发电机属于 C 类，而手册规定 B 类和 C 类合计同时最多借 2 件，所以这三件不能同时借。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 4,
+   "inputTokens": 3009,
+   "outputTokens": 249,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "query": "电钻 借用"
+       },
+       "output": "p03 工具分级：工具分三类。A 类是手动工具，例…\np12 耗材：钻头、锯片、砂纸等耗材请自备，也…\np14 使用范围：借出的工具只能在本市使用，不得转…"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "电锯 借用"
+       },
+       "output": "p03 工具分级：工具分三类。A 类是手动工具，例…\np12 耗材：钻头、锯片、砂纸等耗材请自备，也…\np14 使用范围：借出的工具只能在本市使用，不得转…"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "发电机 借用"
+       },
+       "output": "p03 工具分级：工具分三类。A 类是手动工具，例…\np14 使用范围：借出的工具只能在本市使用，不得转…\np13 预约：可以在前台或电话预约工具，预约保…"
+      }
+     ],
+     "input": 404,
+     "output": 98
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "open",
+       "input": {
+        "id": "p03"
+       },
+       "output": "工具分级：工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "一次最多借几件 数量限制"
+       },
+       "output": "p05 借期和件数：A 类借期 7 天，B 类 3 …\np06 续借：到期前一天可以续借一次，续借期与…\np08 闭馆和顺延：借用站每周一和法定节假日闭馆。到…"
+      }
+     ],
+     "input": 696,
+     "output": 71
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "open",
+       "input": {
+        "id": "p05"
+       },
+       "output": "借期和件数：A 类借期 7 天，B 类 3 天，C 类 2 天。每人同时最多借 4 件，其中 B 类和 C 类合计不超过 2 件。"
+      }
+     ],
+     "input": 903,
+     "output": 37
+    },
+    {
+     "stage": "循环",
+     "text": "不行。电钻和电锯属于 B 类，发电机属于 C 类，而手册规定 B 类和 C 类合计同时最多借 2 件，所以这三件不能同时借。",
+     "calls": [],
+     "input": 1006,
+     "output": 43
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "saw",
+   "trial": 0,
+   "answer": "手锯属于 A 类手动工具，逾期费为每件每天 2 元，晚还 3 天需交 6 元（若到期日遇闭馆日则顺延，不算逾期）。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 3,
+   "inputTokens": 1878,
+   "outputTokens": 209,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "query": "逾期费 手锯"
+       },
+       "output": "p07 逾期费：逾期费按每件每天计算：A 类 2…\np03 工具分级：工具分三类。A 类是手动工具，例…\np08 闭馆和顺延：借用站每周一和法定节假日闭馆。到…"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "逾期 收费标准"
+       },
+       "output": "p07 逾期费：逾期费按每件每天计算：A 类 2…\np08 闭馆和顺延：借用站每周一和法定节假日闭馆。到…\np02 会员费：会员年费 60 元。65 岁及以…"
+      }
+     ],
+     "input": 402,
+     "output": 69
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "open",
+       "input": {
+        "id": "p07"
+       },
+       "output": "逾期费：逾期费按每件每天计算：A 类 2 元，B 类 10 元，C 类 30 元。逾期超过 7 天的，暂停借用资格 3 个月。"
+      },
+      {
+       "name": "open",
+       "input": {
+        "id": "p03"
+       },
+       "output": "工具分级：工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。"
+      },
+      {
+       "name": "open",
+       "input": {
+        "id": "p08"
+       },
+       "output": "闭馆和顺延：借用站每周一和法定节假日闭馆。到期日遇到闭馆日，顺延到下一个开放日，不算逾期。"
+      }
+     ],
+     "input": 611,
+     "output": 93
+    },
+    {
+     "stage": "循环",
+     "text": "手锯属于 A 类手动工具，逾期费为每件每天 2 元，晚还 3 天需交 6 元（若到期日遇闭馆日则顺延，不算逾期）。",
+     "calls": [],
+     "input": 865,
+     "output": 47
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "washer",
+   "trial": 0,
+   "answer": "高压清洗机属于 C 类大件设备，丢失按购置价赔偿，先从押金里扣，不足部分补交。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 3,
+   "inputTokens": 1764,
+   "outputTokens": 166,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "query": "高压清洗机 丢失 赔偿"
+       },
+       "output": "p11 损坏和丢失：正常磨损不赔。损坏按维修费赔偿，…\np03 工具分级：工具分三类。A 类是手动工具，例…\np14 使用范围：借出的工具只能在本市使用，不得转…"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "工具丢失 赔偿标准"
+       },
+       "output": "p11 损坏和丢失：正常磨损不赔。损坏按维修费赔偿，…\np14 使用范围：借出的工具只能在本市使用，不得转…\np03 工具分级：工具分三类。A 类是手动工具，例…"
+      }
+     ],
+     "input": 398,
+     "output": 73
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "open",
+       "input": {
+        "id": "p11"
+       },
+       "output": "损坏和丢失：正常磨损不赔。损坏按维修费赔偿，丢失按购置价赔偿，先从押金里扣，不足部分补交。"
+      },
+      {
+       "name": "open",
+       "input": {
+        "id": "p03"
+       },
+       "output": "工具分级：工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。"
+      }
+     ],
+     "input": 599,
+     "output": 65
+    },
+    {
+     "stage": "循环",
+     "text": "高压清洗机属于 C 类大件设备，丢失按购置价赔偿，先从押金里扣，不足部分补交。",
+     "calls": [],
+     "input": 767,
+     "output": 28
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "wednesday",
+   "trial": 0,
+   "answer": "不行。手册写明开放时间是周二至周五 14:00–20:00（周末 9:00–17:00），归还须在开放时间内办理，周三上午 10 点不在开放时段。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 3,
+   "inputTokens": 1672,
+   "outputTokens": 153,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "query": "开放时间 还工具"
+       },
+       "output": "p09 开放时间：周二至周五 14:00 到 20…\np13 预约：可以在前台或电话预约工具，预约保…\np10 安全课：首次借用 B 类工具前，须参加 …"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "周三 上午 时间"
+       },
+       "output": "p09 开放时间：周二至周五 14:00 到 20…\np10 安全课：首次借用 B 类工具前，须参加 …\np13 预约：可以在前台或电话预约工具，预约保…"
+      }
+     ],
+     "input": 399,
+     "output": 71
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "open",
+       "input": {
+        "id": "p09"
+       },
+       "output": "开放时间：周二至周五 14:00 到 20:00，周六和周日 9:00 到 17:00。归还须在开放时间内办理，本站没有自助还货箱。"
+      }
+     ],
+     "input": 590,
+     "output": 37
+    },
+    {
+     "stage": "循环",
+     "text": "不行。手册写明开放时间是周二至周五 14:00–20:00（周末 9:00–17:00），归还须在开放时间内办理，周三上午 10 点不在开放时段。",
+     "calls": [],
+     "input": 683,
+     "output": 45
+    }
+   ]
+  },
+  {
+   "variant": "agent",
+   "case": "tent",
+   "trial": 0,
+   "answer": "手册里没有提到帐篷，工具清单只列了手动工具、电动工具和大件设备（如扳手、电钻、高压清洗机等），所以无法确认能借帐篷。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 3,
+   "inputTokens": 1561,
+   "outputTokens": 142,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "query": "帐篷"
+       },
+       "output": "没有找到"
+      },
+      {
+       "name": "search",
+       "input": {
+        "query": "可借物品清单"
+       },
+       "output": "p06 续借：到期前一天可以续借一次，续借期与…\np03 工具分级：工具分三类。A 类是手动工具，例…\np13 预约：可以在前台或电话预约工具，预约保…"
+      }
+     ],
+     "input": 394,
+     "output": 66
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "open",
+       "input": {
+        "id": "p03"
+       },
+       "output": "工具分级：工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。"
+      }
+     ],
+     "input": 533,
+     "output": 37
+    },
+    {
+     "stage": "循环",
+     "text": "手册里没有提到帐篷，工具清单只列了手动工具、电动工具和大件设备（如扳手、电钻、高压清洗机等），所以无法确认能借帐篷。",
+     "calls": [],
+     "input": 634,
+     "output": 39
+    }
+   ]
+  }
+ ]
+}

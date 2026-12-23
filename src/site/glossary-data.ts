@@ -532,4 +532,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "切块", en: "Chunking", text: "把长资料切成小段，作为检索的单位。太小拆散条件，太大夹带无关内容。", lesson: "retrieval/rag" },
   { term: "重排", en: "Reranking", text: "对召回出来的少量候选用更细的办法重新排序，只留最前面几段。", lesson: "retrieval/rag" },
   // ---- end retrieval/rag ----
+  // ---- 7.2 检索（retrieval）· agentic-search ----
+  { term: "固定流水线", en: "Fixed retrieval pipeline", text: "查几次、查什么、交给模型什么，都由程序事先定好。", lesson: "retrieval/agentic-search" },
+  { term: "即时检索", en: "Agentic (just-in-time) search", text: "模型在任务进行中用搜索、打开这类工具按需取资料，看过结果再决定下一步。", lesson: "retrieval/agentic-search" },
+  // ---- end retrieval/agentic-search ----
 ]

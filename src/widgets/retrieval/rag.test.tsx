@@ -33,6 +33,9 @@ describe("rag", () => {
     }
     expect(JSON.stringify(raw)).not.toContain('"finish_reason":"length"')
   })
+  it("grades the recorded answers the same today", () => {
+    for (const t of RUNS.trials) expect(grade(t.case, t.answer).ok, `${t.variant} ${t.case}`).toBe(t.ok)
+  })
   it("totals and where the small chunks lose", () => {
     expect([...SIZE_IDS.map(rightCount), rightCount("none")]).toEqual([5, 8, 8, 0])
     const lost = CASE_IDS.filter((id) => !stagesOf("small", id).trial.ok).map((id) => [id, stagesOf("small", id).recalled, stagesOf("small", id).kept])

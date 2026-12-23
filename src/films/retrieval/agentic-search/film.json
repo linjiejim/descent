@@ -1,0 +1,257 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "fixed",
+      "title": "固定流水线",
+      "why": "查几次、查什么，程序定死"
+    },
+    {
+      "at": "tools",
+      "title": "把检索交给模型",
+      "why": "它看着结果决定下一步"
+    },
+    {
+      "at": "cost",
+      "title": "代价",
+      "why": "多次调用，内容反复发送"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "你先查，再对记录"
+    }
+  ],
+  "lines": [
+    {
+      "id": "fixed",
+      "text": "上一课的做法，查几次是程序定好的。",
+      "beats": {
+        "prog": "程序定好"
+      }
+    },
+    {
+      "id": "once",
+      "text": "拿问题原话搜一次，搜到几段，就交给模型。",
+      "beats": {
+        "words": "问题原话",
+        "hand": "交给模型"
+      }
+    },
+    {
+      "id": "oneshot",
+      "text": "模型只管回答，它没法要求再查一次。",
+      "beats": {
+        "cannot": "没法要求"
+      }
+    },
+    {
+      "id": "miss",
+      "text": "要是关键的一段没搜到，它只能照着缺的资料答。",
+      "beats": {
+        "gap": "没搜到"
+      }
+    },
+    {
+      "id": "fast",
+      "text": "好处是简单：只查一次，又快又便宜。",
+      "beats": {
+        "cheap": "又快又便宜"
+      }
+    },
+    {
+      "id": "split",
+      "text": "很多问题的依据分在两三处，一次搜不全。",
+      "beats": {
+        "two": "两三处"
+      }
+    },
+    {
+      "id": "cls",
+      "text": "比如先要弄清一件工具属于哪类，再去查那一类的规定。",
+      "beats": {
+        "kind": "哪类",
+        "rule": "那一类"
+      }
+    },
+    {
+      "id": "tools",
+      "text": "另一种做法，是把搜索变成模型能用的工具。",
+      "beats": {
+        "tool": "工具"
+      }
+    },
+    {
+      "id": "two2",
+      "text": "一个工具按关键词搜，另一个按编号打开全文。",
+      "beats": {
+        "sfind": "关键词搜",
+        "open": "打开全文"
+      }
+    },
+    {
+      "id": "ask",
+      "text": "模型输出要调用哪个工具，由程序去执行。",
+      "beats": {
+        "out": "输出",
+        "run": "程序去执行"
+      }
+    },
+    {
+      "id": "see",
+      "text": "结果放回对话，模型看过再决定：换个词搜，还是打开一段。",
+      "beats": {
+        "back": "放回对话",
+        "next": "决定"
+      }
+    },
+    {
+      "id": "loop",
+      "text": "这样来回几轮，直到它给出回答。这就是一个小 Agent。",
+      "beats": {
+        "agent": "Agent"
+      }
+    },
+    {
+      "id": "name2",
+      "text": "这种按需去查的做法，也叫即时检索。",
+      "beats": {
+        "jit": "即时检索"
+      }
+    },
+    {
+      "id": "cap",
+      "text": "程序要设上限，免得它一直查下去。",
+      "beats": {
+        "limit": "上限"
+      }
+    },
+    {
+      "id": "cost",
+      "text": "能改主意是有代价的。",
+      "beats": {
+        "price": "代价"
+      }
+    },
+    {
+      "id": "calls",
+      "text": "每多查一轮，就多一次模型调用。",
+      "beats": {
+        "more": "多一次"
+      }
+    },
+    {
+      "id": "resend",
+      "text": "前面搜到的内容，这次还要重新发一遍。",
+      "beats": {
+        "again": "重新发"
+      }
+    },
+    {
+      "id": "slow",
+      "text": "所以更慢，输入的 token 也更多。",
+      "beats": {
+        "slower": "更慢",
+        "tok": "token"
+      }
+    },
+    {
+      "id": "waste",
+      "text": "搜偏了也算调用次数，花了钱却没有进展。",
+      "beats": {
+        "off": "搜偏了"
+      }
+    },
+    {
+      "id": "mix",
+      "text": "简单的问题，固定做法常常就够，两种也能混着用。",
+      "beats": {
+        "enough": "就够",
+        "both": "混着用"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面换你来查：只有搜索和打开两个按钮。",
+      "beats": {
+        "play": "换你",
+        "btn": "两个按钮"
+      }
+    },
+    {
+      "id": "search2",
+      "text": "搜索只给标题和开头几个字，要看全文得再打开。",
+      "beats": {
+        "head": "开头几个字"
+      }
+    },
+    {
+      "id": "steps",
+      "text": "数一数自己用了几步，每一问有没有依据。",
+      "beats": {
+        "count": "几步",
+        "base": "依据"
+      }
+    },
+    {
+      "id": "answer",
+      "text": "查够了就写下答案，两问的题要两问都答上。",
+      "beats": {
+        "write": "写下答案"
+      }
+    },
+    {
+      "id": "then",
+      "text": "交卷以后，对照两份真实记录。",
+      "beats": {
+        "rec": "真实记录"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "prog",
+      "sound": "thump"
+    },
+    {
+      "at": "cannot",
+      "sound": "knock"
+    },
+    {
+      "at": "gap",
+      "sound": "knock"
+    },
+    {
+      "at": "tool",
+      "sound": "glass"
+    },
+    {
+      "at": "out",
+      "sound": "air"
+    },
+    {
+      "at": "back",
+      "sound": "air"
+    },
+    {
+      "at": "agent",
+      "sound": "glass"
+    },
+    {
+      "at": "limit",
+      "sound": "knock"
+    },
+    {
+      "at": "price",
+      "sound": "knock"
+    },
+    {
+      "at": "play",
+      "sound": "glass"
+    }
+  ]
+}
