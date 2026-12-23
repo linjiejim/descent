@@ -46,6 +46,6 @@ export function fit(p: Pick) {
   return { asked: inputOf(p), sent: inputOf(p, docs, rounds), docs, rounds, droppedRounds, droppedDocs, ok: !over() }
 }
 
-export const START: Pick = { system: true, tools: true, docs: DOCS.map((d) => d.id), rounds: HISTORY.map((_, i) => i), reserve: 100, limit: 800, policy: "history" }
+export const START: Pick = { system: true, tools: true, docs: DOCS.map((d) => d.id), rounds: HISTORY.map((_, i) => i), reserve: 100, limit: 900, policy: "history" }
 
 export const FULL_SUM = inputOf(START)
