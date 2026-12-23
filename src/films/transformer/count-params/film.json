@@ -1,0 +1,51 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    { "at": "open", "title": "参数在哪", "why": "只有两类地方：表和 block" },
+    { "at": "table", "title": "两张表", "why": "词表越大，这张表越大" },
+    { "at": "block", "title": "一个 block", "why": "参数跟宽度的平方走" },
+    { "at": "gpt2", "title": "算一遍 GPT-2", "why": "公式算出来的数对得上" },
+    { "at": "ops", "title": "要算多少", "why": "参数多，每个 token 的运算就多" }
+  ],
+  "lines": [
+    { "id": "open", "text": "一个大模型有多少参数，可以用纸笔数出来。", "beats": { "many": "多少参数", "count": "数出来" } },
+    { "id": "two", "text": "它们放在两类地方：入口的两张表，和叠起来的 block。", "caption": "它们放在两类地方：入口的 2 张表，和叠起来的 block。", "beats": { "tables": "两张表", "blocks": "block" }, "gapAfter": 0.8 },
+    { "id": "table", "text": "第一张是向量表。词表里每个 token 占一行，一行的长度叫宽度。", "beats": { "tok": "向量表", "row": "占一行", "width": "宽度" } },
+    { "id": "pos", "text": "第二张是位置表。上下文有多长，它就有多少行。", "beats": { "postab": "位置表", "len": "多少行" } },
+    { "id": "gpt2tab", "text": "GPT 二最小的一号，词表五万零二百五十七，宽度七百六十八。", "caption": "GPT-2 最小的一号，词表 50257，宽度 768。", "beats": { "v": "五万零二百五十七", "d": "七百六十八" } },
+    { "id": "tabsum", "text": "光向量表就约三千八百六十万个数。", "caption": "光向量表就约 3860 万个数。", "beats": { "n38": "三千八百六十万" }, "gapAfter": 1.0 },
+    { "id": "block", "text": "再看一层 block。注意力有四个方阵：查询、键、值和输出。", "caption": "再看一层 block。注意力有 4 个方阵：查询、键、值和输出。", "beats": { "layer": "一层", "four": "四个方阵" } },
+    { "id": "sq", "text": "每个方阵的边长就是宽度。所以加起来约是四倍宽度平方。", "caption": "每个方阵的边长就是宽度。所以加起来约是 4 倍宽度平方。", "beats": { "side": "边长", "four2": "四倍宽度平方" } },
+    { "id": "head", "text": "多头是把宽度分开用：每个头分到总宽度除以头数。", "beats": { "split": "分开用", "div": "除以头数" }, "gapAfter": 0.8 },
+    { "id": "mlp", "text": "MLP 先放宽到四倍，再收回来。两个矩阵加起来约是八倍宽度平方。", "caption": "MLP 先放宽到 4 倍，再收回来。2 个矩阵加起来约是 8 倍宽度平方。", "beats": { "wide": "放宽", "eight": "八倍宽度平方" } },
+    { "id": "share", "text": "所以放宽四倍时，一层里约三分之二在 MLP。", "caption": "所以放宽 4 倍时，一层里约三分之二在 MLP。", "beats": { "frac": "三分之二" } },
+    { "id": "small", "text": "归一化和偏置只随宽度成倍增加，宽度大时很小。", "beats": { "tiny": "很小" }, "gapAfter": 1.0 },
+    { "id": "gpt2", "text": "回到 GPT 二最小号。宽七百六十八，一层约七百零九万。", "caption": "回到 GPT-2 最小号。宽 768，一层约 709 万。", "beats": { "w": "宽七百六十八", "per": "七百零九万" } },
+    { "id": "twelve", "text": "一共十二层，约八千五百万。", "caption": "一共 12 层，约 8500 万。", "beats": { "l12": "十二层", "n85": "八千五百万" } },
+    { "id": "total", "text": "加上两张表，一共约一亿两千四百万。", "caption": "加上 2 张表，一共约 1.24 亿。", "beats": { "all": "一共", "n124": "一亿两千四百万" }, "gapAfter": 1.0 },
+    { "id": "tied", "text": "这里输出层和向量表用同一张表，不另外再数。", "beats": { "same": "同一张表" } },
+    { "id": "paper", "text": "它的报告里写的是一亿一千七百万，模型卡写一亿两千四百万。", "caption": "它的报告里写的是 1.17 亿，模型卡写 1.24 亿。", "beats": { "n117": "一亿一千七百万", "card": "模型卡" }, "gapAfter": 0.8 },
+    { "id": "ops", "text": "参数还决定要算多少。矩阵里一个权重，处理一个 token 要乘一次、加一次。", "beats": { "how": "算多少", "mul": "乘一次", "add": "加一次" } },
+    { "id": "est", "text": "所以过一遍 block，运算次数大约是权重个数的两倍。这是估算。", "caption": "所以过一遍 block，运算次数大约是权重个数的 2 倍。这是估算。", "beats": { "twice": "两倍", "approx": "估算" }, "gapAfter": 1.0 },
+    { "id": "lab", "text": "下面自己搭一个：拖词表、上下文、层数、宽度和头数。", "beats": { "build": "自己搭", "five": "头数" } },
+    { "id": "goal", "text": "两个目标：凑出 GPT 二最小号，再在预算里搭一个。盯住哪一条在变长。", "caption": "2 个目标：凑出 GPT-2 最小号，再在预算里搭一个。盯住哪一条在变长。", "beats": { "g1": "最小号", "g2": "预算", "watch": "变长" } }
+  ],
+  "sfx": [
+    { "at": "open", "kind": "thump", "offset": -0.5, "send": 0.3 },
+    { "at": "blocks", "kind": "knock", "f": 200 },
+    { "at": "tok", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "n38", "kind": "knock", "f": 180 },
+    { "at": "four", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "split", "kind": "air", "dur": 0.6, "f0": 300, "f1": 2000, "send": 0.4 },
+    { "at": "eight", "kind": "knock", "f": 220 },
+    { "at": "frac", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "n85", "kind": "knock", "f": 200 },
+    { "at": "n124", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "twice", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "build", "kind": "air", "dur": 0.6, "f0": 300, "f1": 2400, "send": 0.5 }
+  ]
+}
