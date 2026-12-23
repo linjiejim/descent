@@ -1,0 +1,262 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "l1",
+      "title": "顺不等于对",
+      "why": "先知道错从哪来"
+    },
+    {
+      "at": "l4",
+      "title": "出处和数字",
+      "why": "去原处找，自己重算"
+    },
+    {
+      "at": "l8",
+      "title": "条件和边界",
+      "why": "对原文，跑分界值"
+    },
+    {
+      "at": "l13",
+      "title": "先查什么",
+      "why": "按代价和核对成本排"
+    },
+    {
+      "at": "l15",
+      "title": "接下来动手做什么",
+      "why": "有限次数里找错"
+    }
+  ],
+  "lines": [
+    {
+      "id": "l1",
+      "text": "拿到一份 AI 写的东西，读着顺，不代表对。",
+      "beats": {
+        "smooth": "读着顺"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l2",
+      "text": "语气很肯定，也一样。",
+      "beats": {
+        "sure": "肯定"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "l3",
+      "text": "所以要知道常见哪几类错，先查哪里。",
+      "beats": {
+        "kinds": "几类"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l3b",
+      "text": "时间有限，逐字核对一整份，往往做不到。",
+      "beats": {
+        "all": "逐字"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l4",
+      "text": "第一类，编造出处：引文看着像真的，其实查不到。",
+      "beats": {
+        "cite": "编造出处"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l5",
+      "text": "查法很直接：去原处找，找不到就别用。",
+      "beats": {
+        "find": "原处"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l5b",
+      "text": "光看格式像不像没有用，编的引文格式也很像。",
+      "beats": {
+        "fmt": "格式"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l6",
+      "text": "第二类，数字对不上：合计、百分比、单位。",
+      "beats": {
+        "num": "数字对不上"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l7",
+      "text": "查法是自己重算一遍，不问它是否确定。",
+      "beats": {
+        "recalc": "重算"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l7b",
+      "text": "数字最好拿着原始数据，从头算到尾。",
+      "beats": {
+        "raw": "原始数据"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l8",
+      "text": "第三类，漏条件：原文有前提，结论里丢了。",
+      "beats": {
+        "cond": "漏条件"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l9",
+      "text": "研究发现，模型总结论文时常把结论说得更宽。",
+      "beats": {
+        "wide": "更宽"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l10",
+      "text": "查法是回到原文，对着看限定的那几个词。",
+      "beats": {
+        "back": "回到原文"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l10b",
+      "text": "比如原文说只在某个条件下成立，结论就要带上这个条件。",
+      "beats": {
+        "only": "某个条件"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l11",
+      "text": "第四类，代码边界：普通情况对，分界点上错。",
+      "beats": {
+        "edge": "代码边界"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l12",
+      "text": "查法是拿分界上的值跑一次。",
+      "beats": {
+        "run": "跑一次"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l12b",
+      "text": "读代码觉得对，和跑出来对，是两回事。",
+      "beats": {
+        "two": "两回事"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l13",
+      "text": "让模型自己审一遍也有用，但它可能漏，也可能多报。",
+      "beats": {
+        "self": "自己审"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l13b",
+      "text": "所以它的结论，还是要你自己核一遍。",
+      "beats": {
+        "you": "自己核"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l14",
+      "text": "时间不够时，先查错了代价大、又好核对的地方。",
+      "beats": {
+        "first": "代价大"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "l15",
+      "text": "下面是一份茶叶店月报，材料都是编的。",
+      "beats": {
+        "report": "月报"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "l16",
+      "text": "你只能查几次，挑最值得查的。",
+      "beats": {
+        "budget": "几次"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "l17",
+      "text": "盯住你跳过的那几条，看漏掉了什么。",
+      "beats": {
+        "skip": "跳过"
+      },
+      "gapAfter": 1.0
+    }
+  ],
+  "sfx": [
+    {
+      "at": "smooth",
+      "sound": "thump"
+    },
+    {
+      "at": "kinds",
+      "sound": "air"
+    },
+    {
+      "at": "cite",
+      "sound": "knock"
+    },
+    {
+      "at": "num",
+      "sound": "knock"
+    },
+    {
+      "at": "cond",
+      "sound": "knock"
+    },
+    {
+      "at": "edge",
+      "sound": "knock"
+    },
+    {
+      "at": "run",
+      "sound": "glass"
+    },
+    {
+      "at": "first",
+      "sound": "glass"
+    },
+    {
+      "at": "report",
+      "sound": "air"
+    },
+    {
+      "at": "skip",
+      "sound": "glass"
+    }
+  ]
+}

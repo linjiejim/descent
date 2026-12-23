@@ -567,4 +567,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "对齐", en: "Alignment", text: "让模型做出的行为符合人们真正想要的目标。", lesson: "ship/alignment" },
   { term: "古德哈特现象", en: "Goodhart's law", text: "一个指标被使劲优化以后，就不再能代表它原本要量的东西。", lesson: "ship/alignment" },
   // ---- end ship/alignment ----
+  // ---- 7.5 安全、成本与上线（ship）· review-ai ----
+  { term: "编造出处", en: "Fabricated citation", text: "模型给出看着像真的、实际查不到的引文或来源。", lesson: "ship/review-ai" },
+  // ---- end ship/review-ai ----
 ]
