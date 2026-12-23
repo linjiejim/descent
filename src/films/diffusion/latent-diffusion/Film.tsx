@@ -221,8 +221,8 @@ function Four({ t, b }: StageProps) {
           {s}
         </T>
       ))}
-      <T x={SX[2] + 4.5} y={14.5} size={2.6} color={MUTED} o={o * show(2)} className="tabular">
-        第 {f} / {STEPS} 步
+      <T x={46.6} y={14.5} size={2.6} anchor="start" color={MUTED} o={o * show(2)} className="tabular">
+        第 {f}/{STEPS} 步
       </T>
       <T x={SX[3] + 4.5} y={14.5} size={2.6} color={MUTED} o={o * show(3)}>
         只跑一次

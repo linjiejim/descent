@@ -1,10 +1,11 @@
 /*
  * npm run films:lines -- [<chapter>/<lesson> …] [--url http://localhost:5291] [--step 2]
  *
- * One pass over every film (or the ones named), about five minutes for all: words off the stage or over other words
- * (the kit's frame check), and words with a line running through them, which that check does not see. This samples points along every visible
- * stroke of a frame and reports the texts they pass through, with the times. A text on its own opaque background and
- * the faint grid strokes (--border) are left out.
+ * One pass over every film (or the ones named), about seven minutes for all: words off the stage or over other
+ * words (the kit's frame check), and words with a line running through them, which that check does not see. It
+ * samples points along every visible stroke of a frame and reports the texts they pass through, with the times.
+ * Left out: a text on its own opaque background or with a halo, one-letter axis names, faint grid strokes (--border).
+ * What it lists is for a person to judge: a crossed-out word or a label on a contour map is meant.
  */
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
@@ -56,8 +57,10 @@ for (const key of keys) {
         const walk = document.createTreeWalker(frame, NodeFilter.SHOW_TEXT)
         while (walk.nextNode()) {
           const n = walk.currentNode
-          const text = n.nodeValue!.trim()
           const el = n.parentElement!
+          if (!n.nodeValue!.trim()) continue
+          // a label with a number in it is several text nodes; judge and report it whole
+          const text = (el.closest("[data-film-text]") ?? el).textContent!.trim()
           if (!text || shown(el, frame) < 0.5) continue
           // one-letter axis names sit on their axis; a halo (a stroke or shadow in the background colour) keeps words legible
           const own = getComputedStyle(el)
