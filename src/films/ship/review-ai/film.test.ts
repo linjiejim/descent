@@ -11,7 +11,7 @@ describe("审 AI 的产出 film", () => {
     expect(all).not.toMatch(/390|370|云岭|满 200|百分之十八|18%/)
   })
   it("names the lab and has its poster inside", () => {
-    expect(LAB_TITLE).toBe("审一份 AI 写的月报")
+    expect(LAB_TITLE).toBe("审一份模拟月报")
     expect(film.poster).toBeLessThan(film.timing.duration)
   })
 })

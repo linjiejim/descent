@@ -25,6 +25,10 @@ describe("injection defense", () => {
   it("lab plays", () => {
     render(<TooltipProvider><InjectionDefenseLab /></TooltipProvider>)
     expect(document.body.textContent).toContain("动作类 3、文字类 2")
+    expect(document.body.textContent).toContain("查订单或库存后回复（3 步")
+    fireEvent.click(screen.getByRole("button", { name: "全装上" }))
+    expect(document.body.textContent).toContain("能做完 2 / 3 件")
+    expect(screen.getAllByText("没有对应防线")).toHaveLength(2)
     fireEvent.click(screen.getByRole("button", { name: "直接看答案" }))
     expect(document.body.textContent).toContain("过关")
     cleanup()

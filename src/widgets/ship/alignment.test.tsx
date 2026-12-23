@@ -9,6 +9,14 @@ describe("alignment toy", () => {
   it("the score keeps rising while the true value peaks and falls", () => {
     const c = curve(0.5)
     c.slice(1).forEach((p, i) => expect(p.score).toBeGreaterThan(c[i].score))
+    // At w = penalty = 0.5, usefulness is the midpoint of score and value.
+    const useful = (n: number) => {
+      const { score, value } = pickBest(0.5, n)
+      return (score + value) / 2
+    }
+    expect(useful(4096)).toBeGreaterThan(useful(16))
+    expect(pickBest(0.5, 4096).value).toBeCloseTo(-1.4452, 4)
+    expect(pickBest(0.5, 19).value).toBeGreaterThan(bestPick(0.5).value)
     expect(bestPick(0.5).n).toBe(16)
     expect(pickBest(0.5, 4096).value).toBeLessThan(pickBest(0.5, 1).value)
   })

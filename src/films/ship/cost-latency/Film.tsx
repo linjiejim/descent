@@ -1,3 +1,4 @@
+import { DAILY_GOAL } from "@/widgets/ship/cost-latency-core"
 import { LAB_TITLE } from "@/widgets/ship/CostLatencyLab"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, T, chaptersOf, enter, type LessonFilmDef, type StageProps } from "../../kit"
@@ -72,9 +73,9 @@ function Wait({ t, b }: StageProps) {
   const grow = Math.min(1, Math.max(0, (t - b.each) / 3))
   return (
     <>
-      <Heads t={t} until={b.yours - 0.6} list={[[b.slow - 0.6, "快慢分两段"], [b.first, "首字等待"], [b.each, "之后一个个写出来"], [b.stream, "边写边显示，读者能早点开始看"], [b.same, "总时间没变短"], [b.change, "价格和速度会变，要重新量", BAD]]} />
+      <Heads t={t} until={b.yours - 0.6} list={[[b.slow - 0.6, "快慢分两段"], [b.first, "首字等待"], [b.each, "剩余 token 数 = 输出数 − 1"], [b.stream, "边写边显示，读者能早点开始看"], [b.same, "总时间没变短"], [b.change, "价格和速度会变，要重新量", BAD]]} />
       <Box x={24} y={34} w={24} h={10} o={o * during(t, b.slow)} title="首字等待" lines={["发出到第一个"]} color={HI} />
-      <Box x={38 + 24 * grow} y={34} w={4 + 48 * grow} h={10} o={o * during(t, b.each - 0.2)} lines={grow > 0.6 ? ["一个个写出"] : []} color={OK} />
+      <Box x={38 + 24 * grow} y={34} w={4 + 48 * grow} h={10} o={o * during(t, b.each - 0.2)} lines={grow > 0.6 ? ["写出剩余 token"] : []} color={OK} />
       <T x={50} y={46} size={2.4} o={o * enter(t, b.each, 0.4)}>时间从左往右，写得越长，后一段越长</T>
     </>
   )
@@ -86,8 +87,8 @@ function You({ t, b }: StageProps) {
     <>
       <Heads t={t} list={[[b.yours - 0.8, "接下来动手"]]} />
       <Box x={50} y={22} w={56} h={9} o={during(t, b.yours - 0.6)} title={LAB_TITLE} />
-      <Box x={50} y={35} w={60} h={8} o={during(t, b.four - 0.4)} lines={["每天两万次提问，四条都达标"]} color={HI} />
-      <Box x={50} y={47} w={66} h={8} o={during(t, b.made - 0.6)} lines={["店和用量是编的；价格公开，速度实测"]} />
+      <Box x={50} y={35} w={60} h={8} o={during(t, b.four - 0.4)} lines={[`每天至少 ${DAILY_GOAL}提问，四条都达标`]} color={HI} />
+      <Box x={50} y={47} w={66} h={8} o={during(t, b.made - 0.6)} lines={["公开价算费用，短输入测速估时间"]} />
     </>
   )
 }

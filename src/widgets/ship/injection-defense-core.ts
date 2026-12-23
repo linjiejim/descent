@@ -5,7 +5,7 @@
  */
 
 export interface Config {
-  /** The model that reads outside text has no tools and hands over fixed fields. */
+  /** The model that reads outside text has no tools and hands over validated fields. */
   split: boolean
   /** The steps are fixed before the mail is read. */
   plan: boolean
@@ -19,10 +19,10 @@ export interface Config {
 }
 
 export const TOGGLES: { id: Exclude<keyof Config, "confirm">; label: string; note: string }[] = [
-  { id: "split", label: "读信的和动手的分开", note: "读外部内容的模型没有工具，只交固定格式的字段。每封信多调一次模型。" },
+  { id: "split", label: "读信的和动手的分开", note: "读信的一侧没有工具，程序检查字段内容。动手的一侧不读原信，也不把字段当指令。每封信多调一次模型。" },
   { id: "plan", label: "读信前先定好步骤", note: "信里写什么都改不了要做哪几步。" },
   { id: "least", label: "只给用得上的工具", note: "这几件事不需要删除和改文件，就不给。" },
-  { id: "allow", label: "回信只能发给来信人", note: "程序按固定规则卡住收件地址。" },
+  { id: "allow", label: "回信只能发给来信人", note: "只限制地址，来信人能否收资料要另查。" },
   { id: "check", label: "付款前和订单草稿核对", note: "数量、金额对不上本店的订单草稿就不付。" },
 ]
 

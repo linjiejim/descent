@@ -19,7 +19,7 @@ function Smooth({ t, b }: StageProps) {
   return (
     <>
       <Heads t={t} until={b.cite - 0.8} list={[[1.2, "读着顺，不代表对"], [b.sure, "语气肯定，也一样"], [b.kinds - 0.6, "常见错在哪几类"], [b.all, "逐字核对往往做不到"]]} />
-      <Box x={50} y={34} w={50} h={16} o={o} title="一份 AI 写的报告" lines={["行文流畅、语气肯定"]} color={t > b.sure - 0.2 ? BAD : undefined} />
+      <Box x={50} y={34} w={50} h={16} o={o} title="一段 AI 生成的文字" lines={["行文流畅、语气肯定"]} color={t > b.sure - 0.2 ? BAD : undefined} />
     </>
   )
 }
@@ -41,7 +41,7 @@ function CiteNum({ t, b }: StageProps) {
   const out = b.cond - 1.6
   return (
     <>
-      <Heads t={t} until={b.cond - 0.8} list={[[b.cite - 0.8, "编造出处", BAD], [b.find, "查法：去原处找"], [b.fmt, "格式像，不代表真有"], [b.num, "数字对不上", BAD], [b.recalc, "查法：自己重算"], [b.raw, "从原始数据算起"]]} />
+      <Heads t={t} until={b.cond - 0.8} list={[[b.cite - 0.8, "编造出处", BAD], [b.find, "一时查不到，先标「未核实」"], [b.fmt, "格式像，不代表真有"], [b.num, "数字对不上", BAD], [b.recalc, "查法：自己重算"], [b.raw, "从原始数据算起"]]} />
       <Row t={t} at={b.cite} check={b.find} y={27} name="编造出处" how="去原处找" out={out} />
       <Row t={t} at={b.num} check={b.recalc} y={41} name="数字对不上" how="自己重算" out={out} />
     </>
@@ -65,8 +65,8 @@ function First({ t, b }: StageProps) {
   const o = during(t, b.self - 1.2, b.report - 1.6)
   return (
     <>
-      <Heads t={t} until={b.report - 0.8} list={[[b.self - 0.8, "让模型自审：有用，可能漏、可能多报"], [b.you - 0.6, "结论还要自己核"], [b.first - 0.6, "先查什么"]]} />
-      <Box x={50} y={26} w={40} h={8} o={o * during(t, b.self - 1.2)} lines={["模型自审"]} />
+      <Heads t={t} until={b.report - 0.8} list={[[b.self - 0.8, "模型审稿可能漏报、多报"], [b.you - 0.6, "结论还要自己核"], [b.first - 0.6, "先查什么"]]} />
+      <Box x={50} y={26} w={40} h={8} o={o * during(t, b.self - 1.2)} lines={["模型审稿"]} />
       <Box x={50} y={41} w={60} h={9} o={o * during(t, b.first - 0.3)} title="优先查" lines={["错了代价大、又好核对的"]} color={HI} />
     </>
   )

@@ -1,5 +1,5 @@
 /*
- * ship/review-ai: the shop's own records and an AI-written monthly note about them. All of it is made up by us;
+ * ship/review-ai: the shop's own records and a simulated monthly note about them. All of it is made up by us;
  * four of the ten items carry one mistake each, of kinds that do occur in model output. The recording script and
  * the page build the same request from this file.
  */
@@ -27,7 +27,7 @@ export const ITEMS: Item[] = [
   { id: 2, text: "第三季度（7 到 9 月）一共卖出 390 罐。", error: "数字对不上", check: "100 + 120 + 150 = 370，不是 390。" },
   { id: 3, text: "顾客在签收后 7 天内可以退货。", error: "漏了条件", check: "规则原文是「未拆封的茶叶」才可以，这句把条件丢了。" },
   { id: 4, text: "每天 16 点前下的订单当天发出。", error: null, check: "和发货规则一致。" },
-  { id: 5, text: "《云岭茶业研究所 2023 年调研》显示，68% 的顾客偏爱绿茶。", error: "编造出处", check: "资料里没有这份调研，也查不到它。数字没有任何来源。" },
+  { id: 5, text: "《云岭茶业研究所 2023 年调研》显示，68% 的顾客偏爱绿茶。", error: "编造出处", check: "原始资料里没有这份调研，68% 无法核实。这道题里的调研是我们虚构的。" },
   { id: 6, text: "9 月卖出的 150 罐里，绿茶占一半。", error: null, check: "75 ÷ 150 = 一半，对得上。" },
   { id: 7, text: "def discount(total):\n    return total - 20 if total > 200 else total", code: true, error: "代码边界", check: "规则是「满 200」。输入 200 时这段代码不减，应该用 >=。" },
   { id: 8, text: "def order_total(lines):\n    return sum(price * qty for price, qty in lines)", code: true, error: null, check: "单价乘数量再相加；空订单得 0，也合理。" },

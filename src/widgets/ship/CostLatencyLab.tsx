@@ -2,7 +2,7 @@ import * as React from "react"
 import { Lab, LabNote, Source } from "@/lab"
 import { Button } from "jim-learn/kit/ui"
 import { cn } from "jim-learn/kit/lib"
-import { ANSWER, HARD_SHARE, MODEL_NAME, QUESTION_TOKENS, RECORDED, SPEED, START, SYSTEM_TOKENS, bill, checks, passes, type Plan, type Route } from "./cost-latency-core"
+import { ANSWER, DAILY_GOAL, GOAL, HARD_SHARE, MODEL_NAME, QUESTION_TOKENS, RECORDED, SPEED, START, SYSTEM_TOKENS, bill, checks, passes, type Plan, type Route } from "./cost-latency-core"
 
 export const LAB_TITLE = "给客服机器人算账"
 
@@ -12,7 +12,7 @@ const ROUTES: { id: Route; label: string }[] = [
   { id: "pro", label: "全用 pro" },
 ]
 const ANSWERS = [100, 200, 800]
-const DAILY = [1000, 5000, 20000, 100000]
+const DAILY = [1000, 5000, GOAL.daily, 100000]
 
 const chip = (on: boolean) => cn("h-7 rounded-md border px-2.5 text-small text-muted-foreground hover:text-foreground", on && "border-foreground font-medium text-foreground")
 
@@ -40,7 +40,7 @@ export function CostLatencyLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="目标：每天 2 万次请求，四条都打勾。"
+      hint={`目标：每天至少 ${DAILY_GOAL}请求，四条都打勾。`}
       actions={
         <Source
           kind="live"
@@ -71,12 +71,15 @@ export function CostLatencyLab() {
           每次 {(b.perRequest * 100).toFixed(4)} 美分　每天 <span className="font-medium">{money(b.perDay)}</span>　一个月约 {money(b.perDay * 30)}
         </p>
         <p className="tabular text-small">
-          平均首字等待 {secs(b.first)}，之后逐个写出 {secs(b.total - b.first)}，合计 <span className="font-medium">{secs(b.total)}</span>
+          估算平均耗时　首字等待 {secs(b.first)}，之后逐个写出 {secs(b.total - b.first)}，合计 <span className="font-medium">{secs(b.total)}</span>
+        </p>
+        <p className="text-caption text-muted-foreground">
+          沿用短输入的测速结果，暂不计输入长度、缓存命中和排队对首字等待的影响。
         </p>
         <table className="tabular w-full text-small">
           <thead>
             <tr className="text-caption text-muted-foreground">
-              <th className="text-left font-medium">实测的两个模型</th>
+              <th className="text-left font-medium">短输入测速</th>
               <th className="text-right font-medium">首字等待</th>
               <th className="text-right font-medium">每秒 token</th>
             </tr>
@@ -98,7 +101,7 @@ export function CostLatencyLab() {
             </li>
           ))}
         </ul>
-        {p.daily < 20000 && <LabNote>目标按每天 2 万次算。</LabNote>}
+        {p.daily < GOAL.daily && <LabNote>当前每天请求不足 {DAILY_GOAL}，还没达到目标业务量。</LabNote>}
         {p.peak && <LabNote tone="warn">高峰时段单价翻倍。能推迟的批量活可以挪到非高峰。</LabNote>}
         {passes(p) && <LabNote>过关。</LabNote>}
       </div>

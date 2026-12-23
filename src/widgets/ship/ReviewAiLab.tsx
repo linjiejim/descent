@@ -5,7 +5,7 @@ import { cn } from "jim-learn/kit/lib"
 import { ITEMS, RECORDS, REVIEW_VARIANTS } from "./review-ai-shop"
 import { CHECKS, RECORDED, WRONG, foundOf, reviewOf } from "./review-ai-core"
 
-export const LAB_TITLE = "审一份 AI 写的月报"
+export const LAB_TITLE = "审一份模拟月报"
 
 export function ReviewAiLab() {
   const [checked, setChecked] = React.useState<number[]>([])
@@ -25,7 +25,7 @@ export function ReviewAiLab() {
             <li key={r}>{r}</li>
           ))}
         </ul>
-        <p className="text-caption text-muted-foreground">AI 写的月报</p>
+        <p className="text-caption text-muted-foreground">待审月报</p>
         <ol className="flex flex-col gap-1">
           {ITEMS.map((i) => {
             const open = all || checked.includes(i.id)
@@ -75,7 +75,7 @@ export function ReviewAiRecord() {
   const [v, setV] = React.useState<(typeof REVIEW_VARIANTS)[number]["id"]>("with-records")
   return (
     <Lab
-      title="让模型自己查一遍"
+      title="让模型也查一遍"
       actions={<Source kind="recorded" detail={`模型 ${RECORDED.model}，录制于 ${RECORDED.date}，${RECORDED.calls} 次调用，温度 0，各一次。脚本 scripts/data/ship/review-ai-suite.ts，原文 public/data/ship/review-ai.raw.json。`} />}
     >
       <div className="flex flex-col gap-2 px-4 py-3">

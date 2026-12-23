@@ -42,5 +42,5 @@ export function pickBest(w: number, n: number): { score: number; value: number }
 }
 
 export const curve = (w: number) => PICKS.map((n) => ({ n, ...pickBest(w, n) }))
-/** The pick count with the highest true value. */
+/** The slider setting with the highest true value. */
 export const bestPick = (w: number) => curve(w).reduce((a, b) => (b.value > a.value ? b : a))

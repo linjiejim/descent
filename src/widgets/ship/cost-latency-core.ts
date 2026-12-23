@@ -17,10 +17,11 @@ export const RECORDED = { date: runs.recordedAt, calls: runs.totalCalls }
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
 const of = (m: ModelId) => runs.runs.filter((r) => r.id.startsWith(MODEL_NAME[m]))
+const remainingTokens = (output: number) => Math.max(0, output - 1)
 export const SPEED = Object.fromEntries(
   (["flash", "pro"] as const).map((m) => [
     m,
-    { firstMs: median(of(m).map((r) => r.firstMs)), perSec: median(of(m).map((r) => (r.output / (r.totalMs - r.firstMs)) * 1000)) },
+    { firstMs: median(of(m).map((r) => r.firstMs)), perSec: median(of(m).map((r) => (remainingTokens(r.output) / (r.totalMs - r.firstMs)) * 1000)) },
   ]),
 ) as Record<ModelId, { firstMs: number; perSec: number }>
 
@@ -52,7 +53,7 @@ export const inputOf = (cached: boolean) => (cached ? { hit: SYSTEM_TOKENS, miss
 /** ms until the last token: wait for the first, then one gap per remaining token. */
 export function latencyMs(model: ModelId, output: number): { first: number; rest: number; total: number } {
   const s = SPEED[model]
-  const rest = (Math.max(0, output - 1) / s.perSec) * 1000
+  const rest = (remainingTokens(output) / s.perSec) * 1000
   return { first: s.firstMs, rest, total: s.firstMs + rest }
 }
 
@@ -74,13 +75,14 @@ export function bill(plan: Plan) {
 }
 
 export const GOAL = { daily: 20000, perDay: 5, totalMs: 2000 }
+export const DAILY_GOAL = `${GOAL.daily / 10000} 万次`
 export const checks = (p: Plan) => {
   const b = bill(p)
   return [
     { id: "hard", text: "难题交给 deepseek-v4-pro", ok: p.route !== "flash" },
     { id: "full", text: `回答写得完（至少约 ${MIN_ANSWER} token）`, ok: p.answer >= MIN_ANSWER },
-    { id: "cost", text: `每天不超过 ${GOAL.perDay} 美元`, ok: p.daily >= GOAL.daily && b.perDay <= GOAL.perDay },
-    { id: "slow", text: `平均 ${GOAL.totalMs / 1000} 秒内写完`, ok: b.total <= GOAL.totalMs },
+    { id: "cost", text: `每天至少处理 ${DAILY_GOAL}请求，且总费用不超过 ${GOAL.perDay} 美元`, ok: p.daily >= GOAL.daily && b.perDay <= GOAL.perDay },
+    { id: "slow", text: `估算平均 ${GOAL.totalMs / 1000} 秒内写完`, ok: b.total <= GOAL.totalMs },
   ]
 }
 export const passes = (p: Plan) => checks(p).every((c) => c.ok)

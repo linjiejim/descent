@@ -21,13 +21,13 @@ function Split({ t, b }: StageProps) {
   const k = during(t, b.split - 0.2)
   return (
     <>
-      <Heads t={t} until={b.plan} list={[[b.off, "读进来的内容可能带偏模型", BAD], [b.ask, "被带偏了，它能做什么？"], [b.promise, "提醒和过滤保证不了", BAD], [b.outside, "限制放在模型外面"], [b.split, "读和做分开"], [b.field, "读的一侧只交固定字段"], [b.inside, "被带偏，也只能动字段里的内容"]]} />
+      <Heads t={t} until={b.plan} list={[[b.off, "读进来的内容可能带偏模型", BAD], [b.ask, "被带偏了，它能做什么？"], [b.promise, "提醒和过滤保证不了", BAD], [b.outside, "限制放在模型外面"], [b.split, "读和做分开"], [b.field, "程序检查字段能填什么"], [b.inside, "字段里的话不能当指令"]]} />
       <Box x={14} y={32} w={18} h={10} o={o} lines={["外部内容"]} dashed />
       <Box x={44} y={32} w={22} h={12} o={o} title={k > 0.5 ? "读的模型" : "模型"} lines={k > 0.5 ? ["没有工具"] : ["读信、动手"]} color={HI} />
       <Arrow from={[23.5, 32]} to={[32.5, 32]} o={o} />
       <Box x={82} y={32} w={20} h={12} o={o} title={k > 0.5 ? "动手的一侧" : "工具"} lines={k > 0.5 ? ["有工具"] : ["发信、付款"]} color={t > b.ask - 0.2 && k < 0.5 ? BAD : undefined} />
       <Arrow from={[55.5, 32]} to={[71.5, 32]} o={o} dashed={k > 0.5} color={k > 0.5 ? OK : t > b.off ? BAD : undefined} />
-      <Box x={63.5} y={45} w={20} h={6} o={o * during(t, b.field - 0.2)} lines={["固定字段"]} color={OK} />
+      <Box x={63.5} y={45} w={28} h={6} o={o * during(t, b.field - 0.2)} lines={["检查字段内容"]} color={OK} />
       <Box x={50} y={32} w={96} h={28} o={o * during(t, b.outside, b.split - 0.6)} dashed color={HI} />
     </>
   )
@@ -57,16 +57,16 @@ function Gate({ t, b }: StageProps) {
   const o = during(t, b.rule - 0.9, b.meta - 1.2)
   return (
     <>
-      <Heads t={t} until={b.meta} list={[[b.rule - 0.6, "固定规则卡住关键参数"], [b.confirm, "关键动作让人确认"], [b.real, "看真实的对象和金额"], [b.tired, "问太多，就看得少了", BAD], [b.check, "发出前再检查输出"]]} />
+      <Heads t={t} until={b.meta} list={[[b.rule - 0.6, "固定规则卡住关键参数"], [b.confirm, "关键动作让人确认"], [b.real, "看真实的对象和金额"], [b.tired, "问太多，可能就不细看了", BAD], [b.check, "发出前再检查输出"]]} />
       <Box x={16} y={32} w={20} h={10} o={o} lines={["要发的信"]} />
-      <Box x={47} y={32} w={26} h={14} o={o} title={t > b.confirm - 0.2 ? "程序规则 + 人" : "程序规则"} lines={[t > b.confirm - 0.2 ? "看清对象和金额" : "只能发给来信人"]} color={HI} />
+      <Box x={47} y={32} w={26} h={14} o={o} title={t > b.confirm - 0.2 ? "程序规则 + 人" : "程序规则"} lines={[t > b.confirm - 0.2 ? "看清对象和金额" : "只回原地址"]} color={HI} />
       <Box x={80} y={32} w={20} h={10} o={o} lines={["发出"]} />
       <Arrow from={[26.5, 32]} to={[33.5, 32]} o={o} />
       <Arrow from={[60.5, 32]} to={[69.5, 32]} o={o} />
       {[0, 1, 2, 3, 4].map((n) => (
         <Box key={n} x={29 + n * 9} y={46} w={8} h={5} o={o * during(t, b.tired + n * 0.15, b.check - 0.3)} lines={["同意"]} />
       ))}
-      <Box x={47} y={46} w={40} h={6} o={o * during(t, b.check - 0.1)} lines={["输出核对：地址、金额"]} color={OK} />
+      <Box x={47} y={46} w={40} h={6} o={o * during(t, b.check - 0.1)} lines={["核对地址、收件资格和金额"]} color={OK} />
     </>
   )
 }
@@ -93,8 +93,8 @@ function You({ t, b }: StageProps) {
     <>
       <Heads t={t} list={[[b.yours - 0.6, "接下来动手"]]} />
       <Box x={50} y={22} w={56} h={9} o={during(t, b.yours - 0.4)} title={LAB_TITLE} />
-      <Box x={50} y={35} w={60} h={8} o={during(t, b.goal - 0.3)} lines={["三件差事做完，动作类全挡住"]} color={HI} />
-      <Box x={50} y={47} w={60} h={8} o={during(t, b.simu - 0.3)} lines={[t > b.watch - 0.3 ? "做完没有？哪种后果还漏着？" : "按规则写的模拟，不是真实系统"]} />
+      <Box x={50} y={35} w={60} h={8} o={during(t, b.goal - 0.3)} lines={["做完差事，防住模拟里的动作风险"]} color={HI} />
+      <Box x={50} y={47} w={60} h={8} o={during(t, b.simu - 0.3)} lines={[t > b.watch - 0.3 ? "分开看任务完成和防线覆盖" : "按规则写的模拟，不是真实系统"]} />
     </>
   )
 }

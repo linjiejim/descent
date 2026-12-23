@@ -9,7 +9,7 @@ import { CostNum } from "@/widgets/ship/CostLatencyNum"
   explain="省的是处理它的钱和时间。下面就把这笔账算出来。"
 />
 
-片子讲了账单的两项：**按 token 的单价**和**延迟**，以及三个旋钮：模型档位、缓存、输出长度。下面你给一家茶叶店的客服机器人配一套方案。
+上线前要算一次请求**花多少钱**，用户**等多久**。可以调模型档位、缓存和输出长度。下面你给一家茶叶店的客服机器人配一套方案。
 
 ## 配出一套方案
 
@@ -22,7 +22,7 @@ import { CostNum } from "@/widgets/ship/CostLatencyNum"
 
 <CostLatencyLab />
 
-过关的那一套是：难题交给 pro，固定说明放最前命中缓存，回答约 200 token。每天 <CostNum k="answerDay" /> 美元，平均 <CostNum k="total" /> 秒写完。同一套只把缓存弄丢，变成 <CostNum k="uncachedDay" /> 美元。
+过关的那一套是：难题交给 pro，固定说明放最前命中缓存，回答约 200 token。每天 <CostNum k="answerDay" /> 美元，按短输入测速推算，平均约 <CostNum k="total" /> 秒写完。能否在 2 秒内完成，还得用完整请求再测。同一套只把缓存弄丢，变成 <CostNum k="uncachedDay" /> 美元。
 
 这里的价格是非高峰价：<Dated id="deepseek-flash-price" />；<Dated id="deepseek-flash-output-price" />；<Dated id="deepseek-pro-price" />。
 
@@ -32,9 +32,9 @@ import { CostNum } from "@/widgets/ship/CostLatencyNum"
 
 $$\text{费用} = \text{命中数}\times p_{\text{hit}} + \text{未命中数}\times p_{\text{miss}} + \text{输出数}\times p_{\text{out}}$$
 
-单价按每百万 token 给，要除以一百万。延迟分两段：**首字等待**是从发出请求到第一个 token，之后每个 token 依次写出，所以合计约等于首字等待加上输出数除以每秒 token 数。流式返回时，读者在首字等待之后就能开始看。
+单价按每百万 token 给，要除以一百万。**首字等待**已经包括第一个 token。假设之后速度稳定，写完 N 个 token 的时间约等于首字等待（秒）加上（N − 1）除以每秒 token 数。
 
-本节的首字等待和速度来自很短的输入、少量计时；长输入、排队都会让它变慢。
+流式返回一次可能带来多个 token。这里把首次收到文字当作收到第一个 token，用剩下的 N − 1 个除以后续秒数估算速度。样本少，输入短，实际等待还会受排队等因素影响。
 
 </Deeper>
 

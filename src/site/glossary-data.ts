@@ -554,7 +554,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "判分规则", en: "Grading rule", text: "怎么判一条回复算对。能用程序判就用程序判，并且要和下游读回复的方式一致。", lesson: "evals/your-evals" },
   // ---- end evals/your-evals ----
   // ---- 7.5 安全、成本与上线（ship）· prompt-injection ----
-  { term: "提示注入", en: "Prompt injection", text: "读进来的内容让模型偏离使用者本意的问题。模型读到的指令和数据之间没有硬隔离。", lesson: "ship/prompt-injection" },
+  { term: "提示注入", en: "Prompt injection", text: "模型把输入里本不该听从的话当成指令，偏离原来的任务。模型读到的指令和数据之间没有硬隔离。", lesson: "ship/prompt-injection" },
   { term: "间接提示注入", en: "Indirect prompt injection", text: "要求藏在模型读到的外部内容里，比如网页、邮件、别人上传的文件。", lesson: "ship/prompt-injection" },
   // ---- end ship/prompt-injection ----
   // ---- 7.5 安全、成本与上线（ship）· injection-defense ----
@@ -565,10 +565,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end ship/cost-latency ----
   // ---- 7.5 安全、成本与上线（ship）· alignment ----
   { term: "对齐", en: "Alignment", text: "让模型做出的行为符合人们真正想要的目标。", lesson: "ship/alignment" },
-  { term: "古德哈特现象", en: "Goodhart's law", text: "一个指标被使劲优化以后，就不再能代表它原本要量的东西。", lesson: "ship/alignment" },
+  { term: "古德哈特现象", en: "Goodhart's law", text: "指标和目标有偏差时，使劲优化可能让分数越来越高，目标反而越来越难达到。", lesson: "ship/alignment" },
   // ---- end ship/alignment ----
   // ---- 7.5 安全、成本与上线（ship）· review-ai ----
-  { term: "编造出处", en: "Fabricated citation", text: "模型给出看着像真的、实际查不到的引文或来源。", lesson: "ship/review-ai" },
+  { term: "编造出处", en: "Fabricated citation", text: "模型给出了实际不存在的文献或来源。一时查不到，先标成「未核实」。", lesson: "ship/review-ai" },
   // ---- end ship/review-ai ----
   // ---- 7.4 Agent 系统（agent-systems）· multi-agent ----
   { term: "编排者", en: "Orchestrator", text: "多 Agent 系统里负责拆任务、派给子代理、汇总结论的那个模型调用。", lesson: "agent-systems/multi-agent" },
