@@ -54,6 +54,8 @@ export interface Suite {
   variants: Variant[]
   cases: Case[]
   trials?: number
+  /** Output cap per call; 1024 if not set. */
+  maxTokens?: number
   flow(ctx: Ctx, variant: Variant, c: Case): Promise<string>
   judge(t: { answer: string; stages: Stage[] }, variant: Variant, c: Case): Verdict
 }
@@ -125,7 +127,7 @@ export async function recordSuite(suite: Suite): Promise<void> {
   }
   const base = env("DESCENT_LLM_BASE_URL").replace(/\/+$/, "")
   const key = env("DESCENT_LLM_API_KEY")
-  const settings: Settings = { model: env("DESCENT_LLM_MODEL"), maxTokens: 1024, temperature: 0, extra: { thinking: { type: "disabled" } } }
+  const settings: Settings = { model: env("DESCENT_LLM_MODEL"), maxTokens: suite.maxTokens ?? 1024, temperature: 0, extra: { thinking: { type: "disabled" } } }
   let used = 0
   const callModel = async (body: Record<string, unknown>) => {
     if (++used > MAX_CALLS) throw new Error(`超过 ${MAX_CALLS} 次调用`)

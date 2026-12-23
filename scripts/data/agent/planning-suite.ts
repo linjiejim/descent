@@ -31,6 +31,8 @@ async function flow(ctx: Ctx, variant: string, p: Puzzle): Promise<string> {
 
 export const suite: Suite = {
   id: "planning",
+  // Recorded twice: first at 1024 (kept as planning-runs-1024.json), then at this cap with nothing else changed.
+  maxTokens: 4096,
   variants: VARIANTS.map((v) => ({ ...v })),
   cases: PUZZLES.map((p) => ({ id: p.id, task: taskOf(p) })),
   flow: (ctx, v, c) => flow(ctx, v.id, PUZZLES.find((p) => p.id === c.id)!),

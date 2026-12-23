@@ -54,13 +54,13 @@ function Review({ t, b }: StageProps) {
   const other = during(t, b.oname - 0.3, b.ext - 0.7)
   return (
     <>
-      <Heads t={t} until={b.ext} list={[[b.sname, "自查：回头检查自己的答案"], [b.samem, "还是那个模型，那些信息"], [b.oname, "让别人审：换一次全新的调用"], [b.noctx, "它看的是题目和答案"], [b.cannot, "它也会看错", BAD]]} />
+      <Heads t={t} until={b.ext} list={[[b.sname, "自查：回头检查自己的答案"], [b.samem, "还是那个模型，那些信息"], [b.oname, "让别人审：一次全新的模型调用"], [b.noctx, "它看的是题目和答案"], [b.cannot, "它也会看错", BAD]]} />
       <Box x={26} y={30} w={24} h={14} o={self} title="模型" lines={["先答，再查"]} />
       <Box x={74} y={30} w={24} h={14} o={self} title="它的答案" />
       <Arrow from={[38.5, 26]} to={[61.5, 26]} o={self} />
       <Arrow from={[61.5, 34]} to={[38.5, 34]} o={self} />
-      <Box x={24} y={30} w={24} h={12} o={other} title="作答的调用" />
-      <Box x={74} y={30} w={24} h={12} o={other} title="审核的调用" color={t > b.cannot ? BAD : HI} />
+      <Box x={24} y={30} w={24} h={12} o={other} title="作答的模型调用" />
+      <Box x={74} y={30} w={24} h={12} o={other} title="审核的模型调用" color={t > b.cannot ? BAD : HI} />
       <Arrow from={[36.5, 30]} to={[61, 30]} o={other * during(t, b.fresh)} />
       <Box x={50} y={46} w={40} h={6} o={other * during(t, b.noctx, b.cannot - 0.3)} lines={["只递过去：题目 + 答案"]} />
     </>
@@ -89,7 +89,7 @@ function You({ t, b }: StageProps) {
       <Heads t={t} list={[[b.judge2, "接下来动手"]]} />
       <Box x={50} y={23} w={60} h={9} o={during(t, b.judge2)} title={LAB_TITLE} />
       <Box x={50} y={36} w={60} h={9} o={during(t, b.five - 0.2)} title={RUNS_TITLE} />
-      <Box x={50} y={49} w={50} h={7} o={during(t, b.end - 0.2)} lines={["每一次是怎么结束的？"]} color={HI} />
+      <Box x={50} y={49} w={50} h={7} o={during(t, b.end - 0.2)} lines={[t > b.gain ? "怎么结束的？换来了什么？" : "每一次是怎么结束的？"]} color={HI} />
     </>
   )
 }
