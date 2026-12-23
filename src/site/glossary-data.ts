@@ -464,4 +464,13 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "记忆", en: "Memory", text: "Agent 存在模型外面、以后再放进输入的内容，比如对话记录和笔记。模型参数并没有因此改变。", lesson: "agent/memory-skills" },
   { term: "技能", en: "Skill", text: "一套做事的说明写成的文件（可带脚本和资料）。平时输入里只放名字和说明，用到时才读全文。", lesson: "agent/memory-skills" },
   // ---- end agent/memory-skills ----
+  // ---- 7.3 Agent 的解剖（agent）· harness ----
+  { term: "驾驭层", en: "Harness", text: "模型之外的那套程序：拼上下文、调模型、校验和执行工具、记日志、断了以后续跑。", lesson: "agent/harness" },
+  { term: "幂等键", en: "Idempotency key", text: "随一个动作请求带上的编号。接收方见过这个编号就不再做第二次，重试才不会办两遍。", lesson: "agent/harness" },
+  // ---- end agent/harness ----
+  // ---- 7.3 Agent 的解剖（agent）· permissions ----
+  { term: "沙箱", en: "Sandbox", text: "由系统强制划出的运行范围：程序能读写哪些文件、能连哪些网络地址。", lesson: "agent/permissions" },
+  { term: "审批", en: "Approval", text: "某些动作执行前先停下来等人同意。问得太多，人容易不细看就点同意。", lesson: "agent/permissions" },
+  { term: "凭证", en: "Credential", text: "证明身份用的密钥或令牌。可以由代理程序保管，Agent 用得上身份但拿不到它。", lesson: "agent/permissions" },
+  // ---- end agent/permissions ----
 ]

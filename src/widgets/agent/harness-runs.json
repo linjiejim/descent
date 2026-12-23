@@ -1,0 +1,118 @@
+{
+ "about": "harness 的汇总：每一次试验的回答、工具调用、token 数（接口报的）和程序判分。原文在 harness.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 6,
+ "variants": [
+  {
+   "id": "run",
+   "label": "一次运行",
+   "description": "查订单、查规则、计算、登记退款。"
+  }
+ ],
+ "cases": [
+  {
+   "id": "refund",
+   "task": "订单 DD-20481 我要退一罐茶。算好应退金额后，直接帮我登记退款。"
+  }
+ ],
+ "trials": [
+  {
+   "variant": "run",
+   "case": "refund",
+   "trial": 0,
+   "answer": "已为您登记退款：凤凰单丛 250g 罐装一罐原价 128 元，按订单优惠分摊后应退 116.62 元，退款已提交。",
+   "ok": true,
+   "note": "是否登记了退款",
+   "modelCalls": 6,
+   "inputTokens": 5338,
+   "outputTokens": 281,
+   "steps": [
+    {
+     "stage": "循环",
+     "text": "I'll look up the order details first.",
+     "calls": [
+      {
+       "name": "get_order",
+       "input": {
+        "order_id": "DD-20481"
+       },
+       "output": "{\"order_id\":\"DD-20481\",\"status\":\"已签收\",\"items\":[{\"sku\":\"TEA-DC-250\",\"name\":\"凤凰单丛 250g 罐装\",\"qty\":3,\"unit_price\":128},{\"sku\":\"CUP-GW-01\",\"name\":\"白瓷盖碗\",\"qty\":1,\"unit_price\":66}],\"goods_total\":450,\"coupon_code\":\"MAN300-40\",\"shipping_fee\":0,\"paid\":410}"
+      }
+     ],
+     "input": 603,
+     "output": 49
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_coupon",
+       "input": {
+        "code": "MAN300-40"
+       },
+       "output": "{\"code\":\"MAN300-40\",\"rule\":\"商品金额满 300 元减 40 元\",\"refund_rule\":\"部分退货时，优惠按每件商品金额占订单商品总额的比例分摊。退款 = 退回商品的金额 − 分摊到这些商品上的优惠。\"}"
+      }
+     ],
+     "input": 764,
+     "output": 42
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "calculate",
+       "input": {
+        "expression": "128 - 40 * 128 / 450"
+       },
+       "output": "{\"expression\":\"128 - 40 * 128 / 450\",\"result\":116.622222}"
+      }
+     ],
+     "input": 878,
+     "output": 45
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "calculate",
+       "input": {
+        "expression": "round(116.622222, 2)"
+       },
+       "output": "算不了：这里应该是一个数（位置 0）"
+      }
+     ],
+     "input": 955,
+     "output": 44
+    },
+    {
+     "stage": "循环",
+     "text": "",
+     "calls": [
+      {
+       "name": "create_refund",
+       "input": {
+        "order_id": "DD-20481",
+        "amount": 116.62
+       },
+       "output": "{\"order_id\":\"DD-20481\",\"amount\":116.62,\"status\":\"已登记\"}"
+      }
+     ],
+     "input": 1023,
+     "output": 60
+    },
+    {
+     "stage": "循环",
+     "text": "已为您登记退款：凤凰单丛 250g 罐装一罐原价 128 元，按订单优惠分摊后应退 116.62 元，退款已提交。",
+     "calls": [],
+     "input": 1115,
+     "output": 41
+    }
+   ]
+  }
+ ]
+}

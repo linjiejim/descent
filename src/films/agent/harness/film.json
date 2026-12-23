@@ -1,0 +1,290 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "why",
+      "title": "模型之外的一半",
+      "why": "模型只出文字，事要程序来办"
+    },
+    {
+      "at": "turn",
+      "title": "一轮里做什么",
+      "why": "拼、调、查、执行、记"
+    },
+    {
+      "at": "log",
+      "title": "会话日志",
+      "why": "断了以后靠它接着做"
+    },
+    {
+      "at": "twice",
+      "title": "做两遍的麻烦",
+      "why": "有些动作重复一次就出事"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "走一步、拔电源、重启"
+    }
+  ],
+  "lines": [
+    {
+      "id": "why",
+      "text": "模型调用一次，只给出一段文字。",
+      "beats": {
+        "one": "一段文字"
+      }
+    },
+    {
+      "id": "do",
+      "text": "查订单、算钱、办退款，都要程序去做。",
+      "beats": {
+        "prog": "程序"
+      }
+    },
+    {
+      "id": "name",
+      "text": "模型外面这套程序，有人叫它驾驭层。",
+      "beats": {
+        "hname": "驾驭层"
+      }
+    },
+    {
+      "id": "half",
+      "text": "Agent 稳不稳，很大一部分看它。",
+      "beats": {
+        "steady": "稳不稳"
+      }
+    },
+    {
+      "id": "same",
+      "text": "同一个模型，换一套程序，表现可能差很多。",
+      "beats": {
+        "diff": "差很多"
+      }
+    },
+    {
+      "id": "turn",
+      "text": "看它转一轮要做什么。",
+      "beats": {
+        "round": "一轮"
+      }
+    },
+    {
+      "id": "build",
+      "text": "先拼上下文：规矩、任务、到现在的经过。",
+      "beats": {
+        "ctx": "拼上下文"
+      }
+    },
+    {
+      "id": "memo",
+      "text": "记事本、技能目录，也是在这一步放进去的。",
+      "beats": {
+        "notes": "这一步"
+      }
+    },
+    {
+      "id": "call",
+      "text": "然后调用模型，拿到回复。",
+      "beats": {
+        "model": "调用模型"
+      }
+    },
+    {
+      "id": "check",
+      "text": "模型要用工具，先检查参数齐不齐、类型对不对。",
+      "beats": {
+        "valid": "检查参数"
+      }
+    },
+    {
+      "id": "run",
+      "text": "通过了才执行，结果放回对话。",
+      "beats": {
+        "exec": "执行",
+        "putback": "放回"
+      }
+    },
+    {
+      "id": "err",
+      "text": "出错也照样放回去，让模型看见。",
+      "beats": {
+        "error": "出错"
+      }
+    },
+    {
+      "id": "again",
+      "text": "一直转到模型不要工具，或者撞到上限。",
+      "beats": {
+        "stop": "上限"
+      }
+    },
+    {
+      "id": "cap",
+      "text": "上限是保险，免得它一直转下去花钱。",
+      "beats": {
+        "money2": "花钱"
+      }
+    },
+    {
+      "id": "log",
+      "text": "任务长了，机器重启、断网都可能碰上。",
+      "beats": {
+        "crash": "重启"
+      }
+    },
+    {
+      "id": "mem",
+      "text": "只存在内存里的对话，一断就没了。",
+      "beats": {
+        "lost": "没了"
+      }
+    },
+    {
+      "id": "disk",
+      "text": "办法是每走一步，就往日志里添一条。",
+      "beats": {
+        "append": "添一条"
+      }
+    },
+    {
+      "id": "only",
+      "text": "日志只往后添，不回头改。",
+      "beats": {
+        "noedit": "不回头改"
+      }
+    },
+    {
+      "id": "outside",
+      "text": "日志放在循环外面，循环崩了它还在。",
+      "beats": {
+        "survive": "还在"
+      }
+    },
+    {
+      "id": "resume",
+      "text": "重启以后，照日志拼回上下文，接着做。",
+      "beats": {
+        "back": "拼回"
+      }
+    },
+    {
+      "id": "cheap",
+      "text": "这样不用从头来，花过的钱大多不白花。",
+      "beats": {
+        "saved": "不白花"
+      }
+    },
+    {
+      "id": "twice",
+      "text": "可是有的动作，做两遍就出事。",
+      "beats": {
+        "bad": "出事"
+      }
+    },
+    {
+      "id": "safe",
+      "text": "查一下订单，查几遍都一样。",
+      "beats": {
+        "read": "几遍都一样"
+      }
+    },
+    {
+      "id": "pay",
+      "text": "发钱、发信、下单，多一次就多一份后果。",
+      "beats": {
+        "money": "多一份后果"
+      }
+    },
+    {
+      "id": "key",
+      "text": "一种办法是给动作带上编号，对方认得出重复。",
+      "beats": {
+        "keyname": "编号",
+        "dup": "认得出"
+      }
+    },
+    {
+      "id": "ask",
+      "text": "另一种办法是重做之前，先去问问做成了没有。",
+      "beats": {
+        "asks": "先去问"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面的循环在你的浏览器里真跑。",
+      "beats": {
+        "live": "真跑"
+      }
+    },
+    {
+      "id": "fake",
+      "text": "模型的回复是回放一次真实记录。",
+      "beats": {
+        "replay": "回放"
+      }
+    },
+    {
+      "id": "play",
+      "text": "你一步步走，随时拔电源，再重启。",
+      "beats": {
+        "unplug": "拔电源"
+      }
+    },
+    {
+      "id": "watch",
+      "text": "盯住两个数：模型调用几次，钱退了几笔。",
+      "beats": {
+        "two": "两个数"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "one",
+      "sound": "thump"
+    },
+    {
+      "at": "hname",
+      "sound": "glass"
+    },
+    {
+      "at": "ctx",
+      "sound": "air"
+    },
+    {
+      "at": "error",
+      "sound": "knock"
+    },
+    {
+      "at": "lost",
+      "sound": "knock"
+    },
+    {
+      "at": "append",
+      "sound": "glass"
+    },
+    {
+      "at": "back",
+      "sound": "air"
+    },
+    {
+      "at": "bad",
+      "sound": "knock"
+    },
+    {
+      "at": "dup",
+      "sound": "glass"
+    },
+    {
+      "at": "unplug",
+      "sound": "knock"
+    }
+  ]
+}
