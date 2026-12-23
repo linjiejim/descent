@@ -1,0 +1,266 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.8,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "frozen",
+      "title": "训完就定住",
+      "why": "对话里记住的，并不在参数里"
+    },
+    {
+      "at": "teach",
+      "title": "接着训会忘",
+      "why": "新数据只管把眼前的损失压低"
+    },
+    {
+      "at": "replay",
+      "title": "几种补救",
+      "why": "混旧数据、护住要紧的参数"
+    },
+    {
+      "at": "merge",
+      "title": "合并与编辑",
+      "why": "直接动参数，牵一发动全身"
+    },
+    {
+      "at": "recap",
+      "title": "往下动手",
+      "why": "看甲忘多少、能救回多少"
+    }
+  ],
+  "lines": [
+    {
+      "id": "frozen",
+      "text": "一个模型训练完，参数通常就定住了。",
+      "beats": {
+        "fix": "定住"
+      }
+    },
+    {
+      "id": "chat",
+      "text": "对话里你告诉它的事，它靠的是这段话还在眼前。",
+      "beats": {
+        "here": "眼前"
+      }
+    },
+    {
+      "id": "gone",
+      "text": "换一个新对话，参数里并没有多记下什么。",
+      "beats": {
+        "new": "新对话",
+        "nothing": "并没有"
+      },
+      "gapAfter": 1.4
+    },
+    {
+      "id": "teach",
+      "text": "那就接着训练它，让新东西进参数，行不行？",
+      "beats": {
+        "more": "接着训练"
+      }
+    },
+    {
+      "id": "shared",
+      "text": "麻烦在于，新旧本事用的是同一套参数。",
+      "beats": {
+        "same": "同一套"
+      }
+    },
+    {
+      "id": "grad",
+      "text": "训练只看眼前这批数据，旧任务没人替它说话。",
+      "beats": {
+        "only": "只看",
+        "old": "没人"
+      }
+    },
+    {
+      "id": "push",
+      "text": "参数往哪边挪，全由眼前的错误决定。",
+      "beats": {
+        "move": "挪"
+      }
+    },
+    {
+      "id": "name",
+      "text": "学了新的、旧的一下子丢掉，叫灾难性遗忘。",
+      "beats": {
+        "forget": "灾难性遗忘"
+      },
+      "gapAfter": 1.4
+    },
+    {
+      "id": "replay",
+      "text": "最直接的补救，是学新的时候混进一些旧数据。",
+      "beats": {
+        "mix": "混进"
+      }
+    },
+    {
+      "id": "cost",
+      "text": "可旧数据得留得住，混得多了，新的就练得少。",
+      "beats": {
+        "keep": "留得住",
+        "less": "练得少"
+      }
+    },
+    {
+      "id": "store",
+      "text": "有时旧数据太大，或者根本不方便一直存着。",
+      "beats": {
+        "big": "太大"
+      }
+    },
+    {
+      "id": "ewc",
+      "text": "另一种办法，是让对旧任务要紧的参数动得慢一些。",
+      "beats": {
+        "slow": "动得慢"
+      }
+    },
+    {
+      "id": "ext",
+      "text": "还可以不动参数，把要记的东西存在外面，用时再查。",
+      "beats": {
+        "outside": "存在外面"
+      },
+      "gapAfter": 1.4
+    },
+    {
+      "id": "merge",
+      "text": "还有人直接在参数上做加减，把几份本事合到一起。",
+      "beats": {
+        "add": "加减",
+        "one": "合到一起"
+      }
+    },
+    {
+      "id": "edit",
+      "text": "或者只想改一条事实，叫做模型编辑。",
+      "beats": {
+        "editw": "模型编辑"
+      }
+    },
+    {
+      "id": "book",
+      "text": "好比改了书里一句话，别处引用它的地方还是旧的。",
+      "beats": {
+        "quote": "引用"
+      }
+    },
+    {
+      "id": "ripple",
+      "text": "一项测试发现，原话改对了，相关的推论常常没跟着改。",
+      "beats": {
+        "right": "改对了",
+        "miss": "没跟着改"
+      },
+      "gapAfter": 1.4
+    },
+    {
+      "id": "open",
+      "text": "让大模型边用边学又不忘旧的，还是公开的难题。",
+      "beats": {
+        "hard": "难题"
+      },
+      "gapAfter": 1.4
+    },
+    {
+      "id": "recap",
+      "text": "下面让一个小网络先学甲，再学乙。",
+      "beats": {
+        "a": "学甲",
+        "b": "学乙"
+      }
+    },
+    {
+      "id": "apart",
+      "text": "两个任务在平面两边，一个点都不重叠。",
+      "beats": {
+        "sep": "不重叠"
+      }
+    },
+    {
+      "id": "watch",
+      "text": "盯住左半边的图形，它是甲学到的样子。",
+      "beats": {
+        "left": "左半边"
+      }
+    },
+    {
+      "id": "try",
+      "text": "再混旧数据进去，看能救回多少。",
+      "beats": {
+        "save": "救回"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "fix",
+      "kind": "knock",
+      "f": 200
+    },
+    {
+      "at": "new",
+      "kind": "air",
+      "dur": 0.6,
+      "f0": 2000,
+      "f1": 300,
+      "send": 0.4
+    },
+    {
+      "at": "nothing",
+      "kind": "knock",
+      "f": 160
+    },
+    {
+      "at": "same",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "forget",
+      "kind": "thump",
+      "send": 0.3
+    },
+    {
+      "at": "mix",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    },
+    {
+      "at": "slow",
+      "kind": "knock",
+      "f": 220
+    },
+    {
+      "at": "outside",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "one",
+      "kind": "glass",
+      "f": 880,
+      "send": 0.5
+    },
+    {
+      "at": "miss",
+      "kind": "knock",
+      "f": 150
+    },
+    {
+      "at": "save",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    }
+  ]
+}

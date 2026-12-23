@@ -587,4 +587,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "状态空间模型", en: "State space model", text: "逐步更新一个固定大小的状态、再从状态算输出的序列模型。Mamba 是其中一种。", lesson: "frontier/beyond-attention" },
   { term: "扩散语言模型", en: "Diffusion language model", text: "从整段遮住的文字出发，分多步同时填多个位置的语言模型。", lesson: "frontier/beyond-attention" },
   // ---- end frontier/beyond-attention ----
+  // ---- 8 前沿（frontier）· continual-learning ----
+  { term: "灾难性遗忘", en: "Catastrophic forgetting", text: "接着用新任务的数据训练时，原来会的任务表现突然大幅下降。", lesson: "frontier/continual-learning" },
+  { term: "模型合并", en: "Model merging", text: "直接对几个模型的参数做加权或加减，得到一个新模型。", lesson: "frontier/continual-learning" },
+  { term: "模型编辑", en: "Model editing", text: "只改模型里某一条知识、尽量不动其他行为的做法。改得全不全需要另外检查。", lesson: "frontier/continual-learning" },
+  // ---- end frontier/continual-learning ----
 ]
