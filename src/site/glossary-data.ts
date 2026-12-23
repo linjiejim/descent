@@ -43,6 +43,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "值", en: "Value, v", text: "一个位置的向量乘上值矩阵 W^V 得到的向量，说的是「这个位置被取走时交出去什么」。注意力的输出是各位置的值按权重的加权平均。", lesson: "attention/qkv" },
   { term: "缩放点积注意力", en: "Scaled dot-product attention", text: "softmax(QKᵀ/√d_k)·V：查询和键做点积，除以键维度的平方根，过 softmax 得到权重，再按权重把值加起来。", lesson: "attention/qkv" },
   { term: "注意力权重", en: "Attention weights", text: "softmax 之后的那组数，都不小于 0，加起来等于 1：注意力做加权平均时各位置的值乘的系数。值向量有大有小，系数不等于份额；权重高也不等于模型「依据」了那个位置。", lesson: "attention/qkv" },
+  // ---- 3.2 注意力（attention）· heads-mask ----
+  { term: "注意力头", en: "Attention head", text: "一套查询、键、值矩阵加上它算出的权重和加权平均，叫一个注意力头。同一层的几个头读同一份输入，各算各的。", lesson: "attention/heads-mask" },
+  { term: "多头注意力", en: "Multi-head attention", text: "把宽度分成几份，每份一套查询、键、值各算一遍，结果拼起来再过一个线性层。2017 年论文的说法是这样能同时关注不同方面的信息。", lesson: "attention/heads-mask" },
+  { term: "因果掩码", en: "Causal mask", text: "softmax 之前把后面位置的打分设成负无穷，让每个位置只读自己和前面的位置。训练时所有位置一起算，靠它不让任何位置看到自己要猜的字。", lesson: "attention/heads-mask" },
+  // ---- end attention/heads-mask ----
   // ---- 7.3 Agent 的解剖（agent）· loop ----
   { term: "工具", en: "Tool", text: "程序交给模型使用的一项操作，比如查订单、做算术。模型只能输出调用它的请求，执行的是程序。", lesson: "agent/loop" },
   { term: "工具定义", en: "Tool definition", text: "随请求发给模型的一段说明：工具的名字、用途、参数格式。它和其他内容一样占输入 token。", lesson: "agent/loop" },
