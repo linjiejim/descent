@@ -441,4 +441,16 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "吞吐", en: "Throughput", text: "单位时间里服务一共生成多少 token。", lesson: "inference/serving" },
   { term: "首字等待", en: "Time to first token", text: "从发出请求到看见第一个生成的 token 用了多久。", lesson: "inference/serving" },
   // ---- end inference/serving ----
+  // ---- 5.2 多模态（multimodal）· vit ----
+  { term: "图像块", en: "Patch", text: "把图像切成大小相同的小方块，每块摊平后经过线性变换，当作一个 token 交给 Transformer。", lesson: "multimodal/vit" },
+  { term: "ViT", en: "Vision Transformer", text: "把图像块当 token 序列、用 Transformer 编码器处理图像的模型。", lesson: "multimodal/vit" },
+  // ---- end multimodal/vit ----
+  // ---- 5.2 多模态（multimodal）· clip ----
+  { term: "对比学习", en: "Contrastive learning", text: "训练时让配对的两样东西向量靠近、错配的远离，从一批里认出正确配对。", lesson: "multimodal/clip" },
+  { term: "零样本分类", en: "Zero-shot classification", text: "不为这个任务另外训练分类器，把类别写成文字，挑和输入最像的那个。", lesson: "multimodal/clip" },
+  // ---- end multimodal/clip ----
+  // ---- 5.2 多模态（multimodal）· vlm ----
+  { term: "多模态大模型", en: "Multimodal / vision-language model", text: "除了文字，还能把图像、声音等变成向量、一起送进语言模型处理的模型。", lesson: "multimodal/vlm" },
+  { term: "投影层", en: "Projection layer", text: "接在编码器和语言模型之间的变换，最简单是一个线性层，把向量换成语言模型的宽度。", lesson: "multimodal/vlm" },
+  // ---- end multimodal/vlm ----
 ]

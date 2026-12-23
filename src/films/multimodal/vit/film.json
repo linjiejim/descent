@@ -1,0 +1,310 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.85,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "open",
+      "title": "图不是一串字",
+      "why": "Transformer 只吃一串向量"
+    },
+    {
+      "at": "cut",
+      "title": "切成小块",
+      "why": "一块当一个 token"
+    },
+    {
+      "at": "lost",
+      "title": "位置向量",
+      "why": "不加它，次序就丢了"
+    },
+    {
+      "at": "into",
+      "title": "和读文字一样",
+      "why": "后面还是那些 block"
+    },
+    {
+      "at": "recap",
+      "title": "往下动手",
+      "why": "改切法，关位置，打乱小块"
+    }
+  ],
+  "lines": [
+    {
+      "id": "open",
+      "text": "前面的模型读的是一串 token。",
+      "beats": {
+        "tok": "一串"
+      }
+    },
+    {
+      "id": "pic",
+      "text": "可一张图是一大片像素，横竖两个方向。",
+      "beats": {
+        "img": "一张图",
+        "two": "两个方向"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "px",
+      "text": "每个像素还带着红绿蓝三个数。",
+      "beats": {
+        "rgb": "红绿蓝"
+      }
+    },
+    {
+      "id": "ask",
+      "text": "怎么把它变成一串向量？",
+      "beats": {
+        "vec": "向量"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "cut",
+      "text": "二〇二〇年的一篇论文给了个直接的办法：切成小块。",
+      "caption": "2020 年的一篇论文给了个直接的办法：切成小块。",
+      "beats": {
+        "y": "二〇二〇年",
+        "knife": "切成小块"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "count",
+      "text": "这张图宽高各二十四，按四个像素切，得到三十六块。",
+      "caption": "这张图宽高各 24，按 4 个像素切，得到 36 块。",
+      "beats": {
+        "size": "二十四",
+        "four": "四个像素",
+        "n": "三十六块"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "big",
+      "text": "换成八个像素切，就只剩九块，每块装的东西更多。",
+      "caption": "换成 8 个像素切，就只剩 9 块，每块装的东西更多。",
+      "beats": {
+        "eight": "八个像素"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "row",
+      "text": "按从左到右、从上到下的顺序排成一排。",
+      "beats": {
+        "line": "排成一排"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "flat",
+      "text": "每一块摊平，是四十八个数。",
+      "caption": "每一块摊平，是 48 个数。",
+      "beats": {
+        "forty": "四十八"
+      }
+    },
+    {
+      "id": "why48",
+      "text": "也就是四乘四个像素，再乘三种颜色。",
+      "caption": "也就是 4 × 4 个像素，再乘 3 种颜色。",
+      "beats": {
+        "times": "四乘四"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "proj",
+      "text": "乘一个学出来的矩阵，就成了模型里的一个向量。",
+      "beats": {
+        "mat": "矩阵",
+        "one": "一个向量"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "name",
+      "text": "这样的模型叫 Vision Transformer，简称 ViT。",
+      "beats": {
+        "vit": "Vision Transformer"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "lost",
+      "text": "这里有个问题：注意力本身不看先后。",
+      "beats": {
+        "att": "注意力"
+      }
+    },
+    {
+      "id": "set",
+      "text": "只把这些块交进去，像是倒出一袋拼图。",
+      "beats": {
+        "bag": "一袋拼图"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "pos",
+      "text": "所以给每个位置另备一个向量，加到那一块上。",
+      "beats": {
+        "plus": "加到"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "learn",
+      "text": "它叫位置向量，也是训练时学出来的。",
+      "beats": {
+        "pname": "位置向量",
+        "trained": "学出来"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "into",
+      "text": "接下来就是熟悉的东西：一层层 block。",
+      "beats": {
+        "blk": "block"
+      }
+    },
+    {
+      "id": "all",
+      "text": "每一块都能读所有别的块，没有因果掩码。",
+      "beats": {
+        "read": "读所有",
+        "nomask": "因果掩码"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "learnatt",
+      "text": "哪一块该多读哪一块，也由训练决定。",
+      "beats": {
+        "more": "多读"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "pool",
+      "text": "最后把三十六个向量取平均，交给几个分类头。",
+      "caption": "最后把 36 个向量取平均，交给几个分类头。",
+      "beats": {
+        "mean": "取平均",
+        "heads": "分类头"
+      }
+    },
+    {
+      "id": "cls",
+      "text": "原论文的做法稍有不同：多放一个专门读结论的 token。",
+      "beats": {
+        "extra": "多放一个"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "recap",
+      "text": "下面是几个练过认图的小 ViT。",
+      "beats": {
+        "small": "小 ViT"
+      }
+    },
+    {
+      "id": "tiny",
+      "text": "它们只认这一种小图，成绩别推到别处。",
+      "beats": {
+        "only": "只认"
+      }
+    },
+    {
+      "id": "knobs",
+      "text": "你可以改块的大小，关掉位置向量，打乱小块。",
+      "beats": {
+        "s": "块的大小",
+        "p": "关掉",
+        "m": "打乱"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "watch",
+      "text": "盯住最后一行：它还说不说得出哪几个角有东西。",
+      "beats": {
+        "last": "最后一行",
+        "corner": "哪几个角"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "open",
+      "kind": "thump",
+      "offset": -0.5,
+      "send": 0.3
+    },
+    {
+      "at": "img",
+      "kind": "knock",
+      "f": 200
+    },
+    {
+      "at": "vec",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "knife",
+      "kind": "knock",
+      "f": 240
+    },
+    {
+      "at": "n",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    },
+    {
+      "at": "line",
+      "kind": "air",
+      "dur": 0.6,
+      "f0": 300,
+      "f1": 2000,
+      "send": 0.4
+    },
+    {
+      "at": "one",
+      "kind": "glass",
+      "f": 880,
+      "send": 0.5
+    },
+    {
+      "at": "bag",
+      "kind": "knock",
+      "f": 160
+    },
+    {
+      "at": "plus",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "mean",
+      "kind": "knock",
+      "f": 200
+    },
+    {
+      "at": "corner",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    }
+  ]
+}
