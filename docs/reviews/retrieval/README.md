@@ -40,3 +40,7 @@
 - `curriculum.ts`：摘要和时长不用改。
 - 回想题：vector-search 考 representations/embeddings（已合并）；context 章还没合并，章首没有考它。
 - `public/og/` 没动。深色联系表、全套测试、build 没跑。
+
+## 章末检查
+
+`tsc`、本章组件和片子测试（含引擎）、公共的片子、课程、设计守卫（只测本章）全过；`audit --prefix retrieval` 两种宽度无问题；五段片子的浅色联系表无压字出框。另在浏览器里点过三个实验。
