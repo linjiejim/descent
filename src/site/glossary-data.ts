@@ -563,4 +563,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.5 安全、成本与上线（ship）· cost-latency ----
   { term: "模型路由", en: "Model routing", text: "按请求的难易，分给不同档位的模型来答。", lesson: "ship/cost-latency" },
   // ---- end ship/cost-latency ----
+  // ---- 7.5 安全、成本与上线（ship）· alignment ----
+  { term: "对齐", en: "Alignment", text: "让模型做出的行为符合人们真正想要的目标。", lesson: "ship/alignment" },
+  { term: "古德哈特现象", en: "Goodhart's law", text: "一个指标被使劲优化以后，就不再能代表它原本要量的东西。", lesson: "ship/alignment" },
+  // ---- end ship/alignment ----
 ]

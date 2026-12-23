@@ -1,0 +1,255 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "l1",
+      "title": "对齐是什么",
+      "why": "想要的和写得出的不是一回事"
+    },
+    {
+      "at": "l4",
+      "title": "优化过头",
+      "why": "替身分数和目标脱节"
+    },
+    {
+      "at": "l8",
+      "title": "为什么要紧",
+      "why": "能力越强，跑偏代价越大"
+    },
+    {
+      "at": "l9",
+      "title": "前沿风险框架",
+      "why": "事实和争论分开看"
+    },
+    {
+      "at": "l15",
+      "title": "接下来动手做什么",
+      "why": "看分数和目标何时分开"
+    }
+  ],
+  "lines": [
+    {
+      "id": "l1",
+      "text": "对齐问题，说的是让模型做我们真正想要的事。",
+      "beats": {
+        "align": "对齐"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l2",
+      "text": "可我们的真正想法，很难直接写成一个分数。",
+      "beats": {
+        "score": "分数"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l3",
+      "text": "只好找一个替身：点赞多不多，回答长不长。",
+      "beats": {
+        "proxy": "替身"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l3b",
+      "text": "比如让人打分，回答越讨人喜欢，分可能越高。",
+      "beats": {
+        "please": "讨人喜欢"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l4",
+      "text": "训练会朝着分数使劲。",
+      "beats": {
+        "push": "使劲"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "l5",
+      "text": "替身和目标只要差一点，优化得越狠，差得可能越远。",
+      "beats": {
+        "gap": "差得"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l5b",
+      "text": "前面讲过的奖励黑客，就是同一件事的一种。",
+      "beats": {
+        "hack": "奖励黑客"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l6",
+      "text": "这种现象常叫古德哈特现象。",
+      "beats": {
+        "good": "古德哈特"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "l7",
+      "text": "研究者在打分模型上观察到：优化过头，真实表现会下降。",
+      "beats": {
+        "down": "下降"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l8",
+      "text": "能力越强、能做的事越多，跑偏的后果就越大。",
+      "beats": {
+        "big": "越大"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l8b",
+      "text": "会写文字的模型，和能动手的系统，风险大小不同。",
+      "beats": {
+        "act": "动手"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l9",
+      "text": "所以发布强模型前，有些公司写了风险框架。",
+      "beats": {
+        "frame": "框架"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l10",
+      "text": "先写下哪些能力算危险，到了门槛要加什么防护。",
+      "beats": {
+        "gate": "门槛"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l10b",
+      "text": "没到门槛，不代表没风险，只是没达到那条线。",
+      "beats": {
+        "line": "那条线"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l11",
+      "text": "公开的例子有三家：Anthropic、OpenAI、Google DeepMind。",
+      "beats": {
+        "three": "三家"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l12",
+      "text": "这些框架大多由公司自愿执行，写法各不相同。",
+      "beats": {
+        "volu": "自愿"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l13",
+      "text": "事实是文件公开了，争论是做得够不够。",
+      "beats": {
+        "fact": "事实",
+        "debate": "争论"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l14",
+      "text": "一份多国专家报告写道，部署前的测试并不能可靠预测真实风险。",
+      "beats": {
+        "report": "测试"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "l14b",
+      "text": "这里不替任何一家下结论，只摆出各自写明的内容。",
+      "beats": {
+        "neutral": "下结论"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "l15",
+      "text": "下面是一个编出来的小世界。",
+      "beats": {
+        "world": "小世界"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "l16",
+      "text": "打分里掺了一点讨好，你把挑选的范围拉大。",
+      "beats": {
+        "yours": "拉大"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "l17",
+      "text": "盯住两条线：分数，和真正想要的东西。",
+      "beats": {
+        "two": "两条线"
+      },
+      "gapAfter": 1.0
+    }
+  ],
+  "sfx": [
+    {
+      "at": "align",
+      "sound": "thump"
+    },
+    {
+      "at": "proxy",
+      "sound": "air"
+    },
+    {
+      "at": "push",
+      "sound": "air"
+    },
+    {
+      "at": "good",
+      "sound": "glass"
+    },
+    {
+      "at": "down",
+      "sound": "knock"
+    },
+    {
+      "at": "frame",
+      "sound": "air"
+    },
+    {
+      "at": "three",
+      "sound": "glass"
+    },
+    {
+      "at": "debate",
+      "sound": "knock"
+    },
+    {
+      "at": "report",
+      "sound": "knock"
+    },
+    {
+      "at": "yours",
+      "sound": "glass"
+    }
+  ]
+}
