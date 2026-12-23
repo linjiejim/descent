@@ -139,7 +139,7 @@ function ChapterThree({ t, b, still }: StageProps) {
         太自信：小概率挤在零附近
       </T>
       <T x={50} y={10} size={3.6} weight={600} o={enter(t, b.t)} className="tabular">
-        softmax(输出 / T)，T = {temp.toFixed(1)}
+        softmax(分数 / T)，T = {temp.toFixed(1)}
       </T>
       <T x={50} y={47} size={3} o={span(t, b.train, b.back - 0.2)}>
         学生训练时用同一个 T

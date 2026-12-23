@@ -3,10 +3,10 @@ import { IcNum } from "@/widgets/pretraining/InContextNum"
 
 <Recall
   from="pretraining/scale"
-  question="算力预算固定时，模型做得更大，能读的数据会怎样？"
+  question="按上一节的估法，算力预算固定时，参数越多，能读的数据会怎样？"
   options={["更少", "更多", "不变"]}
   answer={0}
-  explain="参数越多，每读一个 token 花的算力越多，读得起的就越少。"
+  explain="按这个估法，参数越多，每读一个 token 花的算力越多，读得起的就越少。"
 />
 
 片子讲了上下文学习：例子写在输入里，参数一个不改。下面换你和一个小模型一起读暗号。

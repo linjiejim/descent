@@ -117,7 +117,7 @@ function Scores({ t, b }: StageProps) {
       ))}
       <T x={50} y={47} size={3.2} o={lm * span(t, b.norule - 0.1, b.people - 0.3)}>有没有帮助：很难靠规则判</T>
       <T x={41} y={23} size={2.6} color={MUTED} o={lm * enter(t, b.people)}>人来排序</T>
-      <T x={60} y={28} size={3.2} color={trace.weights} o={lm * enter(t, b.scorer)}>打分模型</T>
+      <T x={60} y={28} size={3.2} color={trace.weights} o={lm * enter(t, b.scorer)}>奖励模型</T>
       <T x={87} y={28} size={3} o={lm * enter(t, b.rise)}>语言模型</T>
       <Term x={60} y={43} word="RLHF" gloss="用人的比较训出的分来训练" o={lm * enter(t, b.name)} />
     </>
@@ -159,7 +159,7 @@ function Closing({ t, b }: StageProps) {
     <>
       <T x={50} y={15} size={3.6} o={on * enter(t, b.five)}>看病历：五个案例</T>
       <T x={32} y={24} size={3} o={enter(t, b.two)}>分从哪来</T>
-      <T x={68} y={24} size={3} o={enter(t, b.two + 0.3)}>靠什么拿新的分</T>
+      <T x={68} y={24} size={3} o={enter(t, b.two + 0.3)}>靠什么核对表现</T>
       <T x={50} y={37} size={3.6} o={enter(t, b.grid)}>小网格：复现一次钻空子</T>
       <T x={50} y={47} size={3} o={enter(t, b.watchw)}>盯住：改靶子的分值，走法怎么变</T>
     </>

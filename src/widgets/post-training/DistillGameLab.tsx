@@ -48,7 +48,7 @@ export function DistillGameLab() {
         setGuess(null)
         setScore({ right: 0, played: 0 })
       }}
-      actions={<Source kind="live" detail="老师是上一章的小 GPT，它的概率在你的浏览器里当场算。上下文取自它没练过的联句。" />}
+      actions={<Source kind="live" detail="老师是预训练那一章的小 GPT，它的概率在你的浏览器里当场算。上下文取自它没练过的联句。" />}
     >
       <LabStage>
         <div className="flex flex-col gap-3">

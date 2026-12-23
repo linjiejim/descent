@@ -26,7 +26,7 @@ import { EfficientAttentionGrowLab } from "@/widgets/transformer/EfficientAttent
   question="窗口 8（含自己），叠 2 层，开头在 23 个位置以前。这个模型答对多少？"
   options={["几乎全对：训练够了它会找到办法", "大约七八成：近的记得清，远的模糊一些", "和瞎猜差不多"]}
   answer={2}
-  explain="两层最多往前传 14 个位置，开头那个符号没有路走到最后一个位置，中间的符号又不给线索，只能猜，大约八分之一。训练再久也变不出这条路。"
+  explain="两层最多往后传 14 个位置，开头那个符号没有路走到最后一个位置，中间的符号又不给线索，只能猜，大约八分之一。训练再久也变不出这条路。"
 />
 
 <EfficientAttentionReachLab />
@@ -43,7 +43,7 @@ import { EfficientAttentionGrowLab } from "@/widgets/transformer/EfficientAttent
 
 这里的窗口含自己。$n$ 个位置、窗口 $w$（$w \le n$）时，一个头要算的打分是 $w(w+1)/2 + (n-w)w$ 格，全看是 $n(n+1)/2$ 格。一层要存的向量是「保留的位置数 × 键值头数 × 2」。
 
-一层最多把信息往前传 $w-1$ 个位置，$L$ 层是 $L(w-1)$。Mistral 7B 的报告用的是另一种记法，窗口 $W$ 指往前看的个数，写作 $k$ 层约传到 $k \times W$。
+一层最多把信息往后传 $w-1$ 个位置，$L$ 层是 $L(w-1)$。Mistral 7B 的报告用的是另一种记法，窗口 $W$ 指往前看的个数，写作 $k$ 层约传到 $k \times W$。
 
 </Deeper>
 
@@ -69,7 +69,7 @@ import { EfficientAttentionGrowLab } from "@/widgets/transformer/EfficientAttent
   options={["4 个位置", "12 个位置", "不限，层数够多就行"]}
   answer={1}
   hints={["这是一层能直接读到的距离。下一层读到的位置已经带上了更早的信息。", "", "3 层就是 3 次接力，每次最多 4 个位置。"]}
-  explain="每层往前接力 w − 1 = 4 个位置，3 层是 12。"
+  explain="每层最多往后传 w − 1 = 4 个位置，3 层是 12。"
 />
 
 ## 哪里会错

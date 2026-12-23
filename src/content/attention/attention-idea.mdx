@@ -9,7 +9,7 @@ import { AttentionIdeaSwapLab } from "@/widgets/attention/AttentionIdeaSwapLab"
   explain="每个位置打一个分，分数过 softmax 变成加起来等于 1 的权重，各位置的向量乘权重再相加。这节课让一句话里的位置互相这么做。"
 />
 
-片子讲了三步：用[点积](/learn/math/vectors)打分；取[指数](/learn/math/logs-entropy)再除以总和，得到权重；加权平均。下面两个实验，先自己当一回注意力，再换一换字的位置。
+片子讲了三步：用[点积](/learn/math/vectors)打分；用 [softmax](/learn/generalize/classification) 把分数变成权重；加权平均。下面两个实验，先自己当一回注意力，再换一换字的位置。
 
 ## 当一回注意力
 

@@ -87,7 +87,7 @@ function ChapterTwo({ t, b }: StageProps) {
   return (
     <>
       <T x={50} y={11} size={3.4} o={enter(t, b.onetok)}>
-        一次生成一个 token，每框合并展示一段文字
+        逐个接上 token，每框合并展示一段文字
       </T>
       <Segment x={14} y={32} w={16} text={`${SUM.a}×${SUM.b}=?`} o={enter(t, b.gen - 1.8)} />
       <Segment x={38} y={32} w={20} text={SUM.first} o={enter(t, b.gen - 1.4)} />

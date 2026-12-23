@@ -14,7 +14,7 @@ import timing from "./timing.json"
  * 1 流畅但没这回事   the card types in: 作者 / 朝代 / 内容 slots light one by one → a dashed ？ over the title
  *   (也许不存在) → 幻觉 (Term).
  * 2 它并没有在查     the card shrinks to the left; a box labelled 大库 beside it, struck through → a chain of
- *   boxes: 前文 → 概率表 → 抽一个 → 接上, a loop arrow back → no box for 核对 (a dashed empty one, crossed).
+ *   boxes: 前文 → 概率表 → 选一个 → 接上, a loop arrow back → no box for 核对 (a dashed empty one, crossed).
  * 3 为什么不认不知道  a scoring table: 答对 1 / 答错 0 / 不答 0 → a bar at 三成: 猜的期望分 0.3 > 不答 0.
  * 4 动手             the experiment's title and the two things to watch.
  */
@@ -98,7 +98,7 @@ function One({ t, b }: StageProps) {
 const CHAIN = [
   { x: 56, label: "前文" },
   { x: 70, label: "概率表" },
-  { x: 84, label: "抽一个" },
+  { x: 84, label: "选一个" },
 ]
 
 function Two({ t, b }: StageProps) {

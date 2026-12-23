@@ -145,7 +145,7 @@ export function SftLab() {
           showRun ? (
             <Source kind="precomputed" detail="scripts/data/post-training/sft-run.ts 用课程引擎离线跑的记录：内置小 GPT，三种数据量各一次，种子固定。按保存的回答重新判分。保存模型时权重压缩到 8 位，再加载问同样的题，结果可能不同。" />
           ) : (
-            <Source kind="live" detail={`在你的浏览器后台线程里训练。底子是上一章的小 GPT；模板的三个 token 新加进词表。每步 ${BATCH} 条，学习率 ${LR}，共 ${STEPS} 步，只在回答部分算损失。`} />
+            <Source kind="live" detail={`在你的浏览器后台线程里训练。底子是预训练那一章的小 GPT；模板的三个 token 新加进词表。每步 ${BATCH} 条，学习率 ${LR}，共 ${STEPS} 步，只在回答部分算损失。`} />
           )
         }
       >

@@ -3,7 +3,7 @@ import { Button, ControlField, Lab, LabControls, LabNote, LabStage, Segmented, S
 import { DATA, DEAL, answersOf, book, fakeAnswers, invented, realAnswered, shownSample, tally, tallyText, type Variant } from "./hallucination-core"
 
 export const LAB_TITLE = "哪几本是编出来的"
-export const VARIANT_LABEL: Record<Variant, string> = { plain: "原样问", honest: "加系统指令" }
+export const VARIANT_LABEL: Record<Variant, string> = { plain: "原样问", honest: "加系统提示" }
 
 type Guess = "real" | "fake"
 
@@ -30,7 +30,7 @@ export function HallucinationBlindLab() {
       <LabStage>
         <p className="m-0 mb-3 text-small text-muted-foreground">
           问法：{DATA.ask.replace(/《[^》]+》/, "《某某》")}
-          {shown && variant === "honest" && <span className="block">系统指令：{DATA.honest}</span>}
+          {shown && variant === "honest" && <span className="block">系统提示：{DATA.honest}</span>}
         </p>
         {!shown ? (
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -98,7 +98,7 @@ export function HallucinationBlindLab() {
           ? "六条回答口气都很肯定。每本书这一条，是问 5 次里第一条给出答案的。"
           : variant === "plain"
             ? `${DEAL.every((id) => guess[id]) ? `你押对了 ${right} 本。` : ""}对三本编的书，原样问的 ${fakeAnswers} 条回答里有 ${invented("plain")} 条给出了作者。真书的 ${realAnswered("plain")} 条作者名前后一致。`
-            : `加了这条系统指令以后，三本编的书 ${fakeAnswers} 条回答里有 ${invented("honest")} 条给出作者；真书仍有 ${realAnswered("honest")} 条作答。只是这一个模型、这一次记录。`}
+            : `加了这条系统提示以后，三本编的书 ${fakeAnswers} 条回答里有 ${invented("honest")} 条给出作者；真书仍有 ${realAnswered("honest")} 条作答。只是这一个模型、这一次记录。`}
       </LabNote>
     </Lab>
   )

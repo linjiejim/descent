@@ -364,10 +364,10 @@ function ChapterThree({ t, b, mv }: Ctx) {
       ))}
       <Line d="M19.5 33L35.5 24M19.5 41L35.5 50M40.5 24L56.5 33M40.5 50L56.5 41" p={easeInOut((t - b.two2) / 0.9)} o={mlpSection} />
       <T x={27.5} y={37} size={2.4} color={MUTED} o={enter(t, b.two2, 0.3) * mlpSection}>
-        线性变换
+        线性层
       </T>
       <T x={48.5} y={37} size={2.4} color={MUTED} o={enter(t, b.two2 + 0.3, 0.3) * mlpSection}>
-        线性变换
+        线性层
       </T>
       <T x={38} y={17} size={2.6} color={MUTED} o={enter(t, b.relu, 0.3) * mlpSection}>
         原论文用 ReLU

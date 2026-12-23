@@ -171,8 +171,8 @@ function Rulers({ t, b }: StageProps) {
   const o = enter(t, b.rulers, 0.4) * (1 - enter(t, b.limit - 0.45, 0.45))
   return (
     <>
-      <Term x={28} y={24} word="吞吐" gloss="每秒写出多少个字" o={o * enter(t, b.thr - 0.2, 0.35)} scale={lerp(1.15, 1, spring(t, b.thr))} />
-      <Term x={72} y={24} word="首字等待" gloss="发出请求到看见第一个字" o={o * enter(t, b.ttft - 0.2, 0.35)} scale={lerp(1.15, 1, spring(t, b.ttft))} />
+      <Term x={28} y={24} word="吞吐" gloss="每秒写出多少个 token" o={o * enter(t, b.thr - 0.2, 0.35)} scale={lerp(1.15, 1, spring(t, b.thr))} />
+      <Term x={72} y={24} word="首字等待" gloss="发请求到看到首个 token" o={o * enter(t, b.ttft - 0.2, 0.35)} scale={lerp(1.15, 1, spring(t, b.ttft))} />
       <T x={28} y={41} size={3} color={OK} weight={600} o={o * enter(t, b.large, 0.35)}>
         总吞吐更高
       </T>

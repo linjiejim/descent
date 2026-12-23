@@ -52,7 +52,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end attention/heads-mask ----
   { term: "打分矩阵", en: "Score matrix", text: "每个位置的查询和每个位置的键算出的打分（点积再缩放）排成的表，长度乘长度。因果掩码下只需要算对角线和它下面那一半。每层每个头各一张。", lesson: "attention/attention-cost" },
   { term: "乘加", en: "Multiply-accumulate, MAC", text: "做一次乘法，把结果加到一个和上。点积和矩阵乘法都由它组成，常用它的次数数计算量。", lesson: "attention/attention-cost" },
-  { term: "KV 缓存", en: "KV cache", text: "逐个生成时把前面每个位置算好的键和值存起来，新的一步只给新位置打分。它随长度、层数和宽度占内存。", lesson: "attention/attention-cost" },
+  { term: "KV 缓存", en: "KV cache", text: "逐个生成时，把每层前面各位置的键和值存下来。新位置只算自己这一行打分，旧的键和值可以复用。上下文越长，缓存占的内存越多。", lesson: "attention/attention-cost" },
   // ---- 7.3 Agent 的解剖（agent）· loop ----
   { term: "工具", en: "Tool", text: "程序交给模型使用的一项操作，比如查订单、做算术。模型提出调用请求，执行的是程序。", lesson: "agent/loop" },
   { term: "工具定义", en: "Tool definition", text: "随请求发给模型的一段说明：工具的名字、用途、参数格式。它和其他内容一样占输入 token。", lesson: "agent/loop" },
@@ -97,7 +97,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "梯度爆炸", en: "Exploding gradient", text: "梯度往前面的层或更早的时间步回传时，沿途的变化率连乘，可能把梯度放得很大。梯度过大可能让参数一步挪得太远，甚至造成数值溢出。参数实际挪多远，还取决于学习率和优化器。", lesson: "training/deep-nets" },
   { term: "初始化", en: "Initialization", text: "训练开始前给权重取的初始值，通常是随机数，用标准差说它有多散。在刚开训的估算里，标准差大致决定每层把输出的大小放大或缩小多少。", lesson: "training/deep-nets" },
   { term: "He 初始化", en: "He initialization", text: "用 ReLU 时，让权重以 0 为中心随机取、标准差为 √(2 ÷ 这层的输入个数)，使理论上每层乘的数是 1（还要权重独立、偏置为 0 等假设）。由何恺明等人 2015 年的论文推导；只对训练开始时成立，是估算。", lesson: "training/deep-nets" },
-  { term: "归一化", en: "Normalization", text: "把一层的数先减平均值，再按波动大小缩放，再往下传。在本课体检的设置里，各层输出的大小因此接近。为什么有效，还没有定论。", lesson: "training/deep-nets" },
+  { term: "归一化", en: "Normalization", text: "按一组数的统计量调整它们的大小。层归一化先减平均值，再按标准差缩放。RMSNorm 不减平均值，按均方根缩放。", lesson: "training/deep-nets" },
   { term: "层归一化", en: "Layer normalization", text: "对一个点在同一层的所有单元一起算平均和方差再归一化（批归一化是对同一个单元在一批点上算），由 Ba、Kiros 和 Hinton 2016 年的论文提出；训练和使用时算法相同，不依赖一批里有多少个点。", lesson: "training/deep-nets" },
   { term: "残差连接", en: "Residual connection, skip connection", text: "每层的输出等于这层的输入加上这层算出的改动，在本课的等宽块里，输入有一条不经过变换的直路，往回传的梯度有一项绕过改动。为什么好训，何恺明等人 2015 年公开的论文给的是一个猜测。", lesson: "training/deep-nets" },
   // ---- end training/deep-nets ----
@@ -110,7 +110,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end training/debugging ----
   // ---- 2.3 学到的表示（representations）· embeddings ----
   { term: "字向量", en: "Character embedding", text: "用一串数表示一个字，这串数就叫字向量，也叫字嵌入。本课用随机数起步，靠「猜身边的字」的损失一点点改。字换成词，就叫词向量。字向量里的「近」是训练把两个字表示得相近，不是意思相同。", lesson: "representations/embeddings" },
-  { term: "上下文窗口", en: "Context window (skip-gram)", text: "这里指 skip-gram 配对时从中心字向前后数的范围。本课窗口是 2，在同一句里前后各数两格，只和字表里的字配对。", lesson: "representations/embeddings" },
+  { term: "上下文窗口（skip-gram）", en: "Context window (skip-gram)", text: "这里指 skip-gram 配对时从中心字向前后数的范围。本课窗口是 2，在同一句里前后各数两格，只和字表里的字配对。", lesson: "representations/embeddings" },
   { term: "skip-gram", en: "Skip-gram", text: "训练字向量或词向量的一种任务：给一个字，猜它上下文窗口里会出现哪个字。本课按实际邻字分到的概率算损失：概率越低，损失越大。", lesson: "representations/embeddings" },
   { term: "类比题", en: "Analogy question", text: "甲对乙，就像丙对丁，已知甲、乙、丙求丁。词向量论文的做法是先把向量缩到一样长，算 乙 − 甲 + 丙，从其余的词里取余弦相似度最大的一个，当作对丁的猜测。灵不灵要拿一批事先写好的题去测。", lesson: "representations/embeddings" },
   // ---- end representations/embeddings ----
@@ -118,7 +118,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "卷积", en: "Convolution", text: "用小核在图上滑动，各处的结果排成一张新图。本课用 3 × 3 的核做点积，一次挪一格，边上补一圈 0，新图和原图一样大。PyTorch 等常用库把不翻核的互相关称为卷积。", lesson: "representations/cnn" },
   { term: "卷积核", en: "Kernel, filter", text: "卷积里贴在图上滑动的小表格，比如 3 × 3 个权重。在许多卷积网络里，这些权重由训练更新（本课的小网络用 Adam）；本课先手写几个，看一个核在找什么。", lesson: "representations/cnn" },
   { term: "特征图", en: "Feature map", text: "一个核在图的每个位置算出的结果，按位置排成的图。图挪了，特征图跟着挪同样的格数（本课逐格扫描，笔画和响应都留在画面里时）。", lesson: "representations/cnn" },
-  { term: "权重共享", en: "Weight sharing", text: "在不同位置或时间步重复使用同一套权重。卷积里，同一个核滑到哪儿都用同一套权重。循环网络里，每个时间步都用同一套权重。", lesson: "representations/cnn" },
+  { term: "权重共享（跨位置或时间步）", en: "Weight sharing", text: "在不同位置或时间步重复使用同一套权重。卷积里，同一个核滑到哪儿都用同一套权重。循环网络里，每个时间步都用同一套权重。", lesson: "representations/cnn" },
   { term: "最大池化", en: "Max pooling", text: "每个窗口取最大的数，没有要学的权重。本课用不重叠的 2 × 2 块，行数和列数各减半。", lesson: "representations/cnn" },
   // ---- end representations/cnn ----
   // ---- 2.3 学到的表示（representations）· rnn ----
@@ -177,7 +177,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "维度灾难", en: "Curse of dimensionality", text: "维度高了带来的各种麻烦的统称。比如点数固定、每个点和查询点的坐标都各自独立抽标准正态时，维度越高，最远距离除以最近距离越容易接近 1。", lesson: "math/high-dimensions" },
   // ---- end math/high-dimensions ----
   // ---- 1.3 不一定要神经网络（classic）· which-model ----
-  { term: "基线", en: "Baseline", text: "先用简单的模型（比如线性模型）定下的成绩，给更复杂的模型一个对照。复杂模型的好处，要和它多出来的代价放在一起看。", lesson: "classic/which-model" },
+  { term: "基线（模型比较）", en: "Baseline", text: "先用简单的模型（比如线性模型）定下的成绩，给更复杂的模型一个对照。复杂模型的好处，要和它多出来的代价放在一起看。", lesson: "classic/which-model" },
   // ---- end classic/which-model ----
   // ---- 2.1 从神经元到网络（neurons）· nonlinearity ----
   { term: "线性层", en: "Linear layer", text: "乘一个矩阵、再加一串数（偏置）的一层，PyTorch 里叫 nn.Linear；严格的数学叫法是仿射变换。层与层之间不加激活函数时，几层线性层可以先把矩阵乘起来、偏置合起来，合成一层。", lesson: "neurons/nonlinearity" },
@@ -199,7 +199,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 1.2 分类与泛化（generalize）· decision-boundary ----
   { term: "决策边界", en: "Decision boundary", text: "分类模型判的类别从一类换成另一类的地方。本课只有两类、判分数高的那一类：边界上两类分数一样高，概率各一半。分数是输入的加权和、两类权重有差别时，边界是一条直线（输入多于两个时是一个平的面）。", lesson: "generalize/decision-boundary" },
   { term: "线性可分", en: "Linearly separable", text: "一份数据能用一条直线（输入多于两个时是一个平的面）把两类完全分开。不是线性可分的数据，只画得出直线的模型训练再久也分不开。", lesson: "generalize/decision-boundary" },
-  { term: "特征", en: "Feature", text: "模型拿到的那几个数。可以是原样的输入，也可以从输入算出来，比如 x₁²、x₁x₂。本课的模型里，每类的分数对特征做加权求和；在特征里平的边界，回到原来的输入上可以是弯的。", lesson: "generalize/decision-boundary" },
+  { term: "特征（模型输入）", en: "Feature", text: "模型拿到的那几个数。可以是原样的输入，也可以从输入算出来，比如 x₁²、x₁x₂。本课的模型里，每类的分数对特征做加权求和；在特征里平的边界，回到原来的输入上可以是弯的。", lesson: "generalize/decision-boundary" },
   { term: "特征工程", en: "Feature engineering", text: "由人挑选或设计模型使用的特征。比如给圆环数据加上到圆心的距离平方，让内外两圈更容易分开。手工设计的特征也可以和神经网络学出来的特征一起用。", lesson: "generalize/decision-boundary" },
   // ---- end generalize/decision-boundary ----
   // ---- 1.2 分类与泛化（generalize）· overfitting ----
@@ -226,7 +226,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "召回率", en: "Recall", text: "真正属于某一类（比如次品）的里面，被模型找出来的占多少：抓到的 ÷（抓到的＋漏掉的），分母是全部真次品。漏掉的代价大时盯住它。", lesson: "generalize/train-val-test" },
   { term: "精确率", en: "Precision", text: "被模型判成某一类（比如次品）的里面，真是这一类的占多少：抓到的 ÷（抓到的＋冤枉的），分母是所有报警的；一个都没报警时没有定义。想让每次报警更可信时盯住它。", lesson: "generalize/train-val-test" },
   { term: "混淆矩阵", en: "Confusion matrix", text: "把预测按「真实是哪一类」和「判成哪一类」分格计数的表。两类时四格：抓到的 TP、冤枉的 FP、漏掉的 FN、判对的反例 TN。", lesson: "generalize/train-val-test" },
-  { term: "数据污染", en: "Data contamination", text: "测试题或它的原文被收进了训练数据。有些大模型用网上的数据训练，基准的题目要是被收进了训练数据，测出来的分数可能因此偏高。", lesson: "generalize/train-val-test" },
+  { term: "数据污染", en: "Data contamination", text: "评测题或原文混进训练数据。模型可能因为见过题目而得分虚高。题目换了说法，逐字比对就可能漏掉。", lesson: "generalize/train-val-test" },
   // ---- end generalize/train-val-test ----
   // ---- 2.1 从神经元到网络（neurons）· depth ----
   { term: "宽度", en: "Width", text: "一层里神经元的个数。输入是平面上的点时，第一层的每个 ReLU 神经元最多留一道直折痕。折痕可以重合，也可以落在画外。", lesson: "neurons/depth" },
@@ -286,7 +286,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "合格联句", en: "Well-formed couplet", text: "本课的一把尺子：五个字、逗号、五个字、句号，然后换行。只量形状，不量意思通不通。", lesson: "pretraining/train-gpt" },
   // ---- end pretraining/train-gpt ----
   // ---- 4.1 预训练（pretraining）· next-token ----
-  { term: "预训练", en: "Pre-training", text: "把大量文本切成 token，训练模型做下一个 token 预测的阶段。它是一个大模型训练的头一步，之后通常还有后训练。也有模型的预训练目标不是猜下一个，比如 BERT。", lesson: "pretraining/next-token" },
+  { term: "预训练", en: "Pre-training", text: "先用大量数据训练模型，学到后续任务能用的规律。GPT 练习预测下一个 token，BERT 练习预测被遮住的 token。", lesson: "pretraining/next-token" },
   { term: "下一个 token 预测", en: "Next-token prediction", text: "训练目标：看着前文，给下一个 token 的每一种可能一个概率。损失是正确 token 那份概率的信息量，各个位置取平均。", lesson: "pretraining/next-token" },
   { term: "自监督", en: "Self-supervision", text: "训练用的正确答案直接取自数据本身，不用人另外标注。比如 GPT 用紧接着的下一个 token 当答案，BERT 用被遮住的 token 当答案。", lesson: "pretraining/next-token" },
   { term: "BERT", en: "Bidirectional Encoder Representations from Transformers", text: "2018 年提出的一种预训练模型：随机遮住一部分 token，看两边的字来猜被遮的，不是只看前文猜下一个。", lesson: "pretraining/next-token" },
@@ -299,12 +299,12 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 3.1 把文字变成数字（tokens）· embedding-table ----
   { term: "向量表", en: "Embedding table", text: "一张参数表，行数是词表大小，列数是模型的宽度。第 i 行是编号 i 的 token 进模型时换成的那串数，和别的参数一起训练出来。也叫嵌入矩阵。", lesson: "tokens/embedding-table" },
   { term: "one-hot", en: "One-hot vector", text: "一个长度等于词表大小的向量，只有一个位置是 1，其余是 0。拿它乘向量表，得到的就是对应的那一行。", lesson: "tokens/embedding-table" },
-  { term: "权重共享", en: "Weight tying", text: "同一张向量表用两次：入口按编号取行，出口和每一行做点积给下一个 token 打分。有的模型这样做，有的两头各用一张表。", lesson: "tokens/embedding-table" },
+  { term: "权重共享（输入和输出）", en: "Weight tying", text: "同一张向量表用两次：入口按编号取行，出口和每一行做点积给下一个 token 打分。有的模型这样做，有的两头各用一张表。", lesson: "tokens/embedding-table" },
   // ---- end tokens/embedding-table ----
   // ---- 3.3 拼成 Transformer（transformer）· block ----
   { term: "block", en: "Transformer block", text: "Transformer 里重复叠放的单元。本课的模型里，一个 block 先做注意力、再做 MLP，两者都是读归一化过的向量、把结果加回残差流。", lesson: "transformer/block" },
   { term: "残差流", en: "Residual stream", text: "每个位置上从第一层传到最后一层的那个向量。各个子层从它读数，把算出的结果加回它上面。", lesson: "transformer/block" },
-  { term: "MLP", en: "Multilayer perceptron, position-wise feed-forward network", text: "本课模型里 block 的第二个子层：两层线性变换夹一个激活函数，中间通常更宽。每个位置单独计算，各位置用同一套参数；论文里叫逐位置的前馈网络。", lesson: "transformer/block" },
+  { term: "MLP", en: "Multilayer perceptron, position-wise feed-forward network", text: "多层感知机。本课模型里 block 的第二个子层由两个线性层夹着一个激活函数组成，中间通常更宽。各位置单独计算，共用一套参数。论文里叫逐位置的前馈网络。", lesson: "transformer/block" },
   { term: "GELU", en: "Gaussian Error Linear Unit", text: "一种激活函数，x·Φ(x)，Φ 是标准正态分布的累积分布函数。大体像 ReLU，但没有折角，负半边略低于 0。", lesson: "transformer/block" },
   { term: "前置归一化", en: "Pre-layer normalization, pre-LN", text: "把层归一化放在子层的输入端，子层的结果加回没归一化的残差流。2017 年原论文放在相加之后，叫后置归一化。", lesson: "transformer/block" },
   // ---- end transformer/block ----
@@ -317,13 +317,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "幻觉", en: "Hallucination", text: "模型生成的看着合理、其实是错的或编造的内容。", lesson: "inference/hallucination" },
   // ---- end inference/hallucination ----
   // ---- 4.2 生成与推理（inference）· kv-cache ----
-  { term: "KV 缓存", en: "KV cache", text: "逐 token 生成时，把每层已算过位置的键和值存下来，新的一步只算新位置。代价是内存随上下文变长。", lesson: "inference/kv-cache" },
   // ---- end inference/kv-cache ----
   // ---- 4.1 预训练（pretraining）· data ----
   { term: "清洗", en: "Data cleaning", text: "训练前按规则或分类器，把不像正文的内容（导航栏、广告、乱码等）从语料里删掉。", lesson: "pretraining/data" },
   { term: "去重", en: "Deduplication", text: "把一模一样或几乎一样的文本只留一份。去得太狠不一定更好，力度要靠对照实验定。", lesson: "pretraining/data" },
   { term: "配比", en: "Data mixing", text: "训练语料里各类来源各占多大比例、各读几遍。由做模型的人决定。", lesson: "pretraining/data" },
-  { term: "数据污染", en: "Data contamination", text: "评测用的题目混进了训练语料。模型在这些题上的分数可能虚高，因为它见过。", lesson: "pretraining/data" },
   // ---- end pretraining/data ----
   // ---- 4.1 预训练（pretraining）· scale ----
   { term: "规模定律", en: "Scaling law", text: "一样东西（参数、数据或算力）加多、别的不拖后腿时，损失大致按幂律下降的经验规律，用小规模实验拟合，再往大处推测。指数和语料、训练办法、规模有关。", lesson: "pretraining/scale" },
@@ -332,11 +330,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "上下文学习", en: "In-context learning", text: "把任务说明和几个例子写进这一次的输入，模型照着做，参数一个不改。为什么能做到还在研究。", lesson: "pretraining/in-context" },
   // ---- end pretraining/in-context ----
   // ---- 3.3 拼成 Transformer（transformer）· three-shapes ----
-  { term: "交叉注意力", en: "Cross-attention", text: "编码加解码结构里解码器的一个子层：查询来自解码器，键和值来自编码器的输出，所以每个解码器位置都能读整段输入。", lesson: "transformer/three-shapes" },
+  { term: "交叉注意力", en: "Cross-attention", text: "查询来自一路数据，键和值来自另一路。翻译时，解码器用查询读取编码器的输出。文生图时，图像这一路可以向文字提问。", lesson: "transformer/three-shapes" },
   // ---- end transformer/three-shapes ----
   // ---- 3.3 拼成 Transformer（transformer）· modern-llm ----
   { term: "RMSNorm", en: "Root mean square layer normalization", text: "一种归一化：不减平均值，只按各数的均方根缩放，再乘学出来的倍数。", lesson: "transformer/modern-llm" },
-  { term: "SwiGLU", en: "Swish-gated linear unit", text: "一种带门的 MLP：一路过 Swish 激活，和另一路逐个相乘，再收回原来的宽度。", lesson: "transformer/modern-llm" },
+  { term: "SwiGLU", en: "Swish-gated linear unit", text: "一种带门的 MLP。一路经过 Swish 激活函数，再和另一路对应的数相乘，最后收回原来的宽度。这里的 Swish 把 x 乘以 sigmoid(x)。", lesson: "transformer/modern-llm" },
   { term: "专家混合", en: "Mixture of experts, MoE", text: "把 MLP 换成好几个专家网络，路由器给每个 token 挑少数几个来算。参数很多，单个 token 只用到一部分。", lesson: "transformer/modern-llm" },
   // ---- end transformer/modern-llm ----
   // ---- 3.3 拼成 Transformer（transformer）· efficient-attention ----
@@ -362,12 +360,12 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 4.3 强化学习（rl）· policy-gradient ----
   { term: "策略梯度", en: "Policy gradient", text: "不记每个动作值多少，直接沿让总奖励变高的方向调策略的参数。", lesson: "rl/policy-gradient" },
   { term: "REINFORCE", en: "REINFORCE", text: "最基本的策略梯度规则：得分高于基线，就让刚才的动作更容易再出现，低于就相反。", lesson: "rl/policy-gradient" },
-  { term: "基线", en: "Baseline", text: "给得分当参照的数，比如之前的平均分。它不随这次动作变，平均方向不变，抖动可以小很多。", lesson: "rl/policy-gradient" },
+  { term: "基线（强化学习）", en: "Baseline", text: "给得分当参照的数，比如之前的平均分。它不随这次动作变，平均方向不变，抖动可以小很多。", lesson: "rl/policy-gradient" },
   // ---- end rl/policy-gradient ----
   // ---- 4.3 强化学习（rl）· rl-landmarks ----
   { term: "自我对弈", en: "Self-play", text: "让模型和自己下棋或对抗，用胜负当奖励，对手随着它一起变强。", lesson: "rl/rl-landmarks" },
   { term: "奖励黑客", en: "Reward hacking", text: "智能体找到让分数很高、却不是设计者想要结果的做法。错在分数和目的不一致。", lesson: "rl/rl-landmarks" },
-  { term: "RLHF", en: "Reinforcement learning from human feedback", text: "先用人对回答的比较训一个打分模型，再用强化学习让模型在这个分上变高。", lesson: "rl/rl-landmarks" },
+  { term: "RLHF", en: "Reinforcement learning from human feedback", text: "用人的反馈做强化学习。常见做法是用人给回答排的顺序训练奖励模型，再让语言模型争取高分，同时限制它别离原模型太远。", lesson: "rl/rl-landmarks" },
   // ---- end rl/rl-landmarks ----
   // ---- 5.1 扩散与生成模型（diffusion）· generative ----
   { term: "生成模型", en: "Generative model", text: "学出数据的分布，再从中取样，造出像例子的新样本。", lesson: "diffusion/generative" },
@@ -387,7 +385,6 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "自编码器", en: "Autoencoder", text: "编码器把输入压成一小串数，解码器再还原，训练目标是还原得像。", lesson: "diffusion/latent-diffusion" },
   { term: "潜空间", en: "Latent space", text: "压缩后的那串数所在的空间。潜扩散在这里去噪。", lesson: "diffusion/latent-diffusion" },
   { term: "文字编码器", en: "Text encoder", text: "把一句话变成一组向量，供去噪网络参考。", lesson: "diffusion/latent-diffusion" },
-  { term: "交叉注意力", en: "Cross-attention", text: "查询来自一路数据、键和值来自另一路的注意力。文生图里常让图的部分向文字提问。", lesson: "diffusion/latent-diffusion" },
   // ---- end diffusion/latent-diffusion ----
   // ---- 5.1 扩散与生成模型（diffusion）· flow-matching ----
   { term: "流匹配", en: "Flow matching", text: "让网络回归一个速度场，沿着它把噪声走成数据。常见做法用直线把两端连起来。", lesson: "diffusion/flow-matching" },
@@ -420,7 +417,6 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "秩", en: "Rank", text: "矩阵中独立方向的个数。LoRA 把两个小矩阵相接处的宽度叫作秩设置 r，乘积的实际秩最多是 r。", lesson: "post-training/lora" },
   // ---- end post-training/lora ----
   // ---- 4.4 后训练（post-training）· preference ----
-  { term: "RLHF", en: "Reinforcement learning from human feedback", text: "用人对回答的比较结果来做强化学习：常见做法是先训一个奖励模型预测人更喜欢哪个，再让语言模型争取高分，同时限制它别离原模型太远。", lesson: "post-training/preference" },
   { term: "奖励模型", en: "Reward model", text: "给一个回答打分的模型，训练目标是让人更喜欢的回答得分更高。", lesson: "post-training/preference" },
   { term: "DPO", en: "Direct preference optimization", text: "直接用「哪个回答更好」的数据训练语言模型：目标是让挑中与落选回答的概率比高于训练前，不另训奖励模型。", lesson: "post-training/preference" },
   // ---- end post-training/preference ----
@@ -474,8 +470,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "凭证", en: "Credential", text: "证明身份用的密钥或令牌。可以由代理程序保管，Agent 用得上身份但拿不到它。", lesson: "agent/permissions" },
   // ---- end agent/permissions ----
   // ---- 7.1 提示与上下文（context）· window ----
-  { term: "上下文窗口（大模型）", en: "Context window", text: "模型一次能容纳的输入和回答的总长度上限，按 token 算。系统提示、工具定义、历史、资料和这次要写的回答都算在里面。", lesson: "context/window" },
-  { term: "系统提示", en: "System prompt", text: "程序给模型的总说明，规定它扮演什么角色、遵守哪些规则。它和其他内容一样占 token。", lesson: "context/window" },
+  { term: "上下文窗口", en: "Context window", text: "模型一次能容纳的输入和回答的总长度上限，按 token 算。系统提示、工具定义、历史、资料和这次要写的回答都算在里面。", lesson: "context/window" },
   // ---- end context/window ----
   // ---- 7.1 提示与上下文（context）· prompting ----
   { term: "提示", en: "Prompt", text: "这一次输入里由你写的那部分文字：要做什么、给什么材料、要什么样的输出。它不改模型的参数。", lesson: "context/prompting" },
@@ -495,7 +490,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "logit lens", en: "Logit lens", text: "把中间层的向量直接送进输出层，看此刻哪个 token 排第一。", lesson: "interpretability/probing" },
   // ---- end interpretability/probing ----
   // ---- 6.1 可解释性（interpretability）· superposition ----
-  { term: "特征", en: "Feature", text: "模型表示的一项信息。叠加假说认为它对应激活空间里的一个方向。", lesson: "interpretability/superposition" },
+  { term: "特征（模型内部）", en: "Feature", text: "模型表示的一项信息。叠加假说认为它对应激活空间里的一个方向。", lesson: "interpretability/superposition" },
   { term: "叠加", en: "Superposition", text: "用有限的维度表示比维度更多的特征。按叠加假说，方向不垂直时可能互相干扰。", lesson: "interpretability/superposition" },
   { term: "多义神经元", en: "Polysemantic neuron", text: "对好几类不相干的输入都有反应的神经元。", lesson: "interpretability/superposition" },
   { term: "稀疏度", en: "Sparsity", text: "玩具模型里，一个特征这次不出现的概率。越高越难得同时出现。", lesson: "interpretability/superposition" },
@@ -517,7 +512,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "推理模型", en: "Reasoning model", text: "经过专门训练、能在作答时投入更多计算的语言模型。常先生成中间步骤，过程可长可短，也未必全部展示。", lesson: "post-training/reasoning" },
   // ---- end post-training/reasoning ----
   // ---- 4.4 后训练（post-training）· character ----
-  { term: "系统提示", en: "System prompt", text: "部署时拼在对话最前面的一段文字，用来交代身份、风格和范围。它是输入的一部分，不改模型的参数。", lesson: "post-training/character" },
+  { term: "系统提示", en: "System prompt", text: "放在对话前面的一段说明，交代模型的角色、风格、任务范围和规则。它是输入的一部分，占用 token，不改模型参数。", lesson: "post-training/character" },
   { term: "行为规范", en: "Model spec", text: "公司写下的模型应当怎样表现的文件，可用来指导训练；实际模型不一定处处做到。", lesson: "post-training/character" },
   // ---- end post-training/character ----
   // ---- 7.2 检索（retrieval）· vector-search ----

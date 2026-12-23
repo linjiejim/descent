@@ -17,7 +17,7 @@ import timing from "./timing.json"
  * 投机解码, six chapters. One picture carries it: a row of character boxes (the text) and a box for each guess that
  * turns green (kept) or red (refused).
  *
- * 1 一次只出一个字   one large model block, one character per run, three runs in a row.
+ * 1 普通解码   one large model block, one character per run, three runs in a row.
  * 2 先让草稿猜       a small block proposes three characters; one run of the large block sees all of them.
  * 3 接受还是拒绝     a real round (speculative-numbers.json → example): p and q bars for each guess, kept / refused /
  *                    void, then the replacement; a panel for the all-kept case.
@@ -75,7 +75,7 @@ function Words({ t, b }: StageProps) {
   )
   return (
     <>
-      {head(b.write, b.every, "大模型跑一次，出一个字")}
+      {head(b.write, b.every, "普通解码：大模型跑一次，出一个字")}
       {head(b.every, b.more, "每跑一次，读一遍全部权重")}
       {head(b.more, b.small, "一次多看几个位置，往往只多花一点时间")}
       {head(b.small, b.once, "很小的草稿模型先猜几个字")}

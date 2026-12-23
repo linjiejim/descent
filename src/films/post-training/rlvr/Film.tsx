@@ -133,10 +133,10 @@ function ChapterThree({ t, b }: StageProps) {
         查两样：答案对错、指定标签
       </T>
       <T x={50} y={46.5} size={3.2} o={enter(t, b.norm)}>
-        R1-Zero 用规则，没用打分模型
+        R1-Zero 用规则，没用奖励模型
       </T>
       <T x={50} y={52} size={3} color={BAD} o={enter(t, b.hack)}>
-        理由之一：打分模型可能被钻空子
+        理由之一：奖励模型可能被钻空子
       </T>
     </>
   )

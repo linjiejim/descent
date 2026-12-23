@@ -167,7 +167,7 @@ function Four({ t, b }: StageProps) {
         键（靠前）转得少
       </T>
       <T x={66} y={48} size={3.2} weight={600} o={enter(t, b.gap2, 0.3) * out}>
-        点积里，位置只以相隔多远出现
+        点积看位置差，正负也算
       </T>
     </>
   )

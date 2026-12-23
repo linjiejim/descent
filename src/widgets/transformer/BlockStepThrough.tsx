@@ -35,10 +35,10 @@ interface StepDef extends Step {
 const STEPS: StepDef[] = [
   { key: "residIn", q: "x", short: "x", title: "进来的向量", note: "残差流走到这一层时的样子。第 1 层进来的是字的向量加位置的向量。", focus: ["x"] },
   { key: "norm1", q: "n", short: "归一化", title: "先归一化", note: "每个位置单独做：减平均、按波动缩放，再乘学出来的倍数、加偏移。", focus: ["n"] },
-  { key: "attnOut", q: "a", short: "a", title: "注意力算一笔改动", note: "每个头按权重从自己和前面的位置取信息，各算 16 个数；拼成 64 个，再过一层线性变换，就是要加上去的一笔。", focus: ["w", "a"] },
+  { key: "attnOut", q: "a", short: "a", title: "注意力算一笔改动", note: "每个头按权重从自己和前面的位置取信息，各算 16 个数；拼成 64 个，再过一个线性层，就是要加上去的一笔。", focus: ["w", "a"] },
   { key: "residMid", q: "mid", short: "x + a", title: "加回去", note: "注意力的结果不替换原来的向量，而是加上去。加的是归一化之前的 x。", focus: ["mid"] },
   { key: "norm2", q: "n", short: "归一化", title: "再归一化", note: "MLP 读数之前，同样的归一化再做一次，用另一组倍数和偏移。", focus: ["n"] },
-  { key: "mlpOut", q: "m", short: "m", title: "MLP 算一笔改动", note: "每个位置单独过两层线性变换：64 个数放宽到 256 个，过 GELU，再收回 64 个。", focus: ["m"] },
+  { key: "mlpOut", q: "m", short: "m", title: "MLP 算一笔改动", note: "每个位置单独过两个线性层：64 个数放宽到 256 个，过 GELU，再收回 64 个。", focus: ["m"] },
   { key: "residOut", q: "out", short: "出去", title: "再加回去", note: "这就是这一层的输出，交给下一层。", focus: ["out"] },
 ]
 

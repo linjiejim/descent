@@ -31,7 +31,7 @@ import { ModernLlmSwapLab } from "@/widgets/transformer/ModernLlmSwapLab"
 
 层归一化是先减均值、除以标准差，再乘倍数、加偏移。RMSNorm 先把各个数平方、求平均、再开根号，得到均方根；每个数除以它，再乘倍数，不减均值。
 
-SwiGLU 的 MLP 是 $W_2\big(W_1x \odot \mathrm{Swish}(W_g x)\big)$，过了 Swish 的那一路就是门。它有三个矩阵，所以中间宽度取原来的三分之二左右，参数个数才差不多。
+这里的 Swish 是个激活函数，把 $x$ 乘以 $\mathrm{sigmoid}(x)$。SwiGLU 的 MLP 是 $W_2\big(W_1x \odot \mathrm{Swish}(W_g x)\big)$，过了 Swish 的那一路就是门，$\odot$ 表示对应的数相乘。它有三个矩阵，所以中间宽度取原来的三分之二左右，参数个数才差不多。
 
 这个实验的专家混合是简化版：4 个专家，每个 token 只走路由器打分最高的 1 个，没有让各专家分担均匀的额外约束。
 
