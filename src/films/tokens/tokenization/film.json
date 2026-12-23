@@ -1,0 +1,369 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "hook",
+      "title": "token：模型读的单位",
+      "why": "进模型的是编号，未必是单个字"
+    },
+    {
+      "at": "words",
+      "title": "不按词，也不按字母",
+      "why": "词太多认不全，字母太碎太长"
+    },
+    {
+      "at": "bpe",
+      "title": "BPE：词表这样学出来",
+      "why": "每次合并最常挨在一起的一对"
+    },
+    {
+      "at": "bytes",
+      "title": "字节：什么文字都能切",
+      "why": "汉字起步是三个字节"
+    },
+    {
+      "at": "trouble",
+      "title": "切法带来的麻烦",
+      "why": "数字母和算术会受牵连"
+    },
+    {
+      "at": "lab1",
+      "title": "接下来动手做什么",
+      "why": "当一回分词器，再打字看切法"
+    }
+  ],
+  "lines": [
+    {
+      "id": "hook",
+      "text": "模型读到的，未必是单个字。进模型之前，文字先被切成一段一段。每一段再换成一个编号。",
+      "beats": {
+        "notChar": "未必是单个字",
+        "cut": "切成一段一段",
+        "number": "换成一个编号"
+      }
+    },
+    {
+      "id": "tok",
+      "text": "这样的一段，叫一个 token。负责切分的程序，叫分词器。",
+      "beats": {
+        "word": "token",
+        "tokenizer": "分词器"
+      }
+    },
+    {
+      "id": "window",
+      "text": "模型一次能读多长的文章，通常也是按 token 数来算的。所以怎么切，和能读多长直接有关。",
+      "beats": {
+        "len": "读多长",
+        "byTokens": "按 token 数"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "example",
+      "text": "用唐诗训练一个小分词器，切这句诗。多数字单独成一个 token，疑和是，合成了一个。",
+      "beats": {
+        "poem": "切这句诗",
+        "single": "单独成一个",
+        "joined": "合成了一个"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "words",
+      "text": "为什么不干脆按词切？词的数量太多，没见过的新词，还会认不出来。",
+      "beats": {
+        "byWord": "按词切",
+        "tooMany": "太多",
+        "unseen": "认不出来"
+      }
+    },
+    {
+      "id": "chars",
+      "text": "那按单个字母切呢？词表很小，可是一句话会变得很长。",
+      "beats": {
+        "byChar": "按单个字母切",
+        "small": "词表很小",
+        "long": "变得很长"
+      }
+    },
+    {
+      "id": "middle",
+      "text": "折中的办法是：常见的几个字符合成一块，少见的仍旧拆开。所有能用的 token 放在一起，叫词表。",
+      "beats": {
+        "common": "合成一块",
+        "rare": "仍旧拆开",
+        "vocab": "叫词表"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "bpe",
+      "text": "词表常用一种叫 BPE 的办法，从语料里学出来。中文叫字节对编码。",
+      "beats": {
+        "name": "BPE",
+        "zh": "字节对编码"
+      }
+    },
+    {
+      "id": "origin",
+      "text": "它原本是一种压缩数据的办法。后来有论文拿它给机器翻译切词。",
+      "beats": {
+        "compress": "压缩数据",
+        "mt": "机器翻译"
+      }
+    },
+    {
+      "id": "count",
+      "text": "拿三个词当小语料。一开始，每个字母是一块。数一数，哪两块挨在一起的次数最多。",
+      "beats": {
+        "threeW": "三个词",
+        "each": "每个字母是一块",
+        "pairs": "挨在一起"
+      }
+    },
+    {
+      "id": "first",
+      "text": "h 和 o 出现了三次，就把它们合成一块。接着重新数。ho 和 p 也是三次，再合一次。",
+      "beats": {
+        "ho": "h 和 o",
+        "again": "重新数",
+        "hop": "ho 和 p",
+        "twice": "再合一次"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "repeat",
+      "text": "照这样一次一次地合。每合一次，词表多一个 token。合并的先后顺序也记下来。",
+      "beats": {
+        "go": "一次一次地合",
+        "grow": "词表多一个",
+        "order": "先后顺序"
+      }
+    },
+    {
+      "id": "apply",
+      "text": "来了新的文字，就按同样的顺序去合。所以生词 hopper 会切出 hop，剩下字母各自一块。",
+      "beats": {
+        "newText": "新的文字",
+        "hopper": "hopper",
+        "rest": "各自一块"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "depends",
+      "text": "所以词表是跟着语料走的。换一份语料来学，同一句话可能切得不一样。",
+      "beats": {
+        "follow": "跟着语料走",
+        "swap": "换一份语料"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "bytes",
+      "text": "真实的分词器常从字节起步。字节一共只有二百五十六种，什么文字都能写成一串字节。",
+      "caption": "真实的分词器常从字节起步。字节一共只有 256 种，什么文字都能写成一串字节。",
+      "beats": {
+        "byte": "从字节起步",
+        "n256": "二百五十六种",
+        "any": "什么文字"
+      }
+    },
+    {
+      "id": "utf",
+      "text": "按 UTF-8 这种编码，一个常用汉字占三个字节。一次都不合并时，一个汉字就是三个 token。",
+      "caption": "按 UTF-8 这种编码，一个常用汉字占 3 个字节。一次都不合并时，一个汉字就是 3 个 token。",
+      "beats": {
+        "utf8": "UTF-8",
+        "threeB": "三个字节",
+        "threeTok": "三个 token"
+      }
+    },
+    {
+      "id": "ascii",
+      "text": "英文字母和常见的英文标点更省，一个只占一个字节。",
+      "beats": {
+        "oneByte": "更省"
+      }
+    },
+    {
+      "id": "merged",
+      "text": "合并够多之后，常见的字并成一个 token。生僻字凑不够次数，仍然是几块。",
+      "beats": {
+        "enough": "合并够多",
+        "one": "并成一个",
+        "rareChar": "生僻字"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "few",
+      "text": "在这个小分词器里，语料里少见的文字，往往切得碎，token 就多。",
+      "beats": {
+        "mine": "小分词器",
+        "shatter": "切得碎",
+        "moreTok": "token 就多"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "trouble",
+      "text": "这种切法有代价。模型拿到的是编号，编号里看不出有哪些字母。",
+      "beats": {
+        "cost": "有代价",
+        "ids": "拿到的是编号",
+        "letters": "看不出"
+      }
+    },
+    {
+      "id": "straw",
+      "text": "有篇论文举例，GPT-4o 的分词器把 strawberry 切成三块：st、raw、berry。",
+      "caption": "有篇论文举例，GPT-4o 的分词器把 strawberry 切成 3 块：st、raw、berry。",
+      "beats": {
+        "paper": "有篇论文",
+        "pieces": "切成三块"
+      }
+    },
+    {
+      "id": "count_r",
+      "text": "数里面有几个字母 r，模型常会出错。原因还没有定论，切法是被怀疑的一个。",
+      "beats": {
+        "howMany": "几个字母 r",
+        "wrong": "常会出错",
+        "open": "还没有定论"
+      }
+    },
+    {
+      "id": "math",
+      "text": "算术也受影响。研究者发现，GPT-3.5 和 GPT-4 从左往右切长数字，每组三位。",
+      "caption": "算术也受影响。研究者发现，GPT-3.5 和 GPT-4 从左往右切长数字，每组 3 位。",
+      "beats": {
+        "arith": "算术也受影响",
+        "left": "从左往右"
+      }
+    },
+    {
+      "id": "comma",
+      "text": "在数字里加逗号，让分组改成从右往左。在他们的加法题上，正确率明显提高。",
+      "beats": {
+        "addComma": "加逗号",
+        "right": "从右往左",
+        "up": "明显提高"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "lab1",
+      "text": "往下先当一回分词器。你挑一对符号合并，和 BPE 比谁剩下的 token 少。交卷前看不到答案。",
+      "beats": {
+        "play": "当一回分词器",
+        "pick": "挑一对",
+        "compare": "比谁剩下",
+        "hidden": "看不到答案"
+      }
+    },
+    {
+      "id": "lab2",
+      "text": "再打几个字，看它被切成什么。换一换语料，拖一拖合并次数，盯住 token 数。",
+      "beats": {
+        "type": "打几个字",
+        "corpus": "换一换语料",
+        "slider": "合并次数",
+        "watch": "盯住 token 数"
+      }
+    },
+    {
+      "id": "guess",
+      "text": "动手前，先押一个结果。",
+      "beats": {
+        "bet": "先押一个结果"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "hook",
+      "offset": -0.5,
+      "kind": "thump",
+      "send": 0.3
+    },
+    {
+      "at": "word",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    },
+    {
+      "at": "joined",
+      "kind": "glass",
+      "f": 880,
+      "send": 0.5
+    },
+    {
+      "at": "unseen",
+      "kind": "knock",
+      "f": 160
+    },
+    {
+      "at": "vocab",
+      "kind": "glass",
+      "f": 740,
+      "send": 0.5
+    },
+    {
+      "at": "ho",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "twice",
+      "kind": "glass",
+      "f": 880,
+      "send": 0.5
+    },
+    {
+      "at": "byte",
+      "offset": 0.2,
+      "kind": "air",
+      "dur": 0.8,
+      "f0": 300,
+      "f1": 2000,
+      "send": 0.5
+    },
+    {
+      "at": "one",
+      "kind": "glass",
+      "f": 880,
+      "send": 0.5
+    },
+    {
+      "at": "cost",
+      "kind": "knock",
+      "f": 150
+    },
+    {
+      "at": "wrong",
+      "kind": "knock",
+      "f": 170
+    },
+    {
+      "at": "up",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    },
+    {
+      "at": "play",
+      "kind": "glass",
+      "f": 740,
+      "send": 0.5
+    }
+  ]
+}

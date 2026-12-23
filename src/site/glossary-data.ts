@@ -264,4 +264,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "sigmoid", en: "Sigmoid, logistic function", text: "一种激活函数：σ(z) = 1/(1 + e^−z)，把任何数压到 0 和 1 之间（取不到 0 和 1），加权求和是 0 时正好 0.5，处处有不为 0 的斜率。", lesson: "neurons/neuron" },
   { term: "ReLU", en: "Rectified linear unit", text: "一种激活函数，中文叫修正线性单元，公式是 max(0, z)。输入小于等于 0 时输出 0，正数原样通过。负半边的斜率是 0，正半边是 1，在 0 处有折点。", lesson: "neurons/neuron" },
   // ---- end neurons/neuron ----
+  // ---- 3.1 把文字变成数字（tokens）· tokenization ----
+  { term: "token", en: "Token", text: "模型处理文字的单位：分词器切出来的一段，每一段对应一个编号。可以是一个字、几个字、词的一部分，甚至一个字的几个字节。", lesson: "tokens/tokenization" },
+  { term: "分词器", en: "Tokenizer", text: "把文字切成 token、把 token 换回文字的程序。怎么切由词表和合并规则决定。", lesson: "tokens/tokenization" },
+  { term: "词表", en: "Vocabulary", text: "一个分词器所有能用的 token。每个 token 有一个编号。", lesson: "tokens/tokenization" },
+  { term: "BPE", en: "Byte pair encoding", text: "字节对编码：从很小的单位起步，反复把语料里最常挨在一起的一对合成一块，每合一次词表多一个。编码新文字时按同样的顺序合并。", lesson: "tokens/tokenization" },
+  { term: "字节", en: "Byte", text: "一个字节能表示 256 种值。按 UTF-8 编码，一个字符占 1 到 4 个字节，常用汉字占 3 个。", lesson: "tokens/tokenization" },
+  // ---- end tokens/tokenization ----
 ]
