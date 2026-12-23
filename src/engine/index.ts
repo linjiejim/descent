@@ -50,3 +50,6 @@ export { BpeTrainer, Bpe, BYTE_VOCAB, splitChunks, pairStats, pairKey, mergeChun
 export type { Symbols, PairStat, GreedyStep, Merge, TokenView } from "./bpe.ts"
 export { rotate2, ropeDot } from "./rope.ts"
 export type { Vec2 } from "./rope.ts"
+export * from "./rl-bandit.ts"
+export * from "./rl-grid.ts"
+export * from "./rl-pg.ts"

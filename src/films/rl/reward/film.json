@@ -1,0 +1,51 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.8,
+  "chapters": [
+    { "at": "hook", "title": "没有标准答案", "why": "很多事只能打分，写不出正确做法" },
+    { "at": "loop", "title": "奖励从环境来", "why": "做一步，拿回一个数，再决定下一步" },
+    { "at": "policy", "title": "策略和价值", "why": "一个说怎么做，一个说长远有多好" },
+    { "at": "dilemma", "title": "探索还是利用", "why": "只认战绩好的那个，可能一直错过更好的" },
+    { "at": "do", "title": "接下来动手做什么", "why": "先自己拉 30 次，再看很多局的平均" }
+  ],
+  "lines": [
+    { "id": "hook", "text": "前面训练模型，每一步都有正确答案，比如下一个字到底是什么。", "beats": { "answer": "正确答案", "next": "下一个字" } },
+    { "id": "nokey", "text": "可很多事没有这样的答案。走哪一步棋，先试哪家饭馆，你只能试了再看结果好不好。", "beats": { "chess": "走哪一步棋", "shop": "哪家饭馆", "tryIt": "试了再看" } },
+    { "id": "rlname", "text": "靠试错和打分来学，这叫强化学习。", "beats": { "rl": "强化学习" }, "gapAfter": 0.8 },
+
+    { "id": "loop", "text": "做决定的一方叫智能体，它面对的一切叫环境。", "beats": { "agent": "智能体", "env": "环境" } },
+    { "id": "reward", "text": "智能体做一个动作，环境回给它一个数，这个数叫奖励。", "beats": { "act": "动作", "num": "一个数", "rw": "奖励" } },
+    { "id": "goal", "text": "目标只有一个：长期下来，拿到的奖励加起来尽量多。", "beats": { "total": "加起来尽量多" } },
+    { "id": "notsaid", "text": "没人告诉它该做哪个动作，只告诉它做完值多少分。", "beats": { "which": "哪个动作", "score": "值多少分" }, "gapAfter": 0.9 },
+
+    { "id": "policy", "text": "看到什么情况，就做什么动作，这套对应关系叫策略。", "beats": { "see": "什么情况", "do1": "什么动作", "pol": "策略" } },
+    { "id": "value", "text": "价值说的是另一件事：从这里出发，往后总共能指望拿多少奖励。", "beats": { "val": "价值", "future": "往后总共" } },
+    { "id": "differ", "text": "奖励管眼前，价值管长远。眼前拿得少的一步，可能通向后面的大奖。", "beats": { "now": "管眼前", "long": "管长远", "big": "后面的大奖" }, "gapAfter": 0.9 },
+
+    { "id": "dilemma", "text": "看个最简单的例子：几台抽奖机，每台中奖的机会不同，事先不告诉你。", "beats": { "machines": "几台抽奖机", "hidden": "事先不告诉" } },
+    { "id": "estimate", "text": "你能做的，是记下每台的平均得分，当作它价值的估计。", "beats": { "avg": "平均得分", "est": "价值的估计" } },
+    { "id": "exploit", "text": "一直拉目前平均最高的那台，叫利用。可只试了几次，运气会骗人。", "beats": { "use": "利用", "luck": "运气会骗人" } },
+    { "id": "explore", "text": "所以有时候得试试别的，这叫探索。多探索要付代价，不探索可能错过好机器。", "beats": { "tryOther": "试试别的", "exploreW": "探索", "cost": "付代价", "miss": "错过" } },
+    { "id": "eps", "text": "一个简单办法叫ε贪心：大多数时候拉最好的，小概率随便拉一台。", "caption": "一个简单办法叫 ε-贪心：大多数时候拉最好的，小概率随便拉一台。", "beats": { "epsW": "贪心", "mostly": "大多数时候", "rare": "小概率" } },
+    { "id": "ucbline", "text": "还有一个办法：给拉得少的机器加一点分，让它有机会被选中。", "beats": { "bonus": "加一点分", "chance": "被选中" }, "gapAfter": 0.9 },
+
+    { "id": "do", "text": "下面换你拉三十次，再让这两个办法在同样的机器、同样的运气上各拉三十次。", "caption": "下面换你拉 30 次，再让这两个办法在同样的机器、同样的运气上各拉 30 次。", "beats": { "you": "换你拉", "same": "同样的运气" } },
+    { "id": "watch", "text": "盯住两样：你把多少次花在最好的那台上，以及很多局平均以后，谁的总分高。", "beats": { "where": "最好的那台", "many": "很多局平均" } }
+  ],
+  "sfx": [
+    { "at": "hook", "offset": -0.5, "kind": "thump", "send": 0.3 },
+    { "at": "tryIt", "kind": "knock", "f": 180 },
+    { "at": "rl", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "env", "kind": "air", "dur": 0.8, "f0": 300, "f1": 2000, "send": 0.5 },
+    { "at": "rw", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "pol", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "val", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "machines", "kind": "knock", "f": 180 },
+    { "at": "use", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "exploreW", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "same", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "send": 0.6 }
+  ]
+}

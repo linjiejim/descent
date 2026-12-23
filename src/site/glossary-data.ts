@@ -343,4 +343,20 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "分组查询注意力", en: "Grouped-query attention, GQA", text: "把查询头分组，每组共用一套键和值。缓存按组数缩小。", lesson: "transformer/efficient-attention" },
   { term: "滑动窗口注意力", en: "Sliding window attention", text: "每个位置只读最近的若干个位置。更远的信息要靠叠层一段段传过来。", lesson: "transformer/efficient-attention" },
   // ---- end transformer/efficient-attention ----
+  // ---- 4.3 强化学习（rl）· reward ----
+  { term: "强化学习", en: "Reinforcement learning", text: "靠试错来学：做动作、拿分数，让长期累计的分数尽量高。没有人告诉它每一步该做什么。", lesson: "rl/reward" },
+  { term: "智能体", en: "Agent", text: "强化学习里做决定的一方。它看到情况、选动作。", lesson: "rl/reward" },
+  { term: "环境", en: "Environment", text: "智能体面对的一切。它接收动作，给出下一个情况和奖励。", lesson: "rl/reward" },
+  { term: "奖励", en: "Reward", text: "环境在每一步给的一个数。它只评价刚做的动作，不说该做哪个。", lesson: "rl/reward" },
+  { term: "策略", en: "Policy", text: "从看到的情况到动作的对应，可以是固定的，也可以带随机。", lesson: "rl/reward" },
+  { term: "价值", en: "Value", text: "从某个情况出发，往后总共能指望拿到的奖励。", lesson: "rl/reward" },
+  { term: "探索与利用", en: "Exploration and exploitation", text: "利用是选目前看来最好的动作，探索是试别的，以便看清它们到底多好。", lesson: "rl/reward" },
+  { term: "ε-贪心", en: "ε-greedy", text: "大多数时候选目前最好的动作，以小概率 ε 随机选一个。", lesson: "rl/reward" },
+  { term: "UCB", en: "Upper confidence bound", text: "给每个动作的平均分加一项加分，试得越少加分越大，挑加分后最高的。", lesson: "rl/reward" },
+  // ---- end rl/reward ----
+  // ---- 4.3 强化学习（rl）· q-learning ----
+  { term: "Q 值", en: "Action value", text: "在某个状态下做某个动作、之后都走好，能指望的总奖励（未来的打过折）。", lesson: "rl/q-learning" },
+  { term: "Q 学习", en: "Q-learning", text: "给每个状态和动作记一个 Q 值，每走一步把它朝「奖励 + 折扣 × 下一状态最高的 Q 值」挪一段。", lesson: "rl/q-learning" },
+  { term: "折扣", en: "Discount factor", text: "一个不大于 1 的数 γ。越晚拿到的奖励，乘它的次数越多，现在看来越小。", lesson: "rl/q-learning" },
+  // ---- end rl/q-learning ----
 ]
