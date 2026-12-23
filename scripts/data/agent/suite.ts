@@ -54,6 +54,8 @@ export interface Suite {
   variants: Variant[]
   cases: Case[]
   trials?: number
+  /** Which chapter's folders the files go to (public/data/<chapter>, src/widgets/<chapter>); "agent" if not set. */
+  chapter?: string
   /** Output cap per call; 1024 if not set. */
   maxTokens?: number
   flow(ctx: Ctx, variant: Variant, c: Case): Promise<string>
@@ -152,10 +154,11 @@ export async function recordSuite(suite: Suite): Promise<void> {
       trials,
     }
     const full = { about: "每一个请求体和响应体原样保存（请求头不保存）。", recordedAt, settings, runs: raw }
-    mkdirSync(OUT, { recursive: true })
+    const rawDir = path.join(OUT, "..", suite.chapter ?? "agent")
+    mkdirSync(rawDir, { recursive: true })
     for (const [file, value] of [
-      [path.join(OUT, `${suite.id}.raw.json`), full],
-      [path.join(SRC, `${suite.id}-runs.json`), summary],
+      [path.join(rawDir, `${suite.id}.raw.json`), full],
+      [path.join(SRC, "..", suite.chapter ?? "agent", `${suite.id}-runs.json`), summary],
     ] as const) {
       const out = `${JSON.stringify(value, null, 1)}\n`
       assertNoSecret(out, key)

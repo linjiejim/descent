@@ -527,4 +527,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "向量检索", en: "Vector search", text: "把问题和资料都换成向量，取方向最近的几段。好坏主要看向量模型。", lesson: "retrieval/vector-search" },
   { term: "近似最近邻", en: "Approximate nearest neighbor (ANN)", text: "只比一部分向量的查找办法：快很多，代价是可能漏掉真正最近的那个。", lesson: "retrieval/vector-search" },
   // ---- end retrieval/vector-search ----
+  // ---- 7.2 检索（retrieval）· rag ----
+  { term: "检索增强生成", en: "Retrieval-augmented generation (RAG)", text: "回答前先从资料里查出相关段落，放进这次的输入，再让模型生成。参数不改。", lesson: "retrieval/rag" },
+  { term: "切块", en: "Chunking", text: "把长资料切成小段，作为检索的单位。太小拆散条件，太大夹带无关内容。", lesson: "retrieval/rag" },
+  { term: "重排", en: "Reranking", text: "对召回出来的少量候选用更细的办法重新排序，只留最前面几段。", lesson: "retrieval/rag" },
+  // ---- end retrieval/rag ----
 ]

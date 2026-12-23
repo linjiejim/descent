@@ -1,0 +1,873 @@
+{
+ "about": "rag 的汇总：每一次试验的回答、工具调用、token 数（接口报的）和程序判分。原文在 rag.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 56,
+ "variants": [
+  {
+   "id": "small",
+   "label": "小块",
+   "description": "每块最多 30 字：召回、重排、生成"
+  },
+  {
+   "id": "medium",
+   "label": "中块",
+   "description": "每块最多 90 字：召回、重排、生成"
+  },
+  {
+   "id": "large",
+   "label": "大块",
+   "description": "每块最多 240 字：召回、重排、生成"
+  },
+  {
+   "id": "none",
+   "label": "不给资料",
+   "description": "直接问模型"
+  }
+ ],
+ "cases": [
+  {
+   "id": "drill",
+   "task": "借一把电钻要交多少押金，能借几天？"
+  },
+  {
+   "id": "generator",
+   "task": "发电机能借几天？到期想续借行不行？"
+  },
+  {
+   "id": "late",
+   "task": "我借的电钻晚还了 2 天，要交多少逾期费？"
+  },
+  {
+   "id": "monday",
+   "task": "我的工具周一到期，我周二去还，算逾期吗？"
+  },
+  {
+   "id": "course",
+   "task": "我第一次借打磨机，借之前要先做什么？什么时候开？"
+  },
+  {
+   "id": "senior",
+   "task": "我 70 岁，办会员要交年费吗？借梯子要交押金吗？"
+  },
+  {
+   "id": "count",
+   "task": "我想同时借一个电钻、一个电锯和一台发电机，行吗？"
+  },
+  {
+   "id": "bit",
+   "task": "电钻的钻头要自己带吗？不带的话怎么办？"
+  }
+ ],
+ "trials": [
+  {
+   "variant": "small",
+   "case": "drill",
+   "trial": 0,
+   "answer": "电钻属于 B 类电动工具，每件押金 200 元，借期 3 天。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 390,
+   "outputTokens": 30,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "3,7,1",
+     "calls": [],
+     "input": 259,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "电钻属于 B 类电动工具，每件押金 200 元，借期 3 天。",
+     "calls": [],
+     "input": 131,
+     "output": 25
+    }
+   ]
+  },
+  {
+   "variant": "small",
+   "case": "generator",
+   "trial": 0,
+   "answer": "发电机属于 C 类大件设备，借期 2 天；到期前一天可以续借一次，续借期与原借期相同，也是 2 天。",
+   "ok": false,
+   "note": "只对了一部分",
+   "modelCalls": 2,
+   "inputTokens": 354,
+   "outputTokens": 42,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "3,5,1",
+     "calls": [],
+     "input": 231,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "发电机属于 C 类大件设备，借期 2 天；到期前一天可以续借一次，续借期与原借期相同，也是 2 天。",
+     "calls": [],
+     "input": 123,
+     "output": 37
+    }
+   ]
+  },
+  {
+   "variant": "small",
+   "case": "late",
+   "trial": 0,
+   "answer": "电钻属于 B 类，逾期费每件每天 10 元，晚还 2 天需交 20 元。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 422,
+   "outputTokens": 35,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "4,1,2",
+     "calls": [],
+     "input": 274,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "电钻属于 B 类，逾期费每件每天 10 元，晚还 2 天需交 20 元。",
+     "calls": [],
+     "input": 148,
+     "output": 30
+    }
+   ]
+  },
+  {
+   "variant": "small",
+   "case": "monday",
+   "trial": 0,
+   "answer": "不算逾期。周一闭馆，到期日遇到闭馆日顺延到下一个开放日，周二去还即可。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 385,
+   "outputTokens": 30,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "7,1,2",
+     "calls": [],
+     "input": 259,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "不算逾期。周一闭馆，到期日遇到闭馆日顺延到下一个开放日，周二去还即可。",
+     "calls": [],
+     "input": 126,
+     "output": 25
+    }
+   ]
+  },
+  {
+   "variant": "small",
+   "case": "course",
+   "trial": 0,
+   "answer": "首次借用 B 类工具（打磨机属于 B 类电动工具）前，须先参加 30 分钟的安全课。开放时间是周二至周五 14:00 到 20:00，周六和周日 9:00 到 17:00。",
+   "ok": false,
+   "note": "只对了一部分",
+   "modelCalls": 2,
+   "inputTokens": 367,
+   "outputTokens": 63,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "3,2,8",
+     "calls": [],
+     "input": 240,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "首次借用 B 类工具（打磨机属于 B 类电动工具）前，须先参加 30 分钟的安全课。开放时间是周二至周五 14:00 到 20:00，周六和周日 9:00 到 17:00。",
+     "calls": [],
+     "input": 127,
+     "output": 58
+    }
+   ]
+  },
+  {
+   "variant": "small",
+   "case": "senior",
+   "trial": 0,
+   "answer": "70 岁居民免年费，不用交。资料里没有提到借梯子是否需要交押金。",
+   "ok": false,
+   "note": "只对了一部分",
+   "modelCalls": 2,
+   "inputTokens": 353,
+   "outputTokens": 28,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "1,7,5",
+     "calls": [],
+     "input": 237,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "70 岁居民免年费，不用交。资料里没有提到借梯子是否需要交押金。",
+     "calls": [],
+     "input": 116,
+     "output": 23
+    }
+   ]
+  },
+  {
+   "variant": "small",
+   "case": "count",
+   "trial": 0,
+   "answer": "不行。电钻和电锯都属于 B 类，发电机属于 C 类，B 类和 C 类合计 3 件，超过了“B 类和 C 类合计不超过 2 件”的限制。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 360,
+   "outputTokens": 52,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "4,1,2",
+     "calls": [],
+     "input": 244,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "不行。电钻和电锯都属于 B 类，发电机属于 C 类，B 类和 C 类合计 3 件，超过了“B 类和 C 类合计不超过 2 件”的限制。",
+     "calls": [],
+     "input": 116,
+     "output": 47
+    }
+   ]
+  },
+  {
+   "variant": "small",
+   "case": "bit",
+   "trial": 0,
+   "answer": "要自己带，钻头属于耗材；不带的话可以在前台按成本价购买。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 350,
+   "outputTokens": 24,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "1,3,2",
+     "calls": [],
+     "input": 226,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "要自己带，钻头属于耗材；不带的话可以在前台按成本价购买。",
+     "calls": [],
+     "input": 124,
+     "output": 19
+    }
+   ]
+  },
+  {
+   "variant": "medium",
+   "case": "drill",
+   "trial": 0,
+   "answer": "电钻属于 B 类电动工具，每件押金 200 元，借期 3 天。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 792,
+   "outputTokens": 30,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "2,3,8",
+     "calls": [],
+     "input": 552,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "电钻属于 B 类电动工具，每件押金 200 元，借期 3 天。",
+     "calls": [],
+     "input": 240,
+     "output": 25
+    }
+   ]
+  },
+  {
+   "variant": "medium",
+   "case": "generator",
+   "trial": 0,
+   "answer": "发电机属于 C 类，借期 2 天；C 类不能续借，所以到期不能续借。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 786,
+   "outputTokens": 31,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "2,5,1",
+     "calls": [],
+     "input": 544,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "发电机属于 C 类，借期 2 天；C 类不能续借，所以到期不能续借。",
+     "calls": [],
+     "input": 242,
+     "output": 26
+    }
+   ]
+  },
+  {
+   "variant": "medium",
+   "case": "late",
+   "trial": 0,
+   "answer": "电钻属于 B 类电动工具，逾期费每件每天 10 元，晚还 2 天需交 20 元逾期费。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 825,
+   "outputTokens": 39,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "5,1,2",
+     "calls": [],
+     "input": 567,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "电钻属于 B 类电动工具，逾期费每件每天 10 元，晚还 2 天需交 20 元逾期费。",
+     "calls": [],
+     "input": 258,
+     "output": 34
+    }
+   ]
+  },
+  {
+   "variant": "medium",
+   "case": "monday",
+   "trial": 0,
+   "answer": "不算逾期。到期日遇到闭馆日（周一闭馆）顺延到下一个开放日，周二归还即可。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 774,
+   "outputTokens": 30,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "2,1,4",
+     "calls": [],
+     "input": 546,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "不算逾期。到期日遇到闭馆日（周一闭馆）顺延到下一个开放日，周二归还即可。",
+     "calls": [],
+     "input": 228,
+     "output": 25
+    }
+   ]
+  },
+  {
+   "variant": "medium",
+   "case": "course",
+   "trial": 0,
+   "answer": "打磨机属于 B 类工具，首次借用前须参加 30 分钟的安全课；安全课每周六上午 10 点开课。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 790,
+   "outputTokens": 37,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "2,1,8",
+     "calls": [],
+     "input": 551,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "打磨机属于 B 类工具，首次借用前须参加 30 分钟的安全课；安全课每周六上午 10 点开课。",
+     "calls": [],
+     "input": 239,
+     "output": 32
+    }
+   ]
+  },
+  {
+   "variant": "medium",
+   "case": "senior",
+   "trial": 0,
+   "answer": "您 70 岁，属于 65 岁及以上居民，免年费；梯子属于 A 类手动工具，免押金。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 828,
+   "outputTokens": 36,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "1,2,4",
+     "calls": [],
+     "input": 572,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "您 70 岁，属于 65 岁及以上居民，免年费；梯子属于 A 类手动工具，免押金。",
+     "calls": [],
+     "input": 256,
+     "output": 31
+    }
+   ]
+  },
+  {
+   "variant": "medium",
+   "case": "count",
+   "trial": 0,
+   "answer": "不行。电钻和电锯属于 B 类，发电机属于 C 类，B 类和 C 类合计 3 件，超过了“B 类和 C 类合计不超过 2 件”的限制。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 802,
+   "outputTokens": 52,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "2,1,8",
+     "calls": [],
+     "input": 555,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "不行。电钻和电锯属于 B 类，发电机属于 C 类，B 类和 C 类合计 3 件，超过了“B 类和 C 类合计不超过 2 件”的限制。",
+     "calls": [],
+     "input": 247,
+     "output": 47
+    }
+   ]
+  },
+  {
+   "variant": "medium",
+   "case": "bit",
+   "trial": 0,
+   "answer": "要自己带，钻头属于耗材；不带的话可以在前台按成本价购买。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 790,
+   "outputTokens": 24,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "2,3,5",
+     "calls": [],
+     "input": 548,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "要自己带，钻头属于耗材；不带的话可以在前台按成本价购买。",
+     "calls": [],
+     "input": 242,
+     "output": 19
+    }
+   ]
+  },
+  {
+   "variant": "large",
+   "case": "drill",
+   "trial": 0,
+   "answer": "电钻属于B类电动工具，每件押金200元，借期3天。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 1135,
+   "outputTokens": 25,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "2,1,3",
+     "calls": [],
+     "input": 600,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "电钻属于B类电动工具，每件押金200元，借期3天。",
+     "calls": [],
+     "input": 535,
+     "output": 20
+    }
+   ]
+  },
+  {
+   "variant": "large",
+   "case": "generator",
+   "trial": 0,
+   "answer": "发电机属于 C 类，借期 2 天；C 类不能续借，所以到期不能续借。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 1131,
+   "outputTokens": 31,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "2,1,4",
+     "calls": [],
+     "input": 598,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "发电机属于 C 类，借期 2 天；C 类不能续借，所以到期不能续借。",
+     "calls": [],
+     "input": 533,
+     "output": 26
+    }
+   ]
+  },
+  {
+   "variant": "large",
+   "case": "late",
+   "trial": 0,
+   "answer": "电钻属于 B 类，逾期费按每件每天 10 元计算，晚还 2 天需交 20 元。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 1143,
+   "outputTokens": 37,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "1,3,2",
+     "calls": [],
+     "input": 604,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "电钻属于 B 类，逾期费按每件每天 10 元计算，晚还 2 天需交 20 元。",
+     "calls": [],
+     "input": 539,
+     "output": 32
+    }
+   ]
+  },
+  {
+   "variant": "large",
+   "case": "monday",
+   "trial": 0,
+   "answer": "不算逾期。借用站每周一闭馆，到期日遇到闭馆日顺延到下一个开放日，周二归还属于顺延范围内。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 1135,
+   "outputTokens": 35,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "1,2,3",
+     "calls": [],
+     "input": 600,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "不算逾期。借用站每周一闭馆，到期日遇到闭馆日顺延到下一个开放日，周二归还属于顺延范围内。",
+     "calls": [],
+     "input": 535,
+     "output": 30
+    }
+   ]
+  },
+  {
+   "variant": "large",
+   "case": "course",
+   "trial": 0,
+   "answer": "打磨机属于 B 类工具，首次借用前须参加 30 分钟的安全课；安全课每周六上午 10 点开课。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 1133,
+   "outputTokens": 37,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "1,3,2",
+     "calls": [],
+     "input": 599,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "打磨机属于 B 类工具，首次借用前须参加 30 分钟的安全课；安全课每周六上午 10 点开课。",
+     "calls": [],
+     "input": 534,
+     "output": 32
+    }
+   ]
+  },
+  {
+   "variant": "large",
+   "case": "senior",
+   "trial": 0,
+   "answer": "您 70 岁，属于 65 岁及以上居民，免年费。梯子属于 A 类手动工具，免押金。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 1052,
+   "outputTokens": 36,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "1,3,4",
+     "calls": [],
+     "input": 609,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "您 70 岁，属于 65 岁及以上居民，免年费。梯子属于 A 类手动工具，免押金。",
+     "calls": [],
+     "input": 443,
+     "output": 31
+    }
+   ]
+  },
+  {
+   "variant": "large",
+   "case": "count",
+   "trial": 0,
+   "answer": "不行。电钻、电锯属于 B 类，发电机属于 C 类，B 类和 C 类合计 3 件，超过每人同时最多借 4 件中“B 类和 C 类合计不超过 2 件”的限制。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 1141,
+   "outputTokens": 61,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "1,2,3",
+     "calls": [],
+     "input": 603,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "不行。电钻、电锯属于 B 类，发电机属于 C 类，B 类和 C 类合计 3 件，超过每人同时最多借 4 件中“B 类和 C 类合计不超过 2 件”的限制。",
+     "calls": [],
+     "input": 538,
+     "output": 56
+    }
+   ]
+  },
+  {
+   "variant": "large",
+   "case": "bit",
+   "trial": 0,
+   "answer": "要自己带，钻头属于耗材；不带的话可以在前台按成本价购买。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 2,
+   "inputTokens": 1135,
+   "outputTokens": 24,
+   "steps": [
+    {
+     "stage": "重排",
+     "text": "1,3,4",
+     "calls": [],
+     "input": 600,
+     "output": 5
+    },
+    {
+     "stage": "生成",
+     "text": "要自己带，钻头属于耗材；不带的话可以在前台按成本价购买。",
+     "calls": [],
+     "input": 535,
+     "output": 19
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "drill",
+   "trial": 0,
+   "answer": "电钻押金是50元，最长可借3天，逾期每天加收5元。",
+   "ok": false,
+   "note": "只对了一部分",
+   "modelCalls": 1,
+   "inputTokens": 34,
+   "outputTokens": 21,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "电钻押金是50元，最长可借3天，逾期每天加收5元。",
+     "calls": [],
+     "input": 34,
+     "output": 21
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "generator",
+   "trial": 0,
+   "answer": "发电机一般可借3天，到期前可申请续借一次（通常再延3天），具体以借用站登记和库存情况为准。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 32,
+   "outputTokens": 31,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "发电机一般可借3天，到期前可申请续借一次（通常再延3天），具体以借用站登记和库存情况为准。",
+     "calls": [],
+     "input": 32,
+     "output": 31
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "late",
+   "trial": 0,
+   "answer": "逾期费按每天 5 元计算，晚还 2 天需交 10 元；具体以借用登记时的约定为准，可到借用站核实。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 38,
+   "outputTokens": 37,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "逾期费按每天 5 元计算，晚还 2 天需交 10 元；具体以借用登记时的约定为准，可到借用站核实。",
+     "calls": [],
+     "input": 38,
+     "output": 37
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "monday",
+   "trial": 0,
+   "answer": "算逾期。周一到期意味着最晚周一当天归还，周二归还已超过期限，可能会产生逾期费用或影响后续借用资格，建议尽快联系借用站确认具体处理方式。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 34,
+   "outputTokens": 38,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "算逾期。周一到期意味着最晚周一当天归还，周二归还已超过期限，可能会产生逾期费用或影响后续借用资格，建议尽快联系借用站确认具体处理方式。",
+     "calls": [],
+     "input": 34,
+     "output": 38
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "course",
+   "trial": 0,
+   "answer": "借之前先到工具借用站登记并确认打磨机的借用规则和押金，同时检查机器外观是否完好；开放时间一般是社区工具站的工作时间（如上午9点到下午5点），具体以站内公告为准。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 33,
+   "outputTokens": 49,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "借之前先到工具借用站登记并确认打磨机的借用规则和押金，同时检查机器外观是否完好；开放时间一般是社区工具站的工作时间（如上午9点到下午5点），具体以站内公告为准。",
+     "calls": [],
+     "input": 33,
+     "output": 49
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "senior",
+   "trial": 0,
+   "answer": "70岁办会员免年费；借梯子需要交押金，归还后全额退还。",
+   "ok": false,
+   "note": "只对了一部分",
+   "modelCalls": 1,
+   "inputTokens": 43,
+   "outputTokens": 21,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "70岁办会员免年费；借梯子需要交押金，归还后全额退还。",
+     "calls": [],
+     "input": 43,
+     "output": 21
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "count",
+   "trial": 0,
+   "answer": "可以，但要看当天库存——电钻、电锯和发电机都属于可借工具，建议你提前在借用站登记预约，确认三样同时有货再过来取。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 37,
+   "outputTokens": 38,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "可以，但要看当天库存——电钻、电锯和发电机都属于可借工具，建议你提前在借用站登记预约，确认三样同时有货再过来取。",
+     "calls": [],
+     "input": 37,
+     "output": 38
+    }
+   ]
+  },
+  {
+   "variant": "none",
+   "case": "bit",
+   "trial": 0,
+   "answer": "不用自己带，借用站的电钻都配有常用钻头；如果缺合适规格，可以到站内登记借用或请工作人员帮忙协调。",
+   "ok": false,
+   "note": "只对了一部分",
+   "modelCalls": 1,
+   "inputTokens": 34,
+   "outputTokens": 31,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "不用自己带，借用站的电钻都配有常用钻头；如果缺合适规格，可以到站内登记借用或请工作人员帮忙协调。",
+     "calls": [],
+     "input": 34,
+     "output": 31
+    }
+   ]
+  }
+ ]
+}
