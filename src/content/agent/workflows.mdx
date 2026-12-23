@@ -30,7 +30,7 @@ import { WorkflowsLab } from "@/widgets/agent/WorkflowsLab"
 
 提示链：把任务拆成固定的几步，上一步的输出喂给下一步。路由：先分类，再走专门的那条。并行：同时发几个调用，做不同的子任务（分段），或做同一件事取多数（投票）；这里用的是分段。评估者-优化者：一个生成、一个评，按意见改。Agent：模型自己决定流程和用什么工具。
 
-名字和这个分法出自 Anthropic 2024 年 12 月的工程文章《Building effective agents》。文章还列了「编排者-工人」，留到多 Agent 一课。
+名字和这个分法出自 Anthropic 2024 年 12 月的工程文章《Building effective agents》。文章还讲了一种做法，编排者把任务拆开，分给几个子代理，再汇总结果。后面的《多 Agent》会讲。
 
 </Deeper>
 

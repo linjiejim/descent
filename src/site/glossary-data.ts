@@ -56,7 +56,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.3 Agent 的解剖（agent）· loop ----
   { term: "工具", en: "Tool", text: "程序交给模型使用的一项操作，比如查订单、做算术。模型提出调用请求，执行的是程序。", lesson: "agent/loop" },
   { term: "工具定义", en: "Tool definition", text: "随请求发给模型的一段说明：工具的名字、用途、参数格式。它和其他内容一样占输入 token。", lesson: "agent/loop" },
-  { term: "工具调用", en: "Tool call, function calling", text: "模型按约定格式提出的请求，写明要调用哪个工具、参数是什么。由程序执行，结果作为新消息放回对话。", lesson: "agent/loop" },
+  { term: "工具调用", en: "Tool call, function calling", text: "模型按约定格式提出的请求，写明要调用哪个工具、参数是什么。程序决定是否执行。执行后，程序把结果作为新消息放回对话。", lesson: "agent/loop" },
   { term: "Agent", en: "Agent", text: "把模型放进循环的程序：调模型、执行模型要的工具、把结果放回、再调模型，直到模型不再要工具或程序叫停。", lesson: "agent/loop" },
   { term: "Agent 循环", en: "Agent loop", text: "Agent 的骨架：调用模型，按它输出的工具调用执行工具，把结果放回对话，再调用模型，如此反复。", lesson: "agent/loop" },
   { term: "停止条件", en: "Stopping condition", text: "Agent 循环什么时候结束：模型不再要工具（通常是给出了回答，也可能是输出被截断等其他原因），或者程序自己设的上限（比如最多调用几次）到了。", lesson: "agent/loop" },
@@ -547,7 +547,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 6.2 评测（evals）· judging ----
   { term: "成对比较", en: "Pairwise comparison", text: "给评审两个回答，只问哪个更好。比给单个回答打分容易，许多次胜负可以拟合成排名。", lesson: "evals/judging" },
   { term: "模型当裁判", en: "LLM-as-a-judge", text: "让一个大模型评判回答的好坏。便宜，但可能偏向位置、长度或自己生成的回答。", lesson: "evals/judging" },
-  { term: "位置偏差", en: "Position bias", text: "评审偏向排在某个位置的回答。交换顺序再评一次能查出来。", lesson: "evals/judging" },
+  { term: "位置偏差", en: "Position bias", text: "评审倾向于选排在某个位置的回答。交换顺序再评，能看出这次选择是否跟着位置走。要判断偏向是否稳定，还得多测几对。", lesson: "evals/judging" },
   // ---- end evals/judging ----
   // ---- 6.2 评测（evals）· your-evals ----
   { term: "评测集", en: "Eval set", text: "一组固定的例子和正确答案（或评分要求），改了提示或换了模型就重跑一遍。", lesson: "evals/your-evals" },

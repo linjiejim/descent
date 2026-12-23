@@ -19,7 +19,7 @@ function Reach({ t, b }: StageProps) {
   const o = during(t, b.act - 1, b.bname - 0.7)
   return (
     <>
-      <Heads t={t} until={b.bname} list={[[b.act, "能改文件，能花钱"], [b.err, "会看错认错，也可能被带偏", BAD], [b.far, "出错时，它够得着什么？"], [b.broad, "权越宽，出错波及越广", BAD], [b.talk, "只在提示里嘱咐：挡不住", BAD], [b.outside, "限制放在模型外面"], [b.gates, "三道：沙箱、审批、凭证"]]} />
+      <Heads t={t} until={b.bname} list={[[b.act, "模型提出调用，程序执行"], [b.err, "会看错认错，也可能被带偏", BAD], [b.far, "出错时，它够得着什么？"], [b.broad, "权越宽，出错波及越广", BAD], [b.talk, "只在提示里嘱咐：挡不住", BAD], [b.outside, "限制放在模型外面"], [b.gates, "三道：沙箱、审批、凭证"]]} />
       <Box x={50} y={33} w={20} h={10} o={o} title="Agent" />
       {[["文件", 16, 24], ["钱", 84, 24], ["网络", 16, 44], ["邮件", 84, 44]].map(([n, x, y], i) => (
         <Box key={n} x={x as number} y={y as number} w={14} h={6} o={o * during(t, b.act + i * 0.15)} lines={[n as string]} dashed />

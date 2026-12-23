@@ -19,7 +19,7 @@ function Pile({ t, b }: StageProps) {
   const o = 1 - (t > b.zname - 0.8 ? Math.min(1, (t - b.zname + 0.8) / 0.4) : 0)
   return (
     <>
-      <Heads t={t} until={b.zname} list={[[b.grow, "每做一步，记录长一截"], [b.junk, "网页、菜单、报错，都堆着"], [b.again, "不替你存：每次重新发"], [b.cap, "一次能读的长度有上限", BAD], [b.find, "越多，越不容易准确找回", BAD], [b.pick, "下一步该带上什么？"], [b.eng, "上下文工程：挑什么、怎么放"]]} />
+      <Heads t={t} until={b.zname} list={[[b.grow, "每做一步，记录长一截"], [b.junk, "网页、菜单、报错，都堆着"], [b.again, "不替你存：每次重新发"], [b.cap, "一次能读的长度有上限", BAD], [b.find, "相似的材料可能干扰查找", BAD], [b.pick, "下一步该带上什么？"], [b.eng, "上下文工程：挑什么、怎么放"]]} />
       {[0, 1, 2, 3, 4, 5].map((n) => (
         <Box key={n} x={34} y={47 - n * 6} w={36} h={5} o={o * during(t, b.grow - 0.4 + n * 0.35)} lines={[`第 ${n + 1} 步的记录`]} />
       ))}

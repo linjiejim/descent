@@ -4,7 +4,7 @@ import { NoiseNum } from "@/widgets/evals/NoiseNum"
 
 <Recall
   from="math/statistics"
-  question="一个模型在随机抽的 100 道题上，正确率的标准误约 4.6 个百分点。题数改成 400 道，标准误大约多少？"
+  question="按同样的办法独立随机抽题，模型的真实正确率不变。考 100 道时，正确率的标准误约 4.6 个百分点。考 400 道呢？"
   options={["约 1.2 个百分点", "约 2.3 个百分点", "还是约 4.6 个百分点"]}
   answer={1}
   explain="题数在根号底下：题目变成 4 倍，标准误减半。"

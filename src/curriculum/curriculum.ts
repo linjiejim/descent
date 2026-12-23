@@ -323,7 +323,7 @@ export const STAGES: Stage[] = [
           { slug: "prompting", title: "提示怎么起作用", summary: "示例、格式要求和角色，哪样真的改变了模型的输出，怎么测出来。", level: "基础", minutes: 10, keywords: ["提示词", "prompt", "提示工程", "prompt engineering", "少样本", "few-shot"] },
           { slug: "prompt-caching", title: "提示缓存", summary: "缓存复用的是完全相同的前缀，哪些操作会让缓存失效，又该怎么排布提示。", level: "基础", minutes: 10, keywords: ["提示缓存", "prompt caching", "前缀", "prefix", "缓存命中", "cache hit"] },
           { slug: "context-engineering", title: "上下文工程", summary: "放什么、放在哪、放多少，决定了模型这一次能做得多好。", level: "进阶", minutes: 10, keywords: ["上下文工程", "context engineering", "信息排布", "上下文选择", "上下文预算", "long context"] },
-          { slug: "context-rot", title: "长上下文为什么会退化", summary: "窗口还没装满，掺进相似的无关内容，回答为什么就可能出错。", level: "进阶", minutes: 10, keywords: ["上下文腐烂", "context rot", "长上下文", "long context", "大海捞针", "needle in a haystack"] },
+          { slug: "context-rot", title: "长上下文为什么会退化", summary: "窗口还没装满，掺进相似的无关内容，回答为什么就可能出错。", level: "进阶", minutes: 10, keywords: ["长上下文退化", "上下文腐烂", "context rot", "长上下文", "long context", "大海捞针", "needle in a haystack"] },
         ],
       },
       {
@@ -334,7 +334,7 @@ export const STAGES: Stage[] = [
         lessons: [
           { slug: "vector-search", title: "向量检索", summary: "把文本变成向量，再按向量的距离找出意思最近的内容。", level: "基础", minutes: 10, keywords: ["向量检索", "vector search", "最近邻", "nearest neighbor", "ANN", "向量数据库"] },
           { slug: "rag", title: "先查再答", summary: "RAG 的四个步骤：切块、召回、重排、生成，每一步各做什么。", level: "基础", minutes: 10, keywords: ["RAG", "检索增强生成", "retrieval-augmented generation", "切块", "chunking", "重排序"] },
-          { slug: "agentic-search", title: "让模型自己去查", summary: "固定流水线一次查完，Agent 则用工具边查边改查询，两者差在哪里。", level: "进阶", minutes: 10, keywords: ["Agent 检索", "agentic search", "agentic RAG", "工具检索", "grep", "迭代检索"] },
+          { slug: "agentic-search", title: "让模型自己去查", summary: "固定流水线一次查完，Agent 则用工具边查边改查询，两者差在哪里。", level: "进阶", minutes: 10, keywords: ["即时检索", "Agent 检索", "agentic search", "agentic RAG", "工具检索", "grep", "迭代检索"] },
           { slug: "rag-failures", title: "RAG 怎么坏、怎么评", summary: "没查对和查对了没用上是两种错，评测要把它们分开看。", level: "进阶", minutes: 10, keywords: ["召回率", "recall", "精确率", "precision", "忠实度", "faithfulness"] },
           { slug: "rag-or-finetune", title: "微调、RAG 还是长上下文", summary: "按知识的变化频率、数据量和成本，选择适合的那条路。", level: "进阶", minutes: 10, keywords: ["微调", "fine-tuning", "RAG", "长上下文", "long context", "技术选型"] },
         ],
