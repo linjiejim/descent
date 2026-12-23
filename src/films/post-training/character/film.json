@@ -1,0 +1,298 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.5,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "风格从哪来",
+   "why": "同一个问题，不同的答法"
+  },
+  {
+   "at": "layer1",
+   "title": "训练定默认",
+   "why": "数据和写下来的规范"
+  },
+  {
+   "at": "layer2",
+   "title": "部署时的系统提示",
+   "why": "一段文字，不改参数"
+  },
+  {
+   "at": "refuse",
+   "title": "拒答的分寸",
+   "why": "太松太紧都有代价"
+  },
+  {
+   "at": "lab",
+   "title": "看记录",
+   "why": "先盲猜，再比两个场合"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "同一个问题，有的回答一句话，有的先列一堆注意事项。",
+   "beats": {
+    "sameq": "同一个问题",
+    "oneline": "一句话",
+    "caveats": "注意事项"
+   }
+  },
+  {
+   "id": "ask",
+   "text": "这种说话的风格和分寸，是从哪里来的？",
+   "beats": {
+    "where": "从哪里来"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "layer1",
+   "text": "第一层是训练：示范回答和偏好数据，定下默认的样子。",
+   "beats": {
+    "first": "第一层",
+    "demo": "示范回答",
+    "default": "默认的样子"
+   }
+  },
+  {
+   "id": "spec",
+   "text": "有的公司把想要的行为写成公开的文件。",
+   "beats": {
+    "doc": "公开的文件"
+   }
+  },
+  {
+   "id": "two",
+   "text": "比如 OpenAI 的模型规范，Anthropic 的章程。",
+   "beats": {
+    "oai": "模型规范",
+    "ant": "章程"
+   }
+  },
+  {
+   "id": "use",
+   "text": "它们说，会拿这些文件来指导训练。",
+   "beats": {
+    "guide": "指导训练"
+   }
+  },
+  {
+   "id": "cai",
+   "text": "有一种方法，让模型照着一组原则批改自己的回答，再拿去训练。",
+   "beats": {
+    "rules": "一组原则",
+    "revise": "批改自己"
+   }
+  },
+  {
+   "id": "aifb",
+   "text": "那篇论文里，连哪个回答更好，也让模型来判。",
+   "beats": {
+    "paper": "那篇论文",
+    "judge": "让模型来判"
+   }
+  },
+  {
+   "id": "notyet",
+   "text": "写下来的是目标，实际的模型不一定处处做到。",
+   "beats": {
+    "aim": "目标",
+    "gap": "不一定"
+   },
+   "gapAfter": 1.0
+  },
+  {
+   "id": "layer2",
+   "text": "第二层在部署时：系统提示。",
+   "beats": {
+    "second": "第二层",
+    "sys": "系统提示"
+   }
+  },
+  {
+   "id": "text",
+   "text": "它是拼在对话最前面的一段文字，不改任何参数。",
+   "beats": {
+    "front": "最前面",
+    "noweight": "不改任何参数"
+   }
+  },
+  {
+   "id": "vary",
+   "text": "同一个模型换一段系统提示，语气和能做的事就可以不一样。",
+   "beats": {
+    "swap": "换一段",
+    "differ": "不一样"
+   }
+  },
+  {
+   "id": "stack",
+   "text": "你在产品里看到的样子，往往是两层叠出来的。",
+   "beats": {
+    "product": "产品里",
+    "both": "两层叠"
+   }
+  },
+  {
+   "id": "order",
+   "text": "几方的要求冲突时，规范里还排了谁先谁后。",
+   "beats": {
+    "clash": "冲突时",
+    "rank": "谁先谁后"
+   },
+   "gapAfter": 1.0
+  },
+  {
+   "id": "dev",
+   "text": "比如开发者给的指令，一般排在用户的要求前面。",
+   "beats": {
+    "devs": "开发者",
+    "users": "用户的要求"
+   }
+  },
+  {
+   "id": "refuse",
+   "text": "拒答也是一种行为，同样来自训练和这些指示。",
+   "beats": {
+    "no": "拒答",
+    "source": "来自训练"
+   }
+  },
+  {
+   "id": "less",
+   "text": "拒得太少，可能帮人做坏事。",
+   "beats": {
+    "loose": "拒得太少"
+   }
+  },
+  {
+   "id": "more",
+   "text": "拒得太多，正当的问题也得不到回答。",
+   "beats": {
+    "tight": "拒得太多"
+   }
+  },
+  {
+   "id": "lecture",
+   "text": "没必要的提醒和说教堆得太多，也是问题。",
+   "beats": {
+    "extra": "提醒和说教"
+   }
+  },
+  {
+   "id": "edge",
+   "text": "所以难处在分寸：一个请求的意图，常常看不清。",
+   "beats": {
+    "line": "分寸",
+    "intent": "意图"
+   }
+  },
+  {
+   "id": "open",
+   "text": "分寸该由谁定、定在哪里，各家做法不同，还有争论。",
+   "beats": {
+    "who": "由谁定",
+    "debate": "还有争论"
+   },
+   "gapAfter": 1.0
+  },
+  {
+   "id": "lab",
+   "text": "往下先盲猜：一段回答，是照哪个系统提示写的。",
+   "beats": {
+    "blind": "盲猜",
+    "which": "哪个系统提示"
+   }
+  },
+  {
+   "id": "edge2",
+   "text": "再把几个温和的请求，放到两个不同的场合里问。",
+   "beats": {
+    "mild": "温和的请求",
+    "places": "两个不同的场合"
+   }
+  },
+  {
+   "id": "watch",
+   "text": "盯住哪些结果变了，哪些没变。",
+   "beats": {
+    "changed": "变了",
+    "stayed": "没变"
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "offset": -0.5,
+   "kind": "thump",
+   "send": 0.3
+  },
+  {
+   "at": "where",
+   "kind": "air",
+   "dur": 0.8,
+   "f0": 300,
+   "f1": 2000,
+   "send": 0.5
+  },
+  {
+   "at": "first",
+   "kind": "glass",
+   "f": 659,
+   "send": 0.5
+  },
+  {
+   "at": "doc",
+   "kind": "knock",
+   "f": 200
+  },
+  {
+   "at": "revise",
+   "kind": "glass",
+   "f": 784,
+   "send": 0.4
+  },
+  {
+   "at": "second",
+   "kind": "glass",
+   "f": 880,
+   "send": 0.5
+  },
+  {
+   "at": "noweight",
+   "kind": "knock",
+   "f": 170
+  },
+  {
+   "at": "swap",
+   "kind": "air",
+   "dur": 0.8,
+   "f0": 2000,
+   "f1": 300,
+   "send": 0.5
+  },
+  {
+   "at": "loose",
+   "kind": "knock",
+   "f": 150
+  },
+  {
+   "at": "tight",
+   "kind": "knock",
+   "f": 160
+  },
+  {
+   "at": "places",
+   "kind": "glass",
+   "f": 880,
+   "dur": 1.1,
+   "bright": 0.5,
+   "send": 0.6
+  }
+ ]
+}
