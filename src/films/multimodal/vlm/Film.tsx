@@ -97,7 +97,7 @@ function Pipe({ t, b }: StageProps) {
         每小块一个（画 4 个）
       </T>
       <T x={76} y={23} size={2.8} o={span(t, b.mis, b.pj - 0.2, 0.3, 0.3)}>
-        长度对不上
+        维度对不上
       </T>
       <Term x={80} y={23} word="投影层" gloss="乘一个矩阵" size={3.6} o={enter(t, b.pj, 0.3) * fade(t, b.cat - 0.2)} />
       {Array.from(ASK).map((c, i) => (

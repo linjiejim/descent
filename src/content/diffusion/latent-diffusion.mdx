@@ -36,7 +36,7 @@ import { LatentRoundTripLab } from "@/widgets/diffusion/LatentRoundTripLab"
 
 <Deeper title="真实系统里的几样东西">
 
-Rombach 等人的潜扩散模型分两步训练：先训一个自编码器，再在它的潜空间里训扩散模型。条件通过**交叉注意力**进入去噪网络，和你在「注意力」那几节见过的一样：查询来自图的表示，键和值来自条件。
+Rombach 等人的潜扩散模型分两步训练：先训一个自编码器，再在它的潜空间里训扩散模型。文字条件通过[交叉注意力](/learn/transformer/three-shapes)进入去噪网络。《三种形态》里，解码器用查询去读编码器的输出。这里查询来自图的表示，键和值来自文字。
 
 Stable Diffusion v1 用的是这条路：自编码器把边长缩到 1/8、4 个通道；文字用固定的 CLIP ViT-L/14 文字编码器；去噪网络是 U 形网络。DiT 这类工作把 U 形网络换成在潜空间小块上工作的 Transformer。
 

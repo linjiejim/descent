@@ -259,7 +259,7 @@ export const STAGES: Stage[] = [
           { slug: "generative", title: "生成是什么", summary: "学出数据的分布再从中取样，这件事有几条不同的路线。", level: "基础", minutes: 10, keywords: ["生成模型", "generative model", "分布", "distribution", "GAN", "VAE"] },
           { slug: "denoising", title: "学会去噪", summary: "训练网络预测并去掉噪声，反复去噪就能把一团噪声变成图。", level: "进阶", minutes: 10, keywords: ["扩散模型", "diffusion model", "去噪", "denoising", "前向过程", "反向过程"] },
           { slug: "guidance", title: "条件与引导", summary: "用文字条件和引导强度，让生成的图更贴近提示。", level: "进阶", minutes: 10, keywords: ["条件生成", "conditional generation", "引导", "guidance", "classifier-free guidance", "CFG"] },
-          { slug: "latent-diffusion", title: "文生图系统", summary: "潜空间、文本编码器和去噪网络，怎样拼成一个文生图系统。", level: "进阶", minutes: 10, keywords: ["潜空间", "latent space", "潜在扩散", "latent diffusion", "Stable Diffusion", "文生图"] },
+          { slug: "latent-diffusion", title: "文生图系统", summary: "潜空间、文字编码器和去噪网络，怎样拼成一个文生图系统。", level: "进阶", minutes: 10, keywords: ["潜空间", "latent space", "潜在扩散", "latent diffusion", "Stable Diffusion", "文生图"] },
           { slug: "flow-matching", title: "流匹配与少步采样", summary: "流匹配怎样把生成的路径变直，少步出图又靠哪些办法做到。", level: "进阶", minutes: 10, keywords: ["流匹配", "flow matching", "少步采样", "few-step sampling", "一致性模型", "consistency model"] },
         ],
       },
@@ -291,7 +291,7 @@ export const STAGES: Stage[] = [
           { slug: "probing", title: "模型里存了什么", summary: "探针和 logit lens 能从中间层读出哪些信息，又读不出哪些。", level: "进阶", minutes: 10, keywords: ["探针", "probing", "logit lens", "中间层", "激活", "activation"] },
           { slug: "superposition", title: "特征与叠加", summary: "特征比神经元多的时候，多个特征怎样叠在同一组神经元上。", level: "进阶", minutes: 10, keywords: ["叠加", "superposition", "特征", "feature", "多义神经元", "polysemantic neuron"] },
           { slug: "sae", title: "稀疏自编码器", summary: "用稀疏自编码器把叠在一起的特征拆开，得到更好读的单元。", level: "进阶", minutes: 10, keywords: ["稀疏自编码器", "sparse autoencoder", "SAE", "字典学习", "dictionary learning", "单义特征"] },
-          { slug: "circuits", title: "回路与归因图", summary: "追踪一个回答在模型里一步步怎么算出来，并看清这种解释能到哪一步。", level: "进阶", minutes: 10, keywords: ["回路", "circuit", "归因图", "attribution graph", "激活修补", "activation patching"] },
+          { slug: "circuits", title: "回路与归因图", summary: "追踪一个回答在模型里一步步怎么算出来，并看清这种解释能到哪一步。", level: "进阶", minutes: 10, keywords: ["回路", "circuit", "归因图", "attribution graph", "激活替换", "激活修补", "activation patching"] },
         ],
       },
       {

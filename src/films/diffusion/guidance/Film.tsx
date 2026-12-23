@@ -56,7 +56,7 @@ function One({ t, b }: StageProps) {
   const pairs = during(t, b.each - 0.2, b.four - 0.5)
   return (
     <>
-      {head(t, b.den - 0.2, b.req - 0.2, "只会去噪：画出什么算什么")}
+      {head(t, b.den - 0.2, b.req - 0.2, "去噪时也能指定画什么")}
       {head(t, b.req - 0.1, b.each - 0.2, "把要求也交给网络")}
       {head(t, b.each - 0.1, b.four - 0.3, "训练时：图和数字成对给")}
       {head(t, b.four - 0.2, b.weakw - 0.2, "生成时：要 4")}

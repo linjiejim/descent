@@ -39,7 +39,7 @@ $$
 x_u = \cos a \cdot x_0 + \sin a \cdot \epsilon
 $$
 
-$\epsilon$ 是标准正态噪声。点云网络看目标形状、$x_u$ 和 $u$，输出对 $\epsilon$ 的猜测 $\hat\epsilon$，训练时压低 $\hat\epsilon$ 和 $\epsilon$ 的均方误差。实验从随机高斯噪声出发，第一步取 $u=0.98$，因为 $u=1$ 时分母为零。每步先算 $\hat x_0 = (x_u - \sin a\,\hat\epsilon)/\cos a$，把每个坐标限制在 −2.5 到 2.5，再用同一个 $\hat\epsilon$ 掺回少一些的噪声。这是 DDIM 的确定性走法：起点定了，终点就定了。
+$\epsilon$ 是标准正态噪声。点云网络看目标形状、$x_u$ 和 $u$，输出对 $\epsilon$ 的猜测 $\hat\epsilon$，训练时压低 $\hat\epsilon$ 和 $\epsilon$ 的均方误差。实验从标准正态噪声出发，第一步取 $u=0.98$，因为 $u=1$ 时分母为零。每步先算 $\hat x_0 = (x_u - \sin a\,\hat\epsilon)/\cos a$，把每个坐标限制在 −2.5 到 2.5，再用同一个 $\hat\epsilon$ 掺回少一些的噪声。这是 DDIM 的确定性走法：起点定了，终点就定了。
 
 手写数字那个网络改成直接猜干净图 $\hat x_0$。只在 $0<u<1$ 时，给定 $x_u$，干净样本和噪声才能互相推算。两端各有一个系数为零。
 

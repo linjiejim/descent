@@ -82,7 +82,7 @@ export function GenerativeGuessLab() {
                 <th className="text-left font-medium">谁</th>
                 <th className="text-right font-medium">涂了几格</th>
                 <th className="text-right font-medium">{FRESH} 个新点接住几个</th>
-                <th className="text-right font-medium">意外程度（比特/点）</th>
+                <th className="text-right font-medium">平均信息量（比特/点）</th>
               </tr>
             </thead>
             <tbody>
@@ -121,7 +121,7 @@ export function GenerativeGuessLab() {
         {!shown
           ? "蓝点多少不改变分配。交卷后会出现 200 个新点，用它们打分：你给一格的份额越大，新点落进去时越不意外。"
           : mine === null
-            ? `绿点是 200 个新点。只涂给过的点占的 ${n!.memoCells} 格，接住 ${n!.memoCaught} 个，平均意外 ${n!.memo.toFixed(2)} 比特；真分布是 ${n!.truth.toFixed(2)}。`
+            ? `绿点是 200 个新点。只涂给过的点占的 ${n!.memoCells} 格，接住 ${n!.memoCaught} 个，平均信息量 ${n!.memo.toFixed(2)} 比特；真分布是 ${n!.truth.toFixed(2)}。`
             : mine < n!.memo
               ? `这一局你是 ${mine.toFixed(2)} 比特，比只涂旧点占过的格子（${n!.memo.toFixed(2)}）低，离真分布（${n!.truth.toFixed(2)}）还差 ${(mine - n!.truth).toFixed(2)}。比特越低越好。`
               : `这一局你是 ${mine.toFixed(2)} 比特，没低过只涂旧点占过的格子的 ${n!.memo.toFixed(2)}。看看绿点落在哪些你没涂、或涂得太宽的地方。`}

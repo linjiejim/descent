@@ -219,7 +219,7 @@ function Play({ t, b }: StageProps) {
         </g>
       </Svg>
       <T x={50} y={53.5} size={3} weight={600} o={enter(t, b.sur - 0.2, 0.4)}>
-        盯住「意外程度」：越低越好
+        平均信息量越低越好
       </T>
     </>
   )

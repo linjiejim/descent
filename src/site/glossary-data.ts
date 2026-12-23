@@ -382,7 +382,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "引导强度", en: "Guidance scale", text: "放大那个差的倍数。适当加大通常更符合要求，花样可能变少。过强反而可能跑样。", lesson: "diffusion/guidance" },
   // ---- end diffusion/guidance ----
   // ---- 5.1 扩散与生成模型（diffusion）· latent-diffusion ----
-  { term: "自编码器", en: "Autoencoder", text: "编码器把输入压成一小串数，解码器再还原，训练目标是还原得像。", lesson: "diffusion/latent-diffusion" },
+  { term: "自编码器", en: "Autoencoder", text: "编码器把输入变成一组数，解码器再用它们还原输入，训练目标是还原得像。这组数可以更少，也可以更多但每次只用其中几个。", lesson: "diffusion/latent-diffusion" },
   { term: "潜空间", en: "Latent space", text: "压缩后的那串数所在的空间。潜扩散在这里去噪。", lesson: "diffusion/latent-diffusion" },
   { term: "文字编码器", en: "Text encoder", text: "把一句话变成一组向量，供去噪网络参考。", lesson: "diffusion/latent-diffusion" },
   // ---- end diffusion/latent-diffusion ----
@@ -580,7 +580,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "常驻 Agent", en: "Always-on agent", text: "一直在运行、除了人发话也能被事件叫起来干活的 Agent。", lesson: "agent-systems/super-agent" },
   // ---- end agent-systems/super-agent ----
   // ---- 7.4 Agent 系统（agent-systems）· agent-evals ----
-  { term: "时间跨度", en: "Time horizon", text: "AI 有 50% 成功率能完成的任务，人类通常要花多久。量的是任务难度，不是模型运行了多久。", lesson: "agent-systems/agent-evals" },
+  { term: "时间跨度", en: "Time horizon", text: "先定一个成功率（如 50%），看 AI 在这个成功率下能完成多长的任务。任务长短用熟练的人做完要花的时间衡量。", lesson: "agent-systems/agent-evals" },
   // ---- end agent-systems/agent-evals ----
   // ---- 8 前沿（frontier）· beyond-attention ----
   { term: "线性注意力", en: "Linear attention", text: "改掉打分方式，让前文可以累进一个固定大小的状态，长度变长时状态不变大。", lesson: "frontier/beyond-attention" },

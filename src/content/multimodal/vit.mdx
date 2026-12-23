@@ -8,7 +8,7 @@ import { VitLab } from "@/widgets/multimodal/VitLab"
   explain="编号只是行号。模型里流动的是向量。图像没有现成的编号和向量表，这节课看它怎么变成向量。"
 />
 
-片子讲了：把图切成**小块**（patch），每块经过一次线性变换变成向量，加上**位置向量**，交给 Transformer。这种做法叫 **ViT**（Vision Transformer）。下面的小图是 24×24 像素，里面有 1 到 4 个同色同形的东西，各占一个角。
+片子讲了：把图切成一个个**图像块**（patch），每块经过一次线性变换变成向量，加上**位置向量**，交给 Transformer。这种做法叫 **ViT**（Vision Transformer）。下面的小图是 24×24 像素，里面有 1 到 4 个同色同形的东西，各占一个角。
 
 ## 先押一个
 

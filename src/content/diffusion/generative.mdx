@@ -3,7 +3,7 @@ import { GenNum } from "@/widgets/diffusion/GenerativeNum"
 
 <Recall
   from="inference/sampling"
-  question="模型给出下一个 token 的一整张概率表，写出一个字靠什么？"
+  question="写唐诗的小模型给出下一个字的概率表，接下来怎么采样？"
   options={["从表里按概率抽一个", "从语料里查出原句", "模型自己记着标准答案"]}
   answer={0}
   explain="先有分布，再从里面采样。这一节把同一件事推广到任意数据。"
@@ -20,13 +20,13 @@ import { GenNum } from "@/widgets/diffusion/GenerativeNum"
   explain={<>实际接住 <GenNum k="memoCaught" /> 个，剩下的都落在没见过的格子里。40 个点远远没把会出现的地方走遍。</>}
 />
 
-蓝点是给你的例子。把新点可能出现的格子涂上，交卷，看绿色的新点落在哪。比分用**意外程度**：你给新点所在格子的份额越大，这个数越小。涂过的格子平分 90%，全部 108 格再平分 10%。蓝点多的格子不会自动多分。
+蓝点是给你的例子。把新点可能出现的格子涂上，交卷，看绿色的新点落在哪。用[信息量](/learn/math/logs-entropy)衡量新点落在这一格有多意外。你给新点所在格子的份额越大，这个数越小。涂过的格子平分 90%，全部 108 格再平分 10%。蓝点多的格子不会自动多分。
 
 <GenerativeGuessLab />
 
-第一题里，只涂 40 个旧点占过的 <GenNum k="memoCells" /> 格，平均意外是 <GenNum k="memo" /> 比特，出题用的真分布是 <GenNum k="truth" /> 比特。差的这一截，就是「背下来」和「学到分布」的差别。
+第一题里，只涂 40 个旧点占过的 <GenNum k="memoCells" /> 格，平均信息量是 <GenNum k="memo" /> 比特，出题用的真分布是 <GenNum k="truth" /> 比特。差的这一截，就是「背下来」和「学到分布」的差别。
 
-<Deeper title="意外程度怎么算">
+<Deeper title="信息量怎么算">
 
 每个新点落在某一格，这一格在你的分布里占 $p$，记 $-\log_2 p$，200 个点取平均。它就是[交叉熵](/learn/math/logs-entropy)的估计。页面把 10% 的份额平摊给全部 108 格，这样一个意外的点不会让分数变成无穷大。一格不涂时，每格 1/108，分数是 <GenNum k="blank" /> 比特。
 
@@ -51,7 +51,7 @@ import { GenNum } from "@/widgets/diffusion/GenerativeNum"
 
 <Quiz
   question="一个模型只涂旧点占过的格子，其他格子只拿保底份额。拿新点给它打分，会怎样？"
-  options={["分数最好，因为它记得最准", "一有落在没涂的格子里的新点，意外程度就很大", "和学到真分布一样"]}
+  options={["分数最好，因为它记得最准", "一有落在没涂的格子里的新点，信息量就很大", "和学到真分布一样"]}
   answer={1}
   hints={["「记得准」只对旧点有用，打分用的是新点。", "", "真分布给没见过的位置也分了份额。"]}
   explain="没涂的格子只分到保底的 1/1080，新点落进去就很意外。"
