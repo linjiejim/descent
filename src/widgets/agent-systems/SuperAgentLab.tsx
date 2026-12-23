@@ -39,7 +39,7 @@ export function SuperAgentLab() {
         <div className="flex flex-col items-stretch gap-1.5" role="group" aria-label="系统图">
           <Node title="人" sub={on.channels ? "窗口，或群聊" : "只有它自己的窗口"} />
           {on.events && <Node title="事件入口" sub="测试失败、新消息……" dashed hot={at === 0} />}
-          <Node title={on.workers ? "主控会话" : "一个会话"} sub={on.workers ? "判断接不接、派给谁" : "所有事都在这一段对话里"} hot={at === 1 && !on.workers} />
+          <Node title={on.workers ? "编排者会话" : "一个会话"} sub={on.workers ? "判断接不接、派给谁" : "所有事都在这一段对话里"} hot={at === 1 && !on.workers} />
           {on.workers && (
             <div className="grid grid-cols-2 gap-1.5">
               <Node title="工作会话 1" sub="修测试" hot={at >= 0} />

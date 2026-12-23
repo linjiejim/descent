@@ -9,7 +9,7 @@ import { BeyondAttentionCostLab } from "@/widgets/frontier/BeyondAttentionCostLa
   explain="窗口外读不到，也就不用存。远处的信息要靠一层层传过来。"
 />
 
-写于 2026 年 12 月。片子问了两件事。能不能不用全看注意力？能不能不从左到右逐字生成？
+写于 2026 年 12 月。片子问了两件事。能不能不用全看注意力？能不能不从左到右逐个生成 token？
 
 ## 大小固定的状态，装得下几对
 
@@ -36,7 +36,7 @@ import { BeyondAttentionCostLab } from "@/widgets/frontier/BeyondAttentionCostLa
 
 <Deeper title="线性注意力这一步怎么算">
 
-Katharopoulos 等 2020 年的做法：把 softmax 换成两个特征向量的点积，特征取 $\phi(x)=\mathrm{elu}(x)+1$。求和的次序一换，前文就能累进一张表：
+Katharopoulos 等 2020 年的做法：把 softmax 换成两个特征向量的点积。对查询和键里的每个数 $x$，用激活函数 ELU 算完再加 1。也就是 $x \ge 0$ 时取 $\phi(x)=x+1$，$x<0$ 时取 $\phi(x)=e^x$。求和的次序一换，前文就能累进一张表：
 
 $$S_t = S_{t-1} + \phi(k_t)\,v_t^\top,\quad z_t = z_{t-1} + \phi(k_t),\quad y_t = \frac{\phi(q_t)^\top S_t}{\phi(q_t)^\top z_t}$$
 
@@ -54,7 +54,7 @@ $S$ 和 $z$ 的大小只由键和值的宽度决定。训练时仍可以整段�
 
 <Deeper title="扩散语言模型">
 
-LLaDA（2025）从一整段遮住的回答出发，每一步同时预测所有遮住的位置，留下有把握的，其余重新遮住，逐步填满。论文报告它和自建的逐字生成基线表现相当。原版 LLaDA 仍用全看注意力，用不上逐字生成常用的 KV 缓存。调填空步数能在速度和质量之间取舍。论文测到有些任务能更快，有些没占到便宜。本节没有做它的实验。
+LLaDA（2025）从一整段遮住的回答出发，每一步同时预测所有遮住的位置，留下有把握的，其余重新遮住，逐步填满。论文作者还训练了一个逐个生成 token 的模型。两者在论文里的表现相当。原版 LLaDA 仍用全看注意力，用不上逐个生成 token 时常用的 KV 缓存。调填空步数能在速度和质量之间取舍。论文测到有些任务能更快，有些没占到便宜。本节没有做它的实验。
 
 </Deeper>
 
@@ -67,7 +67,7 @@ LLaDA（2025）从一整段遮住的回答出发，每一步同时预测所有�
 />
 
 <Quiz
-  question="像 LLaDA 这样的扩散语言模型和逐字生成的模型，生成方式差在哪？"
+  question="像 LLaDA 这样的扩散语言模型和逐个生成 token 的模型，生成方式差在哪？"
   options={["它能同时猜多个位置，分多步填空", "它不用神经网络", "它一次前向就写完整段"]}
   answer={0}
   hints={["", "LLaDA 里仍是一个 Transformer。", "它要走很多步，每步重新预测还遮着的位置。"]}

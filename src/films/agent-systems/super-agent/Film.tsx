@@ -48,7 +48,7 @@ function System({ t, b }: StageProps) {
           [b.fail, "事件也能叫醒它"],
           [b.take, "先判断该不该接"],
           [b.knock, "交给模型判断要花调用"],
-          [b.router, "二：主控分派"],
+          [b.router, "二：编排者分派"],
           [b.sep, "各用各的上下文"],
           [b.hand_over, "代价：派活和交接"],
           [b.outside, "三：记录放在环境之外"],
@@ -59,7 +59,7 @@ function System({ t, b }: StageProps) {
           [b.summary, "这四个是本课的归纳"],
         ]}
       />
-      <Box x={50} y={20} w={24} h={7} o={o} title={t > b.router ? "主控会话" : "一个会话"} />
+      <Box x={50} y={20} w={24} h={7} o={o} title={t > b.router ? "编排者会话" : "一个会话"} />
       <Box x={15} y={20} w={18} h={9} o={o * during(t, b.fail - 0.2)} title="事件" lines={["测试、消息"]} dashed color={t > b.fake ? BAD : HI} />
       <Arrow from={[24.5, 20]} to={[37.5, 20]} o={o * during(t, b.call)} color={HI} />
       {[36, 64].map((x, i) => (

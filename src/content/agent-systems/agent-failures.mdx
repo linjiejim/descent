@@ -3,10 +3,10 @@ import { ChainLab, IncidentLab } from "@/widgets/agent-systems/AgentFailuresLab"
 
 <Recall
   from="agent-systems/agent-evals"
-  question="假设每件事做对的概率都是九成，彼此独立，错了不能重做。连做很多件，要担心什么？"
-  options={["不用担心，九成很高", "错误会累积，全部做对的机会比九成低", "只要第一件对了，后面都对"]}
+  question="同一道题跑十次，想知道 Agent 答得稳不稳，最该看什么？"
+  options={["有没有答对过", "十次里答对了几次", "最快一次用了多久"]}
   answer={1}
-  explain="每多做一件，全对的概率就再乘一次 0.9。"
+  explain="十次里只对一次和十次全对，都算答对过。看答对的次数才能分出谁更稳。"
 />
 
 片子讲了小错怎样连成大错，以及一起公开调查过的事故。下面先算账，再看事故。
