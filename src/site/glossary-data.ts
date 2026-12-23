@@ -582,4 +582,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.4 Agent 系统（agent-systems）· agent-evals ----
   { term: "时间跨度", en: "Time horizon", text: "AI 有 50% 成功率能完成的任务，人类通常要花多久。量的是任务难度，不是模型运行了多久。", lesson: "agent-systems/agent-evals" },
   // ---- end agent-systems/agent-evals ----
+  // ---- 8 前沿（frontier）· beyond-attention ----
+  { term: "线性注意力", en: "Linear attention", text: "改掉打分方式，让前文可以累进一个固定大小的状态，长度变长时状态不变大。", lesson: "frontier/beyond-attention" },
+  { term: "状态空间模型", en: "State space model", text: "逐步更新一个固定大小的状态、再从状态算输出的序列模型。Mamba 是其中一种。", lesson: "frontier/beyond-attention" },
+  { term: "扩散语言模型", en: "Diffusion language model", text: "从整段遮住的文字出发，分多步同时填多个位置的语言模型。", lesson: "frontier/beyond-attention" },
+  // ---- end frontier/beyond-attention ----
 ]
