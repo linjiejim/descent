@@ -485,7 +485,7 @@ function ChapterThree({ t, b, still }: Scene) {
       </T>
       <HandKernels t={t} o={hand} />
       <T x={IMG.x + extent(IMG) / 2} y={IMG.y + extent(IMG) + 3.4} size={2.6} color={MUTED} o={Math.max(stamps, patt) * (1 - out)}>
-        {patt > 0.5 ? "浅色：同一张图挪了 3 格" : "同一个核，贴在四个位置"}
+        {patt > 0.5 ? "淡色：同一张图挪了 3 格" : "同一个核，贴在四个位置"}
       </T>
     </>
   )

@@ -63,7 +63,7 @@ function Patch({ tiny }: { tiny: Tiny }) {
             )}
             <div className="flex w-full flex-col items-center gap-1">
               <AttMatrix att={clean.att[head]} chars={text(p.clean)} label={`头 ${headName(head)} 在原串上的注意力`} />
-              <p className="m-0 text-muted-foreground">头 {headName(head)} 在原串上的注意力：每一行是正在读的位置，颜色越深，从那一列取得越多。</p>
+              <p className="m-0 text-muted-foreground">头 {headName(head)} 在原串上的注意力：每一行是正在读的位置，颜色越浓，从那一列取得越多。</p>
             </div>
           </>
         )}

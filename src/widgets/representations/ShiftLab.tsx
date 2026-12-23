@@ -89,7 +89,7 @@ export function ShiftLab() {
                 {!unmoved && <ImageCells img={img} color="var(--muted-foreground)" opacity={0.3} />}
                 <ImageCells img={rep.moved} />
               </Frame>
-              <figcaption className="mt-1 text-caption text-muted-foreground">图{unmoved ? "" : `（浅色是原来的位置）`}</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">图{unmoved ? "" : `（淡色是原来的位置）`}</figcaption>
             </figure>
             <figure className="m-0 min-w-0">
               <Frame label="特征图">

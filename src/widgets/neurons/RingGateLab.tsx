@@ -97,7 +97,7 @@ export function RingGateLab() {
               <figcaption className="mt-1 flex flex-wrap gap-x-3 text-caption text-muted-foreground">
                 <span style={{ color: INNER_C }}>● 点：{RING_CLASSES[1]}（真实的类）</span>
                 <span style={{ color: OUTER_C }}>● 点：{RING_CLASSES[0]}（真实的类）</span>
-                <span>浅色底：网络判成的类</span>
+                <span>淡色底：网络判成的类</span>
                 <span>实线：网络判的两类换边的地方</span>
                 {line && <span style={{ color: LINE_C }}>虚线：按不加门算</span>}
                 <span>红圈：判错的点</span>

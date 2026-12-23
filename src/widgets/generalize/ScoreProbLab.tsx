@@ -142,12 +142,12 @@ export function ScoreProbLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="拖黑圈（或用两个滑条）；点一下图里的圆点、方块或三角，黑圈过去，并带上它的类。看三个分数怎么变成三个概率。黑圈在空处时，答案是你假设的，看看损失。"
+      hint="拖圆圈（或用两个滑条）；点一下图里的圆点、方块或三角，圆圈过去，并带上它的类。看三个分数怎么变成三个概率。圆圈在空处时，答案是你假设的，看看损失。"
       onReset={reset}
       actions={
         <Source
           kind="live"
-          detail={`${N} 个点用固定的随机种子生成（三团各 20 个，彼此有重叠）。分类器每一类一个分数：两个权重乘横纵坐标，加一个偏置，一共 9 个旋钮。打开页面时在你的浏览器里用课程引擎训练：全部 ${N} 个点的平均交叉熵，梯度下降 ${TRAIN.steps} 步，学习率 ${TRAIN.lr}。分数、e 的分数次方、概率（引擎的 softmax）和损失都是当场算的；底色按每个小格的中心近似每一处判成的类，颜色越深，最大的那个概率越大；黑圈处的分数、概率和损失按黑圈的坐标直接算。`}
+          detail={`${N} 个点用固定的随机种子生成（三团各 20 个，彼此有重叠）。分类器每一类一个分数：两个权重乘横纵坐标，加一个偏置，一共 9 个旋钮。打开页面时在你的浏览器里用课程引擎训练：全部 ${N} 个点的平均交叉熵，梯度下降 ${TRAIN.steps} 步，学习率 ${TRAIN.lr}。分数、e 的分数次方、概率（引擎的 softmax）和损失都是当场算的；底色按每个小格的中心近似每一处判成的类，颜色越浓，最大的那个概率越大；圆圈处的分数、概率和损失按圆圈的坐标直接算。`}
         />
       }
     >
@@ -164,9 +164,9 @@ export function ScoreProbLab() {
                   setLabel(POINTS[i].label)
                 }}
                 selected={onPoint >= 0 ? onPoint : undefined}
-                label={`黑圈在 (${fScore(probe.x)}, ${fScore(probe.y)})，判成 ${className(r.pick)}，概率 ${r.probs.map(fP).join("、")}`}
+                label={`圆圈在 (${fScore(probe.x)}, ${fScore(probe.y)})，判成 ${className(r.pick)}，概率 ${r.probs.map(fP).join("、")}`}
               />
-              <figcaption className="mt-1 text-caption text-muted-foreground">圆形 A 类、方形 B 类、三角 C 类。底色按小格中心近似分类结果，越深表示最大概率越大。黑圈处的结果看读数。</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">圆形 A 类、方形 B 类、三角 C 类。底色按小格中心近似分类结果，越浓表示最大概率越大。圆圈处的结果看读数。</figcaption>
             </figure>
             <Workings x={probe.x} y={probe.y} label={label} assumed={assumed} />
           </div>

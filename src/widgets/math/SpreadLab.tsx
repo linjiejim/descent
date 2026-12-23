@@ -105,7 +105,7 @@ export function SpreadLab() {
       <LabStage>
         <Hill n={n} p={p} which={which} />
         <p className="m-0 mt-1 text-caption text-muted-foreground">
-          蓝色柱子：柱越高，落在这里的考试越多；浅色带：真实正确率两边各 1 个标准误；<span style={{ color: THIS_C }}>▲</span> 这一次考试
+          蓝色柱子：柱越高，落在这里的考试越多；淡色带：真实正确率两边各 1 个标准误；<span style={{ color: THIS_C }}>▲</span> 这一次考试
         </p>
       </LabStage>
       <LabControls columns={2}>

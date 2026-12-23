@@ -67,7 +67,7 @@ export function ScaleLab() {
           <div className="grid items-center gap-4 @[36rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <figure className="m-0 min-w-0">
               <ClassifyPlane model={m} scale={c} wrong={r.wrong} label={`分数乘以 ${c}：分对 ${r.correct} 个，交叉熵 ${fCE(r.loss)}`} />
-              <figcaption className="mt-1 text-caption text-muted-foreground">底色越深，那一处最大的概率越大；红圈是判错的点</figcaption>
+              <figcaption className="mt-1 text-caption text-muted-foreground">底色越浓，那一处最大的概率越大；红圈是判错的点</figcaption>
             </figure>
             <figure className="m-0 min-w-0">
               <Plot

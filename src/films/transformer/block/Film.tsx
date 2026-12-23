@@ -557,8 +557,8 @@ function ChapterFive({ t, b }: Ctx) {
       <Line d="M50 44H62" p={enter(t, b.score, 0.4)} o={out} />
       <Part x={72} y={44} w={20} h={6} label="给下一个字打分" size={2.6} color={FG} o={enter(t, b.score, 0.3) * out} />
       {/* the two experiments */}
-      <Box x={27} y={25} w={40} h={24} o={cards} stroke={MUTED} />
-      <Box x={73} y={25} w={40} h={24} o={enter(t, b.labs + 0.2, 0.4)} stroke={MUTED} />
+      <Box x={27} y={26} w={40} h={26} o={cards} stroke={MUTED} />
+      <Box x={73} y={26} w={40} h={26} o={enter(t, b.labs + 0.2, 0.4)} stroke={MUTED} />
       <T x={27} y={18} size={3.2} weight={600} o={enter(t, b.labs, 0.3)}>
         实验一
       </T>

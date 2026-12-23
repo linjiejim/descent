@@ -137,10 +137,10 @@ export function EnsembleLab() {
               <TreePlane setting={s} points={trainSet()} label={`${MODEL_NAME[model]}在平面上各处判成哪一类，和 ${DATA_RECIPE.nTrain} 个训练点`} />
               <figcaption className="mt-1 text-caption text-muted-foreground">
                 {model === "tree"
-                  ? "每一块是一片叶子，颜色是它判成的类别，越深越纯；线是树切的刀"
+                  ? "每一块是一片叶子，颜色是它判成的类别，越浓越纯；线是树切的刀"
                   : model === "forest"
-                    ? "颜色是投票的结果：越深，票越一边倒"
-                    : "颜色是累计分数的结果：越深，离 0.5 越远"}
+                    ? "颜色是投票的结果：越浓，票越一边倒"
+                    : "颜色是累计分数的结果：越浓，离 0.5 越远"}
                 {model !== "tree" && "。格子按中心点取样，边界是近似的"}。圆点是类别 0，三角是类别 1。
               </figcaption>
             </figure>

@@ -732,7 +732,7 @@ function ChapterThree({ t, b, v }: SceneProps) {
         学习率
       </T>
       <T x={STRIP.x0} y={STRIP.y1 + 2.4} size={2.4} anchor="start" color={MUTED} o={stripO}>
-        前 <span className="tabular">{STRIP.n}</span> 步：深色斜率 w、浅色截距 b
+        前 <span className="tabular">{STRIP.n}</span> 步：浓色斜率 w、淡色截距 b
       </T>
       {/* not faster everywhere */}
       <RunLine F={FRAME} v={v} pts={RUN.best.points} upto={gdUpto} color={GD_C} dashed o={mapRunsO} width={0.28} dot={false} />

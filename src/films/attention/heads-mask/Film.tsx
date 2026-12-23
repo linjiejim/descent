@@ -273,7 +273,7 @@ function ChapterThree({ t, b }: Ctx) {
         框住的一行：「霜」这个位置在读各个位置
       </T>
       <T x={50} y={48} size={2.8} o={span(t, b.dark, b.differ - 0.2, 0.3, 0.3) * out}>
-        颜色越深，权重越大
+        颜色越浓，权重越大
       </T>
       <T x={50} y={48} size={3} weight={500} o={span(t, b.differ, b.names - 0.3, 0.3, 0.3) * out}>
         图样不一样

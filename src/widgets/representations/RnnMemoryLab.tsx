@@ -117,7 +117,7 @@ export function RnnMemoryLab() {
             <div className="flex justify-between text-caption text-muted-foreground">
               <span>读完第 1 个字</span>
               <span>
-                每一列是读完一个字之后的状态（{N_HIDDEN} 个数）：<span style={{ color: trace.data }}>蓝</span>正，<span style={{ color: trace.loss }}>橙</span>负，越深越大；虚线是隔 {NEAR} 步、隔 {FAR} 步
+                每一列是读完一个字之后的状态（{N_HIDDEN} 个数）：<span style={{ color: trace.data }}>蓝</span>正，<span style={{ color: trace.loss }}>橙</span>负，越浓越大；虚线是隔 {NEAR} 步、隔 {FAR} 步
               </span>
               <span>第 {SEQ_LEN} 个字</span>
             </div>

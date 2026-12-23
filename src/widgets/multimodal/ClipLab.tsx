@@ -65,7 +65,7 @@ export function ClipLab() {
         {m && (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-small" data-matrix>
-              <caption className="mb-1 text-left text-caption text-muted-foreground">每行一张图，每列一句话。数字是余弦相似度，底色越深，这行选它的概率越高。框线标出正确配对。</caption>
+              <caption className="mb-1 text-left text-caption text-muted-foreground">每行一张图，每列一句话。数字是余弦相似度，底色越浓，这行选它的概率越高。框线标出正确配对。</caption>
               <thead>
                 <tr>
                   <th scope="col" className="font-normal text-muted-foreground">

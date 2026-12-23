@@ -125,7 +125,7 @@ export function LoraLab() {
           <SweepChart rank={rank} done={done} />
           <div>
             <div className="mb-2 text-caption text-muted-foreground">
-              第一层注意力输出矩阵的改动（蓝正橙负，越深越大）。{rank ? "点 ΔW 的格子看乘法。" : "全量只显示改动。"}{mine?.shown ? "这是你刚训的。" : "这是记录里种子 1 的。"}
+              第一层注意力输出矩阵的改动（蓝正橙负，越浓越大）。{rank ? "点 ΔW 的格子看乘法。" : "全量只显示改动。"}{mine?.shown ? "这是你刚训的。" : "这是记录里种子 1 的。"}
             </div>
             <Factors shown={shown} rank={rank} />
           </div>

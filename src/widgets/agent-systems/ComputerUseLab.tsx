@@ -10,7 +10,7 @@ export const LAB_TITLE = "只看屏幕，订一间会议室"
 
 const DETAIL = (
   <>
-    模型 {RUNS.model}（DeepSeek 的 OpenAI 兼容接口），{RUNS.recordedAt} 录制，关掉思考模式，温度 0，每种情况每种看法只跑一次，最多 {RUNS.maxSteps} 步。网页是为这一课做的，会议室和预订都是编的。截图版看到的是同一套画面代码渲染出的 {W}×{H} 浅色截图。原文在 public/data/agent-systems/。
+    模型 {RUNS.model}（DeepSeek 的 OpenAI 兼容接口），{RUNS.recordedAt} 录制，关掉思考模式，温度 0，每种情况每种看法只跑一次，最多 {RUNS.maxSteps} 步。网页是为这一课做的，会议室和预订都是编的。截图版看到的是同一套画面代码渲染出的 {W}×{H} 浅色主题截图。原文在 public/data/agent-systems/。
   </>
 )
 

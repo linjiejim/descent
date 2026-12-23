@@ -65,7 +65,7 @@ function Pair({ t, b }: StageProps) {
         ？
       </T>
       <T x={50} y={44} size={3} color={MUTED} o={span(t, b.cant, b.same - 0.3, 0.3, 0.3)}>
-        一边是颜色深浅，一边是字的编号
+        一边是颜色浓淡，一边是字的编号
       </T>
       <T x={26} y={35} size={2.6} color={MUTED} o={enter(t, b.vitx, 0.3) * (1 - space)}>
         一个小 ViT

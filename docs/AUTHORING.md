@@ -575,6 +575,7 @@ npm run films frames fit/gradient-descent -- --dark
 
 本站用 jim-uiux 设计系统。写组件时：
 
+- 说颜色只说色相和浓淡，不说深浅黑白：权重大的格子在浅色主题里更深，在深色主题里更亮。写「颜色越浓，权重越大」「圆圈」，不写「越深」「黑圈」（`src/tests/color-words.test.ts` 会查）。
 - 不写色值：不用 hex、`rgb()`、`bg-white`、`text-gray-500` 这类。只用语义类名（`text-foreground`、`text-muted-foreground`、`text-faint-foreground`、`bg-background`、`bg-sunken`、`bg-muted`、`border`）和 `src/lab/colors.ts` 里的颜色变量。
 - 字号只用 `text-caption`（12）、`text-small`（13）、`text-body`（14）、`text-heading`（16）。SVG 里的文字最小 12。
 - 字重只用 400、500、600。

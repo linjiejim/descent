@@ -14,10 +14,10 @@ import { ClsNum } from "@/widgets/generalize/ClassifyNumbers"
 
 ## 一个点：分数、概率、损失
 
-平面上 <ClsNum k="n" /> 个点分三类，分类器已经训练好。黑圈从片子里那个点出发，在图框里拖到哪都行；点一下图里的圆点、方块或三角，黑圈也会过去，带上那个点的类。先押一个结果。
+平面上 <ClsNum k="n" /> 个点分三类，分类器已经训练好。圆圈从片子里那个点出发，在图框里拖到哪都行；点一下图里的圆点、方块或三角，圆圈也会过去，带上那个点的类。先押一个结果。
 
 <Predict
-  question={<>把黑圈拖到右下角 (<ClsNum k="farX" />, <ClsNum k="farY" />)，离最近的数据点也有 <ClsNum k="farNear" />。模型给最可能的那一类多大的概率？</>}
+  question={<>把圆圈拖到右下角 (<ClsNum k="farX" />, <ClsNum k="farY" />)，离最近的数据点也有 <ClsNum k="farNear" />。模型给最可能的那一类多大的概率？</>}
   options={["接近三分之一：这里没有数据，三类一样可能", "接近 1：分数差得很多，概率几乎全给一类", "接近 0：这里哪一类都不像"]}
   answer={1}
   explain={<><ClsNum k="farClass" />分到的概率和 1 只差 <ClsNum k="farGap" />。它的分数 <ClsNum k="farScore" />，比另外两类高 <ClsNum k="farDiff2" /> 和 <ClsNum k="farDiff3" />。分数差这么大，概率几乎全给了这一类。三个概率加起来总是 1，所以不会三个都接近 0。</>}

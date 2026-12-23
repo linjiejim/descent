@@ -135,7 +135,7 @@ export function AlarmLab() {
             <figure className="m-0 min-w-0">
               <PartsPlot t={t} />
               <figcaption className="mt-1 text-caption text-muted-foreground">
-                <span style={{ color: BAD_COLOR }}>红点</span>是次品，<span style={{ color: GOOD_COLOR }}>浅蓝点</span>是合格品；<span style={{ color: ALARM_COLOR }}>黄色区域</span>里的零件会报警
+                <span style={{ color: BAD_COLOR }}>红点</span>是次品，<span style={{ color: GOOD_COLOR }}>淡蓝点</span>是合格品；<span style={{ color: ALARM_COLOR }}>黄色区域</span>里的零件会报警
               </figcaption>
             </figure>
             <figure className="m-0 flex min-w-0 flex-col justify-center gap-2">

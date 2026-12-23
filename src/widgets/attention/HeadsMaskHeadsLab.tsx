@@ -106,7 +106,7 @@ function Ready({ play }: { play: PlayModel }) {
           ))}
           <div className="mx-auto w-full max-w-80">
             <p className="m-0 mb-1 text-caption text-muted-foreground">
-              放大：{headName(picked)}{off.includes(picked) ? "（已关，它交出的那一份是 0）" : ""}。每一行是一个位置在读，颜色越深权重越大。
+              放大：{headName(picked)}{off.includes(picked) ? "（已关，它交出的那一份是 0）" : ""}。每一行是一个位置在读，颜色越浓权重越大。
             </p>
             <HeadsMaskMap att={cut.att[pl]} head={ph} T={T} labels={mapLabels(text)} title={`${headName(picked)}在「${text}」上的注意力图`} className="block w-full" />
           </div>

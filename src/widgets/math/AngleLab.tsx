@@ -97,7 +97,7 @@ export function AngleLab() {
       <LabStage>
         <Histogram s={s} />
         <p className="mt-1 text-caption text-muted-foreground">
-          柱子：这一批 {PAIRS} 对里，夹角落在每 {BIN_DEG}° 区间里的比例，越高，这段角度越常见。虚线：按公式。浅色带：{BAND[0]}°–{BAND[1]}°。「余弦的典型大小」：每个余弦平方、取平均、再开根号。
+          柱子：这一批 {PAIRS} 对里，夹角落在每 {BIN_DEG}° 区间里的比例，越高，这段角度越常见。虚线：按公式。淡色带：{BAND[0]}°–{BAND[1]}°。「余弦的典型大小」：每个余弦平方、取平均、再开根号。
         </p>
       </LabStage>
       <LabReadouts>
