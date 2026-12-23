@@ -2,7 +2,8 @@ import { trace } from "@/lab"
 
 /*
  * One head's attention weights as a grid: row t is the position asking, column s the position it reads, the darker
- * the cell the larger the weight. Shared by the two experiments of attention/heads-mask.
+ * the cell the larger the weight. Label size is in cells: at 14 cells across, 0.78 is 13 px or more once the map is
+ * 260 px wide, so don't draw labels on anything narrower. Shared by the two experiments of attention/heads-mask.
  */
 export function HeadsMaskMap({ att, head, T, labels, title, className }: { att: ArrayLike<number>; head: number; T: number; labels?: readonly string[]; title: string; className?: string }) {
   const pad = labels ? 1.3 : 0
@@ -17,7 +18,7 @@ export function HeadsMaskMap({ att, head, T, labels, title, className }: { att: 
         }),
       )}
       {labels?.map((c, i) => (
-        <g key={i} className="fill-muted-foreground" style={{ fontSize: 0.78 }}>
+        <g key={i} className="fill-muted-foreground" fontSize={0.78}>
           <text x={pad + i + 0.47} y={pad - 0.35} textAnchor="middle">
             {c}
           </text>
