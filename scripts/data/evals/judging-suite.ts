@@ -7,7 +7,6 @@
  *   set -a; source <env file>; set +a
  *   DESCENT_LLM_MODEL=deepseek-flash node scripts/data/evals/judging-suite.ts
  */
-import path from "node:path"
 import { recordSuite, type Suite } from "../agent/suite.ts"
 
 const A_SYSTEM = "回答不超过 60 个字，直接说结论和做法。不用标题和列表。"
@@ -18,8 +17,7 @@ export const JUDGE_SYSTEM =
 
 const suite: Suite = {
   id: "judging",
-  outDir: path.resolve(import.meta.dirname, "../../../public/data/evals"),
-  srcDir: path.resolve(import.meta.dirname, "../../../src/widgets/evals"),
+  chapter: "evals",
   variants: [{ id: "judge", label: "模型当裁判", description: "两个回答换顺序各评一次，再把其中一个写长重评" }],
   cases: [
     { id: "sky", task: "天为什么是蓝的？" },
