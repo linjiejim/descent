@@ -1,0 +1,288 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.6,
+ "tail": 1.8,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "前向过程：把数据弄坏",
+   "why": "先有一条从数据到噪声的路"
+  },
+  {
+   "at": "train",
+   "title": "网络学什么：猜噪声",
+   "why": "猜得出噪声，就能把它去掉"
+  },
+  {
+   "at": "back",
+   "title": "反过来：一步步去噪",
+   "why": "从纯噪声出发，得到新样本"
+  },
+  {
+   "at": "img",
+   "title": "换成图片",
+   "why": "做法一样，只是数多了"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "拖时间轴，调步数和分法"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "想从一团噪声造出东西，先反着来。",
+   "beats": {
+    "noise": "一团噪声",
+    "rev": "反着来"
+   }
+  },
+  {
+   "id": "data",
+   "text": "这是一批数据点，排成一个环。",
+   "beats": {
+    "pts": "数据点",
+    "ring": "环"
+   }
+  },
+  {
+   "id": "add",
+   "text": "每个点加一点随机噪声，形状就糊一点。",
+   "beats": {
+    "plus": "随机噪声",
+    "blur": "糊一点"
+   }
+  },
+  {
+   "id": "more",
+   "text": "噪声占的份量越来越大，原来的点占得越来越少。",
+   "beats": {
+    "big": "越来越大",
+    "less": "越来越少"
+   }
+  },
+  {
+   "id": "end",
+   "text": "到最后只剩噪声，看不出原来是个环。",
+   "beats": {
+    "only": "只剩噪声",
+    "gone": "看不出"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "fwd",
+   "text": "这条从数据到噪声的路，叫前向过程，不用学。",
+   "beats": {
+    "term": "前向过程",
+    "free": "不用学"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "train",
+   "text": "要学的是往回走，网络只练一件事。",
+   "beats": {
+    "back1": "往回走",
+    "one": "一件事"
+   }
+  },
+  {
+   "id": "make",
+   "text": "拿一个干净点，掺进噪声，掺了多少我们知道。",
+   "beats": {
+    "clean": "干净点",
+    "mix": "掺进噪声",
+    "know": "我们知道"
+   }
+  },
+  {
+   "id": "guess",
+   "text": "网络看着带噪的点和噪声大小，猜掺进去的是什么。",
+   "beats": {
+    "see": "带噪的点",
+    "lvl": "噪声大小",
+    "gs": "猜"
+   }
+  },
+  {
+   "id": "err",
+   "text": "猜得和真的差多远，就是要压低的损失。",
+   "beats": {
+    "far": "差多远",
+    "loss": "损失"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "avg",
+   "text": "猜不会全对，噪声越大，越难猜准。",
+   "beats": {
+    "hard": "越难猜准"
+   }
+  },
+  {
+   "id": "why",
+   "text": "为什么猜噪声？知道了噪声，就能把干净点算回来。",
+   "beats": {
+    "q": "为什么",
+    "calc": "算回来"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "back",
+   "text": "现在反过来用，起点是纯噪声。",
+   "beats": {
+    "start": "纯噪声"
+   }
+  },
+  {
+   "id": "step",
+   "text": "问网络一次噪声，去掉一部分，走到噪声小一点的地方。",
+   "beats": {
+    "ask": "问网络",
+    "part": "一部分",
+    "next": "小一点"
+   }
+  },
+  {
+   "id": "again",
+   "text": "在新的位置再问一次，再去掉一部分。",
+   "beats": {
+    "re": "再问一次"
+   }
+  },
+  {
+   "id": "shape",
+   "text": "二十步走完，散点聚回了一个环。",
+   "caption": "20 步走完，散点聚回了一个环。",
+   "beats": {
+    "twenty": "二十步",
+    "ok": "聚回"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "new",
+   "text": "这些点不是照抄哪一个数据点，是新造出来的。",
+   "beats": {
+    "nc": "不是照抄",
+    "nw": "新造"
+   }
+  },
+  {
+   "id": "name",
+   "text": "这就是扩散模型：训练时加噪，生成时去噪。",
+   "beats": {
+    "dm": "扩散模型",
+    "tr": "加噪",
+    "gen": "去噪"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "img",
+   "text": "图片也一样，一张图就是一长串数。",
+   "beats": {
+    "pic": "图片",
+    "nums": "一长串数"
+   }
+  },
+  {
+   "id": "digit",
+   "text": "这里每张手写数字，是一百九十六个像素。",
+   "caption": "这里每张手写数字，是 196 个像素。",
+   "beats": {
+    "hand": "手写数字",
+    "px": "一百九十六"
+   }
+  },
+  {
+   "id": "grow",
+   "text": "从雪花点出发，一步步去噪，笔画慢慢显出来。",
+   "beats": {
+    "snow": "雪花点",
+    "stroke": "笔画"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "you",
+   "text": "下面你来拖时间轴，看点怎么聚拢。",
+   "beats": {
+    "drag": "时间轴"
+   }
+  },
+  {
+   "id": "goal",
+   "text": "再把步数压少，试试三种分步子的办法。",
+   "beats": {
+    "few": "压少",
+    "three": "三种"
+   }
+  },
+  {
+   "id": "watch",
+   "text": "盯住离形状的距离，越小越贴。",
+   "beats": {
+    "dist": "距离",
+    "small": "越小"
+   },
+   "gapAfter": 1.2
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "only",
+   "sound": "knock"
+  },
+  {
+   "at": "term",
+   "sound": "glass"
+  },
+  {
+   "at": "one",
+   "sound": "air"
+  },
+  {
+   "at": "loss",
+   "sound": "glass"
+  },
+  {
+   "at": "calc",
+   "sound": "glass"
+  },
+  {
+   "at": "start",
+   "sound": "thump"
+  },
+  {
+   "at": "ok",
+   "sound": "glass"
+  },
+  {
+   "at": "dm",
+   "sound": "glass"
+  },
+  {
+   "at": "stroke",
+   "sound": "glass"
+  },
+  {
+   "at": "drag",
+   "sound": "air"
+  },
+  {
+   "at": "small",
+   "sound": "glass"
+  }
+ ]
+}
