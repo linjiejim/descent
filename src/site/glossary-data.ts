@@ -484,4 +484,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.1 提示与上下文（context）· prompt-caching ----
   { term: "提示缓存", en: "Prompt caching", text: "服务方把请求开头处理过的部分留一阵，下次开头一字不差时直接复用，这部分按更低的价算。token 数不变。", lesson: "context/prompt-caching" },
   // ---- end context/prompt-caching ----
+  // ---- 7.1 提示与上下文（context）· context-engineering ----
+  { term: "上下文工程", en: "Context engineering", text: "决定这一次请求里给模型看什么、放在哪、放多少：挑资料、去掉过时的、给历史做摘要，目标是够用又干净的一份。", lesson: "context/context-engineering" },
+  // ---- end context/context-engineering ----
 ]

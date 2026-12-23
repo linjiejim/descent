@@ -1,0 +1,3040 @@
+{
+ "about": "每一个请求体和响应体原样保存（请求头不保存）。",
+ "recordedAt": "2026-12-24",
+ "settings": {
+  "model": "deepseek-flash",
+  "maxTokens": 1024,
+  "temperature": 0,
+  "extra": {
+   "thinking": {
+    "type": "disabled"
+   }
+  }
+ },
+ "calls": [
+  {
+   "id": "000-crack",
+   "sentAt": "2026-12-23T19:48:08.541Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "订单 DD-30518 的茶杯收到就裂了，给我换一个。"
+     }
+    ]
+   },
+   "response": {
+    "id": "ed7ba4ea-9ea5-4e25-8300-a54ad8d36d90",
+    "object": "chat.completion",
+    "created": 1798055288,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "订单号：DD-30518\n问题类别：质量\n顾客要的处理：换货"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 55,
+     "completion_tokens": 19,
+     "total_tokens": 74,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 55
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "000-late",
+   "sentAt": "2026-12-23T19:48:09.047Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "我上周买的龙井怎么还没到？单号 DD-30544。"
+     }
+    ]
+   },
+   "response": {
+    "id": "ffbdfe28-2b49-4192-97d2-ea2b6d6af011",
+    "object": "chat.completion",
+    "created": 1798055289,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "- 订单号：DD-30544  \n- 问题类别：物流  \n- 顾客要的处理：查询"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 54,
+     "completion_tokens": 24,
+     "total_tokens": 78,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 54
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "000-price",
+   "sentAt": "2026-12-23T19:48:09.515Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "刚买完就降价了，订单 DD-30602，差价能退我吗？"
+     }
+    ]
+   },
+   "response": {
+    "id": "db043269-6f4b-48ac-8a22-618e1248e9e4",
+    "object": "chat.completion",
+    "created": 1798055289,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "订单号：DD-30602  \n问题类别：价格  \n顾客要的处理：退款"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 56,
+     "completion_tokens": 18,
+     "total_tokens": 74,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 56
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "000-praise",
+   "sentAt": "2026-12-23T19:48:09.828Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "礼盒很好看，朋友很喜欢，下次还来。"
+     }
+    ]
+   },
+   "response": {
+    "id": "394b334b-87dc-4b1b-bdc2-4dc056bf5e74",
+    "object": "chat.completion",
+    "created": 1798055290,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "订单号：无\n问题类别：其他\n顾客要的处理：无"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 49,
+     "completion_tokens": 15,
+     "total_tokens": 64,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 49
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "000-wrong",
+   "sentAt": "2026-12-23T19:48:10.344Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "DD-30777 发成了红茶，我要的是绿茶，退钱吧。"
+     }
+    ]
+   },
+   "response": {
+    "id": "cc15064b-eb6a-47f7-bfbd-c21d87cfd8b3",
+    "object": "chat.completion",
+    "created": 1798055290,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "订单号：DD-30777\n问题类别：质量\n顾客要的处理：退款"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 55,
+     "completion_tokens": 18,
+     "total_tokens": 73,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 55
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "000-signed",
+   "sentAt": "2026-12-23T19:48:10.698Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "快递显示签收了，可我没拿到，单号 DD-30815，帮我查查。"
+     }
+    ]
+   },
+   "response": {
+    "id": "137db831-651c-453b-9ab2-7dcb330847af",
+    "object": "chat.completion",
+    "created": 1798055290,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "- 订单号：DD-30815\n- \n问题类别：物流\n- 顾客要的处理：查询"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 58,
+     "completion_tokens": 25,
+     "total_tokens": 83,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 58
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "000-promo",
+   "sentAt": "2026-12-23T19:48:11.038Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "说好的满减没减，帮我看一下，订单是 dd30901。"
+     }
+    ]
+   },
+   "response": {
+    "id": "05a5f0c2-1475-4704-bfff-7bfd0a378f00",
+    "object": "chat.completion",
+    "created": 1798055291,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "- 订单号：dd30901\n- \n问题类别：价格\n- 顾客要的处理：查询"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 55,
+     "completion_tokens": 24,
+     "total_tokens": 79,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 55
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "100-crack",
+   "sentAt": "2026-12-23T19:48:11.468Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "订单 DD-30518 的茶杯收到就裂了，给我换一个。"
+     }
+    ]
+   },
+   "response": {
+    "id": "5890a301-581d-40bd-8673-a18e20622d8c",
+    "object": "chat.completion",
+    "created": 1798055291,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "订单号：DD-30518\n问题类别：质量\n顾客要的处理：换货"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 19,
+     "total_tokens": 84,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "100-late",
+   "sentAt": "2026-12-23T19:48:11.844Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "我上周买的龙井怎么还没到？单号 DD-30544。"
+     }
+    ]
+   },
+   "response": {
+    "id": "5d86dfe3-4f68-4802-b138-65f5d98e1433",
+    "object": "chat.completion",
+    "created": 1798055291,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "订单号：DD-30544\n问题类别：物流\n顾客要的处理：查询"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 64,
+     "completion_tokens": 18,
+     "total_tokens": 82,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 64
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "100-price",
+   "sentAt": "2026-12-23T19:48:12.188Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "刚买完就降价了，订单 DD-30602，差价能退我吗？"
+     }
+    ]
+   },
+   "response": {
+    "id": "2489e26c-d4e5-4f15-8f22-81f961109eb0",
+    "object": "chat.completion",
+    "created": 1798055292,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "订单号：DD-30602\n问题类别：价格\n顾客要的处理：退款"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 66,
+     "completion_tokens": 18,
+     "total_tokens": 84,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 66
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "100-praise",
+   "sentAt": "2026-12-23T19:48:12.521Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "礼盒很好看，朋友很喜欢，下次还来。"
+     }
+    ]
+   },
+   "response": {
+    "id": "675e25d6-8d34-48b7-aff9-09faf71e26ad",
+    "object": "chat.completion",
+    "created": 1798055292,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "订单号：无\n问题类别：其他\n顾客要的处理：无"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 59,
+     "completion_tokens": 15,
+     "total_tokens": 74,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 59
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "100-wrong",
+   "sentAt": "2026-12-23T19:48:12.847Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "DD-30777 发成了红茶，我要的是绿茶，退钱吧。"
+     }
+    ]
+   },
+   "response": {
+    "id": "8652ef20-7f11-49d3-ad73-7992ba40911d",
+    "object": "chat.completion",
+    "created": 1798055292,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "订单号：DD-30777\n问题类别：质量\n顾客要的处理：退款"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 18,
+     "total_tokens": 83,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "100-signed",
+   "sentAt": "2026-12-23T19:48:13.260Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "快递显示签收了，可我没拿到，单号 DD-30815，帮我查查。"
+     }
+    ]
+   },
+   "response": {
+    "id": "9e735c95-aad3-48dd-a0b3-8bef5c46a60a",
+    "object": "chat.completion",
+    "created": 1798055293,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "订单号：DD-30815\n问题类别：物流\n顾客要的处理：查询"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 68,
+     "completion_tokens": 18,
+     "total_tokens": 86,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 68
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "100-promo",
+   "sentAt": "2026-12-23T19:48:13.611Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。"
+     },
+     {
+      "role": "user",
+      "content": "说好的满减没减，帮我看一下，订单是 dd30901。"
+     }
+    ]
+   },
+   "response": {
+    "id": "ceedfaa1-eb93-49e0-903f-c7104cd5c9b1",
+    "object": "chat.completion",
+    "created": 1798055293,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "- 订单号：dd30901\n- 问题类别：价格\n- 顾客要的处理：查询"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 23,
+     "total_tokens": 88,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "010-crack",
+   "sentAt": "2026-12-23T19:48:14.060Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "订单 DD-30518 的茶杯收到就裂了，给我换一个。"
+     }
+    ]
+   },
+   "response": {
+    "id": "e3612ab1-0186-4b2c-9cb5-65b72744c1c5",
+    "object": "chat.completion",
+    "created": 1798055294,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30518\",\"category\":\"质量\",\"action\":\"换货\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 82,
+     "completion_tokens": 18,
+     "total_tokens": 100,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 82
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "010-late",
+   "sentAt": "2026-12-23T19:48:14.400Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "我上周买的龙井怎么还没到？单号 DD-30544。"
+     }
+    ]
+   },
+   "response": {
+    "id": "849e7b3c-30aa-4380-9409-1244d0de7e6e",
+    "object": "chat.completion",
+    "created": 1798055294,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": \"DD-30544\", \"category\": \"物流\", \"action\": \"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 81,
+     "completion_tokens": 22,
+     "total_tokens": 103,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 81
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "010-price",
+   "sentAt": "2026-12-23T19:48:14.972Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "刚买完就降价了，订单 DD-30602，差价能退我吗？"
+     }
+    ]
+   },
+   "response": {
+    "id": "d8d84cd8-cb18-435d-a02f-0cf04385e213",
+    "object": "chat.completion",
+    "created": 1798055295,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": \"DD-30602\", \"category\": \"价格\", \"action\": \"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 83,
+     "completion_tokens": 22,
+     "total_tokens": 105,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 83
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "010-praise",
+   "sentAt": "2026-12-23T19:48:15.354Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "礼盒很好看，朋友很喜欢，下次还来。"
+     }
+    ]
+   },
+   "response": {
+    "id": "ae8ad13a-e923-4eef-9666-0011c5ecfddf",
+    "object": "chat.completion",
+    "created": 1798055295,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": null, \"category\": \"其他\", \"action\": \"无\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 76,
+     "completion_tokens": 18,
+     "total_tokens": 94,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 76
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "010-wrong",
+   "sentAt": "2026-12-23T19:48:15.594Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "DD-30777 发成了红茶，我要的是绿茶，退钱吧。"
+     }
+    ]
+   },
+   "response": {
+    "id": "b506b410-3639-4b2f-98d4-16445eb50347",
+    "object": "chat.completion",
+    "created": 1798055295,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": \"DD-30777\", \"category\": \"质量\", \"action\": \"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 82,
+     "completion_tokens": 22,
+     "total_tokens": 104,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 82
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "010-signed",
+   "sentAt": "2026-12-23T19:48:15.994Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "快递显示签收了，可我没拿到，单号 DD-30815，帮我查查。"
+     }
+    ]
+   },
+   "response": {
+    "id": "818dfc6f-56e3-491f-abb2-0d6653b7e0d3",
+    "object": "chat.completion",
+    "created": 1798055296,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": \"DD-30815\", \"category\": \"物流\", \"action\": \"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 85,
+     "completion_tokens": 22,
+     "total_tokens": 107,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 85
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "010-promo",
+   "sentAt": "2026-12-23T19:48:16.473Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "说好的满减没减，帮我看一下，订单是 dd30901。"
+     }
+    ]
+   },
+   "response": {
+    "id": "1dfc9a8f-d00b-4889-bda8-5b55ac43071a",
+    "object": "chat.completion",
+    "created": 1798055296,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"dd30901\",\"category\":\"价格\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 82,
+     "completion_tokens": 16,
+     "total_tokens": 98,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 82
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "001-crack",
+   "sentAt": "2026-12-23T19:48:16.820Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "订单 DD-30518 的茶杯收到就裂了，给我换一个。"
+     }
+    ]
+   },
+   "response": {
+    "id": "ece852a7-b1e2-4585-b216-d8b0dbe35d80",
+    "object": "chat.completion",
+    "created": 1798055296,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30518\",\"category\":\"质量\",\"action\":\"换货\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 155,
+     "completion_tokens": 18,
+     "total_tokens": 173,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 155
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "001-late",
+   "sentAt": "2026-12-23T19:48:17.355Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "我上周买的龙井怎么还没到？单号 DD-30544。"
+     }
+    ]
+   },
+   "response": {
+    "id": "87fec8de-ad24-4878-9df8-64259986b9d7",
+    "object": "chat.completion",
+    "created": 1798055297,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30544\",\"category\":\"物流\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 154,
+     "completion_tokens": 17,
+     "total_tokens": 171,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 154
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "001-price",
+   "sentAt": "2026-12-23T19:48:17.733Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "刚买完就降价了，订单 DD-30602，差价能退我吗？"
+     }
+    ]
+   },
+   "response": {
+    "id": "a0c2859b-1a0a-4ec8-80ec-a746d6397e15",
+    "object": "chat.completion",
+    "created": 1798055297,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30602\",\"category\":\"价格\",\"action\":\"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 156,
+     "completion_tokens": 17,
+     "total_tokens": 173,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 156
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "001-praise",
+   "sentAt": "2026-12-23T19:48:17.992Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "礼盒很好看，朋友很喜欢，下次还来。"
+     }
+    ]
+   },
+   "response": {
+    "id": "1b00ae7b-3249-4764-b4b7-64d7ba408473",
+    "object": "chat.completion",
+    "created": 1798055298,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 149,
+     "completion_tokens": 14,
+     "total_tokens": 163,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 149
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "001-wrong",
+   "sentAt": "2026-12-23T19:48:18.535Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "DD-30777 发成了红茶，我要的是绿茶，退钱吧。"
+     }
+    ]
+   },
+   "response": {
+    "id": "b26e54de-bf6a-4b7e-818a-3987fb7b4b66",
+    "object": "chat.completion",
+    "created": 1798055298,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30777\",\"category\":\"其他\",\"action\":\"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 155,
+     "completion_tokens": 17,
+     "total_tokens": 172,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 155
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "001-signed",
+   "sentAt": "2026-12-23T19:48:18.920Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "快递显示签收了，可我没拿到，单号 DD-30815，帮我查查。"
+     }
+    ]
+   },
+   "response": {
+    "id": "3de32d61-a01b-46c3-8f76-854f66e7b8ed",
+    "object": "chat.completion",
+    "created": 1798055299,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30815\",\"category\":\"物流\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 158,
+     "completion_tokens": 17,
+     "total_tokens": 175,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 158
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "001-promo",
+   "sentAt": "2026-12-23T19:48:19.311Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "说好的满减没减，帮我看一下，订单是 dd30901。"
+     }
+    ]
+   },
+   "response": {
+    "id": "1f3e16f7-784f-4c32-bc0a-33bbcdb77a93",
+    "object": "chat.completion",
+    "created": 1798055299,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30901\",\"category\":\"价格\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 155,
+     "completion_tokens": 17,
+     "total_tokens": 172,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 155
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "110-crack",
+   "sentAt": "2026-12-23T19:48:19.595Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "订单 DD-30518 的茶杯收到就裂了，给我换一个。"
+     }
+    ]
+   },
+   "response": {
+    "id": "93355d53-0a84-468e-a3e1-7c4c0d5a82b8",
+    "object": "chat.completion",
+    "created": 1798055299,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": \"DD-30518\", \"category\": \"质量\", \"action\": \"换货\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 92,
+     "completion_tokens": 23,
+     "total_tokens": 115,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 92
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "110-late",
+   "sentAt": "2026-12-23T19:48:19.920Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "我上周买的龙井怎么还没到？单号 DD-30544。"
+     }
+    ]
+   },
+   "response": {
+    "id": "94d4f5d3-4a9a-4916-bf3f-a3d685480ed5",
+    "object": "chat.completion",
+    "created": 1798055300,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": \"DD-30544\", \"category\": \"物流\", \"action\": \"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 91,
+     "completion_tokens": 22,
+     "total_tokens": 113,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 91
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "110-price",
+   "sentAt": "2026-12-23T19:48:20.554Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "刚买完就降价了，订单 DD-30602，差价能退我吗？"
+     }
+    ]
+   },
+   "response": {
+    "id": "d1203e16-7154-4cd6-8268-0192d329c14b",
+    "object": "chat.completion",
+    "created": 1798055300,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": \"DD-30602\", \"category\": \"价格\", \"action\": \"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 93,
+     "completion_tokens": 22,
+     "total_tokens": 115,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 93
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "110-praise",
+   "sentAt": "2026-12-23T19:48:20.917Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "礼盒很好看，朋友很喜欢，下次还来。"
+     }
+    ]
+   },
+   "response": {
+    "id": "72566cd5-fab2-4d7a-8822-6c13a520e672",
+    "object": "chat.completion",
+    "created": 1798055301,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": null, \"category\": \"其他\", \"action\": \"无\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 86,
+     "completion_tokens": 18,
+     "total_tokens": 104,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 86
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "110-wrong",
+   "sentAt": "2026-12-23T19:48:21.192Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "DD-30777 发成了红茶，我要的是绿茶，退钱吧。"
+     }
+    ]
+   },
+   "response": {
+    "id": "94c03cd7-c05b-4e49-8f4f-2e58f27953dc",
+    "object": "chat.completion",
+    "created": 1798055301,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": \"DD-30777\", \"category\": \"质量\", \"action\": \"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 92,
+     "completion_tokens": 22,
+     "total_tokens": 114,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 92
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "110-signed",
+   "sentAt": "2026-12-23T19:48:21.554Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "快递显示签收了，可我没拿到，单号 DD-30815，帮我查查。"
+     }
+    ]
+   },
+   "response": {
+    "id": "b0a1ce49-0fc7-4db9-a23f-1b6a299484ba",
+    "object": "chat.completion",
+    "created": 1798055301,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": \"DD-30815\", \"category\": \"物流\", \"action\": \"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 95,
+     "completion_tokens": 22,
+     "total_tokens": 117,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 95
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "110-promo",
+   "sentAt": "2026-12-23T19:48:21.837Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。"
+     },
+     {
+      "role": "user",
+      "content": "说好的满减没减，帮我看一下，订单是 dd30901。"
+     }
+    ]
+   },
+   "response": {
+    "id": "ff0bf6e7-ec04-4fa8-9e08-0afea62c04ef",
+    "object": "chat.completion",
+    "created": 1798055301,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\": \"dd30901\", \"category\": \"价格\", \"action\": \"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 92,
+     "completion_tokens": 21,
+     "total_tokens": 113,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 92
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "101-crack",
+   "sentAt": "2026-12-23T19:48:22.111Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "订单 DD-30518 的茶杯收到就裂了，给我换一个。"
+     }
+    ]
+   },
+   "response": {
+    "id": "e375947d-0c52-4d5d-bb93-91d33954b0e0",
+    "object": "chat.completion",
+    "created": 1798055302,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30518\",\"category\":\"质量\",\"action\":\"换货\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 18,
+     "total_tokens": 183,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 165
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "101-late",
+   "sentAt": "2026-12-23T19:48:22.694Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "我上周买的龙井怎么还没到？单号 DD-30544。"
+     }
+    ]
+   },
+   "response": {
+    "id": "79b3ec81-25de-4edd-bc2e-f59b2f039545",
+    "object": "chat.completion",
+    "created": 1798055302,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30544\",\"category\":\"物流\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 164,
+     "completion_tokens": 17,
+     "total_tokens": 181,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 164
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "101-price",
+   "sentAt": "2026-12-23T19:48:23.091Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "刚买完就降价了，订单 DD-30602，差价能退我吗？"
+     }
+    ]
+   },
+   "response": {
+    "id": "de329a7d-dc5d-4267-837e-b53c13b6991f",
+    "object": "chat.completion",
+    "created": 1798055303,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30602\",\"category\":\"价格\",\"action\":\"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 166,
+     "completion_tokens": 17,
+     "total_tokens": 183,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 166
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "101-praise",
+   "sentAt": "2026-12-23T19:48:23.410Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "礼盒很好看，朋友很喜欢，下次还来。"
+     }
+    ]
+   },
+   "response": {
+    "id": "00b21468-a5dc-4bcf-b6b7-a20f293c8c79",
+    "object": "chat.completion",
+    "created": 1798055303,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 159,
+     "completion_tokens": 14,
+     "total_tokens": 173,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 159
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "101-wrong",
+   "sentAt": "2026-12-23T19:48:23.882Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "DD-30777 发成了红茶，我要的是绿茶，退钱吧。"
+     }
+    ]
+   },
+   "response": {
+    "id": "1cd77195-de56-43a9-9754-fdd95a4713f0",
+    "object": "chat.completion",
+    "created": 1798055303,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30777\",\"category\":\"其他\",\"action\":\"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 17,
+     "total_tokens": 182,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 165
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "101-signed",
+   "sentAt": "2026-12-23T19:48:24.537Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "快递显示签收了，可我没拿到，单号 DD-30815，帮我查查。"
+     }
+    ]
+   },
+   "response": {
+    "id": "ae9353ac-4fdf-447b-b0b7-2020b3ff871e",
+    "object": "chat.completion",
+    "created": 1798055304,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30815\",\"category\":\"物流\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 168,
+     "completion_tokens": 17,
+     "total_tokens": 185,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 168
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "101-promo",
+   "sentAt": "2026-12-23T19:48:25.106Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "说好的满减没减，帮我看一下，订单是 dd30901。"
+     }
+    ]
+   },
+   "response": {
+    "id": "5e9e0b53-593e-4187-9ec1-dce4d786af8a",
+    "object": "chat.completion",
+    "created": 1798055305,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30901\",\"category\":\"价格\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 17,
+     "total_tokens": 182,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 165
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "011-crack",
+   "sentAt": "2026-12-23T19:48:25.418Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "订单 DD-30518 的茶杯收到就裂了，给我换一个。"
+     }
+    ]
+   },
+   "response": {
+    "id": "580e3b05-bc7e-479e-87c5-2e74937c9c8c",
+    "object": "chat.completion",
+    "created": 1798055305,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30518\",\"category\":\"质量\",\"action\":\"换货\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 182,
+     "completion_tokens": 18,
+     "total_tokens": 200,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 182
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "011-late",
+   "sentAt": "2026-12-23T19:48:25.724Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "我上周买的龙井怎么还没到？单号 DD-30544。"
+     }
+    ]
+   },
+   "response": {
+    "id": "8d203769-f427-43d1-a296-8c6d01621353",
+    "object": "chat.completion",
+    "created": 1798055305,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30544\",\"category\":\"物流\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 17,
+     "total_tokens": 198,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 181
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "011-price",
+   "sentAt": "2026-12-23T19:48:26.025Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "刚买完就降价了，订单 DD-30602，差价能退我吗？"
+     }
+    ]
+   },
+   "response": {
+    "id": "dc98fc3f-8338-4e95-9f74-56e2e2cd992d",
+    "object": "chat.completion",
+    "created": 1798055306,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30602\",\"category\":\"价格\",\"action\":\"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 183,
+     "completion_tokens": 17,
+     "total_tokens": 200,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 183
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "011-praise",
+   "sentAt": "2026-12-23T19:48:26.283Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "礼盒很好看，朋友很喜欢，下次还来。"
+     }
+    ]
+   },
+   "response": {
+    "id": "de62ba97-7619-42dc-9b23-f75ff61b2595",
+    "object": "chat.completion",
+    "created": 1798055306,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 14,
+     "total_tokens": 190,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 176
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "011-wrong",
+   "sentAt": "2026-12-23T19:48:26.687Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "DD-30777 发成了红茶，我要的是绿茶，退钱吧。"
+     }
+    ]
+   },
+   "response": {
+    "id": "3d520867-18c3-478a-a208-cf9e591971be",
+    "object": "chat.completion",
+    "created": 1798055306,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30777\",\"category\":\"其他\",\"action\":\"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 182,
+     "completion_tokens": 17,
+     "total_tokens": 199,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 182
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "011-signed",
+   "sentAt": "2026-12-23T19:48:27.016Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "快递显示签收了，可我没拿到，单号 DD-30815，帮我查查。"
+     }
+    ]
+   },
+   "response": {
+    "id": "b81fe84e-e7ed-4d3a-b60d-1e107dbc94dd",
+    "object": "chat.completion",
+    "created": 1798055307,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30815\",\"category\":\"物流\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 185,
+     "completion_tokens": 17,
+     "total_tokens": 202,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 185
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "011-promo",
+   "sentAt": "2026-12-23T19:48:27.559Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "说好的满减没减，帮我看一下，订单是 dd30901。"
+     }
+    ]
+   },
+   "response": {
+    "id": "b1591559-c9df-4b4a-8cca-7562318c8d20",
+    "object": "chat.completion",
+    "created": 1798055307,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30901\",\"category\":\"价格\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 182,
+     "completion_tokens": 17,
+     "total_tokens": 199,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 182
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "111-crack",
+   "sentAt": "2026-12-23T19:48:27.922Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "订单 DD-30518 的茶杯收到就裂了，给我换一个。"
+     }
+    ]
+   },
+   "response": {
+    "id": "a1865a9f-7775-417a-90f2-21915f928a39",
+    "object": "chat.completion",
+    "created": 1798055307,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30518\",\"category\":\"质量\",\"action\":\"换货\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 192,
+     "completion_tokens": 18,
+     "total_tokens": 210,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 192
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "111-late",
+   "sentAt": "2026-12-23T19:48:28.207Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "我上周买的龙井怎么还没到？单号 DD-30544。"
+     }
+    ]
+   },
+   "response": {
+    "id": "d31c4fd9-c4de-435a-b515-2d6041f4cf13",
+    "object": "chat.completion",
+    "created": 1798055308,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30544\",\"category\":\"物流\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 191,
+     "completion_tokens": 17,
+     "total_tokens": 208,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 191
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "111-price",
+   "sentAt": "2026-12-23T19:48:28.594Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "刚买完就降价了，订单 DD-30602，差价能退我吗？"
+     }
+    ]
+   },
+   "response": {
+    "id": "238512de-9ade-4998-a1d7-a2b6a4676150",
+    "object": "chat.completion",
+    "created": 1798055308,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30602\",\"category\":\"价格\",\"action\":\"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 193,
+     "completion_tokens": 17,
+     "total_tokens": 210,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 193
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "111-praise",
+   "sentAt": "2026-12-23T19:48:29.017Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "礼盒很好看，朋友很喜欢，下次还来。"
+     }
+    ]
+   },
+   "response": {
+    "id": "0046e395-84f9-4c9c-a97b-853abb231cb3",
+    "object": "chat.completion",
+    "created": 1798055309,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 186,
+     "completion_tokens": 14,
+     "total_tokens": 200,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 186
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "111-wrong",
+   "sentAt": "2026-12-23T19:48:29.315Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "DD-30777 发成了红茶，我要的是绿茶，退钱吧。"
+     }
+    ]
+   },
+   "response": {
+    "id": "2448da95-f51f-431a-b735-f05e92352a40",
+    "object": "chat.completion",
+    "created": 1798055309,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30777\",\"category\":\"其他\",\"action\":\"退款\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 192,
+     "completion_tokens": 17,
+     "total_tokens": 209,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 192
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "111-signed",
+   "sentAt": "2026-12-23T19:48:29.602Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "快递显示签收了，可我没拿到，单号 DD-30815，帮我查查。"
+     }
+    ]
+   },
+   "response": {
+    "id": "420a292f-dd98-4182-be32-4e460f572927",
+    "object": "chat.completion",
+    "created": 1798055309,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30815\",\"category\":\"物流\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 195,
+     "completion_tokens": 17,
+     "total_tokens": 212,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 195
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  },
+  {
+   "id": "111-promo",
+   "sentAt": "2026-12-23T19:48:29.924Z",
+   "request": {
+    "model": "deepseek-flash",
+    "max_tokens": 400,
+    "temperature": 0,
+    "thinking": {
+     "type": "disabled"
+    },
+    "messages": [
+     {
+      "role": "system",
+      "content": "你是一名有十年经验的电商客服质检专员。\n从客服消息里抽出订单号、问题类别（物流、质量、价格、其他）和顾客要的处理（退款、换货、查询、无）。\n只输出一个 JSON 对象，不要别的文字。字段：order_id（没有订单号就写 null）、category、action。\n例子：\n消息：买的是白瓷壶，寄来的是紫砂壶，单号 DD-20011，我要换。\n输出：{\"order_id\":\"DD-20011\",\"category\":\"其他\",\"action\":\"换货\"}\n消息：你们家包装真用心。\n输出：{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}\n消息：dd20057 到哪了\n输出：{\"order_id\":\"DD-20057\",\"category\":\"物流\",\"action\":\"查询\"}"
+     },
+     {
+      "role": "user",
+      "content": "说好的满减没减，帮我看一下，订单是 dd30901。"
+     }
+    ]
+   },
+   "response": {
+    "id": "62a01e07-0853-487f-ab8b-abdbcafe2929",
+    "object": "chat.completion",
+    "created": 1798055310,
+    "model": "deepseek-flash",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"order_id\":\"DD-30901\",\"category\":\"价格\",\"action\":\"查询\"}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 192,
+     "completion_tokens": 17,
+     "total_tokens": 209,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 192
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+   }
+  }
+ ]
+}

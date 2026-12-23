@@ -1,0 +1,569 @@
+{
+ "about": "prompting 的汇总：每次调用的回答和接口报的 token 数。原文在 public/data/context/prompting.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 56,
+ "runs": [
+  {
+   "id": "000-crack",
+   "text": "订单号：DD-30518\n问题类别：质量\n顾客要的处理：换货",
+   "finish": "stop",
+   "input": 55,
+   "output": 19,
+   "cacheHit": 0,
+   "cacheMiss": 55,
+   "toolCalls": []
+  },
+  {
+   "id": "000-late",
+   "text": "- 订单号：DD-30544  \n- 问题类别：物流  \n- 顾客要的处理：查询",
+   "finish": "stop",
+   "input": 54,
+   "output": 24,
+   "cacheHit": 0,
+   "cacheMiss": 54,
+   "toolCalls": []
+  },
+  {
+   "id": "000-price",
+   "text": "订单号：DD-30602  \n问题类别：价格  \n顾客要的处理：退款",
+   "finish": "stop",
+   "input": 56,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 56,
+   "toolCalls": []
+  },
+  {
+   "id": "000-praise",
+   "text": "订单号：无\n问题类别：其他\n顾客要的处理：无",
+   "finish": "stop",
+   "input": 49,
+   "output": 15,
+   "cacheHit": 0,
+   "cacheMiss": 49,
+   "toolCalls": []
+  },
+  {
+   "id": "000-wrong",
+   "text": "订单号：DD-30777\n问题类别：质量\n顾客要的处理：退款",
+   "finish": "stop",
+   "input": 55,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 55,
+   "toolCalls": []
+  },
+  {
+   "id": "000-signed",
+   "text": "- 订单号：DD-30815\n- \n问题类别：物流\n- 顾客要的处理：查询",
+   "finish": "stop",
+   "input": 58,
+   "output": 25,
+   "cacheHit": 0,
+   "cacheMiss": 58,
+   "toolCalls": []
+  },
+  {
+   "id": "000-promo",
+   "text": "- 订单号：dd30901\n- \n问题类别：价格\n- 顾客要的处理：查询",
+   "finish": "stop",
+   "input": 55,
+   "output": 24,
+   "cacheHit": 0,
+   "cacheMiss": 55,
+   "toolCalls": []
+  },
+  {
+   "id": "100-crack",
+   "text": "订单号：DD-30518\n问题类别：质量\n顾客要的处理：换货",
+   "finish": "stop",
+   "input": 65,
+   "output": 19,
+   "cacheHit": 0,
+   "cacheMiss": 65,
+   "toolCalls": []
+  },
+  {
+   "id": "100-late",
+   "text": "订单号：DD-30544\n问题类别：物流\n顾客要的处理：查询",
+   "finish": "stop",
+   "input": 64,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 64,
+   "toolCalls": []
+  },
+  {
+   "id": "100-price",
+   "text": "订单号：DD-30602\n问题类别：价格\n顾客要的处理：退款",
+   "finish": "stop",
+   "input": 66,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 66,
+   "toolCalls": []
+  },
+  {
+   "id": "100-praise",
+   "text": "订单号：无\n问题类别：其他\n顾客要的处理：无",
+   "finish": "stop",
+   "input": 59,
+   "output": 15,
+   "cacheHit": 0,
+   "cacheMiss": 59,
+   "toolCalls": []
+  },
+  {
+   "id": "100-wrong",
+   "text": "订单号：DD-30777\n问题类别：质量\n顾客要的处理：退款",
+   "finish": "stop",
+   "input": 65,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 65,
+   "toolCalls": []
+  },
+  {
+   "id": "100-signed",
+   "text": "订单号：DD-30815\n问题类别：物流\n顾客要的处理：查询",
+   "finish": "stop",
+   "input": 68,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 68,
+   "toolCalls": []
+  },
+  {
+   "id": "100-promo",
+   "text": "- 订单号：dd30901\n- 问题类别：价格\n- 顾客要的处理：查询",
+   "finish": "stop",
+   "input": 65,
+   "output": 23,
+   "cacheHit": 0,
+   "cacheMiss": 65,
+   "toolCalls": []
+  },
+  {
+   "id": "010-crack",
+   "text": "{\"order_id\":\"DD-30518\",\"category\":\"质量\",\"action\":\"换货\"}",
+   "finish": "stop",
+   "input": 82,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 82,
+   "toolCalls": []
+  },
+  {
+   "id": "010-late",
+   "text": "{\"order_id\": \"DD-30544\", \"category\": \"物流\", \"action\": \"查询\"}",
+   "finish": "stop",
+   "input": 81,
+   "output": 22,
+   "cacheHit": 0,
+   "cacheMiss": 81,
+   "toolCalls": []
+  },
+  {
+   "id": "010-price",
+   "text": "{\"order_id\": \"DD-30602\", \"category\": \"价格\", \"action\": \"退款\"}",
+   "finish": "stop",
+   "input": 83,
+   "output": 22,
+   "cacheHit": 0,
+   "cacheMiss": 83,
+   "toolCalls": []
+  },
+  {
+   "id": "010-praise",
+   "text": "{\"order_id\": null, \"category\": \"其他\", \"action\": \"无\"}",
+   "finish": "stop",
+   "input": 76,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 76,
+   "toolCalls": []
+  },
+  {
+   "id": "010-wrong",
+   "text": "{\"order_id\": \"DD-30777\", \"category\": \"质量\", \"action\": \"退款\"}",
+   "finish": "stop",
+   "input": 82,
+   "output": 22,
+   "cacheHit": 0,
+   "cacheMiss": 82,
+   "toolCalls": []
+  },
+  {
+   "id": "010-signed",
+   "text": "{\"order_id\": \"DD-30815\", \"category\": \"物流\", \"action\": \"查询\"}",
+   "finish": "stop",
+   "input": 85,
+   "output": 22,
+   "cacheHit": 0,
+   "cacheMiss": 85,
+   "toolCalls": []
+  },
+  {
+   "id": "010-promo",
+   "text": "{\"order_id\":\"dd30901\",\"category\":\"价格\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 82,
+   "output": 16,
+   "cacheHit": 0,
+   "cacheMiss": 82,
+   "toolCalls": []
+  },
+  {
+   "id": "001-crack",
+   "text": "{\"order_id\":\"DD-30518\",\"category\":\"质量\",\"action\":\"换货\"}",
+   "finish": "stop",
+   "input": 155,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 155,
+   "toolCalls": []
+  },
+  {
+   "id": "001-late",
+   "text": "{\"order_id\":\"DD-30544\",\"category\":\"物流\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 154,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 154,
+   "toolCalls": []
+  },
+  {
+   "id": "001-price",
+   "text": "{\"order_id\":\"DD-30602\",\"category\":\"价格\",\"action\":\"退款\"}",
+   "finish": "stop",
+   "input": 156,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 156,
+   "toolCalls": []
+  },
+  {
+   "id": "001-praise",
+   "text": "{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}",
+   "finish": "stop",
+   "input": 149,
+   "output": 14,
+   "cacheHit": 0,
+   "cacheMiss": 149,
+   "toolCalls": []
+  },
+  {
+   "id": "001-wrong",
+   "text": "{\"order_id\":\"DD-30777\",\"category\":\"其他\",\"action\":\"退款\"}",
+   "finish": "stop",
+   "input": 155,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 155,
+   "toolCalls": []
+  },
+  {
+   "id": "001-signed",
+   "text": "{\"order_id\":\"DD-30815\",\"category\":\"物流\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 158,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 158,
+   "toolCalls": []
+  },
+  {
+   "id": "001-promo",
+   "text": "{\"order_id\":\"DD-30901\",\"category\":\"价格\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 155,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 155,
+   "toolCalls": []
+  },
+  {
+   "id": "110-crack",
+   "text": "{\"order_id\": \"DD-30518\", \"category\": \"质量\", \"action\": \"换货\"}",
+   "finish": "stop",
+   "input": 92,
+   "output": 23,
+   "cacheHit": 0,
+   "cacheMiss": 92,
+   "toolCalls": []
+  },
+  {
+   "id": "110-late",
+   "text": "{\"order_id\": \"DD-30544\", \"category\": \"物流\", \"action\": \"查询\"}",
+   "finish": "stop",
+   "input": 91,
+   "output": 22,
+   "cacheHit": 0,
+   "cacheMiss": 91,
+   "toolCalls": []
+  },
+  {
+   "id": "110-price",
+   "text": "{\"order_id\": \"DD-30602\", \"category\": \"价格\", \"action\": \"退款\"}",
+   "finish": "stop",
+   "input": 93,
+   "output": 22,
+   "cacheHit": 0,
+   "cacheMiss": 93,
+   "toolCalls": []
+  },
+  {
+   "id": "110-praise",
+   "text": "{\"order_id\": null, \"category\": \"其他\", \"action\": \"无\"}",
+   "finish": "stop",
+   "input": 86,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 86,
+   "toolCalls": []
+  },
+  {
+   "id": "110-wrong",
+   "text": "{\"order_id\": \"DD-30777\", \"category\": \"质量\", \"action\": \"退款\"}",
+   "finish": "stop",
+   "input": 92,
+   "output": 22,
+   "cacheHit": 0,
+   "cacheMiss": 92,
+   "toolCalls": []
+  },
+  {
+   "id": "110-signed",
+   "text": "{\"order_id\": \"DD-30815\", \"category\": \"物流\", \"action\": \"查询\"}",
+   "finish": "stop",
+   "input": 95,
+   "output": 22,
+   "cacheHit": 0,
+   "cacheMiss": 95,
+   "toolCalls": []
+  },
+  {
+   "id": "110-promo",
+   "text": "{\"order_id\": \"dd30901\", \"category\": \"价格\", \"action\": \"查询\"}",
+   "finish": "stop",
+   "input": 92,
+   "output": 21,
+   "cacheHit": 0,
+   "cacheMiss": 92,
+   "toolCalls": []
+  },
+  {
+   "id": "101-crack",
+   "text": "{\"order_id\":\"DD-30518\",\"category\":\"质量\",\"action\":\"换货\"}",
+   "finish": "stop",
+   "input": 165,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 165,
+   "toolCalls": []
+  },
+  {
+   "id": "101-late",
+   "text": "{\"order_id\":\"DD-30544\",\"category\":\"物流\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 164,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 164,
+   "toolCalls": []
+  },
+  {
+   "id": "101-price",
+   "text": "{\"order_id\":\"DD-30602\",\"category\":\"价格\",\"action\":\"退款\"}",
+   "finish": "stop",
+   "input": 166,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 166,
+   "toolCalls": []
+  },
+  {
+   "id": "101-praise",
+   "text": "{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}",
+   "finish": "stop",
+   "input": 159,
+   "output": 14,
+   "cacheHit": 0,
+   "cacheMiss": 159,
+   "toolCalls": []
+  },
+  {
+   "id": "101-wrong",
+   "text": "{\"order_id\":\"DD-30777\",\"category\":\"其他\",\"action\":\"退款\"}",
+   "finish": "stop",
+   "input": 165,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 165,
+   "toolCalls": []
+  },
+  {
+   "id": "101-signed",
+   "text": "{\"order_id\":\"DD-30815\",\"category\":\"物流\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 168,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 168,
+   "toolCalls": []
+  },
+  {
+   "id": "101-promo",
+   "text": "{\"order_id\":\"DD-30901\",\"category\":\"价格\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 165,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 165,
+   "toolCalls": []
+  },
+  {
+   "id": "011-crack",
+   "text": "{\"order_id\":\"DD-30518\",\"category\":\"质量\",\"action\":\"换货\"}",
+   "finish": "stop",
+   "input": 182,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 182,
+   "toolCalls": []
+  },
+  {
+   "id": "011-late",
+   "text": "{\"order_id\":\"DD-30544\",\"category\":\"物流\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 181,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 181,
+   "toolCalls": []
+  },
+  {
+   "id": "011-price",
+   "text": "{\"order_id\":\"DD-30602\",\"category\":\"价格\",\"action\":\"退款\"}",
+   "finish": "stop",
+   "input": 183,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 183,
+   "toolCalls": []
+  },
+  {
+   "id": "011-praise",
+   "text": "{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}",
+   "finish": "stop",
+   "input": 176,
+   "output": 14,
+   "cacheHit": 0,
+   "cacheMiss": 176,
+   "toolCalls": []
+  },
+  {
+   "id": "011-wrong",
+   "text": "{\"order_id\":\"DD-30777\",\"category\":\"其他\",\"action\":\"退款\"}",
+   "finish": "stop",
+   "input": 182,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 182,
+   "toolCalls": []
+  },
+  {
+   "id": "011-signed",
+   "text": "{\"order_id\":\"DD-30815\",\"category\":\"物流\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 185,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 185,
+   "toolCalls": []
+  },
+  {
+   "id": "011-promo",
+   "text": "{\"order_id\":\"DD-30901\",\"category\":\"价格\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 182,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 182,
+   "toolCalls": []
+  },
+  {
+   "id": "111-crack",
+   "text": "{\"order_id\":\"DD-30518\",\"category\":\"质量\",\"action\":\"换货\"}",
+   "finish": "stop",
+   "input": 192,
+   "output": 18,
+   "cacheHit": 0,
+   "cacheMiss": 192,
+   "toolCalls": []
+  },
+  {
+   "id": "111-late",
+   "text": "{\"order_id\":\"DD-30544\",\"category\":\"物流\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 191,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 191,
+   "toolCalls": []
+  },
+  {
+   "id": "111-price",
+   "text": "{\"order_id\":\"DD-30602\",\"category\":\"价格\",\"action\":\"退款\"}",
+   "finish": "stop",
+   "input": 193,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 193,
+   "toolCalls": []
+  },
+  {
+   "id": "111-praise",
+   "text": "{\"order_id\":null,\"category\":\"其他\",\"action\":\"无\"}",
+   "finish": "stop",
+   "input": 186,
+   "output": 14,
+   "cacheHit": 0,
+   "cacheMiss": 186,
+   "toolCalls": []
+  },
+  {
+   "id": "111-wrong",
+   "text": "{\"order_id\":\"DD-30777\",\"category\":\"其他\",\"action\":\"退款\"}",
+   "finish": "stop",
+   "input": 192,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 192,
+   "toolCalls": []
+  },
+  {
+   "id": "111-signed",
+   "text": "{\"order_id\":\"DD-30815\",\"category\":\"物流\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 195,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 195,
+   "toolCalls": []
+  },
+  {
+   "id": "111-promo",
+   "text": "{\"order_id\":\"DD-30901\",\"category\":\"价格\",\"action\":\"查询\"}",
+   "finish": "stop",
+   "input": 192,
+   "output": 17,
+   "cacheHit": 0,
+   "cacheMiss": 192,
+   "toolCalls": []
+  }
+ ]
+}
