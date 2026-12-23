@@ -1,0 +1,291 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.5,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "模型里的一串数",
+   "why": "每个位置都是 64 个数"
+  },
+  {
+   "at": "train",
+   "title": "探针",
+   "why": "另外训一个读数的小帮手"
+  },
+  {
+   "at": "lens",
+   "title": "logit lens",
+   "why": "中途就读一次下一个字"
+  },
+  {
+   "at": "use",
+   "title": "读得出，用到了吗",
+   "why": "这是两件事"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "先猜颜色，再看探针"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "这个写诗的小模型，读到每个字，手里都有一串数。",
+   "beats": {
+    "model": "小模型",
+    "nums": "一串数"
+   }
+  },
+  {
+   "id": "sixty",
+   "text": "一共六十四个，一层一层往下改。",
+   "caption": "一共 64 个，一层一层往下改。",
+   "beats": {
+    "n": "六十四个",
+    "layers": "一层一层"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "want",
+   "text": "我们想知道，里面有没有记下这个字说的是不是山水。",
+   "beats": {
+    "know": "想知道",
+    "scene": "山水"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "ask",
+   "text": "单看这些数，看不出它们记着什么。",
+   "beats": {
+    "look": "单看",
+    "what": "记着什么"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "train",
+   "text": "办法是另外训一个很小的读数器，叫探针。",
+   "beats": {
+    "small": "读数器",
+    "probe": "探针"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "line",
+   "text": "它只做一件事：把六十四个数加权相加，分出类别。",
+   "caption": "它只做一件事：把 64 个数加权相加，分出类别。",
+   "beats": {
+    "sum": "加权相加",
+    "split": "分出类别"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "sep",
+   "text": "分得开，就说明这些数里带着这项信息。",
+   "beats": {
+    "ok": "分得开",
+    "info": "这项信息"
+   },
+   "gapAfter": 1.9
+  },
+  {
+   "id": "frozen",
+   "text": "训探针的时候，模型本身一个参数都不动。",
+   "beats": {
+    "train2": "训探针",
+    "still": "不动"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "held",
+   "text": "分数要在没参与拟合的诗上打。",
+   "beats": {
+    "score": "分数",
+    "new": "没参与"
+   },
+   "gapAfter": 1.9
+  },
+  {
+   "id": "catch",
+   "text": "可是分数高，也可能是探针自己记住了字。",
+   "beats": {
+    "high": "分数高",
+    "mem": "记住了字"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "control",
+   "text": "所以给每个字随机发一个标签，再训一次。",
+   "beats": {
+    "rand": "随机发",
+    "again": "再训一次"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "same",
+   "text": "同一个字永远同一个标签，和意思毫无关系。",
+   "beats": {
+    "one": "同一个字",
+    "meaning": "意思"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "minus",
+   "text": "随机标签还能答对的部分，说明不了模型的什么。",
+   "beats": {
+    "can": "还能答对",
+    "none": "说明不了"
+   },
+   "gapAfter": 1.9
+  },
+  {
+   "id": "lens",
+   "text": "还有一种读法，把中间的向量直接接到输出层。",
+   "beats": {
+    "mid": "中间的向量",
+    "out": "输出层"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "lname",
+   "text": "这叫 logit lens，看此刻排第一的是哪个字。",
+   "beats": {
+    "name": "logit lens",
+    "top": "排第一"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "borrow",
+   "text": "它借的是最后一层的读法，中间层不一定照这个写。",
+   "beats": {
+    "last": "最后一层",
+    "maynot": "不一定"
+   },
+   "gapAfter": 1.9
+  },
+  {
+   "id": "spring",
+   "text": "开头是「春风」，进第一层之前，读出来的还是「风」。",
+   "beats": {
+    "spr": "春风",
+    "feng": "还是"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "after",
+   "text": "两层走完，第一名变成了「吹」。",
+   "beats": {
+    "two": "两层走完",
+    "chui": "吹"
+   },
+   "gapAfter": 1.9
+  },
+  {
+   "id": "use",
+   "text": "要当心的是，读得出，不等于模型用到了。",
+   "beats": {
+    "care": "当心",
+    "read": "读得出",
+    "used": "用到了"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "why",
+   "text": "要说它用到了，得把那部分信息去掉，看输出变不变。",
+   "beats": {
+    "remove": "去掉",
+    "change": "变不变"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "tried",
+   "text": "有人这么试过：读得准不准，和用得上用不上，对不上号。",
+   "beats": {
+    "someone": "有人",
+    "mismatch": "对不上号"
+   },
+   "gapAfter": 1.9
+  },
+  {
+   "id": "you",
+   "text": "下面先看一张散点图，猜颜色代表什么。",
+   "beats": {
+    "map": "散点图",
+    "guess": "猜颜色"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "watch",
+   "text": "再盯住表里的两个对照，看探针比它们高多少。",
+   "beats": {
+    "two2": "两个对照",
+    "more": "高多少"
+   },
+   "gapAfter": 1.2
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "n",
+   "sound": "glass"
+  },
+  {
+   "at": "probe",
+   "sound": "glass"
+  },
+  {
+   "at": "split",
+   "sound": "glass"
+  },
+  {
+   "at": "mem",
+   "sound": "knock"
+  },
+  {
+   "at": "rand",
+   "sound": "glass"
+  },
+  {
+   "at": "name",
+   "sound": "air"
+  },
+  {
+   "at": "feng",
+   "sound": "glass"
+  },
+  {
+   "at": "chui",
+   "sound": "glass"
+  },
+  {
+   "at": "used",
+   "sound": "knock"
+  },
+  {
+   "at": "guess",
+   "sound": "glass"
+  }
+ ]
+}

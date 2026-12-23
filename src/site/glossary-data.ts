@@ -490,4 +490,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.1 提示与上下文（context）· context-rot ----
   { term: "长上下文退化", en: "Context rot", text: "窗口还装得下，回答质量却随放进去的材料变多而下降。下降多少要看模型和任务。", lesson: "context/context-rot" },
   // ---- end context/context-rot ----
+  // ---- 6.1 可解释性（interpretability）· probing ----
+  { term: "探针", en: "Probe", text: "另外训练的一个小读数器，读模型某一层的向量，看某项信息能不能分出来。", lesson: "interpretability/probing" },
+  { term: "logit lens", en: "Logit lens", text: "把中间层的向量直接送进输出层，看此刻哪个 token 排第一。", lesson: "interpretability/probing" },
+  // ---- end interpretability/probing ----
 ]
