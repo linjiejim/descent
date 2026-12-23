@@ -46,6 +46,12 @@ function layer1(play: PlayModel, poem: number): Float32Array {
   return x
 }
 
+/** Every poem the lab looks at; the page computes them a few at a time before the first round. */
+export const labPoems = (play: PlayModel): number[] => [...splitPoems(play).train.slice(0, EXAMPLE_POEMS), ...splitPoems(play).held]
+export function warm(play: PlayModel, poems: readonly number[]): void {
+  for (const p of poems) layer1(play, p)
+}
+
 export function spots(play: PlayModel, sae: Sae, f: number, poems: readonly number[]): Spot[] {
   const out: Spot[] = []
   for (const poem of poems) {

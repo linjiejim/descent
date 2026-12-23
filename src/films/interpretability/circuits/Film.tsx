@@ -144,8 +144,8 @@ const NODES = [
 const EDGES = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]]
 
 function Graph({ t, b }: StageProps) {
-  if (t < b.big - 0.5 || t > b.few) return null
-  const out = 1 - enter(t, b.few - 0.8, 0.4)
+  if (t < b.big - 0.5 || t > b.you) return null
+  const out = 1 - enter(t, b.you - 0.8, 0.4)
   return (
     <>
       <Svg>
@@ -177,12 +177,12 @@ function Graph({ t, b }: StageProps) {
 
 function Last(p: StageProps) {
   const { b, t } = p
-  if (t < b.few - 0.5) return null
+  if (t < b.you - 0.5) return null
   return (
     <Todo
       {...p}
       items={[
-        { at: b.few - 0.3, title: LAB1, sub: "只有几次测量，找出单独关掉就坏事的头", subAt: b.find2 - 0.2 },
+        { at: b.you - 0.3, title: LAB1, sub: "只有几次测量，找出单独关掉就坏事的头", subAt: b.find2 - 0.2 },
         { at: b.each - 0.3, title: LAB2, sub: "两种办法说的是不是同一批", subAt: b.same - 0.2 },
       ]}
     />
@@ -195,7 +195,7 @@ function Stage(props: StageProps) {
     <>
       <Head
         t={t}
-        end={b.few - 0.4}
+        end={b.you - 0.4}
         items={[
           [b.before, "前两节：模型里记着什么"],
           [b.answer, "这一节：答案是哪几步算出来的"],
@@ -209,6 +209,9 @@ function Stage(props: StageProps) {
           [b.see, "看得到哪一步，就说到哪一步"],
         ]}
       />
+      <T x={50} y={31} size={9} weight={600} color={MUTED} o={during(t, b.answer - 0.2, b.small - 0.4)} scale={lerp(1.3, 1, spring(t, b.answer))}>
+        ？
+      </T>
       <Row {...props} />
       <Matrices {...props} />
       <Heads8 {...props} />

@@ -29,12 +29,12 @@ export const PENTAGON = data.trained[data.sparsities.indexOf(0.9)].W as [number,
 const BUNCH: [number, number][] = [0, 25, 50, 75, 100].map((d) => [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)])
 
 const CX = 62
-const CY = 31
-const R = 15
+const CY = 32
+const R = 14
 
 function Plane({ t, b, still }: StageProps) {
-  if (t < b.main - 0.6 || t > b.place - 0.3) return null
-  const o = enter(t, b.main - 0.4, 0.6) * (1 - enter(t, b.place - 0.9, 0.5))
+  if (t < b.main - 0.6 || t > b.you - 0.3) return null
+  const o = enter(t, b.main - 0.4, 0.6) * (1 - enter(t, b.you - 0.9, 0.5))
   const m = still ? (t >= b.all ? 1 : 0) : easeInOut((t - b.very) / 2)
   const arrows = BUNCH.map((v, i): [number, number] => [lerp(v[0], PENTAGON[i][0], m), lerp(v[1], PENTAGON[i][1], m)])
   const appear = [b.arrow, b.more - 0.5, b.more - 0.2, b.more + 0.1, b.more + 0.4]
@@ -59,10 +59,10 @@ function Plane({ t, b, still }: StageProps) {
           {FEATURE_NAMES[i]}
         </T>
       ))}
-      <T x={CX + R + 5} y={CY + 2.6} size={2.4} color={MUTED} anchor="start" o={o * enter(t, b.axis - 0.2)}>
+      <T x={CX + R + 5} y={CY + 2.6} size={2.4} color={MUTED} anchor="start" o={o * enter(t, b.axis - 0.2) * (1 - enter(t, b.key - 0.5))}>
         神经元 1
       </T>
-      <T x={CX - 6} y={CY + R + 4} size={2.4} color={MUTED} o={o * enter(t, b.axis - 0.2)}>
+      <T x={CX - 6} y={CY + R + 4} size={2.4} color={MUTED} o={o * enter(t, b.axis - 0.2) * (1 - enter(t, b.key - 0.5))}>
         神经元 2
       </T>
     </>
@@ -91,7 +91,7 @@ function One({ t, b }: StageProps) {
       <T x={61} y={38} size={2.4} color={MUTED} o={enter(t, b.open)}>
         一个神经元
       </T>
-      <Term x={78} y={28} word="多义神经元" gloss="几类不相干的都有反应" size={3.4} o={enter(t, b.name - 0.1)} scale={lerp(1.15, 1, spring(t, b.name))} />
+      <Term x={82} y={28} word="多义神经元" gloss="几类不相干的都有反应" size={3.4} o={enter(t, b.name - 0.1)} scale={lerp(1.15, 1, spring(t, b.name))} />
       <T x={61} y={47} size={2.4} color={MUTED} o={enter(t, b.many)}>
         这三类只是举例
       </T>
@@ -157,11 +157,11 @@ function Three({ t, b }: StageProps) {
 }
 
 function Four({ t, b }: StageProps) {
-  if (t < b.key - 0.5 || t > b.place) return null
-  const out = 1 - enter(t, b.place - 0.8, 0.4)
+  if (t < b.key - 0.5 || t > b.you) return null
+  const out = 1 - enter(t, b.you - 0.8, 0.4)
   return (
     <>
-      <Head t={t} end={b.place - 0.3} items={[[b.key, "稀疏：一个特征大多数时候不出现"], [b.together, "很少一起出现，干扰就少出事"], [b.very, "这个玩具：很稀疏时五个全塞下"], [b.author, "真实模型里有多少是这样？"]]} />
+      <Head t={t} end={b.you - 0.3} items={[[b.key, "稀疏：一个特征大多数时候不出现"], [b.together, "很少一起出现，干扰就少出事"], [b.very, "这个玩具：很稀疏时五个全塞下"], [b.author, "真实模型里有多少是这样？"]]} />
       <T x={22} y={24} size={2.8} color={MUTED} o={out * during(t, b.rare - 0.2, b.very - 0.4)}>
         这一次出现了谁
       </T>
@@ -175,7 +175,7 @@ function Four({ t, b }: StageProps) {
         稀疏度 0.9 时训练出来的方向
       </T>
       <T x={22} y={29} size={3} o={out * enter(t, b.unknown - 0.3)}>
-        作者原话：
+        作者写明：
         <br />
         很不清楚
       </T>
@@ -185,12 +185,12 @@ function Four({ t, b }: StageProps) {
 
 function Five(p: StageProps) {
   const { b, t } = p
-  if (t < b.place - 0.5) return null
+  if (t < b.you - 0.5) return null
   return (
     <Todo
       {...p}
       items={[
-        { at: b.place - 0.3, title: LAB_TITLE, sub: "给五个特征摆方向，盯误差", subAt: b.look - 0.2 },
+        { at: b.you - 0.3, title: LAB_TITLE, sub: "给五个特征摆方向，盯误差", subAt: b.look - 0.2 },
         { at: b.switch - 0.3, title: "再换几档稀疏度", sub: "看训练出来的摆法留几个、怎么摆", subAt: b.change - 0.2 },
       ]}
     />

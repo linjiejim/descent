@@ -77,11 +77,11 @@ function Machine({ t, b }: StageProps) {
 }
 
 function Heads({ t, b }: StageProps) {
-  if (t > b.four - 0.4) return null
+  if (t > b.you - 0.4) return null
   return (
     <Head
       t={t}
-      end={b.four - 0.4}
+      end={b.you - 0.4}
       items={[
         [b.last, "很多特征可能叠在一起存"],
         [b.split, "能不能一个个拆出来？"],
@@ -105,7 +105,7 @@ function Heads({ t, b }: StageProps) {
 }
 
 function Examples({ t, b }: StageProps) {
-  if (t < b.know - 0.5 || t > b.four) return null
+  if (t < b.know - 0.5 || t > b.you) return null
   const out = 1 - enter(t, b.some - 0.6, 0.4)
   return (
     <>
@@ -134,7 +134,7 @@ function Examples({ t, b }: StageProps) {
       <T x={50} y={47} size={2.6} color={MUTED} o={out * enter(t, b.pred - 0.2)}>
         下一步：拿它去预测没看过的句子
       </T>
-      <T x={50} y={30} size={5} weight={600} color={FG} o={during(t, b.vague - 0.2, b.four - 0.5)} scale={lerp(1.2, 1, spring(t, b.vague))}>
+      <T x={50} y={30} size={5} weight={600} color={FG} o={during(t, b.vague - 0.2, b.you - 0.5)} scale={lerp(1.2, 1, spring(t, b.vague))}>
         看不懂
       </T>
     </>
@@ -143,12 +143,12 @@ function Examples({ t, b }: StageProps) {
 
 function Last(p: StageProps) {
   const { b, t } = p
-  if (t < b.four - 0.5) return null
+  if (t < b.you - 0.5) return null
   return (
     <Todo
       {...p}
       items={[
-        { at: b.four - 0.3, title: LAB_TITLE, sub: "4 个特征，先起名，再猜 6 处亮不亮", subAt: b.six - 0.2 },
+        { at: b.you - 0.3, title: LAB_TITLE, sub: "4 个特征，先起名，再猜 6 处亮不亮", subAt: b.six - 0.2 },
         { at: b.eye - 0.3, title: "猜错的时候", sub: "看是哪里和名字对不上", subAt: b.miss - 0.2 },
       ]}
     />

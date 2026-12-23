@@ -52,6 +52,7 @@ function blockState(t: number, b: StageProps["b"], still: boolean) {
   }
   to(data.vectors[1], b.layers)
   to(data.vectors[2], b.layers + 1.2)
+  to(data.vectors[1], b.small - 0.4)
   to(data.vectors[0], b.spr - 0.2)
   to(data.vectors[2], b.two - 0.2)
   // position: centre, then left for the probe, gone, back for the lens
@@ -64,7 +65,7 @@ function blockState(t: number, b: StageProps["b"], still: boolean) {
 
 function Vector({ t, b, still }: StageProps) {
   const s = blockState(t, b, still)
-  const layer = t >= b.two - 0.2 ? "两层之后" : t >= b.spr - 0.2 ? "进第 1 层之前" : t >= b.layers + 1.2 ? "第 2 层之后" : t >= b.layers ? "第 1 层之后" : "进第 1 层之前"
+  const layer = t >= b.two - 0.2 ? "两层之后" : t >= b.spr - 0.2 ? "进第 1 层之前" : t >= b.small - 0.4 ? "第 1 层之后" : t >= b.layers + 1.2 ? "第 2 层之后" : t >= b.layers ? "第 1 层之后" : "进第 1 层之前"
   return (
     <>
       <Block x={s.x} y={17} size={s.size} values={s.v} o={s.o} />
@@ -101,7 +102,7 @@ function Two({ t, b }: StageProps) {
   return (
     <>
       <Head t={t} end={b.mid} items={[[b.probe, "另外训一个很小的读数器"], [b.train2, "只训它，模型一个参数都不动"], [b.score, "在没参与拟合的诗上打分"], [b.high, "分数高，会不会只是记住了字？"], [b.rand, "对照：每个字随机发一个标签"], [b.can - 0.1, "这一截，说明不了模型的什么"]]} />
-      <Term x={52} y={45} word="探针" gloss="单独训练的线性读数器" o={during(t, b.probe - 0.1, b.train2 - 0.3)} scale={lerp(1.15, 1, spring(t, b.probe))} />
+      <Term x={52} y={45} word="探针" gloss="单独训练的线性读数器" o={during(t, b.probe - 0.1, b.split - 0.4)} scale={lerp(1.15, 1, spring(t, b.probe))} />
       <Svg>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
           <line key={i} x1={33} y1={18.3 + i * 3} x2={52} y2={29} stroke={trace.weights} strokeWidth={0.2 + pulse(t, b.sum + i * 0.05) * 0.4} opacity={probe * enter(t, b.sum - 0.3 + i * 0.05)} />
@@ -152,7 +153,7 @@ function Three({ t, b }: StageProps) {
   ]
   return (
     <>
-      <Head t={t} end={b.care} items={[[b.mid, "中间的向量，直接接到输出层"], [b.spr, "开头「春风」，下一个字读成什么"], [b.last, "借的是最后一层的读法"]]} />
+      <Head t={t} end={b.care} items={[[b.mid, "中间的向量，直接接到输出层"], [b.last, "借的是最后一层的读法"], [b.spr, "开头「春风」，下一个字读成什么"]]} />
       <Term x={66} y={30} word="logit lens" gloss="中途读一次下一个字" o={during(t, b.name - 0.1, b.spr - 0.4)} />
       <Svg>
         <line x1={34} y1={29} x2={44} y2={29} stroke={MUTED} strokeWidth={0.35} opacity={out * enter(t, b.out - 0.2)} />
@@ -174,7 +175,10 @@ function Three({ t, b }: StageProps) {
           </div>
         )
       })}
-      <T x={66} y={47} size={2.8} color={MUTED} o={out * enter(t, b.maynot - 0.2)}>
+      <T x={66} y={47} size={2.8} color={MUTED} o={out * during(t, b.maynot - 0.2, b.feng - 0.3)}>
+        中间层不一定照这个写
+      </T>
+      <T x={66} y={47} size={2.8} color={MUTED} o={out * enter(t, b.feng + 0.3)}>
         前两栏是我们替它读的，模型在那里并没有输出
       </T>
     </>
@@ -182,12 +186,12 @@ function Three({ t, b }: StageProps) {
 }
 
 function Four({ t, b }: StageProps) {
-  if (t < b.care - 0.5 || t > b.map - 0.2) return null
-  const out = 1 - enter(t, b.map - 0.8, 0.4)
+  if (t < b.care - 0.5 || t > b.you) return null
+  const out = 1 - enter(t, b.you - 0.4, 0.4)
   const gone = enter(t, b.remove - 0.1, 0.5)
   return (
     <>
-      <Head t={t} end={b.map - 0.3} items={[[b.care, "读得出，不等于用到了"], [b.remove - 0.3, "要说用到了：去掉它，看输出变不变"], [b.someone, "有研究试过：这两件事对不上号"]]} />
+      <Head t={t} end={b.you} items={[[b.care, "读得出，不等于用到了"], [b.remove - 0.3, "要说用到了：去掉它，看输出变不变"], [b.someone, "有研究试过：这两件事对不上号"]]} />
       <Svg>
         <rect x={12} y={20} width={28} height={16} rx={1} fill="none" stroke={trace.data} strokeWidth={0.4} opacity={out * enter(t, b.read - 0.2)} />
         <rect x={60} y={20} width={28} height={16} rx={1} fill="none" stroke={trace.weights} strokeWidth={0.4} opacity={out * enter(t, b.used - 0.2)} />
@@ -217,12 +221,12 @@ function Four({ t, b }: StageProps) {
 
 function Five(p: StageProps) {
   const { b, t } = p
-  if (t < b.map - 0.5) return null
+  if (t < b.you - 0.2) return null
   return (
     <Todo
       {...p}
       items={[
-        { at: b.map - 0.3, title: LAB1, sub: "散点图的颜色是什么？和两个对照比", subAt: b.guess - 0.2 },
+        { at: b.you, title: LAB1, sub: "散点图的颜色是什么？和两个对照比", subAt: b.guess - 0.2 },
         { at: b.two2 - 0.3, title: LAB2, sub: "看第一名在哪一层换人", subAt: b.more - 0.2 },
       ]}
     />

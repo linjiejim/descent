@@ -2,7 +2,7 @@ import * as React from "react"
 import { Button, Lab, LabNote, LabStage, Source } from "@/lab"
 import { ModelGate } from "../start/ModelGate"
 import type { PlayModel } from "../start/play-model"
-import { ROUNDS, around, examples, quiz, type Sae, type Spot } from "./sae-core"
+import { ROUNDS, around, examples, labPoems, quiz, warm, type Sae, type Spot } from "./sae-core"
 import { useSae } from "./use-sae"
 
 export const LAB_TITLE = "给特征起名，再猜它亮不亮"
@@ -104,10 +104,29 @@ function Game({ play, sae }: { play: PlayModel; sae: Sae }) {
   )
 }
 
+const STEP = 5
+
 function Loaded({ play }: { play: PlayModel }) {
   const sae = useSae()
   if (sae.error) return <LabNote tone="bad">稀疏自编码器没有载入：{sae.error}</LabNote>
-  return sae.sae ? <Game play={play} sae={sae.sae} /> : <LabNote>载入稀疏自编码器（约 0.25 MB）…</LabNote>
+  const poems = React.useMemo(() => labPoems(play), [play])
+  const [done, setDone] = React.useState(0)
+  React.useEffect(() => {
+    if (done >= poems.length) return
+    const id = setTimeout(() => {
+      warm(play, poems.slice(done, done + STEP))
+      setDone(done + STEP)
+    }, 0)
+    return () => clearTimeout(id)
+  }, [play, poems, done])
+  if (!sae.sae) return <LabNote>载入稀疏自编码器（约 0.25 MB）…</LabNote>
+  if (done < poems.length)
+    return (
+      <LabNote>
+        先在 {poems.length} 首诗上算一遍模型的激活：<span className="tabular">{Math.min(done, poems.length)}</span> 首
+      </LabNote>
+    )
+  return <Game play={play} sae={sae.sae} />
 }
 
 export function SaeLab() {
