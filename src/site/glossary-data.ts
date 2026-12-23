@@ -520,4 +520,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "系统提示", en: "System prompt", text: "部署时拼在对话最前面的一段文字，用来交代身份、风格和范围。它是输入的一部分，不改模型的参数。", lesson: "post-training/character" },
   { term: "行为规范", en: "Model spec", text: "公司写下的模型应当怎样表现的文件，可用来指导训练；实际模型不一定处处做到。", lesson: "post-training/character" },
   // ---- end post-training/character ----
+  // ---- 7.2 检索（retrieval）· vector-search ----
+  { term: "检索", en: "Retrieval", text: "从一堆资料里找出和问题相关的那几段。", lesson: "retrieval/vector-search" },
+  { term: "关键词检索", en: "Keyword search", text: "按问法和段落里相同的字词打分。原样的型号、人名好找，换了说法可能找不到。", lesson: "retrieval/vector-search" },
+  { term: "BM25", en: "Okapi BM25", text: "一种常用的关键词打分：相同的词越稀有分越高，段落越长打一点折。", lesson: "retrieval/vector-search" },
+  { term: "向量检索", en: "Vector search", text: "把问题和资料都换成向量，取方向最近的几段。好坏主要看向量模型。", lesson: "retrieval/vector-search" },
+  { term: "近似最近邻", en: "Approximate nearest neighbor (ANN)", text: "只比一部分向量的查找办法：快很多，代价是可能漏掉真正最近的那个。", lesson: "retrieval/vector-search" },
+  // ---- end retrieval/vector-search ----
 ]
