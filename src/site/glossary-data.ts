@@ -435,4 +435,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "投机解码", en: "Speculative decoding", text: "先让便宜的草稿猜几个 token，大模型一次核对，按概率比接受或拒绝。输出分布和只用大模型一样。", lesson: "inference/speculative" },
   { term: "草稿模型", en: "Draft model", text: "投机解码里负责先猜的小模型，也可以是一张查表；猜得越像大模型，收下的越多。", lesson: "inference/speculative" },
   // ---- end inference/speculative ----
+  // ---- 4.2 生成与推理（inference）· serving ----
+  { term: "静态批处理", en: "Static batching", text: "把几个请求拼成一批一起算，整批里最长的那个做完才一起结束。", lesson: "inference/serving" },
+  { term: "连续批处理", en: "Continuous batching", text: "每让模型走一步就重新安排批里有谁：做完的离开，排队的补进来。也叫按迭代调度。", lesson: "inference/serving" },
+  { term: "吞吐", en: "Throughput", text: "单位时间里服务一共生成多少 token。", lesson: "inference/serving" },
+  { term: "首字等待", en: "Time to first token", text: "从发出请求到看见第一个生成的 token 用了多久。", lesson: "inference/serving" },
+  // ---- end inference/serving ----
 ]

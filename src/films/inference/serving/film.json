@@ -1,0 +1,332 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.65,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "从权重到服务",
+   "why": "一台机器要应付很多人"
+  },
+  {
+   "at": "static",
+   "title": "静态批处理",
+   "why": "最长的说了算"
+  },
+  {
+   "at": "cont",
+   "title": "连续批处理",
+   "why": "做完就走，排队的补上"
+  },
+  {
+   "at": "two",
+   "title": "吞吐和首字等待",
+   "why": "两把尺子常打架"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "当一回排班员"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "模型权重只是一个文件，不会自己接待用户。",
+   "beats": {
+    "file": "一个文件",
+    "serve": "接待用户"
+   }
+  },
+  {
+   "id": "server",
+   "text": "要有个服务，收请求、跑模型、把字发回去。",
+   "beats": {
+    "req": "收请求",
+    "run": "跑模型"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "many",
+   "text": "而且同一时间，常常有很多人在问。",
+   "beats": {
+    "sametime": "同一时间",
+    "crowd": "很多人"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "load",
+   "text": "每走一步，都要读一遍权重。",
+   "beats": {
+    "each": "每走一步",
+    "rd": "读一遍"
+   }
+  },
+  {
+   "id": "batch",
+   "text": "所以把几个请求拼成一批，读一次大家用。",
+   "beats": {
+    "glue": "拼成一批",
+    "share": "读一次"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "slower",
+   "text": "批越大，每一步也会慢一些。",
+   "beats": {
+    "big": "批越大",
+    "slow": "慢一些"
+   }
+  },
+  {
+   "id": "net",
+   "text": "但一步能出好几个字，总账往往划算。",
+   "beats": {
+    "several": "好几个字",
+    "worth": "划算"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "static",
+   "text": "最直接的办法，叫静态批处理。",
+   "beats": {
+    "plain": "最直接",
+    "name1": "静态批处理"
+   }
+  },
+  {
+   "id": "how",
+   "text": "一批请求一起开始，全做完才一起结束。",
+   "beats": {
+    "together": "一起开始",
+    "alldone": "全做完"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "longest",
+   "text": "所以这批要多久，由最长的那个决定。",
+   "beats": {
+    "how_long": "要多久",
+    "max": "最长"
+   }
+  },
+  {
+   "id": "idle",
+   "text": "短的早就写完了，位置还被占着。",
+   "beats": {
+    "short": "短的",
+    "held": "占着"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "queue",
+   "text": "新来的请求只能排队等这一批收工。",
+   "beats": {
+    "newreq": "新来的",
+    "waitq": "排队"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "nobody",
+   "text": "机器有空位，却没有请求能用上。",
+   "beats": {
+    "spot": "空位",
+    "nouse": "没有请求"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "cont",
+   "text": "连续批处理换一种做法。",
+   "beats": {
+    "other": "连续",
+    "name2": "批处理"
+   }
+  },
+  {
+   "id": "every",
+   "text": "模型每走一步，就重新安排一次。",
+   "beats": {
+    "onestep": "每走一步",
+    "again": "重新安排"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "leave",
+   "text": "写完的请求立刻返回，让出位置。",
+   "beats": {
+    "back": "立刻返回",
+    "free": "让出位置"
+   }
+  },
+  {
+   "id": "join",
+   "text": "排队的请求马上补进来。",
+   "beats": {
+    "fill": "补进来"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "full",
+   "text": "这样，位置很少空着。",
+   "beats": {
+    "rarely": "很少空着"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "uneven",
+   "text": "长短越参差，它省得越多。",
+   "beats": {
+    "mix": "参差",
+    "gain": "省得越多"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "two",
+   "text": "好不好，要用两把尺子量。",
+   "beats": {
+    "rulers": "两把尺子"
+   }
+  },
+  {
+   "id": "thru",
+   "text": "吞吐：一秒钟一共写出多少个字。",
+   "beats": {
+    "thr": "吞吐",
+    "persec": "一秒钟"
+   }
+  },
+  {
+   "id": "first",
+   "text": "首字等待：发出请求到看见第一个字多久。",
+   "beats": {
+    "ttft": "首字等待",
+    "seen": "第一个字"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "tension",
+   "text": "批开得大，吞吐高，可每个人走得慢。",
+   "beats": {
+    "large": "开得大",
+    "everyone": "走得慢"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "pick",
+   "text": "怎么取舍，看用户能忍多久的等待。",
+   "beats": {
+    "cap": "取舍",
+    "accept": "能忍多久"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "memory",
+   "text": "能同时放几个，还受缓存内存限制。",
+   "beats": {
+    "limit": "同时放几个",
+    "mem": "内存限制"
+   }
+  },
+  {
+   "id": "pages",
+   "text": "有系统把缓存分成小块，少浪费内存。",
+   "beats": {
+    "split": "分成小块",
+    "waste": "少浪费"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "bigger",
+   "text": "放得下的请求多了，批才能开得更大。",
+   "beats": {
+    "morein": "放得下",
+    "larger2": "开得更大"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "you",
+   "text": "下面换你当排班员，决定何时开一批。",
+   "beats": {
+    "yourturn": "换你",
+    "when": "何时开"
+   }
+  },
+  {
+   "id": "compare",
+   "text": "排完和连续批比吞吐、比首字等待。",
+   "beats": {
+    "versus": "比吞吐",
+    "cmp2": "比首字"
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "req",
+   "sound": "knock"
+  },
+  {
+   "at": "glue",
+   "sound": "knock"
+  },
+  {
+   "at": "name1",
+   "sound": "glass"
+  },
+  {
+   "at": "max",
+   "sound": "knock"
+  },
+  {
+   "at": "held",
+   "sound": "knock"
+  },
+  {
+   "at": "name2",
+   "sound": "glass"
+  },
+  {
+   "at": "again",
+   "sound": "glass"
+  },
+  {
+   "at": "fill",
+   "sound": "glass"
+  },
+  {
+   "at": "thr",
+   "sound": "glass"
+  },
+  {
+   "at": "ttft",
+   "sound": "glass"
+  },
+  {
+   "at": "yourturn",
+   "sound": "air"
+  }
+ ]
+}
