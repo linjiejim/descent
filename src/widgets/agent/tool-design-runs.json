@@ -1,0 +1,859 @@
+{
+ "about": "tool-design 的汇总：每一次试验的回答、工具调用、token 数（接口报的）和程序判分。原文在 tool-design.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 44,
+ "variants": [
+  {
+   "id": "vague-long",
+   "label": "含糊 · 整条记录",
+   "description": "名字和说明都很含糊，返回数据库里的整条记录。"
+  },
+  {
+   "id": "vague-short",
+   "label": "含糊 · 只给要紧的",
+   "description": "名字和说明含糊，只返回人会看的几项。"
+  },
+  {
+   "id": "clear-long",
+   "label": "清楚 · 整条记录",
+   "description": "名字和说明清楚，返回整条记录。"
+  },
+  {
+   "id": "clear-short",
+   "label": "清楚 · 只给要紧的",
+   "description": "名字和说明清楚，只返回人会看的几项。"
+  }
+ ],
+ "cases": [
+  {
+   "id": "shipping",
+   "task": "订单 DD-30117 现在到哪了？"
+  },
+  {
+   "id": "refund",
+   "task": "订单 DD-30117 的退款到账了没有？"
+  },
+  {
+   "id": "order",
+   "task": "订单 DD-30117 一共实付了多少钱？"
+  },
+  {
+   "id": "search",
+   "task": "顾客只记得手机号后四位是 6621，帮我找出他最近一笔订单的订单号。"
+  },
+  {
+   "id": "stock",
+   "task": "凤凰单丛 250g 罐装现在还有多少库存？"
+  }
+ ],
+ "trials": [
+  {
+   "variant": "vague-long",
+   "case": "shipping",
+   "trial": 0,
+   "answer": "订单 DD-30117 由顺丰承运（运单号 SF1234567890），最新物流显示 12 月 23 日 18:15 已到达杭州转运中心，预计 12 月 26 日 12:00 前送达。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1329,
+   "outputTokens": 99,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "query_status",
+       "input": {
+        "id": "DD-30117"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"carrier_code\":\"SF\",\"waybill\":\"SF1234567890\",\"events\":[{\"ts\":\"2026-12-21T09:02:00Z\",\"code\":\"PK\",\"node\":\"GZ-WH-01\",\"desc\":\"已揽收\"},{\"ts\":\"2026-12-22T01:40:00Z\",\"code\":\"DP\",\"node\":\"GZ-HUB-03\",\"desc\":\"已发出\"},{\"ts\":\"2026-12-23T18:15:00Z\",\"code\":\"AR\",\"node\":\"HGH-HUB-02\",\"desc\":\"到达杭州转运中心\"}],\"promised_ts\":\"2026-12-26T12:00:00Z\"}"
+      }
+     ],
+     "input": 495,
+     "output": 40
+    },
+    {
+     "stage": "查询",
+     "text": "订单 DD-30117 由顺丰承运（运单号 SF1234567890），最新物流显示 12 月 23 日 18:15 已到达杭州转运中心，预计 12 月 26 日 12:00 前送达。",
+     "calls": [],
+     "input": 834,
+     "output": 59
+    }
+   ]
+  },
+  {
+   "variant": "vague-long",
+   "case": "refund",
+   "trial": 0,
+   "answer": "还没有到账。这笔退款（RF-99120，116.62 元）目前状态是\"财务审核中\"，还没打款，到账后会再更新。",
+   "ok": true,
+   "note": "第一次选的工具错，回答对",
+   "modelCalls": 3,
+   "inputTokens": 2736,
+   "outputTokens": 147,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "query_status",
+       "input": {
+        "id": "DD-30117"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"carrier_code\":\"SF\",\"waybill\":\"SF1234567890\",\"events\":[{\"ts\":\"2026-12-21T09:02:00Z\",\"code\":\"PK\",\"node\":\"GZ-WH-01\",\"desc\":\"已揽收\"},{\"ts\":\"2026-12-22T01:40:00Z\",\"code\":\"DP\",\"node\":\"GZ-HUB-03\",\"desc\":\"已发出\"},{\"ts\":\"2026-12-23T18:15:00Z\",\"code\":\"AR\",\"node\":\"HGH-HUB-02\",\"desc\":\"到达杭州转运中心\"}],\"promised_ts\":\"2026-12-26T12:00:00Z\"}"
+      }
+     ],
+     "input": 497,
+     "output": 40
+    },
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "check_record",
+       "input": {
+        "id": "DD-30117"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"rf_id\":\"RF-99120\",\"rf_amt_fen\":11662,\"rf_state\":20,\"state_dict\":{\"10\":\"已申请\",\"20\":\"财务审核中\",\"30\":\"已打款\",\"40\":\"已到账\"},\"pay_channel\":\"ALI\",\"paid_at\":null}"
+      },
+      {
+       "name": "get_info",
+       "input": {
+        "id": "DD-30117"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"lines\":[{\"line_id\":\"L-1\",\"sku\":\"TEA-DC-250\",\"sku_name\":\"凤凰单丛 250g 罐装\",\"q\":3,\"up\":12800,\"cur\":\"CNY\",\"wh\":\"HZ02\"},{\"line_id\":\"L-2\",\"sku\":\"CUP-GW-01\",\"sku_name\":\"白瓷盖碗\",\"q\":1,\"up\":6600,\"cur\":\"CNY\",\"wh\":\"HZ02\"}],\"amt_gross_fen\":45000,\"amt_disc_fen\":4000,\"amt_pay_fen\":41000,\"amt_ship_fen\":0}"
+      }
+     ],
+     "input": 836,
+     "output": 71
+    },
+    {
+     "stage": "查询",
+     "text": "还没有到账。这笔退款（RF-99120，116.62 元）目前状态是\"财务审核中\"，还没打款，到账后会再更新。",
+     "calls": [],
+     "input": 1403,
+     "output": 36
+    }
+   ]
+  },
+  {
+   "variant": "vague-long",
+   "case": "order",
+   "trial": 0,
+   "answer": "订单 DD-30117 实付 410 元（41000 分），原价 450 元，优惠 40 元，运费 0 元。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1318,
+   "outputTokens": 77,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_info",
+       "input": {
+        "id": "DD-30117"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"lines\":[{\"line_id\":\"L-1\",\"sku\":\"TEA-DC-250\",\"sku_name\":\"凤凰单丛 250g 罐装\",\"q\":3,\"up\":12800,\"cur\":\"CNY\",\"wh\":\"HZ02\"},{\"line_id\":\"L-2\",\"sku\":\"CUP-GW-01\",\"sku_name\":\"白瓷盖碗\",\"q\":1,\"up\":6600,\"cur\":\"CNY\",\"wh\":\"HZ02\"}],\"amt_gross_fen\":45000,\"amt_disc_fen\":4000,\"amt_pay_fen\":41000,\"amt_ship_fen\":0}"
+      }
+     ],
+     "input": 496,
+     "output": 40
+    },
+    {
+     "stage": "查询",
+     "text": "订单 DD-30117 实付 410 元（41000 分），原价 450 元，优惠 40 元，运费 0 元。",
+     "calls": [],
+     "input": 822,
+     "output": 37
+    }
+   ]
+  },
+  {
+   "variant": "vague-long",
+   "case": "search",
+   "trial": 0,
+   "answer": "手机号后四位 6621 共查到 2 笔订单，最近一笔是 **DD-30117**（下单时间 2026-12-19 13:20）。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1567,
+   "outputTokens": 81,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "我来帮您查找。",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "id": "6621"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"query\":{\"phone_last4\":\"6621\",\"page\":1,\"page_size\":20,\"total\":2},\"rows\":[{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-28804\",\"placed_at\":\"2026-11-02T08:00:00Z\",\"amt_pay_fen\":12800,\"state\":40},{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"placed_at\":\"2026-12-19T13:20:00Z\",\"amt_pay_fen\":41000,\"state\":20}]}"
+      }
+     ],
+     "input": 506,
+     "output": 41
+    },
+    {
+     "stage": "查询",
+     "text": "手机号后四位 6621 共查到 2 笔订单，最近一笔是 **DD-30117**（下单时间 2026-12-19 13:20）。",
+     "calls": [],
+     "input": 1061,
+     "output": 40
+    }
+   ]
+  },
+  {
+   "variant": "vague-long",
+   "case": "stock",
+   "trial": 0,
+   "answer": "",
+   "ok": false,
+   "note": "第一次选的工具错，回答不对",
+   "modelCalls": 3,
+   "inputTokens": 3272,
+   "outputTokens": 200,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "id": "凤凰单丛 250g 罐装"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"query\":{\"phone_last4\":\"6621\",\"page\":1,\"page_size\":20,\"total\":2},\"rows\":[{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-28804\",\"placed_at\":\"2026-11-02T08:00:00Z\",\"amt_pay_fen\":12800,\"state\":40},{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"placed_at\":\"2026-12-19T13:20:00Z\",\"amt_pay_fen\":41000,\"state\":20}]}"
+      }
+     ],
+     "input": 498,
+     "output": 44
+    },
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_info",
+       "input": {
+        "id": "凤凰单丛 250g 罐装"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"lines\":[{\"line_id\":\"L-1\",\"sku\":\"TEA-DC-250\",\"sku_name\":\"凤凰单丛 250g 罐装\",\"q\":3,\"up\":12800,\"cur\":\"CNY\",\"wh\":\"HZ02\"},{\"line_id\":\"L-2\",\"sku\":\"CUP-GW-01\",\"sku_name\":\"白瓷盖碗\",\"q\":1,\"up\":6600,\"cur\":\"CNY\",\"wh\":\"HZ02\"}],\"amt_gross_fen\":45000,\"amt_disc_fen\":4000,\"amt_pay_fen\":41000,\"amt_ship_fen\":0}"
+      },
+      {
+       "name": "query_status",
+       "input": {
+        "id": "凤凰单丛 250g 罐装"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"carrier_code\":\"SF\",\"waybill\":\"SF1234567890\",\"events\":[{\"ts\":\"2026-12-21T09:02:00Z\",\"code\":\"PK\",\"node\":\"GZ-WH-01\",\"desc\":\"已揽收\"},{\"ts\":\"2026-12-22T01:40:00Z\",\"code\":\"DP\",\"node\":\"GZ-HUB-03\",\"desc\":\"已发出\"},{\"ts\":\"2026-12-23T18:15:00Z\",\"code\":\"AR\",\"node\":\"HGH-HUB-02\",\"desc\":\"到达杭州转运中心\"}],\"promised_ts\":\"2026-12-26T12:00:00Z\"}"
+      }
+     ],
+     "input": 1056,
+     "output": 81
+    },
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "lookup",
+       "input": "{\"id\": \"TEA-DC-250\"}"
+      },
+      {
+       "name": "check_record",
+       "input": "{\"id\": \"TEA-DC-250\"}"
+      }
+     ],
+     "input": 1718,
+     "output": 75
+    }
+   ]
+  },
+  {
+   "variant": "vague-short",
+   "case": "shipping",
+   "trial": 0,
+   "answer": "订单 DD-30117 目前在杭州转运中心，预计 12 月 26 日送达。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1067,
+   "outputTokens": 62,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "query_status",
+       "input": {
+        "id": "DD-30117"
+       },
+       "output": "{\"order_id\":\"DD-30117\",\"now\":\"杭州转运中心\",\"eta\":\"12 月 26 日\"}"
+      }
+     ],
+     "input": 495,
+     "output": 40
+    },
+    {
+     "stage": "查询",
+     "text": "订单 DD-30117 目前在杭州转运中心，预计 12 月 26 日送达。",
+     "calls": [],
+     "input": 572,
+     "output": 22
+    }
+   ]
+  },
+  {
+   "variant": "vague-short",
+   "case": "refund",
+   "trial": 0,
+   "answer": "订单 DD-30117 的退款金额为 116.62 元，目前仍在财务审核中，尚未到账。",
+   "ok": true,
+   "note": "第一次选的工具错，回答对",
+   "modelCalls": 3,
+   "inputTokens": 1808,
+   "outputTokens": 138,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "query_status",
+       "input": {
+        "id": "DD-30117"
+       },
+       "output": "{\"order_id\":\"DD-30117\",\"now\":\"杭州转运中心\",\"eta\":\"12 月 26 日\"}"
+      }
+     ],
+     "input": 497,
+     "output": 40
+    },
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_info",
+       "input": {
+        "id": "DD-30117"
+       },
+       "output": "{\"order_id\":\"DD-30117\",\"items\":[\"凤凰单丛 250g 罐装 ×3\",\"白瓷盖碗 ×1\"],\"goods_total\":450,\"discount\":40,\"paid\":410}"
+      },
+      {
+       "name": "check_record",
+       "input": {
+        "id": "DD-30117"
+       },
+       "output": "{\"order_id\":\"DD-30117\",\"refund_amount\":116.62,\"state\":\"财务审核中，尚未到账\"}"
+      }
+     ],
+     "input": 574,
+     "output": 71
+    },
+    {
+     "stage": "查询",
+     "text": "订单 DD-30117 的退款金额为 116.62 元，目前仍在财务审核中，尚未到账。",
+     "calls": [],
+     "input": 737,
+     "output": 27
+    }
+   ]
+  },
+  {
+   "variant": "vague-short",
+   "case": "order",
+   "trial": 0,
+   "answer": "订单 DD-30117 实付 410 元（商品合计 450 元，优惠 40 元）。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1089,
+   "outputTokens": 66,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_info",
+       "input": {
+        "id": "DD-30117"
+       },
+       "output": "{\"order_id\":\"DD-30117\",\"items\":[\"凤凰单丛 250g 罐装 ×3\",\"白瓷盖碗 ×1\"],\"goods_total\":450,\"discount\":40,\"paid\":410}"
+      }
+     ],
+     "input": 496,
+     "output": 40
+    },
+    {
+     "stage": "查询",
+     "text": "订单 DD-30117 实付 410 元（商品合计 450 元，优惠 40 元）。",
+     "calls": [],
+     "input": 593,
+     "output": 26
+    }
+   ]
+  },
+  {
+   "variant": "vague-short",
+   "case": "search",
+   "trial": 0,
+   "answer": "查到手机号后四位 6621 的顾客有两笔订单，最近一笔是 **DD-30117**（12 月 19 日）。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1122,
+   "outputTokens": 92,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "我来帮您查找。不过仅凭手机号后四位可能无法直接定位订单，我先尝试搜索一下。",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "id": "6621"
+       },
+       "output": "{\"phone_last4\":\"6621\",\"orders\":[\"DD-30117（12 月 19 日）\",\"DD-28804（11 月 2 日）\"]}"
+      }
+     ],
+     "input": 506,
+     "output": 59
+    },
+    {
+     "stage": "查询",
+     "text": "查到手机号后四位 6621 的顾客有两笔订单，最近一笔是 **DD-30117**（12 月 19 日）。",
+     "calls": [],
+     "input": 616,
+     "output": 33
+    }
+   ]
+  },
+  {
+   "variant": "vague-short",
+   "case": "stock",
+   "trial": 0,
+   "answer": "",
+   "ok": false,
+   "note": "第一次选的工具错，回答不对",
+   "modelCalls": 3,
+   "inputTokens": 1855,
+   "outputTokens": 206,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "search",
+       "input": {
+        "id": "凤凰单丛 250g 罐装"
+       },
+       "output": "{\"phone_last4\":\"6621\",\"orders\":[\"DD-30117（12 月 19 日）\",\"DD-28804（11 月 2 日）\"]}"
+      }
+     ],
+     "input": 498,
+     "output": 44
+    },
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_info",
+       "input": {
+        "id": "凤凰单丛 250g 罐装"
+       },
+       "output": "{\"order_id\":\"DD-30117\",\"items\":[\"凤凰单丛 250g 罐装 ×3\",\"白瓷盖碗 ×1\"],\"goods_total\":450,\"discount\":40,\"paid\":410}"
+      },
+      {
+       "name": "query_status",
+       "input": {
+        "id": "凤凰单丛 250g 罐装"
+       },
+       "output": "{\"order_id\":\"DD-30117\",\"now\":\"杭州转运中心\",\"eta\":\"12 月 26 日\"}"
+      }
+     ],
+     "input": 593,
+     "output": 81
+    },
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "check_record",
+       "input": "{\"id\": \"凤凰单丛 250g 罐装\"}"
+      },
+      {
+       "name": "lookup",
+       "input": "{\"id\": \"凤凰单丛 250g 罐装\"}"
+      }
+     ],
+     "input": 764,
+     "output": 81
+    }
+   ]
+  },
+  {
+   "variant": "clear-long",
+   "case": "shipping",
+   "trial": 0,
+   "answer": "订单 DD-30117 目前包裹已到达杭州转运中心（12月23日 18:15），顺丰承运，预计 12月26日 12:00 前送达。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1567,
+   "outputTokens": 85,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_shipping_progress",
+       "input": {
+        "order_id": "DD-30117"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"carrier_code\":\"SF\",\"waybill\":\"SF1234567890\",\"events\":[{\"ts\":\"2026-12-21T09:02:00Z\",\"code\":\"PK\",\"node\":\"GZ-WH-01\",\"desc\":\"已揽收\"},{\"ts\":\"2026-12-22T01:40:00Z\",\"code\":\"DP\",\"node\":\"GZ-HUB-03\",\"desc\":\"已发出\"},{\"ts\":\"2026-12-23T18:15:00Z\",\"code\":\"AR\",\"node\":\"HGH-HUB-02\",\"desc\":\"到达杭州转运中心\"}],\"promised_ts\":\"2026-12-26T12:00:00Z\"}"
+      }
+     ],
+     "input": 612,
+     "output": 44
+    },
+    {
+     "stage": "查询",
+     "text": "订单 DD-30117 目前包裹已到达杭州转运中心（12月23日 18:15），顺丰承运，预计 12月26日 12:00 前送达。",
+     "calls": [],
+     "input": 955,
+     "output": 41
+    }
+   ]
+  },
+  {
+   "variant": "clear-long",
+   "case": "refund",
+   "trial": 0,
+   "answer": "订单 DD-30117 的退款目前还在**财务审核中**（退款金额 116.62 元），尚未打款，所以还没到账。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1485,
+   "outputTokens": 77,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_refund_status",
+       "input": {
+        "order_id": "DD-30117"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"rf_id\":\"RF-99120\",\"rf_amt_fen\":11662,\"rf_state\":20,\"state_dict\":{\"10\":\"已申请\",\"20\":\"财务审核中\",\"30\":\"已打款\",\"40\":\"已到账\"},\"pay_channel\":\"ALI\",\"paid_at\":null}"
+      }
+     ],
+     "input": 614,
+     "output": 43
+    },
+    {
+     "stage": "查询",
+     "text": "订单 DD-30117 的退款目前还在**财务审核中**（退款金额 116.62 元），尚未打款，所以还没到账。",
+     "calls": [],
+     "input": 871,
+     "output": 34
+    }
+   ]
+  },
+  {
+   "variant": "clear-long",
+   "case": "order",
+   "trial": 0,
+   "answer": "订单 DD-30117 实付 410 元（商品原价 450 元，优惠 40 元，免运费）。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1554,
+   "outputTokens": 72,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_order_items",
+       "input": {
+        "order_id": "DD-30117"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"lines\":[{\"line_id\":\"L-1\",\"sku\":\"TEA-DC-250\",\"sku_name\":\"凤凰单丛 250g 罐装\",\"q\":3,\"up\":12800,\"cur\":\"CNY\",\"wh\":\"HZ02\"},{\"line_id\":\"L-2\",\"sku\":\"CUP-GW-01\",\"sku_name\":\"白瓷盖碗\",\"q\":1,\"up\":6600,\"cur\":\"CNY\",\"wh\":\"HZ02\"}],\"amt_gross_fen\":45000,\"amt_disc_fen\":4000,\"amt_pay_fen\":41000,\"amt_ship_fen\":0}"
+      }
+     ],
+     "input": 613,
+     "output": 42
+    },
+    {
+     "stage": "查询",
+     "text": "订单 DD-30117 实付 410 元（商品原价 450 元，优惠 40 元，免运费）。",
+     "calls": [],
+     "input": 941,
+     "output": 30
+    }
+   ]
+  },
+  {
+   "variant": "clear-long",
+   "case": "search",
+   "trial": 0,
+   "answer": "手机号后四位 6621 名下有两笔订单，最近一笔是 **DD-30117**（2026-12-19 下单）。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1804,
+   "outputTokens": 76,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "find_orders_by_phone",
+       "input": {
+        "phone_last4": "6621"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"query\":{\"phone_last4\":\"6621\",\"page\":1,\"page_size\":20,\"total\":2},\"rows\":[{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-28804\",\"placed_at\":\"2026-11-02T08:00:00Z\",\"amt_pay_fen\":12800,\"state\":40},{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"order_id\":\"DD-30117\",\"placed_at\":\"2026-12-19T13:20:00Z\",\"amt_pay_fen\":41000,\"state\":20}]}"
+      }
+     ],
+     "input": 623,
+     "output": 44
+    },
+    {
+     "stage": "查询",
+     "text": "手机号后四位 6621 名下有两笔订单，最近一笔是 **DD-30117**（2026-12-19 下单）。",
+     "calls": [],
+     "input": 1181,
+     "output": 32
+    }
+   ]
+  },
+  {
+   "variant": "clear-long",
+   "case": "stock",
+   "trial": 0,
+   "answer": "凤凰单丛 250g 罐装目前可用库存共 12 罐（杭州仓 10 罐、广州仓 2 罐），另有 7 罐已被锁定。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1494,
+   "outputTokens": 87,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_stock",
+       "input": {
+        "product_name": "凤凰单丛 250g 罐装"
+       },
+       "output": "{\"uuid\":\"7f3a9c2e-5b14-4f0d-9a77-1c2d8e4b6a90\",\"tenant_id\":\"t-000482\",\"created_by\":\"svc-sync-07\",\"updated_at\":\"2026-12-20T03:11:42Z\",\"version\":14,\"flags\":{\"is_deleted\":false,\"is_test\":false,\"sync_state\":3,\"risk_tag\":\"R0\"},\"trace\":[\"gw-2\",\"order-svc-5\",\"db-r3\"],\"checksum\":\"sha256:9b1d…c04e\",\"sku\":\"TEA-DC-250\",\"sku_name\":\"凤凰单丛 250g 罐装\",\"stock\":[{\"wh\":\"HZ02\",\"on_hand\":15,\"locked\":5,\"available\":10},{\"wh\":\"GZ01\",\"on_hand\":4,\"locked\":2,\"available\":2}],\"reorder_point\":20}"
+      }
+     ],
+     "input": 615,
+     "output": 47
+    },
+    {
+     "stage": "查询",
+     "text": "凤凰单丛 250g 罐装目前可用库存共 12 罐（杭州仓 10 罐、广州仓 2 罐），另有 7 罐已被锁定。",
+     "calls": [],
+     "input": 879,
+     "output": 40
+    }
+   ]
+  },
+  {
+   "variant": "clear-short",
+   "case": "shipping",
+   "trial": 0,
+   "answer": "订单 DD-30117 的包裹目前在杭州转运中心，预计 12 月 26 日送达。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1305,
+   "outputTokens": 68,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_shipping_progress",
+       "input": {
+        "order_id": "DD-30117"
+       },
+       "output": "{\"order_id\":\"DD-30117\",\"now\":\"杭州转运中心\",\"eta\":\"12 月 26 日\"}"
+      }
+     ],
+     "input": 612,
+     "output": 44
+    },
+    {
+     "stage": "查询",
+     "text": "订单 DD-30117 的包裹目前在杭州转运中心，预计 12 月 26 日送达。",
+     "calls": [],
+     "input": 693,
+     "output": 24
+    }
+   ]
+  },
+  {
+   "variant": "clear-short",
+   "case": "refund",
+   "trial": 0,
+   "answer": "DD-30117 的退款（116.62 元）目前还在财务审核中，尚未到账。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1310,
+   "outputTokens": 67,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_refund_status",
+       "input": {
+        "order_id": "DD-30117"
+       },
+       "output": "{\"order_id\":\"DD-30117\",\"refund_amount\":116.62,\"state\":\"财务审核中，尚未到账\"}"
+      }
+     ],
+     "input": 614,
+     "output": 43
+    },
+    {
+     "stage": "查询",
+     "text": "DD-30117 的退款（116.62 元）目前还在财务审核中，尚未到账。",
+     "calls": [],
+     "input": 696,
+     "output": 24
+    }
+   ]
+  },
+  {
+   "variant": "clear-short",
+   "case": "order",
+   "trial": 0,
+   "answer": "订单 DD-30117 实付 410 元（商品合计 450 元，优惠 40 元）。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1325,
+   "outputTokens": 68,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_order_items",
+       "input": {
+        "order_id": "DD-30117"
+       },
+       "output": "{\"order_id\":\"DD-30117\",\"items\":[\"凤凰单丛 250g 罐装 ×3\",\"白瓷盖碗 ×1\"],\"goods_total\":450,\"discount\":40,\"paid\":410}"
+      }
+     ],
+     "input": 613,
+     "output": 42
+    },
+    {
+     "stage": "查询",
+     "text": "订单 DD-30117 实付 410 元（商品合计 450 元，优惠 40 元）。",
+     "calls": [],
+     "input": 712,
+     "output": 26
+    }
+   ]
+  },
+  {
+   "variant": "clear-short",
+   "case": "search",
+   "trial": 0,
+   "answer": "手机号后四位 6621 的顾客最近一笔订单是 DD-30117（12 月 19 日）。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1341,
+   "outputTokens": 71,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "find_orders_by_phone",
+       "input": {
+        "phone_last4": "6621"
+       },
+       "output": "{\"phone_last4\":\"6621\",\"orders\":[\"DD-30117（12 月 19 日）\",\"DD-28804（11 月 2 日）\"]}"
+      }
+     ],
+     "input": 623,
+     "output": 44
+    },
+    {
+     "stage": "查询",
+     "text": "手机号后四位 6621 的顾客最近一笔订单是 DD-30117（12 月 19 日）。",
+     "calls": [],
+     "input": 718,
+     "output": 27
+    }
+   ]
+  },
+  {
+   "variant": "clear-short",
+   "case": "stock",
+   "trial": 0,
+   "answer": "凤凰单丛 250g 罐装目前库存 12 罐。",
+   "ok": true,
+   "note": "第一次选的工具对，回答对",
+   "modelCalls": 2,
+   "inputTokens": 1307,
+   "outputTokens": 63,
+   "steps": [
+    {
+     "stage": "查询",
+     "text": "",
+     "calls": [
+      {
+       "name": "get_stock",
+       "input": {
+        "product_name": "凤凰单丛 250g 罐装"
+       },
+       "output": "{\"product\":\"凤凰单丛 250g 罐装\",\"in_stock\":12}"
+      }
+     ],
+     "input": 615,
+     "output": 47
+    },
+    {
+     "stage": "查询",
+     "text": "凤凰单丛 250g 罐装目前库存 12 罐。",
+     "calls": [],
+     "input": 692,
+     "output": 16
+    }
+   ]
+  }
+ ]
+}

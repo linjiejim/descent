@@ -45,9 +45,11 @@ export interface RunOptions {
   /** Leave out to send no tools at all. */
   tools?: ToolDef[]
   maxCalls: number
+  /** What runs a tool call; the refund task's toy tools unless a lesson brings its own (suite.ts). */
+  run?: typeof runTool
 }
 
-export async function runAgent({ wire, settings, callModel, system, task, tools, maxCalls }: RunOptions): Promise<RunLog> {
+export async function runAgent({ wire, settings, callModel, system, task, tools, maxCalls, run = runTool }: RunOptions): Promise<RunLog> {
   const t0 = performance.now()
   const now = () => Math.round(performance.now() - t0)
   const log: RunLog = { calls: [], toolRuns: [], stoppedBy: "model" }
@@ -63,7 +65,7 @@ export async function runAgent({ wire, settings, callModel, system, task, tools,
   /** Run one tool the model asked for, logged. */
   const execute = (call: number, tc: ToolCall): ToolResult => {
     const startedAt = now()
-    const { output, isError } = runTool(tc.name, tc.input)
+    const { output, isError } = run(tc.name, tc.input)
     log.toolRuns.push({ afterCall: call, ...tc, output, isError, startedAt, durationMs: now() - startedAt })
     return { id: tc.id, output, isError }
   }
