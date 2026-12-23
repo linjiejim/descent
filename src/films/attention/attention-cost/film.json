@@ -1,0 +1,297 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.6,
+  "tail": 1.8,
+  "chapters": [
+    {
+      "at": "ask",
+      "title": "一张打分表",
+      "why": "每个位置都给前面的位置打分，长度决定表多大"
+    },
+    {
+      "at": "gen",
+      "title": "一个一个生成",
+      "why": "每步只加一行，加起来仍是平方级"
+    },
+    {
+      "at": "other",
+      "title": "谁才是大头",
+      "why": "另一部分只随长度直线涨，短文本里它更大"
+    },
+    {
+      "at": "mem",
+      "title": "显存和分块计算",
+      "why": "整张表最占地方，不存它不等于少算"
+    },
+    {
+      "at": "lab",
+      "title": "动手：守住预算",
+      "why": "搭出读得下一本书的模型，再量真实用时"
+    }
+  ],
+  "lines": [
+    {
+      "id": "ask",
+      "text": "同一个模型，读的内容越长，为什么越贵？",
+      "beats": {
+        "longer": "越长"
+      },
+      "gapAfter": 0.6
+    },
+    {
+      "id": "grid",
+      "text": "注意力里，每个位置的查询，要和各个位置的键打分。排起来就是一张打分矩阵。",
+      "beats": {
+        "pairs": "打分",
+        "matrix": "打分矩阵"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "cell",
+      "text": "表里的每一格，是一个查询和一个键做一次点积，也就是一串乘法和加法。一次乘法再加到和上，叫一次乘加。",
+      "beats": {
+        "dot": "点积",
+        "mac": "叫一次乘加"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "twelve",
+      "text": "这句诗十二个 token，这张表就是一百四十四格。",
+      "caption": "这句诗 12 个 token，这张表就是 144 格。",
+      "beats": {
+        "n12": "十二个",
+        "c144": "一百四十四格"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "double",
+      "text": "长度翻一倍，变成二十四个，格数就成了五百七十六，是原来的四倍。",
+      "caption": "长度翻一倍，变成 24 个，格数就成了 576，是原来的 4 倍。",
+      "beats": {
+        "twice": "翻一倍",
+        "c576": "五百七十六",
+        "four": "四倍"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "mask",
+      "text": "因果掩码只让看自己和前面，要算的约一半。一半的平方，还是平方。",
+      "beats": {
+        "half": "约一半",
+        "still": "还是平方"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "stack",
+      "text": "而且每一层、每个头，都各有这样一张表。",
+      "beats": {
+        "each": "每一层"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "gen",
+      "text": "生成时是一个一个往外写。前面的键和值存起来，这叫 KV 缓存。",
+      "beats": {
+        "one": "一个一个",
+        "cache": "KV 缓存"
+      },
+      "gapAfter": 0.6
+    },
+    {
+      "id": "row",
+      "text": "于是每多一个 token，只要多算一行打分。",
+      "beats": {
+        "onerow": "一行打分"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "sum",
+      "text": "可是行越来越长。一共写了多少个，累计的打分仍然随它的平方涨。",
+      "beats": {
+        "longrow": "越来越长",
+        "square": "平方涨"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "other",
+      "text": "每一层里还有一部分叫 MLP，它对每个位置单独算。",
+      "beats": {
+        "mlp": "MLP"
+      },
+      "gapAfter": 0.6
+    },
+    {
+      "id": "line",
+      "text": "长度翻一倍，它的计算只翻一倍，是直线涨。",
+      "beats": {
+        "linear": "直线涨"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "cross",
+      "text": "所以文本短的时候，打分不一定是大头。宽七百六十八的一层里，大约六千个 token，打分和加权平均才超过它。",
+      "caption": "所以文本短的时候，打分不一定是大头。宽 768 的一层里，大约 6000 个 token，打分和加权平均才超过它。",
+      "beats": {
+        "short": "短的时候",
+        "width": "七百六十八",
+        "point": "六千个"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "past",
+      "text": "过了这个长度，再往长读，打分和加权平均就越来越占大头。",
+      "beats": {
+        "beyond": "越来越"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "mem",
+      "text": "再看显存。一个十二层的模型读十三万个 token，整张表要是都存下来，一层就要两百七十五 GB。",
+      "caption": "再看显存。一个 12 层的模型读 13 万个 token，整张表要是都存下来，一层就要 275 GB。",
+      "beats": {
+        "vram": "显存",
+        "book": "十三万个",
+        "g275": "两百七十五"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "assume",
+      "text": "这是按宽七百六十八、八个头、每个数两个字节算的。",
+      "caption": "这是按宽 768、8 个头、每个数 2 个字节算的。",
+      "beats": {
+        "how": "算的"
+      },
+      "gapAfter": 0.6
+    },
+    {
+      "id": "kv",
+      "text": "下面那一条是 KV 缓存。它只随长度直线涨，这里不到五 GB。",
+      "caption": "下面那一条是 KV 缓存。它只随长度直线涨，这里不到 5 GB。",
+      "beats": {
+        "kvbar": "KV 缓存"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "flash",
+      "text": "有一类做法叫 FlashAttention，分块来算，整张表不落到显存里。",
+      "beats": {
+        "name": "FlashAttention",
+        "block": "分块"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "same",
+      "text": "它省的是显存和内存读写。该做的乘加，阶没有变。",
+      "beats": {
+        "save": "省的是",
+        "nochange": "没有变"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "later",
+      "text": "更多省钱的办法，后面有专门的一节来讲。",
+      "beats": {
+        "more": "省钱"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "lab",
+      "text": "下面给你固定的预算。调长度、层数、头数、宽度和批大小，试着读下一本书。",
+      "beats": {
+        "budget": "预算",
+        "knobs": "调长度",
+        "abook": "一本书"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "watch",
+      "text": "盯住两条预算条里哪一块最长。然后在你的浏览器里量一量，长度翻倍到底慢几倍。",
+      "beats": {
+        "bars": "哪一块最长",
+        "measure": "量一量"
+      },
+      "gapAfter": 1.2
+    }
+  ],
+  "sfx": [
+    {
+      "at": "ask",
+      "offset": -0.5,
+      "kind": "thump",
+      "send": 0.3
+    },
+    {
+      "at": "matrix",
+      "kind": "knock",
+      "f": 220
+    },
+    {
+      "at": "c144",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "four",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    },
+    {
+      "at": "onerow",
+      "kind": "knock",
+      "f": 200
+    },
+    {
+      "at": "square",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "point",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    },
+    {
+      "at": "g275",
+      "kind": "knock",
+      "f": 150
+    },
+    {
+      "at": "nochange",
+      "kind": "glass",
+      "f": 880,
+      "send": 0.5
+    },
+    {
+      "at": "lab",
+      "offset": -0.3,
+      "kind": "air",
+      "dur": 0.7,
+      "f0": 300,
+      "f1": 2400,
+      "send": 0.5
+    }
+  ]
+}

@@ -50,6 +50,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "多头注意力", en: "Multi-head attention", text: "把宽度分成几份，每份一套查询、键、值各算一遍，结果拼起来再过一个线性层。2017 年论文的说法是这样能同时关注不同方面的信息。", lesson: "attention/heads-mask" },
   { term: "因果掩码", en: "Causal mask", text: "softmax 之前把后面位置的打分设成负无穷，让每个位置只读自己和前面的位置。训练时所有位置一起算，靠它不让任何位置看到自己要猜的字。", lesson: "attention/heads-mask" },
   // ---- end attention/heads-mask ----
+  { term: "打分矩阵", en: "Score matrix", text: "每个位置的查询和每个位置的键打分排成的表，长度乘长度。因果掩码下只需要算对角线和它下面那一半。每层每个头各一张。", lesson: "attention/attention-cost" },
+  { term: "乘加", en: "Multiply-accumulate, MAC", text: "做一次乘法，把结果加到一个和上。点积和矩阵乘法都由它组成，常用它的次数数计算量。", lesson: "attention/attention-cost" },
+  { term: "KV 缓存", en: "KV cache", text: "逐个生成时把前面每个位置算好的键和值存起来，新的一步只给新位置打分。它随长度、层数和宽度占内存。", lesson: "attention/attention-cost" },
   // ---- 7.3 Agent 的解剖（agent）· loop ----
   { term: "工具", en: "Tool", text: "程序交给模型使用的一项操作，比如查订单、做算术。模型只能输出调用它的请求，执行的是程序。", lesson: "agent/loop" },
   { term: "工具定义", en: "Tool definition", text: "随请求发给模型的一段说明：工具的名字、用途、参数格式。它和其他内容一样占输入 token。", lesson: "agent/loop" },
