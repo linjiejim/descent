@@ -509,4 +509,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "激活替换", en: "Activation patching", text: "跑一个输入时，把某处的中间数换成另一个输入算出来的，看输出怎么变。", lesson: "interpretability/circuits" },
   { term: "归因图", en: "Attribution graph", text: "对一条提示画出特征之间谁直接推动谁的图，用替身模型近似得到。", lesson: "interpretability/circuits" },
   // ---- end interpretability/circuits ----
+  // ---- 4.4 后训练（post-training）· rlvr ----
+  { term: "可验证奖励", en: "Verifiable reward", text: "由程序查出对错、直接当奖励的分数，例如比对数学题的最后答案、跑测试用例。用它做强化学习常缩写成 RLVR。", lesson: "post-training/rlvr" },
+  // ---- end post-training/rlvr ----
 ]
