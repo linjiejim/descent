@@ -494,4 +494,14 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "探针", en: "Probe", text: "另外训练的一个小读数器，读模型某一层的向量，看某项信息能不能分出来。", lesson: "interpretability/probing" },
   { term: "logit lens", en: "Logit lens", text: "把中间层的向量直接送进输出层，看此刻哪个 token 排第一。", lesson: "interpretability/probing" },
   // ---- end interpretability/probing ----
+  // ---- 6.1 可解释性（interpretability）· superposition ----
+  { term: "特征", en: "Feature", text: "模型表示的一项信息。叠加假说认为它对应激活空间里的一个方向。", lesson: "interpretability/superposition" },
+  { term: "叠加", en: "Superposition", text: "用少量的维度存下更多的特征，方向之间不垂直，互相有一点干扰。", lesson: "interpretability/superposition" },
+  { term: "多义神经元", en: "Polysemantic neuron", text: "对好几类不相干的输入都有反应的神经元。", lesson: "interpretability/superposition" },
+  { term: "稀疏度", en: "Sparsity", text: "玩具模型里，一个特征这次不出现的概率。越高越难得同时出现。", lesson: "interpretability/superposition" },
+  // ---- end interpretability/superposition ----
+  // ---- 6.1 可解释性（interpretability）· sae ----
+  { term: "稀疏自编码器", en: "Sparse autoencoder, SAE", text: "把激活写成很多候选特征里少数几个之和，再还原回去的小网络。", lesson: "interpretability/sae" },
+  { term: "字典学习", en: "Dictionary learning", text: "从数据里学一套方向，让每个样本只用其中少数几个就能拼出来。", lesson: "interpretability/sae" },
+  // ---- end interpretability/sae ----
 ]

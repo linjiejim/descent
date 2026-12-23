@@ -1,0 +1,281 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.5,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "一个神经元管好几件事",
+   "why": "逐个看神经元常常看不懂"
+  },
+  {
+   "at": "dir",
+   "title": "特征是方向",
+   "why": "方向可以比数多"
+  },
+  {
+   "at": "toy",
+   "title": "玩具模型",
+   "why": "五个特征塞进两个数"
+  },
+  {
+   "at": "sparse",
+   "title": "稀疏才挤得下",
+   "why": "很少同时出现，干扰就少"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "自己摆方向，再对答案"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "打开模型，常有神经元对几类不相干的东西都有反应。",
+   "beats": {
+    "open": "打开模型",
+    "many": "几类"
+   },
+   "gapAfter": 1.4
+  },
+  {
+   "id": "poly",
+   "text": "这叫多义神经元，只盯着它一个，读不出意思。",
+   "beats": {
+    "name": "多义神经元",
+    "read": "读不出"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "label",
+   "text": "难就难在，我们想给模型里的部件一个个起名字。",
+   "beats": {
+    "want": "想给",
+    "naming": "起名字"
+   },
+   "gapAfter": 1.6
+  },
+  {
+   "id": "dir",
+   "text": "一种主流的解释是：一项信息对应一个方向。",
+   "beats": {
+    "main": "主流",
+    "arrow": "一个方向"
+   },
+   "gapAfter": 1.4
+  },
+  {
+   "id": "feature",
+   "text": "这项信息叫特征，它是几个数合起来指的方向。",
+   "beats": {
+    "feat": "特征",
+    "sum": "合起来"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "axisL",
+   "text": "神经元只是坐标轴，方向和轴常常对不齐。",
+   "beats": {
+    "axis": "坐标轴",
+    "off": "对不齐"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "over",
+   "text": "方向还可以比轴多，这就叫叠加。",
+   "beats": {
+    "more": "比轴多",
+    "sup": "叠加"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "price",
+   "text": "代价是方向之间会有重叠，开一个就会带到别的。",
+   "beats": {
+    "cost2": "代价",
+    "spill": "带到别的"
+   },
+   "gapAfter": 1.6
+  },
+  {
+   "id": "toy",
+   "text": "看一个玩具：五个特征，只给两个数存。",
+   "beats": {
+    "five": "五个特征",
+    "two": "两个数"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "task",
+   "text": "模型要把五个值压进两个数，再读回来。",
+   "beats": {
+    "press": "压进",
+    "back": "读回来"
+   },
+   "gapAfter": 1.4
+  },
+  {
+   "id": "loss",
+   "text": "读回来差多少，就是误差，重要的特征算得重。",
+   "beats": {
+    "err": "误差",
+    "imp": "重要"
+   },
+   "gapAfter": 1.4
+  },
+  {
+   "id": "train",
+   "text": "训练做的事，就是调方向，把这个误差压小。",
+   "beats": {
+    "tune": "调方向",
+    "down": "压小"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "cost",
+   "text": "五个方向挤在一个平面里，免不了互相带出来。",
+   "beats": {
+    "crowd": "挤在",
+    "leak": "带出来"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "relu",
+   "text": "输出前把负数记零，能挡掉一部分串扰。",
+   "caption": "输出前把负数记 0，能挡掉一部分串扰。",
+   "beats": {
+    "neg": "负数",
+    "block": "挡掉"
+   },
+   "gapAfter": 1.4
+  },
+  {
+   "id": "sparse",
+   "text": "关键在稀疏：一个特征大多数时候并不出现。",
+   "beats": {
+    "key": "稀疏",
+    "rare": "并不出现"
+   },
+   "gapAfter": 1.4
+  },
+  {
+   "id": "once",
+   "text": "两个特征很少一起出现，挤一点也不常出错。",
+   "beats": {
+    "together": "一起出现",
+    "fine": "不常出错"
+   },
+   "gapAfter": 1.5
+  },
+  {
+   "id": "deal",
+   "text": "这像一笔账：多存几个，换来偶尔读错一点。",
+   "beats": {
+    "account": "一笔账",
+    "gain": "多存几个"
+   },
+   "gapAfter": 1.6
+  },
+  {
+   "id": "penta",
+   "text": "很稀疏的时候，这个玩具把五个都塞了进去。",
+   "beats": {
+    "very": "很稀疏",
+    "all": "五个都"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "shape",
+   "text": "五个方向均匀分开，像一个五边形。",
+   "beats": {
+    "even": "均匀分开",
+    "five5": "五边形"
+   },
+   "gapAfter": 1.8
+  },
+  {
+   "id": "care",
+   "text": "论文作者提醒：真实模型里有多少是这样，还很不清楚。",
+   "beats": {
+    "author": "作者",
+    "unknown": "不清楚"
+   },
+   "gapAfter": 1.6
+  },
+  {
+   "id": "you",
+   "text": "下面你来给五个特征摆方向，看误差。",
+   "beats": {
+    "place": "摆方向",
+    "look": "看误差"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "watch",
+   "text": "再换几档稀疏度，看训练出来的摆法怎么变。",
+   "beats": {
+    "switch": "换几档",
+    "change": "怎么变"
+   },
+   "gapAfter": 1.6
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "name",
+   "sound": "glass"
+  },
+  {
+   "at": "arrow",
+   "sound": "glass"
+  },
+  {
+   "at": "feat",
+   "sound": "glass"
+  },
+  {
+   "at": "off",
+   "sound": "knock"
+  },
+  {
+   "at": "sup",
+   "sound": "glass"
+  },
+  {
+   "at": "press",
+   "sound": "air"
+  },
+  {
+   "at": "leak",
+   "sound": "knock"
+  },
+  {
+   "at": "key",
+   "sound": "glass"
+  },
+  {
+   "at": "five5",
+   "sound": "glass"
+  },
+  {
+   "at": "switch",
+   "sound": "air"
+  }
+ ]
+}
