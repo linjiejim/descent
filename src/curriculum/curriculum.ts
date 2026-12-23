@@ -152,9 +152,9 @@ export const STAGES: Stage[] = [
         summary: "分词、向量表和位置信息：一段文字进入模型之前要经过的三步。",
         icon: Type,
         lessons: [
-          { slug: "tokenization", title: "分词", summary: "token 不等于字或词，词表是从语料里按频率合并出来的。", level: "入门", minutes: 10, keywords: ["分词", "tokenization", "token", "BPE", "词表", "vocabulary"] },
-          { slug: "embedding-table", title: "向量表", summary: "每个 token 对应向量表里的一行数字，这些数字也是训练出来的。", level: "基础", minutes: 10, keywords: ["向量表", "embedding table", "嵌入矩阵", "embedding matrix", "查表", "lookup"] },
-          { slug: "position", title: "位置", summary: "注意力本身不分先后，位置信息要另外加进去，做法也不止一种。", level: "基础", minutes: 10, keywords: ["位置编码", "positional encoding", "正弦位置编码", "sinusoidal", "RoPE", "绝对位置"] },
+          { slug: "tokenization", title: "分词", summary: "文字先切成 token 再进模型；词表是从语料里反复合并最常见的相邻对学出来的。", level: "入门", minutes: 10, keywords: ["分词", "tokenization", "token", "BPE", "词表", "vocabulary", "字节对编码", "UTF-8", "数字母"] },
+          { slug: "embedding-table", title: "向量表", summary: "编号只是行号；那一行数字是训练出来的参数，出口打分还可以再用一次。", level: "基础", minutes: 10, keywords: ["向量表", "embedding table", "嵌入矩阵", "embedding matrix", "查表", "lookup", "one-hot", "权重共享"] },
+          { slug: "position", title: "位置", summary: "注意力按内容打分，顺序要另外给：学出来的位置向量、正弦编码和旋转编码。", level: "基础", minutes: 10, keywords: ["位置编码", "positional encoding", "正弦位置编码", "sinusoidal", "RoPE", "绝对位置", "位置向量", "旋转位置编码"] },
         ],
       },
       {
@@ -163,10 +163,10 @@ export const STAGES: Stage[] = [
         summary: "每个位置按内容去别处取信息：查询、键、值怎么算，多头和掩码做什么，代价在哪。",
         icon: Eye,
         lessons: [
-          { slug: "attention-idea", title: "按内容取信息", summary: "每个位置按与自己的相关程度，从其他位置取加权的信息。", level: "基础", minutes: 10, keywords: ["注意力", "attention", "注意力权重", "attention weights", "加权平均", "softmax"] },
+          { slug: "attention-idea", title: "按内容取信息", summary: "当一回注意力：打分、权重、加权平均，权重跟着内容走。", level: "基础", minutes: 10, keywords: ["注意力", "attention", "注意力权重", "attention weights", "加权平均", "softmax", "自注意力", "点积注意力"] },
           { slug: "qkv", title: "查询、键、值", summary: "查询、键、值三套矩阵各自算什么，一步步算出注意力的输出。", level: "进阶", minutes: 10, keywords: ["查询", "query", "键", "key", "值", "value"] },
-          { slug: "heads-mask", title: "多头与因果掩码", summary: "多个头从不同角度看同一段文字，因果掩码禁止看到后面的 token。", level: "进阶", minutes: 10, keywords: ["多头注意力", "multi-head attention", "因果掩码", "causal mask", "自回归", "autoregressive"] },
-          { slug: "attention-cost", title: "注意力的代价", summary: "注意力的计算量和显存随长度平方增长，所以上下文越长越贵。", level: "进阶", minutes: 10, keywords: ["平方复杂度", "quadratic complexity", "上下文长度", "context length", "FlashAttention", "显存"] },
+          { slug: "heads-mask", title: "多头与因果掩码", summary: "几个头读同一份输入、各算各的注意力；因果掩码禁止看到后面的 token。", level: "进阶", minutes: 10, keywords: ["多头注意力", "multi-head attention", "因果掩码", "causal mask", "自回归", "autoregressive"] },
+          { slug: "attention-cost", title: "注意力的代价", summary: "打分矩阵随长度平方涨，逐个生成累计下来也是平方级，所以上下文越长越贵。", level: "进阶", minutes: 10, keywords: ["平方复杂度", "quadratic complexity", "上下文长度", "context length", "FlashAttention", "显存", "KV 缓存"] },
         ],
       },
       {
@@ -196,9 +196,9 @@ export const STAGES: Stage[] = [
         icon: Library,
         lessons: [
           { slug: "next-token", title: "训练目标", summary: "只靠预测下一个 token 这一个目标训练，模型为什么能学到这么多东西。", level: "基础", minutes: 10, keywords: ["下一个 token", "next-token prediction", "语言建模", "language modeling", "自监督", "self-supervised"] },
-          { slug: "train-gpt", title: "亲手训练一个小 GPT", summary: "亲手训练一个小 GPT，看输出怎样从乱码一步步变成像样的诗。", level: "进阶", minutes: 10, keywords: ["训练", "training", "小 GPT", "nanoGPT", "五言诗", "loss 曲线"] },
+          { slug: "train-gpt", title: "亲手训练一个小 GPT", summary: "亲手训练一个小 GPT，看输出怎样从乱码一步步变成像样的诗。", level: "进阶", minutes: 10, keywords: ["训练", "training", "小 GPT", "nanoGPT", "五言诗", "loss 曲线", "过拟合", "检查点"] },
           { slug: "data", title: "数据", summary: "模型读了什么：数据的来源、清洗、去重和各类数据的配比。", level: "基础", minutes: 10, keywords: ["训练数据", "training data", "数据清洗", "data cleaning", "去重", "deduplication"] },
-          { slug: "scale", title: "规模", summary: "参数、数据和算力三者怎么相互换算，规模定律说了什么。", level: "进阶", minutes: 10, keywords: ["规模定律", "scaling law", "Chinchilla", "算力", "compute", "参数量"] },
+          { slug: "scale", title: "规模", summary: "参数、数据和算力怎么相互换算，一笔固定的算力预算该怎么分。", level: "进阶", minutes: 10, keywords: ["规模定律", "scaling law", "Chinchilla", "算力", "compute", "参数量"] },
           { slug: "in-context", title: "训练出来了什么", summary: "上下文学习是什么，示例放进提示后模型的输出为什么会跟着变。", level: "基础", minutes: 10, keywords: ["上下文学习", "in-context learning", "少样本", "few-shot", "涌现", "emergence"] },
         ],
       },
@@ -223,9 +223,9 @@ export const STAGES: Stage[] = [
         icon: Gamepad2,
         lessons: [
           { slug: "reward", title: "没有标准答案怎么学", summary: "智能体靠试错和奖励学习，奖励、策略和价值是三个基本概念。", level: "基础", minutes: 10, keywords: ["强化学习", "reinforcement learning", "奖励", "reward", "策略", "policy"] },
-          { slug: "q-learning", title: "Q 学习", summary: "用一张表记下每个状态下每个动作的价值，反复更新直到会走迷宫。", level: "基础", minutes: 10, keywords: ["Q 学习", "Q-learning", "Q 表", "状态", "state", "动作"] },
+          { slug: "q-learning", title: "Q 学习", summary: "用一张表记下每个状态下每个动作的价值，反复更新直到会走迷宫。", level: "基础", minutes: 10, keywords: ["Q 学习", "Q-learning", "Q 表", "状态", "state", "动作", "探索率", "折扣"] },
           { slug: "policy-gradient", title: "策略梯度", summary: "不记价值表，直接用梯度把带来更高奖励的动作调得更常出现。", level: "进阶", minutes: 10, keywords: ["策略梯度", "policy gradient", "REINFORCE", "基线", "baseline", "PPO"] },
-          { slug: "rl-landmarks", title: "从下棋到大模型", summary: "强化学习从下棋到训练大模型做成了什么，难点又在哪里。", level: "基础", minutes: 10, keywords: ["AlphaGo", "AlphaZero", "自我对弈", "self-play", "奖励黑客", "reward hacking"] },
+          { slug: "rl-landmarks", title: "从下棋到大模型", summary: "强化学习从下棋到训练大模型做成了什么，难点又在哪里。", level: "基础", minutes: 10, keywords: ["AlphaGo", "AlphaZero", "自我对弈", "self-play", "奖励黑客", "reward hacking", "RLHF", "CoastRunners"] },
         ],
       },
       {
@@ -235,7 +235,7 @@ export const STAGES: Stage[] = [
         icon: Wrench,
         lessons: [
           { slug: "sft", title: "指令微调", summary: "用聊天模板和有监督微调，把只会续写的模型变成会回答的助手。", level: "基础", minutes: 10, keywords: ["指令微调", "instruction tuning", "有监督微调", "SFT", "聊天模板", "chat template"] },
-          { slug: "lora", title: "高效微调", summary: "只训练一小组附加参数，为什么常常就够让模型适应新任务。", level: "进阶", minutes: 10, keywords: ["LoRA", "低秩适配", "low-rank adaptation", "参数高效微调", "PEFT", "微调"] },
+          { slug: "lora", title: "高效微调", summary: "只训练一小组附加参数，能做到什么，代价是什么。", level: "进阶", minutes: 10, keywords: ["LoRA", "低秩适配", "low-rank adaptation", "参数高效微调", "PEFT", "微调"] },
           { slug: "preference", title: "偏好对齐", summary: "只知道哪个回答更好时，RLHF 和 DPO 各自怎么把偏好训进模型。", level: "进阶", minutes: 10, keywords: ["偏好", "preference", "RLHF", "DPO", "奖励模型", "reward model"] },
           { slug: "rlvr", title: "可验证的奖励", summary: "答案能自动判对错时，怎样把对错当成奖励，用强化学习训练模型。", level: "进阶", minutes: 10, keywords: ["可验证奖励", "RLVR", "强化学习", "reinforcement learning", "GRPO", "自动判分"] },
           { slug: "reasoning", title: "推理模型", summary: "多想一会儿为什么通常更准，写出来的推理过程又有多可信。", level: "进阶", minutes: 10, keywords: ["推理模型", "reasoning model", "思维链", "chain of thought", "测试时计算", "test-time compute"] },
@@ -271,7 +271,7 @@ export const STAGES: Stage[] = [
         lessons: [
           { slug: "vit", title: "图像变成 token", summary: "把图像切成小块，每一块当作一个 token，就能交给 Transformer 处理。", level: "基础", minutes: 10, keywords: ["ViT", "Vision Transformer", "图像块", "patch", "图像 token", "视觉编码器"] },
           { slug: "clip", title: "对齐图文", summary: "对比学习让匹配的图和文字在同一个空间里靠得更近。", level: "基础", minutes: 10, keywords: ["CLIP", "对比学习", "contrastive learning", "图文对齐", "共享空间", "零样本分类"] },
-          { slug: "vlm", title: "多模态大模型", summary: "图像和语音怎样变成语言模型能读的 token，接进去一起处理。", level: "进阶", minutes: 10, keywords: ["多模态大模型", "vision-language model", "VLM", "投影层", "projector", "语音"] },
+          { slug: "vlm", title: "多模态大模型", summary: "图像怎样变成语言模型能读的向量，和文字排在一起处理。", level: "进阶", minutes: 10, keywords: ["多模态大模型", "vision-language model", "VLM", "投影层", "projector"] },
           { slug: "video-world", title: "视频生成与世界模型", summary: "视频生成靠什么做到画面连贯，「世界模型」这个说法又指什么。", level: "进阶", minutes: 10, keywords: ["视频生成", "video generation", "世界模型", "world model", "时空一致", "物理规律"] },
         ],
       },
@@ -320,10 +320,10 @@ export const STAGES: Stage[] = [
         icon: Layers,
         lessons: [
           { slug: "window", title: "上下文窗口", summary: "模型每次调用能看到的全部内容，都得装进这个有长度上限的窗口。", level: "入门", minutes: 10, keywords: ["上下文窗口", "context window", "token 上限", "输入", "输出", "无状态"] },
-          { slug: "prompting", title: "提示怎么起作用", summary: "示例、角色和结构化输出为什么能改变模型的输出。", level: "基础", minutes: 10, keywords: ["提示词", "prompt", "提示工程", "prompt engineering", "少样本", "few-shot"] },
+          { slug: "prompting", title: "提示怎么起作用", summary: "示例、格式要求和角色，哪样真的改变了模型的输出，怎么测出来。", level: "基础", minutes: 10, keywords: ["提示词", "prompt", "提示工程", "prompt engineering", "少样本", "few-shot"] },
           { slug: "prompt-caching", title: "提示缓存", summary: "缓存复用的是完全相同的前缀，哪些操作会让缓存失效，又该怎么排布提示。", level: "基础", minutes: 10, keywords: ["提示缓存", "prompt caching", "前缀", "prefix", "缓存命中", "cache hit"] },
           { slug: "context-engineering", title: "上下文工程", summary: "放什么、放在哪、放多少，决定了模型这一次能做得多好。", level: "进阶", minutes: 10, keywords: ["上下文工程", "context engineering", "信息排布", "上下文选择", "上下文预算", "long context"] },
-          { slug: "context-rot", title: "长上下文为什么会退化", summary: "窗口还没装满时，回答的质量为什么已经随上下文变长而下降。", level: "进阶", minutes: 10, keywords: ["上下文腐烂", "context rot", "长上下文", "long context", "大海捞针", "needle in a haystack"] },
+          { slug: "context-rot", title: "长上下文为什么会退化", summary: "窗口还没装满，掺进相似的无关内容，回答为什么就可能出错。", level: "进阶", minutes: 10, keywords: ["上下文腐烂", "context rot", "长上下文", "long context", "大海捞针", "needle in a haystack"] },
         ],
       },
       {
