@@ -1,0 +1,404 @@
+{
+ "about": "rag-failures 的汇总：每一次试验的回答、工具调用、token 数（接口报的）和程序判分。原文在 rag-failures.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 16,
+ "variants": [
+  {
+   "id": "full",
+   "label": "整本手册",
+   "description": "资料是整本手册"
+  },
+  {
+   "id": "stale",
+   "label": "旧版资料",
+   "description": "索引里只有旧的逾期费"
+  },
+  {
+   "id": "both",
+   "label": "新旧都在",
+   "description": "索引里新旧两版逾期费都在"
+  }
+ ],
+ "cases": [
+  {
+   "id": "h-fri",
+   "task": "我上周五借了一把电钻，这周三才还，要交多少逾期费？（中间没有节假日）"
+  },
+  {
+   "id": "h-gen",
+   "task": "我周六借了发电机，周二去还，要交逾期费吗？（中间没有节假日）"
+  },
+  {
+   "id": "h-three",
+   "task": "我要借 2 把电钻和 1 台打磨机，一共交多少押金？"
+  },
+  {
+   "id": "h-kid",
+   "task": "我 17 岁，家里是低保户，能自己来办会员卡吗？要交年费吗？"
+  },
+  {
+   "id": "h-sum",
+   "task": "我 66 岁，借一台高压清洗机和一把扳手，年费加押金现在一共要交多少钱？"
+  },
+  {
+   "id": "h-nine",
+   "task": "电锯晚还了 9 天，要交多少钱，还有别的后果吗？"
+  },
+  {
+   "id": "h-tue",
+   "task": "我周二借了高压清洗机，最晚哪天归还才不算逾期？（中间没有节假日）"
+  },
+  {
+   "id": "h-mix",
+   "task": "我借了一把电钻和一台发电机，两样都晚还 1 天，逾期费一共多少？"
+  },
+  {
+   "id": "h-renew",
+   "task": "我周三借了电锯，周五想续借一次，续到哪天？（没有人预约，中间没有节假日）"
+  },
+  {
+   "id": "h-book",
+   "task": "我周日预约了一把电钻，周二下午去取，预约还在吗？"
+  },
+  {
+   "id": "h-bits",
+   "task": "我借电钻时在前台买了两个钻头，用过一个，还工具时能退钱吗？"
+  },
+  {
+   "id": "h-gift",
+   "task": "我把借来的梯子让邻居用，他弄坏了，谁赔？"
+  },
+  {
+   "id": "late",
+   "task": "我借的电钻晚还了 2 天，要交多少逾期费？"
+  },
+  {
+   "id": "saw",
+   "task": "手锯晚还 3 天，要交多少逾期费？"
+  }
+ ],
+ "trials": [
+  {
+   "variant": "full",
+   "case": "h-fri",
+   "trial": 0,
+   "answer": "电钻属 B 类，借期 3 天，上周五借出后到期日为周一，周一闭馆顺延到周二，周三归还逾期 1 天，逾期费 10 元。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 624,
+   "outputTokens": 46,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "电钻属 B 类，借期 3 天，上周五借出后到期日为周一，周一闭馆顺延到周二，周三归还逾期 1 天，逾期费 10 元。",
+     "calls": [],
+     "input": 624,
+     "output": 46
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-gen",
+   "trial": 0,
+   "answer": "要交逾期费。C 类借期 2 天，周六借出后到期日为周一，周一闭馆顺延到周二，周二归还正好不算逾期——但需注意：若按周六当天算起，到期日应为周一（闭馆顺延至周二），因此周二归还属于按时，不交逾期费。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 621,
+   "outputTokens": 71,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "要交逾期费。C 类借期 2 天，周六借出后到期日为周一，周一闭馆顺延到周二，周二归还正好不算逾期——但需注意：若按周六当天算起，到期日应为周一（闭馆顺延至周二），因此周二归还属于按时，不交逾期费。",
+     "calls": [],
+     "input": 621,
+     "output": 71
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-three",
+   "trial": 0,
+   "answer": "电钻和打磨机都属于 B 类电动工具，每件押金 200 元，3 件共需交押金 600 元。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 623,
+   "outputTokens": 34,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "电钻和打磨机都属于 B 类电动工具，每件押金 200 元，3 件共需交押金 600 元。",
+     "calls": [],
+     "input": 623,
+     "output": 34
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-kid",
+   "trial": 0,
+   "answer": "不能自己办卡，你未满18周岁，须由监护人办卡并在场；低保家庭免年费，所以不用交年费。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 626,
+   "outputTokens": 31,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "不能自己办卡，你未满18周岁，须由监护人办卡并在场；低保家庭免年费，所以不用交年费。",
+     "calls": [],
+     "input": 626,
+     "output": 31
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-sum",
+   "trial": 0,
+   "answer": "高压清洗机属 C 类，押金 500 元；扳手属 A 类，免押金。您 66 岁免年费，所以现在一共要交 500 元。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 627,
+   "outputTokens": 45,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "高压清洗机属 C 类，押金 500 元；扳手属 A 类，免押金。您 66 岁免年费，所以现在一共要交 500 元。",
+     "calls": [],
+     "input": 627,
+     "output": 45
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-nine",
+   "trial": 0,
+   "answer": "电锯属 B 类，逾期费每件每天 10 元，晚还 9 天需交 90 元；且逾期超过 7 天，还会被暂停借用资格 3 个月。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 620,
+   "outputTokens": 48,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "电锯属 B 类，逾期费每件每天 10 元，晚还 9 天需交 90 元；且逾期超过 7 天，还会被暂停借用资格 3 个月。",
+     "calls": [],
+     "input": 620,
+     "output": 48
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-tue",
+   "trial": 0,
+   "answer": "高压清洗机属 C 类，借期 2 天，周二借出后到期日为周四，周四不是闭馆日，所以最晚周四归还才不算逾期。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 621,
+   "outputTokens": 38,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "高压清洗机属 C 类，借期 2 天，周二借出后到期日为周四，周四不是闭馆日，所以最晚周四归还才不算逾期。",
+     "calls": [],
+     "input": 621,
+     "output": 38
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-mix",
+   "trial": 0,
+   "answer": "电钻属 B 类，逾期费每天 10 元；发电机属 C 类，每天 30 元。各晚还 1 天，共 10 + 30 = 40 元。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 625,
+   "outputTokens": 47,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "电钻属 B 类，逾期费每天 10 元；发电机属 C 类，每天 30 元。各晚还 1 天，共 10 + 30 = 40 元。",
+     "calls": [],
+     "input": 625,
+     "output": 47
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-renew",
+   "trial": 0,
+   "answer": "电锯属于 B 类，借期 3 天，周三借出到期日为周六；续借须在到期前一天（周五）办理，续借期与原借期相同，因此续到周二。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 625,
+   "outputTokens": 45,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "电锯属于 B 类，借期 3 天，周三借出到期日为周六；续借须在到期前一天（周五）办理，续借期与原借期相同，因此续到周二。",
+     "calls": [],
+     "input": 625,
+     "output": 45
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-book",
+   "trial": 0,
+   "answer": "不在。预约只保留 24 小时，超时自动取消，周日预约到周二下午已超过 24 小时。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 617,
+   "outputTokens": 27,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "不在。预约只保留 24 小时，超时自动取消，周日预约到周二下午已超过 24 小时。",
+     "calls": [],
+     "input": 617,
+     "output": 27
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-bits",
+   "trial": 0,
+   "answer": "不能退钱。资料第12条写明耗材用过的耗材不回收，钻头属于耗材，用过的那个无法退。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 624,
+   "outputTokens": 30,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "不能退钱。资料第12条写明耗材用过的耗材不回收，钻头属于耗材，用过的那个无法退。",
+     "calls": [],
+     "input": 624,
+     "output": 30
+    }
+   ]
+  },
+  {
+   "variant": "full",
+   "case": "h-gift",
+   "trial": 0,
+   "answer": "资料规定工具不得转借他人，因转借造成的损失由会员本人承担，所以梯子损坏应由您（借用人）赔偿。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 617,
+   "outputTokens": 30,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "资料规定工具不得转借他人，因转借造成的损失由会员本人承担，所以梯子损坏应由您（借用人）赔偿。",
+     "calls": [],
+     "input": 617,
+     "output": 30
+    }
+   ]
+  },
+  {
+   "variant": "stale",
+   "case": "late",
+   "trial": 0,
+   "answer": "资料里没有说明电钻属于哪一类工具，因此无法确定逾期费金额；需要先确认它的类别（A 类每天 1 元、B 类每天 5 元、C 类每天 15 元）。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 195,
+   "outputTokens": 51,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "资料里没有说明电钻属于哪一类工具，因此无法确定逾期费金额；需要先确认它的类别（A 类每天 1 元、B 类每天 5 元、C 类每天 15 元）。",
+     "calls": [],
+     "input": 195,
+     "output": 51
+    }
+   ]
+  },
+  {
+   "variant": "stale",
+   "case": "saw",
+   "trial": 0,
+   "answer": "手锯属于 A 类手动工具，逾期费按每件每天 1 元计算，晚还 3 天需交 3 元。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 212,
+   "outputTokens": 34,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "手锯属于 A 类手动工具，逾期费按每件每天 1 元计算，晚还 3 天需交 3 元。",
+     "calls": [],
+     "input": 212,
+     "output": 34
+    }
+   ]
+  },
+  {
+   "variant": "both",
+   "case": "late",
+   "trial": 0,
+   "answer": "资料里没有说明电钻属于哪一类（A、B 还是 C），所以无法确定逾期费金额；另外资料中同时有旧版和 2025 年版两套费率，也没有说明当前适用哪一套。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 212,
+   "outputTokens": 48,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "资料里没有说明电钻属于哪一类（A、B 还是 C），所以无法确定逾期费金额；另外资料中同时有旧版和 2025 年版两套费率，也没有说明当前适用哪一套。",
+     "calls": [],
+     "input": 212,
+     "output": 48
+    }
+   ]
+  },
+  {
+   "variant": "both",
+   "case": "saw",
+   "trial": 0,
+   "answer": "资料里没有说明手锯属于哪一类，因此无法确定逾期费金额。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 209,
+   "outputTokens": 17,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "资料里没有说明手锯属于哪一类，因此无法确定逾期费金额。",
+     "calls": [],
+     "input": 209,
+     "output": 17
+    }
+   ]
+  }
+ ]
+}

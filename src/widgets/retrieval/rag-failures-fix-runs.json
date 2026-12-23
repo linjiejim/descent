@@ -1,0 +1,90 @@
+{
+ "about": "rag-failures-fix 的汇总：每一次试验的回答、工具调用、token 数（接口报的）和程序判分。原文在 rag-failures-fix.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "temperature": 0,
+ "totalCalls": 3,
+ "variants": [
+  {
+   "id": "fix",
+   "label": "改掉一步",
+   "description": "指令加一句，或换成现行索引"
+  }
+ ],
+ "cases": [
+  {
+   "id": "h-three",
+   "task": "我要借 2 把电钻和 1 台打磨机，一共交多少押金？"
+  },
+  {
+   "id": "h-gen",
+   "task": "我周六借了发电机，周二去还，要交逾期费吗？（中间没有节假日）"
+  },
+  {
+   "id": "saw",
+   "task": "手锯晚还 3 天，要交多少逾期费？"
+  }
+ ],
+ "trials": [
+  {
+   "variant": "fix",
+   "case": "h-three",
+   "trial": 0,
+   "answer": "电钻和打磨机都属于 B 类电动工具，每件押金 200 元，3 件共需交押金 600 元。",
+   "ok": false,
+   "note": "和标准答案不一致",
+   "modelCalls": 1,
+   "inputTokens": 637,
+   "outputTokens": 34,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "电钻和打磨机都属于 B 类电动工具，每件押金 200 元，3 件共需交押金 600 元。",
+     "calls": [],
+     "input": 637,
+     "output": 34
+    }
+   ]
+  },
+  {
+   "variant": "fix",
+   "case": "h-gen",
+   "trial": 0,
+   "answer": "依据：C 类（发电机）借期 2 天，到期日遇闭馆日顺延到下一个开放日，不算逾期；周六借出，到期日为周一（闭馆），顺延至周二。结论：不用交逾期费。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 631,
+   "outputTokens": 54,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "依据：C 类（发电机）借期 2 天，到期日遇闭馆日顺延到下一个开放日，不算逾期；周六借出，到期日为周一（闭馆），顺延至周二。结论：不用交逾期费。",
+     "calls": [],
+     "input": 631,
+     "output": 54
+    }
+   ]
+  },
+  {
+   "variant": "fix",
+   "case": "saw",
+   "trial": 0,
+   "answer": "手锯属于 A 类，逾期费每件每天 2 元，晚还 3 天需交 6 元。",
+   "ok": true,
+   "note": "和标准答案一致",
+   "modelCalls": 1,
+   "inputTokens": 221,
+   "outputTokens": 30,
+   "steps": [
+    {
+     "stage": "生成",
+     "text": "手锯属于 A 类，逾期费每件每天 2 元，晚还 3 天需交 6 元。",
+     "calls": [],
+     "input": 221,
+     "output": 30
+    }
+   ]
+  }
+ ]
+}

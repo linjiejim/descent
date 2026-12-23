@@ -177,6 +177,7 @@ export async function recordSuite(suite: Suite): Promise<void> {
         }
         const ctx: Ctx = { ask: (name, system, user) => loop(name, { system, task: user, maxCalls: 1 }), agent: loop }
         const answer = await suite.flow(ctx, v, c)
+        if (stages.length === 0) continue // this variant does not apply to this case
         const steps = stepsOf(stages)
         const verdict = suite.judge({ answer, stages }, v, c)
         raw.push({ variant: v.id, case: c.id, trial, stages })

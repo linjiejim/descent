@@ -1,0 +1,229 @@
+{
+ "about": "每一个请求体和响应体原样保存（请求头不保存）。",
+ "recordedAt": "2026-12-24",
+ "settings": {
+  "model": "deepseek-flash",
+  "maxTokens": 1024,
+  "temperature": 0,
+  "extra": {
+   "thinking": {
+    "type": "disabled"
+   }
+  }
+ },
+ "runs": [
+  {
+   "variant": "fix",
+   "case": "h-three",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "生成",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 465,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是青瓦社区工具借用站的问答助手。只根据给出的资料回答，资料里没有的就说资料里没有。用一两句话回答。回答前先核对件数、时间、资格这些限制条件。"
+          },
+          {
+           "role": "user",
+           "content": "资料：\n1. 【借用资格】年满 18 周岁、住在本街道的居民，凭身份证办理会员。不满 18 周岁的，须由监护人办卡并在场。\n2. 【会员费】会员年费 60 元。65 岁及以上居民和低保家庭免年费。\n3. 【工具分级】工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。\n4. 【押金】A 类免押金。B 类每件押金 200 元。C 类每件押金 500 元。归还且无损坏，当场退还。\n5. 【借期和件数】A 类借期 7 天，B 类 3 天，C 类 2 天。每人同时最多借 4 件，其中 B 类和 C 类合计不超过 2 件。\n6. 【续借】到期前一天可以续借一次，续借期与原借期相同。已有他人预约的工具不能续借。C 类不能续借。\n7. 【逾期费】逾期费按每件每天计算：A 类 2 元，B 类 10 元，C 类 30 元。逾期超过 7 天的，暂停借用资格 3 个月。\n8. 【闭馆和顺延】借用站每周一和法定节假日闭馆。到期日遇到闭馆日，顺延到下一个开放日，不算逾期。\n9. 【开放时间】周二至周五 14:00 到 20:00，周六和周日 9:00 到 17:00。归还须在开放时间内办理，本站没有自助还货箱。\n10. 【安全课】首次借用 B 类工具前，须参加 30 分钟的安全课。安全课每周六上午 10 点开课，结业记录长期有效。\n11. 【损坏和丢失】正常磨损不赔。损坏按维修费赔偿，丢失按购置价赔偿，先从押金里扣，不足部分补交。\n12. 【耗材】钻头、锯片、砂纸等耗材请自备，也可以在前台按成本价购买。用过的耗材不回收。\n13. 【预约】可以在前台或电话预约工具，预约保留 24 小时，超时自动取消。\n14. 【使用范围】借出的工具只能在本市使用，不得转借他人。因转借造成的损失由会员本人承担。\n\n问题：我要借 2 把电钻和 1 台打磨机，一共交多少押金？"
+          }
+         ]
+        },
+        "response": {
+         "id": "1522234f-aef6-4486-9aae-ffb3a5359199",
+         "object": "chat.completion",
+         "created": 1798057035,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "电钻和打磨机都属于 B 类电动工具，每件押金 200 元，3 件共需交押金 600 元。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 637,
+          "completion_tokens": 34,
+          "total_tokens": 671,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 637
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "fix",
+   "case": "h-gen",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "生成",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 548,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是青瓦社区工具借用站的问答助手。只根据给出的资料回答，资料里没有的就说资料里没有。用一两句话回答。先写依据，最后一句才给结论。"
+          },
+          {
+           "role": "user",
+           "content": "资料：\n1. 【借用资格】年满 18 周岁、住在本街道的居民，凭身份证办理会员。不满 18 周岁的，须由监护人办卡并在场。\n2. 【会员费】会员年费 60 元。65 岁及以上居民和低保家庭免年费。\n3. 【工具分级】工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。\n4. 【押金】A 类免押金。B 类每件押金 200 元。C 类每件押金 500 元。归还且无损坏，当场退还。\n5. 【借期和件数】A 类借期 7 天，B 类 3 天，C 类 2 天。每人同时最多借 4 件，其中 B 类和 C 类合计不超过 2 件。\n6. 【续借】到期前一天可以续借一次，续借期与原借期相同。已有他人预约的工具不能续借。C 类不能续借。\n7. 【逾期费】逾期费按每件每天计算：A 类 2 元，B 类 10 元，C 类 30 元。逾期超过 7 天的，暂停借用资格 3 个月。\n8. 【闭馆和顺延】借用站每周一和法定节假日闭馆。到期日遇到闭馆日，顺延到下一个开放日，不算逾期。\n9. 【开放时间】周二至周五 14:00 到 20:00，周六和周日 9:00 到 17:00。归还须在开放时间内办理，本站没有自助还货箱。\n10. 【安全课】首次借用 B 类工具前，须参加 30 分钟的安全课。安全课每周六上午 10 点开课，结业记录长期有效。\n11. 【损坏和丢失】正常磨损不赔。损坏按维修费赔偿，丢失按购置价赔偿，先从押金里扣，不足部分补交。\n12. 【耗材】钻头、锯片、砂纸等耗材请自备，也可以在前台按成本价购买。用过的耗材不回收。\n13. 【预约】可以在前台或电话预约工具，预约保留 24 小时，超时自动取消。\n14. 【使用范围】借出的工具只能在本市使用，不得转借他人。因转借造成的损失由会员本人承担。\n\n问题：我周六借了发电机，周二去还，要交逾期费吗？（中间没有节假日）"
+          }
+         ]
+        },
+        "response": {
+         "id": "fdafe10b-c069-461c-acfc-84405b3fa366",
+         "object": "chat.completion",
+         "created": 1798057035,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "依据：C 类（发电机）借期 2 天，到期日遇闭馆日顺延到下一个开放日，不算逾期；周六借出，到期日为周一（闭馆），顺延至周二。结论：不用交逾期费。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 631,
+          "completion_tokens": 54,
+          "total_tokens": 685,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 631
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "fix",
+   "case": "saw",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "生成",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 323,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 1024,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是青瓦社区工具借用站的问答助手。只根据给出的资料回答，资料里没有的就说资料里没有。用一两句话回答。"
+          },
+          {
+           "role": "user",
+           "content": "资料：\n1. 【逾期费】逾期费按每件每天计算：A 类 2 元，B 类 10 元，C 类 30 元。逾期超过 7 天的，暂停借用资格 3 个月。\n2. 【借期和件数】A 类借期 7 天，B 类 3 天，C 类 2 天。每人同时最多借 4 件，其中 B 类和 C 类合计不超过 2 件。\n3. 【工具分级】工具分三类。A 类是手动工具，例如扳手、手锯、梯子。B 类是电动工具，例如电钻、电锯、打磨机。C 类是大件设备，例如高压清洗机、发电机。\n\n问题：手锯晚还 3 天，要交多少逾期费？"
+          }
+         ]
+        },
+        "response": {
+         "id": "297ff03e-14b7-478d-9231-ade8266ec4ff",
+         "object": "chat.completion",
+         "created": 1798057035,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "手锯属于 A 类，逾期费每件每天 2 元，晚还 3 天需交 6 元。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 221,
+          "completion_tokens": 30,
+          "total_tokens": 251,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 221
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  }
+ ]
+}

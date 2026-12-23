@@ -536,4 +536,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "固定流水线", en: "Fixed retrieval pipeline", text: "查几次、查什么、交给模型什么，都由程序事先定好。", lesson: "retrieval/agentic-search" },
   { term: "即时检索", en: "Agentic (just-in-time) search", text: "模型在任务进行中用搜索、打开这类工具按需取资料，看过结果再决定下一步。", lesson: "retrieval/agentic-search" },
   // ---- end retrieval/agentic-search ----
+  // ---- 7.2 检索（retrieval）· rag-failures ----
+  { term: "忠实度", en: "Faithfulness", text: "回答里说的话，在给它的资料里有没有依据。忠实不等于正确：资料错了，照说也算忠实。", lesson: "retrieval/rag-failures" },
+  // ---- end retrieval/rag-failures ----
 ]
