@@ -17,7 +17,7 @@
  * Needs ffmpeg for the silence. Same checks as the real build: ids and beat names unique, each beat's words found.
  */
 import { execFileSync } from "node:child_process"
-import { readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 const PER_CHAR = 0.171
@@ -130,7 +130,17 @@ function captionPieces(text: string, spokenClauses: Clause[]): { t0: number; t1:
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000
 
+/** A film whose timing.json has no `draft` flag was voiced: a draft would replace the recording with silence. */
+function voiced(dir: string): boolean {
+  const p = path.join(dir, "timing.json")
+  return existsSync(p) && (JSON.parse(readFileSync(p, "utf8")) as { draft?: boolean }).draft !== true
+}
+
 function draft(dir: string) {
+  if (voiced(dir)) {
+    console.error(`${path.relative(process.cwd(), dir)}: 这段有真配音，不能用草稿覆盖。旁白不要改；非改不可就告诉主理人，等重新配音。`)
+    process.exit(1)
+  }
   const film = JSON.parse(readFileSync(path.join(dir, "film.json"), "utf8")) as Script
   const gap = film.gap ?? 0.45
   let t = film.lead ?? 0.8

@@ -17,6 +17,7 @@ prompt="你在 Descent 课程的一棵工作树里（当前目录）。.cache/pi
 - 意见要求改实验、算法或画面的，就改代码，不只改文字。画面和读数的数从实验同一份函数算出来，不手填。不重训模型、不重录数据；非重训不可的，改成照实说明，并在最后列出来。
 - 同一个说法在正文、小测、hints、片子（film.json 的 text、caption、beats 和 Film.tsx 屏幕字）、实验提示、src/site/glossary-data.ts、docs/facts/$chapter/ 里都要同步，改完用 rg 查漏。
 - 改 film.json：beats 的每个词必须原样出现在 text 里，caption 和 text 的句数、逗号数一致；每个 beat 名在 Film.tsx 里用到的都要还在。改完跑 node scripts/films/draft.ts src/films/$chapter/<课>，片长不低于 1 分 45 秒。
+- 三段样板课的片子有真配音（fit/gradient-descent、attention/qkv、agent/loop），它们的 src/films 目录一个字节都不动，也不对它们跑 draft。
 - 正文每课不超过 700 个汉字（段落、列表、提示框；实验、小测、表格、公式、Deeper 不算）。字号只用规范里的类名。不加依赖。
 - 测试里写死的旧文字、旧数字跟着改；测试要守的性质不许删。A 档里的计算错误各补一条断言。
 - 不跑 vitest、tsc、构建、开发服务器和训练，不跑 git 写操作，不碰别的章的文件，不提问。
