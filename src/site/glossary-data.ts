@@ -560,4 +560,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.5 安全、成本与上线（ship）· injection-defense ----
   { term: "致命三要素", en: "Lethal trifecta", text: "能访问私人数据、会读到不可信内容、能对外通信，三样同时具备时数据可能被带出去。", lesson: "ship/injection-defense" },
   // ---- end ship/injection-defense ----
+  // ---- 7.5 安全、成本与上线（ship）· cost-latency ----
+  { term: "模型路由", en: "Model routing", text: "按请求的难易，分给不同档位的模型来答。", lesson: "ship/cost-latency" },
+  // ---- end ship/cost-latency ----
 ]

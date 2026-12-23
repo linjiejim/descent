@@ -1,0 +1,68 @@
+import { CostLatencyLab } from "@/widgets/ship/CostLatencyLab"
+import { CostNum } from "@/widgets/ship/CostLatencyNum"
+
+<Recall
+  from="context/prompt-caching"
+  question="提示缓存命中以后，这次请求的输入 token 数会怎样？"
+  options={["少了命中的那部分", "一个不少，命中部分单价低", "变成零"]}
+  answer={1}
+  explain="省的是处理它的钱和时间。下面就把这笔账算出来。"
+/>
+
+片子讲了账单的两项：**按 token 的单价**和**延迟**，以及三个旋钮：模型档位、缓存、输出长度。下面你给一家茶叶店的客服机器人配一套方案。
+
+## 配出一套方案
+
+<Predict
+  question="缓存命中、全用 flash。把要求的回答长度从约 200 token 改到约 800 token，每天费用大约变成几倍？"
+  options={["不到 1.5 倍，输入有两千多 token，输出是零头", "约 3.5 倍", "正好 4 倍"]}
+  answer={1}
+  explain={<>约 <CostNum k="ratio" /> 倍。命中缓存的输入很便宜，输出单价高得多，账单里大头是输出。输入那部分没变，所以不到 4 倍。</>}
+/>
+
+<CostLatencyLab />
+
+过关的那一套是：难题交给 pro，固定说明放最前命中缓存，回答约 200 token。每天 <CostNum k="answerDay" /> 美元，平均 <CostNum k="total" /> 秒写完。同一套只把缓存弄丢，变成 <CostNum k="uncachedDay" /> 美元。
+
+这里的价格是非高峰价：<Dated id="deepseek-flash-price" />；<Dated id="deepseek-flash-output-price" />；<Dated id="deepseek-pro-price" />。
+
+<Deeper title="算式和延迟的两段">
+
+一次请求的费用是
+
+$$\text{费用} = \text{命中数}\times p_{\text{hit}} + \text{未命中数}\times p_{\text{miss}} + \text{输出数}\times p_{\text{out}}$$
+
+单价按每百万 token 给，要除以一百万。延迟分两段：**首字等待**是从发出请求到第一个 token，之后每个 token 依次写出，所以合计约等于首字等待加上输出数除以每秒 token 数。流式返回时，读者在首字等待之后就能开始看。
+
+本节的首字等待和速度来自很短的输入、少量计时；长输入、排队都会让它变慢。
+
+</Deeper>
+
+<Quiz
+  question="用户嫌慢，回答很长。哪一招对「合计时间」最直接？"
+  options={["缩短要求的回答长度", "换一个更便宜的时段", "把系统提示写得更好看"]}
+  answer={0}
+  hints={["", "时段改的是单价。", "措辞好看不会让逐个写出变快。"]}
+  explain="逐个写出的时间大致随输出 token 数增长。"
+/>
+
+<Quiz
+  question="让简单问题走小模型、难题走大模型，最需要担心的是什么？"
+  options={["分错难易，难题进了小模型", "账单变复杂", "小模型没有缓存"]}
+  answer={0}
+  hints={["", "账单复杂是小事。", "两个模型各有各的缓存价，不是问题所在。"]}
+  explain="这叫模型路由。分类本身要有人或程序做，分错时用户拿到差的回答。"
+/>
+
+## 代价和失效方式
+
+- **只看单价。** 贵模型回答一次能成，便宜模型反复重试，未必更省。
+- **缓存不保证命中。** 过期、开头一改就没了。
+- **平均值会藏住慢的那些。** 上线后要看慢的那一批请求。
+
+## 小结
+
+- 费用 = 各类 token 数乘各自单价，输出常是大头。
+- 延迟分首字等待和逐字写出两段。
+- 缓存、路由和输出长度是三个常用旋钮。
+- 价格和速度会变，上线前重新量。

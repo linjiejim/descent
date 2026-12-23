@@ -30,6 +30,8 @@ export const DATED_FACTS: Record<string, DatedFact> = {
   "gpt-oss-120b-experts": { value: "每个专家层 128 个专家，每个 token 在这一层用 4 个", asOf: "2026-12", source: "https://arxiv.org/abs/2508.10925", note: "gpt-oss-120b 模型卡里每层的配置。" },
   "deepseek-window": { value: "上下文 100 万 token，单次最多输出 38.4 万", asOf: "2026-12", source: "https://api-docs.deepseek.com/quick_start/pricing", note: "DeepSeek 定价页写的是 1M 和 384K，本章记录用的是其中的 deepseek-flash。" },
   "deepseek-flash-price": { value: "deepseek-flash 非高峰输入价：命中缓存 0.003 美元、未命中 0.15 美元每百万 token", asOf: "2026-12", source: "https://api-docs.deepseek.com/quick_start/pricing", note: "高峰时段是这两个数的两倍。不含输出价。" },
+  "deepseek-flash-output-price": { value: "deepseek-flash 非高峰输出价 0.60 美元每百万 token", asOf: "2026-12", source: "https://api-docs.deepseek.com/quick_start/pricing", note: "高峰时段是两倍。" },
+  "deepseek-pro-price": { value: "deepseek-v4-pro 非高峰价：输入命中缓存 0.022、未命中 0.66、输出 1.98 美元每百万 token", asOf: "2026-12", source: "https://api-docs.deepseek.com/quick_start/pricing", note: "高峰时段是两倍。" },
 }
 
 const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/
