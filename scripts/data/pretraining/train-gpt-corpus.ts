@@ -1,4 +1,4 @@
-// The small corpus of pretraining/train-gpt: couplets (5，5。) of 《全唐诗》 written only with its most common characters.
+// The small corpus of pretraining/train-gpt: couplets (5，5。) using the most frequent characters across 五言绝句 and 五言律诗.
 //   node scripts/data/pretraining/train-gpt-corpus.ts
 // Reads public/data/corpus/tang-{wujue,wulv}.json, writes public/data/pretraining/train-gpt/couplets.txt (one couplet a line).
 // Deterministic: same corpus files and SEED give the same bytes. Duplicates are removed (so no held-out line is also
@@ -6,8 +6,9 @@
 import fs from "node:fs"
 import path from "node:path"
 import { rng } from "../../../src/engine/rng.ts"
+import { TOP_CHARS } from "../../../src/widgets/pretraining/train-gpt-core.ts"
 
-export const TOP_CHARS = 300
+export { TOP_CHARS }
 export const SEED = 1
 const ROOT = path.resolve(import.meta.dirname, "../../..")
 const poems = (f: string) => (JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/corpus", f), "utf8")).poems as string[][]).map((p) => p[2])

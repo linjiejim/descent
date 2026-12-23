@@ -112,7 +112,7 @@ export function TrainGptBlindLab() {
       )}
       {result && c && (
         <LabNote>
-          训得更久的模型有没有照抄？写 {c.copies.samples} 联，合格 {c.copies.good} 联，整联和训练集一字不差的 {c.copies.whole} 联；合格联的半句（五个字）里，有 {c.copies.halfCopied} 个（共 {c.copies.halves} 个）在训练联句里原样出现过。没训练过的原句，半句和训练联句重合的有 {c.held.halfCopied} 个（共 {c.held.halves} 个）。
+          训得更久的模型有没有照抄？试写 {c.copies.samples} 次，合格 {c.copies.good} 联，整联和训练集一字不差的 {c.copies.whole} 联；合格联的半句（五个字）里，有 {c.copies.halfCopied} 个（共 {c.copies.halves} 个）在训练联句里原样出现过。没训练过的原句，半句和训练联句重合的有 {c.held.halfCopied} 个（共 {c.held.halves} 个）。
         </LabNote>
       )}
     </Lab>

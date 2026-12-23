@@ -1,6 +1,6 @@
 import { trace } from "@/lab/colors"
 import n from "@/widgets/pretraining/train-gpt-numbers.json"
-import { CHECKPOINTS, MODEL, PROBE_SAMPLES, TRAIN, loss2 } from "@/widgets/pretraining/train-gpt-core"
+import { CHECKPOINTS, COMMON_CHARS, LOSS_WINDOW, MAX_STEPS, MODEL, PROBE_SAMPLES, TOP_CHARS, TRAIN, loss2 } from "@/widgets/pretraining/train-gpt-core"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, span, spring, type LessonFilmDef, type StageProps } from "../../kit"
 import audio from "./audio.mp3"
@@ -178,7 +178,7 @@ function ChapterTwo({ t, b }: StageProps) {
       {corpus > 0.01 && (
         <>
           <T x={50} y={11} size={2.8} color={MUTED} o={enter(t, b.small) * corpus}>
-            语料：只用常见字写成的联句
+            五言绝句和五言律诗中，字频排前 {TOP_CHARS} 的汉字
           </T>
           <T x={50} y={18} size={5.6} weight={600} o={enter(t, b.count) * corpus} scale={lerp(0.9, 1, spring(t, b.count))} className="tabular">
             {n.couplets} 联
@@ -265,10 +265,10 @@ function ChapterTwo({ t, b }: StageProps) {
 }
 
 const RULERS = [
-  { name: "常见字", how: "写出的字，多少是训练中最常用的 50 个" },
+  { name: "常见字", how: `训练联句中最常用的 ${COMMON_CHARS} 个汉字占比` },
   { name: "标点在位", how: "逗号句号落在第 6、12 位" },
   { name: "合格联句", how: "五字，逗号，五字，句号，换行" },
-  { name: "搭配见过", how: "相邻两个字，练习里出现过" },
+  { name: "搭配见过", how: "半句内的字对，训练联句里见过" },
 ]
 
 function ChapterThree({ t, b }: StageProps) {
@@ -335,7 +335,7 @@ function ChapterThree({ t, b }: StageProps) {
 }
 
 const LOSS = { x0: 14, x1: 61, yb: 44, yt: 13, lo: 2.5, hi: 6 }
-const lx = (s: number) => LOSS.x0 + ((LOSS.x1 - LOSS.x0) * s) / 3200
+const lx = (s: number) => LOSS.x0 + ((LOSS.x1 - LOSS.x0) * s) / MAX_STEPS
 const ly = (v: number) => LOSS.yb - ((LOSS.yb - LOSS.yt) * (Math.min(LOSS.hi, Math.max(LOSS.lo, v)) - LOSS.lo)) / (LOSS.hi - LOSS.lo)
 
 function ChapterFour({ t, b, still }: StageProps) {
@@ -347,7 +347,7 @@ function ChapterFour({ t, b, still }: StageProps) {
   const p = easeInOut(enter(t, b.val + 0.3, b.up - b.val))
   const upTo = (pts: { step: number; loss: number }[]) =>
     pts
-      .filter((q) => q.step <= 3200 * p)
+      .filter((q) => q.step <= MAX_STEPS * p)
       .map((q, i) => `${i ? "L" : "M"}${lx(q.step).toFixed(2)} ${ly(q.loss).toFixed(2)}`)
       .join("")
   const last = n.stops[n.stops.length - 1]
@@ -373,10 +373,10 @@ function ChapterFour({ t, b, still }: StageProps) {
             练 {n.trainCouplets} 联
           </T>
           <T x={76} y={38} size={3} color={trace.second} o={enter(t, b.exam) * split} className="tabular">
-            留着考 {n.heldCouplets} 联
+            留出 {n.heldCouplets} 联作参照
           </T>
           <T x={76} y={43} size={2.4} color={MUTED} o={enter(t, b.exam) * split}>
-            另有 1 联正好被切开
+            另有 {n.couplets - n.trainCouplets - n.heldCouplets} 联正好被切开
           </T>
           <T x={50} y={51} size={2.4} color={FAINT} o={enter(t, b.keep) * split}>
             示意：一个方块约代表十联
@@ -401,7 +401,7 @@ function ChapterFour({ t, b, still }: StageProps) {
             0
           </T>
           <T x={LOSS.x1} y={LOSS.yb + 3} size={2.4} color={FAINT} o={curves} className="tabular">
-            3200 步
+            {MAX_STEPS} 步
           </T>
           <Term x={81} y={15} word="验证损失" gloss="在留出的文本上算" o={enter(t, b.valW) * curves} size={3.4} color={trace.second} />
           <T x={81} y={24} size={3} color={trace.loss} o={enter(t, b.low) * curves} className="tabular">
@@ -412,7 +412,7 @@ function ChapterFour({ t, b, still }: StageProps) {
           </T>
           <Term x={81} y={37} word="过拟合" gloss="训练降、验证持续升是信号" o={enter(t, b.overW) * curves} size={3.4} />
           <T x={37} y={50.5} size={2.4} color={MUTED} o={curves}>
-            这一次训练的两条线
+            训练损失每 {LOSS_WINDOW} 步取一次平均
           </T>
         </>
       )}
@@ -458,7 +458,7 @@ function ChapterFive({ t, b }: StageProps) {
         )
       })}
       <T x={44} y={38.3} size={2.4} color={FAINT} o={enter(t, b.oursRead) * o}>
-        3200 步累计，含重复
+        {MAX_STEPS} 步累计，含重复
       </T>
       <T x={50} y={47} size={2.8} o={enter(t, b.piece) * o}>
         Llama 3 的 token 和汉字不一定一一对应
@@ -562,7 +562,7 @@ function ChapterSix({ t, b, still }: StageProps) {
             ？
           </T>
           <T x={50} y={51} size={2.6} color={MUTED} o={enter(t, b.give + 1) * poem}>
-            同一个开头，并排看
+            同一个开头，能写成两联吗？
           </T>
         </>
       )}

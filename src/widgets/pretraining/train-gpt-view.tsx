@@ -2,12 +2,12 @@
  * The pictures of pretraining/train-gpt, drawn from probes: the writing at one stop, the two charts over training.
  */
 import { trace } from "@/lab/colors"
-import { pct, type Probe } from "./train-gpt-core.ts"
+import { COMMON_CHARS, PROBE_SAMPLES, pct, trainLossSeries, type Probe } from "./train-gpt-core.ts"
 
 /** The four things measured, in the order the model picks them up. */
 export const SKILLS = [
-  { id: "common", label: "常见字", color: trace.second, read: (p: Probe) => p.common, hint: "写出的字里，属于训练中最常用的 50 个字的比例" },
-  { id: "mark", label: "标点在位", color: trace.weights, read: (p: Probe) => (p.comma + p.stop) / 2, hint: "试写 50 次，第 6 位是「，」、第 12 位是「。」，在 100 个位置里对了多少" },
+  { id: "common", label: "常见字", color: trace.second, read: (p: Probe) => p.common, hint: `写出的汉字里，训练联句中最常用的 ${COMMON_CHARS} 个字占多少` },
+  { id: "mark", label: "标点在位", color: trace.weights, read: (p: Probe) => (p.comma + p.stop) / 2, hint: `试写 ${PROBE_SAMPLES} 次，第 6 位是「，」、第 12 位是「。」，在 ${2 * PROBE_SAMPLES} 个位置里对了多少` },
   { id: "ok", label: "合格联句", color: trace.good, read: (p: Probe) => p.ok, hint: "试写里恰好是五个字、「，」、五个字、「。」，然后换行的比例" },
   { id: "pair", label: "搭配见过", color: trace.data, read: (p: Probe) => p.pair, hint: "半句里相邻的两个字，在训练联句里出现过的比例" },
 ] as const
@@ -77,23 +77,13 @@ export function SkillChart({ probes, selected, real }: { probes: readonly Probe[
   )
 }
 
-/** Means of consecutive blocks of losses, placed at each block's last step. */
-export function smooth(losses: readonly number[], block: number): { step: number; loss: number }[] {
-  const out: { step: number; loss: number }[] = []
-  for (let i = 0; i < losses.length; i += block) {
-    const part = losses.slice(i, i + block)
-    out.push({ step: i + part.length, loss: part.reduce((a, b) => a + b, 0) / part.length })
-  }
-  return out
-}
-
 /** Training loss (mean of every 25 steps) and the held-out loss at each stop, against the step. */
 export function LossCurves({ losses, probes, maxStep, chance, selected }: { losses: readonly number[]; probes: readonly Probe[]; maxStep: number; chance: number; selected: number }) {
   const top = 6
   const low = 2.5
   const x = (s: number) => PAD.l + ((W - PAD.l - PAD.r) * Math.min(s, maxStep)) / maxStep
   const y = (v: number) => H - PAD.b - ((H - PAD.t - PAD.b) * (Math.min(top, Math.max(low, v)) - low)) / (top - low)
-  const train = smooth(losses, 25)
+  const train = trainLossSeries(losses)
   const at = probes[selected]
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="训练损失和验证损失" className="w-full">

@@ -1,5 +1,5 @@
 import n from "./train-gpt-numbers.json"
-import { MODEL, TRAIN, loss2, pct } from "./train-gpt-core.ts"
+import { COMMON_CHARS, LOSS_WINDOW, MODEL, PROBE_SAMPLES, TOP_CHARS, TRAIN, VAL_BATCHES, loss2, pct } from "./train-gpt-core.ts"
 
 /*
  * The numbers of the recorded run as the text quotes them, so the page and the record cannot drift apart:
@@ -17,6 +17,13 @@ export const FIRST = {
 }
 
 export const TG = {
+  topChars: String(TOP_CHARS),
+  commonChars: String(COMMON_CHARS),
+  samples: String(PROBE_SAMPLES),
+  markPositions: String(2 * PROBE_SAMPLES),
+  lossWindow: String(LOSS_WINDOW),
+  fixedBatches: String(VAL_BATCHES),
+  fixedTrainAtLast: loss2(n.fixedTrainAtLast),
   couplets: String(n.couplets),
   trainCouplets: String(n.trainCouplets),
   heldCouplets: String(n.heldCouplets),

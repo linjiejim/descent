@@ -11,17 +11,17 @@ import { TgNum } from "@/widgets/pretraining/TrainGptNum"
   explain="把文本错开一位，前面是输入，后面就是答案。"
 />
 
-片子讲了一步训练做什么，也讲了怎么量模型写的字。下面换你来：从刚初始化的参数开始训一个小 GPT，看它写出的字频、格式和相邻字组合怎样一步步接近原句。
+从刚初始化的参数开始，亲手训一个小 GPT，看它写出的字频、格式和相邻字组合怎么变。
 
 ## 先押一个
 
-它一共有 <TgNum k="params" /> 个参数，要学会「常见字常出现」「逗号句号落在该落的位置」「两个字搭得像话」这几样本事。
+这个模型有 <TgNum k="params" /> 个参数。训练用的 <TgNum k="trainCouplets" /> 联完整联句里，出现最多的 <TgNum k="commonChars" /> 个汉字叫**常见字**。拿没参加训练的 <TgNum k="heldCouplets" /> 联完整原句作参照。
 
 <Predict
-  question="记录里种子 1 这一次，只看停靠点：哪一样最先达到原句比例的九成？"
-  options={["逗号和句号落在该落的位置", "写出的字变成常见字", "相邻两个字搭得像练习里见过的"]}
+  question="只看种子 1 这次记录的停靠点，哪一项最先达到留出原句对应比例的九成？"
+  options={["标点放对的比例", "写出的汉字中常见字的比例", "相邻字对在训练联句里出现过的比例"]}
   answer={1}
-  explain={<>常见字在第 <TgNum k="commonStep" /> 步首次达到（<TgNum k="commonThere" />，原句 <TgNum k="realCommon" />）；标点在位（<TgNum k="markThere" />，原句是 100%）和两字搭配（<TgNum k="pairThere" />，原句 <TgNum k="realPair" />）都到第 <TgNum k="pairStep" /> 步这个停靠点才首次达到。先后是这个小模型、这份语料上看到的，不是通则。</>}
+  explain={<>常见字占比在第 <TgNum k="commonStep" /> 步首次达到（<TgNum k="commonThere" />，原句 <TgNum k="realCommon" />）；标点在位（<TgNum k="markThere" />，原句是 100%）和两字搭配（<TgNum k="pairThere" />，原句 <TgNum k="realPair" />）都到第 <TgNum k="pairStep" /> 步这个停靠点才首次达到。先后是这个小模型、这份语料上看到的，不是通则。</>}
 />
 
 ## 亲手训练
@@ -40,15 +40,17 @@ import { TgNum } from "@/widgets/pretraining/TrainGptNum"
 
 ## 用你的模型写一首
 
-最后给它开个头，让你训出的那一份接着写两联。
+最后给它开个头，看你训出的模型能不能接着写成两联。
 
 <TrainGptPoemLab />
 
 <Deeper title="这几个数怎么算">
 
-语料先按《全唐诗》里出现最多的 300 个字挑联句。加上两种标点和换行，一共 <TgNum k="vocab" /> 种 token。
+把《全唐诗》里的五言绝句和五言律诗合起来统计字频。只保留汉字都排在前 <TgNum k="topChars" /> 名的联句。加上两种标点和换行，一共 <TgNum k="vocab" /> 种 token。
 
-每个停靠点试写 50 次，每次从换行开始写 13 个 token。**常见字**的分母是写出的汉字，分子是其中属于训练中最常用的 50 个字的。**标点在位**按 100 个位置算：50 次里每次查第 6 位的逗号和第 12 位的句号。**合格联句**另查整联：五个字、逗号、五个字、句号、换行，缺一样就不算。
+每个停靠点试写 <TgNum k="samples" /> 次，每次从换行开始写 13 个 token。**常见字**看写出的汉字里有多少属于训练联句里最常用的 <TgNum k="commonChars" /> 个字。**标点在位**共查 <TgNum k="markPositions" /> 个位置，每次查第 6 位的逗号和第 12 位的句号。**合格联句**另查整联：五个字、逗号、五个字、句号、换行，缺一样就不算。
+
+**搭配见过**看相邻两个汉字组成的字对，不跨标点和换行。逐对去查，算其中有多少在训练联句里出现过。读数里的「原句」都指留出的 <TgNum k="heldCouplets" /> 联完整原句。
 
 损失是给正确 token 的概率 $p$ 取 $-\ln p$，再对整批每个位置取平均。每个 token 机会相等时是 $\ln$ <TgNum k="vocab" />，约 <TgNum k="chance" />。
 
@@ -56,11 +58,11 @@ import { TgNum } from "@/widgets/pretraining/TrainGptNum"
 
 <Deeper title="训久了会怎样">
 
-把同样的模型接着训到 <TgNum k="longSteps" /> 步，训练损失降到 <TgNum k="longTrain" />。下面分两个问题看。
+训练实验把最近 <TgNum k="lossWindow" /> 步的训练损失取平均。这里每次用同样的 <TgNum k="fixedBatches" /> 批训练文本重新算。按这个算法，训练损失从第 <TgNum k="lastStep" /> 步的 <TgNum k="fixedTrainAtLast" /> 降到第 <TgNum k="longSteps" /> 步的 <TgNum k="longTrain" />。
 
 **新联句预测得怎样。** 验证损失是 <TgNum k="longVal" />，比记录里最低的 <TgNum k="bestVal" />（第 <TgNum k="bestStep" /> 步）高。训练损失总体下降、验证损失回升，是过拟合的信号。
 
-**这批输出有没有原样重合。** 写 <TgNum k="longSamples" /> 联，合格的 <TgNum k="longGood" /> 联里，和训练集整联一字不差的有 <TgNum k="longWhole" /> 联；半句（五个字）原样出现的占 <TgNum k="longHalf" />，没训练过的原句和训练联句的半句重合率是 <TgNum k="heldHalf" />。这只是这批抽样里看到的，不能证明它什么都没记住。
+**这批输出有没有原样重合。** 试写 <TgNum k="longSamples" /> 次，合格的 <TgNum k="longGood" /> 联里，和训练集整联一字不差的有 <TgNum k="longWhole" /> 联；半句（五个字）原样出现的占 <TgNum k="longHalf" />，没训练过的原句和训练联句的半句重合率是 <TgNum k="heldHalf" />。这只是这批抽样里看到的，不能证明它什么都没记住。
 
 换成更大的模型不能照搬。研究者从 GPT-2 里取回过训练原文；在他们比较的几种 GPT-2 里，从较大的模型更容易取回（Carlini 等，2021）。
 
@@ -92,8 +94,8 @@ import { TgNum } from "@/widgets/pretraining/TrainGptNum"
   question="一个模型写出的每一联格式都对。这能说明它写得好吗？"
   options={["能，格式对就是学会写诗了", "不能，格式只量到了标点和行的位置，搭配和意思要另外量", "能，因为验证损失一定也很低"]}
   answer={1}
-  hints={["合格联句只查五字、逗号、五字、句号、换行这一种形状。乱字也可以有这个形状。", "", "格式和损失是两把尺子。记录里合格比例忽高忽低时，损失并没有跟着同样跳。"]}
-  explain="每把尺子只量一件事。这节课用四把，外加验证损失，还是量不到意思。"
+  hints={["合格联句要查五字、逗号、五字、句号、换行。只换行还不够，乱字也能排对格式。", "", "格式和损失是两把尺子。记录里合格比例忽高忽低时，损失并没有跟着同样跳。"]}
+  explain="每把尺子只量一件事。比如「搭配见过」只查相邻两个汉字在训练联句里出现过没有，量不到整句的意思。"
 />
 
 ## 代价和失效方式
@@ -105,6 +107,6 @@ import { TgNum } from "@/widgets/pretraining/TrainGptNum"
 ## 小结
 
 - 从刚初始化的参数出发，只练「猜下一个 token」，这次写出的字频、标点位置和相邻字组合逐渐接近原句。
-- 这一次按「达到原句九成」算，常见字最先；标点位置和搭配要晚得多。
+- 这一次按「达到留出原句对应比例的九成」算，常见字最先；标点位置和搭配要晚得多。
 - 留一批没练过的联句算验证损失；训练损失降、它持续回升，是过拟合的信号。
 - 这里的小 GPT 和 Llama 3 预训练目标相通，规模差得很远。

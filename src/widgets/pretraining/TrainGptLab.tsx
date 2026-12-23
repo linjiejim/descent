@@ -2,9 +2,10 @@ import * as React from "react"
 import { Pause, Play, RotateCcw } from "lucide-react"
 import { Button, Challenge, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, MyModelCard, Readout, Source, trace, type Goal } from "@/lab"
 import { useTrainer } from "@/engine"
-import { GOAL_OK, GOAL_VAL, MAX_STEPS, MODEL, OPENINGS, REPORT_EVERY, SEED, TRAIN, corpusStats, loss2, measure, passes, pct, trainLossAt, type Probe } from "./train-gpt-core.ts"
+import { GOAL_OK, GOAL_VAL, LOSS_WINDOW, MAX_STEPS, MODEL, OPENINGS, PROBE_SAMPLES, REPORT_EVERY, SEED, TRAIN, corpusStats, loss2, measure, passes, pct, trainLossAt, type Probe } from "./train-gpt-core.ts"
 import type { PackedGPT } from "./train-gpt-pack.ts"
 import { loadCorpus, loadRun, setMine, setTrained, useLoaded, type SavedGPT } from "./train-gpt-store.ts"
+import numbers from "./train-gpt-numbers.json"
 import { LossCurves, SKILLS, SkillChart, Writing } from "./train-gpt-view.tsx"
 import type { ProbeEvent } from "./train-gpt.worker.ts"
 
@@ -48,7 +49,7 @@ export function TrainGptLab() {
   const real = React.useMemo(() => {
     if (!corpus.data) return undefined
     const stats = corpusStats(corpus.data)
-    return measure(stats, stats.heldLines)
+    return { ...measure(stats, stats.heldLines), count: stats.heldLines.length }
   }, [corpus.data])
 
   const probes = showRun ? (run.data?.probes ?? []) : live
@@ -181,7 +182,7 @@ export function TrainGptLab() {
                 </span>
               </label>
               <div>
-                <div className="mb-1 text-caption text-muted-foreground">这一步另外试写 50 次，合格的（最多列 3 联）</div>
+                <div className="mb-1 text-caption text-muted-foreground">这一步另外试写 {PROBE_SAMPLES} 次，合格的（最多列 3 联）</div>
                 {now.couplets.length ? (
                   <ul className="m-0 flex list-none flex-col gap-0.5 p-0 text-body">
                     {now.couplets.slice(0, 3).map((c) => (
@@ -206,12 +207,12 @@ export function TrainGptLab() {
                           {k.label}
                         </span>
                       ))}
-                      <span>虚线：没训练过的原句，搭配见过多少</span>
+                      {real && <span>虚线表示留出的 {real.count} 联原句中「搭配见过」的比例</span>}
                     </figcaption>
                   </figure>
                   <figure className="m-0 min-w-0">
-                    <LossCurves losses={losses} probes={probes} maxStep={MAX_STEPS} chance={Math.log(showRun ? (run.data?.vocab ?? 302) : s.vocabSize || 302)} selected={at} />
-                    <figcaption className="mt-1 text-caption text-muted-foreground">实线训练损失（每 25 步平均，从第 25 步画起），虚线验证损失，横虚线是瞎猜</figcaption>
+                    <LossCurves losses={losses} probes={probes} maxStep={MAX_STEPS} chance={Math.log(showRun ? (run.data?.vocab ?? numbers.vocab) : s.vocabSize || numbers.vocab)} selected={at} />
+                    <figcaption className="mt-1 text-caption text-muted-foreground">实线训练损失（每 {LOSS_WINDOW} 步平均，从第 {LOSS_WINDOW} 步画起），虚线验证损失，横虚线是瞎猜</figcaption>
                   </figure>
                 </div>
               </div>
@@ -224,10 +225,10 @@ export function TrainGptLab() {
         </LabStage>
         <LabReadouts>
           <Readout label="步数" value={now ? now.step : 0} sub={showRun ? `记录，一共 ${MAX_STEPS} 步` : s.status === "idle" ? status : s.status === "done" ? status : `${status}，训到 ${s.step} 步${s.status === "running" && s.stepsPerSec > 0 ? `，每秒 ${Math.round(s.stepsPerSec)} 步` : ""}`} />
-          <Readout label="训练损失" value={lossNow === null ? "—" : loss2(lossNow)} color={trace.loss} sub={lossNow === null ? "从第 25 步起" : `第 ${now!.step} 步前 25 步平均`} />
+          <Readout label="训练损失" value={lossNow === null ? "—" : loss2(lossNow)} color={trace.loss} sub={lossNow === null ? `从第 ${LOSS_WINDOW} 步起` : `截至第 ${now!.step} 步，最近 ${LOSS_WINDOW} 步平均`} />
           <Readout label="验证损失" value={now ? loss2(now.valLoss) : "—"} color={trace.second} sub={now ? `第 ${now.step} 步` : undefined} />
           {SKILLS.map((k) => (
-            <Readout key={k.id} label={k.label} value={now ? pct(k.read(now)) : "—"} color={k.color} sub={now && real && (k.id === "pair" || k.id === "common") ? `第 ${now.step} 步，原句 ${pct(real[k.id])}` : now ? `第 ${now.step} 步` : undefined} />
+            <Readout key={k.id} label={k.label} value={now ? pct(k.read(now)) : "—"} color={k.color} sub={now && real && (k.id === "pair" || k.id === "common") ? `第 ${now.step} 步，留出原句 ${pct(real[k.id])}` : now ? `第 ${now.step} 步` : undefined} />
           ))}
         </LabReadouts>
         {unsupported && <LabNote tone="bad">这个环境开不了后台线程，没法训练。可以点「直接看一份训好的记录」。</LabNote>}

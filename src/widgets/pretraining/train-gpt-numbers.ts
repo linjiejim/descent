@@ -3,7 +3,7 @@
  * lesson does not load the whole record to show one of them. train-gpt-numbers.json is written by
  * scripts/data/pretraining/train-gpt-numbers.ts; a test recomputes it from the files.
  */
-import { LOSS_WINDOW, corpusStats, measure, trainLossAt } from "./train-gpt-core.ts"
+import { corpusStats, measure, trainLossSeries } from "./train-gpt-core.ts"
 import type { LongFile, RunFile } from "./train-gpt-store.ts"
 
 export interface SeedRow {
@@ -22,6 +22,9 @@ const r4 = (x: number) => Math.round(x * 1e4) / 1e4
 
 export function numbersFrom(text: string, run: RunFile, long: LongFile, seeds: SeedRow[]) {
   const stats = corpusStats(text)
+  const lastStep = run.probes[run.probes.length - 1].step
+  const fixed = long.curve.find((point) => point.step === lastStep)
+  if (!fixed) throw new Error(`Missing fixed-batch loss at step ${lastStep}`)
   const real = measure(stats, stats.heldLines)
   return {
     params: run.params,
@@ -39,10 +42,8 @@ export function numbersFrom(text: string, run: RunFile, long: LongFile, seeds: S
     realPair: r4(real.pair),
     realCommon: r4(real.common),
     stops: run.probes.map((p) => ({ step: p.step, val: r4(p.valLoss), ok: p.ok, common: r4(p.common), comma: p.comma, stop: p.stop, pair: r4(p.pair) })),
-    train: Array.from({ length: Math.floor(run.losses.length / LOSS_WINDOW) }, (_, i) => {
-      const step = (i + 1) * LOSS_WINDOW
-      return { step, loss: r4(trainLossAt(run.losses, step)!) }
-    }),
+    train: trainLossSeries(run.losses).map(({ step, loss }) => ({ step, loss: r4(loss) })),
+    fixedTrainAtLast: r4(fixed.train),
     long: { steps: long.steps, trainLoss: r4(long.trainLoss), valLoss: r4(long.valLoss), copies: long.copies, copies800: long.copies800, held: long.held },
     seeds: seeds.map((s) => ({ seed: s.seed, step: s.step, ok: s.ok, common: s.common, mark: r4((s.comma + s.stop) / 2), pair: s.pair, valLoss: r4(s.valLoss), passes: s.passes })),
   }

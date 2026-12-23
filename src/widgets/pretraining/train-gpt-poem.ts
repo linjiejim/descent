@@ -1,6 +1,6 @@
 /*
  * 「用你的模型写一首」 of pretraining/train-gpt: the reader gives the first one to five characters, the model writes on
- * to two couplets. Nothing is filtered or repaired: what the model draws is what is shown. No DOM, no React.
+ * until two newlines or the token limit. Nothing is filtered or repaired: what the model draws is what is shown. No DOM, no React.
  */
 import type { GPT } from "../../engine/gpt.ts"
 import { rng } from "../../engine/rng.ts"
@@ -20,9 +20,10 @@ export interface Opening {
 export function readOpening(tok: CharTokenizer, raw: string): Opening {
   const text = raw.replace(/\s/g, "")
   const chars = Array.from(text)
-  if (!chars.length) return { text, problem: "先写 1 到 5 个字。" }
+  if (!chars.length) return { text, problem: `先写 1 到 ${MAX_OPENING} 个字。` }
+  if (/[，。]/.test(text)) return { text, problem: "开头只填汉字，逗号「，」和句号「。」留给模型写。" }
   if (chars.length > MAX_OPENING) return { text, problem: `最多 ${MAX_OPENING} 个字，现在是 ${chars.length} 个。` }
-  const unknown = [...new Set(chars.filter((c) => c === "，" || c === "。" || !tok.has(c)))]
+  const unknown = [...new Set(chars.filter((c) => !tok.has(c)))]
   if (unknown.length) return { text, problem: `「${unknown.join("」「")}」不在它认得的字里，换一个字。` }
   return { text, problem: null }
 }

@@ -7,7 +7,7 @@ import { MAX_OPENING, MAX_WRITTEN, poemLines, poemTokens, readOpening } from "./
 import { loadCorpus, loadModel, useLoaded, useTrained, type SavedGPT, type WriterModel } from "./train-gpt-store.ts"
 
 /*
- * 「用你的模型写一首」, the end of the lesson: the reader gives an opening, the model they trained writes two couplets,
+ * 「用你的模型写一首」, the end of the lesson: the reader gives an opening, the model they trained tries to write two couplets,
  * beside what the same model wrote from the same opening at step 0. The model is, in this order: the one just
  * trained on this page (the picked stop if it passes), the saved one, the recorded one.
  */
@@ -94,7 +94,7 @@ export function TrainGptPoemLab() {
   return (
     <Lab
       title="用你的模型写一首"
-      hint="给它开个头（1 到 5 个字），它接着写两联。旁边是同一个模型训练之前写的。"
+      hint={`给它开个头，让它试写两联。写到第二次换行就停，最多续写 ${MAX_WRITTEN} 个 token。旁边是同一个模型训练前写的。`}
       actions={<Source kind="live" detail={`在你的浏览器里现场写：每次算出下一个 token 的概率，按概率抽一个，接上再算。没有挑选，也没有修改。过关模型的权重按 8 位整数压缩保存。你还没有自己的模型时，用记录里第 3200 步的权重（种子 1，scripts/data/pretraining/train-gpt-run.ts）。`} />}
     >
       <LabControls>
@@ -127,7 +127,7 @@ export function TrainGptPoemLab() {
           )}
           {chars.length > 0 && (
             <details className="mt-1 text-caption text-muted-foreground">
-              <summary className="cursor-pointer">它认得哪 {chars.length} 个字</summary>
+              <summary className="cursor-pointer">开头能用哪 {chars.length} 个汉字</summary>
               <p className="m-0 mt-1 break-all leading-relaxed">{chars.join("")}</p>
             </details>
           )}
@@ -147,7 +147,7 @@ export function TrainGptPoemLab() {
       </LabStage>
       {written && (
         <LabNote>
-          这是第 {written.seed} 首。两边的开头和随机种子相同，只有模型不同；再写一首会换随机种子。
+          这是第 {written.seed} 次试写。两边的开头和随机种子相同，只有模型不同；再写一首会换随机种子。
           {source && source.label !== written.label && `再写一首用的是${source.label}。`}
         </LabNote>
       )}

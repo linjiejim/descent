@@ -13,6 +13,9 @@ export const RUN_URL = "/data/pretraining/train-gpt/run.json"
 export const LONG_URL = "/data/pretraining/train-gpt/long.json"
 export const MODEL_URL = "/data/pretraining/train-gpt/model.json"
 
+/** Rank in 五言绝句 and 五言律诗 for corpus selection, then rank again in complete training lines for scoring. */
+export const TOP_CHARS = 300
+export const COMMON_CHARS = 50
 export const MODEL = { nLayer: 2, nHead: 4, nEmbd: 32, blockSize: 24 }
 export const TRAIN = { batchSize: 8, lr: 0.01 }
 export const SEED = 1
@@ -72,7 +75,7 @@ export function corpusStats(text: string, valFraction = 0.1): CorpusStats {
         if (i) pairs.add(cs[i - 1] + c)
       })
     }
-  const common = new Set([...count].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 50).map((x) => x[0]))
+  const common = new Set([...count].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, COMMON_CHARS).map((x) => x[0]))
   return { lines, trainLines, heldLines, pairs, whole: new Set(trainLines), halves, common }
 }
 
@@ -98,11 +101,19 @@ export function coupletOf(text: string): string | null {
   return COUPLET.test(line) && (cs.length === 12 || cs[12] === "\n") ? line : null
 }
 
-/** Mean training loss of the 25 steps that end at `step`: the one reading of 训练损失 on the page and in the film. */
+/** Mean training loss of the 25 steps that end at `step`: used by the interactive chart and film. */
 export const LOSS_WINDOW = 25
 export function trainLossAt(losses: readonly number[], step: number): number | null {
   const part = losses.slice(Math.max(0, step - LOSS_WINDOW), step)
   return step > 0 && part.length ? part.reduce((a, b) => a + b, 0) / part.length : null
+}
+
+/** Show only complete windows, so the first point is at LOSS_WINDOW. */
+export function trainLossSeries(losses: readonly number[]) {
+  return Array.from({ length: Math.floor(losses.length / LOSS_WINDOW) }, (_, i) => {
+    const step = (i + 1) * LOSS_WINDOW
+    return { step, loss: trainLossAt(losses, step)! }
+  })
 }
 
 /** The measurements on a list of written texts (13 characters each: a couplet and its newline, if all goes well). */

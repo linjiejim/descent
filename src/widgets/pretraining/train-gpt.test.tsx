@@ -2,8 +2,8 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { GPTTrainer, CharTokenizer } from "@/engine"
-import { buildCouplets } from "../../../scripts/data/pretraining/train-gpt-corpus.ts"
-import { COUPLET, GOAL_OK, GOAL_VAL, MODEL, OPENINGS, SEED, TRAIN, CHECKPOINTS, REPORT_EVERY, corpusStats, coupletOf, measure, passes, probe, trainLossAt, writeCouplets } from "./train-gpt-core.ts"
+import { TOP_CHARS, buildCouplets } from "../../../scripts/data/pretraining/train-gpt-corpus.ts"
+import { COUPLET, GOAL_OK, GOAL_VAL, MODEL, OPENINGS, SEED, TRAIN, CHECKPOINTS, REPORT_EVERY, corpusStats, coupletOf, measure, passes, probe, trainLossAt, trainLossSeries, writeCouplets } from "./train-gpt-core.ts"
 import { makeRound, score } from "./train-gpt-blind.ts"
 import { packModel, unpackModel } from "./train-gpt-pack.ts"
 import { numbersFrom } from "./train-gpt-numbers.ts"
@@ -23,6 +23,9 @@ const trainer = () => new GPTTrainer({ text, seed: SEED, model: MODEL, train: TR
 describe("pretraining/train-gpt", () => {
   it("the corpus file is what the script builds from 《全唐诗》, and every line is a couplet without repeats", () => {
     expect(buildCouplets().join("\n") + "\n").toBe(text)
+    expect(TOP_CHARS).toBe(300)
+    expect(new Set(text.replace(/[，。\n]/g, "")).size).toBe(TOP_CHARS)
+    expect(stats.common.size).toBe(50)
     expect(stats.lines.every((l) => COUPLET.test(l))).toBe(true)
     expect(new Set(stats.lines).size).toBe(stats.lines.length)
   })
@@ -61,6 +64,9 @@ describe("pretraining/train-gpt", () => {
   })
 
   it("the order the text quotes holds in the record: nine tenths of the real reading, common characters first, pairs last", () => {
+    expect([stats.trainLines.length, stats.heldLines.length]).toEqual([913, 101])
+    expect(measure(stats, stats.heldLines).pair).toBeCloseTo(0.4455, 4)
+    expect(measure(stats, stats.heldLines).common).toBeCloseTo(0.4386, 4)
     expect([FIRST.common.step, FIRST.mark.step, FIRST.pair.step]).toEqual([25, 1600, 1600])
     const at = (step: number) => numbers.stops.find((s) => s.step === step)!
     expect(at(300).ok).toBeGreaterThanOrEqual(GOAL_OK)
@@ -70,8 +76,13 @@ describe("pretraining/train-gpt", () => {
   it("the training loss is the mean of the 25 steps before the stop, the same in the page and the film", () => {
     expect(trainLossAt(run.losses, 0)).toBeNull()
     expect(numbers.train[0].step).toBe(25)
+    expect(trainLossSeries(run.losses.slice(0, 24))).toEqual([])
+    expect(trainLossSeries(run.losses.slice(0, 26))).toEqual([{ step: 25, loss: trainLossAt(run.losses, 25) }])
     const last = numbers.train.at(-1)!
     expect(last.step).toBe(3200)
+    expect(TG.train3200).toBe("2.98")
+    expect(TG.fixedTrainAtLast).toBe("2.97")
+    expect(TG.longTrain).toBe("2.56")
     expect(last.loss).toBeCloseTo(trainLossAt(run.losses, 3200)!, 4)
   })
 
@@ -137,7 +148,7 @@ describe("pretraining/train-gpt", () => {
     expect(score(items, items.map(() => "real" as const))).toEqual({ right: 2, total: 6, realDoubted: 0, fooled: 4 })
   })
 
-  it("writes two couplets from an opening, the same for the same seed, without touching what it drew", () => {
+  it("continues an opening until two newlines or the limit, the same for the same seed, without touching what it drew", () => {
     const t = trainer()
     const tok = t.tokenizer
     const record = JSON.parse(read("model.json"))
@@ -147,6 +158,9 @@ describe("pretraining/train-gpt", () => {
     expect(poem).not.toEqual(writePoem(model, tok, "春", 2))
     expect(poem.text.startsWith("春")).toBe(true)
     expect(poem.ended).toBe(true)
+    const short = writePoem(model, tok, "山中", 3)
+    expect(short.ended).toBe(true)
+    expect(coupletOf(short.text.split("\n")[0])).toBeNull()
     expect(poemLines(poem.text).flat().join("")).toBe(poem.text.replaceAll("\n", ""))
     // the step-0 model of the same seed has not learned to change lines
     const before = writePoem(t.model, tok, "春", 1)
@@ -160,6 +174,13 @@ describe("pretraining/train-gpt", () => {
     expect(readOpening(tok, "").problem).toContain("1 到 5")
     expect(readOpening(tok, "春春春春春春").problem).toContain("最多 5")
     expect(readOpening(tok, "龘").problem).toContain("「龘」")
-    expect(readOpening(tok, "春，").problem).toContain("「，」")
+    for (const mark of ["，", "。"]) {
+      expect(tok.has(mark)).toBe(true)
+      const problem = readOpening(tok, "春" + mark).problem
+      expect(problem).toContain(`「${mark}」`)
+      expect(problem).toContain("开头只填汉字")
+      expect(problem).not.toContain("不在它认得的字里")
+      expect(readOpening(tok, "龘" + mark).problem).toBe(problem)
+    }
   })
 })

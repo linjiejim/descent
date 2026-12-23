@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import numbers from "@/widgets/pretraining/train-gpt-numbers.json"
-import { CHECKPOINTS, PROBE_SAMPLES } from "@/widgets/pretraining/train-gpt-core"
+import { CHECKPOINTS, COMMON_CHARS, PROBE_SAMPLES, TOP_CHARS } from "@/widgets/pretraining/train-gpt-core"
 import { FILM_NUMBERS } from "./Film"
 import script from "./film.json"
 
@@ -10,6 +10,11 @@ describe("the film of pretraining/train-gpt says the numbers the record has", ()
   it("the counts", () => {
     expect(FILM_NUMBERS.params).toBe(35936)
     expect(text).toContain("三万五千九百三十六个参数")
+    expect(TOP_CHARS).toBe(300)
+    expect(text).toContain("五言绝句和五言律诗")
+    expect(text).toContain("前三百名")
+    expect(COMMON_CHARS).toBe(50)
+    expect(text).toContain("训练联句里最常用的五十个汉字")
     expect(FILM_NUMBERS.couplets).toBe(1015)
     expect(text).toContain("一千零一十五联")
     expect(FILM_NUMBERS.vocab).toBe(303)

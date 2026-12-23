@@ -644,6 +644,7 @@
    "loss": 2.9817
   }
  ],
+ "fixedTrainAtLast": 2.9721,
  "long": {
   "steps": 12800,
   "trainLoss": 2.5588,
