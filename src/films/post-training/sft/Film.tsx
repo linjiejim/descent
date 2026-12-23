@@ -12,7 +12,7 @@ import timing from "./timing.json"
  * gets the three template tokens around the request, then shows where the loss is counted, then where the data
  * comes from. The film gives no result of any run (the reader's bet is about them): data sizes show as question marks.
  *
- * 1 它只会续写      the model's line goes on and on → a request card and the two things the program checks →
+ * 1 预训练练续写      the model's line goes on and on → a request card and the two things the program checks →
  *   the real answer of the base model to the template, marked wrong.
  * 2 聊天模板        the request 月 moves into a row; <问> <答> <完> drop in around it → a whole training couplet
  *   fills the 16 boxes → the name of the template.
@@ -59,7 +59,7 @@ function Box({ i, y, text, o = 1, color = FG, fill = "none", stroke = "var(--bor
 }
 
 function ChapterOne({ t, b }: StageProps) {
-  const base = chars(n.baseAnswer.replaceAll("\n", "↵"))
+  const base = chars(n.baseAnswer).map(show)
   const fade = 1 - enter(t, b.task - 0.3, 0.3)
   const on = chars("春风吹古道，落日照空城。明月出山上")
   const typed = Math.round(on.length * enter(t, b.go, 3.5))
@@ -68,7 +68,7 @@ function ChapterOne({ t, b }: StageProps) {
   return (
     <>
       <T x={50} y={14} size={3} color={MUTED} o={enter(t, b.small - 0.8) * fade}>
-        小模型只会接着往下写（示意）
+        小模型练的是续写（示意）
       </T>
       <T x={50} y={25} size={3.8} o={fade}>
         {on.slice(0, typed).join("")}
@@ -86,10 +86,10 @@ function ChapterOne({ t, b }: StageProps) {
           <T x={50} y={28} size={3} color={MUTED} o={enter(t, b.prog) * task}>
             对不对，程序来判
           </T>
-          <T x={34} y={38} size={3.4} color={GOOD} o={enter(t, b.f1) * task}>
-            ① 格式是一联
+          <T x={30} y={38} size={2.8} color={GOOD} o={enter(t, b.f1) * task}>
+            ① 五个汉字，五个汉字。
           </T>
-          <T x={66} y={38} size={3.4} color={GOOD} o={enter(t, b.f2) * task}>
+          <T x={72} y={38} size={3.2} color={GOOD} o={enter(t, b.f2) * task}>
             ② 开头是「月」
           </T>
         </>
@@ -140,7 +140,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
         题目字
       </T>
       <T x={LEFT + W * 9} y={37.5} size={2.6} color={MUTED} o={enter(t, b.s2)}>
-        回答：十二个字和标点
+        回答：10 个汉字和 2 个标点
       </T>
       <T x={50} y={17} size={2.8} color={MUTED} o={enter(t, b.one)}>
         一条训练数据：共 {SEQ} 个 token
@@ -240,7 +240,7 @@ function ChapterFour({ t, b }: StageProps) {
             </T>
           ))}
           <T x={50} y={47} size={2.8} color={MUTED} o={enter(t, b.copy + 0.4) * sizes}>
-            照抄：回答和某联训练数据一字不差
+            照抄：回答和本次微调的某一联一字不差
           </T>
         </>
       )}
@@ -312,7 +312,7 @@ function ChapterFive({ t, b }: StageProps) {
         {DATA_SIZES.join(" 联 / ")} 联
       </T>
       <T x={50} y={49} size={2.8} color={MUTED} o={enter(t, b.watch) * (1 - enter(t, b.unseen - 0.3, 0.3))}>
-        盯住：听话率、照抄训练联句
+        盯住：听话率、照抄本次微调数据
       </T>
       <T x={50} y={49} size={2.8} color={trace.data} o={enter(t, b.unseen) * (1 - goal)}>
         没当过开头的题目字，它还听话吗？

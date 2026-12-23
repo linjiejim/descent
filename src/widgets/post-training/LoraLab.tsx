@@ -85,10 +85,10 @@ export function LoraLab() {
   const goals: Goal[] = [
     {
       id: "rank",
-      text: `自己训出一个：听话率不低于 ${pct(GOAL_FOLLOW)}，改的参数不超过全部的 ${pct(GOAL_SHARE)}`,
+      text: `自己训出一个：听话率不低于 ${pct(GOAL_FOLLOW)}，训练参数量不超过全量微调的 ${pct(GOAL_SHARE)}`,
       met: passing.length > 0,
       status: Object.keys(done).length ? Object.entries(done).map(([r, j]) => `${choiceLabel(Number(r))} ${pct(j.follow)}`).join("，") : "还没训",
-      hint: "秩大一点，能改的地方多一点。算一下改的参数占多少。",
+      hint: "秩越大，新增参数越多。和全量微调比一比。",
     },
   ]
   const answers = mine?.judged?.answers.filter((a) => a.ch === TOPICS[0]).slice(0, 3)
@@ -125,7 +125,7 @@ export function LoraLab() {
           <SweepChart rank={rank} done={done} />
           <div>
             <div className="mb-2 text-caption text-muted-foreground">
-              第一层注意力输出的那个 32×32 矩阵，训练改了多少（蓝正橙负，越深越大）。{mine?.shown ? "这是你刚训的。" : "这是记录里种子 1 的。"}
+              第一层注意力输出矩阵的改动（蓝正橙负，越深越大）。{rank ? "点 ΔW 的格子看乘法。" : "全量只显示改动。"}{mine?.shown ? "这是你刚训的。" : "这是记录里种子 1 的。"}
             </div>
             <Factors shown={shown} rank={rank} />
           </div>
@@ -142,9 +142,9 @@ export function LoraLab() {
         </div>
       </LabStage>
       <LabReadouts>
-        <Readout label="训练能改的参数" value={String(row.trainable)} color={trace.weights} sub={`全部 ${numbers.total} 个里的 ${pct(share)}`} />
+        <Readout label="训练能改的参数" value={String(row.trainable)} color={trace.weights} sub={`相当于全量微调的 ${pct(share)}`} />
         <Readout label="记录里的听话率" value={`${pct(Math.min(...row.runs.map((r) => r.follow)))}–${pct(Math.max(...row.runs.map((r) => r.follow)))}`} sub="三个种子" />
-        <Readout label="你这一次" value={mine?.judged ? pct(mine.judged.follow) : "—"} color={trace.good} sub={mine ? (mine.judged ? "60 问" : `训到第 ${mine.losses.length} 步`) : "还没训"} />
+        <Readout label="你这一次" value={mine?.judged ? pct(mine.judged.follow) : "—"} color={trace.good} sub={mine ? (mine.judged ? `${mine.judged.asked} 问` : `训到第 ${mine.losses.length} 步`) : "还没训"} />
         <Readout label="训练损失" value={lossNow === null ? "—" : loss2(lossNow)} color={trace.loss} sub="最近 25 步平均" />
       </LabReadouts>
       {failed && <LabNote tone="bad">{failed}</LabNote>}
@@ -186,7 +186,7 @@ function SweepChart({ rank, done }: { rank: number; done: Record<number, Judged>
           </g>
         ))}
       </svg>
-      <figcaption className="text-caption text-muted-foreground">纵轴听话率；每个点是一个种子；横线是你训的；下面一行是能改的参数个数</figcaption>
+      <figcaption className="text-caption text-muted-foreground">纵轴是听话率，横线是你训的，下面是训练参数量。每个点是一次旧记录，当时可能把模板标记也算作汉字。</figcaption>
     </figure>
   )
 }

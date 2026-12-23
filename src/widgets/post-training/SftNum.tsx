@@ -14,6 +14,8 @@ export const SFT = {
   follow913: pct(n.bySize["913"].follow),
   copied913: pct(n.bySize["913"].copied),
   unseen913: pct(n.bySize["913"].unseen),
+  obedient100: String(n.bySize["100"].obedient),
+  matches100: String(n.bySize["100"].matches),
   follow100: pct(n.bySize["100"].follow),
   copied100: pct(n.bySize["100"].copied),
   follow16: pct(n.bySize["16"].follow),

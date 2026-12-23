@@ -41,7 +41,7 @@ export function Factors({ shown, rank }: { shown: Shown; rank: number }) {
   const delta = deltaOf(shown, rank)
   if ("delta" in shown) return <Heat values={delta} rows={SIZE} cols={SIZE} cell={5} label="全量训练改动的 ΔW（32×32）" />
   const terms = Array.from({ length: rank }, (_, q) => [shown.B[r * rank + q], shown.A[q * SIZE + c]] as const)
-  const f = (x: number) => x.toFixed(3)
+  const f = (x: number) => x.toFixed(5)
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -61,7 +61,7 @@ export function Factors({ shown, rank }: { shown: Shown; rank: number }) {
         ))}
       </div>
       <p className="tabular m-0 text-small break-all text-foreground" data-cell>
-        第 {r + 1} 行第 {c + 1} 列：{terms.map(([b, a]) => `(${f(b)})×(${f(a)})`).join(" + ")} = {f(delta[r * SIZE + c])}
+        第 {r + 1} 行第 {c + 1} 列：{terms.map(([b, a]) => `(${f(b)})×(${f(a)})`).join(" + ")} ≈ {f(delta[r * SIZE + c])}（用载入的数计算，显示五位小数）
       </p>
     </div>
   )

@@ -15,7 +15,7 @@ import timing from "./timing.json"
  * 1 只知道哪个更好    the request and two real answers → no right one → a mark on one → 偏好数据.
  * 2 先学打分，再去争分  the two cards give the reward model its lesson → scores → the model reaches up, a leash to
  *   the original.
- * 3 直接用偏好训练    the two cards again: one rises, one sinks, against a dashed frozen line.
+ * 3 直接用偏好训练    the ratio of the two answers’ probabilities relative to the reference.
  * 4 偏好是谁的        labelers → agreeing answers get picked → can a few pairs move anything?
  * 5 你来当标注员      the lab in miniature: ten pairs, the bet, the three readings.
  *
@@ -62,7 +62,7 @@ function ChapterOne({ t, b }: StageProps) {
         ✓ 更好（示意）
       </T>
       <T x={50} y={44} size={3} color={MUTED} o={span(t, b.demo, b.rec - 0.3)}>
-        有监督微调要一个示范回答，这里给不出唯一的
+        指令微调课的内置模型学过示范回答
       </T>
       <Term x={50} y={45} word="偏好数据" gloss="要求、两个回答、人选了哪个" o={span(t, b.term, b.rank - 0.3)} />
       <T x={50} y={47} size={3.2} o={enter(t, b.rank)}>
@@ -126,19 +126,16 @@ function ChapterThree({ t, b, still }: StageProps) {
   return (
     <>
       <Term x={50} y={8.5} word="DPO" gloss="不训奖励模型，直接训语言模型" o={enter(t, b.two2)} />
-      <Svg>
-        <path d="M6 33H94" stroke={MUTED} strokeWidth={0.3} strokeDasharray="1.2 1" opacity={enter(t, b.ref2 - 2)} />
-      </Svg>
-      <Card x={28} y={lerp(33, 24, up)} text={PAIR.a} o={enter(t, b.two2)} color={GOOD} />
-      <Card x={72} y={lerp(33, 42, down)} text={PAIR.b} o={enter(t, b.two2)} color={t >= b.down ? BAD : "var(--border)"} />
-      <T x={28} y={17.5} size={3} color={GOOD} o={up}>
-        更可能 ↑
+      <Card x={28} y={26} text={PAIR.a} o={enter(t, b.two2)} color={GOOD} />
+      <Card x={72} y={26} text={PAIR.b} o={enter(t, b.two2)} />
+      <T x={50} y={36} size={3.2} color={GOOD} o={up}>
+        挑中回答的概率 ÷ 落选回答的概率
       </T>
-      <T x={72} y={48.5} size={3} color={BAD} o={down}>
-        更不可能 ↓
+      <T x={50} y={43} size={3.2} o={down}>
+        目标是让比值上升 ↑
       </T>
       <T x={50} y={52.5} size={2.6} color={MUTED} o={span(t, b.ref2, b.paper - 0.3)}>
-        虚线：冻住的原模型给它们的概率（示意）
+        和训练前模型给出的比值比较
       </T>
       <T x={50} y={52.5} size={2.8} o={enter(t, b.paper)}>
         论文：出发点和奖励模型是同一套假设
@@ -178,25 +175,23 @@ function ChapterFour({ t, b }: StageProps) {
 function ChapterFive({ t, b }: StageProps) {
   return (
     <>
-      {Array.from({ length: HAND_PAIRS }, (_, i) => (
-        <Svg key={i}>
-          <rect x={17 + i * 6.8} y={13} width={5} height={5} rx={0.8} fill={i < 7 ? GOOD : "none"} fillOpacity={0.5} stroke={GOOD} strokeWidth={0.3} opacity={enter(t, b.ten + i * 0.12)} />
-        </Svg>
-      ))}
-      <T x={50} y={25} size={3.4} weight={600} o={enter(t, b.you)}>
-        {HAND_PAIRS} 对回答，一对挑一个
+      <T x={50} y={12} size={3.4} weight={600} o={enter(t, b.you)}>
+        你来当标注员
       </T>
-      <T x={32} y={33} size={3.2} o={enter(t, b.guess)}>
-        ① 先押一个
+      <T x={50} y={20} size={3} o={enter(t, b.guess)}>
+        ① 猜另一批题的结果
       </T>
-      <T x={68} y={33} size={3.2} o={enter(t, b.btn)}>
-        ② 点训练
+      <T x={50} y={27} size={3} o={enter(t, b.ten)}>
+        ② 自己挑 {HAND_PAIRS} 对
+      </T>
+      <T x={50} y={34} size={3} o={enter(t, b.btn)}>
+        ③ 用这 {HAND_PAIRS} 对训练
       </T>
       <T x={50} y={42} size={3} o={enter(t, b.m1)}>
-        这十对偏向谁
+        这 {HAND_PAIRS} 对偏向谁
       </T>
       <T x={50} y={47} size={3} o={enter(t, b.m2)}>
-        新回答变了没有
+        听话的新回答用字变了没有（不计开头）
       </T>
       <T x={50} y={52} size={3} o={enter(t, b.m3)}>
         听话率掉没掉

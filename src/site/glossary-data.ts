@@ -411,18 +411,18 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "外部反馈", en: "External feedback", text: "不靠模型自己判断的检查结果，比如跑测试的报错、程序逐条核对的结果，交回给模型去改。", lesson: "agent/planning" },
   // ---- end agent/planning ----
   // ---- 4.4 后训练（post-training）· sft ----
-  { term: "指令微调", en: "Instruction tuning", text: "用「要求和回答」配对的数据接着训练预训练模型，让它按固定格式接收要求、给出回答。", lesson: "post-training/sft" },
+  { term: "指令微调", en: "Instruction tuning", text: "用指令和示范回答接着训练模型，让它学会按要求完成任务。", lesson: "post-training/sft" },
   { term: "聊天模板", en: "Chat template", text: "把对话里的各条消息按固定格式拼成一串 token 的规则，常用特殊 token 标出谁在说话、哪里结束。不同模型的格式可能不一样。", lesson: "post-training/sft" },
   { term: "有监督微调", en: "Supervised fine-tuning (SFT)", text: "拿示范回答当正确答案，接着做下一个 token 预测，常常只在回答部分算损失。", lesson: "post-training/sft" },
   // ---- end post-training/sft ----
   // ---- 4.4 后训练（post-training）· lora ----
-  { term: "LoRA", en: "Low-rank adaptation", text: "冻住预训练模型的参数，只训练两个小矩阵，把它们的乘积加到原矩阵上。", lesson: "post-training/lora" },
-  { term: "秩", en: "Rank", text: "LoRA 里两个小矩阵相接处的宽度 r。乘出来的改动最多由 r 组行和列拼成，r 越小，要训练的数越少。", lesson: "post-training/lora" },
+  { term: "LoRA", en: "Low-rank adaptation", text: "冻住预训练模型的参数，给要调整的矩阵各加一对可训练的小矩阵，把乘积加到原矩阵上。", lesson: "post-training/lora" },
+  { term: "秩", en: "Rank", text: "矩阵中独立方向的个数。LoRA 把两个小矩阵相接处的宽度叫作秩设置 r，乘积的实际秩最多是 r。", lesson: "post-training/lora" },
   // ---- end post-training/lora ----
   // ---- 4.4 后训练（post-training）· preference ----
   { term: "RLHF", en: "Reinforcement learning from human feedback", text: "用人对回答的比较结果来做强化学习：常见做法是先训一个奖励模型预测人更喜欢哪个，再让语言模型争取高分，同时限制它别离原模型太远。", lesson: "post-training/preference" },
   { term: "奖励模型", en: "Reward model", text: "给一个回答打分的模型，训练目标是让人更喜欢的回答得分更高。", lesson: "post-training/preference" },
-  { term: "DPO", en: "Direct preference optimization", text: "直接用「哪个回答更好」的数据训练语言模型：提高挑中回答相对参照模型的概率，压低落选的，不另训奖励模型。", lesson: "post-training/preference" },
+  { term: "DPO", en: "Direct preference optimization", text: "直接用「哪个回答更好」的数据训练语言模型：目标是让挑中与落选回答的概率比高于训练前，不另训奖励模型。", lesson: "post-training/preference" },
   // ---- end post-training/preference ----
   // ---- 4.4 后训练（post-training）· distillation ----
   { term: "蒸馏", en: "Knowledge distillation", text: "让小模型（学生）学大模型（老师）给出的概率分布或生成的数据，把老师的行为搬到更小的模型上。", lesson: "post-training/distillation" },

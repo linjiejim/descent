@@ -1,4 +1,5 @@
 import { trace } from "@/lab/colors"
+import { TOP_HAN } from "@/widgets/post-training/distillation-core"
 import numbers from "@/widgets/post-training/distillation-numbers.json"
 import { softmaxVec } from "@/engine"
 import { LessonFilm } from "../../LessonFilm"
@@ -172,7 +173,7 @@ function ChapterFour({ t, b }: StageProps) {
       {second > 0.01 && (
         <>
           <T x={50} y={14} size={3.2} o={second}>
-            同一个底子微调出的几个模型
+            同一底子微调，结构也相同
           </T>
           {[0, 1, 2].map((i) => (
             <T key={i} x={22 + i * 14} y={28} size={3} color={trace.weights} o={second * enter(t, b.base + i * 0.2)}>
@@ -180,10 +181,10 @@ function ChapterFour({ t, b }: StageProps) {
             </T>
           ))}
           <T x={74} y={28} size={3.4} weight={600} color={trace.data} o={enter(t, b.w) * second}>
-            → 逐个平均
+            → 试着平均
           </T>
           <T x={50} y={42} size={2.8} color={MUTED} o={enter(t, b.w + 0.3) * second}>
-            要求同一个底子、同样的结构
+            合并后逐项测试
           </T>
         </>
       )}
@@ -212,7 +213,7 @@ function ChapterFive({ t, b }: StageProps) {
       <T x={50} y={13} size={3.8} weight={600} o={enter(t, b.you)}>
         ① 你当学生：猜老师还看好哪个字
       </T>
-      <Bars x={35} y={28} h={10} p={FILM_NUMBERS.one} color={trace.data} o={enter(t, b.see)} step={6} labels={false} />
+      <T x={50} y={23} size={3} o={enter(t, b.see)}>看概率最高的 {TOP_HAN} 个汉字和 {numbers.rounds[0].options.length} 个选项</T>
       <T x={50} y={35} size={3.8} weight={600} o={enter(t, b.two)}>
         ② 两个学生，同样几联
       </T>
@@ -225,11 +226,11 @@ function ChapterFive({ t, b }: StageProps) {
       <T x={50} y={39} size={3.2} o={span(t, b.bet, b.two - 0.2)}>
         先押一个：谁的损失更低？
       </T>
-      <T x={32} y={50} size={3} o={enter(t, b.loss)}>
-        盯住：没见过的联句上的损失
+      <T x={29} y={50} size={2.6} o={enter(t, b.loss)}>
+        留出联句：{numbers.rows[0].runs[0].curve.length} 次里最低的损失
       </T>
-      <T x={72} y={50} size={3} o={enter(t, b.copy)}>
-        照抄的比例
+      <T x={74} y={50} size={2.6} o={enter(t, b.copy)}>
+        全部生成样本中的照抄比例
       </T>
     </>
   )

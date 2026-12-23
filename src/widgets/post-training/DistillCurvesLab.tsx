@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Button, ControlField, Lab, LabControls, LabReadouts, LabStage, Readout, Source, trace } from "@/lab"
 import { loss2, pct } from "../pretraining/train-gpt-core.ts"
+import { COPY_SAMPLES } from "./distillation-core.ts"
 import numbers from "./distillation-numbers.json"
 
 /*
@@ -16,9 +17,15 @@ export const KINDS = [
 ] as const
 
 export const rowOf = (n: number, kind: string) => numbers.rows.find((r) => r.n === n && r.kind === kind)!
-/** the lowest held-out loss a run reached (the kindest moment to stop it), averaged over the seeds */
-export const best = (n: number, kind: string) => rowOf(n, kind).runs.reduce((a, r) => a + Math.min(...r.curve), 0) / 3
-export const copied = (n: number, kind: string) => rowOf(n, kind).runs.reduce((a, r) => a + r.copied, 0) / 3
+/** the lowest recorded held-out loss per run, averaged over the seeds */
+export const best = (n: number, kind: string) => {
+  const { runs } = rowOf(n, kind)
+  return runs.reduce((a, r) => a + Math.min(...r.curve), 0) / runs.length
+}
+export const copied = (n: number, kind: string) => {
+  const { runs } = rowOf(n, kind)
+  return runs.reduce((a, r) => a + r.copied, 0) / runs.length
+}
 
 export function DistillCurvesLab() {
   const [n, setN] = React.useState(DATA[0])
@@ -32,7 +39,7 @@ export function DistillCurvesLab() {
   return (
     <Lab
       title="同样几联，有老师和没老师"
-      hint="换学生能看的联句数，比两条曲线。"
+      hint="换联句数，比两组曲线。照抄指和学生看过的某一联一字不差。"
       onReset={() => setN(DATA[0])}
       actions={<Source kind="precomputed" detail={`scripts/data/post-training/distillation-run.ts：学生是 1 层、宽 24 的小 GPT（${numbers.studentParams} 个参数），老师 ${numbers.teacher.params} 个参数。每种三个种子。`} />}
     >
@@ -79,11 +86,11 @@ export function DistillCurvesLab() {
       </LabStage>
       <LabReadouts>
         {KINDS.map((k) => (
-          <Readout key={k.id} label={`${k.label}：最低损失`} value={loss2(best(n, k.id))} color={k.color} sub="三个种子平均" />
+          <Readout key={k.id} label={`${k.label}：${rowOf(n, k.id).runs[0].curve.length} 次记录中的最低损失`} value={loss2(best(n, k.id))} color={k.color} sub={`每 ${numbers.every} 步量一次，各取最低再对三个种子求平均`} />
         ))}
         <Readout label="老师的损失" value={loss2(numbers.teacher.loss)} />
         {KINDS.map((k) => (
-          <Readout key={k.id} label={`${k.label}：照抄`} value={pct(copied(n, k.id))} color={k.color} sub={`训到 ${numbers.steps} 步，写出的联句里`} />
+          <Readout key={k.id} label={`${k.label}：照抄`} value={pct(copied(n, k.id))} color={k.color} sub={`第 ${numbers.steps} 步，每次生成 ${COPY_SAMPLES} 个样本，格式不合格也算进总数。三个种子取平均`} />
         ))}
       </LabReadouts>
     </Lab>

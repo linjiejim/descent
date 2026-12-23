@@ -2,7 +2,7 @@ import * as React from "react"
 import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Source, trace } from "@/lab"
 import { pct } from "../pretraining/train-gpt-core.ts"
 import { loadCorpus, useLoaded } from "../pretraining/train-gpt-store.ts"
-import { BETA, DPO_LR, DPO_STEPS, HAND_PAIRS, TASTES, countOf, labelByRule, type Choice, type DpoResult, type Pair, type Taste } from "./preference-core.ts"
+import { BETA, DPO_LR, DPO_STEPS, HAND_PAIRS, QUESTIONS, obedientCount, preferenceCounts, TASTES, countOf, labelByRule, type Choice, type DpoResult, type Pair, type Taste } from "./preference-core.ts"
 import numbers from "./preference-numbers.json"
 import { loadSftModel } from "./sft-store.ts"
 import type { DpoStart } from "./preference.worker.ts"
@@ -81,7 +81,7 @@ export function PreferenceLab() {
   }
 
   const mean = (taste: Taste, key: "w" | "l") => chosen(pairs, picks).reduce((s, c) => s + countOf(taste, c[key]), 0) / pairs.length
-  const won = result ? result.margins.filter((m) => m.after > 0).length : 0
+  const { won, increased } = preferenceCounts(result?.margins ?? [])
   const span = result ? Math.max(1, ...result.margins.flatMap((m) => [Math.abs(m.before), Math.abs(m.after)])) : 1
 
   return (
@@ -92,10 +92,10 @@ export function PreferenceLab() {
         clear()
         setSet(0)
       }}
-      actions={<Source kind="live" detail={`回答是上一节微调好的小 GPT 写的。训练在你的浏览器后台线程里做 DPO：${DPO_STEPS} 步，学习率 ${DPO_LR}，β = ${BETA}。下面的记录由 scripts/data/post-training/preference-run.ts 生成。`} />}
+      actions={<Source kind="live" detail={`回答来自「指令微调」一课用全部 913 联做全量微调的内置小 GPT。上节选的 LoRA 秩不影响这里。训练在你的浏览器后台线程里做 DPO：${DPO_STEPS} 步，学习率 ${DPO_LR}，β = ${BETA}。下面的记录由 scripts/data/post-training/preference-run.ts 生成。`} />}
     >
       <LabControls>
-        <ControlField label="偷懒的办法" className="col-span-full">
+        <ControlField label="自动选择（平局选第一条）" className="col-span-full">
           {TASTE_IDS.map((t) => (
             <Button key={t} size="sm" variant="secondary" disabled={running} onClick={() => byRule(t)}>
               按「{TASTES[t].label}」替我选
@@ -138,10 +138,10 @@ export function PreferenceLab() {
           {full && (
             <div className="flex flex-wrap items-center gap-3">
               <Button size="sm" variant="primary" disabled={running || !sft.data || !corpus.data} onClick={train}>
-                {running ? "训练中…" : "用这 10 对训练"}
+                {running ? "训练中…" : `用这 ${HAND_PAIRS} 对训练`}
               </Button>
               <span className="tabular text-small text-muted-foreground">
-                你挑中的平均：景物字 {mean("scene", "w").toFixed(1)}、人事字 {mean("people", "w").toFixed(1)}；落选的：{mean("scene", "l").toFixed(1)}、{mean("people", "l").toFixed(1)}
+                每联不计开头字。你挑中的平均：景物字 {mean("scene", "w").toFixed(1)}、人事字 {mean("people", "w").toFixed(1)}；落选的：{mean("scene", "l").toFixed(1)}、{mean("people", "l").toFixed(1)}
               </span>
             </div>
           )}
@@ -166,16 +166,17 @@ export function PreferenceLab() {
       </LabStage>
       <LabReadouts>
         <Readout label="已选" value={`${done} / ${HAND_PAIRS}`} />
-        <Readout label="偏向你的对数" value={result ? `${won} / ${pairs.length}` : "—"} color={trace.good} sub="训练后" />
+        <Readout label="挑中的回答胜出" value={result ? `${won} / ${pairs.length}` : "—"} color={trace.good} sub="训练后" />
+        <Readout label="比训练前更偏向你的选择" value={result ? `${increased} / ${pairs.length}` : "—"} sub="绿条的端点比灰条高" />
         {TASTE_IDS.map((t) => (
-          <Readout key={t} label={t === "scene" ? "新回答里的景物字" : "新回答里的人事字"} value={result ? result.after[t].toFixed(2) : "—"} sub={result ? `训练前 ${result.before[t].toFixed(2)}，每句平均` : "每句平均"} />
+          <Readout key={t} label={t === "scene" ? "新回答里的景物字" : "新回答里的人事字"} value={result?.after.follow ? result.after[t].toFixed(2) : "—"} sub={`每个听话回答平均，不计开头字${result ? `，训练前 ${result.before[t].toFixed(2)}` : ""}`} />
         ))}
-        <Readout label="听话率" value={result ? pct(result.after.follow) : "—"} sub={result ? `训练前 ${pct(result.before.follow)}，120 问` : "训练后"} />
+        <Readout label="听话率" value={result ? pct(result.after.follow) : "—"} sub={result ? `${QUESTIONS} 问，训练前 ${obedientCount(result.before.follow)} 个听话，训练后 ${obedientCount(result.after.follow)} 个` : "训练后"} />
       </LabReadouts>
       {failed && <LabNote tone="bad">{failed}</LabNote>}
       {result && (
         <LabNote>
-          10 对里有 {won} 对偏向了你挑的那个。新回答的字数统计只来自这一次，换一组题结果会不一样。
+          训练后有 {won} 对是你挑的回答概率更高。和训练前比，有 {increased} 对更偏向你的选择。
         </LabNote>
       )}
     </Lab>
@@ -191,7 +192,7 @@ function RuleChart({ taste, onTaste }: { taste: Taste; onTaste: (t: Taste) => vo
   return (
     <figure className="m-0 flex flex-col gap-2 border-t pt-3">
       <div className="flex flex-wrap items-center gap-2 text-small text-muted-foreground">
-        记录：让规则当标注员
+        另一批题的记录（平局跳过）
         {TASTE_IDS.map((t) => (
           <Button key={t} size="sm" variant={t === taste ? "primary" : "secondary"} aria-pressed={t === taste} onClick={() => onTaste(t)}>
             {TASTES[t].label}
@@ -217,7 +218,7 @@ function RuleChart({ taste, onTaste }: { taste: Taste; onTaste: (t: Taste) => vo
         ))}
       </svg>
       <figcaption className="text-caption text-muted-foreground">
-        横轴：新回答里平均每句有几个{taste === "scene" ? "景物字" : "人事字"}。虚线是训练前（{before.toFixed(2)}），每个点是一次训练。
+        横轴：每个听话的新回答平均有几个{taste === "scene" ? "景物字" : "人事字"}，不计开头字。虚线是训练前（{before.toFixed(2)}），每个点是一次训练。这批旧记录筛题时把模板标记也算作汉字，判分也沿用当时的规则。
       </figcaption>
     </figure>
   )

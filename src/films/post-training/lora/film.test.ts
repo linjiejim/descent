@@ -10,7 +10,7 @@ describe("the film of post-training/lora says the numbers the code gives", () =>
     expect(text).toContain("一千零二十四")
     expect(text).toContain("二百五十六")
     expect([FILM_NUMBERS.total, FILM_NUMBERS.count1, FILM_NUMBERS.count8]).toEqual([36032, 1120, 8288])
-    expect(text).toContain("三万六千个参数")
+    expect(text).toContain("三万六千零三十二个参数")
     expect(text).toContain("一千一百二十")
     expect(text).toContain("八千二百八十八")
     expect(FILM_NUMBERS.count8 / FILM_NUMBERS.total).toBeLessThan(0.25)

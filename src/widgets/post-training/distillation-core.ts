@@ -12,6 +12,22 @@ import { noGrad } from "../../engine/tensor.ts"
 import { coupletOf } from "../pretraining/train-gpt-core.ts"
 
 export const STUDENT = { nLayer: 1, nHead: 2, nEmbd: 24, blockSize: 24 }
+export const TOP_HAN = 8
+
+/** The top Han characters and the remaining mass, without renormalizing. */
+export function teacherAt(teacher: GPT, chars: readonly string[], context: string, n = TOP_HAN) {
+  const ids = ["\n", ...Array.from(context)].map((c) => chars.indexOf(c))
+  const p = distributions(teacher, ids, 1, ids.length).subarray((ids.length - 1) * chars.length)
+  const of = (c: string) => p[chars.indexOf(c)]
+  const top = chars.map((c, i) => [c, p[i]] as const).filter(([c]) => /\p{Script=Han}/u.test(c)).sort((a, b) => b[1] - a[1]).slice(0, n)
+  return { top, of, rest: 1 - top.reduce((sum, [, prob]) => sum + prob, 0) }
+}
+
+export const COPY_SAMPLES = 100
+export function copyRate(written: readonly (string | null)[], training: ReadonlySet<string>) {
+  return written.filter((line) => line !== null && training.has(line)).length / written.length
+}
+
 export const STUDENT_STEPS = 600
 export const STUDENT_LR = 0.01
 export const STUDENT_BATCH = 8

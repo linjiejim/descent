@@ -4,7 +4,7 @@ import { Button, Challenge, ControlField, Lab, LabControls, LabNote, LabReadouts
 import type { PackedGPT } from "../pretraining/train-gpt-pack.ts"
 import { corpusStats, loss2, pct, trainLossAt } from "../pretraining/train-gpt-core.ts"
 import { loadCorpus, useLoaded, type SavedGPT } from "../pretraining/train-gpt-store.ts"
-import { ANSWER_FROM, A, BATCH, DATA_SIZES, END, GOAL_FOLLOW, LR, PER_TOPIC, Q, STEPS, TOPICS, type Judged } from "./sft-core.ts"
+import { ANSWER_FROM, A, BATCH, DATA_SIZES, END, GOAL_FOLLOW, LR, PER_TOPIC, Q, STEPS, TOPICS, examples, copyCounts, scoreAnswers, type Judged } from "./sft-core.ts"
 import { loadBase, loadSftRun, type SavedSft, type SftLook } from "./sft-store.ts"
 import { Answer, Tokens } from "./sft-view.tsx"
 import type { SftEvent, SftStart } from "./sft.worker.ts"
@@ -59,6 +59,7 @@ export function SftLab() {
     const w = new Worker(new URL("./sft.worker.ts", import.meta.url), { type: "module" })
     worker.current = w
     w.onmessage = (e: MessageEvent<SftEvent>) => {
+      if (worker.current !== w) return
       const m = e.data
       setLive((l) => {
         if (!l) return l
@@ -69,6 +70,7 @@ export function SftLab() {
       if (m.type === "done") stop()
     }
     w.onerror = (e) => {
+      if (worker.current !== w) return
       setFailed(`训练出错了：${e.message}`)
       stop()
     }
@@ -77,11 +79,34 @@ export function SftLab() {
   const reset = () => {
     stop()
     setLive(null)
+    setFailed(null)
     setShowRun(false)
     setTopic(0)
   }
 
-  const recorded = showRun ? run.data?.runs.find((r) => r.nData === nData) : undefined
+  const training = React.useMemo(() => {
+    if (!corpus.data) return null
+    return new Set(examples({ lines: corpusStats(corpus.data).trainLines }, nData))
+  }, [corpus.data, nData])
+  const recorded = React.useMemo(() => {
+    const row = run.data?.runs.find((r) => r.nData === nData)
+    if (!showRun || !row || !training) return
+    // The original recording allowed template tokens. Regrade the saved answers.
+    const looks = row.looks.map(({ step, judged }) => ({ step, judged: scoreAnswers(judged.answers, training) }))
+    return { ...row, looks, unseen: scoreAnswers(row.unseen.answers, training) }
+  }, [showRun, run.data, training, nData])
+  const selectSize = (n: number) => {
+    if (n === nData) return
+    setNData(n)
+    setLive(null)
+    setFailed(null)
+  }
+  const selectBase = (personal: boolean) => {
+    if (personal === useMine) return
+    setUseMine(personal)
+    setLive(null)
+    setFailed(null)
+  }
   const data = showRun ? recorded : live
   const looks = data?.looks ?? []
   const first = looks[0]
@@ -92,9 +117,9 @@ export function SftLab() {
   const ch = TOPICS[topic]
   const answersAt = (l: SftLook | undefined) => l?.judged.answers.filter((a) => a.ch === ch).slice(0, 3) ?? []
 
-  const whole = React.useMemo(() => (corpus.data ? corpusStats(corpus.data).whole : new Set<string>()), [corpus.data])
-  const example = React.useMemo(() => [...whole].find((l) => l.startsWith(ch)) ?? "", [whole, ch])
-  const sample = [Q, ch, A, ...Array.from(example), END]
+  const example = training && [...training].find((l) => l.startsWith(ch))
+  const { obedient, matches } = copyCounts(last?.judged.answers ?? [], training ?? new Set<string>())
+  const sample = [Q, ch, A, ...Array.from(example ?? ""), END]
 
   const done = !showRun && live?.model && last ? { judged: last.judged, model: live.model, nData: live.nData } : null
   const passed = done && done.judged.follow >= GOAL_FOLLOW ? done : null
@@ -118,7 +143,7 @@ export function SftLab() {
         onReset={reset}
         actions={
           showRun ? (
-            <Source kind="precomputed" detail="scripts/data/post-training/sft-run.ts 用课程引擎离线跑的记录：内置小 GPT，三种数据量各一次，种子固定。" />
+            <Source kind="precomputed" detail="scripts/data/post-training/sft-run.ts 用课程引擎离线跑的记录：内置小 GPT，三种数据量各一次，种子固定。按保存的回答重新判分。保存模型时权重压缩到 8 位，再加载问同样的题，结果可能不同。" />
           ) : (
             <Source kind="live" detail={`在你的浏览器后台线程里训练。底子是上一章的小 GPT；模板的三个 token 新加进词表。每步 ${BATCH} 条，学习率 ${LR}，共 ${STEPS} 步，只在回答部分算损失。`} />
           )
@@ -134,17 +159,17 @@ export function SftLab() {
           </ControlField>
           <ControlField label="微调数据（训练联句里抽多少联）" className="col-span-full">
             {DATA_SIZES.map((n) => (
-              <Button key={n} size="sm" variant={n === nData ? "primary" : "secondary"} aria-pressed={n === nData} disabled={running} onClick={() => setNData(n)}>
+              <Button key={n} size="sm" variant={n === nData ? "primary" : "secondary"} aria-pressed={n === nData} disabled={running} onClick={() => selectSize(n)}>
                 {SIZE_LABEL[n]}
               </Button>
             ))}
           </ControlField>
-          {mine && (
+          {mine && !showRun && (
             <ControlField label="底子" className="col-span-full">
-              <Button size="sm" variant={useMine ? "secondary" : "primary"} aria-pressed={!useMine} disabled={running} onClick={() => setUseMine(false)}>
+              <Button size="sm" variant={useMine ? "secondary" : "primary"} aria-pressed={!useMine} disabled={running} onClick={() => selectBase(false)}>
                 内置的小 GPT
               </Button>
-              <Button size="sm" variant={useMine ? "primary" : "secondary"} aria-pressed={useMine} disabled={running} onClick={() => setUseMine(true)}>
+              <Button size="sm" variant={useMine ? "primary" : "secondary"} aria-pressed={useMine} disabled={running} onClick={() => selectBase(true)}>
                 我在 4.1 训的那个
               </Button>
             </ControlField>
@@ -180,7 +205,7 @@ export function SftLab() {
                     {col.look ? (
                       <ul className="m-0 flex list-none flex-col gap-1 p-0">
                         {answersAt(col.look).map((a, j) => (
-                          <Answer key={j} ch={ch} text={a.text} copied={whole.has(a.text)} />
+                          <Answer key={j} ch={ch} text={a.text} copied={training?.has(a.text)} />
                         ))}
                       </ul>
                     ) : (
@@ -191,23 +216,25 @@ export function SftLab() {
               </div>
             </div>
             {looks.length > 1 && <FollowChart looks={looks} />}
-            <div>
-              <div className="mb-1 text-caption text-muted-foreground">一条训练数据，模型看到的整串（绿框是要它猜、计入损失的）</div>
-              <Tokens tokens={sample} on={(i) => i > ANSWER_FROM} />
-            </div>
+            {training && (example ? (
+              <div>
+                <div className="mb-1 text-caption text-muted-foreground">本次微调数据中的一条，绿框里的 token 计入损失</div>
+                <Tokens tokens={sample} on={(i) => i > ANSWER_FROM} />
+              </div>
+            ) : <p className="m-0 text-small text-muted-foreground">这组微调数据里没有以「{ch}」开头的联句。</p>)}
           </div>
         </LabStage>
         <LabReadouts>
-          <Readout label="步数" value={step} sub={`一共 ${STEPS} 步`} />
+          <Readout label="步数" value={data ? step : "—"} sub={`一共 ${STEPS} 步`} />
           <Readout label="训练损失" value={lossNow === null ? "—" : loss2(lossNow)} color={trace.loss} sub="最近 25 步平均" />
-          <Readout label="听话率" value={last ? pct(last.judged.follow) : "—"} color={trace.good} sub={`10 个题目字各问 ${PER_TOPIC} 次`} />
-          <Readout label="是联句" value={last ? pct(last.judged.form) : "—"} sub="不管开头对不对" />
-          <Readout label="照抄训练联句" value={last ? pct(last.judged.copied) : "—"} sub="整联一字不差" />
+          <Readout label="听话率" value={last ? pct(last.judged.follow) : "—"} color={trace.good} sub={`${TOPICS.length} 个题目字各问 ${PER_TOPIC} 次`} />
+          <Readout label="是联句" value={last ? pct(last.judged.form) : "—"} sub="五个汉字，逗号，五个汉字，句号" />
+          <Readout label="照抄本次微调数据" value={last ? pct(last.judged.copied) : "—"} sub="占全部回答的比例" />
           <Readout label="没教过的题目字" value={data?.unseen ? pct(data.unseen.follow) : "—"} sub="听话率，训完才量" />
         </LabReadouts>
-        {failed && <LabNote tone="bad">{failed}</LabNote>}
-        {showRun && run.error && <LabNote tone="bad">记录载入失败</LabNote>}
-        {data?.unseen && last && last.judged.copied >= 0.3 && <LabNote tone="warn">数据少的时候，听话的回答里很多是训练联句原样背出来的。看「照抄训练联句」。</LabNote>}
+        {!showRun && failed && <LabNote tone="bad">{failed}</LabNote>}
+        {showRun && (run.error || corpus.error) && <LabNote tone="bad">记录载入失败</LabNote>}
+        {data?.unseen && obedient > 0 && <LabNote tone={matches > obedient / 2 ? "warn" : undefined}>这次有 {obedient} 个回答听话，其中 {matches} 个和本次微调数据一字不差。</LabNote>}
         {data?.unseen && last && data.unseen.follow < last.judged.follow / 2 && <LabNote>题目字换成微调时从没当过开头的字，这一次听话率只有 {pct(data.unseen.follow)}。</LabNote>}
         <Challenge id={CHALLENGE_ID} goals={goals} onRestart={reset} />
       </Lab>
@@ -243,7 +270,7 @@ function FollowChart({ looks }: { looks: readonly SftLook[] }) {
           </text>
         ))}
       </svg>
-      <figcaption className="text-caption text-muted-foreground">实线听话率，虚线照抄训练联句的比例</figcaption>
+      <figcaption className="text-caption text-muted-foreground">实线听话率，虚线照抄本次微调数据的比例</figcaption>
     </figure>
   )
 }

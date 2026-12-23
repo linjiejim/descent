@@ -1,5 +1,5 @@
 /*
- * post-training: the one fine-tuning task of the chapter. The small GPT of pretraining/train-gpt (only continues
+ * post-training: the one fine-tuning task of the chapter. The small GPT of pretraining/train-gpt (pretrained on
  * couplets) learns a chat template 「<问>字<答>联句<完>」: write a couplet that starts with the asked character.
  * The template's three tokens are new rows of the token table. Loss is counted on the answer only.
  * Whether an answer is right is decided by a program (follows). Widgets, worker, scripts, film and tests all
@@ -10,7 +10,7 @@ import { crossEntropy, takeRows } from "../../engine/ops.ts"
 import { AdamW, clipGradNorm } from "../../engine/optim.ts"
 import { rng, type Rng } from "../../engine/rng.ts"
 import { noGrad } from "../../engine/tensor.ts"
-import { corpusStats, coupletOf } from "../pretraining/train-gpt-core.ts"
+import { corpusStats } from "../pretraining/train-gpt-core.ts"
 import { unpackModel, type PackedGPT } from "../pretraining/train-gpt-pack.ts"
 
 /** The three template tokens, kept as private-use characters so a packed model's `chars` stays one code point each. */
@@ -45,7 +45,6 @@ export interface Task {
   id: (ch: string) => number
   /** training couplets of the base model's corpus: the fine-tuning data is drawn from these */
   lines: string[]
-  whole: Set<string>
   /** characters of the vocabulary that start no training couplet: instructions fine-tuning never shows */
   unseen: string[]
 }
@@ -56,11 +55,11 @@ export function makeTask(baseChars: string, corpus: string): Task {
   const stats = corpusStats(corpus)
   const starts = new Set(stats.trainLines.map((l) => Array.from(l)[0]))
   const unseen = chars.filter((c) => /\p{Script=Han}/u.test(c) && !starts.has(c))
-  return { chars, id: (c) => index.get(c)!, lines: stats.trainLines, whole: stats.whole, unseen }
+  return { chars, id: (c) => index.get(c)!, lines: stats.trainLines, unseen }
 }
 
 /** The fine-tuning examples: `n` couplets (a fixed shuffle), each asked for by its first character. */
-export function examples(task: Task, n: number): string[] {
+export function examples(task: Pick<Task, "lines">, n: number): string[] {
   const all = rng(3).shuffle([...task.lines])
   return all.slice(0, Math.min(n, all.length))
 }
@@ -117,6 +116,10 @@ export class SftTrainer {
     this.opt = new AdamW(model.paramGroups(0), { lr: LR, beta1: 0.9, beta2: 0.99, weightDecay: 0 })
   }
 
+  evaluate(topics: readonly string[] = TOPICS): Judged {
+    return judge(this.task, this.model, topics, PER_TOPIC, EVAL_SEED, this.lines)
+  }
+
   trainStep(): number {
     const { x, T, rows, y } = makeBatch(this.task, this.lines, BATCH, this.r)
     const { logits } = this.model.forward(x, BATCH, T)
@@ -146,9 +149,11 @@ export function ask(task: Task, model: GPT, ch: string, r: Rng): string {
   })
 }
 
+export const isCouplet = (text: string) => /^\p{Script=Han}{5}，\p{Script=Han}{5}。$/u.test(text)
+
 /** 听话: a well-formed couplet that starts with the asked character. */
 export function follows(ch: string, answer: string): boolean {
-  return coupletOf(answer) === answer && answer.startsWith(ch)
+  return isCouplet(answer) && answer.startsWith(ch)
 }
 
 export interface Judged {
@@ -161,17 +166,26 @@ export interface Judged {
   answers: { ch: string; text: string }[]
 }
 
-export function judge(task: Task, model: GPT, topics: readonly string[] = TOPICS, per = PER_TOPIC, seed = EVAL_SEED): Judged {
+export function judge(task: Task, model: GPT, topics: readonly string[] = TOPICS, per = PER_TOPIC, seed = EVAL_SEED, lines = task.lines): Judged {
   const r = rng(seed)
   const answers = topics.flatMap((ch) => Array.from({ length: per }, () => ({ ch, text: ask(task, model, ch, r) })))
+  return scoreAnswers(answers, new Set(lines))
+}
+
+export function scoreAnswers(answers: Judged["answers"], training: ReadonlySet<string>): Judged {
   const n = answers.length
   return {
     asked: n,
     follow: answers.filter((a) => follows(a.ch, a.text)).length / n,
-    form: answers.filter((a) => coupletOf(a.text) === a.text).length / n,
-    copied: answers.filter((a) => task.whole.has(a.text)).length / n,
+    form: answers.filter((a) => isCouplet(a.text)).length / n,
+    copied: answers.filter((a) => training.has(a.text)).length / n,
     answers,
   }
+}
+
+export function copyCounts(answers: Judged["answers"], training: ReadonlySet<string>) {
+  const good = answers.filter((a) => follows(a.ch, a.text))
+  return { obedient: good.length, matches: good.filter((a) => training.has(a.text)).length }
 }
 
 /** Instructions never shown in fine-tuning: a fixed handful of characters no training couplet starts with. */

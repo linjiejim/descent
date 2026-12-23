@@ -1,6 +1,6 @@
 /*
  * post-training/preference: DPO on the fine-tuned small GPT of post-training/sft. A preference pair is two answers
- * to the same request, one marked better. DPO raises the better one and lowers the other, measured against a
+ * to the same request, one marked better. DPO aims to increase the preferred-to-rejected probability ratio, measured against a
  * frozen copy of the model it starts from (the reference):
  *   loss = −log σ( β·[(log p(w) − log p_ref(w)) − (log p(l) − log p_ref(l))] )
  * Widgets, worker, scripts, film and tests share these functions.
@@ -9,7 +9,6 @@ import { GPT } from "../../engine/gpt.ts"
 import { softmaxRow } from "../../engine/ops.ts"
 import { AdamW, clipGradNorm } from "../../engine/optim.ts"
 import { rng } from "../../engine/rng.ts"
-import { coupletOf } from "../pretraining/train-gpt-core.ts"
 import { ANSWER_FROM, A, END, Q, SEQ, TOPICS, ask, follows, type Task } from "./sft-core.ts"
 
 export const BETA = 0.5
@@ -193,11 +192,22 @@ export function runDpo(task: Task, model: GPT, choices: readonly Choice[]): DpoR
   return { margins: was.map((b, i) => ({ before: b, after: now[i] })), before, after: measure(task, model) }
 }
 
+export function preferenceCounts(margins: DpoResult["margins"]) {
+  return {
+    won: margins.filter((m) => m.after > 0).length,
+    increased: margins.filter((m) => m.after > m.before).length,
+  }
+}
+
+export const PER_TOPIC = 12
+export const QUESTIONS = TOPICS.length * PER_TOPIC
+export const obedientCount = (follow: number) => Math.round(follow * QUESTIONS)
+
 /** 120 fresh answers: how often the request is obeyed, and what the obedient ones are made of. */
-export function measure(task: Task, model: GPT, per = 12, seed = 21): Measured {
+export function measure(task: Task, model: GPT, per = PER_TOPIC, seed = 21): Measured {
   const r = rng(seed)
   const all = TOPICS.flatMap((ch) => Array.from({ length: per }, () => ({ ch, text: ask(task, model, ch, r) })))
-  const good = all.filter((a) => follows(a.ch, a.text) && coupletOf(a.text) !== null)
+  const good = all.filter((a) => follows(a.ch, a.text))
   const mean = (t: Taste) => (good.length ? good.reduce((s, a) => s + countOf(t, a.text), 0) / good.length : 0)
   return { follow: good.length / all.length, scene: mean("scene"), people: mean("people") }
 }

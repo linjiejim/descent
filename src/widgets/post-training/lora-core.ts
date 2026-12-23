@@ -25,11 +25,13 @@ export const SHOWN = "transformer.h.0.attn.c_proj.weight"
 /** The matrices LoRA adds to: every two-dimensional one inside the blocks. */
 export const adapted = (model: GPT) => [...model.params].filter(([name, t]) => name.includes(".h.") && t.shape.length === 2)
 
+export const factorCount = (rows: number, cols: number, rank: number) => rank * (rows + cols)
+
 /** How many numbers training may change. */
 export function trainable(model: GPT, rank: number): number {
   if (!rank) return model.numParams()
   const width = model.config.nEmbd
-  return adapted(model).reduce((sum, [, t]) => sum + rank * (t.shape[0] + t.shape[1]), 0) + SPECIAL.length * width
+  return adapted(model).reduce((sum, [, t]) => sum + factorCount(t.shape[0], t.shape[1], rank), 0) + SPECIAL.length * width
 }
 
 interface Pair {

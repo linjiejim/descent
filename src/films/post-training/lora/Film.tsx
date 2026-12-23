@@ -1,7 +1,7 @@
 import { Fragment } from "react"
 import { trace } from "@/lab/colors"
 import n from "@/widgets/post-training/lora-numbers.json"
-import { RANKS } from "@/widgets/post-training/lora-core"
+import { RANKS, factorCount } from "@/widgets/post-training/lora-core"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, span, spring, type LessonFilmDef, type StageProps } from "../../kit"
 import audio from "./audio.mp3"
@@ -29,7 +29,7 @@ const MUTED = "var(--muted-foreground)"
 const count = (rank: number) => n.rows.find((r) => r.rank === rank)!.trainable
 
 /** For the tests. */
-export const FILM_NUMBERS = { full: 32 * 32, rank4: 2 * 32 * 4, total: n.total, count1: count(1), count8: count(8), ranks: [...RANKS] }
+export const FILM_NUMBERS = { full: 32 * 32, rank4: factorCount(32, 32, 4), total: n.total, count1: count(1), count8: count(8), ranks: [...RANKS] }
 
 /** A block of cells, cols × rows, each `c` wide, shaded by a fixed pattern (a picture, not data). */
 function Cells({ x, y, cols, rows, c, color, o = 1, seed = 1 }: { x: number; y: number; cols: number; rows: number; c: number; color: string; o?: number; seed?: number }) {
@@ -63,7 +63,7 @@ function ChapterOne({ t, b }: StageProps) {
             <Cells key={i} x={15 + (i % 5) * 15} y={15 + Math.floor(i / 5) * 13} cols={8} rows={8} c={1.2} color={trace.weights} o={copies * enter(t, b.ten + i * 0.08)} seed={i + 2} />
           ))}
           <T x={50} y={46} size={3.4} o={enter(t, b.sets) * copies}>
-            十个任务，十份改过的整套参数
+            10 个任务分别微调、各存一份
           </T>
         </>
       )}
@@ -107,7 +107,7 @@ function ChapterTwo({ t, b, still }: StageProps) {
       <T x={30} y={49} size={3.4} weight={600} color={trace.data} o={enter(t, b.n256)} scale={lerp(0.9, 1, spring(t, b.n256))} className="tabular">
         只要 {FILM_NUMBERS.rank4} 个
       </T>
-      <Term x={38} y={33} word="秩 = 4" gloss="两个小矩阵相接处的宽度" o={span(t, b.rk, b.less - 0.3)} />
+      <Term x={38} y={33} word="宽度 r = 4" gloss="改动的秩最多为 4" o={span(t, b.rk, b.less - 0.3)} />
       <T x={38} y={33} size={3} o={span(t, b.less, b.still - 0.2)}>
         能拼出的花样，比随便改少
       </T>
@@ -147,7 +147,7 @@ function ChapterThree({ t, b, still }: StageProps) {
             B 从全零开始
           </T>
           <T x={74} y={38} size={3} color={MUTED} o={span(t, b.same, b.add - 0.3)}>
-            第一步前和原模型一样
+            初始改动的秩为 0
           </T>
           <T x={68} y={28} size={3.2} o={enter(t, b.add) * (1 - counts)}>
             训好后：加回原矩阵
@@ -160,7 +160,7 @@ function ChapterThree({ t, b, still }: StageProps) {
       {counts > 0.01 && (
         <>
           <T x={50} y={13} size={3} color={MUTED} o={counts}>
-            这节课的小模型：能改的参数个数
+            训练参数量（LoRA 只训新增矩阵和模板向量）
           </T>
           {(
             [
@@ -239,7 +239,7 @@ function ChapterFive({ t, b }: StageProps) {
         <rect x={48.5} y={43} width={1.6} height={1.6} fill="none" stroke="var(--foreground)" strokeWidth={0.4} opacity={enter(t, b.mul)} />
       </Svg>
       <T x={74} y={46} size={2.8} color={MUTED} o={enter(t, b.mul)}>
-        点一格，看怎么乘出来
+        选秩后点 ΔW 看乘法
       </T>
     </>
   )

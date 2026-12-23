@@ -3,6 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 import { LoraTrainer, addLowRank, trainable } from "./lora-core.ts"
+import { Factors, deltaOf } from "./lora-view.tsx"
 import { LoraLab } from "./LoraLab"
 import numbers from "./lora-numbers.json"
 import { makeTask, startModel } from "./sft-core.ts"
@@ -20,6 +21,16 @@ describe("post-training/lora", () => {
     expect(numbers.total).toBe(m.numParams())
     for (const r of numbers.rows) expect(trainable(m, r.rank)).toBe(r.trainable)
     expect(numbers.rows.map((r) => r.trainable)).toEqual([1120, 2144, 4192, 8288, 36032])
+  })
+
+  it("shows the product of the recorded factors as an approximation", () => {
+    const { shown } = numbers.rows.find((r) => r.rank === 1)!
+    if (!("B" in shown) || !shown.B || !shown.A) throw new Error("missing factors")
+    const factors = { B: shown.B, A: shown.A }
+    expect(deltaOf(factors, 1)[3]).toBeCloseTo(0.29813 * 0.01513, 8)
+    const view = render(<Factors shown={factors} rank={1} />)
+    fireEvent.change(screen.getByLabelText("ΔW 的第几列"), { target: { value: "4" } })
+    expect(view.container.querySelector("[data-cell]")?.textContent).toContain("(0.29813)×(0.01513) ≈ 0.00451")
   })
 
   it("B·A is added to the frozen matrix", () => {
@@ -48,6 +59,8 @@ describe("post-training/lora", () => {
     const view = render(<LoraLab />)
     for (const name of ["秩 1", "秩 2", "秩 4", "秩 8", "全量"]) {
       fireEvent.click(screen.getByRole("button", { name }))
+      expect(view.container.querySelectorAll('input[type="range"]')).toHaveLength(name === "全量" ? 0 : 2)
+      expect(view.container.querySelector("[data-cell]") !== null).toBe(name !== "全量")
       for (const s of view.container.querySelectorAll<HTMLInputElement>('input[type="range"]')) {
         fireEvent.change(s, { target: { value: s.min } })
         fireEvent.change(s, { target: { value: s.max } })

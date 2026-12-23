@@ -7,7 +7,7 @@ import path from "node:path"
 import { rng } from "../../../src/engine/rng.ts"
 import { corpusStats, coupletOf } from "../../../src/widgets/pretraining/train-gpt-core.ts"
 import { unpackModel } from "../../../src/widgets/pretraining/train-gpt-pack.ts"
-import { STUDENT, STUDENT_DATA, STUDENT_SEEDS, STUDENT_STEPS, StudentTrainer, distributions, heldOutLoss, wellFormed, windowOf } from "../../../src/widgets/post-training/distillation-core.ts"
+import { COPY_SAMPLES, copyRate, STUDENT, STUDENT_DATA, STUDENT_SEEDS, STUDENT_STEPS, StudentTrainer, distributions, heldOutLoss, wellFormed, windowOf } from "../../../src/widgets/post-training/distillation-core.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "../../..")
 const read = (f: string) => fs.readFileSync(path.join(ROOT, "public/data", f), "utf8")
@@ -33,8 +33,8 @@ const rows = STUDENT_DATA.flatMap((n) =>
       }
       // what it writes at the end: how often the shape is right, and how often it is one of its own couplets
       const r = rng(3)
-      const written = Array.from({ length: 100 }, () => coupletOf(t.model.generate([id("\n")], 13, r).map((i) => chars[i]).join("")))
-      return { seed, curve, form: written.filter(Boolean).length / 100, copied: written.filter((w) => w !== null && mine.has(w)).length / 100 }
+      const written = Array.from({ length: COPY_SAMPLES }, () => coupletOf(t.model.generate([id("\n")], 13, r).map((i) => chars[i]).join("")))
+      return { seed, curve, form: written.filter(Boolean).length / written.length, copied: copyRate(written, mine) }
     })
     console.log(n, kind, runs.map((r) => `best ${Math.min(...r.curve)} end ${r.curve.at(-1)} form ${r.form} copied ${r.copied}`).join(" | "))
     return { n, kind, runs }

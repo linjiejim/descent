@@ -3,7 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 import { unpackModel } from "../pretraining/train-gpt-pack.ts"
-import { countOf, labelByRule, runDpo, type Pair } from "./preference-core.ts"
+import { countOf, measure, preferenceCounts, labelByRule, runDpo, type Pair } from "./preference-core.ts"
 import numbers from "./preference-numbers.json"
 import { PreferenceLab } from "./PreferenceLab"
 import { follows, makeTask } from "./sft-core.ts"
@@ -28,6 +28,16 @@ describe("post-training/preference", () => {
   it("the rule prefers more of the liked characters and leaves the first one out", () => {
     expect(countOf("scene", "月下山中客，风前雪里人。")).toBe(3)
     expect(labelByRule([{ ch: "月", a: "月下人心老，君家客子身。", b: "月下山中客，风前雪里人。" }], "scene")[0].w).toContain("雪")
+  })
+
+  it("counts only obedient answers and distinguishes winning from gaining", () => {
+    const before = measure(task, unpackModel(packed))
+    expect(before.follow).toBe(113 / 120)
+    expect(before.scene).toBeCloseTo(204 / 113, 8)
+    expect(preferenceCounts([{ before: -5, after: -1 }])).toEqual({ won: 0, increased: 1 })
+    const ten = numbers.rule[0].sizes[0]
+    expect(ten.runs.map((r) => r.won)).toEqual([10, 10, 10])
+    expect(ten.runs.some((r) => r.liked > before.scene)).toBe(true)
   })
 
   it("DPO moves every chosen answer up against the other one", () => {

@@ -1,3 +1,4 @@
+import { QUESTIONS, obedientCount } from "./preference-core.ts"
 import n from "./preference-numbers.json"
 
 /* The numbers of the recorded rule-labelled runs as the text quotes them, <PreferenceNum k="sceneAll" />. */
@@ -8,6 +9,8 @@ const range = (taste: string, i: number) => {
 }
 
 export const PREFERENCE = {
+  asked: String(QUESTIONS),
+  obedient: String(obedientCount(n.before.follow)),
   sceneBefore: n.before.scene.toFixed(2),
   sceneTen: range("scene", 0),
   sceneAll: range("scene", 1),

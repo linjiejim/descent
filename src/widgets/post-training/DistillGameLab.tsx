@@ -1,27 +1,19 @@
 import * as React from "react"
 import { Button, Lab, LabNote, LabReadouts, LabStage, Readout, Source, trace } from "@/lab"
-import type { GPT } from "@/engine"
 import { loadModel, useLoaded } from "../pretraining/train-gpt-store.ts"
 import { unpackModel } from "../pretraining/train-gpt-pack.ts"
-import { distributions } from "./distillation-core.ts"
+import { teacherAt } from "./distillation-core.ts"
 import numbers from "./distillation-numbers.json"
+
+export { teacherAt }
 
 /*
  * 「你来当学生」(扮): a place inside a held-out couplet. First the only thing hard labels say: the character that
- * came next. The reader guesses which other character the teacher finds likeliest, then sees the teacher's whole
- * distribution, computed in the browser. The rounds are fixed by scripts/data/post-training/distillation-run.ts.
+ * came next. The reader guesses which other character the teacher finds likeliest, then sees the eight likeliest Han characters and the remaining
+ * probability, computed in the browser. The rounds are fixed by scripts/data/post-training/distillation-run.ts.
  */
 
-/** The teacher's `n` likeliest next characters after `context`, and the probability it gives each of `also`. */
-export function teacherAt(teacher: GPT, chars: readonly string[], context: string, n: number) {
-  const ids = ["\n", ...Array.from(context)].map((c) => chars.indexOf(c))
-  const p = distributions(teacher, ids, 1, ids.length).subarray((ids.length - 1) * chars.length)
-  const of = (c: string) => p[chars.indexOf(c)]
-  const top = chars.map((c, i) => [c, p[i]] as const).filter(([c]) => /\p{Script=Han}/u.test(c)).sort((a, b) => b[1] - a[1]).slice(0, n)
-  return { top, of }
-}
-
-const percent = (p: number) => (p >= 0.01 ? `${(p * 100).toFixed(0)}%` : p >= 0.0001 ? `${(p * 100).toFixed(2)}%` : "不到 0.01%")
+const percent = (p: number) => (p >= 0.0001 ? `${(p * 100).toFixed(2)}%` : `${(p * 100).toPrecision(2)}%`)
 
 export function DistillGameLab() {
   const packed = useLoaded(loadModel)
@@ -32,7 +24,7 @@ export function DistillGameLab() {
   const [score, setScore] = React.useState({ right: 0, played: 0 })
   const round = numbers.rounds[at]
   const shown = guess !== null
-  const seen = React.useMemo(() => (teacher ? teacherAt(teacher, chars, round.context, 8) : null), [teacher, chars, round])
+  const seen = React.useMemo(() => (teacher ? teacherAt(teacher, chars, round.context) : null), [teacher, chars, round])
   // the option the teacher finds likeliest
   const best = seen ? round.options.reduce((a, b) => (seen.of(b) > seen.of(a) ? b : a)) : ""
 
@@ -76,7 +68,8 @@ export function DistillGameLab() {
           </div>
           {shown && seen && (
             <>
-              <div className="flex flex-col gap-1" role="list" aria-label="老师给下一个字的概率">
+              <p className="m-0 text-small text-foreground">概率最高的 {seen.top.length} 个汉字</p>
+              <div className="flex flex-col gap-1" role="list" aria-label="概率最高的汉字">
                 {seen.top.map(([c, p]) => (
                   <div key={c} role="listitem" className="flex items-center gap-2 text-small">
                     <span className="w-6 text-body text-foreground">{c}</span>
@@ -86,7 +79,10 @@ export function DistillGameLab() {
                 ))}
               </div>
               <p className="tabular m-0 text-small text-muted-foreground">
-                四个选项在老师那里：{round.options.map((c) => `${c} ${percent(seen.of(c))}`).join("，")}
+                图外候选合计 {percent(seen.rest)}。课本答案「{round.answer}」的概率是 {percent(seen.of(round.answer))}。
+              </p>
+              <p className="tabular m-0 text-small text-muted-foreground">
+                各选项的概率：{round.options.map((c) => `${c} ${percent(seen.of(c))}`).join("，")}
               </p>
               <Button size="sm" variant="primary" onClick={next}>
                 下一题
@@ -100,7 +96,7 @@ export function DistillGameLab() {
         <Readout label="题号" value={`${at + 1} / ${numbers.rounds.length}`} />
         <Readout label="猜中" value={`${score.right} / ${score.played}`} color={trace.good} />
       </LabReadouts>
-      {shown && seen && <LabNote>硬标签只会说「是{round.answer}」。老师这一整列概率还说了哪些字也像话、哪些几乎不可能。</LabNote>}
+      {shown && seen && <LabNote>硬标签只会说「是{round.answer}」。软标签还给其他候选分配了概率，没画出来的也可能被选中。</LabNote>}
     </Lab>
   )
 }
