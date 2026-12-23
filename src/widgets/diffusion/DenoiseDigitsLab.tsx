@@ -15,7 +15,7 @@ export function DenoiseDigitsLab() {
   const images = view === "noisy" ? run.noisy[at] : run.guess[Math.min(at, STEPS - 1)]
   const clipped = React.useMemo(() => images.map((v) => Math.max(-1, Math.min(1, v))), [images])
   return (
-    <Lab title={LAB_TITLE} hint="同样的做法，每张图 196 个像素。拖动步数，再切到「网络猜的干净图」。" actions={<Source kind="live" detail="像素上的小去噪网络，在 MNIST（缩到 14×14）上离线训练；脚本 scripts/data/diffusion/train.py，种子 7。前向在浏览器里现场算。" />}>
+    <Lab title={LAB_TITLE} hint="这次直接猜干净图，每张图 196 个像素。拖动步数，再切到「网络猜的干净图」。" actions={<Source kind="live" detail="像素上的小去噪网络，在 MNIST（缩到 14×14）上离线训练；脚本 scripts/data/diffusion/train.py，种子 7。前向在浏览器里现场算。" />}>
       <LabStage>
         <DigitGrid images={clipped.subarray(0, COUNT * PIXELS)} columns={4} label={`第 ${at} 步的 ${COUNT} 张图`} />
       </LabStage>

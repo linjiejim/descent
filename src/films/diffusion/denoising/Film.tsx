@@ -2,7 +2,7 @@ import { trace } from "@/lab/colors"
 import { Digit, Dots } from "@/widgets/diffusion/diffusion-draw"
 import { LAB_TITLE, run } from "@/widgets/diffusion/DenoiseTimeLab"
 import { LAB_TITLE as DIGITS_TITLE, STEPS } from "@/widgets/diffusion/DenoiseDigitsLab"
-import { onShape, predictNoise, realPoints, startNoise } from "@/widgets/diffusion/points-core"
+import { START_U, mixCoefficients, ddimStep, onShape, predictNoise, realPoints, startNoise } from "@/widgets/diffusion/points-core"
 import { pixelFrames } from "@/widgets/diffusion/mnist-core"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, type LessonFilmDef, type StageProps } from "../../kit"
@@ -15,7 +15,7 @@ import timing from "./timing.json"
  *
  * 1 前向过程   the ring; noise is mixed in (the points drift, x = cos·data + sin·noise, computed) until only noise → 前向过程.
  * 2 猜噪声     one clean point, the arrow that noise pushes it along, the noisy point; the net's own guess (predictNoise)
- *   as a second arrow; the gap between them is the loss; then the guess taken back off → the clean point.
+ *   as a second arrow; the loss averages squared component errors before scaling; then the guess taken back off → the clean point.
  * 3 反向       the same cloud: the real 20-step sampling run of the experiment, frame by frame → 扩散模型.
  * 4 换成图片   four digits from noise (pixelFrames, the second experiment's run).
  * 5 动手       the two experiment titles and the distance.
@@ -38,13 +38,14 @@ export const ONE = (() => {
   const x0 = onShape("ring", 0.1)
   const eps: [number, number] = [1.2, 0.9]
   const u = 0.25
-  const c = Math.cos((u * Math.PI) / 2)
-  const s = Math.sin((u * Math.PI) / 2)
+  const { c, s } = mixCoefficients(u)
   const x: [number, number] = [c * x0[0] + s * eps[0], c * x0[1] + s * eps[1]]
   const g = predictNoise(Float32Array.from(x), u, "ring")
   const guess: [number, number] = [g[0], g[1]]
-  const back: [number, number] = [(x[0] - s * guess[0]) / c, (x[1] - s * guess[1]) / c]
-  return { x0, eps, x, guess, back, c, s }
+  const loss = eps.reduce((sum, v, i) => sum + (guess[i] - v) ** 2, 0) / eps.length
+  const restored = ddimStep(Float32Array.from(x), g, u, 0)
+  const back: [number, number] = [restored[0], restored[1]]
+  return { x0, eps, x, guess, back, loss, c, s }
 })()
 
 const during = (t: number, a: number, z: number, fin = 0.4, fout = 0.35) => Math.min(enter(t, a, fin), 1 - enter(t, z, fout))
@@ -56,8 +57,7 @@ const head = (t: number, from: number, to: number, text: string) => (
 
 /** The data mixed with noise at level u. */
 const mixed = (u: number) => {
-  const c = Math.cos((u * Math.PI) / 2)
-  const s = Math.sin((u * Math.PI) / 2)
+  const { c, s } = mixCoefficients(u)
   return DATA.map((v, i) => c * v + s * NOISE[i])
 }
 
@@ -65,8 +65,7 @@ function One({ t, b }: StageProps) {
   if (t > b.back1 + 0.6) return null
   const o = 1 - enter(t, b.back1 - 0.1, 0.5)
   const u = lerp(0, 0.35, easeInOut((t - b.plus) / 1.6)) + lerp(0, 0.35, easeInOut((t - b.big) / 2)) + lerp(0, 0.3, easeInOut((t - b.only + 0.3) / 1.2))
-  const data = Math.cos((u * Math.PI) / 2)
-  const noise = Math.sin((u * Math.PI) / 2)
+  const { c: data, s: noise } = mixCoefficients(u)
   return (
     <>
       <Svg>
@@ -80,7 +79,7 @@ function One({ t, b }: StageProps) {
       {(["原来的点", "噪声"] as const).map((name, k) => (
         <div key={name}>
           <Svg>
-            <rect x={k ? 90 : 6} y={46 - 26 * (k ? noise : data)} width={4} height={Math.max(0.2, 26 * (k ? noise : data))} fill={k ? trace.error : trace.data} stroke="none" opacity={o * enter(t, b.big - 0.3, 0.4)} />
+            <rect x={k ? 90 : 6} y={46 - 26 * (k ? noise : data)} width={4} height={26 * (k ? noise : data)} fill={k ? trace.error : trace.data} stroke="none" opacity={o * enter(t, b.big - 0.3, 0.4)} />
           </Svg>
           <T x={k ? 92 : 8} y={49.5} size={2.4} color={MUTED} o={o * enter(t, b.big - 0.3, 0.4)}>
             {name}
@@ -88,7 +87,7 @@ function One({ t, b }: StageProps) {
         </div>
       ))}
       <T x={8} y={16} size={2.4} color={MUTED} o={o * enter(t, b.big - 0.3, 0.4)}>
-        占比
+        混合系数
       </T>
     </>
   )
@@ -108,7 +107,7 @@ function Arrow({ from, to, color, o }: { from: readonly [number, number]; to: re
 function Two({ t, b }: StageProps) {
   if (t < b.back1 - 0.2 || t > b.start + 0.5) return null
   const o = 1 - enter(t, b.start - 0.2, 0.5)
-  const { x0, x, guess, back, c, s } = ONE
+  const { x0, x, guess, back, loss, c, s } = ONE
   const clean = px([c * x0[0], c * x0[1]])
   const noisy = px(x)
   const real = px(x0)
@@ -121,9 +120,9 @@ function Two({ t, b }: StageProps) {
       {head(t, b.back1, b.clean - 0.2, "要学的：往回走")}
       {head(t, b.clean - 0.1, b.see - 0.2, "训练题：我们自己掺的噪声，自己知道")}
       {head(t, b.see - 0.1, b.far - 0.2, "网络看带噪的点和噪声大小，猜噪声")}
-      {head(t, b.far - 0.1, b.hard - 0.2, "两根箭头差多远 = 损失")}
-      {head(t, b.hard - 0.1, b.q - 0.2, "噪声越大，越难猜准")}
-      {head(t, b.q - 0.1, b.start - 0.3, "知道噪声，就能算回干净点")}
+      {head(t, b.far - 0.1, b.hard - 0.2, `噪声预测的均方误差 = ${loss.toFixed(6)}`)}
+      {head(t, b.hard - 0.1, b.q - 0.2, "噪声越大，越难还原原来的干净点")}
+      {head(t, b.q - 0.1, b.start - 0.3, "干净点系数不为零，才能反推干净点")}
       <Svg>
         <g opacity={o}>
           <path d={ARC.reduce((d, v, i) => d + (i % 2 ? `${v.toFixed(2)}h0` : `M${v.toFixed(2)} `), "")} stroke={MUTED} strokeWidth={0.7} strokeLinecap="round" />
@@ -141,10 +140,10 @@ function Two({ t, b }: StageProps) {
         带噪的点
       </T>
       <T x={8} y={46} size={2.6} anchor="start" color={trace.error} o={during(t, b.know - 0.2, b.calc)}>
-        红：掺进去的噪声
+        红：真实噪声乘系数
       </T>
       <T x={8} y={50.5} size={2.6} anchor="start" color={trace.weights} o={during(t, b.gs, b.calc)}>
-        紫：网络猜的噪声
+        紫：预测噪声乘同一系数
       </T>
       <T x={8} y={50.5} size={2.6} anchor="start" color={trace.good} o={enter(t, b.calc + 0.4, 0.3) * o}>
         绿：按猜的噪声算回来的点
@@ -167,9 +166,9 @@ function Three({ t, b }: StageProps) {
           <Dots points={DATA} cx={CX} cy={CY} scale={S} r={0.3} color={MUTED} opacity={0.5 * during(t, b.nc - 0.2, b.dm - 0.3)} />
         </g>
       </Svg>
-      {head(t, b.start - 0.2, b.ask - 0.2, "起点：纯噪声")}
+      {head(t, b.start - 0.2, b.ask - 0.2, `随机噪声起步，初始噪声水平 ${START_U}`)}
       {head(t, b.ask - 0.1, b.ok - 0.3, "猜噪声 → 去掉一部分 → 再猜")}
-      {head(t, b.ok - 0.2, b.nc - 0.3, "20 步走完")}
+      {head(t, b.ok - 0.2, b.nc - 0.3, `${n} 步走完`)}
       {head(t, b.nc - 0.2, b.dm - 0.3, "灰点是数据：蓝点不是照抄它们")}
       <Term x={50} y={6} size={3.8} word="扩散模型" gloss="训练时加噪，生成时去噪" o={during(t, b.dm - 0.1, b.pic - 0.3)} />
       <T x={8} y={30} size={3} anchor="start" o={o} className="tabular">
@@ -187,7 +186,7 @@ function Four({ t, b }: StageProps) {
     <>
       {head(t, b.pic - 0.1, b.hand - 0.2, "一张图也是一长串数")}
       {head(t, b.hand - 0.1, b.snow - 0.2, "14 × 14 = 196 个像素")}
-      {head(t, b.snow - 0.1, b.drag - 0.4, "同样一步步去噪")}
+      {head(t, b.snow - 0.1, b.drag - 0.4, "这次网络直接猜干净图")}
       <Svg>
         <g opacity={o} stroke="none">
           {[0, 1, 2, 3].map((i) => (
@@ -216,7 +215,7 @@ function Five({ t, b }: StageProps) {
         步子怎么分：三种办法
       </T>
       <T x={17} y={36} size={3} weight={600} anchor="start" color={trace.data} o={enter(t, b.dist - 0.2, 0.4)}>
-        盯住：离形状的距离，越小越贴
+        形状距离看两件事：贴近、铺全
       </T>
       <T x={12} y={47} size={3.4} weight={600} anchor="start" o={enter(t, b.small, 0.4)}>
         2　{DIGITS_TITLE}

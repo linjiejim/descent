@@ -56,13 +56,18 @@ export function levels(steps: number, spacing: Spacing): number[] {
 
 const clamp = (v: number, lim: number) => (v > lim ? lim : v < -lim ? -lim : v)
 
+export function mixCoefficients(u: number) {
+  const a = (u * Math.PI) / 2
+  return { c: Math.cos(a), s: Math.sin(a) }
+}
+
 /** One deterministic (DDIM) step from level u to level next, given the predicted noise. */
 export function ddimStep(x: Float32Array, eps: Float32Array, u: number, next: number, lim = 2.5): Float32Array {
-  const a = (u * Math.PI) / 2
-  const b = (next * Math.PI) / 2
+  const { c, s } = mixCoefficients(u)
+  const mix = mixCoefficients(next)
   return x.map((v, i) => {
-    const x0 = clamp((v - Math.sin(a) * eps[i]) / Math.cos(a), lim)
-    return Math.cos(b) * x0 + Math.sin(b) * eps[i]
+    const x0 = clamp((v - s * eps[i]) / c, lim)
+    return mix.c * x0 + mix.s * eps[i]
   })
 }
 
@@ -88,11 +93,13 @@ export function flowFrames(which: "vel" | "reflow", shape: Shape, steps: number,
 }
 
 const skeleton = new Map<Shape, [number, number][]>()
-const bones = (shape: Shape) => {
+export const bones = (shape: Shape) => {
   let s = skeleton.get(shape)
   if (!s) skeleton.set(shape, (s = Array.from({ length: 80 }, (_, i) => onShape(shape, i / 80))))
   return s
 }
+
+export const DISTANCE_HINT = "形状距离越小越好。蓝点找最近的虚线点，虚线点也找最近的蓝点。两边各算平均距离，再取平均，既看贴得近不近，也看铺得全不全。"
 
 /**
  * How far a set of points is from a shape, in the plot's units: the average of "each point to the nearest spot of

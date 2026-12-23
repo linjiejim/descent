@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Button, Lab, LabControls, LabNote, LabStage, Source, trace } from "@/lab"
 import { CloudPlot } from "./diffusion-draw"
-import { COLS, FRESH, ROUNDS, ROWS, SEEN, caught, fromMarks, roundData, roundNumbers, surprise, type GuessShape } from "./generative-core"
+import { CELLS, COLS, FRESH, LEAK, ROUNDS, ROWS, SEEN, caught, fromMarks, roundData, roundNumbers, surprise, type GuessShape } from "./generative-core"
 
 export const LAB_TITLE = "你来猜下一批点落在哪"
 
@@ -72,7 +72,7 @@ export function GenerativeGuessLab() {
     : []
 
   return (
-    <Lab title={LAB_TITLE} hint={`看着 ${SEEN} 个点，把你觉得新的点还会出现的格子涂上，再交卷。`} actions={<Source kind="live" detail="点和新点由固定种子的公式在你的浏览器里生成；「真分布」是同一个公式抽 10 万个点数出来的。" />}>
+    <Lab title={LAB_TITLE} hint={`看 ${SEEN} 个蓝点，猜新点会落在哪。涂过的格子平分 ${(1 - LEAK) * 100}%，全部 ${CELLS} 格再平分 ${LEAK * 100}%。`} actions={<Source kind="live" detail="点和新点由固定种子的公式在你的浏览器里生成；「真分布」是同一个公式抽 10 万个点数出来的。" />}>
       <LabStage>
         <Board shape={shape} marks={marks} shown={shown} onToggle={toggle} />
         {shown && (
@@ -119,12 +119,12 @@ export function GenerativeGuessLab() {
       </LabControls>
       <LabNote>
         {!shown
-          ? "蓝点是给你看的 40 个。交卷后会出现 200 个新点，用它们打分：你给一格的份额越大，新点落进去时越不意外。"
+          ? "蓝点多少不改变分配。交卷后会出现 200 个新点，用它们打分：你给一格的份额越大，新点落进去时越不意外。"
           : mine === null
             ? `绿点是 200 个新点。只涂给过的点占的 ${n!.memoCells} 格，接住 ${n!.memoCaught} 个，平均意外 ${n!.memo.toFixed(2)} 比特；真分布是 ${n!.truth.toFixed(2)}。`
             : mine < n!.memo
-              ? `这一局你是 ${mine.toFixed(2)} 比特，比只记住 40 个点（${n!.memo.toFixed(2)}）低，离真分布（${n!.truth.toFixed(2)}）还差 ${(mine - n!.truth).toFixed(2)}。比特越低越好。`
-              : `这一局你是 ${mine.toFixed(2)} 比特，没低过只记住 40 个点的 ${n!.memo.toFixed(2)}。看看绿点落在哪些你没涂、或涂得太宽的地方。`}
+              ? `这一局你是 ${mine.toFixed(2)} 比特，比只涂旧点占过的格子（${n!.memo.toFixed(2)}）低，离真分布（${n!.truth.toFixed(2)}）还差 ${(mine - n!.truth).toFixed(2)}。比特越低越好。`
+              : `这一局你是 ${mine.toFixed(2)} 比特，没低过只涂旧点占过的格子的 ${n!.memo.toFixed(2)}。看看绿点落在哪些你没涂、或涂得太宽的地方。`}
       </LabNote>
     </Lab>
   )

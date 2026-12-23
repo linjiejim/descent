@@ -374,14 +374,14 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "潜变量", en: "Latent variable", text: "不直接出现在数据里、但模型用来生成数据的一组数。变分自编码器先抽潜变量，再解码成样本。", lesson: "diffusion/generative" },
   // ---- end diffusion/generative ----
   // ---- 5.1 扩散与生成模型（diffusion）· denoising ----
-  { term: "扩散模型", en: "Diffusion model", text: "训练时给数据逐步掺噪声，让网络学着猜噪声；生成时从纯噪声出发一步步去噪。", lesson: "diffusion/denoising" },
+  { term: "扩散模型", en: "Diffusion model", text: "训练时给数据逐步掺噪声，让网络学着去噪；生成时从纯噪声出发一步步去噪。", lesson: "diffusion/denoising" },
   { term: "前向过程", en: "Forward process", text: "扩散里给数据掺噪声、直到只剩噪声的那条固定的路，不用学。", lesson: "diffusion/denoising" },
-  { term: "去噪", en: "Denoising", text: "从带噪的样本里估计并去掉噪声。扩散模型生成时反复做这一步。", lesson: "diffusion/denoising" },
+  { term: "去噪", en: "Denoising", text: "根据带噪样本和噪声水平估计怎样变干净。可以猜噪声，也可以直接猜干净样本。", lesson: "diffusion/denoising" },
   // ---- end diffusion/denoising ----
   // ---- 5.1 扩散与生成模型（diffusion）· guidance ----
   { term: "条件生成", en: "Conditional generation", text: "生成时把要求（类别、文字）一起交给网络。", lesson: "diffusion/guidance" },
   { term: "无分类器引导", en: "Classifier-free guidance, CFG", text: "同一个网络看条件和不看条件各猜一次，把两者的差放大。", lesson: "diffusion/guidance" },
-  { term: "引导强度", en: "Guidance scale", text: "放大那个差的倍数。越大越像要求，花样通常越少。", lesson: "diffusion/guidance" },
+  { term: "引导强度", en: "Guidance scale", text: "放大那个差的倍数。适当加大通常更符合要求，花样可能变少。过强反而可能跑样。", lesson: "diffusion/guidance" },
   // ---- end diffusion/guidance ----
   // ---- 5.1 扩散与生成模型（diffusion）· latent-diffusion ----
   { term: "自编码器", en: "Autoencoder", text: "编码器把输入压成一小串数，解码器再还原，训练目标是还原得像。", lesson: "diffusion/latent-diffusion" },

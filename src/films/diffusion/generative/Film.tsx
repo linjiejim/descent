@@ -1,6 +1,7 @@
 import { trace } from "@/lab/colors"
 import { Dots } from "@/widgets/diffusion/diffusion-draw"
 import { LAB_TITLE } from "@/widgets/diffusion/GenerativeGuessLab"
+import { COLS, ROWS, SEEN as EXAMPLES, FRESH, cellOf, draw } from "@/widgets/diffusion/generative-core"
 import { rng } from "@/engine"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, type LessonFilmDef, type StageProps } from "../../kit"
@@ -30,7 +31,7 @@ const wave = (n: number): [number, number][] =>
     const x = r.uniform(-1.8, 1.8)
     return [x, 0.75 * Math.sin(x * 2) + 0.12 * r.normal(0, 1)]
   })
-const SEEN = wave(40)
+const SEEN = wave(EXAMPLES)
 const NEW = wave(30)
 
 const CX = 50
@@ -39,16 +40,10 @@ const S = 14
 const sx = (x: number) => CX + x * S
 const sy = (y: number) => CY - y * S
 
-const COLS = 12
-const ROWS = 9
 const CW = (4 * S) / COLS
 const CH = (3 * S) / ROWS
-const cellOf = ([x, y]: [number, number]) => [Math.min(11, Math.max(0, Math.floor((x + 2) * 3))), Math.min(8, Math.max(0, Math.floor((1.5 - y) * 3)))]
 const count = Array<number>(COLS * ROWS).fill(0)
-for (const p of SEEN) {
-  const [c, row] = cellOf(p)
-  count[row * COLS + c]++
-}
+for (const p of SEEN) count[cellOf(p)]++
 /** How far each cell is from the curve the dots follow: the sensible spread. */
 const fair = count.map((_, i) => {
   const x = -2 + ((i % COLS) + 0.5) / 3
@@ -94,7 +89,7 @@ function Cloud({ t, b }: StageProps) {
         <circle cx={sx(0.55)} cy={sy(0.75 * Math.sin(1.1) + 0.1)} r={0.8} fill={trace.good} stroke="none" />
         <circle cx={sx(0.55)} cy={sy(0.75 * Math.sin(1.1) + 0.1)} r={1.8} stroke={trace.good} />
       </g>
-      {/* a sample where nothing should be */}
+      {/* a sample in a low-density region */}
       <g opacity={during(t, b.fake - 0.1, b.ex2 - 0.2)}>
         <circle cx={sx(1.6)} cy={sy(1.2)} r={0.8} fill={trace.error} stroke="none" />
         <circle cx={sx(1.6)} cy={sy(1.2)} r={1.8} stroke={trace.error} />
@@ -113,9 +108,9 @@ function Words({ t, b }: StageProps) {
       {head(t, b.dot - 0.2, b.d - 0.3, "一个例子 = 一个点")}
       <Term x={50} y={6} size={3.8} word="分布" gloss="哪里出现得多，哪里出现得少" o={during(t, b.d - 0.2, b.learn - 0.3)} />
       {head(t, b.learn - 0.2, b.rem - 0.3, "① 学出分布　② 从里面采样")}
-      {head(t, b.rem - 0.2, b.sh - 0.3, "只记下见过的点？")}
-      {head(t, b.sh - 0.2, b.all - 0.3, "没见过的位置也要分到一点可能")}
-      {head(t, b.all - 0.2, b.ex2 - 0.4, "到处都给：空白处冒出假样本")}
+      {head(t, b.rem - 0.2, b.sh - 0.3, "只记下旧点占过的格子？")}
+      {head(t, b.sh - 0.2, b.all - 0.3, "没涂的格子也能分到保底份额")}
+      {head(t, b.all - 0.2, b.ex2 - 0.4, "整板平分，稀少的位置分得太多")}
       {head(t, b.ex2 - 0.3, b.four - 0.1, "给哪里、给多少：从例子里学")}
       <T x={sx(0.55) + 4} y={sy(0.75 * Math.sin(1.1) + 0.1) - 3} size={2.6} anchor="start" color={trace.good} o={during(t, b.alike, b.dot - 0.3)}>
         像它们，但不是照抄
@@ -200,26 +195,27 @@ function Routes({ t, b }: StageProps) {
   )
 }
 
-/** The cells the demonstration paints: the ones along the curve. */
-const PAINT = fair.map((v, i) => (v > 0.45 ? i : -1)).filter((i) => i >= 0)
+// Independent seeds keep the scored rounds hidden.
+export const DEMO = { seen: draw("moons", EXAMPLES, 51), fresh: draw("moons", FRESH, 151) }
+const PAINT = [...new Set(DEMO.seen.map(cellOf))]
 
 function Play({ t, b }: StageProps) {
   if (t < b.role - 0.5) return null
   const o = enter(t, b.role - 0.3, 0.45)
   const painted = Math.floor(lerp(0, PAINT.length, enter(t, b.grid - 0.3, 1.4)))
-  const fresh = Math.floor(lerp(0, NEW.length, enter(t, b.two100 - 0.2, 1)))
+  const fresh = Math.floor(lerp(0, DEMO.fresh.length, enter(t, b.two100 - 0.2, 1)))
   return (
     <>
       <T x={50} y={6.5} size={3.6} weight={600} o={o}>
-        {LAB_TITLE}
+        {LAB_TITLE}（示范）
       </T>
       <Svg>
         <g opacity={o}>
           {Array.from({ length: COLS * ROWS }, (_, i) => (
             <rect key={i} x={sx(-2) + (i % COLS) * CW} y={sy(1.5) + Math.floor(i / COLS) * CH} width={CW - 0.25} height={CH - 0.25} stroke="var(--border)" strokeWidth={0.15} fill={PAINT.slice(0, painted).includes(i) ? trace.weights : "none"} fillOpacity={0.35} />
           ))}
-          <Dots points={SEEN.flat()} cx={CX} cy={CY} scale={S} r={0.55} opacity={enter(t, b.forty - 0.3, 0.4)} />
-          {fresh > 0 && <Dots points={NEW.slice(0, fresh).flat()} cx={CX} cy={CY} scale={S} r={0.5} color={trace.good} />}
+          <Dots points={DEMO.seen.flat()} cx={CX} cy={CY} scale={S} r={0.55} opacity={enter(t, b.forty - 0.3, 0.4)} />
+          {fresh > 0 && <Dots points={DEMO.fresh.slice(0, fresh).flat()} cx={CX} cy={CY} scale={S} r={0.5} color={trace.good} />}
         </g>
       </Svg>
       <T x={50} y={53.5} size={3} weight={600} o={enter(t, b.sur - 0.2, 0.4)}>

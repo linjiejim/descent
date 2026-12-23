@@ -1,5 +1,4 @@
-/** 文生图系统: every station's real numbers for the tiny system (digit → condition → latent noise → denoise → decode). */
-import { forward, gaussians } from "./diffusion-net"
+/** 文生图系统: every station's real numbers for the tiny system ((digit → condition) + latent noise → denoise → decode). */
 import weights from "./mnist-weights.json"
 import { LATENT, PIXELS, decodeLatent, encode, latentFrames, mnistNet, realDigit } from "./mnist-core"
 
@@ -16,22 +15,25 @@ export function conditionVector(digit: number): number[] {
 
 export function pipeline(digit: number, seed: number) {
   const frames = latentFrames(digit, GUIDANCE, STEPS, 1, seed)
-  return { condition: conditionVector(digit), noise: gaussians(LATENT, seed), frames, image: decodeLatent(frames[STEPS]) }
+  return { condition: conditionVector(digit), noise: frames[0], frames, image: decodeLatent(frames[STEPS]) }
 }
 
 /** A real digit through the autoencoder and back. `nudge` adds to one of the latent numbers before decoding. */
 export function roundTrip(digit: number, slot: number, nudge: number) {
   const image = realDigit(digit)
   const raw = encode(image)
-  return { image, latent: standardise(raw), back: decodeNudged(raw, slot, nudge) }
+  const latent = standardise(raw)
+  const shownLatent = latent.slice()
+  shownLatent[slot] += nudge
+  return { image, latent, shownLatent, back: decodeLatent(shownLatent) }
 }
 
 const standardise = (raw: Float32Array) => raw.map((v, i) => (v - weights.zmean[i]) / weights.zstd[i])
-function decodeNudged(raw: Float32Array, slot: number, nudge: number): Float32Array {
-  const z = Float32Array.from(raw)
-  z[slot] += nudge * weights.zstd[slot]
-  return forward(mnistNet("dec"), z, 1)
-}
+export const MAX_NUDGE = 4
+export const extent = (values: ArrayLike<number>) => Math.max(Number.EPSILON, ...Array.from(values, Math.abs))
+const digits = Array.from({ length: 10 }, (_, i) => i)
+export const conditionScale = Math.max(...digits.map((d) => extent(conditionVector(d))))
+export const latentScale = Math.ceil(MAX_NUDGE + Math.max(...digits.map((d) => extent(standardise(encode(realDigit(d)))))))
 
 export { LATENT, PIXELS }
 

@@ -2,8 +2,8 @@ import * as React from "react"
 import { Button, ControlField, Lab, LabControls, LabNote, LabStage, Segmented, SliderField, Source, trace } from "@/lab"
 import { CloudPlot, Dots } from "./diffusion-draw"
 import { Skeleton } from "./DenoiseTimeLab"
-import { PATH_NAMES, tracePath, walk, type Path } from "./flow-core"
-import { SHAPES, type Shape } from "./points-core"
+import { PATH_NAMES, TRACED, tracePath, walk, type Path } from "./flow-core"
+import { DISTANCE_HINT, SHAPES, type Shape } from "./points-core"
 
 export const LAB_TITLE = "步数往下减，看谁先坏"
 
@@ -15,7 +15,7 @@ function Panel({ path, shape, steps, lines }: { path: Path; shape: Shape; steps:
     <figure className="m-0 flex flex-col gap-1">
       <figcaption className="text-small font-medium">
         {PATH_NAMES[path]}
-        <span className="tabular ml-2 text-muted-foreground">距离 {distance.toFixed(3)}</span>
+        <span className="tabular ml-2 text-muted-foreground">形状距离 {distance.toFixed(3)}</span>
       </figcaption>
       <CloudPlot label={`${PATH_NAMES[path]}走 ${steps} 步的结果`}>
         <Skeleton shape={shape} />
@@ -34,7 +34,7 @@ export function FlowRaceLab() {
   const steps = STEPS[index]
   const paths: Path[] = reflow ? ["diffusion", "straight", "reflow"] : ["diffusion", "straight"]
   return (
-    <Lab title={LAB_TITLE} hint="同一团起点噪声，几种走法并排。细线是其中 24 个点走过的路。" actions={<Source kind="live" detail="三个二维小网络（去噪、直线速度场、拉直过一次的速度场），scripts/data/diffusion/train.py，种子 7；采样在浏览器里现场算。" />}>
+    <Lab title={LAB_TITLE} hint={`起点噪声相同，细线是其中 ${TRACED} 个点走过的路。${DISTANCE_HINT}`} actions={<Source kind="live" detail="三个二维小网络（去噪、直线速度场、拉直过一次的速度场），scripts/data/diffusion/train.py，种子 7；采样在浏览器里现场算。" />}>
       <LabStage>
         <div className={reflow ? "grid gap-3 @md:grid-cols-3" : "grid gap-3 @md:grid-cols-2"}>
           {paths.map((p) => (
@@ -62,8 +62,8 @@ export function FlowRaceLab() {
         {steps >= 20
           ? "步数多时，几种走法的终点都贴着虚线。看细线：路弯不弯不一样。"
           : steps >= 4
-            ? `${steps} 步：比一比两边的距离，谁还守得住。`
-            : `${steps} 步：每一步跨得很大。弯路上照着出发时的方向直走，就会走偏。`}
+            ? `${steps} 步：比一比各组的形状距离，谁还守得住。`
+            : `${steps} 步：每一步跨得很大。弯路上照着出发时的速度直走，可能走偏。`}
       </LabNote>
     </Lab>
   )

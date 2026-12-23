@@ -15,6 +15,12 @@ describe("条件与引导 film", () => {
     expect(c).toBeGreaterThanOrEqual(0.75)
   })
 
+  it("uses different images from the first blind round at every shown strength", () => {
+    for (const w of [0, 1, 3]) {
+      expect(batchFor(DIGIT, w, ROUND).subarray(0, 4 * 196)).not.toEqual(batchFor(DIGIT, w, 0).subarray(0, 4 * 196))
+    }
+  })
+
   it("names the experiments as the page does and keeps the prediction off the soundtrack", () => {
     expect(LAB1).toContain("盲猜")
     expect(LAB2).toContain("拧大")

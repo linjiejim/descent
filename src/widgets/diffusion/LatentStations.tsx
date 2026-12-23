@@ -1,21 +1,21 @@
 import * as React from "react"
 import { Button, ControlField, Lab, LabControls, Segmented, Source, StepThrough, trace } from "@/lab"
 import { DigitGrid } from "./diffusion-draw"
-import { LATENT, STEPS, GUIDANCE, pipeline } from "./latent-core"
+import { LATENT, STEPS, GUIDANCE, conditionScale, extent, pipeline } from "./latent-core"
 import { decodeLatent } from "./mnist-core"
 
 export const LAB_TITLE = "一站一站走一遍文生图"
 
 /** A vector as bars around zero. */
-export function Bars({ values, color, label, scale = 2.5 }: { values: ArrayLike<number>; color: string; label: string; scale?: number }) {
+export function Bars({ values, color, label, scale = extent(values) }: { values: ArrayLike<number>; color: string; label: string; scale?: number }) {
   const n = values.length
   const w = 300 / n
   return (
     <svg viewBox="0 0 300 80" role="img" aria-label={label} className="w-full max-w-md">
       <path d="M0 40H300" stroke="var(--border)" />
       {Array.from(values, (v, i) => {
-        const h = (Math.min(scale, Math.abs(v)) / scale) * 38
-        return <rect key={i} x={i * w + 0.1 * w} y={v >= 0 ? 40 - h : 40} width={w * 0.8} height={Math.max(0.4, h)} fill={color} />
+        const h = (Math.abs(v) / scale) * 38
+        return <rect key={i} x={i * w + 0.1 * w} y={v >= 0 ? 40 - h : 40} width={w * 0.8} height={h} fill={color} />
       })}
     </svg>
   )
@@ -31,6 +31,7 @@ export function LatentStations() {
   const [step, setStep] = React.useState(0)
   const [at, setAt] = React.useState(STEPS)
   const run = React.useMemo(() => pipeline(digit, seed), [digit, seed])
+  const frameScale = React.useMemo(() => Math.max(...run.frames.map(extent)), [run])
   const mid = React.useMemo(() => decodeLatent(run.frames[at]), [run, at])
 
   const picture = (s: number) => (
@@ -43,11 +44,11 @@ export function LatentStations() {
         ))}
       </ol>
       {s === 0 && <p className="m-0 py-4 text-center text-heading font-semibold">「画一个 {digit}」</p>}
-      {s === 1 && <Bars values={run.condition} color={trace.weights} label={`条件向量，${run.condition.length} 个数`} scale={0.6} />}
-      {s === 2 && <Bars values={run.noise} color={trace.data} label={`${LATENT} 个随机数`} />}
+      {s === 1 && <Bars values={run.condition} color={trace.weights} label={`条件向量，${run.condition.length} 个数`} scale={conditionScale} />}
+      {s === 2 && <Bars scale={frameScale} values={run.noise} color={trace.data} label={`${LATENT} 个随机数`} />}
       {s === 3 && (
         <>
-          <Bars values={run.frames[at]} color={trace.data} label={`去噪第 ${at} 步的 ${LATENT} 个数`} />
+          <Bars scale={frameScale} values={run.frames[at]} color={trace.data} label={`去噪第 ${at} 步的 ${LATENT} 个数`} />
           <DigitGrid images={mid} columns={1} label={`第 ${at} 步的数直接解码出的图`} />
           <label className="flex w-full max-w-xs items-center gap-2 text-small">
             <span className="tabular whitespace-nowrap">
@@ -91,9 +92,9 @@ export function LatentStations() {
         label="文生图的五站"
         steps={[
           { title: "提示", note: "人给的要求。这里只是一个数字。" },
-          { title: "条件向量", note: "文字编码这一站：把要求换成一串数。这个小系统里只是查表。" },
-          { title: "潜空间里的噪声", note: "起点不是雪花图，是 16 个随机数。" },
-          { title: "去噪", note: "网络看着这 16 个数和条件，一步步去噪。拖小滑块看中途。" },
+          { title: "条件向量", note: "这个小系统用数字查表，取出去噪网络第一层对应的一列权重。" },
+          { title: "潜空间里的噪声", note: "单独抽 16 个随机数作起点。只换数字，起点不变。" },
+          { title: "去噪", note: "网络参考噪声水平和数字条件，每步更新 16 个潜变量。拖小滑块看中途。" },
           { title: "解码", note: "解码器把 16 个数变回一张图。" },
         ]}
         quantities={{}}

@@ -25,7 +25,8 @@ import timing from "./timing.json"
 const CHAPTERS = chaptersOf(script, timing)
 const MUTED = "var(--muted-foreground)"
 export const DIGIT = 4
-export const ROUND = 0
+// Blind rounds start at 0. Reserve seed 39 for the film.
+export const ROUND = -1
 const FOURS = [0, 1, 3].map((w) => batchFor(DIGIT, w, ROUND).subarray(0, 4 * 196))
 
 const during = (t: number, a: number, z: number, fin = 0.4, fout = 0.35) => Math.min(enter(t, a, fin), 1 - enter(t, z, fout))
@@ -103,7 +104,7 @@ function Two({ t, b }: StageProps) {
       {head(t, b.skip - 0.1, b.same - 0.2, "训练时偶尔不给条件")}
       {head(t, b.same - 0.1, b.gapw - 0.2, "同一个网络，两种猜测")}
       {head(t, b.gapw - 0.1, b.eq - 0.2, "差：条件往哪边拉")}
-      {head(t, b.eq - 0.1, b.from - 0.2, "一样的部分抵消，剩下的是要求带来的")}
+      {head(t, b.eq - 0.1, b.from - 0.2, "相减后，留下这一步条件改变的部分")}
       {head(t, b.from - 0.1, b.cfg - 0.2, "从灰箭头出发，沿着差多走几倍")}
       <Term x={50} y={6} size={3.8} word="无分类器引导" gloss="不另外训练分类器" o={during(t, b.cfg - 0.1, b.sc - 0.3)} />
       <Svg>
@@ -144,7 +145,7 @@ function Three({ t, b }: StageProps) {
       {head(t, b.z - 0.1, b.o1 - 0.2, "强度 0：没听要求")}
       {head(t, b.o1 - 0.1, b.gt - 0.2, "强度 1：按条件走")}
       {head(t, b.gt - 0.1, b.sd - 0.2, "强度大于 1：推得更远")}
-      {head(t, b.sd - 0.1, b.toll - 0.2, "起点噪声相同，只改强度")}
+      {head(t, b.sd - 0.1, b.toll - 0.2, "示范共用起点，盲猜另换一批图")}
       {head(t, b.toll - 0.1, b.per - 0.2, "代价是什么？下面自己量")}
       {head(t, b.per - 0.1, b.not - 0.3, "每一步：网络算 2 次")}
       {head(t, b.not - 0.2, b.first - 0.3, "引导强度不是越大越好")}
@@ -195,10 +196,10 @@ function Four({ t, b }: StageProps) {
         2　{LAB2}
       </T>
       <T x={15} y={46} size={3} weight={600} anchor="start" color={trace.data} o={enter(t, b.onn - 0.2, 0.4)}>
-        落在形状上多少
+        贴近形状的点占比
       </T>
       <T x={48} y={46} size={3} weight={600} anchor="start" color={trace.data} o={enter(t, b.cov - 0.2, 0.4)}>
-        形状盖住多少
+        形状覆盖率
       </T>
     </>
   )

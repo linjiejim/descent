@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { fireEvent, render, screen, cleanup } from "@testing-library/react"
 import { TooltipProvider } from "jim-learn/kit/ui"
 import { GenerativeGuessLab } from "./GenerativeGuessLab"
-import { CELLS, ROUNDS, fromMarks, roundData, roundNumbers, surprise, caught, memorised } from "./generative-core"
+import { CELLS, cellOf, ROUNDS, fromMarks, roundData, roundNumbers, surprise, caught, memorised } from "./generative-core"
 import { TEXT_NUMBERS } from "./GenerativeNum"
 
 describe("生成是什么", () => {
@@ -16,6 +16,20 @@ describe("生成是什么", () => {
       expect(n.truth).toBeLessThan(n.memo)
       expect(n.memo).toBeLessThan(n.blank)
       expect(caught(memorised(value), roundData(value).fresh)).toBe(n.memoCaught)
+    }
+  })
+
+  it("even the best marks for each fixed batch score above the reference", () => {
+    for (const { value } of ROUNDS) {
+      const { fresh } = roundData(value)
+      const counts = Array<number>(CELLS).fill(0)
+      for (const p of fresh) counts[cellOf(p)]++
+      // For a fixed number of marks, maximise hits by taking the busiest cells first.
+      const order = counts.map((_, i) => i).sort((a, b) => counts[b] - counts[a])
+      const marks = new Set<number>()
+      const best = Math.min(...order.map((i) => surprise(fromMarks(marks.add(i)), fresh)))
+      expect(best).toBeGreaterThan(roundNumbers(value).truth)
+      expect(best).toBeCloseTo({ moons: 5.230, ring: 5.076, blobs: 4.508 }[value], 3)
     }
   })
 

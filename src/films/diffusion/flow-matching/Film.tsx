@@ -2,7 +2,7 @@ import { trace } from "@/lab/colors"
 import { Dots } from "@/widgets/diffusion/diffusion-draw"
 import { LAB_TITLE } from "@/widgets/diffusion/FlowRaceLab"
 import { TRACED, tracePath, walk } from "@/widgets/diffusion/flow-core"
-import { realPoints, startNoise } from "@/widgets/diffusion/points-core"
+import { realPoints } from "@/widgets/diffusion/points-core"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, type LessonFilmDef, type StageProps } from "../../kit"
 import audio from "./audio.mp3"
@@ -10,7 +10,7 @@ import script from "./film.json"
 import timing from "./timing.json"
 
 /*
- * 流匹配与少步采样, five chapters. Noise on the left, a ring on the right, and the lines between them.
+ * 流匹配与少步采样, five chapters. Noise and ring data share one coordinate system.
  *
  * 1 慢在步数        a real 30-step diffusion run of the moons, one tick per network call.
  * 2 直线路径        noise cloud → ring data; straight lines join random pairs; one point on a line with its arrow → 流匹配.
@@ -25,8 +25,9 @@ const MUTED = "var(--muted-foreground)"
 export const DIFF = walk("diffusion", "moons", 30)
 export const STRAIGHT = walk("straight", "moons", 30)
 export const REFLOW = walk("reflow", "moons", 30)
-const NOISE = startNoise(200, 1)
-const DATA = realPoints("ring", 200, 3)
+export const RING = walk("straight", "ring", 30)
+const NOISE = RING.frames[0]
+const DATA = realPoints("ring", NOISE.length / 2, 3)
 
 const during = (t: number, a: number, z: number, fin = 0.4, fout = 0.35) => Math.min(enter(t, a, fin), 1 - enter(t, z, fout))
 const head = (t: number, from: number, to: number, text: string) => (
@@ -41,8 +42,8 @@ function One({ t, b }: StageProps) {
   const f = Math.floor(lerp(0, 30, Math.min(1, Math.max(0, (t - b.many + 0.6) / (b.time - b.many)))))
   return (
     <>
-      {head(t, b.good - 0.6, b.call - 0.2, "扩散：好图要走很多步")}
-      {head(t, b.call - 0.1, b.less - 0.2, "每一步 = 调用一次网络")}
+      {head(t, b.good - 0.6, b.call - 0.2, "扩散出图常要走很多步")}
+      {head(t, b.call - 0.1, b.less - 0.2, "本课的走法每步调用一次网络")}
       {head(t, b.less - 0.1, b.bendy - 0.4, "能不能少走几步？")}
       {head(t, b.bendy - 0.3, b.line - 0.4, "扩散的路一般是弯的（细线）")}
       <Svg>
@@ -61,46 +62,49 @@ function One({ t, b }: StageProps) {
   )
 }
 
-const LX = 24
-const RX = 76
+const CX = 50
 const CY = 30
 const K = 9
-const left = (i: number) => [LX + NOISE[2 * i] * K * 0.8, CY - NOISE[2 * i + 1] * K * 0.8] as const
-const right = (i: number) => [RX + DATA[2 * i] * K, CY - DATA[2 * i + 1] * K] as const
+const project = (points: Float32Array, i: number) => [CX + points[2 * i] * K, CY - points[2 * i + 1] * K] as const
+const pair = (i: number) => `M${project(NOISE, i)}L${project(DATA, i)}`
+const selected = 5
+const start = project(NOISE, selected)
+const end = project(DATA, selected)
+const offset = selected * 2
+export const VELOCITY = [DATA[offset] - NOISE[offset], DATA[offset + 1] - NOISE[offset + 1]]
+const angle = Math.atan2(-VELOCITY[1], VELOCITY[0]) * 180 / Math.PI
+const arrowLength = Math.hypot(...VELOCITY) * K * 0.5
 
 function Two({ t, b }: StageProps) {
   if (t < b.line - 0.6 || t > b.train1 + 0.2) return null
   const o = enter(t, b.line - 0.3, 0.45) * (1 - enter(t, b.train1 - 0.4, 0.45))
   const lines = Math.floor(lerp(0, 24, enter(t, b.link - 0.1, 1.2)))
-  const i = 5
-  const a = left(i)
-  const z = right(i)
-  const mid = [lerp(a[0], z[0], 0.4), lerp(a[1], z[1], 0.4)] as const
+  const mid = [lerp(start[0], end[0], 0.4), lerp(start[1], end[1], 0.4)] as const
   const moving = easeInOut((t - b.walk + 0.2) / 2)
   return (
     <>
-      {head(t, b.line - 0.2, b.spot - 0.2, "噪声和数据之间拉一条直线")}
-      {head(t, b.spot - 0.1, b.ans - 0.2, "线上任取一处：该往哪走？")}
-      {head(t, b.ans - 0.1, b.vf - 0.2, "标准答案 = 数据 − 噪声")}
+      {head(t, b.line - 0.2, b.spot - 0.2, "随机配对：噪声和环上的数据")}
+      {head(t, b.spot - 0.1, b.ans - 0.2, "给定位置和时间，往哪走、走多快？")}
+      {head(t, b.ans - 0.1, b.vf - 0.2, "速度 = 数据 − 噪声（方向和快慢）")}
       <Term x={50} y={6} size={3.8} word="流匹配" gloss="让网络学一个速度场" o={during(t, b.vf - 0.1, b.go - 0.3)} />
-      {head(t, b.go - 0.2, b.train1 - 0.2, "照着学到的速度走")}
+      {head(t, b.go - 0.2, b.train1 - 0.2, "沿学到的速度场走向环")}
       <Svg>
         <g opacity={o}>
-          <path d={Array.from({ length: lines }, (_, k) => `M${left(k)}L${right(k)}`).join("")} stroke={MUTED} strokeWidth={0.15} opacity={0.6 * (1 - enter(t, b.go - 0.3, 0.4))} />
-          <path d={`M${a}L${z}`} stroke={trace.data} strokeWidth={0.45} opacity={enter(t, b.spot - 0.3, 0.3) * (1 - enter(t, b.vf, 0.4))} />
+          <path d={Array.from({ length: lines }, (_, k) => pair(k)).join("")} stroke={MUTED} strokeWidth={0.15} opacity={0.6 * (1 - enter(t, b.spot - 0.3, 0.4))} />
+          <path d={pair(selected)} stroke={trace.data} strokeWidth={0.45} opacity={enter(t, b.spot - 0.3, 0.3) * (1 - enter(t, b.vf, 0.4))} />
           <circle cx={mid[0]} cy={mid[1]} r={1} fill={trace.data} stroke="none" opacity={during(t, b.spot, b.vf)} />
-          <path d={`M${mid}l${(z[0] - a[0]) * 0.22} ${(z[1] - a[1]) * 0.22}`} stroke={trace.weights} strokeWidth={0.8} opacity={during(t, b.dir, b.vf)} />
+          <path transform={`translate(${mid}) rotate(${angle})`} d={`M0 0H${arrowLength}m-1.5 -1.2l1.5 1.2l-1.5 1.2`} stroke={trace.weights} strokeWidth={0.8} opacity={during(t, b.dir, b.vf)} />
           <g opacity={1 - enter(t, b.go - 0.3, 0.4)}>
-            <Dots points={NOISE} cx={LX} cy={CY} scale={K * 0.8} r={0.35} color={MUTED} opacity={enter(t, b.z - 0.2, 0.4)} />
-            <Dots points={DATA} cx={RX} cy={CY} scale={K} r={0.35} opacity={enter(t, b.x - 0.2, 0.4)} />
+            <Dots points={NOISE} cx={CX} cy={CY} scale={K} r={0.35} color={MUTED} opacity={enter(t, b.z - 0.2, 0.4)} />
+            <Dots points={DATA} cx={CX} cy={CY} scale={K} r={0.35} opacity={enter(t, b.x - 0.2, 0.4)} />
           </g>
-          {t > b.go - 0.3 && <Dots points={STRAIGHT.frames[Math.round(moving * 30)]} cx={50} cy={CY} scale={9.5} r={0.45} />}
+          {t > b.go - 0.3 && <Dots points={RING.frames[Math.round(moving * (RING.frames.length - 1))]} cx={CX} cy={CY} scale={K} r={0.45} />}
         </g>
       </Svg>
-      <T x={LX} y={52} size={2.6} color={MUTED} o={o * enter(t, b.z - 0.2, 0.3) * (1 - enter(t, b.go - 0.3, 0.3))}>
+      <T x={27} y={52} size={2.6} color={MUTED} o={o * enter(t, b.z - 0.2, 0.3) * (1 - enter(t, b.go - 0.3, 0.3))}>
         噪声
       </T>
-      <T x={RX} y={52} size={2.6} o={o * enter(t, b.x - 0.2, 0.3) * (1 - enter(t, b.go - 0.3, 0.3))}>
+      <T x={73} y={52} size={2.6} o={o * enter(t, b.x - 0.2, 0.3) * (1 - enter(t, b.go - 0.3, 0.3))}>
         数据
       </T>
     </>
@@ -115,9 +119,9 @@ function Three({ t, b }: StageProps) {
   return (
     <>
       {head(t, b.train1 - 0.2, b.many2 - 0.2, "训练时连的是直线，走起来常常弯")}
-      {head(t, b.many2 - 0.1, b.mean - 0.2, "两条线交叉处，网络只能给一个方向")}
-      {head(t, b.mean - 0.1, b.turn - 0.3, "它给的是平均方向")}
-      {head(t, b.turn - 0.2, b.ways - 0.3, "学到的路（真实计算）：弯的")}
+      {head(t, b.many2 - 0.1, b.mean - 0.2, "同一形状、同一时刻、同一位置")}
+      {head(t, b.mean - 0.1, b.turn - 0.3, "平方误差下，最优速度是向量平均")}
+      {head(t, b.turn - 0.2, b.ways - 0.3, "换成月牙，看实际走出的弯路")}
       <Svg>
         <g opacity={o * (1 - real)}>
           <path d="M26 18L74 42M26 42L74 18" stroke={MUTED} strokeWidth={0.3} opacity={enter(t, b.many2 - 0.2, 0.4)} />
@@ -149,11 +153,11 @@ function Four({ t, b }: StageProps) {
     <>
       {head(t, b.ways - 0.2, b.re - 0.2, "少走几步：常见几类办法")}
       {head(t, b.re - 0.1, b.matched - 0.2, "拉直：用自己走出的起点和终点重训")}
-      {head(t, b.matched - 0.1, b.kd - 0.3, "重训后走出的路（真实计算）：直多了")}
+      {head(t, b.matched - 0.1, b.kd - 0.3, "这次重训也多练了起点速度")}
       <Term x={50} y={6} size={3.8} word="蒸馏" gloss="学生一步顶老师好几步" o={during(t, b.kd - 0.2, b.cm - 0.3)} />
       <Term x={50} y={6} size={3.8} word="一致性模型" gloss="从路上任一处直接给出终点" o={during(t, b.cm - 0.2, b.sv - 0.4)} />
       {head(t, b.sv - 0.3, b.save - 0.3, "不重训：换更省步的求解器")}
-      {head(t, b.save - 0.2, b.drop - 0.5, "步数少了省时间，画质要单独看")}
+      {head(t, b.save - 0.2, b.drop - 0.5, "少走几步通常省时，画质要单独看")}
       <Svg>
         <g opacity={routes}>
           <path d={tracePath(STRAIGHT.frames, 50, 32, 10)} stroke={trace.weights} strokeWidth={0.3} opacity={1 - straighter} />
