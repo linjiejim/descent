@@ -1,0 +1,304 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.5,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "一个字一个字地写",
+   "why": "每写一个字都要读前面"
+  },
+  {
+   "at": "why",
+   "title": "前面的数会变吗",
+   "why": "因果注意力让旧结果固定不变"
+  },
+  {
+   "at": "kv",
+   "title": "KV 缓存",
+   "why": "只算新的一行，结果一样"
+  },
+  {
+   "at": "price",
+   "title": "代价是内存",
+   "why": "缓存跟着上下文变大"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "走一步，比乘加，比结果"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "模型写字，是一个一个写出来的。",
+   "beats": {
+    "write": "写字",
+    "one1": "一个一个"
+   }
+  },
+  {
+   "id": "again",
+   "text": "写下一个字前，要先把前面的内容读进去。",
+   "beats": {
+    "before": "写下一个",
+    "read1": "读进去"
+   }
+  },
+  {
+   "id": "demo",
+   "text": "用这个小模型写「床前看月光」，一步加一个字。",
+   "beats": {
+    "line": "床前看月光",
+    "stepw": "一步加"
+   }
+  },
+  {
+   "id": "steps1",
+   "text": "第一步只读换行，第二步多读一个「床」。",
+   "beats": {
+    "first1": "第一步",
+    "second1": "第二步"
+   }
+  },
+  {
+   "id": "all",
+   "text": "最笨的做法，是每一步都从头再算一遍。",
+   "beats": {
+    "naive": "最笨",
+    "over": "从头"
+   }
+  },
+  {
+   "id": "grow",
+   "text": "前面的位置越来越多，重算的也越来越多。",
+   "beats": {
+    "more": "越来越多",
+    "redo": "重算"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "heavier",
+   "text": "句子越长，前面这一堆就越大。",
+   "beats": {
+    "sent": "句子越长",
+    "pile": "这一堆"
+   }
+  },
+  {
+   "id": "count",
+   "text": "走完六步，一共算了二十一次位置。",
+   "beats": {
+    "six": "六步",
+    "n21": "二十一次"
+   },
+   "caption": "走完 6 步，一共算了 21 次位置。",
+   "gapAfter": 0.9
+  },
+  {
+   "id": "why",
+   "text": "可是这些旧位置的结果，会变吗？",
+   "beats": {
+    "oldq": "旧位置",
+    "change": "会变吗"
+   }
+  },
+  {
+   "id": "mask",
+   "text": "每个位置只看得见自己和它前面的字。",
+   "beats": {
+    "sees": "只看得见",
+    "self": "自己"
+   }
+  },
+  {
+   "id": "same0",
+   "text": "所以后面添了新字，前面算出来的数一个也不变。",
+   "beats": {
+    "add1": "添了新字",
+    "fixed": "一个也不变"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "keep",
+   "text": "不变的东西，算一次就够了。",
+   "beats": {
+    "once1": "算一次",
+    "enough": "就够了"
+   }
+  },
+  {
+   "id": "kv",
+   "text": "下一步做注意力，只需要前面位置的键和值。",
+   "beats": {
+    "need": "只需要",
+    "keys": "键和值"
+   }
+  },
+  {
+   "id": "store",
+   "text": "把它们存起来，叫 KV 缓存。",
+   "beats": {
+    "save": "存起来",
+    "word": "KV 缓存"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "numbers",
+   "text": "缓存里不是文字，是一串串数。",
+   "beats": {
+    "nottext": "不是文字",
+    "nums": "一串串数"
+   }
+  },
+  {
+   "id": "newline2",
+   "text": "新的一步，只算新的那一个位置。",
+   "beats": {
+    "newstep": "新的一步",
+    "only1": "只算"
+   }
+  },
+  {
+   "id": "query",
+   "text": "新位置拿自己的查询，去对缓存里的键。",
+   "beats": {
+    "q1": "查询",
+    "k1": "键"
+   }
+  },
+  {
+   "id": "six2",
+   "text": "走完六步，一共只算了六次位置。",
+   "beats": {
+    "six3": "六步",
+    "n6": "六次"
+   },
+   "caption": "走完 6 步，一共只算了 6 次位置。",
+   "gapAfter": 0.9
+  },
+  {
+   "id": "equal",
+   "text": "算出的结果，和从头重算的完全一样。",
+   "beats": {
+    "result": "结果",
+    "identical": "完全一样"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "price",
+   "text": "代价是内存，缓存要一直留着。",
+   "beats": {
+    "cost": "代价",
+    "mem": "内存"
+   }
+  },
+  {
+   "id": "linear",
+   "text": "每多一个字，每一层都多存一份键和值。",
+   "beats": {
+    "each": "每一层",
+    "plus": "多存一份"
+   }
+  },
+  {
+   "id": "long",
+   "text": "上下文越长，缓存越大。",
+   "beats": {
+    "longer": "上下文越长",
+    "big": "缓存越大"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "chat",
+   "text": "一段对话越长，要留的缓存就越多。",
+   "beats": {
+    "talk": "对话",
+    "keep2": "要留"
+   }
+  },
+  {
+   "id": "bandwidth",
+   "text": "大模型生成时，缓存还要一遍遍地从内存里读出来。",
+   "beats": {
+    "llm": "大模型",
+    "reload": "一遍遍"
+   }
+  },
+  {
+   "id": "paper",
+   "text": "有论文指出，批量大、上下文长时，读缓存最花时间。",
+   "beats": {
+    "study": "论文",
+    "slow": "最花时间"
+   }
+  },
+  {
+   "id": "you",
+   "text": "下面你一步一步走，切换两种算法。",
+   "beats": {
+    "walk": "一步一步",
+    "swap": "两种算法"
+   }
+  },
+  {
+   "id": "watch",
+   "text": "盯住两个数：这一步的乘加，和结果是否相同。",
+   "beats": {
+    "two2": "两个数",
+    "madd": "乘加",
+    "eq": "是否相同"
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "over",
+   "sound": "knock"
+  },
+  {
+   "at": "n21",
+   "sound": "glass"
+  },
+  {
+   "at": "fixed",
+   "sound": "glass"
+  },
+  {
+   "at": "once1",
+   "sound": "air"
+  },
+  {
+   "at": "word",
+   "sound": "glass"
+  },
+  {
+   "at": "n6",
+   "sound": "glass"
+  },
+  {
+   "at": "identical",
+   "sound": "glass"
+  },
+  {
+   "at": "cost",
+   "sound": "knock"
+  },
+  {
+   "at": "two2",
+   "sound": "glass"
+  }
+ ]
+}
