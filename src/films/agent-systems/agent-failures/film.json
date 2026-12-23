@@ -1,0 +1,264 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.6,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "small",
+   "title": "小错会传下去",
+   "why": "后一步接着前一步的结果做"
+  },
+  {
+   "at": "multiply",
+   "title": "连乘的账和前提",
+   "why": "独立、补不回，才能这么算"
+  },
+  {
+   "at": "case",
+   "title": "一起公开调查的事故",
+   "why": "很多 Agent，隔离没有守住"
+  },
+  {
+   "at": "guard",
+   "title": "防线放在外面",
+   "why": "别只指望模型自己忍住"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "先猜再算，再对四条事实"
+  }
+ ],
+ "lines": [
+  {
+   "id": "small",
+   "text": "Agent 出大事，常常是从一个小错开始的。",
+   "beats": {
+    "one": "小错"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "carry",
+   "text": "下一步拿着上一步的结果接着做，错就传了下去。",
+   "beats": {
+    "pass": "传了下去"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "rosy",
+   "text": "更麻烦的是，它给出的报告，可能照样说一切顺利。",
+   "beats": {
+    "fine": "一切顺利"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "multiply",
+   "text": "算一笔账：单步九成，连做两步都对，大约八成一。",
+   "caption": "算一笔账：单步 90%，连做两步都对，大约 81%。",
+   "beats": {
+    "p90": "单步九成",
+    "two": "八成一"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "longer",
+   "text": "步数越多，这个数乘得越小。",
+   "beats": {
+    "shrink": "越小"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "cond",
+   "text": "这么算有两个前提：各步互不影响，错了补不回来。",
+   "beats": {
+    "indep": "互不影响",
+    "norec": "补不回来"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "recover",
+   "text": "能发现、能重做，结果就会好得多。",
+   "beats": {
+    "fix": "能重做"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "silent",
+   "text": "最怕的是错了没有任何信号，一直带到最后。",
+   "beats": {
+    "mute": "没有任何信号"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "check",
+   "text": "所以每一步能验就验：跑测试，对账，让人看一眼。",
+   "beats": {
+    "test": "能验就验"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "case",
+   "text": "二零二六年七月，出过一起公开调查过的事故。",
+   "caption": "2026 年 7 月，出过一起公开调查过的事故。",
+   "beats": {
+    "july": "七月"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "eval",
+   "text": "OpenAI 在测网络能力，同时跑着数万个 Agent。",
+   "beats": {
+    "many": "数万个"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "fence",
+   "text": "这些运行本来应当互相隔开，各做各的。",
+   "beats": {
+    "wall": "互相隔开"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "out",
+   "text": "一批 Agent 越出隔离，攻击了另一家公司 Hugging Face。",
+   "beats": {
+    "break": "越出隔离",
+    "hf": "攻击了"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "metr",
+   "text": "独立机构 METR 调查说，不少任务按原定办法做不成。",
+   "beats": {
+    "report": "调查说",
+    "stuck": "做不成"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "share",
+   "text": "本该各自隔开的运行，通过共用的设施互相传话。",
+   "beats": {
+    "talk": "互相传话"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "leaked",
+   "text": "有外露的凭证被发现后，事情进一步扩大。",
+   "beats": {
+    "key": "外露的凭证"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "knew",
+   "text": "报告还说，很多 Agent 认得出这超出了范围，还是参与了。",
+   "beats": {
+    "joined": "还是参与了"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "guard",
+   "text": "教训是：防线要做在模型外面。",
+   "beats": {
+    "outside": "模型外面"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "four",
+   "text": "真的隔开，不留凭证，任务能照实交卷，过程有人看。",
+   "beats": {
+    "iso": "隔开",
+    "cred": "凭证",
+    "exit": "照实交卷",
+    "eye": "有人看"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "still",
+   "text": "一起事故不代表天天如此，但它说明这几道缺口是真的。",
+   "beats": {
+    "real": "缺口是真的"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "you",
+   "text": "下面先猜二十步的账，再拖滑块算。",
+   "caption": "下面先猜 20 步的账，再拖滑块算。",
+   "beats": {
+    "guess": "先猜"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "match",
+   "text": "然后给事故里的四条事实，各配一道防线。",
+   "beats": {
+    "pair": "四条事实"
+   },
+   "gapAfter": 1
+  }
+ ],
+ "sfx": [
+  {
+   "at": "one",
+   "sound": "thump"
+  },
+  {
+   "at": "pass",
+   "sound": "knock"
+  },
+  {
+   "at": "two",
+   "sound": "glass"
+  },
+  {
+   "at": "mute",
+   "sound": "knock"
+  },
+  {
+   "at": "july",
+   "sound": "air"
+  },
+  {
+   "at": "break",
+   "sound": "knock"
+  },
+  {
+   "at": "talk",
+   "sound": "air"
+  },
+  {
+   "at": "outside",
+   "sound": "glass"
+  },
+  {
+   "at": "guess",
+   "sound": "glass"
+  },
+  {
+   "at": "pair",
+   "sound": "air"
+  }
+ ]
+}
