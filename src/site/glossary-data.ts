@@ -281,4 +281,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "自监督", en: "Self-supervision", text: "训练用的正确答案直接取自数据本身，不用人另外标注。语言模型里，答案就是文本里紧接着的下一个 token。", lesson: "pretraining/next-token" },
   { term: "BERT", en: "Bidirectional Encoder Representations from Transformers", text: "2018 年提出的一种预训练模型：随机遮住一部分 token，看两边的字来猜被遮的，不是只看前文猜下一个。", lesson: "pretraining/next-token" },
   // ---- end pretraining/next-token ----
+  // ---- 3.1 把文字变成数字（tokens）· position ----
+  { term: "位置编码", en: "Positional encoding", text: "把「第几位」写进模型的办法。常见做法：给每个位置一个向量，加到输入向量上（向量可以训练，也可以按正弦公式算）；或在注意力里按位置旋转查询和键。", lesson: "tokens/position" },
+  { term: "位置向量", en: "Position embedding", text: "位置表里的一行：第几位就取第几行，加到这个位置的 token 向量上。学出来的位置向量和模型的其他数字一起训练，表只有训练时定下的那么多行。", lesson: "tokens/position" },
+  { term: "旋转位置编码", en: "Rotary position embedding, RoPE", text: "在注意力里把查询和键按各自的位置旋转一个角度，两者的点积里位置只以相隔多远出现。Su 等人 2021 年提出。", lesson: "tokens/position" },
+  // ---- end tokens/position ----
 ]
