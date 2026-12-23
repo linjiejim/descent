@@ -325,4 +325,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "配比", en: "Data mixing", text: "训练语料里各类来源各占多大比例、各读几遍。由做模型的人决定。", lesson: "pretraining/data" },
   { term: "数据污染", en: "Data contamination", text: "评测用的题目混进了训练语料。模型在这些题上的分数可能虚高，因为它见过。", lesson: "pretraining/data" },
   // ---- end pretraining/data ----
+  // ---- 4.1 预训练（pretraining）· scale ----
+  { term: "规模定律", en: "Scaling law", text: "损失随参数量、数据量、算力按幂律变化的经验规律，用小规模实验拟合，再往大处推测。指数和语料、训练办法、规模有关。", lesson: "pretraining/scale" },
+  // ---- end pretraining/scale ----
 ]
