@@ -1,0 +1,281 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "many",
+      "title": "接口为什么需要约定",
+      "why": "同样的工具，不想每个程序各接一遍"
+    },
+    {
+      "at": "fc",
+      "title": "函数调用",
+      "why": "模型和程序之间：模型说要调什么"
+    },
+    {
+      "at": "mcp",
+      "title": "MCP",
+      "why": "程序和工具服务之间：清单和调用"
+    },
+    {
+      "at": "a2a",
+      "title": "Agent 之间",
+      "why": "把一整件事交给另一个 Agent"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "同一次查订单，三种接法逐条走"
+    }
+  ],
+  "lines": [
+    {
+      "id": "many",
+      "text": "一个团队写了三个 Agent，都要查订单。",
+      "beats": {
+        "three": "三个",
+        "all": "都要查订单"
+      }
+    },
+    {
+      "id": "redo",
+      "text": "要是每个都自己接一遍订单系统，就得写三份。",
+      "beats": {
+        "each": "每个",
+        "thrice": "写三份"
+      }
+    },
+    {
+      "id": "need",
+      "text": "于是有了几层约定，各管一段。",
+      "beats": {
+        "pacts": "几层约定",
+        "part": "各管一段"
+      }
+    },
+    {
+      "id": "msg",
+      "text": "约定说的是：消息长什么样，先发什么，后回什么。",
+      "beats": {
+        "shape": "长什么样",
+        "order": "先发什么"
+      }
+    },
+    {
+      "id": "name",
+      "text": "下面三个名字常被混在一起，先分清谁和谁说话。",
+      "beats": {
+        "mix": "混在一起",
+        "who": "谁和谁"
+      }
+    },
+    {
+      "id": "fc",
+      "text": "第一层叫函数调用，在程序和模型之间。",
+      "beats": {
+        "fname": "函数调用",
+        "pm": "程序和模型"
+      }
+    },
+    {
+      "id": "decl",
+      "text": "程序把工具定义随请求发过去。",
+      "beats": {
+        "send": "发过去"
+      }
+    },
+    {
+      "id": "ret",
+      "text": "模型不执行，只回一段结构化的文字：调谁，参数是什么。",
+      "beats": {
+        "noexec": "不执行",
+        "args": "参数"
+      }
+    },
+    {
+      "id": "run",
+      "text": "执行的是程序，结果再放回对话。",
+      "beats": {
+        "exec": "执行的是程序",
+        "back": "放回对话"
+      }
+    },
+    {
+      "id": "fmt",
+      "text": "各家模型接口的字段名并不完全一样。",
+      "beats": {
+        "differ": "不完全一样"
+      }
+    },
+    {
+      "id": "cost",
+      "text": "所以换一家模型，接工具的那段代码常要跟着改。",
+      "beats": {
+        "swapm": "换一家",
+        "code": "跟着改"
+      }
+    },
+    {
+      "id": "mcp",
+      "text": "第二层叫模型上下文协议，简称 MCP。",
+      "beats": {
+        "mname": "MCP"
+      },
+      "caption": "第二层叫模型上下文协议（Model Context Protocol），简称 MCP。"
+    },
+    {
+      "id": "split",
+      "text": "它把工具搬进单独的服务，让程序按同一种办法去连。",
+      "beats": {
+        "move": "单独的服务",
+        "same": "同一种办法"
+      }
+    },
+    {
+      "id": "list",
+      "text": "程序先问服务器：你有哪些工具。",
+      "beats": {
+        "ask": "哪些工具"
+      }
+    },
+    {
+      "id": "call",
+      "text": "要用的时候，再发一次调用请求，拿回结果。",
+      "beats": {
+        "invoke": "调用请求",
+        "result": "拿回结果"
+      }
+    },
+    {
+      "id": "reuse",
+      "text": "订单系统做成这样一个服务，三个程序都能接。",
+      "beats": {
+        "once": "这样一个服务",
+        "share": "都能接"
+      }
+    },
+    {
+      "id": "still",
+      "text": "注意：清单拿回来以后，还是由程序决定发给模型什么。",
+      "beats": {
+        "after": "清单拿回来",
+        "decide": "程序决定"
+      }
+    },
+    {
+      "id": "a2a",
+      "text": "第三层在两个 Agent 之间，常见的是 A2A。",
+      "beats": {
+        "aname": "A2A"
+      },
+      "caption": "第三层在两个 Agent 之间，常见的是 A2A（Agent2Agent）。"
+    },
+    {
+      "id": "card",
+      "text": "对方先放一张名片，写明自己会做什么。",
+      "beats": {
+        "cardx": "名片"
+      }
+    },
+    {
+      "id": "task",
+      "text": "你交给它一件事，它回一个任务编号和状态。",
+      "beats": {
+        "give": "交给它",
+        "state": "任务编号"
+      }
+    },
+    {
+      "id": "done",
+      "text": "做完了，结果附在任务上。里面怎么做的，你看不见。",
+      "beats": {
+        "fin": "做完了",
+        "hidden": "看不见"
+      }
+    },
+    {
+      "id": "when",
+      "text": "适合那种要做很久、要交给别的团队去办的事。",
+      "beats": {
+        "long": "做很久",
+        "team": "别的团队"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面把同一次查订单，用三种接法走一遍。",
+      "beats": {
+        "play": "三种接法"
+      }
+    },
+    {
+      "id": "watch",
+      "text": "每一步盯住两件事：谁发给谁，执行的是谁。",
+      "beats": {
+        "pair": "谁发给谁",
+        "doer": "执行的是谁"
+      }
+    },
+    {
+      "id": "ver",
+      "text": "协议会改版，真写代码时，以当时的规范为准。",
+      "beats": {
+        "vv": "改版",
+        "specx": "规范为准"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "three",
+      "sound": "thump"
+    },
+    {
+      "at": "thrice",
+      "sound": "knock"
+    },
+    {
+      "at": "pacts",
+      "sound": "glass"
+    },
+    {
+      "at": "fname",
+      "sound": "air"
+    },
+    {
+      "at": "noexec",
+      "sound": "knock"
+    },
+    {
+      "at": "mname",
+      "sound": "air"
+    },
+    {
+      "at": "move",
+      "sound": "knock"
+    },
+    {
+      "at": "share",
+      "sound": "glass"
+    },
+    {
+      "at": "aname",
+      "sound": "air"
+    },
+    {
+      "at": "cardx",
+      "sound": "glass"
+    },
+    {
+      "at": "hidden",
+      "sound": "knock"
+    },
+    {
+      "at": "play",
+      "sound": "glass"
+    }
+  ]
+}
