@@ -99,7 +99,7 @@ function Agent({ t, b }: StageProps) {
       <Arrow from={[35.5, 27]} to={[56, 23]} o={o * during(t, b.tools)} />
       <Arrow from={[35.5, 31]} to={[56, 32]} o={o * during(t, b.other)} color={HI} />
       <Box x={30} y={48} w={34} h={6} o={o * during(t, b.more - 0.1, b.easy - 0.3)} lines={["每多一轮，都重发一遍"]} color={HI} />
-      <Box x={40} y={48} w={52} h={6} o={o * during(t, b.measure - 0.3)} lines={["单次调用 → 工作流 → Agent"]} color={HI} />
+      <Box x={38} y={52} w={52} h={5} o={o * during(t, b.measure - 0.3)} lines={["单次调用 → 工作流 → Agent"]} color={HI} />
     </>
   )
 }

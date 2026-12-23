@@ -23,6 +23,14 @@ const pickTools = (style: "vague" | "clear") => toolsOf(style).filter((tool) => 
 export const VAGUE = pickTools("vague")
 export const CLEAR = pickTools("clear")
 
+/** A long description on two lines, broken at a comma when there is one near the middle. */
+const twoLines = (s: string) => {
+  if (s.length <= 18) return [s]
+  const comma = s.indexOf("、")
+  const cut = comma > 8 && comma < 24 ? comma + 1 : Math.ceil(s.length / 2)
+  return [s.slice(0, cut), s.slice(cut)]
+}
+
 function One({ t, b }: StageProps) {
   if (t > b.back - 0.2) return null
   const list = during(t, b.list - 0.2, b.back - 0.8)
@@ -47,9 +55,9 @@ function One({ t, b }: StageProps) {
         <Box
           key={tool.name}
           x={x}
-          y={20 + i * 10}
+          y={20 + i * 11}
           w={38}
-          h={8.6}
+          h={10}
           o={list}
           title={tool.name}
           lines={[tool.description]}
@@ -62,7 +70,7 @@ function One({ t, b }: StageProps) {
       <Term x={83} y={40} word="参数" gloss="要填什么" size={3.2} o={during(t, b.pm, b.vague - 0.4)} />
       <Box x={50} y={50} w={40} h={6} o={during(t, b.text, b.vague - 0.4)} lines={["问题 + 清单 = 这一次的输入"]} color={HI} />
       {CLEAR.map((tool, i) => (
-        <Box key={tool.name} x={72} y={20 + i * 10} w={50} h={8.6} o={clear} title={tool.name} lines={[tool.description.split("。")[0]]} size={2.1} color={t > b.longer ? HI : FG} />
+        <Box key={tool.name} x={72} y={20 + i * 11} w={50} h={10} o={clear} title={tool.name} lines={twoLines(tool.description.split("。")[0])} size={1.9} color={t > b.longer ? HI : FG} />
       ))}
     </>
   )
