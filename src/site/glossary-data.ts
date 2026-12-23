@@ -549,4 +549,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "基准", en: "Benchmark", text: "一套固定的题和判分办法，用来比模型。分数只说明模型在这套题上的表现。", lesson: "evals/benchmarks" },
   { term: "基准饱和", en: "Benchmark saturation", text: "模型的分数都挤在满分附近，这套题分不出高下了。", lesson: "evals/benchmarks" },
   // ---- end evals/benchmarks ----
+  // ---- 6.2 评测（evals）· judging ----
+  { term: "成对比较", en: "Pairwise comparison", text: "给评审两个回答，只问哪个更好。比给单个回答打分容易，许多次胜负可以拟合成排名。", lesson: "evals/judging" },
+  { term: "模型当裁判", en: "LLM-as-a-judge", text: "让一个大模型评判回答的好坏。便宜，但可能偏向位置、长度或自己生成的回答。", lesson: "evals/judging" },
+  { term: "位置偏差", en: "Position bias", text: "评审偏向排在某个位置的回答。交换顺序再评一次能查出来。", lesson: "evals/judging" },
+  // ---- end evals/judging ----
 ]

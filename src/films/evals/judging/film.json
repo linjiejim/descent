@@ -1,0 +1,45 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.75,
+  "tail": 1.6,
+  "chapters": [
+    { "at": "open", "title": "没有标准答案", "why": "写得好不好，对不上一个字母" },
+    { "at": "pairs", "title": "成对比较", "why": "问哪个更好，比打分容易" },
+    { "at": "judge", "title": "模型当裁判", "why": "便宜，和人有多一致" },
+    { "at": "bias", "title": "裁判的偏差", "why": "位置、长度、自家回答" },
+    { "at": "todo1", "title": "往下动手", "why": "先盲评，再看记录" }
+  ],
+  "lines": [
+    { "id": "open", "text": "选择题有标准答案，数对错就行。让模型写一段话，就没有这样的答案了。", "beats": {"mc": "选择题", "write": "写一段话", "noans": "没有这样的答案"} },
+    { "id": "who", "text": "好不好，得有人或者有模型来判。", "beats": {"judge1": "有人", "judge2": "有模型"}, "gapAfter": 1.0 },
+    { "id": "pairs", "text": "直接打分很难：同一段话，有人给七分，有人给五分。", "caption": "直接打分很难：同一段话，有人给 7 分，有人给 5 分。", "beats": {"score": "直接打分", "seven": "七分", "five": "五分"} },
+    { "id": "pairs2", "text": "换个问法，两段放在一起，问哪个更好，就容易些。这叫成对比较。", "beats": {"two": "两段放在一起", "which": "哪个更好", "term": "叫成对比较"} },
+    { "id": "arena", "text": "聊天机器人竞技场就这么做：两个匿名模型回答，用户投票，投完才知道是谁。", "beats": {"name": "竞技场", "anon": "两个匿名模型", "vote": "投票", "reveal": "知道是谁"} },
+    { "id": "bt", "text": "许多次胜负，再用统计模型拟合成排名。模型一多，可比的组合按平方增长。", "beats": {"many": "许多次胜负", "rank": "拟合成排名", "square": "按平方增长"}, "gapAfter": 1.0 },
+    { "id": "judge", "text": "请人评很贵。另一个办法，是让模型当裁判。", "beats": {"cost": "很贵", "modelj": "模型当裁判"} },
+    { "id": "gpt4", "text": "一篇二零二三年的论文里，去掉平局，裁判模型和人的一致率是百分之八十五。", "caption": "一篇 2023 年的论文里，去掉平局，裁判模型和人的一致率是 85%。", "beats": {"paper": "论文里", "g85": "百分之八十五"} },
+    { "id": "human", "text": "人和人之间的一致率，是百分之八十一。", "caption": "人和人之间的一致率，是 81%。", "beats": {"g81": "百分之八十一"}, "gapAfter": 1.0 },
+    { "id": "five2", "text": "换句话说，那批专家之间，大约每五对就有一对看法不同。", "beats": {"fifth": "每五对"}, "gapAfter": 1.0 },
+    { "id": "bias", "text": "可是裁判也会偏。论文列了三种：偏某个位置、偏长回答、偏自己写的回答。", "beats": {"lean": "也会偏", "pos": "偏某个位置", "long": "偏长回答", "self": "偏自己写的"}, "gapAfter": 1.0 },
+    { "id": "swap", "text": "查位置偏差的办法：交换两段的顺序，再评一次。", "beats": {"sw": "交换两段", "again": "再评一次"} },
+    { "id": "both", "text": "两次都指向同一段，才算它赢。否则记平。", "beats": {"same": "同一段", "tie": "记平"}, "gapAfter": 1.0 },
+    { "id": "rest", "text": "长度和自家偏好，换顺序查不出。要拿一批人评过的样本，对一对裁判。", "beats": {"nope": "换顺序查不出", "sample": "人评过的样本"}, "gapAfter": 1.0 },
+    { "id": "todo1", "text": "下面先玩盲评十二对。每次挑更好的那段，看完再告诉你其中的秘密。", "caption": "下面先玩「盲评十二对」。每次挑更好的那段，看完再告诉你其中的秘密。", "beats": {"blind": "盲评十二对", "secret": "秘密"} },
+    { "id": "todo2", "text": "然后打开换个顺序，裁判还这么说吗。盯住：换了顺序，结论变不变。", "caption": "然后打开「换个顺序，裁判还这么说吗」。盯住：换了顺序，结论变不变。", "beats": {"record": "换个顺序", "watch": "结论变不变"} }
+  ],
+  "sfx": [
+    { "at": "open", "offset": -0.5, "kind": "thump", "send": 0.3 },
+    { "at": "noans", "kind": "knock", "f": 170 },
+    { "at": "term", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "reveal", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "rank", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "g85", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "g81", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "pos", "kind": "knock", "f": 160 },
+    { "at": "long", "kind": "knock", "f": 160 },
+    { "at": "self", "kind": "knock", "f": 160 },
+    { "at": "todo1", "offset": -0.3, "kind": "air", "dur": 0.7, "f0": 300, "f1": 2400, "send": 0.5 }
+  ]
+}
