@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { softmaxVec } from "@/engine"
 import { CLASSES, GAIN, ITEMS, SENTENCE, answerOf, attendSentence, itemVector, makeRound, matches, solveRound } from "./attention-idea"
-import { AttentionIdeaAllocLab, verdict } from "./AttentionIdeaAllocLab"
-import { ORIGINAL, START_ASKER, SwapView, compare, sentenceVectors, shuffled } from "./AttentionIdeaSwapLab"
+import { AttentionIdeaAllocLab, ONLY_ONE, verdict } from "./AttentionIdeaAllocLab"
+import { ORIGINAL, START_ASKER, SwapView, compare, fmtShift, sentenceVectors, shuffled } from "./AttentionIdeaSwapLab"
 import { trainedTable } from "../representations/charvec"
 
 afterEach(cleanup)
@@ -62,10 +62,21 @@ describe("当一回注意力", () => {
     expect(document.body.textContent).not.toContain(s.target.toFixed(2))
     const submit = screen.getByRole("button", { name: "交卷" })
     expect((submit as HTMLButtonElement).disabled).toBe(true)
-    for (const j of matches(r)) for (let i = 0; i < 2; i++) fireEvent.click(screen.getByRole("button", { name: `${CLASSES[r.items[j].cls]}${r.items[j].num} 加 25%` }))
+    for (const j of matches(r)) for (let i = 0; i < 2; i++) fireEvent.click(screen.getByRole("button", { name: `第 ${j + 1} 项 ${CLASSES[r.items[j].cls]}${r.items[j].num} 加 25%` }))
     expect((submit as HTMLButtonElement).disabled).toBe(false)
     fireEvent.click(submit)
     expect(document.body.textContent).toContain(verdict(r, r.items.map((_, j) => (matches(r).includes(j) ? 50 : 0))))
+  })
+
+  it("names the pick-one baseline one way, and says how to split between three", () => {
+    render(<AttentionIdeaAllocLab />)
+    fireEvent.click(screen.getByRole("button", { name: "换一题" }))
+    fireEvent.click(screen.getByRole("button", { name: "换一题" }))
+    expect(matches(makeRound(3))).toHaveLength(3)
+    expect(document.body.textContent).toContain("可以试 30%、35%、35%")
+    fireEvent.click(screen.getByRole("button", { name: "直接看答案" }))
+    expect(document.body.textContent).toContain(`${ONLY_ONE} / 差`)
+    expect(document.body.textContent).not.toContain("最好的一个")
   })
 
   it("can show the answer straight away, and the next round is a new one", () => {
@@ -93,6 +104,15 @@ describe("换个位置", () => {
     const c = compare(vectors, shuffled(1), START_ASKER, true)
     expect(c.weightShift).toBeGreaterThan(0.02)
     expect(c.outShift).toBeGreaterThan(0.1)
+  })
+
+  it("never prints a small change as 0.000", () => {
+    const order = [...ORIGINAL]
+    ;[order[0], order[1]] = [order[1], order[0]]
+    const c = compare(vectors, order, START_ASKER, true)
+    expect(fmtShift(c.weightShift)).toBe("小于 0.001")
+    expect(fmtShift(c.outShift)).toBe("小于 0.001")
+    expect(fmtShift(0)).toBe("0")
   })
 
   it("霜 keeps about 68% of its weight on itself in the original order", () => {

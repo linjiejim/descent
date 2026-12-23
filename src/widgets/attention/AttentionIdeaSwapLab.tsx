@@ -32,7 +32,8 @@ export function shuffled(seed: number): number[] {
   return rng(seed * 101 + 3).shuffle([...ORIGINAL])
 }
 
-const fmtShift = (v: number) => (v < 1e-9 ? "0" : v.toFixed(3))
+/** A change too small for three decimals still reads as a change. */
+export const fmtShift = (v: number) => (v < 1e-9 ? "0" : v < 0.001 ? "小于 0.001" : v.toFixed(3))
 
 export function SwapView({ vectors }: { vectors: number[][] }) {
   const [order, setOrder] = React.useState<number[]>(ORIGINAL)
@@ -51,8 +52,8 @@ export function SwapView({ vectors }: { vectors: number[][] }) {
   const note = !moved
     ? `现在是原来的顺序。先记住「${SENTENCE[asker]}」给各个字的权重，再点两个字换位置。`
     : positions
-      ? `加了位置编码，换位置后同一个字的权重最多变了 ${fmtShift(weightShift)}：位置也进了打分。`
-      : `没加位置编码：每个字的权重原样跟着它走（最多变了 ${fmtShift(weightShift)}），输出向量也没变。只靠点积，看不出谁在前谁在后。`
+      ? `加了位置编码：和原顺序相比，同一个字的权重最多变了 ${fmtShift(weightShift)}，位置也进了打分。`
+      : `没加位置编码、十个字都能参与：和原顺序相比，每个字的权重原样跟着它走（最多变了 ${fmtShift(weightShift)}），输出向量也没变。这样算，看不出谁在前谁在后。`
   return (
     <Lab
       title={SWAP_TITLE}
@@ -67,7 +68,7 @@ export function SwapView({ vectors }: { vectors: number[][] }) {
       actions={
         <Source
           kind="live"
-          detail={`10 个字的向量来自「把意思变成坐标」那节训练出来的唐诗字向量（64 个数，长度为 1，脚本 scripts/data/representations/train_char_vectors.py）。打分是两个字向量的点积乘 ${GAIN}（点积在 −1 到 1 之间，乘一下差别才看得清，这个倍数是挑的），softmax 得权重，按权重把向量加起来，都在你的浏览器里当场算。提问的字也给自己打分。位置编码用 2017 年论文的正弦公式，缩到长度 1 再加到字向量上。`}
+          detail={`10 个字的向量来自「把意思变成坐标」那节训练出来的唐诗字向量（64 是数的个数，这批字向量都缩成单位长度，训练种子 20261208，脚本 scripts/data/representations/train_char_vectors.py）。打分是两个字向量的点积乘 ${GAIN}（加位置前点积在 −1 到 1 之间，乘一下差别才看得清，这个倍数是挑的），softmax 得权重，按权重把向量加起来，都在你的浏览器里当场算。提问的字也给自己打分。位置编码用 2017 年论文的正弦公式，缩到长度 1 再加到字向量上，相加后不再缩放。`}
         />
       }
     >
@@ -94,8 +95,8 @@ export function SwapView({ vectors }: { vectors: number[][] }) {
         <p className="mt-2 text-caption text-faint-foreground">柱子最高的画满，数字是权重；蓝色是提问的字。</p>
       </LabStage>
       <LabReadouts>
-        <Readout label="同一个字的权重最多变了" value={fmtShift(weightShift)} color={trace.fourth} />
-        <Readout label="输出向量最多变了" value={fmtShift(outShift)} color={trace.second} />
+        <Readout label="与原顺序相比，同一个字权重的最大变化" value={fmtShift(weightShift)} color={trace.fourth} />
+        <Readout label="与原顺序相比，输出各分量中最大的绝对差" value={fmtShift(outShift)} color={trace.second} />
       </LabReadouts>
       <LabControls columns={2}>
         <div className="col-span-full flex flex-wrap items-center gap-1.5">

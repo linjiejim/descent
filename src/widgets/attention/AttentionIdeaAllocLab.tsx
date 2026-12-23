@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "jim-learn/kit/lib"
 import { Button, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Source, trace } from "@/lab"
-import { CLASSES, CLASS_SIZE, answerOf, makeRound, solveRound, type Round } from "./attention-idea"
+import { CLASSES, CLASS_SIZE, answerOf, makeRound, matches, solveRound, type Round } from "./attention-idea"
 
 /*
  * 「当一回注意力」: the reader hands out 100% of attention over five items to answer 「问甲」, then sees the output of
@@ -11,6 +11,8 @@ import { CLASSES, CLASS_SIZE, answerOf, makeRound, solveRound, type Round } from
 
 export const ALLOC_TITLE = "当一回注意力"
 const UNIT = 5
+/** The one way of naming the pick-one baseline: on the ruler, in the readout, in the film and in the fact sheet. */
+export const ONLY_ONE = "只给一个（同类里最接近答案的）"
 const TOTAL = 100
 
 const f2 = (v: number) => v.toFixed(2)
@@ -22,7 +24,7 @@ export function verdict(r: Round, mine: number[] | null): string {
   const s = solveRound(r)
   const asked = CLASSES[r.ask]
   const head = `正确答案是所有${asked}的数字平均 ${f2(s.target)}。点积注意力给出 ${f2(s.answer)}，差 ${f2(s.error)}。`
-  if (!mine) return `${head}它给每个${asked}一样多，别的条目也分到一点，所以不完全等于 ${f2(s.target)}。`
+  if (!mine) return `${head}打分过 softmax 后，每个${asked}分到一样多，别的条目也分到一点，所以不完全等于 ${f2(s.target)}。`
   const answer = answerOf(r, mine.map((u) => u / TOTAL))
   const err = Math.abs(answer - s.target)
   const onOthers = mine.reduce((a, u, j) => a + (r.items[j].cls === r.ask ? 0 : u), 0)
@@ -32,7 +34,9 @@ export function verdict(r: Round, mine: number[] | null): string {
       ? `你分了 ${onOthers}% 给别的条目，它们的数字也混进了结果。`
       : used === 1
         ? `你只挑了一个${asked}，别的${asked}的数字没进结果。`
-        : `你的注意力只在${asked}上；各个${asked}分得一样多时，正好等于平均。`
+        : matches(r).length === 3
+          ? `你的注意力只在${asked}上；三个${asked}分得越接近一样多，越接近平均。`
+          : `你的注意力只在${asked}上；各个${asked}分得一样多时，正好等于平均。`
   return `${head}这一局你的结果是 ${f2(answer)}，差 ${f2(err)}。${why}`
 }
 
@@ -41,13 +45,15 @@ function Ruler({ target, marks }: { target: number; marks: { label: string; valu
   return (
     <div className="mt-4 px-3" role="img" aria-label={`数轴 1 到 9。正确答案 ${f2(target)}。${marks.map((m) => `${m.label} ${f2(m.value)}`).join("。")}`}>
       {marks.map((m) => (
-        <div key={m.label} className="relative h-7">
-          <div className="absolute inset-x-0 top-1/2 h-px bg-border" />
-          <div className="absolute top-0 h-full w-px border-l border-dashed border-foreground" style={{ left: pos(target) }} />
-          <div className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: pos(m.value), background: m.color }} />
-          <span className={cn("tabular absolute top-1/2 -translate-y-1/2 text-caption whitespace-nowrap", m.value > 5.5 ? "-translate-x-full pr-3" : "pl-3")} style={{ left: pos(m.value) }}>
+        <div key={m.label} className="mb-1">
+          <p className="tabular text-caption">
             {m.label} {f2(m.value)}
-          </span>
+          </p>
+          <div className="relative h-4">
+            <div className="absolute inset-x-0 top-1/2 h-px bg-border" />
+            <div className="absolute top-0 h-full w-px border-l border-dashed border-foreground" style={{ left: pos(target) }} />
+            <div className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: pos(m.value), background: m.color }} />
+          </div>
         </div>
       ))}
       <div className="relative h-5 text-caption text-faint-foreground">
@@ -88,7 +94,7 @@ export function AttentionIdeaAllocLab() {
       actions={
         <Source
           kind="live"
-          detail={`题目用固定种子在你的浏览器里随机出。每个条目的向量是 4 个数：前 3 个标类别（自己那一类是 ${CLASS_SIZE}，另两个是 0），第 4 个是它的数字；提问的向量只有类别，数字那一格是 0。打分是点积，softmax 得权重，按权重把向量加起来，读第 4 个数。没有查询、键、值三个矩阵。这一行里提问自己不参与分配。`}
+          detail={`题目用固定种子在你的浏览器里随机出。每个条目的向量是 4 个数：前 3 个标类别（自己那一类是 ${CLASS_SIZE}，另两个是 0），第 4 个是它的数字；提问的向量只有类别，数字那一格是 0。打分是点积，softmax 得权重，按权重把向量加起来，读第 4 个数。没有查询、键、值三个矩阵。这一行里提问自己不参与分配。「${ONLY_ONE}」是看着正确答案，在同类里挑出来的。`}
         />
       }
     >
@@ -104,17 +110,17 @@ export function AttentionIdeaAllocLab() {
               <span className="h-2.5 rounded-full bg-muted" aria-hidden>
                 <span className="block h-full rounded-full" style={{ width: `${units[j]}%`, background: trace.fourth }} />
               </span>
-              <span className="tabular text-right text-small" aria-label={`${itemName(round, j)} 分到 ${units[j]}%`}>
+              <span className="tabular text-right text-small" aria-label={`第 ${j + 1} 项 ${itemName(round, j)} 分到 ${units[j]}%`}>
                 {units[j]}%
               </span>
               <span className="flex gap-1">
-                <Button size="sm" variant="secondary" disabled={done || units[j] === 0} onClick={() => add(j, -UNIT)} aria-label={`${itemName(round, j)} 减 ${UNIT}%`}>
+                <Button size="sm" variant="secondary" disabled={done || units[j] === 0} onClick={() => add(j, -UNIT)} aria-label={`第 ${j + 1} 项 ${itemName(round, j)} 减 ${UNIT}%`}>
                   −5
                 </Button>
-                <Button size="sm" variant="secondary" disabled={done || left === 0} onClick={() => add(j, UNIT)} aria-label={`${itemName(round, j)} 加 ${UNIT}%`}>
+                <Button size="sm" variant="secondary" disabled={done || left === 0} onClick={() => add(j, UNIT)} aria-label={`第 ${j + 1} 项 ${itemName(round, j)} 加 ${UNIT}%`}>
                   +5
                 </Button>
-                <Button size="sm" variant="secondary" disabled={done || left === 0} onClick={() => add(j, 25)} aria-label={`${itemName(round, j)} 加 25%`}>
+                <Button size="sm" variant="secondary" disabled={done || left === 0} onClick={() => add(j, 25)} aria-label={`第 ${j + 1} 项 ${itemName(round, j)} 加 25%`}>
                   +25
                 </Button>
               </span>
@@ -128,7 +134,7 @@ export function AttentionIdeaAllocLab() {
                 <tr>
                   <th className="text-left font-medium">条目</th>
                   <th className="text-right font-medium">打分（点积）</th>
-                  <th className="text-right font-medium">点积的权重</th>
+                  <th className="text-right font-medium">过 softmax 后的权重</th>
                   <th className="text-right font-medium">你的</th>
                 </tr>
               </thead>
@@ -148,11 +154,11 @@ export function AttentionIdeaAllocLab() {
               marks={[
                 ...(shown === "mine" && myAnswer !== null ? [{ label: "你", value: myAnswer, color: trace.data }] : []),
                 { label: "点积注意力", value: solved.answer, color: trace.fourth },
-                { label: "只给最好的一个", value: solved.onlyOne.answer, color: trace.error },
+                { label: ONLY_ONE, value: solved.onlyOne.answer, color: trace.error },
                 { label: "五个一样多", value: solved.even.answer, color: trace.theory },
               ]}
             />
-            <p className="mt-1 text-caption text-faint-foreground">虚线是正确答案 {f2(solved.target)}，离虚线越近越好。</p>
+            <p className="mt-1 text-caption text-faint-foreground">虚线是正确答案 {f2(solved.target)}，离虚线越近越好。「{ONLY_ONE}」是用正确答案挑的。</p>
           </div>
         )}
       </LabStage>
@@ -160,12 +166,12 @@ export function AttentionIdeaAllocLab() {
         <LabReadouts>
           {shown === "mine" && myAnswer !== null && <Readout label="你的结果 / 差" value={`${f2(myAnswer)} / ${f2(Math.abs(myAnswer - solved.target))}`} color={trace.data} />}
           <Readout label="点积注意力 / 差" value={`${f2(solved.answer)} / ${f2(solved.error)}`} color={trace.fourth} />
-          <Readout label="只给最好的一个 / 差" value={`${f2(solved.onlyOne.answer)} / ${f2(solved.onlyOne.error)}`} color={trace.error} />
+          <Readout label={`${ONLY_ONE} / 差`} value={`${f2(solved.onlyOne.answer)} / ${f2(solved.onlyOne.error)}`} color={trace.error} />
         </LabReadouts>
       )}
       <LabControls>
         <p className="tabular text-small" role="status">
-          {done ? `点积给每个${asked} ${pct(solved.weights[solved.scores.findIndex((s) => s > 0)])}。` : `还剩 ${left}% 没分。`}
+          {done ? `打分过 softmax 后，每个${asked}分到 ${pct(solved.weights[solved.scores.findIndex((s) => s > 0)])}。` : `还剩 ${left}% 没分。`}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" disabled={!complete || done} onClick={() => setShown("mine")}>
@@ -184,7 +190,7 @@ export function AttentionIdeaAllocLab() {
           )}
         </div>
       </LabControls>
-      <LabNote tone="neutral">{done ? verdict(round, shown === "mine" ? units : null) : "分完 100% 才能交卷。"}</LabNote>
+      <LabNote tone="neutral">{done ? verdict(round, shown === "mine" ? units : null) : matches(round).length === 3 ? `分完 100% 才能交卷。这一题有三个${asked}，三份没法恰好均分，可以试 30%、35%、35%。` : "分完 100% 才能交卷。"}</LabNote>
     </Lab>
   )
 }

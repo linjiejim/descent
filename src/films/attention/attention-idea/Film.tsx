@@ -2,11 +2,12 @@ import * as React from "react"
 import { trace } from "@/lab/colors"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, pulse, span, spring, type LessonFilmDef, type StageProps } from "../../kit"
-import { mix } from "@/widgets/attention/attention-idea"
+import { CLASSES, makeRound, mix } from "@/widgets/attention/attention-idea"
+import { ONLY_ONE } from "@/widgets/attention/AttentionIdeaAllocLab"
 import audio from "./audio.mp3"
 import script from "./film.json"
 import timing from "./timing.json"
-import { ASKER, CHARS, DOTS, EXPS, EXP_SUM, GUANG, HEADS, OUT, SCORES, SHOWN, WEIGHTS, f2, pct } from "./numbers"
+import { ASKER, CHARS, DOTS, EXPS, EXP_SUM, GUANG, HEADS, SCORES, SHOWN, WEIGHTS, f2, f3, pct } from "./numbers"
 
 const CHAPTERS = chaptersOf(script, timing)
 
@@ -18,14 +19,16 @@ const CHAPTERS = chaptersOf(script, timing)
  * 1 要解决的问题: the ten characters come up; a column of four numbers under each; dashed arcs from 霜 to the others;
  *   「简单平均」 puts the same chip under all ten; the chips give way to the term 自注意力.
  *   → the columns stay where they are and carry into chapter 2.
- * 2 打分: 霜's column lights; the dot products appear under the columns; one is written out below (霜 · 光); times
- *   four they become the scores; 霜 and 光 are picked out.
+ * 2 打分: 霜's column lights; the dot products appear under the columns; one is worked below, the first four pairs
+ *   of 霜 and 光 multiplied one above the other, then the sum of all 64; times four they become the scores; 霜 and
+ *   光 are picked out.
  *   → the score row glides up to become the first row of chapter 3.
  * 3 权重: the columns leave; e^score under the scores, their sum; bars grow to the weights; 霜, 光, 疑 labelled.
  *   → the weights stay under their characters.
  * 4 加权平均: the columns return above their weights and feed one output column; scores all equal flattens the
  *   weights to 10% and back; then the three steps as a line, the term 点积注意力, 「关注」, the bars again, 「≠ 依据」.
- * 5 动手: the row leaves; two cards for the two experiments (no answers on them); the next lesson's three words.
+ * 5 动手: the row leaves; two cards for the two experiments (five items without numbers, no answers); the next
+ *   lesson's three words.
  */
 
 const MUTED = "var(--muted-foreground)"
@@ -89,7 +92,7 @@ function Columns({ t, b }: Ctx) {
   return (
     <>
       {CHARS.map((_, j) => {
-        const lit = j === ASKER ? enter(t, b.mine, 0.3) : j === GUANG ? pulse(t, b.pair, 2) : 0
+        const lit = j === ASKER ? enter(t, b.mine, 0.3) : j === GUANG ? span(t, b.pair, b.four, 0.3, 0.4) : 0
         return HEADS[j].map((v, k) => (
           <T key={`${j}-${k}`} x={CX(j)} y={COL(k) + lift} size={2.4} o={o * enter(t, b.numbers + 0.05 * j, 0.3)} color={lit > 0.5 ? ASK : MUTED} weight={lit > 0.5 ? 600 : 400} className="tabular">
             {f2(v)}
@@ -113,7 +116,7 @@ function ChapterOne({ t, b }: Ctx) {
   return (
     <>
       <T x={50} y={41} size={2.6} color={MUTED} o={span(t, b.vector, b.others - 0.2, 0.4, 0.3)}>
-        每个位置一个向量：一串数，这里有 64 个（画出前 {SHOWN} 个）
+        每个位置一个向量：一串数，这里有 64 个数（画出前 {SHOWN} 个）
       </T>
       <T x={50} y={45.5} size={2.6} color={MUTED} o={span(t, b.poems, b.others - 0.2, 0.4, 0.3)}>
         唐诗里训练出来的字向量
@@ -160,13 +163,58 @@ function ChapterOne({ t, b }: Ctx) {
   )
 }
 
+const PX = (k: number) => 25 + 13 * k
+
+/** One dot product worked out: 霜's numbers over 光's, pair by pair, the products under a line, then all 64 added. */
+function PairSum({ t, b }: { t: number; b: StageProps["b"] }) {
+  const o = span(t, b.pair - 0.2, b.four - 0.2, 0.3, 0.4)
+  if (o <= 0.001) return null
+  return (
+    <>
+      {[
+        { label: "霜", y: 42 },
+        { label: "× 光", y: 45.2 },
+        { label: "得", y: 49 },
+      ].map((r) => (
+        <T key={r.label} x={12} y={r.y} size={2.4} color={MUTED} o={o}>
+          {r.label}
+        </T>
+      ))}
+      <Svg>
+        <path d="M9 47.1H70" stroke={FAINT} strokeWidth={0.2} opacity={o} />
+      </Svg>
+      {HEADS[ASKER].map((v, k) => {
+        const at = o * enter(t, b.pair + 0.35 * k, 0.3)
+        return (
+          <React.Fragment key={k}>
+            <T x={PX(k)} y={42} size={2.4} o={at} className="tabular">
+              {f3(v)}
+            </T>
+            <T x={PX(k)} y={45.2} size={2.4} o={at} className="tabular">
+              {f3(HEADS[GUANG][k])}
+            </T>
+            <T x={PX(k)} y={49} size={2.4} color={SC} weight={600} o={o * enter(t, b.pair + 0.35 * k + 0.3, 0.3)} className="tabular">
+              {f3(v * HEADS[GUANG][k])}
+            </T>
+          </React.Fragment>
+        )
+      })}
+      <T x={76} y={45.2} size={2.4} color={MUTED} o={o * enter(t, b.pair + 1.6, 0.3)}>
+        … 共 64 对
+      </T>
+      <T x={87} y={49} size={3} color={SC} weight={600} o={o * enter(t, b.plus, 0.3)} scale={1 + 0.2 * pulse(t, b.plus, 0.6)} className="tabular">
+        和 {f2(DOTS[GUANG])}
+      </T>
+    </>
+  )
+}
+
 function ChapterTwo({ t, b, mv }: Ctx) {
   if (t < b.step1 || t > b.step3) return null
   const times = mv(b.four, 0.6)
   const up = mv(b.step2, 0.8)
   const rowY = lerp(38.5, 23, up)
   const out = 1 - enter(t, b.step3 - 0.3, 0.3)
-  const pairs = [0, 1].map((k) => `${f2(HEADS[ASKER][k])}×${f2(HEADS[GUANG][k])}`).join(" + ")
   return (
     <>
       {CHARS.map((_, j) => {
@@ -178,15 +226,15 @@ function ChapterTwo({ t, b, mv }: Ctx) {
           </T>
         )
       })}
-      <T x={50} y={43} size={2.6} color={SC} o={span(t, b.score1, b.step2, 0.4, 0.3)}>
-        {t < b.four + 0.3 ? "点积：「霜」的向量和每个位置的向量" : "打分 = 点积 × 4（倍数是为了看得清）"}
+      <T x={50} y={43} size={2.6} color={SC} o={span(t, b.score1, b.pair - 0.2, 0.4, 0.3)}>
+        点积：「霜」的向量和每个位置的向量
       </T>
-      <T x={50} y={47.5} size={2.6} o={span(t, b.pair, b.four - 0.2, 0.4, 0.3)} className="tabular">
-        霜 · 光 = {pairs} + …（64 项）
-        <span style={{ fontWeight: 600, opacity: enter(t, b.plus) }}> = {f2(DOTS[GUANG])}</span>
+      <PairSum t={t} b={b} />
+      <T x={50} y={52.4} size={2.4} color={MUTED} o={span(t, b.unitLen - 0.3, b.four - 0.2, 0.4, 0.3)}>
+        64 是数的个数；这批字向量都缩成单位长度
       </T>
-      <T x={50} y={51.5} size={2.4} color={MUTED} o={span(t, b.unit, b.four - 0.2, 0.4, 0.3)}>
-        向量长度都是 1：方向越像，点积越大
+      <T x={50} y={43} size={2.6} color={SC} o={span(t, b.four, b.step2, 0.4, 0.3)}>
+        打分 = 点积 × 4（倍数是为了看得清）
       </T>
       <T x={50} y={47.5} size={2.8} o={span(t, b.selfDot, b.step2 - 0.1, 0.4, 0.3)} className="tabular">
         霜对自己 {f2(SCORES[ASKER])}，光 {f2(SCORES[GUANG])}
@@ -256,7 +304,9 @@ function ChapterFour({ t, b }: Ctx) {
   const mixing = span(t, b.step3 - 0.1, b.three - 0.3, 0.5, 0.5)
   const flat = span(t, b.allSame + 0.2, b.three - 0.4, 0.5, 0.4)
   const w = WEIGHTS.map((x) => lerp(x, 1 / CHARS.length, flat))
-  const out = flat > 0.5 ? MEAN : OUT
+  // the output is that frame's weights applied; the words say 10% only once every weight has got there
+  const out = mix(w, HEADS)
+  const even = flat > 0.999
   const max = Math.max(...WEIGHTS)
   const end = 1 - enter(t, b.first, 0.5)
   return (
@@ -270,15 +320,15 @@ function ChapterFour({ t, b }: Ctx) {
           ))}
           <Svg>
             {CHARS.map((_, j) => (
-              <path key={j} d={`M${CX(j)} 37.8L50 43`} stroke={j === ASKER ? ASK : WC} strokeWidth={0.12 + (w[j] / max) * 1.1} opacity={mixing * enter(t, b.plus, 0.6) * (0.5 + 0.5 * (j === ASKER ? pulse(t, b.mainly, 1) : pulse(t, b.mixed, 1.2)))} />
+              <path key={j} d={`M${CX(j)} 37.8L50 43`} stroke={j === ASKER ? ASK : WC} strokeWidth={0.12 + (w[j] / max) * 1.1} opacity={mixing * enter(t, b.add, 0.6) * (0.5 + 0.5 * (j === ASKER ? pulse(t, b.mainly, 1) : pulse(t, b.mixed, 1.2)))} />
             ))}
           </Svg>
-          <Card x={50} y={46} w={50} h={5.6} o={mixing * enter(t, b.plus + 0.4)} stroke={OC} fill={SUNK} />
-          <T x={50} y={46} size={3} color={OC} weight={600} o={mixing * enter(t, b.plus + 0.6)} className="tabular">
+          <Card x={50} y={46} w={50} h={5.6} o={mixing * enter(t, b.add + 0.4)} stroke={OC} fill={SUNK} />
+          <T x={50} y={46} size={3} color={OC} weight={600} o={mixing * enter(t, b.add + 0.6)} className="tabular">
             {out.map(f2).join("　")}　…
           </T>
           <T x={50} y={51.5} size={2.6} o={mixing * enter(t, b.newVec)}>
-            {flat > 0.5 ? "打分全一样：权重都是 10%，又是简单平均" : "「霜」取回来的向量：十个向量的加权平均"}
+            {even ? "打分全一样：权重都是 10%，又是简单平均" : "「霜」取回来的向量：十个向量的加权平均"}
           </T>
         </>
       )}
@@ -287,10 +337,10 @@ function ChapterFour({ t, b }: Ctx) {
       </T>
       <Term x={50} y={26.6} size={4} word="点积注意力" o={enter(t, b.attn) * end} scale={lerp(1.2, 1, spring(t, b.attn))} />
       <T x={50} y={32.6} size={2.6} color={MUTED} o={span(t, b.like, b.notPick - 0.2, 0.4, 0.3)}>
-        名字听着像「关注」，做的是这三步算术
+        名字听着像「关注」，本课做的是这三步算术
       </T>
       <T x={50} y={32.6} size={2.6} o={span(t, b.every, b.high - 0.2, 0.4, 0.3)}>
-        不是只挑一个：每个位置都有权重
+        本课不是只挑一个：每个位置都有权重
       </T>
       <T x={50} y={32.6} size={2.8} weight={600} o={span(t, b.notReason, b.first, 0.4, 0.4) * end} color={trace.error}>
         权重高 ≠ 模型依据了它
@@ -298,11 +348,15 @@ function ChapterFour({ t, b }: Ctx) {
       <T x={50} y={36.4} size={2.4} color={MUTED} o={span(t, b.coefWord, b.first, 0.4, 0.4) * end}>
         它只是加权平均里的系数
       </T>
+      <T x={50} y={39.8} size={2.4} color={MUTED} o={span(t, b.debate, b.first, 0.4, 0.4) * end}>
+        权重能在什么条件下解释预测，还有争论
+      </T>
     </>
   )
 }
 
-const DEMO = ["甲 ?", "乙 ?", "丙 ?"]
+/** The first round's five items, by class only: their numbers and the shares stay blank. */
+const DEMO = makeRound(1).items.map((it) => `${CLASSES[it.cls]} ?`)
 
 function ChapterFive({ t, b, still }: Ctx) {
   if (t < b.first) return null
@@ -313,29 +367,35 @@ function ChapterFive({ t, b, still }: Ctx) {
   const chars = ["床", "前", "看", "月", "光"]
   return (
     <>
-      <Card x={26} y={25} w={44} h={32} o={one} stroke={t < b.second ? FG : MUTED} />
-      <T x={26} y={13.5} size={3} weight={600} o={one}>
+      <Card x={26} y={26.5} w={46} h={36} o={one} stroke={t < b.second ? FG : MUTED} />
+      <T x={26} y={11.8} size={3} weight={600} o={one}>
         实验一：当一回注意力
       </T>
-      <T x={26} y={18.5} size={2.4} color={MUTED} o={enter(t, b.first + 0.9)}>
+      <T x={26} y={16} size={2.4} color={MUTED} o={enter(t, b.first + 0.9)}>
         问一类条目的数字平均
       </T>
       {DEMO.map((d, i) => (
-        <React.Fragment key={d}>
-          <T x={11} y={25 + 4.6 * i} size={2.6} o={enter(t, b.first + 1.3 + 0.25 * i)}>
+        <React.Fragment key={i}>
+          <T x={11} y={20 + 2.9 * i} size={2.4} o={enter(t, b.first + 1.3 + 0.25 * i)}>
             {d}
           </T>
-          <Card x={26} y={25 + 4.6 * i} w={20} h={2.4} o={enter(t, b.hand + 0.1 * i)} fill={SUNK} />
-          <T x={41} y={25 + 4.6 * i} size={2.4} color={MUTED} o={enter(t, b.hand + 0.1 * i)}>
+          <Card x={26} y={20 + 2.9 * i} w={20} h={1.9} o={enter(t, b.hand + 0.1 * i)} fill={SUNK} />
+          <T x={41} y={20 + 2.9 * i} size={2.4} color={MUTED} o={enter(t, b.hand + 0.1 * i)}>
             ?%
           </T>
         </React.Fragment>
       ))}
-      <T x={26} y={38.5} size={2.4} o={enter(t, b.compare)}>
-        交卷后，和点积的分法比
+      <T x={26} y={34.8} size={2.4} weight={600} o={enter(t, b.hand + 0.5)}>
+        共分 100%
       </T>
-      <Card x={74} y={25} w={44} h={32} o={two} stroke={MUTED} />
-      <T x={74} y={13.5} size={3} weight={600} o={two}>
+      <T x={26} y={38.4} size={2.4} o={enter(t, b.compare)}>
+        交卷后，和点积注意力的分法比
+      </T>
+      <T x={26} y={41.8} size={2.4} o={enter(t, b.only)}>
+        也和{ONLY_ONE}比
+      </T>
+      <Card x={74} y={26.5} w={46} h={36} o={two} stroke={MUTED} />
+      <T x={74} y={11.8} size={3} weight={600} o={two}>
         实验二：换个位置
       </T>
       {chars.map((c, i) => {
@@ -354,10 +414,10 @@ function ChapterFive({ t, b, still }: Ctx) {
       <T x={74} y={36.5} size={2.6} o={enter(t, b.watch)}>
         权重跟着谁走？
       </T>
-      <T x={50} y={46} size={2.6} color={MUTED} o={enter(t, b.sameVec)}>
+      <T x={50} y={47.5} size={2.6} color={MUTED} o={enter(t, b.sameVec)}>
         这一节：打分和取回用同一个向量
       </T>
-      <T x={50} y={50.5} size={3.2} weight={600} o={enter(t, b.qkv)}>
+      <T x={50} y={52} size={3.2} weight={600} o={enter(t, b.qkv)}>
         下一节：分成查询、键、值
       </T>
     </>

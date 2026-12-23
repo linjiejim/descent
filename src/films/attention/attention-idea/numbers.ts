@@ -14,20 +14,22 @@ export const GUANG = SENTENCE.indexOf("光")
 /** How many of the 64 numbers are drawn. */
 export const SHOWN = 4
 
-/** x_霜 · x_j, each vector of length 1. */
-export const DOTS = [0.182945, 0.107718, 0.234342, 0.292176, 0.480449, 0.358648, 0.075935, 0.135305, 0.132633, 1]
-/** The first four numbers of each character's vector. */
+/** x_霜 · x_j, each vector of length 1. Exported from the data to ten decimals, so every rounding on screen is the data's own. */
+export const DOTS = [
+  0.1829445078, 0.1077180082, 0.2343422884, 0.2921756676, 0.4804492722, 0.3586477071, 0.0759352194, 0.1353053831, 0.1326327055, 1,
+]
+/** The first four numbers of each character's vector, to ten decimals. */
 export const HEADS = [
-  [-0.033, 0.2166, 0.0188, 0.2024],
-  [0.2135, -0.1497, 0.055, -0.1299],
-  [0.0368, 0.0067, 0.1072, 0.1909],
-  [0.0272, 0.0173, -0.089, 0.1532],
-  [0.1747, -0.0873, 0.0067, 0.009],
-  [-0.067, 0.3016, -0.146, 0.0072],
-  [0.065, 0.015, 0.0425, -0.1225],
-  [0.304, 0.0131, 0.021, 0.0839],
-  [0.1125, -0.158, -0.1018, 0.0455],
-  [-0.152, 0.0772, 0.0265, 0.1857],
+  [-0.0329556847, 0.2165659282, 0.0188318198, 0.2024420633],
+  [0.2135403849, -0.1496984141, 0.0550361817, -0.1298853887],
+  [0.0368375389, 0.0066977343, 0.1071637496, 0.1908854289],
+  [0.027189435, 0.0173023678, -0.0889836056, 0.153249543],
+  [0.1746571191, -0.0873285596, 0.0067175815, 0.0089567753],
+  [-0.0670295861, 0.3016331375, -0.1460287412, 0.0071817414],
+  [0.0650056882, 0.0150013127, 0.0425037192, -0.1225107202],
+  [0.3040422811, 0.0131052707, 0.0209684332, 0.0838737327],
+  [0.112466025, -0.1579879876, -0.101754975, 0.0455219625],
+  [-0.1519656965, 0.0771889252, 0.026533693, 0.1857358512],
 ]
 
 export const SCORES = DOTS.map((d) => GAIN * d)
@@ -38,4 +40,6 @@ export const EXP_SUM = EXPS.reduce((a, b) => a + b, 0)
 export const OUT = mix(WEIGHTS, HEADS)
 
 export const f2 = (v: number) => v.toFixed(2)
+/** The worked dot product is shown to three decimals, so its four products can be checked by hand. */
+export const f3 = (v: number) => v.toFixed(3)
 export const pct = (v: number) => `${Math.round(v * 100)}%`

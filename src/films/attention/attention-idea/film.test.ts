@@ -6,7 +6,7 @@ import fs from "node:fs"
 import { describe, expect, it } from "vitest"
 import script from "./film.json"
 import * as N from "./numbers"
-import { attendSentence } from "@/widgets/attention/attention-idea"
+import { attendSentence, mix } from "@/widgets/attention/attention-idea"
 import { ORIGINAL, sentenceVectors } from "@/widgets/attention/AttentionIdeaSwapLab"
 import { trainedTable } from "@/widgets/representations/charvec"
 
@@ -41,5 +41,28 @@ describe("the film's numbers", () => {
     })
     expect(N.WEIGHTS.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 12)
     expect(N.f2(N.EXP_SUM)).toBe(N.EXP_SUM.toFixed(2))
+  })
+})
+
+describe("every cell the picture prints", () => {
+  const f3 = (v: number) => v.toFixed(3)
+  it("is the string the data itself rounds to", () => {
+    for (let j = 0; j < vectors.length; j++) {
+      expect(N.f2(N.DOTS[j])).toBe(N.f2(run.scores[j] / 4))
+      expect(N.f2(N.SCORES[j])).toBe(N.f2(run.scores[j]))
+      expect(N.EXPS[j].toFixed(j === N.ASKER ? 1 : 2)).toBe(Math.exp(run.scores[j]).toFixed(j === N.ASKER ? 1 : 2))
+      expect(N.pct(N.WEIGHTS[j])).toBe(N.pct(run.weights[j]))
+      expect(N.f2(N.WEIGHTS[j])).toBe(N.f2(run.weights[j]))
+      for (let k = 0; k < N.SHOWN; k++) expect(N.f2(N.HEADS[j][k])).toBe(N.f2(vectors[j][k]))
+    }
+    for (let k = 0; k < N.SHOWN; k++) {
+      expect(N.f2(N.OUT[k])).toBe(N.f2(run.out[k]))
+      expect(N.f2(mix(vectors.map(() => 0.1), N.HEADS)[k])).toBe(N.f2(mix(vectors.map(() => 0.1), vectors)[k]))
+      expect(f3(N.HEADS[N.ASKER][k])).toBe(f3(vectors[N.ASKER][k]))
+      expect(f3(N.HEADS[N.GUANG][k])).toBe(f3(vectors[N.GUANG][k]))
+      expect(f3(N.HEADS[N.ASKER][k] * N.HEADS[N.GUANG][k])).toBe(f3(vectors[N.ASKER][k] * vectors[N.GUANG][k]))
+    }
+    expect(N.EXP_SUM.toFixed(1)).toBe(run.scores.reduce((a, s) => a + Math.exp(s), 0).toFixed(1))
+    expect(N.f2(N.HEADS[6][1])).toBe("0.02")
   })
 })
