@@ -313,4 +313,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "top-k", en: "Top-k sampling", text: "只从概率最高的 k 个 token 里抽，其余记为 0，再按比例放大。", lesson: "inference/sampling" },
   { term: "top-p", en: "Nucleus sampling", text: "从概率最高的开始累计，加够 p 就停，只从这些里抽。留几个随分布形状变，也叫核采样。", lesson: "inference/sampling" },
   // ---- end inference/sampling ----
+  // ---- 4.2 生成与推理（inference）· hallucination ----
+  { term: "幻觉", en: "Hallucination", text: "模型生成的看着合理、其实是错的或编造的内容。", lesson: "inference/hallucination" },
+  // ---- end inference/hallucination ----
+  // ---- 4.2 生成与推理（inference）· kv-cache ----
+  { term: "KV 缓存", en: "KV cache", text: "逐 token 生成时，把每层已算过位置的键和值存下来，新的一步只算新位置。代价是内存随上下文变长。", lesson: "inference/kv-cache" },
+  // ---- end inference/kv-cache ----
 ]
