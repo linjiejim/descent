@@ -319,4 +319,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 4.2 生成与推理（inference）· kv-cache ----
   { term: "KV 缓存", en: "KV cache", text: "逐 token 生成时，把每层已算过位置的键和值存下来，新的一步只算新位置。代价是内存随上下文变长。", lesson: "inference/kv-cache" },
   // ---- end inference/kv-cache ----
+  // ---- 4.1 预训练（pretraining）· data ----
+  { term: "清洗", en: "Data cleaning", text: "训练前按规则或分类器，把不像正文的内容（导航栏、广告、乱码等）从语料里删掉。", lesson: "pretraining/data" },
+  { term: "去重", en: "Deduplication", text: "把一模一样或几乎一样的文本只留一份。去得太狠不一定更好，力度要靠对照实验定。", lesson: "pretraining/data" },
+  { term: "配比", en: "Data mixing", text: "训练语料里各类来源各占多大比例、各读几遍。由做模型的人决定。", lesson: "pretraining/data" },
+  { term: "数据污染", en: "Data contamination", text: "评测用的题目混进了训练语料。模型在这些题上的分数可能虚高，因为它见过。", lesson: "pretraining/data" },
+  // ---- end pretraining/data ----
 ]
