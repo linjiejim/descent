@@ -134,7 +134,7 @@ function Four({ t, b }: StageProps) {
       </T>
       <Term x={50} y={13} word="模型编辑" gloss="只想改一条事实" o={enter(t, b.editw, 0.3) * out} size={3.8} />
       <Part x={30} y={30} w={30} h={8} label="原话：改对了" color={ATT} o={enter(t, b.editw + 0.3, 0.3) * out} />
-      <Part x={70} y={30} w={30} h={8} label="相关推论：还是旧的" color={trace.loss} o={enter(t, b.quote - 0.2, 0.3) * out} />
+      <Part x={70} y={30} w={30} h={8} label="相关推论：还是旧的" color={trace.error} o={enter(t, b.quote - 0.2, 0.3) * out} />
       <Line d="M45 30H55" p={enter(t, b.quote, 0.5)} o={out * edit} dash="1 1" />
       <T x={50} y={43} size={2.8} color={MUTED} o={enter(t, b.right, 0.3) * fade(t, b.hard - 0.4) * out}>
         Cohen 等 2023 的测试

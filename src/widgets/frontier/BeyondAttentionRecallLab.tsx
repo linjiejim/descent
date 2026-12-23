@@ -32,7 +32,7 @@ export function BeyondAttentionRecallLab() {
           ))}
         </ul>
         <p className="mt-3 text-body">
-          问：<b>{asked}</b> 配的是什么？模型答 <b style={{ color: right ? trace.good : trace.loss }}>{letter(guess)}</b>
+          问：<b>{asked}</b> 配的是什么？模型答 <b style={{ color: right ? trace.good : trace.error }}>{letter(guess)}</b>
           （{right ? "答对" : `答错，应是 ${letter(test.answer)}`}）
         </p>
       </LabStage>

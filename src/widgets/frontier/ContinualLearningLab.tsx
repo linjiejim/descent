@@ -34,7 +34,7 @@ export function ContinualLearningLab() {
           <path d={WAVE} fill="none" stroke={trace.loss} strokeWidth={2.5} />
           <line x1={200} y1={0} x2={200} y2={200} stroke="var(--foreground)" strokeDasharray="4 4" />
         </svg>
-        <p className="text-small text-muted-foreground">左半边是任务甲：圆圈里算「是」。右半边是任务乙：波浪线上方算「是」。红线是标准答案，蓝色是网络现在判「是」的地方。</p>
+        <p className="text-small text-muted-foreground">左半边是任务甲：圆圈里算「是」。右半边是任务乙：波浪线上方算「是」。橙线是标准答案，蓝色是网络现在判「是」的地方。</p>
       </LabStage>
       <LabReadouts>
         <Readout label="甲答对" value={pct(shown.a)} sub={after === "b" ? `学完甲时 ${pct(result.afterA.a)}` : "还没学乙"} />

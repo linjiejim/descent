@@ -33,13 +33,13 @@ export function EmbodiedArmLab() {
     >
       <LabStage>
         <svg viewBox="0 0 400 230" className="w-full" role="img" aria-label={`第 ${now === steps[0] ? 1 : at + 1} 次动作后，指尖离球 ${now.miss.toFixed(1)} 厘米`}>
-          <circle cx={sx(target.x)} cy={sy(target.y)} r={TOUCH * 5} fill={trace.loss} />
-          <circle cx={sx(now.seenBall.x)} cy={sy(now.seenBall.y)} r={TOUCH * 5} fill="none" stroke={trace.loss} strokeDasharray="3 3" strokeWidth={1.5} />
+          <circle cx={sx(target.x)} cy={sy(target.y)} r={TOUCH * 5} fill={trace.error} />
+          <circle cx={sx(now.seenBall.x)} cy={sy(now.seenBall.y)} r={TOUCH * 5} fill="none" stroke={trace.error} strokeDasharray="3 3" strokeWidth={1.5} />
           <path d={`M${sx(0)} ${sy(0)}L${sx(now.elbow.x)} ${sy(now.elbow.y)}L${sx(now.hand.x)} ${sy(now.hand.y)}`} fill="none" stroke={trace.data} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
           <circle cx={sx(now.hand.x)} cy={sy(now.hand.y)} r={4} fill="var(--foreground)" />
           <circle cx={sx(0)} cy={sy(0)} r={7} fill="var(--foreground)" />
         </svg>
-        <p className="text-small text-muted-foreground">红实心是球真正的位置，虚线圈是相机看到的位置，黑点是指尖。</p>
+        <p className="text-small text-muted-foreground">红实心是球真正的位置，虚线圈是相机看到的位置，手臂末端的小圆点是指尖。</p>
         <p className="tabular mt-2 text-body">
           指令：碰红球。规则程序「说」：<b>x 第 {now.said[0]} 格，y 第 {now.said[1]} 格</b>（共 {bins} 格，每格 {(80 / bins).toFixed(2)} 厘米）
         </p>

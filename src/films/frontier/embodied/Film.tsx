@@ -29,7 +29,7 @@ function Arm({ x, y, goal, s = 0.8, o = 1, ball = true }: { x: number; y: number
   return (
     <Svg>
       <g opacity={o}>
-        {ball && <circle cx={x + BALL.x * s} cy={y - BALL.y * s} r={1.8} fill={trace.loss} />}
+        {ball && <circle cx={x + BALL.x * s} cy={y - BALL.y * s} r={1.8} fill={trace.error} />}
         <path d={`M${x} ${y}L${x + elbow.x * s} ${y - elbow.y * s}L${x + hand.x * s} ${y - hand.y * s}`} fill="none" stroke={DATA} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
         <circle cx={x + hand.x * s} cy={y - hand.y * s} r={0.9} fill="var(--foreground)" />
         <circle cx={x} cy={y} r={1.6} fill="var(--foreground)" />
@@ -157,7 +157,7 @@ function Five({ t, b }: StageProps) {
       <T x={72} y={16} size={3} o={enter(t, b.two, 0.3)}>
         两节机械臂
       </T>
-      <T x={72} y={23} size={3} color={trace.loss} weight={600} o={enter(t, b.goal, 0.3)}>
+      <T x={72} y={23} size={3} color={trace.error} weight={600} o={enter(t, b.goal, 0.3)}>
         指令：碰红球
       </T>
       <Part x={72} y={31} w={30} h={7} label="说：规则程序代替" color={DATA} o={enter(t, b.prog, 0.3)} />
