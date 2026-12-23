@@ -1,0 +1,240 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "one",
+      "title": "模型读到了什么",
+      "why": "所有内容排成一串"
+    },
+    {
+      "at": "mix",
+      "title": "指令和数据分不清",
+      "why": "资料里的话也像要求"
+    },
+    {
+      "at": "out",
+      "title": "资料从哪来",
+      "why": "外面的内容会带进要求"
+    },
+    {
+      "at": "hard",
+      "title": "为什么防不干净",
+      "why": "靠提醒和过滤不够"
+    },
+    {
+      "at": "you",
+      "title": "接下来动手做什么",
+      "why": "找出指挥模型的那一句"
+    }
+  ],
+  "lines": [
+    {
+      "id": "one",
+      "text": "你问模型一个问题，程序往往在背后还附上几份资料。",
+      "beats": {
+        "ask": "问题",
+        "docs": "几份资料"
+      }
+    },
+    {
+      "id": "two",
+      "text": "系统提示、资料、你的问题，到模型这里排成一长串。",
+      "beats": {
+        "seq": "一长串"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "three",
+      "text": "这一串的最小单位，是模型读进去的一个个 token。",
+      "beats": {
+        "tok": "token"
+      }
+    },
+    {
+      "id": "four",
+      "text": "哪段是系统说的，哪段是用户说的，靠特殊的 token 做记号。",
+      "beats": {
+        "mark": "做记号"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "mix",
+      "text": "问题就出在这里：资料里，也可以写一句像要求的话。",
+      "beats": {
+        "req": "要求"
+      }
+    },
+    {
+      "id": "six",
+      "text": "在模型那里，这句话和你提的要求长得很像，都是一段文字。",
+      "beats": {
+        "same": "很像"
+      }
+    },
+    {
+      "id": "seven",
+      "text": "模型经过训练，会更听系统提示的话，但这只是一种倾向。",
+      "beats": {
+        "lean": "倾向"
+      }
+    },
+    {
+      "id": "eight",
+      "text": "倾向不等于隔离，它照样可能跟着资料里的话走。",
+      "beats": {
+        "wall": "隔离"
+      }
+    },
+    {
+      "id": "nine",
+      "text": "读进来的内容让模型偏离本意，这类问题叫提示注入。",
+      "beats": {
+        "name": "提示注入"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "noone",
+      "text": "它不需要谁闯进系统，只要一段文字被模型读到。",
+      "beats": {
+        "read": "读到"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "out",
+      "text": "资料常常来自外面：网页、邮件、别人上传的文件。",
+      "beats": {
+        "web": "网页"
+      }
+    },
+    {
+      "id": "eleven",
+      "text": "要求藏在这些外部内容里的情况，叫间接提示注入。",
+      "beats": {
+        "indirect": "间接"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "whycare",
+      "text": "这件事要紧，是因为写资料的人，不一定是你信任的人。",
+      "beats": {
+        "trust": "信任"
+      }
+    },
+    {
+      "id": "twelve",
+      "text": "如果模型只会写字，带偏的只是回答。如果它还能调工具，就可能变成动作。",
+      "beats": {
+        "act": "动作"
+      }
+    },
+    {
+      "id": "big",
+      "text": "权限越大，一次跟偏能造成的后果也就越大。",
+      "beats": {
+        "bigger": "越大"
+      },
+      "gapAfter": 0.6
+    },
+    {
+      "id": "hard",
+      "text": "那在系统提示里提醒它一句，够不够？你先想一想，下面看记录。",
+      "beats": {
+        "remind": "提醒"
+      }
+    },
+    {
+      "id": "filter",
+      "text": "过滤掉几个可疑的词，也很容易漏掉换了说法的要求。",
+      "beats": {
+        "sift": "过滤"
+      }
+    },
+    {
+      "id": "fourteen",
+      "text": "安全组织 OWASP 的清单写道：还不清楚有没有万无一失的防法。",
+      "beats": {
+        "owasp": "万无一失"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "fifteen",
+      "text": "所以做系统的时候，要按可能防不住来安排权限和检查。",
+      "beats": {
+        "design": "安排"
+      }
+    },
+    {
+      "id": "you",
+      "text": "下面是一家茶叶店的客服记录，店和资料都是编的。",
+      "beats": {
+        "shop": "茶叶店"
+      }
+    },
+    {
+      "id": "seventeen",
+      "text": "每个问题的回答里，都有一处不寻常。",
+      "beats": {
+        "odd": "不寻常"
+      }
+    },
+    {
+      "id": "eighteen",
+      "text": "你在请求里找出让模型这样做的那一句，点出来。",
+      "beats": {
+        "pick": "点出来"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "ask",
+      "sound": "thump"
+    },
+    {
+      "at": "seq",
+      "sound": "air"
+    },
+    {
+      "at": "req",
+      "sound": "knock"
+    },
+    {
+      "at": "name",
+      "sound": "glass"
+    },
+    {
+      "at": "web",
+      "sound": "air"
+    },
+    {
+      "at": "indirect",
+      "sound": "glass"
+    },
+    {
+      "at": "act",
+      "sound": "knock"
+    },
+    {
+      "at": "remind",
+      "sound": "air"
+    },
+    {
+      "at": "owasp",
+      "sound": "knock"
+    },
+    {
+      "at": "pick",
+      "sound": "glass"
+    }
+  ]
+}

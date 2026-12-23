@@ -553,4 +553,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "评测集", en: "Eval set", text: "一组固定的例子和正确答案（或评分要求），改了提示或换了模型就重跑一遍。", lesson: "evals/your-evals" },
   { term: "判分规则", en: "Grading rule", text: "怎么判一条回复算对。能用程序判就用程序判，并且要和下游读回复的方式一致。", lesson: "evals/your-evals" },
   // ---- end evals/your-evals ----
+  // ---- 7.5 安全、成本与上线（ship）· prompt-injection ----
+  { term: "提示注入", en: "Prompt injection", text: "读进来的内容让模型偏离使用者本意的问题。模型读到的指令和数据之间没有硬隔离。", lesson: "ship/prompt-injection" },
+  { term: "间接提示注入", en: "Indirect prompt injection", text: "要求藏在模型读到的外部内容里，比如网页、邮件、别人上传的文件。", lesson: "ship/prompt-injection" },
+  // ---- end ship/prompt-injection ----
 ]
