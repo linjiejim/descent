@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { trace } from "@/lab/colors"
 import { qUpdate, zeroQ } from "@/engine/rl-grid.ts"
 import { LessonFilm } from "../../LessonFilm"
@@ -120,17 +121,18 @@ function Corridor({ t, b }: StageProps) {
         const round = 2 - s
         const v = AFTER[round][s]
         return (
-          <g key={s}>
+          <Fragment key={s}>
             <T x={CX[s]} y={27} size={5} color={MUTED} o={on * (1 - enter(t, rounds[round], 0.3))}>0</T>
             <T x={CX[s]} y={27} size={5} weight={600} color={trace.good} o={on * enter(t, rounds[round])} scale={spring(t, rounds[round])} className="tabular">
               {fmt(v)}
             </T>
-          </g>
+          </Fragment>
         )
       })}
       <T x={50} y={40} size={3.2} o={on * span(t, b.first, b.second - 0.2)}>第 1 局</T>
       <T x={50} y={40} size={3.2} o={on * span(t, b.second, b.third - 0.2)}>第 2 局</T>
-      <T x={50} y={40} size={3.2} o={on * enter(t, b.third)}>第 3 局</T>
+      <T x={50} y={40} size={3.2} o={on * span(t, b.third, b.only - 0.4)}>第 3 局</T>
+      <T x={50} y={40} size={3.2} o={on * enter(t, b.only - 0.1)}>每次只改走过的那一格：要走很多局</T>
       <T x={50} y={47} size={2.8} color={MUTED} o={on * enter(t, b.first)}>这里取学习率 α = 1、折扣 γ = 0.9</T>
     </>
   )

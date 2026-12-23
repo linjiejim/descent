@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { trace } from "@/lab/colors"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, enter, span, spring, type LessonFilmDef, type StageProps } from "../../kit"
@@ -84,8 +85,9 @@ function Loop({ t, b }: StageProps) {
       <T x={env} y={29} size={3.6 * k + 0.4} o={on * enter(t, b.env)}>环境</T>
       <T x={cx} y={29 - 16.5 * k} size={2.8} color={trace.data} o={on * enter(t, b.act)}>动作</T>
       <T x={cx} y={29 + 17 * k} size={3} color={trace.good} weight={600} o={back * enter(t, b.rw)} scale={spring(t, b.rw)}>奖励（一个数）</T>
-      <T x={50} y={50} size={3} o={span(t, b.total - 0.4, b.notsaid - 0.3)}>目标：奖励加起来尽量多</T>
-      <T x={50} y={48.5} size={3} o={span(t, b.which - 0.2, b.policy - 0.3)}>不说「该做哪个」，只说「刚才这个值多少分」</T>
+      <T x={50} y={52} size={3} o={span(t, b.total - 0.4, b.notsaid - 0.3)}>目标：奖励加起来尽量多</T>
+      <T x={50} y={52} size={3} o={span(t, b.which - 0.2, b.later - 0.4)}>不说「该做哪个」，只说「刚才这个值多少分」</T>
+      <T x={50} y={52} size={3} o={span(t, b.later - 0.1, b.policy - 0.3)}>奖励可能很晚才来：整盘棋下完才知道输赢</T>
     </>
   )
 }
@@ -154,11 +156,11 @@ function Machines({ t, b }: StageProps) {
         </g>
       </Svg>
       {X.map((x, i) => (
-        <g key={x}>
+        <Fragment key={x}>
           <T x={x} y={22} size={3} o={on * act}>{i + 1} 号</T>
           <T x={x} y={27} size={3} color={MUTED} o={on * act * (1 - enter(t, b.avg - 0.2))}>?%</T>
           <T x={x} y={27} size={2.8} o={act * enter(t, b.avg)} className="tabular">{RECORD[i]}</T>
-        </g>
+        </Fragment>
       ))}
       <T x={50} y={11} size={2.6} color={MUTED} o={act * enter(t, b.avg)}>赢的次数 / 拉的次数（示意）</T>
       <T x={50} y={36} size={3} o={span(t, b.hidden - 0.2, b.avg - 0.2)}>每台中奖的机会不同，事先不告诉你</T>
