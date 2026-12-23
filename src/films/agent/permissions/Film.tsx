@@ -52,9 +52,9 @@ function Three({ t, b }: StageProps) {
   return (
     <>
       <Heads t={t} until={b.aname} list={[[b.three, "三样东西，别同时给全"], [b.guard, "三样都要：得有人或别的检查把关", BAD]]} />
-      <Box x={20} y={32} w={24} h={12} o={o * during(t, b.a - 0.2)} lines={["读外来内容"]} color={HI} />
-      <Box x={50} y={32} w={24} h={12} o={o * during(t, b.b - 0.2)} lines={["碰私人数据"]} color={HI} />
-      <Box x={80} y={32} w={24} h={12} o={o * during(t, b.c - 0.6)} lines={["改状态或向外发"]} color={HI} />
+      <Box x={20} y={32} w={24} h={12} o={o * during(t, b.three)} lines={[t > b.a - 0.2 ? "读外来内容" : "第一样"]} color={t > b.a - 0.2 ? HI : undefined} />
+      <Box x={50} y={32} w={24} h={12} o={o * during(t, b.three + 0.2)} lines={[t > b.b - 0.2 ? "碰私人数据" : "第二样"]} color={t > b.b - 0.2 ? HI : undefined} />
+      <Box x={80} y={32} w={24} h={12} o={o * during(t, b.three + 0.4)} lines={[t > b.c - 0.6 ? "改状态或向外发" : "第三样"]} color={t > b.c - 0.6 ? HI : undefined} />
       <Box x={50} y={47} w={36} h={7} o={o * during(t, b.guard)} lines={["人，或别的可靠检查"]} />
     </>
   )
