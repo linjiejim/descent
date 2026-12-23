@@ -1,0 +1,295 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.6,
+ "tail": 1.8,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "慢在步数",
+   "why": "每一步都要调用一次网络"
+  },
+  {
+   "at": "straight",
+   "title": "直线路径和流匹配",
+   "why": "把噪声和数据用直线连起来"
+  },
+  {
+   "at": "bent",
+   "title": "走起来为什么还弯",
+   "why": "网络学到的是很多直线的平均"
+  },
+  {
+   "at": "fewer",
+   "title": "少步出图的办法",
+   "why": "拉直路径，或把步子蒸馏掉"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "减步数，看谁先坏"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "扩散模型能出好图，可是要走很多步。",
+   "beats": {
+    "good": "好图",
+    "many": "很多步"
+   }
+  },
+  {
+   "id": "cost",
+   "text": "每一步都要调用一次网络，步数就是时间。",
+   "beats": {
+    "call": "调用一次",
+    "time": "时间"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "ask",
+   "text": "能不能少走几步？先看路是什么样的。",
+   "beats": {
+    "less": "少走几步",
+    "road": "路"
+   }
+  },
+  {
+   "id": "noisy",
+   "text": "扩散那条从噪声回到数据的路，一般是弯的。",
+   "beats": {
+    "bendy": "弯的"
+   }
+  },
+  {
+   "id": "straight",
+   "text": "换一种铺路法：噪声和数据之间拉一条直线。",
+   "beats": {
+    "line": "一条直线"
+   }
+  },
+  {
+   "id": "pair",
+   "text": "每次抽一团噪声、一个数据点，连起来。",
+   "beats": {
+    "z": "一团噪声",
+    "x": "一个数据点",
+    "link": "连起来"
+   }
+  },
+  {
+   "id": "mid",
+   "text": "在直线上任取一处，让网络猜该往哪走。",
+   "beats": {
+    "spot": "任取一处",
+    "dir": "往哪走"
+   }
+  },
+  {
+   "id": "speed",
+   "text": "这个方向加上快慢，叫速度。",
+   "beats": {
+    "v": "速度"
+   }
+  },
+  {
+   "id": "target",
+   "text": "标准答案是数据减噪声，也就是这条线的方向。",
+   "beats": {
+    "ans": "数据减噪声",
+    "slope": "方向"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "name",
+   "text": "这样学出一个速度场，这类训练叫流匹配。",
+   "beats": {
+    "vf": "速度场",
+    "fm": "流匹配"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "use",
+   "text": "生成时从噪声出发，照着速度一步步走。",
+   "beats": {
+    "go": "出发",
+    "walk": "一步步走"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "bent",
+   "text": "可直线只是训练时连的，走起来的路常常是弯的。",
+   "beats": {
+    "train1": "训练时",
+    "wind": "弯的"
+   }
+  },
+  {
+   "id": "cross",
+   "text": "很多条线在同一处交叉，网络只能给一个方向。",
+   "beats": {
+    "many2": "很多条线",
+    "one": "一个方向"
+   }
+  },
+  {
+   "id": "avg",
+   "text": "它给的是这些方向的平均。",
+   "beats": {
+    "mean": "平均"
+   }
+  },
+  {
+   "id": "curve",
+   "text": "平均的方向一路在变，路就弯了。",
+   "beats": {
+    "turn": "一路在变"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "fewer",
+   "text": "少走几步，常见有几类办法。",
+   "beats": {
+    "ways": "几类办法"
+   }
+  },
+  {
+   "id": "reflow",
+   "text": "一类是拉直：用模型自己走出的起点和终点，重新训练。",
+   "beats": {
+    "re": "拉直",
+    "own": "自己走出",
+    "again": "重新训练"
+   }
+  },
+  {
+   "id": "pairs",
+   "text": "起点终点配好了对，新的直线就很少交叉。",
+   "beats": {
+    "matched": "配好了对",
+    "rarely": "很少交叉"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "distill",
+   "text": "另一类是蒸馏，训一个学生，一步顶老师好几步。",
+   "beats": {
+    "kd": "蒸馏",
+    "stu": "学生"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "cons",
+   "text": "还有一致性模型，学着从半路直接跳到终点。",
+   "beats": {
+    "cm": "一致性模型",
+    "jump": "直接跳"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "solver",
+   "text": "不重训也行，换一种更省步的走法。",
+   "beats": {
+    "sv": "更省步"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "trade",
+   "text": "步数越少，往往越省时间，画质要单独看。",
+   "beats": {
+    "save": "省时间",
+    "qual": "画质"
+   }
+  },
+  {
+   "id": "check",
+   "text": "好不好，还得拿生成的样本来查。",
+   "beats": {
+    "look": "样本"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "you",
+   "text": "下面把步数从五十减到一。",
+   "caption": "下面把步数从 50 减到 1。",
+   "beats": {
+    "drop": "步数"
+   }
+  },
+  {
+   "id": "side",
+   "text": "扩散和直线两种走法并排，再加上拉直过的。",
+   "beats": {
+    "two": "并排",
+    "third": "拉直过的"
+   }
+  },
+  {
+   "id": "watch",
+   "text": "盯住哪一种先坏，坏成什么样。",
+   "beats": {
+    "first": "先坏",
+    "how": "坏成什么样"
+   },
+   "gapAfter": 1.2
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "time",
+   "sound": "knock"
+  },
+  {
+   "at": "line",
+   "sound": "glass"
+  },
+  {
+   "at": "slope",
+   "sound": "glass"
+  },
+  {
+   "at": "fm",
+   "sound": "glass"
+  },
+  {
+   "at": "curve",
+   "sound": "knock"
+  },
+  {
+   "at": "turn",
+   "sound": "air"
+  },
+  {
+   "at": "re",
+   "sound": "glass"
+  },
+  {
+   "at": "kd",
+   "sound": "glass"
+  },
+  {
+   "at": "cm",
+   "sound": "glass"
+  },
+  {
+   "at": "drop",
+   "sound": "air"
+  }
+ ]
+}

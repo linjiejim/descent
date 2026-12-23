@@ -25,7 +25,7 @@ const CHAPTERS = chaptersOf(script, timing)
 const MUTED = "var(--muted-foreground)"
 export const DIGIT = 4
 export const ROUND = roundTrip(DIGIT, 0, 0)
-export const RUN = pipeline(DIGIT, 3)
+export const RUN = pipeline(DIGIT, 4)
 const FRAMES = RUN.frames.map((f) => Array.from(f))
 const COUNT = SD.image[0] * SD.image[1] * SD.image[2]
 

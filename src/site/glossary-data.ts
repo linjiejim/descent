@@ -389,4 +389,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "文字编码器", en: "Text encoder", text: "把一句话变成一组向量，供去噪网络参考。", lesson: "diffusion/latent-diffusion" },
   { term: "交叉注意力", en: "Cross-attention", text: "查询来自一路数据、键和值来自另一路的注意力。文生图里常让图的部分向文字提问。", lesson: "diffusion/latent-diffusion" },
   // ---- end diffusion/latent-diffusion ----
+  // ---- 5.1 扩散与生成模型（diffusion）· flow-matching ----
+  { term: "流匹配", en: "Flow matching", text: "让网络回归一个速度场，沿着它把噪声走成数据。常见做法用直线把两端连起来。", lesson: "diffusion/flow-matching" },
+  { term: "速度场", en: "Velocity field", text: "空间里每一处、每个时刻该往哪走、走多快。", lesson: "diffusion/flow-matching" },
+  { term: "一致性模型", en: "Consistency model", text: "学着从路上任一处直接给出终点，可以一步生成。", lesson: "diffusion/flow-matching" },
+  // ---- end diffusion/flow-matching ----
 ]

@@ -13,7 +13,7 @@ const read = (img: Float32Array) => {
 
 describe("文生图系统", () => {
   it("the default run of the stations draws the digit asked for", () => {
-    expect(read(pipeline(4, 3).image)).toBe(4)
+    expect(read(pipeline(4, 4).image)).toBe(4)
   })
 
   it("each digit has its own condition vector of 128 numbers", () => {

@@ -27,7 +27,7 @@ const STATIONS = ["提示", "条件向量", "潜空间里的噪声", "去噪", "
 
 export function LatentStations() {
   const [digit, setDigit] = React.useState(4)
-  const [seed, setSeed] = React.useState(3)
+  const [seed, setSeed] = React.useState(4)
   const [step, setStep] = React.useState(0)
   const [at, setAt] = React.useState(STEPS)
   const run = React.useMemo(() => pipeline(digit, seed), [digit, seed])
