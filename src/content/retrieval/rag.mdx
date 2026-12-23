@@ -3,7 +3,7 @@ import { RagNum } from "@/widgets/retrieval/RagNum"
 
 <Recall
   from="retrieval/vector-search"
-  question="关键词检索和向量检索，各拿什么给段落打分？"
+  question="上一课的关键词检索和向量检索，各拿什么给段落打分？"
   options={["都是数相同的字", "前者看相同的字词，后者看向量方向有多近", "前者看段落长度，后者看段落顺序"]}
   answer={1}
   explain="两种打分依据不同，漏掉的段落也常常不同。"
@@ -25,13 +25,13 @@ import { RagNum } from "@/widgets/retrieval/RagNum"
 每一步盯住一个数：答题要靠的那几处话，还剩几处在手里。
 
 <Guess
-  question={<>切成小块（每块最多 30 字），这 8 个问题能答对几个？</>}
+  question={<>每块目标 <RagNum k="smallChars" /> 字，超长的句子单独成块。这 <RagNum k="cases" /> 个问题能答对几个？</>}
   min={0}
   max={8}
   step={1}
   initial={4}
   answer={5}
-  explain={<>小块答对 <RagNum k="small" /> 个，中块和大块都是 <RagNum k="medium" /> 个和 <RagNum k="large" /> 个。小块把条件拆到了不同块里，有一题召回时就漏了一处，另两题是重排时丢掉的。只是这本手册、这一次的记录。</>}
+  explain={<>小块答对 <RagNum k="small" /> 个，中块和大块分别是 <RagNum k="medium" /> 个和 <RagNum k="large" /> 个。小块把条件拆到了不同块里，有一题召回时就漏了一处，另两题是重排时丢掉的。只是这本手册、这一次的记录。</>}
 />
 
 <RagLab />
@@ -40,7 +40,7 @@ import { RagNum } from "@/widgets/retrieval/RagNum"
 
 <Deeper title="重排为什么单独一步">
 
-召回要扫全部块，用的是便宜的打分。重排只看召回出来的几块，可以用更贵、读得更细的办法。本页让同一个模型来排，只要它输出编号；Sun 等 2023 年的论文测过用大模型给段落排序。很多系统用专门训练的小模型做重排。
+召回从资料库里挑候选。这里资料少，就用关键词逐块打分。资料多时可以用索引少比一些。重排只看召回出来的几块，可以用更贵、读得更细的办法。本页让同一个模型来排，只要它输出编号；Sun 等 2023 年的论文测过用大模型给段落排序。很多系统用专门训练的小模型做重排。
 
 这里每题多了一次模型调用：<RagNum k="cases" /> 题、三种大小，加上不给资料的一组，一共 <RagNum k="calls" /> 次。
 
@@ -59,7 +59,7 @@ import { RagNum } from "@/widgets/retrieval/RagNum"
   options={["用手册训练模型，改它的参数", "每次回答前查出相关段落，放进这次的输入", "模型读过一遍就一直记得"]}
   answer={1}
   hints={["这一页没有做任何训练。", "", "下一次调用要用到，就得再放进输入。"]}
-  explain="参数一个没动，资料随这次请求一起发给模型。"
+  explain="这次参数一个没动，资料随这次请求一起发给模型。"
 />
 
 ## 哪里会错

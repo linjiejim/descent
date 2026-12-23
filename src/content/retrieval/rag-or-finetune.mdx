@@ -1,3 +1,4 @@
+import { MANUAL, MANUAL_BILL, RETRIEVED } from "@/widgets/retrieval/rag-or-finetune-core"
 import { RagOrFinetuneLab } from "@/widgets/retrieval/RagOrFinetuneLab"
 
 <Recall
@@ -8,19 +9,19 @@ import { RagOrFinetuneLab } from "@/widgets/retrieval/RagOrFinetuneLab"
   explain="回答和资料对得上，资料本身作废了。"
 />
 
-片子讲了四条路：微调、检索、长上下文和组合，各自动的是什么。下面是六张需求卡，你来开方子。
+长上下文指模型一次能处理很长的输入。这里用它来放全文。下面是六张需求卡，你来开方子。
 
 ## 先算一笔账
 
 <Guess
-  question={<>{"一本 200 页的手册约 15 万 token（示意），全部放进提示，每天 3000 个问题。每天光手册这部分要让模型处理几亿输入 token？"}</>}
+  question={<>一本 200 页的手册约 {MANUAL.docTokens / 10000} 万 token（示意），全部放进提示，每天 {MANUAL.perDay} 个问题。每天光手册这部分要让模型处理几亿输入 token？</>}
   min={0}
   max={10}
   step={0.5}
   initial={1}
   unit="亿"
-  answer={4.5}
-  explain="每一问都要把整本重新发一遍：15 万 × 3000 = 4.5 亿。如果每问只发检索到的 2000 token，是 600 万。缓存能降价，token 数不变。"
+  answer={MANUAL_BILL.long / 100_000_000}
+  explain={<>每问都放整本手册，{MANUAL.docTokens / 10000} 万 × {MANUAL.perDay} = {MANUAL_BILL.long / 100_000_000} 亿。每问只放检索到的 {RETRIEVED} token，合计 {MANUAL_BILL.rag / 10000} 万。缓存能降价，有的接口还能引用已上传的资料。每问占用的空间不变。</>}
 />
 
 ## 开方子
@@ -31,7 +32,7 @@ import { RagOrFinetuneLab } from "@/widgets/retrieval/RagOrFinetuneLab"
 
 <Deeper title="这些倾向从哪来">
 
-在注入知识这件事上，Ovadia 等 2023 年比较过无监督微调和检索增强，检索增强一直更好。Gekhman 等 2024 年发现，用带新知识的样本微调，这些样本学得慢，学会以后模型更容易编造。Li 等 2024 年的比较里，资源给足时长上下文平均好于检索增强，检索增强便宜得多。
+在注入知识这件事上，Ovadia 等 2023 年比较过无监督微调和检索增强。在他们的实验里，检索增强大多表现更好，也有例外。Gekhman 等 2024 年发现，用带新知识的样本微调，这些样本学得慢，学会以后模型更容易编造。Li 等 2024 年的比较里，资源给足时长上下文平均好于检索增强，检索增强便宜得多。
 
 这些结论各有测试条件，新的模型和做法会让边界移动。微调更常用来改行为和格式，这是目前常见的看法。
 
@@ -62,7 +63,7 @@ Liu 等 2023 年发现，相关信息放在很长输入的中间时，一些模�
 ## 哪里会错
 
 - **把微调当知识库。** 改的是参数，不是往里存条目，记得住什么很难保证。
-- **有了大窗口就不管长度。** 每问重发整份，账单和速度都跟着走。
+- **有了大窗口就不管长度。** 每问都要给全文留空间，还要放得下提示、问题和回答。
 - **没有题库就选型。** 选哪条路，要拿自己的问题量过才算数。
 
 ## 小结

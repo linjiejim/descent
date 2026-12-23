@@ -15,6 +15,12 @@ describe("rag failures", () => {
     expect(gradeHard("h-gen", "不用交逾期费。").ok).toBe(true)
     for (const c of HARD) expect(gradeHard(c.id, "").ok).toBe(false)
   })
+  it("requires separate conclusions for used and unused bits", () => {
+    expect(gradeHard("h-bits", "用过的耗材不回收。").ok).toBe(false)
+    expect(gradeHard("h-bits", "没用过的能不能退，手册没写。").ok).toBe(false)
+    expect(gradeHard("h-bits", "用过的不能退，没用过的手册没规定。").ok).toBe(true)
+    expect(gradeHard("h-bits", HARD.find((c) => c.id === "h-bits")!.answer).ok).toBe(true)
+  })
   it("sent what the page shows", () => {
     const three = raw.runs.find((r) => r.case === "h-three")!
     const q = HARD.find((c) => c.id === "h-three")!.text
@@ -25,12 +31,12 @@ describe("rag failures", () => {
   it("has one failure of each kind, all really wrong", () => {
     expect(CASES.map((c) => c.kind).sort()).toEqual([...KINDS].sort())
     expect(CASES.map((c) => [c.kind, c.ok, inMaterial(c), c.needed.length, c.fixed.ok])).toEqual([
-      ["答案拼错", false, 2, 2, true],
+      ["答案拼错", false, 4, 4, true],
       ["没召回", false, 1, 3, true],
       ["资料过期", false, 1, 2, true],
-      ["召回了没用上", false, 2, 2, false],
+      ["召回了没用上", false, 3, 3, false],
     ])
-    expect([hardFailed, hardTotal]).toEqual([2, 12])
+    expect([hardFailed, hardTotal]).toEqual([3, 12])
   })
   it("spends the two looks and names a step", () => {
     render(<TooltipProvider><RagFailuresLab /></TooltipProvider>)

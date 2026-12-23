@@ -5,12 +5,18 @@ import { describe, expect, it } from "vitest"
 import wujue from "../../../public/data/corpus/tang-wujue.json"
 import wulv from "../../../public/data/corpus/tang-wulv.json"
 import { VectorSearchLab } from "./VectorSearchLab"
-import { PASSAGES, QUESTIONS, ROWS, TOTALS, rank } from "./vector-search-core"
+import { PASSAGES, QUESTIONS, ROWS, TOTALS, rank, unknownChars } from "./vector-search-core"
 
 describe("vector search", () => {
   it("copies every passage from the corpus, word for word", () => {
     const all = [...wujue.poems, ...wulv.poems] as string[][]
     for (const p of PASSAGES) expect(all.some(([a, t, body]) => a === p.author && t.includes(p.title) && body.startsWith(p.text.slice(0, 6)) && body.includes(p.text.slice(-6))), p.title).toBe(true)
+  })
+  it("counts distinct query terms and keeps the BM25 numerator factor", () => {
+    const snow = rank("keyword", "雪")
+    expect(rank("keyword", "雪雪").scores).toEqual(snow.scores)
+    expect(snow.scores[PASSAGES.findIndex((p) => p.title === "江雪")]).toBeCloseTo(1.648659, 6)
+    expect(unknownChars(PASSAGES.find((p) => p.title === "相思")!.text)).toEqual(["豆", "撷"])
   })
   it("places of the right passage, both ways", () => {
     expect(ROWS.map((r) => [r.q.id, r.keyword, r.vector])).toEqual([

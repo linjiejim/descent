@@ -1,5 +1,5 @@
 import { LAB_TITLE } from "@/widgets/retrieval/AgenticSearchLab"
-import { MAX_CALLS, TOOL_DEFS } from "@/widgets/retrieval/agentic-search-tools"
+import { MAX_CALLS, SEARCH_TOP, TOOL_DEFS } from "@/widgets/retrieval/agentic-search-tools"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Term, chaptersOf, type LessonFilmDef, type StageProps } from "../../kit"
 import { Arrow, BAD, Box, FG, HI, Heads, MUTED, during } from "../../agent/agent-parts"
@@ -25,9 +25,9 @@ function Fixed({ t, b }: StageProps) {
   const end = b.two - 0.5
   return (
     <>
-      <Heads t={t} until={b.tool} list={[[b.prog, "固定流水线：查几次由程序定"], [b.words, "用问题原话搜一次"], [b.cannot, "模型没法要求再查", BAD], [b.cheap, "好处：简单、快、便宜"], [b.two, "依据常分在两三处"]]} />
-      <Box x={17} y={28} w={24} h={10} o={during(t, b.prog - 0.3, end)} title="程序" lines={["搜一次"]} dashed />
-      <Box x={50} y={28} w={24} h={10} o={during(t, b.words, end)} title="手册" lines={["搜到几段"]} color={t > b.gap ? BAD : MUTED} />
+      <Heads t={t} until={b.tool} list={[[b.prog, "上一课：程序安排检索和重排"], [b.words, "这次只搜一次，不重排"], [b.cannot, "模型没法要求再查", BAD], [b.cheap, "好处：简单、快、便宜"], [b.two, "依据常分在两三处"]]} />
+      <Box x={17} y={28} w={24} h={10} o={during(t, b.words - 0.3, end)} title="程序" lines={["搜一次"]} dashed />
+      <Box x={50} y={28} w={24} h={10} o={during(t, b.words, end)} title="手册" lines={[`最多 ${SEARCH_TOP} 段原文`]} color={t > b.gap ? BAD : MUTED} />
       <Box x={83} y={28} w={24} h={10} o={during(t, b.hand - 0.2, end)} title="模型" lines={[t > b.cannot ? "只能回答" : "读这几段"]} color={FG} />
       <Arrow from={[30, 28]} to={[37, 28]} o={during(t, b.words, end)} dashed />
       <Arrow from={[63, 28]} to={[70, 28]} o={during(t, b.hand, end)} dashed />
@@ -64,7 +64,7 @@ function Cost({ t, b }: StageProps) {
   const end = b.play - 0.7
   return (
     <>
-      <Heads t={t} until={b.play} list={[[b.price, "能改主意，要付代价", BAD], [b.more, "多查一轮，多一次模型调用"], [b.again, "之前的内容每次重发"], [b.slower, "更慢，输入 token 更多"], [b.off, "搜偏了：花了调用，没有进展", BAD], [b.enough, "简单问题，固定做法常常够"]]} />
+      <Heads t={t} until={b.play} list={[[b.price, "能改主意，要付代价", BAD], [b.more, "多查一轮，多一次模型调用"], [b.again, "之前的内容仍占输入空间"], [b.slower, "更慢，输入 token 更多"], [b.off, "搜偏了：花了调用，没有进展", BAD], [b.enough, "简单问题，固定做法常常够"]]} />
       <Box x={22} y={22} w={26} h={6} o={during(t, b.price, end)} lines={["第 1 次调用：问题"]} />
       <Box x={30} y={31} w={42} h={6} o={during(t, b.more, end)} lines={["第 2 次：问题 + 搜索结果"]} color={t > b.again ? HI : MUTED} />
       <Box x={38} y={40} w={58} h={6} o={during(t, b.more + 0.4, end)} lines={["第 3 次：问题 + 搜索结果 + 打开的全文"]} color={t > b.again ? HI : MUTED} />

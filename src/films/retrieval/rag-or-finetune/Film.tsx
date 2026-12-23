@@ -39,7 +39,7 @@ function Two({ t, b }: StageProps) {
   const end = b.input - 0.7
   return (
     <>
-      <Heads t={t} until={b.input} list={[[b.tune, "微调：拿你的样本接着训练"], [b.weights, "改的是参数"], [b.fact, "靠它记新事实：研究里发现很吃力", BAD], [b.make, "学会了，还可能更爱编", BAD], [b.again, "事实一变，再训一次"], [b.use, "常见用处：稳定的做法和标准"]]} />
+      <Heads t={t} until={b.input} list={[[b.tune, "微调：拿你的样本接着训练"], [b.weights, "改的是参数"], [b.fact, "记新事实：有些实验中不如检索增强", BAD], [b.make, "学会了，还可能更爱编", BAD], [b.again, "事实一变，再训一次"], [b.use, "常见用处：稳定的做法和标准"]]} />
       <Box x={22} y={29} w={24} h={11} o={during(t, b.sample - 0.3, end)} title="样本" lines={["输入和想要的输出"]} />
       <Box x={70} y={29} w={28} h={14} o={during(t, b.tune - 0.3, end)} title="模型参数" lines={[t > b.weights ? "改动留在这里" : " "]} color={t > b.weights ? HI : MUTED} />
       <Arrow from={[35, 29]} to={[55, 29]} o={during(t, b.sample, end)} />
@@ -56,8 +56,8 @@ function Three({ t, b }: StageProps) {
   const end = b.cards - 0.7
   return (
     <>
-      <Heads t={t} until={b.cards} list={[[b.input, "缺资料：放进这次的输入"], [b.whole, "一、整份放进去"], [b.each, "代价：每问都重发整份", BAD], [b.middle, "长输入中间的内容容易被忽略", BAD], [b.some, "二、只查出相关几段"], [b.index, "代价：维护索引，可能漏段", BAD], [b.both, "两样都缺：组合"], [b.batch, "先攒一批自己的问题，量过再定"], [b.nosingle, "有些没有唯一答案"]]} />
-      <Term x={26} y={20} word="长上下文" gloss="整份放进输入" size={3.4} o={during(t, b.lname, split)} />
+      <Heads t={t} until={b.cards} list={[[b.input, "缺资料：放进这次的输入"], [b.whole, "一、整份放进去"], [b.each, "代价：每问都给全文留空间", BAD], [b.middle, "长输入中间的内容容易被忽略", BAD], [b.some, "二、只查出相关几段"], [b.index, "代价：维护索引，可能漏段", BAD], [b.both, "两样都缺：组合"], [b.batch, "先攒一批自己的问题，量过再定"], [b.nosingle, "有些没有唯一答案"]]} />
+      <Term x={26} y={20} word="长上下文" gloss="本课用法：整份放入" size={3.4} o={during(t, b.lname, split)} />
       <Term x={74} y={20} word="检索" gloss="每次取相关几段" size={3.4} o={during(t, b.rname, split)} />
       {[0, 1, 2, 3, 4].map((i) => (
         <Box key={i} x={26} y={30 + i * 4.6} w={28} h={4} o={during(t, b.whole - 0.3 + i * 0.1, split)} lines={[""]} color={t > b.middle && i === 2 ? BAD : HI} dashed={t > b.middle && i === 2} />

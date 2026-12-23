@@ -39,7 +39,7 @@ function One({ t, b }: StageProps) {
       <Heads t={t} until={b.kinds} list={[[b.word, "一句错话", BAD], [b.diff, "坏的地方可能很不一样"], [b.ask, "先问：要的话在资料里吗？"], [b.spare, "先定位，免得改错地方"]]} />
       <Road o={during(t, b.inn - 0.3, b.kinds - 0.7)} mark={t > b.there ? 1 : -1} />
       <Box x={82} y={40} w={24} h={6} o={during(t, b.word, b.inn - 0.4)} lines={["回答：错的"]} color={BAD} />
-      <Box x={50} y={40} w={44} h={6} o={during(t, b.there, b.kinds - 0.7)} lines={["在：查生成　　不在：查检索"]} color={HI} />
+      <Box x={50} y={40} w={64} h={6} o={during(t, b.there, b.kinds - 0.7)} lines={["在：查生成　　不在：查资料源和检索"]} color={HI} />
     </>
   )
 }
@@ -52,7 +52,7 @@ function Two({ t, b }: StageProps) {
     [b.fix1, b.n2, "改检索：打分、切块、多查几次"],
     [b.fix2, b.n3, "改生成：指令，或让程序核对"],
     [b.fix3, b.n4, "改资料：谁来更新、旧版怎么下架"],
-    [b.fight, end, "读原回答：开头和结尾对得上吗"],
+    [b.fight, end, "抽读原回答，查前后矛盾"],
   ]
   return (
     <>

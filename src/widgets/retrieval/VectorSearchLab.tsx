@@ -97,7 +97,7 @@ export function VectorSearchLab() {
     <Lab
       title={LAB_TITLE}
       hint="按意思挑出最合问法的三段，先挑的排前面，再交卷。可以换一问再来。"
-      actions={<Source kind="live" detail={<>两种排名都在浏览器里现场算。字向量是「字向量」一课用五言唐诗训练的那份（{TABLE.dim} 维），一句话取各字向量的平均；诗句取自本站的全唐诗语料。问法和每问的参考答案是本课作者定的。</>} />}
+      actions={<Source kind="live" detail={<>两种排名都在浏览器里现场算。字向量是「字向量」一课用五言唐诗训练的那份（{TABLE.dim} 维），只对字表里有向量的字取平均；诗句取自本站的全唐诗语料。问法和每问的参考答案是本课作者定的。</>} />}
     >
       <div className="flex flex-col gap-2 px-4 py-3">
         <div role="group" aria-label="问法" className="flex flex-wrap gap-1">
@@ -131,6 +131,9 @@ export function VectorSearchLab() {
                     {shown && i === q.gold && <span className="ml-1 font-semibold text-foreground">参考答案</span>}
                   </span>
                   <span className="text-small">{shown ? <Marked text={p.text} query={q.text} /> : p.text}</span>
+                  {shown && unknownChars(p.text).length > 0 && (
+                    <span className="text-caption text-muted-foreground">算向量时跳过了「{unknownChars(p.text).join("」「")}」</span>
+                  )}
                 </button>
               </li>
             )
@@ -182,7 +185,7 @@ export function VectorSearchLab() {
           </div>
           <LabNote tone={hit(placeOf(keyword, q.gold)) || hit(placeOf(vector, q.gold)) ? undefined : "warn"}>
             {keyword.order.length === 0 ? "问法和 12 段没有一个相同的字，关键词检索一段也交不出来。" : `关键词检索只能看相同的字，上面划线的就是；${keyword.order.length} 段沾到了边。`}
-            {!hit(placeOf(vector, q.gold)) && " 字向量把参考答案排在三名开外：几个字向量一平均，一句话的意思丢了不少。"}
+            {!hit(placeOf(vector, q.gold)) && " 这次用字向量取平均，参考答案排在三名开外。"}
             {!hit(placeOf(keyword, q.gold)) && hit(placeOf(vector, q.gold)) && " 这一问只有字向量把参考答案排进了前三。"}
           </LabNote>
           {played.length > 0 && (

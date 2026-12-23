@@ -1,6 +1,6 @@
 import * as React from "react"
 import { LAB_TITLE } from "@/widgets/retrieval/VectorSearchLab"
-import { PASSAGES, TOP, rank } from "@/widgets/retrieval/vector-search-core"
+import { PASSAGES, TOP, rank, sentenceVector } from "@/widgets/retrieval/vector-search-core"
 import { charTokens } from "@/engine/bm25"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Term, chaptersOf, type LessonFilmDef, type StageProps } from "../../kit"
@@ -13,7 +13,7 @@ import timing from "./timing.json"
  * 向量检索, five chapters. One thing carries the film: a question on the left and the passages it is matched
  * against. The demonstration question is not one of the lab's eight, and no result of the lab is shown.
  *
- * 1 按意思找     a shelf of passages → the few that answer → 检索/召回 → the asker's words vs the writer's
+ * 1 按意思找     a shelf of passages → the few that answer → 检索/召回率 → the asker's words vs the writer's
  * 2 关键词       the demo question, shared characters marked, rare ones weigh more → BM25 → no shared character
  * 3 向量         text → a row of numbers → arrows; the closest directions → a trained model vs this page's average
  * 4 最近的几段   one by one → a jump index → there is always a nearest one
@@ -25,6 +25,7 @@ export const DEMO = "花落了多少"
 export const DEMO_KEYWORD = rank("keyword", DEMO)
 export const DEMO_VECTOR = rank("vector", DEMO)
 const demo = PASSAGES[DEMO_KEYWORD.order[0]]
+const vectorPreview = sentenceVector(DEMO)!.slice(0, 3).map((x) => x.toFixed(2)).join(" ") + " …"
 const shared = new Set(charTokens(DEMO))
 const second = "夜来风雨声，花落知多少。"
 
@@ -39,7 +40,7 @@ function Shelf({ t, b }: StageProps) {
         return <Box key={i} x={20 + (i % 8) * 8.6} y={22 + Math.floor(i / 8) * 8} w={7} h={6} o={o} lines={["段落"]} size={2.4} color={chosen && t > b.few ? HI : MUTED} />
       })}
       <Term x={32} y={46} word="检索" gloss="把相关段落找回来" size={3.6} o={during(t, b.ret, b.asker - 0.5)} />
-      <Term x={68} y={46} word="召回" gloss="该找回的找回多少" size={3.6} o={during(t, b.rec, b.asker - 0.5)} />
+      <Term x={68} y={46} word="召回率" gloss="相关段落找回了几成" size={3.6} o={during(t, b.rec, b.asker - 0.5)} />
       <Box x={27} y={30} w={36} h={13} o={during(t, b.asker, b.count - 0.6)} title="问的人" lines={["「累坏了」"]} size={2.8} />
       <Box x={73} y={30} w={40} h={13} o={during(t, b.writer, b.count - 0.6)} title="写的人" lines={["「感到十分疲倦」"]} size={2.8} />
     </>
@@ -52,7 +53,7 @@ function Keyword({ t, b }: StageProps) {
   const chars = [...second]
   return (
     <>
-      <Heads t={t} until={b.nums} list={[[b.count, "办法一：数相同的字"], [b.rr, "少见的字分量重，长段打折"], [b.the, "哪段都有的字，说明不了什么"], [b.name, "常用的一种打分：BM25"], [b.exact, "原样的词：型号、人名、订单号"], [b.zero, "一个字都对不上，就找不到", BAD]]} />
+      <Heads t={t} until={b.nums} list={[[b.count, "办法一：看相同的字，问法先去重"], [b.rr, "少见的字分量重，长段打折"], [b.the, "哪段都有的字，说明不了什么"], [b.name, "常用的一种打分：BM25"], [b.exact, "原样的词：型号、人名、订单号"], [b.zero, "一个字都对不上，就找不到", BAD]]} />
       <Box x={50} y={19} w={40} h={7} o={o} lines={[`问：${DEMO}`]} size={3} color={FG} />
       {chars.map((c, i) => (
         <Box key={i} x={17 + i * 6} y={32} w={5.4} h={7} o={o} lines={[c]} size={3.2} color={t > b.count + 0.4 && shared.has(c) ? HI : MUTED} />
@@ -80,9 +81,9 @@ function Vectors({ t, b }: StageProps) {
   ]
   return (
     <>
-      <Heads t={t} until={b.each} list={[[b.nums, "办法二：一段话换成一串数"], [b.dir, "方向越近，越算相像"], [b.model, "真实系统：专门训练的模型"], [b.avg, "本页：各字向量取平均，很粗糙"], [b.ahead, "资料的向量提前算好，存起来"], [b.redo, "换了向量模型，全部重算"]]} />
-      <Box x={20} y={22} w={28} h={7} o={o} lines={["一段话"]} size={2.8} color={FG} />
-      <Box x={20} y={36} w={30} h={7} o={o} lines={["0.21 −0.05 0.33 …"]} mono size={2.4} color={HI} />
+      <Heads t={t} until={b.each} list={[[b.nums, "办法二：一段话换成一串数"], [b.dir, "这次用余弦相似度比方向"], [b.model, "常用专门训练的模型"], [b.avg, "只对有向量的字取平均"], [b.ahead, "资料的向量提前算好，存起来"], [b.redo, "换了向量模型，全部重算"]]} />
+      <Box x={20} y={22} w={28} h={7} o={o} lines={[DEMO]} size={2.8} color={FG} />
+      <Box x={20} y={36} w={30} h={7} o={o} lines={[vectorPreview]} mono size={2.4} color={HI} />
       <Arrow from={[20, 26]} to={[20, 32]} o={o} />
       <Term x={20} y={46} word="向量" gloss="一串有顺序的数" size={3.4} o={during(t, b.vname, b.model - 0.3)} />
       {tips.map(([x, y, name, color], i) => {

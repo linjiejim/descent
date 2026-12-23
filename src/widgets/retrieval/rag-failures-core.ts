@@ -16,7 +16,7 @@ export const KINDS = ["没召回", "召回了没用上", "资料过期", "答案
 export type Kind = (typeof KINDS)[number]
 
 export const KIND_TEXT: Record<Kind, string> = {
-  没召回: "答题要靠的段落，没有进到给模型的资料里。",
+  没召回: "资料库里有正确段落，却没交给模型。",
   召回了没用上: "要靠的话就在资料里，回答没有照做。",
   资料过期: "检索到的那一版已经作废。",
   答案拼错: "依据大体用对了，拼出来的话自相矛盾或结论错。",
@@ -58,6 +58,7 @@ const fix = (id: string) => ({ answer: answerOf(FIXES, "fix", id), ok: (id === "
 
 const drill = itemOf("drill")
 const saw = itemOf("saw")
+const drillFixed = AGENTIC.trials.find((t) => t.variant === "fixed" && t.case === "drill")!.answer
 const drillAgent = AGENTIC.trials.find((t) => t.variant === "agent" && t.case === "drill")!.answer
 
 export const CASES: Case[] = [
@@ -65,8 +66,8 @@ export const CASES: Case[] = [
     id: "c1",
     ...hard("h-gen"),
     kind: "答案拼错",
-    needed: ["C 类 2 天", "顺延到下一个开放日"],
-    why: "后半段的推理和结论都对，开头那句「要交逾期费」却和它相反。只看第一句的人会去交钱。程序第一版判分只找到「不算逾期」就放过了它。",
+    needed: ["高压清洗机、发电机", "C 类 2 天", ...itemOf("monday").facts],
+    why: "按本组约定，周六加两天是周一，闭馆顺延到周二。回答最后说不用交，开头却说「要交逾期费」。只看第一句的人会去交钱。程序第一版判分只找到「不算逾期」就放过了它。",
     change: `系统提示加一句「${FIX_LINES["h-gen"]}」`,
     fixed: fix("h-gen"),
   },
@@ -74,8 +75,8 @@ export const CASES: Case[] = [
     id: "c2",
     question: drill.text,
     standard: drill.answer,
-    answer: AGENTIC.trials.find((t) => t.variant === "fixed" && t.case === "drill")!.answer,
-    ok: false,
+    answer: drillFixed,
+    ok: grade("drill", drillFixed).ok,
     kind: "没召回",
     material: pipelinePassages(drill.text),
     searched: scored(HANDBOOK, drill.text),
@@ -104,7 +105,7 @@ export const CASES: Case[] = [
     id: "c4",
     ...hard("h-three"),
     kind: "召回了没用上",
-    needed: ["B 类每件押金 200 元", "合计不超过 2 件"],
+    needed: ["电钻、电锯、打磨机", "B 类每件押金 200 元", "合计不超过 2 件"],
     why: "整本手册都在资料里，「B 类和 C 类合计不超过 2 件」也在，回答照样按 3 件算了押金。",
     change: `系统提示加一句「${FIX_LINES["h-three"]}」`,
     fixed: fix("h-three"),

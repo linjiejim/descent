@@ -125,7 +125,7 @@ export function RagFailuresLab() {
             这一案是{c.kind}：{c.why}
           </LabNote>
           <p className="tabular text-small">
-            分开看两项：要靠的话在资料里 {inMaterial(c)} / {c.needed.length} 处；回答判分 错。
+            分开看两项：要靠的话在资料里 {inMaterial(c)} / {c.needed.length} 处；回答判分 {c.ok ? "对" : "错"}。
           </p>
           <div className="rounded-md border px-2.5 py-1.5">
             <p className="text-caption text-muted-foreground">改一步再录一次：{c.change}</p>

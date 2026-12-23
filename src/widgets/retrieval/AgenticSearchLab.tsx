@@ -123,7 +123,7 @@ export function AgenticSearchLab() {
         <div className="flex flex-col gap-2 px-4 py-3" aria-live="polite">
           {g.done === "answered" && (
             <LabNote tone={mine.ok ? undefined : "warn"}>
-              你的答案{mine.note}。标准答案：{item.answer}（程序按要点比对，说法特别时可能判错。）
+              你的答案{mine.note}。请核对依据。标准答案：{item.answer}（按关键词判分，可能误判。）
             </LabNote>
           )}
           {g.done === "skipped" && <LabNote>标准答案：{item.answer}</LabNote>}
@@ -133,7 +133,7 @@ export function AgenticSearchLab() {
                 {WAY_NAME.fixed}：{okOf(fixed) ? "对" : "错"}
               </p>
               <p className="text-caption text-muted-foreground">
-                程序用问题原话检索一次 → 调用模型 {fixed.modelCalls} 次
+                程序用问题原话搜一次，取原段，不重排 → 调用模型 {fixed.modelCalls} 次
               </p>
               <details>
                 <summary className="cursor-pointer text-caption text-muted-foreground">交给模型的 {pipelinePassages(item.text).length} 段</summary>

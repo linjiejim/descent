@@ -71,7 +71,7 @@ export function RagLab() {
     <Lab title={LAB_TITLE} hint="选一个问题和切块大小，一步步看每一步手里有什么。换个大小再走一遍。" actions={<Source kind="recorded" detail={recordedDetail("rag.raw.json")} />}>
       <div className="flex flex-col gap-2 px-4 py-3">
         <Pills label="问题" value={id} options={CASE_IDS.map((c, i) => [c, `问题 ${i + 1}`])} onChange={setId} />
-        <Pills label="切块" value={size} options={(Object.keys(SIZES) as Size[]).map((k) => [k, `${SIZES[k].label}（≤${SIZES[k].chars} 字）`])} onChange={setSize} />
+        <Pills label="切块" value={size} options={(Object.keys(SIZES) as Size[]).map((k) => [k, `${SIZES[k].label}（目标 ${SIZES[k].chars} 字）`])} onChange={setSize} />
         <p className="text-body font-medium">{item.text}</p>
         <Handbook />
       </div>
@@ -79,7 +79,7 @@ export function RagLab() {
         <Pills label="步骤" value={String(step)} options={STEPS.map((n, i) => [String(i), `${i + 1} ${n}`])} onChange={(v) => setStep(Number(v))} />
         {step === 0 && (
           <>
-            <LabNote>程序按句子把手册装进块里，每块最多 {SIZES[size].chars} 字，一共切出 {chunks.length} 块。</LabNote>
+            <LabNote>每块目标 {SIZES[size].chars} 字，整句放不下就另起一块。单句超长也不拆。这次切出 {chunks.length} 块，最长 {Math.max(...chunks.map((c) => c.text.length))} 字。</LabNote>
             <ol className="flex max-h-72 flex-col gap-1 overflow-y-auto" aria-label="切出的块">
               {chunks.map((c, i) => row(i, `${c.text.length} 字`))}
             </ol>

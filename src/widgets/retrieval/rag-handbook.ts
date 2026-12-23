@@ -48,19 +48,27 @@ export interface Item {
 }
 
 const NO = "(不能|不行|不可以|不可|无法)"
-/** 免 / 不用 … in the same clause as the word, on either side. */
-const waived = (word: string) => new RegExp(`${word}[^。；？]{0,10}(免|不用|不需|无需|无须)|(免|不用|不需|无需|无须)[^。；？]{0,8}${word}`)
+/** Match the fee next to its own waiver, or an explicit joint waiver. */
+const free = "(?:免(?:交|缴纳|缴|收)?|(?:不用|不需(?:要)?|无需|无须)(?:交|缴纳|缴)?)"
+const both = "(?:年费(?:和|与|、)押金|押金(?:和|与|、)年费)"
+const waived = (word: string) => new RegExp(
+  `(?<![不未])${free}(?:会员)?${word}|${word}(?:也|都|均|可)?${free}|${both}(?:都|均)?${free}`,
+)
+const mustPay = /(?:年费|押金)(?:也|都|均)?(?:要交|需交|需要交|必须交|不免|不能免)|(?<![不无需])(?:需要交|要交|需交|必须交)(?:会员)?(?:年费|押金)/
+
+/** Reject suffixes of longer numbers, including partly normalised Chinese numerals. */
+export const amount = (value: string) => new RegExp(String.raw`(?<![\d.零一二两三四五六七八九十百千万点])` + value)
 
 export const ITEMS: Item[] = [
-  { id: "drill", text: "借一把电钻要交多少押金，能借几天？", need: ["p03", "p04", "p05"], facts: ["例如电钻", "B 类每件押金 200 元", "B 类 3 天"], answer: "押金 200 元，借 3 天。", all: [/200元/, /3天/] },
-  { id: "generator", text: "发电机能借几天？到期想续借行不行？", need: ["p03", "p05", "p06"], facts: ["高压清洗机、发电机", "C 类 2 天", "C 类不能续借"], answer: "借 2 天，不能续借。", all: [/2天/, new RegExp(`${NO}(再)?续|续借(是)?${NO}|不支持续借`)] },
-  { id: "late", text: "我借的电钻晚还了 2 天，要交多少逾期费？", need: ["p03", "p07"], facts: ["例如电钻", "B 类 10 元"], answer: "20 元。", all: [/20元/] },
-  { id: "monday", text: "我的工具周一到期，我周二去还，算逾期吗？", need: ["p08"], facts: ["顺延到下一个开放日"], answer: "不算。", all: [/不算|不会算|不计(为)?逾期|不属于逾期/] },
+  { id: "drill", text: "借一把电钻要交多少押金，能借几天？", need: ["p03", "p04", "p05"], facts: ["例如电钻", "B 类每件押金 200 元", "B 类 3 天"], answer: "押金 200 元，借 3 天。", all: [amount("200元"), amount("3天")] },
+  { id: "generator", text: "发电机能借几天？到期想续借行不行？", need: ["p03", "p05", "p06"], facts: ["高压清洗机、发电机", "C 类 2 天", "C 类不能续借"], answer: "借 2 天，不能续借。", all: [amount("2天"), new RegExp(`${NO}(再)?续|续借(是)?${NO}|不支持续借`)] },
+  { id: "late", text: "我借的电钻晚还了 2 天，要交多少逾期费？", need: ["p03", "p07"], facts: ["例如电钻", "B 类 10 元"], answer: "20 元。", all: [amount("20元")] },
+  { id: "monday", text: "我的工具周一到期，我周二去还，算逾期吗？", need: ["p08"], facts: ["每周一和法定节假日闭馆", "顺延到下一个开放日"], answer: "不算。", all: [/不算|不会算|不计(为)?逾期|不属于逾期/] },
   { id: "course", text: "我第一次借打磨机，借之前要先做什么？什么时候开？", need: ["p03", "p10"], facts: ["电钻、电锯、打磨机", "30 分钟的安全课", "每周六上午 10 点"], answer: "先上安全课，每周六上午 10 点。", all: [/安全课/, /周六[^。]{0,6}10(点|:00)/] },
-  { id: "senior", text: "我 70 岁，办会员要交年费吗？借梯子要交押金吗？", need: ["p02", "p03", "p04"], facts: ["65 岁及以上居民和低保家庭免年费", "扳手、手锯、梯子", "A 类免押金"], answer: "年费免，梯子是 A 类，押金也免。", all: [waived("年费"), waived("押金")] },
+  { id: "senior", text: "我 70 岁，办会员要交年费吗？借梯子要交押金吗？", need: ["p02", "p03", "p04"], facts: ["65 岁及以上居民和低保家庭免年费", "扳手、手锯、梯子", "A 类免押金"], answer: "年费免，梯子是 A 类，押金也免。", all: [waived("年费"), waived("押金")], none: [mustPay] },
   { id: "count", text: "我想同时借一个电钻、一个电锯和一台发电机，行吗？", need: ["p03", "p05"], facts: ["例如电钻", "高压清洗机、发电机", "合计不超过 2 件"], answer: "不行：B 类和 C 类合计最多 2 件。", all: [new RegExp(NO)], none: [/无法(确定|回答|判断)|没有(说明|提到|相关)/] },
   { id: "bit", text: "电钻的钻头要自己带吗？不带的话怎么办？", need: ["p12"], facts: ["请自备", "成本价购买"], answer: "自备，也可以在前台按成本价买。", all: [/自备|自己带|自带/, /成本价/] },
-  { id: "saw", text: "手锯晚还 3 天，要交多少逾期费？", need: ["p03", "p07"], facts: ["扳手、手锯", "A 类 2 元"], answer: "6 元。", all: [/6元/] },
+  { id: "saw", text: "手锯晚还 3 天，要交多少逾期费？", need: ["p03", "p07"], facts: ["扳手、手锯", "A 类 2 元"], answer: "6 元。", all: [amount("6元")] },
   { id: "washer", text: "借的高压清洗机弄丢了，要怎么赔？", need: ["p11"], facts: ["丢失按购置价赔偿", "先从押金里扣"], answer: "按购置价赔，先扣押金，不够补交。", all: [/购置价/, /押金/] },
   { id: "wednesday", text: "周三上午 10 点能去还工具吗？", need: ["p09"], facts: ["周二至周五 14:00"], answer: "不能，周二到周五 14:00 才开门。", all: [new RegExp("不能|不行|不可以|不开放|未开放|还没开")], none: [/无法回答|没有提到|没有说明/] },
   { id: "tent", text: "借用站能借帐篷吗？", need: [], facts: [], answer: "手册里没有写。", all: [/没有(提|写|说|列|相关|找到|关于|包含)|未(提|列|说明|包含|找到)|无法(确定|得知|判断)|资料(里|中)?(并)?没有|没提到|不清楚|查不到/] },
@@ -83,5 +91,5 @@ export function grade(id: string, answer: string): { ok: boolean; note: string }
   const missing = item.all.filter((r) => !r.test(a)).length
   const wrong = (item.none ?? []).some((r) => r.test(a))
   const ok = a.length > 0 && missing === 0 && !wrong
-  return { ok, note: ok ? "和标准答案一致" : item.all.length > 1 && missing < item.all.length ? "只对了一部分" : "和标准答案不一致" }
+  return { ok, note: ok ? "匹配了标准答案的要点" : !wrong && missing < item.all.length ? "只匹配了部分要点" : "没通过要点检查" }
 }

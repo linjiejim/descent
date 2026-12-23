@@ -1,6 +1,6 @@
 import { LAB_TITLE } from "@/widgets/retrieval/RagLab"
 import { HANDBOOK } from "@/widgets/retrieval/rag-handbook"
-import { SIZES, chunk, recall } from "@/widgets/retrieval/rag-pipeline"
+import { CHUNKS, recall } from "@/widgets/retrieval/rag-pipeline"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Term, chaptersOf, type LessonFilmDef, type StageProps } from "../../kit"
 import { Arrow, BAD, Box, FG, HI, Heads, MUTED, during } from "../../agent/agent-parts"
@@ -10,7 +10,7 @@ import timing from "./timing.json"
 
 /*
  * 先查再答, five chapters. One thing carries the film: pieces of the handbook moving down the four steps. The
- * demonstration uses one paragraph (预约) that none of the recorded questions asks about, and shows no recorded answer.
+ * demo uses 预约 for search and 使用范围 for chunking. Neither gives away a recorded answer.
  *
  * 1 为什么      a question → the model has no page about it → look up, then answer → RAG
  * 2 切块        the long document → cut into pieces → too small splits a condition → too big carries noise
@@ -21,8 +21,10 @@ import timing from "./timing.json"
 
 const CHAPTERS = chaptersOf(script, timing)
 export const DEMO_QUESTION = "预约的工具能保留多久？"
-const section = HANDBOOK.find((s) => s.id === "p13")!
-export const PIECES = chunk(HANDBOOK, SIZES.medium.chars)
+export const PIECES = CHUNKS.medium
+export const SMALL = CHUNKS.small.filter((piece) => piece.from.includes("p14"))
+export const LARGE = CHUNKS.large.find((piece) => piece.from.includes("p14"))!
+const largeTitles = LARGE.from.map((id) => HANDBOOK.find((s) => s.id === id)!.title)
 export const DEMO = recall(PIECES, DEMO_QUESTION, 4)
 
 function Why({ t, b }: StageProps) {
@@ -31,7 +33,7 @@ function Why({ t, b }: StageProps) {
     <>
       <Heads t={t} until={b.long} list={[[b.ask, "问一个小机构的规矩"], [b.none, "参数里没有这份手册"], [b.retrain, "重新训练太费事，一改又要再来", BAD], [b.look, "办法：先查资料，再照着答"], [b.full, "检索增强生成（RAG）"], [b.cite, "查到的原文可以一起给用户核对"]]} />
       <Box x={24} y={25} w={32} h={11} o={during(t, b.ask - 0.2, b.long - 0.8)} title="问题" lines={["预约保留多久？"]} />
-      <Box x={76} y={25} w={32} h={11} o={during(t, b.never - 0.2, b.long - 0.8)} title="模型" lines={[t > b.sent ? "参数没改" : "训练时没见过这本手册"]} color={t > b.sent ? HI : MUTED} />
+      <Box x={76} y={25} w={32} h={11} o={during(t, b.never - 0.2, b.long - 0.8)} title="模型" lines={[t > b.sent ? "这次参数没改" : "训练时没见过这本手册"]} color={t > b.sent ? HI : MUTED} />
       <Arrow from={[41, 25]} to={[59, 25]} o={during(t, b.never, b.long - 0.8)} />
       <Box x={76} y={39} w={32} h={6} o={during(t, b.retrain, b.look - 0.3)} lines={["手册改一次，重训一次"]} color={BAD} dashed />
       <Box x={24} y={42} w={32} h={11} o={during(t, b.look, b.long - 0.8)} title="手册" lines={["查出相关的几段"]} color={HI} />
@@ -44,20 +46,18 @@ function Why({ t, b }: StageProps) {
 function Cut({ t, b }: StageProps) {
   if (t < b.long - 0.6 || t > b.cheap - 0.4) return null
   const o = during(t, b.long - 0.2, b.cheap - 0.7)
-  const parts = section.text.split(/(?<=，|。)/)
-  const split = t > b.tiny
   return (
     <>
-      <Heads t={t} until={b.cheap} list={[[b.long, "资料很长"], [b.cname, "切成一块块，叫切块"], [b.per, "后面的步骤都按块来"], [b.tiny, "块太小：前提和结论分家", BAD], [b.huge, "块太大：无关的话跟着来", BAD]]} />
+      <Heads t={t} until={b.cheap} list={[[b.long, "资料很长"], [b.cname, "切成一块块，叫切块"], [b.per, "后面的步骤都按块来"], [b.tiny, "块太小：转借限制和后果分开了", BAD], [b.huge, "块太大：无关的话跟着来", BAD]]} />
       {HANDBOOK.slice(0, 6).map((s, i) => (
         <Box key={s.id} x={18 + (i % 3) * 32} y={20 + Math.floor(i / 3) * 9} w={28} h={7} o={during(t, b.long - 0.2, b.tiny - 0.5)} lines={[`【${s.title}】…`]} dashed={t < b.cname} color={t > b.cname ? HI : MUTED} />
       ))}
       <Term x={50} y={46} word="切块" gloss="把长资料切成检索的单位" size={3.6} o={during(t, b.cname, b.tiny - 0.5)} />
-      {parts.map((p, i) => (
-        <Box key={p} x={50} y={22 + i * (split ? 9 : 5)} w={60} h={split ? 6 : 5} o={during(t, b.tiny - 0.3, b.huge - 0.4)} lines={[p]} size={2.8} color={split ? BAD : MUTED} />
+      {SMALL.map((piece, i) => (
+        <Box key={piece.text} x={50} y={24 + i * 14} w={88} h={11} o={during(t, b.tiny - 0.3, b.huge - 0.4)} title={`第 ${CHUNKS.small.indexOf(piece) + 1} 块`} lines={[piece.text]} size={2.6} color={BAD} />
       ))}
-      <Box x={50} y={30} w={78} h={22} o={during(t, b.huge - 0.2, b.cheap - 0.7)} title="一大块" lines={["开放时间……安全课……损坏和丢失……", "耗材……预约保留 24 小时……使用范围……"]} size={2.5} color={t > b.longer ? BAD : MUTED} />
-      <Box x={50} y={47} w={50} h={5.4} o={during(t, b.longer, b.cheap - 0.7) * o} lines={["每一块都要算进输入"]} color={BAD} />
+      <Box x={50} y={30} w={78} h={22} o={during(t, b.huge - 0.2, b.cheap - 0.7)} title={`第 ${CHUNKS.large.indexOf(LARGE) + 1} 块`} lines={largeTitles.map((title) => `【${title}】……`)} size={2.5} color={t > b.longer ? BAD : MUTED} />
+      <Box x={50} y={47} w={50} h={5.4} o={during(t, b.longer, b.cheap - 0.7) * o} lines={["选中这块，整块都算进输入"]} color={BAD} />
     </>
   )
 }
@@ -67,7 +67,7 @@ function Find({ t, b }: StageProps) {
   const end = b.pack - 0.7
   return (
     <>
-      <Heads t={t} until={b.pack} list={[[b.cheap, "二 召回：便宜的打分扫全部"], [b.fast, "关键词打分快，全部扫一遍"], [b.rr, "三 重排：细读候选，只留几块"], [b.pay, "读得细更费，只给候选用"], [b.gone, "漏掉的块，挑不回来", BAD]]} />
+      <Heads t={t} until={b.pack} list={[[b.cheap, "二 召回：从资料库里挑出候选"], [b.fast, "这里逐块打分，资料多可用索引"], [b.rr, "三 重排：细读候选，只留几块"], [b.pay, "读得细更费，只给候选用"], [b.gone, "漏掉的块，挑不回来", BAD]]} />
       {Array.from({ length: PIECES.length }, (_, i) => {
         const cand = DEMO.some((c) => c.i === i)
         return <Box key={i} x={10 + i * (80 / (PIECES.length - 1))} y={19} w={7} h={6} o={during(t, b.cheap - 0.3, end)} lines={[String(i + 1)]} size={2.6} color={cand && t > b.cand - 0.2 ? HI : MUTED} dashed={t > b.gone && !cand} />

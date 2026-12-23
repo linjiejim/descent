@@ -21,6 +21,18 @@ describe("rag", () => {
     expect(grade("senior", "免年费。借梯子的押金要交。").ok).toBe(false)
     for (const item of ITEMS) expect(grade(item.id, "").ok).toBe(false)
   })
+  it("packs whole sentences even above the target", () => {
+    expect(CHUNKS.small).toHaveLength(28)
+    expect(Math.max(...CHUNKS.small.map((c) => c.text.length))).toBe(45)
+    expect(CHUNKS.small.filter((c) => c.text.length > 30)).toHaveLength(9)
+    expect(CHUNKS.small.filter((c) => c.from.includes("p13")).map((c) => c.text)).toEqual([
+      "【预约】" + HANDBOOK.find((s) => s.id === "p13")!.text,
+    ])
+  })
+  it("needs both the closure day and the extension for Monday", () => {
+    expect(itemOf("monday").facts).toEqual(["每周一和法定节假日闭馆", "顺延到下一个开放日"])
+    for (const size of SIZE_IDS) expect(stagesOf(size, "monday")).toMatchObject({ needed: 2, recalled: 2, kept: 2 })
+  })
   it("sent exactly what the page rebuilds, in 56 calls, none cut off", () => {
     expect(RUNS.totalCalls).toBe(56)
     for (const run of raw.runs.filter((r) => r.variant !== "none")) {

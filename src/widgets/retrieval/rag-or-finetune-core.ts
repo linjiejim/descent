@@ -48,19 +48,19 @@ export const CARDS: Card[] = [
     why: {
       微调: "要学的是一种稳定的做法，有标好的数据，量又大，短提示省钱。",
       检索: "缺的不是某份资料，是按这套标准判断的能力。检索相似旧工单可以试，不是首选。",
-      长上下文: "几万条例子每次都发一遍，量太大。",
+      长上下文: "每问都放几万条例子，量太大。",
       组合: "类别稳定，没有要现查的东西。",
     },
   },
   {
     id: "contract",
     title: "审一份合同",
-    facts: ["一份 200 页的合同", "问的是前后条款有没有打架", "审完就结束"],
+    facts: ["一份 200 页的合同", "窗口放得下全文，还够放提示、问题和回答", "问的是前后条款有没有打架", "审完就结束"],
     good: ["长上下文"],
     why: {
       微调: "只用一次，没有可训的东西。",
       检索: "打架的两条可能用词完全不同，只取几段容易漏掉一头。",
-      长上下文: "整份放进去让模型对照全文。长输入中间的内容容易被忽略，结论要抽查。",
+      长上下文: "全文放得下，方便对照前后条款。长输入中间的内容容易被忽略，结论要抽查。",
       组合: "一份文件，不需要。",
     },
   },
@@ -83,8 +83,8 @@ export const CARDS: Card[] = [
     good: ["检索", "长上下文"],
     why: {
       微调: "每月重训，团队又没人做。",
-      检索: "每次只发几段，问题多时省得多；要维护索引，可能漏段。",
-      长上下文: "放得下就最省事、不漏段；问题多时每次重发整本，账单大，缓存能降价。",
+      检索: "每次只放几段，问题多时省得多；要维护索引，可能漏段。",
+      长上下文: "放得下就最省事、不漏段；每问都要为整本留空间，问得多开销大，缓存能降价。",
       组合: "两种都可以先单独试。",
     },
   },
@@ -100,11 +100,13 @@ export interface Bill {
   fits: boolean
 }
 
+export const QA_RESERVE = 1000
 export const RETRIEVED = 2000
 
 export function bill(docTokens: number, perDay: number, window: number, retrieved = RETRIEVED): Bill {
-  return { long: docTokens * perDay, rag: Math.min(docTokens, retrieved) * perDay, fits: docTokens <= window }
+  return { long: docTokens * perDay, rag: Math.min(docTokens, retrieved) * perDay, fits: docTokens + QA_RESERVE <= window }
 }
 
-/** The manual card's figures, which the Guess and the film's arithmetic use (illustrative). */
-export const MANUAL = { docTokens: 150_000, perDay: 3000 }
+/** Illustrative manual shared by the guess and calculator. */
+export const MANUAL = { docTokens: 150_000, perDay: 3000, window: 1_000_000 }
+export const MANUAL_BILL = bill(MANUAL.docTokens, MANUAL.perDay, MANUAL.window)

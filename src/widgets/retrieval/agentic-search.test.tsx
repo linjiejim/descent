@@ -16,6 +16,20 @@ describe("agentic search", () => {
     expect(grade("wednesday", "不能，周三 14:00 才开门。").ok).toBe(true)
     expect(grade("count", "资料里没有说明，无法确定能否同时借。").ok).toBe(false)
   })
+  it("rejects longer numbers and decimal suffixes", () => {
+    expect(grade("drill", "押金 1200 元，借 3 天").ok).toBe(false)
+    expect(grade("drill", "押金 200 元，借 13 天").ok).toBe(false)
+    expect(grade("generator", "借 12 天，不能续借").ok).toBe(false)
+    expect(grade("saw", "16 元").ok).toBe(false)
+    expect(grade("saw", "0.6 元").ok).toBe(false)
+    expect(grade("late", "120 元").ok).toBe(false)
+  })
+  it("checks each fee separately unless explicitly waived together", () => {
+    for (const answer of ["免年费，押金要交", "年费要交，押金免", "年费免，押金要交", "年费免，押金没说"])
+      expect(grade("senior", answer).ok).toBe(false)
+    for (const answer of ["年费和押金都免", "年费免，押金也免", "免年费，不用交押金"])
+      expect(grade("senior", answer).ok).toBe(true)
+  })
   it("recorded runs match the page's tools and pipeline", () => {
     for (const run of raw.runs) {
       const first = run.stages[0].run.calls[0].request as any
@@ -46,7 +60,7 @@ describe("agentic search", () => {
     expect(document.body.textContent).toContain("你用了 3 步（搜索 2 次，打开 1 段）")
     fireEvent.change(screen.getByRole("textbox", { name: "你的答案" }), { target: { value: "押金 200 元，借 3 天" } })
     fireEvent.click(screen.getByRole("button", { name: "交卷" }))
-    expect(document.body.textContent).toContain("你的答案和标准答案一致")
+    expect(document.body.textContent).toContain("你的答案匹配了标准答案的要点")
     expect(document.body.innerHTML).not.toMatch(/NaN|undefined/)
     cleanup()
   })

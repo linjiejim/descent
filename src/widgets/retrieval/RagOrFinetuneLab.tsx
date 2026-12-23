@@ -2,7 +2,7 @@ import * as React from "react"
 import { Lab, LabNote, Source, formatCount } from "@/lab"
 import { Button } from "jim-learn/kit/ui"
 import { cn } from "jim-learn/kit/lib"
-import { CARDS, PATHS, RETRIEVED, WHY_SPLIT, bill, type Path } from "./rag-or-finetune-core"
+import { CARDS, MANUAL, PATHS, QA_RESERVE, RETRIEVED, WHY_SPLIT, bill, type Path } from "./rag-or-finetune-core"
 
 export const LAB_TITLE = "六张需求卡，开哪个方子"
 
@@ -22,9 +22,9 @@ function Slider({ label, values, index, onChange }: { label: string; values: num
 }
 
 function Calculator() {
-  const [doc, setDoc] = React.useState(3)
-  const [day, setDay] = React.useState(3)
-  const [win, setWin] = React.useState(2)
+  const [doc, setDoc] = React.useState(DOCS.indexOf(MANUAL.docTokens))
+  const [day, setDay] = React.useState(DAYS.indexOf(MANUAL.perDay))
+  const [win, setWin] = React.useState(WINDOWS.indexOf(MANUAL.window))
   const b = bill(DOCS[doc], DAYS[day], WINDOWS[win])
   return (
     <div className="flex flex-col gap-2 px-4 py-3">
@@ -44,17 +44,17 @@ function Calculator() {
           </thead>
           <tbody>
             <tr>
-              <td>长上下文：每问发整份</td>
-              <td className="tabular">{b.fits ? formatCount(b.long) : "一次放不下"}</td>
+              <td>每问放整份</td>
+              <td className="tabular">{b.fits ? formatCount(b.long) : DOCS[doc] === WINDOWS[win] ? "资料占满窗口，放不下问答" : "一次放不下"}</td>
             </tr>
             <tr>
-              <td>检索：每问发最多 {formatCount(RETRIEVED)}</td>
+              <td>检索：每问最多放 {formatCount(RETRIEVED)}</td>
               <td className="tabular">{formatCount(b.rag)}</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p className="text-caption text-muted-foreground">只数资料这部分，不含问题和回答。提示缓存能让重复的资料按更低的价钱算，token 数不会少。检索另有建索引和维护的开销，这里没算。</p>
+      <p className="text-caption text-muted-foreground">输入账只数资料。判断能否放下时，给系统提示、问题和回答共留 {formatCount(QA_RESERVE)} token（示意）。提示缓存能让重复的资料按更低的价钱算，token 数不会少。检索另有建索引和维护的开销，这里没算。</p>
     </div>
   )
 }
@@ -69,7 +69,7 @@ export function RagOrFinetuneLab() {
   return (
     <Lab
       title={LAB_TITLE}
-      hint="每张卡选一条路，再看四条路各自的理由。有的卡不止一个说得通的答案。"
+      hint="这里选「长上下文」表示整份放入。每张卡选一条路，再看四条路各自的理由。有的卡不止一个说得通的答案。"
       actions={<Source kind="illustrative" detail="六张卡片和上面的数字都是为本课编的；建议是本课按事实底稿里的资料给出的看法，不是定律。下面的输入账是按滑块现乘的。" />}
     >
       <div className="flex flex-col gap-2 px-4 py-3">

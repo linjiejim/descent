@@ -519,11 +519,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "检索", en: "Retrieval", text: "从一堆资料里找出和问题相关的那几段。", lesson: "retrieval/vector-search" },
   { term: "关键词检索", en: "Keyword search", text: "按问法和段落里相同的字词打分。原样的型号、人名好找，换了说法可能找不到。", lesson: "retrieval/vector-search" },
   { term: "BM25", en: "Okapi BM25", text: "一种常用的关键词打分：相同的词越稀有分越高，段落越长打一点折。", lesson: "retrieval/vector-search" },
-  { term: "向量检索", en: "Vector search", text: "把问题和资料都换成向量，取方向最近的几段。好坏主要看向量模型。", lesson: "retrieval/vector-search" },
+  { term: "向量检索", en: "Vector search", text: "把问题和资料都换成向量，按相似度找段落。本课用余弦相似度比方向。", lesson: "retrieval/vector-search" },
   { term: "近似最近邻", en: "Approximate nearest neighbor (ANN)", text: "只比一部分向量的查找办法：快很多，代价是可能漏掉真正最近的那个。", lesson: "retrieval/vector-search" },
   // ---- end retrieval/vector-search ----
   // ---- 7.2 检索（retrieval）· rag ----
-  { term: "检索增强生成", en: "Retrieval-augmented generation (RAG)", text: "回答前先从资料里查出相关段落，放进这次的输入，再让模型生成。参数不改。", lesson: "retrieval/rag" },
+  { term: "检索增强生成", en: "Retrieval-augmented generation (RAG)", text: "回答前先检索相关资料，再让模型结合资料生成答案。更新资料时可以只改资料库。", lesson: "retrieval/rag" },
   { term: "切块", en: "Chunking", text: "把长资料切成小段，作为检索的单位。太小拆散条件，太大夹带无关内容。", lesson: "retrieval/rag" },
   { term: "重排", en: "Reranking", text: "对召回出来的少量候选用更细的办法重新排序，只留最前面几段。", lesson: "retrieval/rag" },
   // ---- end retrieval/rag ----
@@ -535,7 +535,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "忠实度", en: "Faithfulness", text: "回答里说的话，在给它的资料里有没有依据。忠实不等于正确：资料错了，照说也算忠实。", lesson: "retrieval/rag-failures" },
   // ---- end retrieval/rag-failures ----
   // ---- 7.2 检索（retrieval）· rag-or-finetune ----
-  { term: "长上下文", en: "Long context", text: "把整份资料直接放进这次输入。不会漏段，但每次调用都要重发，长了还可能被忽略。", lesson: "retrieval/rag-or-finetune" },
+  { term: "长上下文", en: "Long context", text: "模型一次能处理很长的输入。窗口够大时，可以放入全文。每问都占用全文的空间。", lesson: "retrieval/rag-or-finetune" },
   // ---- end retrieval/rag-or-finetune ----
   // ---- 6.2 评测（evals）· noise ----
   { term: "配对比较", en: "Paired comparison", text: "两个模型答同一批题时，逐题算两者之差，再用这些差估计分差的误差。两个模型越常同对同错，误差通常越小。", lesson: "evals/noise" },
