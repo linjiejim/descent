@@ -69,7 +69,7 @@ ln -s /Users/jim/Code/descent/node_modules /Users/jim/Code/descent/.claude/workt
 | 什么时候 | 跑什么 |
 | --- | --- |
 | 每写完一节 | `heavy.sh npx tsc --noEmit`；本课自己的测试文件加 `src/tests/lessons.test.tsx -t <课 slug>` |
-| 一章写完 | 本章 `src/widgets/<章>`、`src/films/<章>`、`films.test.tsx`、`lessons.test.tsx` 一次；每段片子出一次联系表（`--light-only`）逐张看，改掉压字、出框、空画面、画面和字幕对不上；`audit --prefix <章>` 一次 |
+| 一章写完 | 本章 `src/widgets/<章>`、`src/films/<章>`、`films.test.tsx`、`lessons.test.tsx`、`src/tests/design` 一次（设计守卫：字号只用规范里的类名，不写 `text-[1.6rem]` 这种）；每段片子出一次联系表（`--light-only`）逐张看，改掉压字、出框、空画面、画面和字幕对不上；`audit --prefix <章>` 一次 |
 | 不跑 | 全套测试、`npm run build`、深色联系表、Codex（都由主理人最后统一做） |
 
 交付说明一章一份：`docs/reviews/<章>/README.md`，每节三五行：实验和数值来源、拿不准的地方、要改 `curriculum.ts` 的。

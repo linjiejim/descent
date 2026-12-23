@@ -160,7 +160,7 @@ function PoemSheet({ title, side, opening, writing, muted, className }: { title:
   return (
     <figure className={`m-0 flex min-w-0 flex-col items-center gap-4 rounded-lg border px-3 py-6 ${className}`} data-poem={muted ? "before" : "after"}>
       <figcaption className="text-center text-caption text-muted-foreground">{title}</figcaption>
-      <div className={`flex w-full flex-col items-center gap-5 text-center leading-loose ${muted ? "text-body text-muted-foreground" : "text-[1.6rem] tracking-wider text-foreground"}`}>
+      <div className={`flex w-full flex-col items-center gap-5 text-center leading-loose ${muted ? "text-body text-muted-foreground" : "text-title-lg tracking-wider text-foreground"}`}>
         {poemLines(side.text).map((couplet, i) => (
           <p key={i} className="m-0 flex w-full flex-col">
             {couplet.map((line, j) => {
