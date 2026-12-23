@@ -32,6 +32,8 @@ export const DATED_FACTS: Record<string, DatedFact> = {
   "deepseek-flash-price": { value: "deepseek-flash 非高峰输入价：命中缓存 0.003 美元、未命中 0.15 美元每百万 token", asOf: "2026-12", source: "https://api-docs.deepseek.com/quick_start/pricing", note: "高峰时段是这两个数的两倍。不含输出价。" },
   "deepseek-flash-output-price": { value: "deepseek-flash 非高峰输出价 0.60 美元每百万 token", asOf: "2026-12", source: "https://api-docs.deepseek.com/quick_start/pricing", note: "高峰时段是两倍。" },
   "deepseek-pro-price": { value: "deepseek-v4-pro 非高峰价：输入命中缓存 0.022、未命中 0.66、输出 1.98 美元每百万 token", asOf: "2026-12", source: "https://api-docs.deepseek.com/quick_start/pricing", note: "高峰时段是两倍。" },
+  "metr-th2-horizon": { value: "最高约 27 小时", asOf: "2026-12", source: "https://metr.substack.com/p/2026-11-20-q4-2026-capability-update", note: "METR 2026-11-20：当时公开的前沿模型在 TH2 任务集可验证子集上的 50% 时间跨度估计。" },
+  "metr-doubling": { value: "约每 3.6 个月翻一番（95% 区间 2.1 到 4.9 个月）", asOf: "2026-12", source: "https://metr.substack.com/p/2026-11-20-q4-2026-capability-update", note: "METR 把 TH1.1 和 TH2 两套任务合并估计的增长速度。" },
 }
 
 const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/

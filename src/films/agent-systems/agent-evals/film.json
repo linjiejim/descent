@@ -1,0 +1,259 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.6,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "once",
+   "title": "一次说明不了什么",
+   "why": "同一道题，每次结果可能不同"
+  },
+  {
+   "at": "rate",
+   "title": "成功率怎么算",
+   "why": "次数、至少一次、次次都行"
+  },
+  {
+   "at": "long",
+   "title": "时间跨度",
+   "why": "按人要花多久来量任务"
+  },
+  {
+   "at": "broke",
+   "title": "分数也会坏",
+   "why": "题坏了、见过了、环境卡住了"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "看一次下判断，再看十次"
+  }
+ ],
+ "lines": [
+  {
+   "id": "once",
+   "text": "一个 Agent 演示成功了一次，能说明什么？",
+   "beats": {
+    "demo": "一次"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "vary",
+   "text": "只能说明它做成过。再跑一遍，它走的步子可能不一样。",
+   "beats": {
+    "did": "做成过",
+    "diff": "不一样"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "rate",
+   "text": "所以同一道题要跑很多次，记下对了几次。",
+   "beats": {
+    "many": "很多次",
+    "count": "几次"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "small",
+   "text": "次数太少，算出来的成功率很不稳，多做几次才看得清。",
+   "beats": {
+    "shaky": "很不稳"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "judge",
+   "text": "对不对，最好看环境里的结果，不听它自己怎么说。",
+   "beats": {
+    "env": "结果"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "anyk",
+   "text": "有两个算法。几次里至少对一次，说的是它有没有本事做到。",
+   "beats": {
+    "two": "两个算法",
+    "once1": "至少对一次"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "allk",
+   "text": "几次全都对，说的是靠不靠得住。",
+   "beats": {
+    "every": "全都对"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "cost",
+   "text": "钱也要算进来：每做成一次，一共花了多少 token。",
+   "beats": {
+    "money": "每做成一次"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "three",
+   "text": "成功率、花费、用了多少步，要放在一起报。",
+   "beats": {
+    "together": "放在一起"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "long",
+   "text": "长任务有个常见的量法，叫时间跨度。",
+   "beats": {
+    "horizon": "时间跨度"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "def",
+   "text": "找出模型有一半把握做成的任务，看人做要多久。",
+   "beats": {
+    "half": "一半把握",
+    "human": "人做"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "grows",
+   "text": "研究机构的测量里，这个时间一直在变长。",
+   "beats": {
+    "longer": "变长"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "notrun",
+   "text": "它量的是任务有多难，不是模型能连续跑多久。",
+   "beats": {
+    "hard": "有多难"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "guess",
+   "text": "人做要多久，很多是估出来的，别把数字看得太死。",
+   "beats": {
+    "est": "估出来"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "broke",
+   "text": "公开的基准分也会出问题。",
+   "beats": {
+    "bench": "基准"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "bad",
+   "text": "OpenAI 抽查过一套编程题，不少题的测试或题面有问题。",
+   "beats": {
+    "audit": "抽查"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "seen",
+   "text": "还发现受测的模型能写出原答案，说明训练时见过。",
+   "beats": {
+    "leak": "见过"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "harness",
+   "text": "跑评测的程序本身，也会改变分数。",
+   "beats": {
+    "frame": "程序本身"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "same",
+   "text": "运行时怎么设置、怎么打分，换一样，分数就可能变。",
+   "beats": {
+    "knobs": "怎么设置"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "read",
+   "text": "分数奇怪的时候，打开轨迹，一步步读。",
+   "beats": {
+    "trace": "轨迹"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "you",
+   "text": "下面两个方案，做同一道算账题。",
+   "beats": {
+    "lab": "两个方案"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "watch",
+   "text": "各看一次就下判断，交卷后再看十次，对一对。",
+   "beats": {
+    "blind": "下判断",
+    "ten": "看十次"
+   },
+   "gapAfter": 1
+  }
+ ],
+ "sfx": [
+  {
+   "at": "demo",
+   "sound": "thump"
+  },
+  {
+   "at": "diff",
+   "sound": "knock"
+  },
+  {
+   "at": "many",
+   "sound": "air"
+  },
+  {
+   "at": "every",
+   "sound": "glass"
+  },
+  {
+   "at": "horizon",
+   "sound": "glass"
+  },
+  {
+   "at": "half",
+   "sound": "knock"
+  },
+  {
+   "at": "bench",
+   "sound": "air"
+  },
+  {
+   "at": "leak",
+   "sound": "knock"
+  },
+  {
+   "at": "trace",
+   "sound": "glass"
+  },
+  {
+   "at": "lab",
+   "sound": "glass"
+  }
+ ]
+}

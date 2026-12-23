@@ -56,6 +56,8 @@ export interface Suite {
   trials?: number
   /** Which chapter's folders the files go to (public/data/<chapter>, src/widgets/<chapter>); "agent" if not set. */
   chapter?: string
+  /** 0 if not set. */
+  temperature?: number
   /** Output cap per call; 1024 if not set. */
   maxTokens?: number
   /** Where the raw bodies and the summary go, when a chapter other than 7.3 records; absolute paths. */
@@ -138,7 +140,7 @@ export async function recordSuite(suite: Suite): Promise<void> {
   }
   const base = env("DESCENT_LLM_BASE_URL").replace(/\/+$/, "")
   const key = env("DESCENT_LLM_API_KEY")
-  const settings: Settings = { model: env("DESCENT_LLM_MODEL"), maxTokens: suite.maxTokens ?? 1024, temperature: 0, extra: { thinking: { type: "disabled" } } }
+  const settings: Settings = { model: env("DESCENT_LLM_MODEL"), maxTokens: suite.maxTokens ?? 1024, temperature: suite.temperature ?? 0, extra: { thinking: { type: "disabled" } } }
   let used = 0
   const callModel = async (body: Record<string, unknown>) => {
     if (++used > MAX_CALLS) throw new Error(`超过 ${MAX_CALLS} 次调用`)
@@ -156,7 +158,7 @@ export async function recordSuite(suite: Suite): Promise<void> {
       about: `${suite.id} 的汇总：每一次试验的回答、工具调用、token 数（接口报的）和程序判分。原文在 ${suite.id}.raw.json。`,
       model: (raw[0]?.stages[0]?.run.calls[0]?.response as any)?.model ?? settings.model,
       recordedAt,
-      temperature: 0,
+      temperature: settings.temperature!,
       totalCalls: used,
       variants: suite.variants,
       cases: suite.cases,

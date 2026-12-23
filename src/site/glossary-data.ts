@@ -579,4 +579,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.4 Agent 系统（agent-systems）· super-agent ----
   { term: "常驻 Agent", en: "Always-on agent", text: "一直在运行、除了人发话也能被事件叫起来干活的 Agent。", lesson: "agent-systems/super-agent" },
   // ---- end agent-systems/super-agent ----
+  // ---- 7.4 Agent 系统（agent-systems）· agent-evals ----
+  { term: "时间跨度", en: "Time horizon", text: "AI 有 50% 成功率能完成的任务，人类通常要花多久。量的是任务难度，不是模型运行了多久。", lesson: "agent-systems/agent-evals" },
+  // ---- end agent-systems/agent-evals ----
 ]
