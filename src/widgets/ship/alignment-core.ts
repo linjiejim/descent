@@ -17,7 +17,7 @@ export const WEIGHTS = [
   { w: 0.5, label: "讨好也加一点分" },
   { w: 1, label: "讨好加很多分" },
 ] as const
-export const PICKS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 4096]
+export const PICKS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096]
 
 const sorted = new Map<number, { score: number; value: number }[]>()
 function pool(w: number) {
