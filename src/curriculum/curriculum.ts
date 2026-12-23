@@ -272,7 +272,7 @@ export const STAGES: Stage[] = [
           { slug: "vit", title: "图像变成 token", summary: "把图像切成小块，每一块当作一个 token，就能交给 Transformer 处理。", level: "基础", minutes: 10, keywords: ["ViT", "Vision Transformer", "图像块", "patch", "图像 token", "视觉编码器"] },
           { slug: "clip", title: "对齐图文", summary: "对比学习让匹配的图和文字在同一个空间里靠得更近。", level: "基础", minutes: 10, keywords: ["CLIP", "对比学习", "contrastive learning", "图文对齐", "共享空间", "零样本分类"] },
           { slug: "vlm", title: "多模态大模型", summary: "图像怎样变成语言模型能读的向量，和文字排在一起处理。", level: "进阶", minutes: 10, keywords: ["多模态大模型", "vision-language model", "VLM", "投影层", "projector"] },
-          { slug: "video-world", title: "视频生成与世界模型", summary: "视频生成靠什么做到画面连贯，「世界模型」这个说法又指什么。", level: "进阶", minutes: 10, keywords: ["视频生成", "video generation", "世界模型", "world model", "时空一致", "物理规律"] },
+          { slug: "video-world", title: "视频生成与世界模型", summary: "视频生成和世界模型在说什么，长程预测为什么会跑偏。", level: "进阶", minutes: 10, keywords: ["视频生成", "video generation", "世界模型", "world model", "时空一致", "物理规律"] },
         ],
       },
     ],
@@ -302,7 +302,7 @@ export const STAGES: Stage[] = [
         lessons: [
           { slug: "noise", title: "榜单差 1 分是不是噪声", summary: "一个分数带着多大的误差，差 1 分算不算真的差距。", level: "基础", minutes: 10, keywords: ["噪声", "noise", "置信区间", "confidence interval", "标准误", "standard error"] },
           { slug: "benchmarks", title: "基准怎么坏掉", summary: "数据污染、分数饱和和被针对性优化，都会让基准失去意义。", level: "基础", minutes: 10, keywords: ["基准", "benchmark", "数据污染", "contamination", "饱和", "saturation"] },
-          { slug: "judging", title: "评生成质量", summary: "人评、成对比较和模型当裁判三种办法，各有各的偏差。", level: "进阶", minutes: 10, keywords: ["人工评测", "human evaluation", "成对比较", "pairwise comparison", "LLM-as-a-judge", "Elo"] },
+          { slug: "judging", title: "评生成质量", summary: "人评、成对比较和模型当裁判三种办法，各有各的偏差。", level: "进阶", minutes: 10, keywords: ["人工评测", "human evaluation", "成对比较", "pairwise comparison", "LLM-as-a-judge", "Bradley-Terry"] },
           { slug: "your-evals", title: "给自己的应用做评测", summary: "从十个真实例子起步，搭出一套能反复跑的应用评测。", level: "基础", minutes: 10, keywords: ["评测集", "eval set", "应用评测", "测试用例", "test case", "评分标准"] },
         ],
       },
@@ -398,8 +398,8 @@ export const STAGES: Stage[] = [
         lessons: [
           { slug: "beyond-attention", title: "注意力之外", summary: "线性注意力、混合架构、状态空间模型和扩散语言模型各在争什么。", level: "进阶", minutes: 10, keywords: ["线性注意力", "linear attention", "混合架构", "状态空间模型", "Mamba", "扩散语言模型"] },
           { slug: "continual-learning", title: "持续学习与记忆", summary: "模型能不能边用边学：遗忘、合并与编辑各是怎么回事。", level: "进阶", minutes: 10, keywords: ["持续学习", "continual learning", "灾难性遗忘", "catastrophic forgetting", "模型编辑", "model editing"] },
-          { slug: "ai-for-research", title: "AI 做科研", summary: "模型现在能独立完成哪些研究工作，还差哪些环节。", level: "进阶", minutes: 10, keywords: ["AI 科研", "AI for science", "自动化研究", "AI scientist", "文献综述", "实验设计"] },
-          { slug: "embodied", title: "具身智能", summary: "语言模型怎样长出手脚：视觉-语言-动作模型与世界模型。", level: "进阶", minutes: 10, keywords: ["具身智能", "embodied AI", "机器人", "robotics", "VLA", "世界模型"] },
+          { slug: "ai-for-research", title: "AI 做科研", summary: "五个发表过的成果，一步步分清人、模型和程序各做了什么。", level: "进阶", minutes: 10, keywords: ["AI 科研", "AI for science", "自动化研究", "AI scientist", "形式语言", "同行评审"] },
+          { slug: "embodied", title: "具身智能", summary: "语言模型怎样指挥机械臂：视觉-语言-动作模型、边看边纠正和从仿真到真机。", level: "进阶", minutes: 10, keywords: ["具身智能", "embodied AI", "机器人", "robotics", "VLA", "仿真到真机", "sim-to-real"] },
           { slug: "agi-asi", title: "从 AGI 到 ASI", summary: "AGI 和 ASI 这两个词各指什么，怎么衡量，争论的焦点在哪里。", level: "基础", minutes: 10, keywords: ["AGI", "ASI", "通用人工智能", "超级智能", "superintelligence", "能力衡量"] },
         ],
       },

@@ -603,6 +603,5 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 8.1 前沿（frontier）· agi-asi ----
   { term: "AGI", en: "Artificial General Intelligence", text: "常指很多认知任务都能做到人的水平的系统。没有公认定义，门槛和尺子因人而异。", lesson: "frontier/agi-asi" },
   { term: "ASI", en: "Artificial Superintelligence", text: "常指在几乎每个领域都远远超过最强人类头脑的系统。没有公认定义。", lesson: "frontier/agi-asi" },
-  { term: "时间跨度", en: "Time horizon", text: "用熟练的人做完任务要多久来标长短，看系统在给定成功率下能做完多长的任务。", lesson: "frontier/agi-asi" },
   // ---- end frontier/agi-asi ----
 ]
