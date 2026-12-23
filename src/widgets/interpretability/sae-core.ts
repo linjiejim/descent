@@ -75,7 +75,7 @@ export interface Round {
 }
 
 export const ROUNDS: Round[] = [
-  { f: 1, options: ["句号", "带水的字", "动词", "看不出稳定的共同点"], guess: "我们的叫法：句号。6 个例子和留出的诗都对得上。" },
+  { f: 1, options: ["句号", "带水的字", "动词", "看不出稳定的共同点"], guess: "我们的叫法：句号。" },
   { f: 34, options: ["表示方向或地方的字", "颜色字", "句子的第 1 个字", "看不出稳定的共同点"], guess: "我们的叫法：和方向、地方有关的字。但它也在别的字上亮，这个名字只盖住一部分。" },
   { f: 92, options: ["数目字", "「黄金」的金一类", "标点", "看不出稳定的共同点"], guess: "例子里大多是「黄金」的金。到了留出的诗上，它还在别的字上亮，强度低一些。" },
   { f: 5, options: ["送别时做的事", "带水的字", "句子末尾的字", "看不出稳定的共同点"], guess: "我们起不出一个盖得住的名字。" },
@@ -85,6 +85,21 @@ export const ROUNDS: Round[] = [
 export const EXAMPLE_POEMS = 600
 export const EXAMPLES = 6
 export const QUIZ_EACH = 3
+export const LIT_DIVISOR = 5
+
+export function periodStats(play: PlayModel, all: readonly Spot[]) {
+  let lit = 0
+  let periods = 0
+  let hits = 0
+  for (const s of all) {
+    if (s.a > 0) lit++
+    if (s.t > 0 && play.corpus.poems[s.poem][2][s.t - 1] === "。") {
+      periods++
+      if (s.a > 0) hits++
+    }
+  }
+  return { lit, periods, hits, missed: periods - hits }
+}
 
 /** The strongest activation in each poem, best first. */
 export function examples(play: PlayModel, sae: Sae, f: number): Spot[] {
@@ -97,13 +112,21 @@ export function examples(play: PlayModel, sae: Sae, f: number): Spot[] {
  * Six places in held-out poems: three where the feature is clearly on (at least a fifth of its strongest example),
  * three where it is off, taken from the same place in the line as the lit ones so position alone does not tell.
  */
-export function quiz(play: PlayModel, sae: Sae, f: number, seed = 4): Spot[] {
-  const top = examples(play, sae, f)[0].a
-  const all = spots(play, sae, f, splitPoems(play).held)
+function pickQuiz(all: Spot[], top: number, f: number, seed: number): Spot[] {
   const r = rng(seed + f)
-  const lit = r.shuffle(all.filter((s) => s.a >= top / 5)).slice(0, QUIZ_EACH)
+  const lit = r.shuffle(all.filter((s) => s.a >= top / LIT_DIVISOR)).slice(0, QUIZ_EACH)
   const off = lit.map((s) => r.choice(all.filter((o) => o.a === 0 && o.t % 6 === s.t % 6 && o.poem !== s.poem)))
   return r.shuffle([...lit, ...off])
+}
+
+export function makeRound(play: PlayModel, sae: Sae, f: number, seed = 4) {
+  const ex = examples(play, sae, f)
+  const all = spots(play, sae, f, splitPoems(play).held)
+  return { ex, items: pickQuiz(all, ex[0].a, f, seed), periods: f === 1 ? periodStats(play, all) : null }
+}
+
+export function quiz(play: PlayModel, sae: Sae, f: number, seed = 4): Spot[] {
+  return makeRound(play, sae, f, seed).items
 }
 
 /** What the film shows: a feature that is not one of the four the reader names (so the film gives no round away). */

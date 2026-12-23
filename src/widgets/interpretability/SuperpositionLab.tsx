@@ -70,7 +70,7 @@ export function SuperpositionLab() {
   const back = readback(W, b, i)
   const done = Object.keys(trained).map(Number).sort((a, c) => a - c)
   return (
-    <Lab title={LAB_TITLE} hint="给五个特征各摆一个方向，也可以丢掉几个。误差越小越好。" actions={<Source kind="live" detail="玩具模型，照 Elhage 等 2022 的做法，规模取最小：5 个特征、2 个数。重要性按 0.9 的几次方递减，是本课的设置。偏置由程序替你挑最好的。误差在固定的 4000 个随机样本上算；训练在你的浏览器里跑，取 4 个随机起点里最好的一次。" />}>
+    <Lab title={LAB_TITLE} hint="给五个特征各摆一个方向，也可以丢掉几个。误差越小越好。" actions={<Source kind="live" detail="玩具模型，照 Elhage 等 2022 的做法，规模取最小：5 个特征、2 个数。重要性按 0.9 的几次方递减，是本课的设置。程序从一组候选偏置里挑误差最小的。误差在固定的 4000 个随机样本上算；训练在你的浏览器里跑，取 4 个随机起点里最好的一次。" />}>
       <LabStage>
         <div className="grid gap-4 @lg:grid-cols-2">
           <div>
@@ -91,6 +91,11 @@ export function SuperpositionLab() {
               </span>
             ))}
           </p>
+          {on.includes(false) && (
+            <p className="m-0 text-muted-foreground">
+              {FEATURE_NAMES.filter((_, k) => !on[k]).join("、")}的方向已丢掉，读数只靠偏置猜一个固定值。无论只开哪个特征，这个值都一样。
+            </p>
+          )}
         </div>
       </LabStage>
       <LabControls columns={2}>

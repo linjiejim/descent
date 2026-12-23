@@ -25,6 +25,12 @@ describe("interpretability/superposition", () => {
     expect(loss(START_ANGLES, [true, true, true, false, false], TARGET.S)).toBeGreaterThan(TARGET.loss)
   })
 
+  it("dropped directions read back the same bias for every input", () => {
+    const W = arrowsFrom(START_ANGLES, [true, true, true, false, false])
+    const b = bestBias(W, sample(TARGET.S, EVAL_COUNT, EVAL_SEED))
+    for (const i of W.keys()) expect(readback(W, b, i).slice(3).map((x) => x.toFixed(2))).toEqual(["0.05", "0.05"])
+  })
+
   it("stays finite at the ends of every control", () => {
     for (const on of [[false, false, false, false, false], [true, true, true, true, true]])
       for (const S of [0, 0.99]) {

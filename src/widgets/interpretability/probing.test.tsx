@@ -3,7 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { makePlayModel, type Corpus } from "../start/play-model"
-import { OPTIONS, ROUNDS, drawn, makeBank, runProbe } from "./probing-core"
+import { PROPS, charLabels, dataset, OPTIONS, ROUNDS, drawn, makeBank, runProbe } from "./probing-core"
 import { LENS_TEXTS, lensTop } from "./probing-lens"
 import { probingNumbers } from "./probing-numbers"
 import data from "./probing-numbers.json"
@@ -22,6 +22,20 @@ describe("interpretability/probing", () => {
     expect(row("prevScenery").map((r) => pc(r.real))).toEqual([63, 67, 68])
     expect(row("scenery").map((r) => pc(r.byChar))).toEqual([68, 71, 70])
     for (const id of ROUNDS) for (const r of row(id)) for (const v of [r.real, r.shuffled, r.byChar]) expect(v >= 0 && v <= 1).toBe(true)
+  })
+
+  it("balances the real labels before assigning random labels by character", () => {
+    const train = dataset(bank.train, PROPS.scenery, 1)
+    const test = dataset(bank.test, PROPS.scenery, 1)
+    const label = charLabels(2)
+    for (const p of train.points) label(p.ch)
+    expect(test.y).toHaveLength(354)
+    expect(data.scenery.testN).toBe(test.y.length)
+    expect(dataset(bank.test, PROPS.prevScenery, 1).y).toHaveLength(260)
+    expect(test.y.filter(Boolean)).toHaveLength(177)
+    expect(test.points.filter((p) => label(p.ch))).toHaveLength(206)
+    const row = runProbe(bank, "scenery", 1)
+    expect(row.real - row.byChar).toBeCloseTo(0.2401, 4)
   })
 
   it("the picture draws finite points and every question is an option", () => {

@@ -3,8 +3,9 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { makePlayModel, type Corpus } from "../start/play-model"
+import data from "./sae-film.json"
 import { splitPoems } from "./interp-activations"
-import { ROUNDS, activation, examples, quiz, spots, type Sae } from "./sae-core"
+import { ROUNDS, activation, filmExamples, makeRound, quiz, spots, type Sae } from "./sae-core"
 
 const ROOT = path.resolve(__dirname, "../../..")
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p))
@@ -18,7 +19,17 @@ describe("interpretability/sae", () => {
     expect([sae.features, sae.alive, sae.foundAgain]).toEqual([256, 202, 32])
     expect(sae.heldOut.unexplained).toBeCloseTo(0.138, 2)
     expect(sae.heldOut.active).toBeCloseTo(10.4, 1)
+    expect(data.heldOut).toEqual(sae.heldOut)
+    expect(data.inputs).toBe(sae.mean.length)
   })
+
+  it("counts only features active at more than 20 training positions for seed matching", () => {
+    const train = splitPoems(play).train
+    const counts = Array.from({ length: sae.features }, (_, f) => spots(play, sae, f, train).filter((s) => s.a > 0).length)
+    expect(counts.filter((n) => n > 0)).toHaveLength(247)
+    expect(counts.filter((n) => n > 20)).toHaveLength(sae.alive)
+    expect(Math.round(100 * sae.foundAgain / sae.alive)).toBe(16)
+  }, 120_000)
 
   it("the page's encoder agrees with the training script on how many features are on", () => {
     let on = 0
@@ -28,12 +39,25 @@ describe("interpretability/sae", () => {
     expect(on / (40 * 25)).toBeLessThan(12)
   }, 60_000)
 
+  it("uses the same examples as the film", () => {
+    expect(filmExamples(play, sae)).toEqual(data.examples)
+  }, 60_000)
+
   it("every round has six examples and a half-and-half quiz", () => {
+    expect(ROUNDS.map((r) => r.f)).toContain(1)
     for (const r of ROUNDS) {
-      const ex = examples(play, sae, r.f)
+      const { ex, items: q, periods } = makeRound(play, sae, r.f)
+      if (r.f === 1) expect(periods).toEqual({ lit: 525, hits: 525, periods: 732, missed: 207 })
+      const pool = spots(play, sae, r.f, splitPoems(play).train.slice(0, 600))
+      const best = new Map<number, number>()
+      for (const s of pool) best.set(s.poem, Math.max(best.get(s.poem) ?? 0, s.a))
+      expect(new Set(ex.map((s) => s.poem)).size).toBe(6)
+      expect(ex.map((s) => s.a)).toEqual([...best.values()].sort((a, b) => b - a).slice(0, 6))
+      expect(ex.every((s) => s.a === best.get(s.poem))).toBe(true)
       expect(ex.length).toBe(6)
       expect(ex.every((s) => Number.isFinite(s.a) && s.a > 0)).toBe(true)
-      const q = quiz(play, sae, r.f)
+      expect(quiz(play, sae, r.f)).toEqual(q)
+      expect(q.every((s) => s.a === 0 || s.a >= ex[0].a / 5)).toBe(true)
       expect(q.filter((s) => s.a > 0).length).toBe(3)
       expect(q.length).toBe(6)
     }

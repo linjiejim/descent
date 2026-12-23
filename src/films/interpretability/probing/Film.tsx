@@ -1,6 +1,7 @@
 import { trace } from "@/lab/colors"
 import { LAB_TITLE as LAB1 } from "@/widgets/interpretability/ProbingLab"
 import { LAB_TITLE as LAB2 } from "@/widgets/interpretability/ProbingLensLab"
+import { PROPS } from "@/widgets/interpretability/probing-core"
 import data from "@/widgets/interpretability/probing-numbers.json"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, pulse, spring, type LessonFilmDef, type StageProps } from "../../kit"
@@ -14,8 +15,7 @@ import timing from "./timing.json"
  *
  * 1 模型里的一串数   春风 above the block; the block's colours change as the layers pass; a question mark.
  * 2 探针             the block slides left; lines gather its cells into one score (加权相加) → two classes.
- *   对照             the score becomes a bar (95%), the same bar with random labels per character (71%) below it,
- *                    and the part under 71% greys out.
+ *   对照             the score becomes a bar (95%), the same bar with random labels per character (71%) below it.
  * 3 logit lens       the block comes back to the left, three columns: what each layer would say after 春风.
  * 4 读得出 ≠ 用到了   two boxes and the sign between them; one box loses a piece.
  * 5 动手             the two experiments by their titles.
@@ -98,10 +98,9 @@ function Two({ t, b }: StageProps) {
   if (t < b.small - 0.5 || t > b.mid) return null
   const probe = during(t, b.probe - 0.1, b.high - 0.6)
   const bars = enter(t, b.high - 0.2, 0.4) * (1 - enter(t, b.mid - 0.6, 0.4))
-  const cut = enter(t, b.can - 0.2, 0.5)
   return (
     <>
-      <Head t={t} end={b.mid} items={[[b.probe, "另外训一个很小的读数器"], [b.train2, "只训它，模型一个参数都不动"], [b.score, "在没参与拟合的诗上打分"], [b.high, "分数高，会不会只是记住了字？"], [b.rand, "对照：每个字随机发一个标签"], [b.can - 0.1, "这一截，说明不了模型的什么"]]} />
+      <Head t={t} end={b.mid} items={[[b.probe, "另外训一个很小的读数器"], [b.train2, "只训它，模型一个参数都不动"], [b.score, "在没参与拟合的诗上打分"], [b.high, "分数高，会不会只是记住了字？"], [b.rand, "对照：每个字随机发一个标签"], [b.can - 0.1, "高分也可能部分靠认字"]]} />
       <Term x={52} y={45} word="探针" gloss="单独训练的线性读数器" o={during(t, b.probe - 0.1, b.split - 0.4)} scale={lerp(1.15, 1, spring(t, b.probe))} />
       <Svg>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
@@ -128,16 +127,16 @@ function Two({ t, b }: StageProps) {
       <T x={54.5} y={45} size={2.8} color={MUTED} o={during(t, b.info - 0.3, b.score - 0.4)}>
         分得开：这些数里带着这项信息
       </T>
-      <HBar x={36} y={21} w={44} frac={data.scenery.real} color={trace.data} name="探针，读第 1 层之后" value={FILM_NUMBERS.real} o={bars} />
-      <HBar x={36} y={31} w={44} frac={data.scenery.byChar} color={cut > 0.5 ? "var(--faint-foreground)" : trace.weights} name="每个字随机给标签" value={FILM_NUMBERS.byChar} o={bars * enter(t, b.rand - 0.2)} />
+      <HBar x={36} y={21} w={44} frac={data.scenery.real} color={trace.data} name="第 1 层后，读景物字" value={FILM_NUMBERS.real} o={bars} />
+      <HBar x={36} y={31} w={44} frac={data.scenery.byChar} color={trace.weights} name="每个字随机给标签" value={FILM_NUMBERS.byChar} o={bars * enter(t, b.rand - 0.2)} />
       <T x={58} y={39} size={2.6} color={MUTED} o={bars * during(t, b.one - 0.2, b.can - 0.3)}>
         同一个字，永远同一个标签
       </T>
-      <Svg>
-        <line x1={36 + 44 * data.scenery.byChar} x2={36 + 44 * data.scenery.byChar} y1={17} y2={36} stroke={FG} strokeWidth={0.3} strokeDasharray="1 0.8" opacity={bars * cut} />
-      </Svg>
+      <T x={58} y={39} size={2.6} color={MUTED} o={bars * enter(t, b.none - 0.2)}>
+        分数差不能拆出认字的贡献
+      </T>
       <T x={58} y={46} size={2.4} color={MUTED} o={bars}>
-        「是不是景物字」，在留出的诗上；两类各一半，瞎猜约 50%
+        真任务各 {data.scenery.testN / PROPS.scenery.classes.length} 处，随机标签未必各半。均匀乱猜 {pc(1 / PROPS.scenery.classes.length)}
       </T>
     </>
   )

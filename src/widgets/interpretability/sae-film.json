@@ -1,1 +1,1 @@
-[{"before":"在，明月","at":"万","a":3},{"before":"不出家，","at":"万","a":2.9},{"before":"到，何必","at":"故","a":2.8},{"before":"叶，常奉","at":"万","a":2.8}]
+{"inputs":64,"features":256,"heldOut":{"unexplained":0.1376,"active":10.43},"examples":[{"before":"在，明月","at":"万","a":3},{"before":"不出家，","at":"万","a":2.9},{"before":"到，何必","at":"故","a":2.8},{"before":"叶，常奉","at":"万","a":2.8}]}

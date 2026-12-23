@@ -18,6 +18,8 @@ describe("interpretability/circuits", () => {
 
   it("four heads break copying when left out alone", () => {
     expect(full).toBeGreaterThan(0.85)
+    expect(pc(full)).toBe(92.7)
+    expect(strings.reduce((n, s) => n + s.copy.length, 0)).toBe(215)
     expect(workers(full, without)).toEqual([0, 1, 2, 5])
     console.log("full", pc(full), without.map(pc).join(" "))
   })
@@ -26,6 +28,13 @@ describe("interpretability/circuits", () => {
     const p = patchPrompts(tiny)
     expect(pc(answerProb(run(tiny, p.clean), p.answer))).toBeGreaterThan(99)
     expect(pc(answerProb(run(tiny, p.broken), p.answer))).toBeLessThan(1)
+    const broken = answerProb(run(tiny, p.broken), p.answer)
+    expect(pc(broken)).toBe(0.5)
+    expect(pc(patched(tiny, 0))).toBe(0.4)
+    expect(patched(tiny, 0)).toBeLessThan(broken)
+    expect(pc(patched(tiny, 2))).toBe(21.8)
+    expect(pc(patched(tiny, 0, 2))).toBe(98.5)
+    expect(patched(tiny, 0, 2) - patched(tiny, 2)).toBeGreaterThan(0.76)
     const got = HEADS.map((h) => pc(patched(tiny, h)))
     expect(got[5]).toBeGreaterThan(98)
     expect(got[2]).toBeGreaterThan(15)

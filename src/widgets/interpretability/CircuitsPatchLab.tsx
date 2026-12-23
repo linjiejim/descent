@@ -3,7 +3,7 @@ import { Button, Lab, LabNote, LabStage, Source, trace } from "@/lab"
 import { HEADS, answerProb, headName, patchPrompts, patched, run, type Tiny } from "./circuits-core"
 import { useTiny } from "./use-tiny"
 
-export const LAB_TITLE = "把一个头的输出换回去"
+export const LAB_TITLE = "换回一个头，再试两个头"
 const pc = (x: number) => `${(x * 100).toFixed(1)}%`
 
 /** One head's attention on one prompt: row = the position reading, column = the position read. */
@@ -31,6 +31,7 @@ function Patch({ tiny }: { tiny: Tiny }) {
   const broken = React.useMemo(() => run(tiny, p.broken), [tiny, p])
   const [head, setHead] = React.useState<number | null>(null)
   const after = React.useMemo(() => (head === null ? null : patched(tiny, head)), [tiny, head])
+  const pair = React.useMemo(() => patched(tiny, 0, 2), [tiny])
   const answer = tiny.tok.chars[p.answer]
   const text = (ids: number[]) => ids.map((i) => tiny.tok.chars[i])
   return (
@@ -55,6 +56,11 @@ function Patch({ tiny }: { tiny: Tiny }) {
             <p className="m-0 text-heading tabular" aria-live="polite">
               换回头 {headName(head)}：「{answer}」{pc(after)}
             </p>
+            {(head === 0 || head === 2) && (
+              <LabNote>
+                一起换回头 {headName(0)} 和 {headName(2)}，「{answer}」的概率是 <span className="tabular">{pc(pair)}</span>。
+              </LabNote>
+            )}
             <div className="flex w-full flex-col items-center gap-1">
               <AttMatrix att={clean.att[head]} chars={text(p.clean)} label={`头 ${headName(head)} 在原串上的注意力`} />
               <p className="m-0 text-muted-foreground">头 {headName(head)} 在原串上的注意力：每一行是正在读的位置，颜色越深，从那一列取得越多。</p>
@@ -70,7 +76,7 @@ function Patch({ tiny }: { tiny: Tiny }) {
 export function CircuitsPatchLab() {
   const t = useTiny()
   return (
-    <Lab title={LAB_TITLE} hint="只换一个头交出的数，看答案回来多少。" actions={<Source kind="live" detail="同一个两层小模型。换的是该头在每个位置交出的数。一对提示词的结果，换一对可能不一样。" />}>
+    <Lab title={LAB_TITLE} hint="分别选 1.1 和 1.3，和一起换的结果比一比。" actions={<Source kind="live" detail="同一个两层小模型。换的是选中的头在每个位置交出的数。一对提示词的结果，换一对可能不一样。" />}>
       {t.tiny ? <Patch tiny={t.tiny} /> : <LabNote tone={t.error ? "bad" : undefined}>{t.error ? `模型没有载入：${t.error}` : "载入小模型…"}</LabNote>}
     </Lab>
   )

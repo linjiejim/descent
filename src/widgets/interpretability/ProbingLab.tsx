@@ -81,12 +81,15 @@ function Game({ play }: { play: PlayModel }) {
               ))}
             </LabNote>
             <table className="w-full max-w-xl text-small tabular">
-              <caption className="pb-1 text-left text-muted-foreground">探针读 64 个数，在没参与拟合的诗上答对的比例（瞎猜约 {pc(1 / prop.classes.length)}）</caption>
+              <caption className="pb-1 text-left text-muted-foreground">
+                探针读 64 个数，在留出的诗上答对的比例（均匀乱猜约 {pc(1 / prop.classes.length)}）。
+                {prop.balance && <>图上画出所有位置。打分时去掉标点{prop.id === "prevScenery" && "和句首"}，再从两类各抽 {table[0].testN / prop.classes.length} 处。随机标签沿用这些位置，两类未必一样多。</>}
+              </caption>
               <thead>
                 <tr className="text-muted-foreground">
                   <th className="text-left font-medium">读哪一层</th>
                   <th className="text-right font-medium">探针</th>
-                  <th className="text-right font-medium">标签打乱</th>
+                  <th className="text-right font-medium">训练标签打乱</th>
                   <th className="text-right font-medium">每个字随机给标签</th>
                 </tr>
               </thead>

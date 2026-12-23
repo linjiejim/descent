@@ -55,7 +55,7 @@ function Hunt({ tiny }: { tiny: Tiny }) {
     <LabStage>
       <div className="flex flex-col items-center gap-3 text-small">
         <Example tiny={tiny} ids={strings[0].ids} copy={strings[0].copy} />
-        <p className="m-0 text-muted-foreground">带底色的字前面见过。模型猜对它们的平均概率（48 个串）：什么都不关 <strong className="tabular font-medium text-foreground">{pc(full)}</strong></p>
+        <p className="m-0 text-muted-foreground">带底色的字前面见过。模型猜对它们的平均概率（{strings.length} 个串）：什么都不关 <strong className="tabular font-medium text-foreground">{pc(full)}</strong></p>
         <p className="m-0 font-medium">选要关掉的头，量一次（还剩 <span className="tabular">{TRIES - log.length}</span> 次）</p>
         {buttons("要关掉的头", off, setOff, shown !== null || log.length >= TRIES)}
         <Button size="sm" variant="secondary" disabled={off.length === 0 || log.length >= TRIES || shown !== null} onClick={measure}>
@@ -104,7 +104,7 @@ function Hunt({ tiny }: { tiny: Tiny }) {
 export function CircuitsLab() {
   const t = useTiny()
   return (
-    <Lab title={LAB_TITLE} hint="这个小模型只会一件事：一串字又出现一遍时，跟着抄。八个注意力头里，是谁在干？" actions={<Source kind="live" detail="专门为本课离线训的两层、每层 4 个头的小模型（scripts/data/interpretability/circuits-train.py，种子 1），训练数据是随机字串。不是写诗那个模型：写诗模型在这类串上几乎不会照抄。关掉 = 让这个头交出的数全是 0。" />}>
+    <Lab title={LAB_TITLE} hint="这个小模型只会一件事：一串字又出现一遍时，跟着抄。八个注意力头里，是谁在干？" actions={<Source kind="live" detail="专门为本课离线训的两层、每层 4 个头的小模型（scripts/data/interpretability/circuits-train.py，种子 1），训练数据是随机字串。关掉 = 让这个头交出的数全是 0。" />}>
       {t.tiny ? <Hunt tiny={t.tiny} /> : <LabNote tone={t.error ? "bad" : undefined}>{t.error ? `模型没有载入：${t.error}` : "载入小模型（约 0.4 MB）…"}</LabNote>}
     </Lab>
   )

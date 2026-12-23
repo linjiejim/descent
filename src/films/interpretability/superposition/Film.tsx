@@ -1,7 +1,7 @@
 import { trace } from "@/lab/colors"
-import { LAB_TITLE } from "@/widgets/interpretability/SuperpositionLab"
+import { LAB_TITLE, TARGET, readback } from "@/widgets/interpretability/SuperpositionLab"
 import { COLORS } from "@/widgets/interpretability/superposition-colors"
-import { FEATURE_NAMES } from "@/widgets/interpretability/superposition-core"
+import { EVAL_COUNT, EVAL_SEED, FEATURE_NAMES, arrowsFrom, bestBias, sample } from "@/widgets/interpretability/superposition-core"
 import data from "@/widgets/interpretability/superposition-numbers.json"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, pulse, spring, type LessonFilmDef, type StageProps } from "../../kit"
@@ -14,7 +14,7 @@ import timing from "./timing.json"
  * 特征与叠加, five chapters. One thing carries the film: a plane with two axes (the two neurons) and arrows in it.
  *
  * 1 一个神经元管好几件事   one circle, three unrelated things light it up.
- * 2 特征是方向             the circle becomes the plane: one arrow (a feature), the axes named, then more arrows than axes.
+ * 2 用方向表示特征的假说             the circle becomes the plane: one arrow (a feature), the axes named, then more arrows than axes.
  * 3 玩具模型               five bars of values squeeze into the two axes and come back; an arrow lighting drags the others.
  * 4 稀疏才挤得下           the five arrows move from the dense arrangement to the trained pentagon (data from the toy's training).
  * 5 动手                   the experiment's title and what to watch.
@@ -24,9 +24,11 @@ import timing from "./timing.json"
 
 const CHAPTERS = chaptersOf(script, timing)
 /** the trained arrows at sparsity 0.9 */
-export const PENTAGON = data.trained[data.sparsities.indexOf(0.9)].W as [number, number][]
+export const PENTAGON = data.trained[data.sparsities.indexOf(TARGET.S)].W as [number, number][]
 /** before that, five arrows bunched by hand */
-const BUNCH: [number, number][] = [0, 25, 50, 75, 100].map((d) => [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)])
+const BUNCH = arrowsFrom([0, 25, 50, 75, 100], FEATURE_NAMES.map(() => true))
+const vals = FEATURE_NAMES.map((_, i) => i === 0 ? 1 : 0)
+const back = readback(BUNCH, bestBias(BUNCH, sample(TARGET.S, EVAL_COUNT, EVAL_SEED)), 0)
 
 const CX = 62
 const CY = 32
@@ -45,7 +47,7 @@ function Plane({ t, b, still }: StageProps) {
         <line x1={CX} x2={CX} y1={CY - R - 3} y2={CY + R + 3} stroke={MUTED} strokeWidth={0.2} opacity={o} />
         {arrows.map(([x, y], i) => {
           const g = o * enter(t, appear[i], 0.4)
-          const lit = i === 0 ? 0 : pulse(t, b.leak + 0.1 * i)
+          const lit = i === 0 || !back[i] ? 0 : pulse(t, b.leak + 0.1 * i)
           return (
             <g key={i}>
               <line x1={CX} y1={CY} x2={CX + x * R} y2={CY - y * R} stroke={COLORS[i]} strokeWidth={0.6 + lit} opacity={g} />
@@ -103,8 +105,8 @@ function Two({ t, b }: StageProps) {
   if (t < b.main - 0.4 || t > b.five) return null
   return (
     <>
-      <Head t={t} end={b.five} items={[[b.main, "一种主流解释：信息是方向"], [b.axis, "神经元只是坐标轴"], [b.more, "方向可以比轴多"]]} />
-      <Term x={22} y={24} word="特征" gloss="激活空间里的一个方向" o={during(t, b.feat - 0.1, b.more - 0.6)} />
+      <Head t={t} end={b.five} items={[[b.main, "一种主流解释：信息是方向"], [b.axis, "按这个假说，神经元对应坐标轴"], [b.more, "方向可以比轴多"]]} />
+      <Term x={22} y={24} word="特征" gloss="可能用一个方向表示" o={during(t, b.feat - 0.1, b.more - 0.6)} />
       <T x={22} y={38} size={2.8} color={MUTED} o={during(t, b.off - 0.2, b.more - 0.6)}>
         方向和轴对不齐
       </T>
@@ -115,13 +117,11 @@ function Two({ t, b }: StageProps) {
 
 function Three({ t, b }: StageProps) {
   if (t < b.five - 0.5 || t > b.key) return null
-  const vals = [0.9, 0, 0, 0, 0]
-  const back = [0.9, 0.35, 0.2, 0, 0]
   const read = enter(t, b.back - 0.2)
   const out = 1 - enter(t, b.key - 0.6, 0.4)
   return (
     <>
-      <Head t={t} end={b.key - 0.2} items={[[b.five, "五个特征，只给两个数存"], [b.press, "压进两个数，再读回来"], [b.err, "读回来差多少，就是误差"], [b.crowd, "挤在一起，会互相带出来"], [b.neg - 0.2, "负数记 0，挡掉一部分串扰"]]} />
+      <Head t={t} end={b.key - 0.2} items={[[b.five, "五个特征，只给两个数存"], [b.press, "压进两个数，再读回来"], [b.err, "读回来差多少，就是误差"], [b.crowd, "可能误读出来，也可能互相抵消"], [b.neg - 0.2, "负数记 0，挡掉一部分串扰"]]} />
       {FEATURE_NAMES.map((n, i) => {
         const o = out * enter(t, b.five + i * 0.12)
         const v = read > 0.5 ? back[i] : vals[i]
@@ -132,14 +132,14 @@ function Three({ t, b }: StageProps) {
             </T>
             <Svg>
               <rect x={11} y={18.5 + i * 6} width={20} height={3} rx={0.4} fill="var(--muted)" opacity={o} />
-              <rect x={11} y={18.5 + i * 6} width={Math.max(0.1, v * 20)} height={3} rx={0.4} fill={COLORS[i]} opacity={o} />
-              {i === 0 && <line x1={11 + 18} x2={11 + 18} y1={17} y2={23} stroke={FG} strokeWidth={0.3} opacity={o * enter(t, b.err - 0.2)} />}
+              <rect x={11} y={18.5 + i * 6} width={v * 20} height={3} rx={0.4} fill={COLORS[i]} opacity={o} />
+              {i === 0 && <line x1={11 + vals[i] * 20} x2={11 + vals[i] * 20} y1={17} y2={23} stroke={FG} strokeWidth={0.3} opacity={o * enter(t, b.err - 0.2)} />}
             </Svg>
           </div>
         )
       })}
       <T x={21} y={51} size={2.4} color={MUTED} o={out * read}>
-        读回来（长度只是示意）
+        只开甲，读回的值
       </T>
       <Svg>
         <line x1={33} y1={31} x2={42} y2={31} stroke={MUTED} strokeWidth={0.4} opacity={out * enter(t, b.press - 0.2)} />
@@ -172,7 +172,7 @@ function Four({ t, b }: StageProps) {
       ))}
       <Term x={22} y={29} word="五边形" gloss="五个方向均匀分开" size={3.6} o={out * during(t, b.five5 - 0.2, b.author - 0.4)} scale={lerp(1.15, 1, spring(t, b.five5))} />
       <T x={62} y={52} size={2.4} color={MUTED} o={out * enter(t, b.all)}>
-        稀疏度 0.9 时训练出来的方向
+        稀疏度 {TARGET.S} 时训练出来的方向
       </T>
       <T x={22} y={29} size={3} o={out * enter(t, b.unknown - 0.3)}>
         作者写明：

@@ -120,8 +120,8 @@ export function patchPrompts(tiny: Tiny, chars = "甲乙丙丁戊己", other = "
 /** Probability of the answer at the last position. */
 export const answerProb = (r: Run, answer: number) => r.probs[r.T - 1][answer]
 
-export function patched(tiny: Tiny, head: number): number {
+export function patched(tiny: Tiny, head: number, ...others: number[]): number {
   const p = patchPrompts(tiny)
   const from = run(tiny, p.clean)
-  return answerProb(run(tiny, p.broken, { patch: new Map([[head, from.headOut[head]]]) }), p.answer)
+  return answerProb(run(tiny, p.broken, { patch: new Map([head, ...others].map((h) => [h, from.headOut[h]] as const)) }), p.answer)
 }

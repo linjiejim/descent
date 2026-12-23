@@ -1,6 +1,7 @@
 import { trace } from "@/lab/colors"
 import { LAB_TITLE as LAB1 } from "@/widgets/interpretability/CircuitsLab"
 import { LAB_TITLE as LAB2 } from "@/widgets/interpretability/CircuitsPatchLab"
+import { HEADS, N_HEAD } from "@/widgets/interpretability/circuits-core"
 import data from "@/widgets/interpretability/circuits-film.json"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, enter, lerp, pulse, spring, type LessonFilmDef, type StageProps } from "../../kit"
@@ -106,17 +107,17 @@ function Heads8({ t, b }: StageProps) {
   return (
     <>
       <Svg>
-        {Array.from({ length: 8 }, (_, i) => {
-          const x = 14 + (i % 4) * 9
-          const y = i < 4 ? 33 : 21
-          const off = i === 4 ? dim : 0
-          const swapped = i === 4 && t >= b.back
-          return <rect key={i} x={x} y={y} width={7} height={8} rx={1} fill={swapped ? trace.good : "var(--muted)"} stroke={i === 4 ? FG : "none"} strokeWidth={0.3} opacity={out * enter(t, b.who - 0.3 + i * 0.05) * (1 - 0.85 * off) + (swapped ? pulse(t, b.back) * 0.3 : 0)} />
+        {HEADS.map((i) => {
+          const x = 14 + (i % N_HEAD) * 9
+          const y = i < N_HEAD ? 33 : 21
+          const off = i === N_HEAD ? dim : 0
+          const swapped = i === N_HEAD && t >= b.back
+          return <rect key={i} x={x} y={y} width={7} height={8} rx={1} fill={swapped ? trace.good : "var(--muted)"} stroke={i === N_HEAD ? FG : "none"} strokeWidth={0.3} opacity={out * enter(t, b.who - 0.3 + i * 0.05) * (1 - 0.85 * off) + (swapped ? pulse(t, b.back) * 0.3 : 0)} />
         })}
         <line x1={50} y1={31} x2={62} y2={31} stroke={MUTED} strokeWidth={0.4} opacity={out * enter(t, b.kill)} />
       </Svg>
       <T x={31} y={45} size={2.4} color={MUTED} o={out * enter(t, b.who)}>
-        8 个头，挑一个（哪一个是示意）
+        {HEADS.length} 个头，挑一个（哪一个是示意）
       </T>
       <T x={74} y={31} size={6} weight={600} color={t >= b.return ? trace.good : t >= b.broken ? trace.error : FG} o={out * enter(t, b.kill - 0.2) * (1 - 0.7 * dim * enter(t, b.bad - 0.2))}>
         {t >= b.broken && t < b.return ? "？" : "乙"}
@@ -125,7 +126,7 @@ function Heads8({ t, b }: StageProps) {
         这一刻离了它不行
       </T>
       <T x={74} y={40} size={2.6} color={MUTED} o={out * during(t, b.via - 0.2, b.big - 0.8)}>
-        两个输入的差别经过它传
+        这一次，只换它就够了
       </T>
       <T x={31} y={51} size={2.6} color={trace.error} o={out * broken}>
         改坏的输入：开头的「甲」换成别的字
@@ -163,7 +164,7 @@ function Graph({ t, b }: StageProps) {
         </T>
       ))}
       <T x={50} y={50} size={2.6} color={MUTED} o={out * during(t, b.proxy - 0.1, b.given - 0.4)}>
-        虚线里是替身模型，和原模型有差距
+        {t < b.gap2 ? "替身模型补回误差，对齐这条提示的输出" : "输出相同，计算过程未必相同"}
       </T>
       <T x={50} y={50} size={2.6} color={MUTED} o={out * during(t, b.given - 0.1, b.see - 0.4)}>
         注意力当作给定：图不回答为什么看那儿
@@ -200,7 +201,7 @@ function Stage(props: StageProps) {
           [b.before, "前两节：模型里记着什么"],
           [b.answer, "这一节：答案是哪几步算出来的"],
           [b.ab - 0.2, "见过「甲乙」，又来一个「甲」"],
-          [b.layers, "要两层配合"],
+          [b.layers, "这里用两层配合"],
           [b.ours, "小模型里两个头的注意力"],
           [b.who, "关掉一个头，看输出"],
           [b.notsame, "离了它不行，不等于是它一个做的"],

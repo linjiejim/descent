@@ -496,7 +496,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- end interpretability/probing ----
   // ---- 6.1 可解释性（interpretability）· superposition ----
   { term: "特征", en: "Feature", text: "模型表示的一项信息。叠加假说认为它对应激活空间里的一个方向。", lesson: "interpretability/superposition" },
-  { term: "叠加", en: "Superposition", text: "用少量的维度存下更多的特征，方向之间不垂直，互相有一点干扰。", lesson: "interpretability/superposition" },
+  { term: "叠加", en: "Superposition", text: "用有限的维度表示比维度更多的特征。按叠加假说，方向不垂直时可能互相干扰。", lesson: "interpretability/superposition" },
   { term: "多义神经元", en: "Polysemantic neuron", text: "对好几类不相干的输入都有反应的神经元。", lesson: "interpretability/superposition" },
   { term: "稀疏度", en: "Sparsity", text: "玩具模型里，一个特征这次不出现的概率。越高越难得同时出现。", lesson: "interpretability/superposition" },
   // ---- end interpretability/superposition ----
@@ -505,9 +505,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "字典学习", en: "Dictionary learning", text: "从数据里学一套方向，让每个样本只用其中少数几个就能拼出来。", lesson: "interpretability/sae" },
   // ---- end interpretability/sae ----
   // ---- 6.1 可解释性（interpretability）· circuits ----
-  { term: "归纳头", en: "Induction head", text: "前面出现过「甲乙」，再看到「甲」时把「乙」推出来的注意力头，要和看前一个位置的头配合。", lesson: "interpretability/circuits" },
+  { term: "归纳头", en: "Induction head", text: "前面出现过「甲乙」，再看到「甲」时提高「乙」概率的注意力头。一种经典实现是和前一层看前一个位置的头配合。", lesson: "interpretability/circuits" },
   { term: "激活替换", en: "Activation patching", text: "跑一个输入时，把某处的中间数换成另一个输入算出来的，看输出怎么变。", lesson: "interpretability/circuits" },
-  { term: "归因图", en: "Attribution graph", text: "对一条提示画出特征之间谁直接推动谁的图，用替身模型近似得到。", lesson: "interpretability/circuits" },
+  { term: "归因图", en: "Attribution graph", text: "用替身模型为一条提示画的图，表示哪个特征直接推动了哪个。输出对齐也不保证过程相同。", lesson: "interpretability/circuits" },
   // ---- end interpretability/circuits ----
   // ---- 4.4 后训练（post-training）· rlvr ----
   { term: "可验证奖励", en: "Verifiable reward", text: "由程序查出对错、直接当奖励的分数，例如比对数学题的最后答案、跑测试用例。用它做强化学习常缩写成 RLVR。", lesson: "post-training/rlvr" },

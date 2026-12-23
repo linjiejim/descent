@@ -1,4 +1,5 @@
 import { trace } from "@/lab/colors"
+import { EXAMPLE_POEMS } from "@/widgets/interpretability/sae-core"
 import { LAB_TITLE } from "@/widgets/interpretability/SaeLab"
 import data from "@/widgets/interpretability/sae-film.json"
 import { LessonFilm } from "../../LessonFilm"
@@ -23,8 +24,13 @@ import timing from "./timing.json"
  */
 
 const CHAPTERS = chaptersOf(script, timing)
-export const FILM_NUMBERS = { inputs: 64, features: 256, active: "10", lost: "14%" }
-export const EXAMPLES = data
+export const FILM_NUMBERS = {
+  inputs: data.inputs,
+  features: data.features,
+  active: String(Math.round(data.heldOut.active)),
+  lost: `${Math.round(data.heldOut.unexplained * 100)}%`,
+}
+export const EXAMPLES = data.examples
 
 /** 16 × 8 stands for the 256 candidates (two to a cell); which few light is illustrative. */
 const LIT = [9, 46, 71, 102]
@@ -43,7 +49,7 @@ function Machine({ t, b }: StageProps) {
         {Array.from({ length: 8 }, (_, i) => (
           <rect key={i} x={8} y={18 + i * 3} width={4} height={2.6} rx={0.3} fill={i % 3 === 0 ? trace.data : i % 3 === 1 ? trace.loss : trace.second} opacity={out * enter(t, b.stack - 0.6 + i * 0.05) * 0.8} />
         ))}
-        {Array.from({ length: 128 }, (_, i) => {
+        {Array.from({ length: data.features / 2 }, (_, i) => {
           const x = 26 + (i % COLS) * 2.7
           const y = 19 + Math.floor(i / COLS) * 2.7
           const k = LIT.indexOf(i)
@@ -59,10 +65,10 @@ function Machine({ t, b }: StageProps) {
         ))}
       </Svg>
       <T x={10} y={45} size={2.4} color={MUTED} o={out * enter(t, b.stack - 0.3)}>
-        64 个数
+        {data.inputs} 个数
       </T>
       <T x={47} y={45} size={2.4} color={MUTED} o={grid * enter(t, b.to - 0.2)}>
-        256 个候选特征（画面每格代表两个，亮哪几格是示意）
+        {data.features} 个候选特征（画面每格代表两个，亮哪几格是示意）
       </T>
       <T x={86} y={45} size={2.4} color={MUTED} o={back}>
         拼回去
@@ -70,7 +76,7 @@ function Machine({ t, b }: StageProps) {
       <Term x={47} y={50} word="稀疏自编码器" gloss="只许少数特征亮" size={3.2} o={during(t, b.word - 0.1, b.from - 0.4)} scale={lerp(1.15, 1, spring(t, b.word))} />
       <Term x={47} y={50} word="字典" gloss="每个特征一个方向" size={3.2} o={during(t, b.book - 0.2, b.trade - 0.4)} />
       <T x={47} y={51} size={3.2} weight={600} o={out * during(t, b.ten - 0.2, b.know - 0.6)} className="tabular">
-        平均亮约 {FILM_NUMBERS.active} 个，丢掉约 {FILM_NUMBERS.lost}
+        平均亮约 {FILM_NUMBERS.active} 个，未还原的方差约 {FILM_NUMBERS.lost}
       </T>
     </>
   )
@@ -92,7 +98,7 @@ function Heads({ t, b }: StageProps) {
         [b.trade, "亮得越少，拼得越粗"],
         [b.like, "拼得更像，亮的就得多"],
         [b.ten, "我们这个的实测"],
-        [b.know, "看它在哪里亮得最强"],
+        [b.know, `前 ${EXAMPLE_POEMS} 首训练诗，每首取最亮的一处`],
         [b.man, "起的名字是猜测"],
         [b.good, "拿名字去预测新句子"],
         [b.right, "有时准，有时失灵"],
