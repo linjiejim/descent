@@ -428,4 +428,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "蒸馏", en: "Knowledge distillation", text: "让小模型（学生）学大模型（老师）给出的概率分布或生成的数据，把老师的行为搬到更小的模型上。", lesson: "post-training/distillation" },
   { term: "软标签", en: "Soft targets", text: "不只给一个正确答案，而是给每个候选一个概率。相对地，只给正确答案叫硬标签。", lesson: "post-training/distillation" },
   // ---- end post-training/distillation ----
+  // ---- 4.2 生成与推理（inference）· quantization ----
+  { term: "量化", en: "Quantization", text: "用更少的位数存权重或中间结果：定一个步长，把数舍成整数，用时乘回步长。体积变小，代价是舍入误差。", lesson: "inference/quantization" },
+  // ---- end inference/quantization ----
+  // ---- 4.2 生成与推理（inference）· speculative ----
+  { term: "投机解码", en: "Speculative decoding", text: "先让便宜的草稿猜几个 token，大模型一次核对，按概率比接受或拒绝。输出分布和只用大模型一样。", lesson: "inference/speculative" },
+  { term: "草稿模型", en: "Draft model", text: "投机解码里负责先猜的小模型，也可以是一张查表；猜得越像大模型，收下的越多。", lesson: "inference/speculative" },
+  // ---- end inference/speculative ----
 ]

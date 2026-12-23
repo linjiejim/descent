@@ -1,0 +1,124 @@
+{
+ "draftParams": 61264,
+ "speed": [
+  {
+   "drafter": "table",
+   "k": 1,
+   "chars": 4604,
+   "calls": 3598,
+   "guesses": 3598,
+   "kept": 1083,
+   "perCall": 1.28,
+   "accept": 0.301
+  },
+  {
+   "drafter": "table",
+   "k": 3,
+   "chars": 4566,
+   "calls": 3331,
+   "guesses": 4648,
+   "kept": 1425,
+   "perCall": 1.37,
+   "accept": 0.307
+  },
+  {
+   "drafter": "table",
+   "k": 5,
+   "chars": 4575,
+   "calls": 3293,
+   "guesses": 4760,
+   "kept": 1474,
+   "perCall": 1.39,
+   "accept": 0.31
+  },
+  {
+   "drafter": "gpt",
+   "k": 1,
+   "chars": 4584,
+   "calls": 2909,
+   "guesses": 2909,
+   "kept": 1740,
+   "perCall": 1.58,
+   "accept": 0.598
+  },
+  {
+   "drafter": "gpt",
+   "k": 3,
+   "chars": 4593,
+   "calls": 2178,
+   "guesses": 4326,
+   "kept": 2672,
+   "perCall": 2.11,
+   "accept": 0.618
+  },
+  {
+   "drafter": "gpt",
+   "k": 5,
+   "chars": 4597,
+   "calls": 1915,
+   "guesses": 4769,
+   "kept": 3046,
+   "perCall": 2.4,
+   "accept": 0.639
+  }
+ ],
+ "check": [
+  {
+   "drafter": "table",
+   "rule": "paper",
+   "exact": 0,
+   "drawn": 0.042
+  },
+  {
+   "drafter": "table",
+   "rule": "fromP",
+   "exact": 0.198,
+   "drawn": 0.204
+  },
+  {
+   "drafter": "table",
+   "rule": "keepAll",
+   "exact": 0.602,
+   "drawn": 0.605
+  },
+  {
+   "drafter": "gpt",
+   "rule": "paper",
+   "exact": 0,
+   "drawn": 0.043
+  },
+  {
+   "drafter": "gpt",
+   "rule": "fromP",
+   "exact": 0.151,
+   "drawn": 0.161
+  },
+  {
+   "drafter": "gpt",
+   "rule": "keepAll",
+   "exact": 0.384,
+   "drawn": 0.387
+  }
+ ],
+ "example": {
+  "seed": 11,
+  "guesses": [
+   {
+    "ch": "正",
+    "p": 0.0048,
+    "q": 0.0038,
+    "kept": true
+   },
+   {
+    "ch": "耿",
+    "p": 0.0002,
+    "q": 0.002,
+    "kept": false
+   }
+  ],
+  "dropped": [
+   "凉"
+  ],
+  "extra": "音"
+ }
+}

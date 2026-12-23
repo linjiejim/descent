@@ -1,0 +1,329 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.65,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "一次只出一个字",
+   "why": "每个字都要读一遍权重"
+  },
+  {
+   "at": "idea",
+   "title": "先让草稿猜",
+   "why": "大模型一次看几个字"
+  },
+  {
+   "at": "rule",
+   "title": "接受还是拒绝",
+   "why": "比大小决定收不收"
+  },
+  {
+   "at": "sum",
+   "title": "分布为什么不变",
+   "why": "两块加起来正好是 p"
+  },
+  {
+   "at": "price",
+   "title": "省多少看草稿",
+   "why": "猜得准才省得多"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "走一轮，再换规则"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "大模型写字，跑一次只出一个字。",
+   "beats": {
+    "write": "写字",
+    "one": "一个字"
+   }
+  },
+  {
+   "id": "load",
+   "text": "每跑一次，都要把全部权重读一遍。",
+   "beats": {
+    "every": "每跑一次",
+    "weights": "全部权重"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "slow",
+   "text": "读权重这一步，常常最花时间。",
+   "beats": {
+    "often": "常常"
+   }
+  },
+  {
+   "id": "assume",
+   "text": "而多看几个位置，多花的时间往往不多。",
+   "beats": {
+    "more": "多看几个",
+    "cheap": "往往不多"
+   }
+  },
+  {
+   "id": "idea",
+   "text": "那就让一个很小的草稿模型，先猜几个字。",
+   "beats": {
+    "small": "很小",
+    "guess": "先猜"
+   }
+  },
+  {
+   "id": "onego",
+   "text": "大模型跑一次，把猜的字全看一遍。",
+   "beats": {
+    "once": "跑一次",
+    "all": "全看一遍"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "back",
+   "text": "跑完一次，每个位置上的概率都有了。",
+   "beats": {
+    "done": "跑完",
+    "everyp": "每个位置"
+   }
+  },
+  {
+   "id": "rule",
+   "text": "每个猜字比两个数：大模型的概率和草稿的。",
+   "beats": {
+    "two": "两个数",
+    "bars": "大模型的概率"
+   }
+  },
+  {
+   "id": "pq",
+   "text": "这两个概率，记作 p 和 q。",
+   "beats": {
+    "pn": "p",
+    "qn": "q"
+   }
+  },
+  {
+   "id": "keep",
+   "text": "p 不比 q 小，直接收下。",
+   "beats": {
+    "ge": "不比",
+    "take": "直接收下"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "like",
+   "text": "也就是大模型更看好的猜字，一定收下。",
+   "beats": {
+    "prefer": "更看好"
+   }
+  },
+  {
+   "id": "part",
+   "text": "p 更小，就按 p 除以 q 的机会收下。",
+   "beats": {
+    "less": "更小",
+    "ratio": "除以"
+   }
+  },
+  {
+   "id": "toss",
+   "text": "收不收，掷一个随机数决定。",
+   "beats": {
+    "dice": "掷一个",
+    "decide": "决定"
+   }
+  },
+  {
+   "id": "tenth",
+   "text": "比如 p 只有 q 的一成，就只有一成机会。",
+   "beats": {
+    "eg": "比如",
+    "ten": "一成机会"
+   }
+  },
+  {
+   "id": "reject",
+   "text": "一旦拒了，后面猜的字全部作废。",
+   "beats": {
+    "no": "拒了",
+    "void": "全部作废"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "because",
+   "text": "因为后面的字，是接在它后面猜的。",
+   "beats": {
+    "since": "因为"
+   }
+  },
+  {
+   "id": "sub",
+   "text": "大模型从 p 超出 q 的那部分里，补一个字。",
+   "beats": {
+    "extra": "超出",
+    "fill": "补一个"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "bonus",
+   "text": "要是全收下了，大模型还多送一个字。",
+   "beats": {
+    "allk": "全收下",
+    "gift": "多送"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "sum",
+   "text": "一个字的来路有两条：收下，或者补上。",
+   "beats": {
+    "paths": "两条",
+    "both": "补上"
+   }
+  },
+  {
+   "id": "part1",
+   "text": "收下的那部分，是 p 和 q 里较小的那个。",
+   "beats": {
+    "kept": "收下的那部分",
+    "mini": "较小"
+   }
+  },
+  {
+   "id": "part2",
+   "text": "补上的那部分，正好是 p 超出 q 的那块。",
+   "beats": {
+    "filled": "补上的那部分",
+    "above": "超出"
+   }
+  },
+  {
+   "id": "add",
+   "text": "两块加起来，正好就是 p。",
+   "beats": {
+    "total": "加起来",
+    "isp": "就是"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "same",
+   "text": "所以出来的分布和逐字生成一样。",
+   "beats": {
+    "dist": "分布",
+    "equal": "一样"
+   }
+  },
+  {
+   "id": "any",
+   "text": "草稿好坏，都不影响这一点。",
+   "beats": {
+    "whatever": "草稿好坏"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "strict",
+   "text": "是分布一样，不是每一次的字都一样。",
+   "beats": {
+    "notword": "不是",
+    "each": "每一次"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "price",
+   "text": "省多少，要看草稿猜得准不准。",
+   "beats": {
+    "save": "省多少",
+    "acc": "猜得准"
+   }
+  },
+  {
+   "id": "poor",
+   "text": "猜得差，就经常被拒，省不了几次。",
+   "beats": {
+    "bad": "猜得差",
+    "few": "省不了"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "you",
+   "text": "下面一轮一轮走，看哪些字被收下。",
+   "beats": {
+    "walk": "一轮一轮",
+    "which": "被收下"
+   }
+  },
+  {
+   "id": "switch",
+   "text": "再换掉拒绝的规则，看分布变没变。",
+   "beats": {
+    "change": "换掉",
+    "check": "变没变"
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "every",
+   "sound": "knock"
+  },
+  {
+   "at": "guess",
+   "sound": "glass"
+  },
+  {
+   "at": "all",
+   "sound": "glass"
+  },
+  {
+   "at": "take",
+   "sound": "glass"
+  },
+  {
+   "at": "ratio",
+   "sound": "knock"
+  },
+  {
+   "at": "void",
+   "sound": "knock"
+  },
+  {
+   "at": "fill",
+   "sound": "glass"
+  },
+  {
+   "at": "gift",
+   "sound": "glass"
+  },
+  {
+   "at": "isp",
+   "sound": "glass"
+  },
+  {
+   "at": "equal",
+   "sound": "air"
+  },
+  {
+   "at": "check",
+   "sound": "glass"
+  }
+ ]
+}

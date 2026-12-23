@@ -1,0 +1,77 @@
+{
+ "params": 331904,
+ "table": [
+  {
+   "grouping": "tensor",
+   "bits": 32,
+   "loss": 5.2135,
+   "bytes": 1327616
+  },
+  {
+   "grouping": "tensor",
+   "bits": 8,
+   "loss": 5.2134,
+   "bytes": 337320
+  },
+  {
+   "grouping": "tensor",
+   "bits": 4,
+   "loss": 5.2969,
+   "bytes": 172264
+  },
+  {
+   "grouping": "tensor",
+   "bits": 3,
+   "loss": 5.8927,
+   "bytes": 131000
+  },
+  {
+   "grouping": "tensor",
+   "bits": 2,
+   "loss": 8.092,
+   "bytes": 89736
+  },
+  {
+   "grouping": "row",
+   "bits": 32,
+   "loss": 5.2135,
+   "bytes": 1327616
+  },
+  {
+   "grouping": "row",
+   "bits": 8,
+   "loss": 5.2144,
+   "bytes": 356376
+  },
+  {
+   "grouping": "row",
+   "bits": 4,
+   "loss": 5.2321,
+   "bytes": 191320
+  },
+  {
+   "grouping": "row",
+   "bits": 3,
+   "loss": 5.3186,
+   "bytes": 150056
+  },
+  {
+   "grouping": "row",
+   "bits": 2,
+   "loss": 7.1607,
+   "bytes": 108792
+  }
+ ],
+ "step8over4": 18.142857142857142,
+ "sample": [
+  0.0621,
+  -0.0235,
+  0.1071,
+  0.0892,
+  -0.0411,
+  -0.0817,
+  0.0788,
+  -0.0197
+ ],
+ "two": "春风暗刈壑芽可砖慙洄麦兜佗飜雰泫喃铸旁晖厥滋纷表洄擈"
+}

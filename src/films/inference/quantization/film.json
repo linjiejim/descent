@@ -1,0 +1,323 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.62,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "权重是一堆小数",
+   "why": "它们占掉模型的体积"
+  },
+  {
+   "at": "idea",
+   "title": "缩放和舍入",
+   "why": "只存整数和一个步长"
+  },
+  {
+   "at": "eight",
+   "title": "位数越少刻度越粗",
+   "why": "舍掉的东西越多"
+  },
+  {
+   "at": "outlier",
+   "title": "一个步长还是很多个",
+   "why": "大数会撑大步长"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "先看舍入，再盲猜"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "模型的权重，是很多很多个小数。",
+   "beats": {
+    "w": "权重",
+    "lots": "很多很多"
+   }
+  },
+  {
+   "id": "many",
+   "text": "这个小模型里，一共有三十三万个。",
+   "beats": {
+    "small": "小模型",
+    "n33": "三十三万"
+   },
+   "caption": "这个小模型里，一共有 33 万个。",
+   "gapAfter": 0.8
+  },
+  {
+   "id": "bytes",
+   "text": "每个用三十二位存，一共一点三兆字节。",
+   "beats": {
+    "b32": "三十二位",
+    "mb": "一点三兆"
+   },
+   "caption": "每个用 32 位存，一共 1.3 兆字节。",
+   "gapAfter": 0.8
+  },
+  {
+   "id": "large",
+   "text": "换成七十亿个权重，就要二十八吉字节。",
+   "beats": {
+    "seven": "七十亿",
+    "n28": "二十八"
+   },
+   "caption": "换成 70 亿个权重，就要 28 GB。",
+   "gapAfter": 0.8
+  },
+  {
+   "id": "goal",
+   "text": "想让模型变小，就让每个数少占几位。",
+   "beats": {
+    "shrink": "变小",
+    "fewer": "少占几位"
+   }
+  },
+  {
+   "id": "lose",
+   "text": "问题是，少占几位会丢掉什么。",
+   "beats": {
+    "question": "问题是",
+    "losew": "丢掉什么"
+   }
+  },
+  {
+   "id": "after",
+   "text": "这里不重新训练，直接改存下来的数。",
+   "beats": {
+    "notrain": "不重新训练",
+    "edit": "直接改"
+   }
+  },
+  {
+   "id": "idea",
+   "text": "办法是定一个步长，只记每个数是几步。",
+   "beats": {
+    "stepw": "步长",
+    "count": "几步"
+   }
+  },
+  {
+   "id": "max",
+   "text": "步长是最大的绝对值，除以一百二十七。",
+   "beats": {
+    "big": "最大",
+    "n127": "一百二十七"
+   },
+   "caption": "步长是最大的绝对值，除以 127。",
+   "gapAfter": 0.8
+  },
+  {
+   "id": "round",
+   "text": "每个权重除以步长，再四舍五入成整数。",
+   "beats": {
+    "div": "除以",
+    "rnd": "四舍五入"
+   }
+  },
+  {
+   "id": "back",
+   "text": "用的时候，把整数乘回步长。",
+   "beats": {
+    "use": "用的时候",
+    "mul": "乘回"
+   }
+  },
+  {
+   "id": "quarter",
+   "text": "整数占八位，只有原来的四分之一。",
+   "beats": {
+    "int8": "整数占",
+    "qt": "四分之一"
+   },
+   "caption": "整数占 8 位，只有原来的四分之一。",
+   "gapAfter": 0.8
+  },
+  {
+   "id": "err",
+   "text": "读回来的数，最多偏半个步长。",
+   "beats": {
+    "off": "读回来",
+    "half": "半个步长"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "lesser",
+   "text": "步长越小，舍掉的就越少。",
+   "beats": {
+    "tiny": "步长越小",
+    "less": "越少"
+   }
+  },
+  {
+   "id": "eight",
+   "text": "八位能写两百五十五个整数。",
+   "beats": {
+    "b8": "八位",
+    "n255": "两百五十五"
+   },
+   "caption": "8 位能写 255 个整数。"
+  },
+  {
+   "id": "four",
+   "text": "四位就只能写十五个。",
+   "beats": {
+    "b4": "四位",
+    "n15": "十五"
+   },
+   "caption": "4 位就只能写 15 个。"
+  },
+  {
+   "id": "two",
+   "text": "两位只剩负一、零、正一。",
+   "beats": {
+    "b2": "两位",
+    "three": "负一"
+   },
+   "caption": "2 位只剩 -1、0、+1。",
+   "gapAfter": 0.9
+  },
+  {
+   "id": "halve",
+   "text": "位数减一半，档数可远不止减一半。",
+   "beats": {
+    "bits2": "位数减一半",
+    "levels2": "档数"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "coarse",
+   "text": "刻度越粗，读回来的数偏得越远。",
+   "beats": {
+    "rough": "越粗",
+    "farther": "越远"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "outlier",
+   "text": "一张表里，只要有一个特别大的数。",
+   "beats": {
+    "table": "一张表",
+    "huge": "特别大"
+   }
+  },
+  {
+   "id": "squash",
+   "text": "步长就被撑大，小数全挤到零附近。",
+   "beats": {
+    "wide": "撑大",
+    "zero": "零附近"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "rows",
+   "text": "常见的办法，是每一行单独定一个步长。",
+   "beats": {
+    "way": "办法",
+    "row": "每一行"
+   }
+  },
+  {
+   "id": "price",
+   "text": "代价是要多存几个步长。",
+   "beats": {
+    "cost": "代价",
+    "more": "多存"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "knob",
+   "text": "多大一组共用步长，是可以调的。",
+   "beats": {
+    "group": "一组",
+    "tune": "可以调"
+   }
+  },
+  {
+   "id": "you",
+   "text": "下面先拖动位数，看八个权重怎么舍入。",
+   "beats": {
+    "drag": "拖动",
+    "eight8": "八个权重"
+   },
+   "caption": "下面先拖动位数，看 8 个权重怎么舍入。"
+  },
+  {
+   "id": "blind",
+   "text": "再盲看五份诗，猜哪份最糊、哪份是原版。",
+   "beats": {
+    "five": "五份",
+    "guess": "猜哪份"
+   },
+   "caption": "再盲看 5 份诗，猜哪份最糊、哪份是原版。"
+  },
+  {
+   "id": "watch",
+   "text": "交卷以后，盯住大小和损失两列数。",
+   "beats": {
+    "size": "大小",
+    "loss": "损失"
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "n33",
+   "sound": "glass"
+  },
+  {
+   "at": "fewer",
+   "sound": "knock"
+  },
+  {
+   "at": "stepw",
+   "sound": "glass"
+  },
+  {
+   "at": "n127",
+   "sound": "glass"
+  },
+  {
+   "at": "rnd",
+   "sound": "knock"
+  },
+  {
+   "at": "half",
+   "sound": "glass"
+  },
+  {
+   "at": "b4",
+   "sound": "knock"
+  },
+  {
+   "at": "b2",
+   "sound": "knock"
+  },
+  {
+   "at": "zero",
+   "sound": "air"
+  },
+  {
+   "at": "row",
+   "sound": "glass"
+  },
+  {
+   "at": "loss",
+   "sound": "glass"
+  }
+ ]
+}
