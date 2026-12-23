@@ -1,6 +1,6 @@
 import * as React from "react"
 import { trace } from "@/lab/colors"
-import { PICTURES, tokenCount } from "@/widgets/multimodal/vit-model"
+import { PICTURES, patchSize, tokenCount } from "@/widgets/multimodal/vit-model"
 import { SIDE, coverage } from "@/widgets/multimodal/shapes-set"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, T, Term, chaptersOf, easeInOut, enter, lerp, span, type LessonFilmDef, type StageProps } from "../../kit"
@@ -66,13 +66,14 @@ function ChapterOne({ t, b }: StageProps) {
 
 function Cut({ t, b }: StageProps) {
   if (t < b.rgb - 0.1 || t > b.into + 0.8) return null
+  const patch = t >= b.eight && t < b.row ? 8 : P
   const fly = easeInOut((t - b.line + 0.3) / 1.0)
   const heap = easeInOut((t - b.bag + 0.3) / 0.8) * (1 - easeInOut((t - b.plus + 0.5) / 0.9))
   const up = easeInOut((t - b.into) / 0.7)
   const gone = fade(t, b.into + 0.2)
   return (
     <>
-      <Pic cov={COV} color={SPEC.color} x={8} y={14} size={30} patch={t > b.eight && t < b.line - 0.3 ? 8 : P} grid={easeInOut((t - b.knife) / 0.8)} o={enter(t, b.cut, 0.2) * fade(t, b.lost - 0.2)} />
+      <Pic cov={COV} color={SPEC.color} x={8} y={14} size={30} patch={patch} grid={easeInOut((t - b.knife) / 0.8)} o={enter(t, b.cut, 0.2) * fade(t, b.lost - 0.2)} />
       {t > b.line - 0.3 &&
         Array.from({ length: N }, (_, k) => {
           const at = mix(mix(mix(inPicture(k), inRows(k), easeInOut((t - b.line + 0.3 - k * 0.012) / 0.8) * Math.min(1, fly * 4)), inHeap(k), heap), { x: 14 + k * 2, y: 9, s: 1.8 }, up)
@@ -81,26 +82,26 @@ function Cut({ t, b }: StageProps) {
       <T x={23} y={9} size={3} weight={600} o={span(t, b.rgb, b.cut + 1.0, 0.3, 0.3)}>
         每个像素：3 个数
       </T>
-      <T x={69} y={46} size={3} o={enter(t, b.eight, 0.3) * fade(t, b.line - 0.3)}>
-        边长 8：只有 9 块
+      <T x={69} y={46} size={3} o={patch === P ? 0 : enter(t, b.eight, 0.3)}>
+        每块 {patchSize(patch)} 个数
       </T>
       <T x={66} y={49} size={2.8} color={MUTED} o={enter(t, b.times, 0.3) * fade(t, b.lost - 0.2)}>
-        4 × 4 个像素 × 3 种颜色
+        {P} × {P} 个像素 × 3 种颜色
       </T>
       <Term x={70} y={8} word="小块" gloss="patch" o={enter(t, b.knife, 0.3) * fade(t, b.size)} />
       <T x={23} y={49} size={2.8} color={MUTED} o={enter(t, b.y, 0.3) * fade(t, b.size)}>
         2020 年的论文：切开当 token
       </T>
       <T x={23} y={49} size={3} weight={500} o={enter(t, b.size, 0.3) * fade(t, b.lost - 0.2)}>
-        {SIDE}×{SIDE} 像素{t > b.four ? "，边长 4" : ""}
+        {SIDE}×{SIDE} 像素{t >= b.four ? `，边长 ${patch}` : ""}
       </T>
-      <T x={69} y={11} size={3.6} weight={600} o={enter(t, b.n, 0.3) * fade(t, b.vit - 0.3) * (1 - span(t, b.eight, b.line - 0.3, 0.3, 0.3))}>
-        36 块 = 36 个 token
+      <T x={69} y={11} size={3.6} weight={600} o={enter(t, b.n, 0.3) * fade(t, b.vit - 0.3)}>
+        {tokenCount(patch)} 块 = {tokenCount(patch)} 个 token
       </T>
       <Patch cov={COV} color={SPEC.color} patch={P} k={7} x={43} y={37} size={9} o={enter(t, b.forty - 0.6, 0.3) * fade(t, b.lost - 0.2)} />
       <Line d="M54 41.5H59.5M57.8 40L60 41.5L57.8 43" p={(t - b.forty + 0.2) / 0.4} o={fade(t, b.lost - 0.2)} color={FG} />
       <T x={67} y={41.5} size={3.2} weight={500} o={enter(t, b.forty, 0.3) * fade(t, b.lost - 0.2)}>
-        48 个数
+        {patchSize(P)} 个数
       </T>
       <Line d="M74 41.5H79.5M77.8 40L80 41.5L77.8 43" p={(t - b.mat) / 0.4} o={fade(t, b.lost - 0.2)} color={FG} />
       <T x={77} y={37.5} size={2.4} color={MUTED} o={enter(t, b.mat, 0.3) * fade(t, b.lost - 0.2)}>
@@ -153,7 +154,7 @@ function ChapterFour({ t, b }: StageProps) {
         读多少：训练决定
       </T>
       <Line d="M50 29V33" p={(t - b.mean + 0.3) / 0.4} o={out} />
-      <Part x={50} y={36.5} w={24} h={6} label="36 个向量取平均" color={DATA} o={enter(t, b.mean, 0.3) * out} />
+      <Part x={50} y={36.5} w={24} h={6} label={`${N} 个向量取平均`} color={DATA} o={enter(t, b.mean, 0.3) * out} />
       {["颜色", "形状", "个数", "哪几个角"].map((w, i) => (
         <React.Fragment key={w}>
           <Line d={`M50 40L${26 + i * 16} 44`} p={(t - b.heads - i * 0.08) / 0.4} o={out} />

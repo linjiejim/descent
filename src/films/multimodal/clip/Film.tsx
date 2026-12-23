@@ -1,6 +1,6 @@
 import * as React from "react"
 import { trace } from "@/lab/colors"
-import { matrix, model, round } from "@/widgets/multimodal/clip-model"
+import { matches, matrix, model, round } from "@/widgets/multimodal/clip-model"
 import { caption, coverage } from "@/widgets/multimodal/shapes-set"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, easeInOut, enter, lerp, span, type LessonFilmDef, type StageProps } from "../../kit"
@@ -21,15 +21,15 @@ const CHAPTERS = chaptersOf(script, timing)
  * 3 对比学习: four pictures, four sentences, a 4×4 grid; diagonal up, others down; row and column; CLIP.
  *   → the grid gives way to one picture and three class sentences: chapter 4.
  * 4 拿来分类: sentences compared with one picture, the best lights up.
- * 5 往下: the 6×6 of the experiment, unrevealed, then its diagonal marked.
+ * 5 往下: the 6×6 of the experiment, unrevealed, then its shuffled matches marked.
  */
 
 const DATA = trace.data
 const GOOD = trace.good
 const R = round(3)
-// the last scene keeps each caption beside its picture, so the right cells are the diagonal
-const OWN = R.pictures.map((s) => caption(s))
-const M = matrix(R.pictures, OWN, 32)
+const M = matrix(R.pictures, R.captions, 32)
+const MATCHES = matches(R.pictures, R.captions)
+const LETTERS = "甲乙丙丁戊己"
 // the four pictures of the grid, each with its own caption in the same order, so the right pairs are the diagonal
 const FOUR = R.pictures.slice(0, 4)
 const CAPS = FOUR.map((s) => caption(s))
@@ -84,7 +84,7 @@ function Pair({ t, b }: StageProps) {
       <Arrow a={lerp(2.4, 1.45, close)} color={DATA} p={space} o={enter(t, b.space2 - 0.4, 0.3) * out} />
       <Arrow a={lerp(0.6, 1.3, close)} color={GOOD} p={space} o={enter(t, b.space2 - 0.4, 0.3) * out} />
       <T x={50} y={47} size={2.8} color={MUTED} o={enter(t, b.space2, 0.3) * out}>
-        同一个空间：比两个向量的方向
+        一起训练，让配对的方向更接近
       </T>
       <T x={50} y={52} size={3.2} weight={600} o={enter(t, b.max, 0.3) * out}>
         相似度最高是 1
@@ -99,7 +99,6 @@ function Grid({ t, b }: StageProps) {
   const out = fade(t, b.zero)
   const up = enter(t, b.up, 0.4)
   const down = enter(t, b.down, 0.4)
-  const trained = easeInOut((t - b.down) / 1.0)
   return (
     <>
       <T x={50} y={29} size={3.4} weight={600} o={enter(t, b.blank, 0.3) * fade(t, b.lot - 0.2)}>
@@ -120,12 +119,11 @@ function Grid({ t, b }: StageProps) {
         row.map((v, c) => {
           const o = enter(t, b.sq - 0.4 + (r + c) * 0.05, 0.25) * out
           const right = r === c
-          const shown = v * trained
           return (
             <React.Fragment key={`${r}${c}`}>
               <Box x={46 + c * 11} y={17.7 + r * 8.6} w={10} h={7.4} o={o} fill={right && up > 0.5 ? "var(--muted)" : undefined} stroke={right && t > b.up ? FG : MUTED} sw={right && t > b.up ? 0.5 : 0.2} />
               <T x={46 + c * 11} y={17.7 + r * 8.6} size={2.6} o={o * down}>
-                {shown.toFixed(2)}
+                {v.toFixed(2)}
               </T>
               <T x={46 + c * 11} y={17.7 + r * 8.6} size={2.6} color={MUTED} o={o * (right ? up : 0) * (1 - down)}>
                 调高
@@ -135,7 +133,7 @@ function Grid({ t, b }: StageProps) {
         }),
       )}
       <T x={15} y={14} size={3} weight={500} o={span(t, b.sixteen, b.cl - 0.3, 0.3, 0.3)}>
-        4 对 → 16 格
+        {FOUR.length} 对 → {M4.cos.length * CAPS.length} 格
       </T>
       <T x={15} y={46} size={2.6} color={MUTED} o={span(t, b.others, b.row - 0.3, 0.3, 0.3)}>
         错配就是别人的话
@@ -149,8 +147,8 @@ function Grid({ t, b }: StageProps) {
       <T x={15} y={45} size={2.8} o={enter(t, b.four, 0.3) * out}>
         4 亿对图文
       </T>
-      <T x={62} y={52} size={2.4} color={MUTED} o={enter(t, b.down + 0.8, 0.3) * out}>
-        数字来自本课训好的小模型
+      <T x={62} y={52} size={2.4} color={MUTED} o={enter(t, b.down, 0.3) * out}>
+        训练完成后实测的余弦相似度
       </T>
     </>
   )
@@ -193,22 +191,33 @@ function Recap({ t, b }: StageProps) {
       {R.pictures.map((s, i) => (
         <Pic key={i} cov={coverage(s)} color={s.color} x={14} y={10 + i * 6.8} size={6} o={enter(t, b.six + i * 0.08, 0.3)} />
       ))}
-      {OWN.map((c, i) => (
-        <T key={i} x={33} y={13 + i * 6.8} size={2.6} o={enter(t, b.six + i * 0.08, 0.3)}>
-          {c}
-        </T>
+      {R.captions.map((c, i) => (
+        <React.Fragment key={c}>
+          <T x={34} y={13 + i * 6.8} size={2.5} o={enter(t, b.six + i * 0.08, 0.3)}>
+            {LETTERS[i]} {c}
+          </T>
+          <T x={55 + i * 6.8} y={8} size={2.4} o={enter(t, b.then, 0.3)}>
+            {LETTERS[i]}
+          </T>
+        </React.Fragment>
       ))}
       {M.cos.flatMap((row, r) =>
         row.map((_, c) => {
-          const right = r === c
-          return <Box key={`${r}${c}`} x={55 + c * 6.8} y={13 + r * 6.8} w={6} h={6} fill={DATA} stroke={right && t > b.dia ? FG : MUTED} sw={right && t > b.dia ? 0.7 : 0.15} o={enter(t, b.then + (r + c) * 0.04, 0.25) * (0.08 + 0.8 * M.p[r][c] * shown)} />
+          const x = 55 + c * 6.8
+          const y = 13 + r * 6.8
+          return (
+            <React.Fragment key={`${r}${c}`}>
+              <Box x={x} y={y} w={6} h={6} fill={DATA} o={enter(t, b.then + (r + c) * 0.04, 0.25) * (0.08 + 0.8 * M.p[r][c] * shown)} />
+              {MATCHES[r] === c && <Box x={x} y={y} w={6} h={6} fill="none" stroke={FG} sw={0.6} o={enter(t, b.dia, 0.3)} />}
+            </React.Fragment>
+          )
         }),
       )}
       <T x={72} y={53} size={2.6} weight={500} o={span(t, b.swap, b.dia - 0.2, 0.3, 0.3)}>
         训练时一批：{model(2).batch}、{model(8).batch}、{model(32).batch} 对
       </T>
       <T x={72} y={53} size={2.8} weight={600} o={enter(t, b.dia, 0.3)}>
-        盯住对角线上的格子
+        框里是正确配对
       </T>
     </>
   )

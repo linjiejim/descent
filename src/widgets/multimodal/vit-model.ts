@@ -27,6 +27,7 @@ function net(patch: Patch, pos: boolean) {
   return nets.get(key)!
 }
 
+export const patchSize = (p: number) => p * p * 3
 export const tokenCount = (p: number) => (SIDE / p) ** 2
 
 /** The order the patches are fed in: as cut, or the `seed`-th shuffle. */

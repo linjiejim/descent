@@ -1,6 +1,6 @@
 import * as React from "react"
 import { trace } from "@/lab/colors"
-import { FILE, imagine, randomStart, simulate, type Point } from "@/widgets/multimodal/video-model"
+import { FILE, deal, frameCount, imagine, randomStart, simulate, type Point } from "@/widgets/multimodal/video-model"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Svg, T, Term, chaptersOf, enter, span, type LessonFilmDef, type StageProps } from "../../kit"
 import { Box, FG, Line, MUTED, Part, fade } from "../parts"
@@ -17,7 +17,7 @@ const CHAPTERS = chaptersOf(script, timing)
  *   → the frames stay as "the past": chapter 2.
  * 2 往下猜: past frames → model → next frame; a key press changes it.
  *   → the output arrow bends back to the input: chapter 3.
- * 3 越接越偏: one big box: the computed path and the network's, drawn together, parting.
+ * 3 误差会传下去: one big box: the computed path and the network's, drawn together, parting.
  *   → the box gives way to the two sides of the argument: chapter 4.
  * 4 学到规律了吗: the two sides.
  * 5 往下: four boxes with moving balls, unnamed.
@@ -139,7 +139,7 @@ function Three({ t, b }: StageProps) {
         从偏了的地方接着走
       </T>
       <T x={74} y={43} size={3} weight={600} o={enter(t, b.smooth, 0.3) * out}>
-        每步都顺{t > b.gone ? "，合起来走样" : ""}
+        每步都顺{t > b.gone ? "，合起来可能走样" : ""}
       </T>
       <T x={74} y={49} size={2.4} color={MUTED} o={enter(t, b.bit, 0.3) * out}>
         虚线是按规律算的
@@ -189,13 +189,17 @@ function Four({ t, b }: StageProps) {
   )
 }
 
+const EXAMPLES = deal(3, frameCount(5), false)
+
 function Five({ t, b }: StageProps) {
   if (t < b.recap - 0.1) return null
+  // Half speed so the five-second example fills the recap without jumping back to the start.
+  const at = Math.floor(Math.max(0, t - b.clips) / (2 * FILE.dt))
   return (
     <>
-      {[0, 1, 2, 3].map((i) => (
+      {EXAMPLES.map(({ frames }, i) => (
         <React.Fragment key={i}>
-          <Frame p={TRUE[(Math.floor(Math.max(0, t - b.recap) * 8) + i * 11) % N]} x={7 + i * 22.5} y={18} s={19} o={enter(t, b.clips + i * 0.12, 0.3)} />
+          <Frame p={frames[Math.min(at, frames.length - 1)]} x={7 + i * 22.5} y={18} s={19} o={enter(t, b.clips + i * 0.12, 0.3)} />
           <T x={16.5 + i * 22.5} y={41} size={3} o={enter(t, b.mix, 0.3)}>
             {t > b.guess ? "模拟？模型？" : `片段${"甲乙丙丁"[i]}`}
           </T>

@@ -14,11 +14,15 @@ export const FILE = raw as unknown as {
   /** Training: each starting velocity component within ±speed. */
   speed: number
   params: number
-  /** Median distance from the true position after f frames, 500 clips each: trained speeds, and twice as fast. */
+  /** Median distance from the true position after f intervals, 500 clips each: original and doubled sampling ranges. */
   inside: Record<string, number>
   faster: Record<string, number>
   weights: Weights
 }
+
+// Frame 1 is at t = 0. The offline f20, for example, is frame 21.
+export const frameCount = (seconds: number) => Math.round(seconds / FILE.dt) + 1
+export const speedLimit = (wide: boolean) => FILE.speed * (wide ? 2 : 1)
 
 export type Point = [number, number]
 export interface Start {
@@ -90,12 +94,12 @@ export interface Clip {
 }
 
 /** Four clips, one to three of them the network's. */
-export function deal(round: number, frames: number, fast: boolean): Clip[] {
-  const r = rng(900 + round * 17 + (fast ? 5 : 0))
+export function deal(round: number, frames: number, wide: boolean): Clip[] {
+  const r = rng(900 + round * 17 + (wide ? 5 : 0))
   const n = 1 + r.int(3)
   const made = r.shuffle([0, 1, 2, 3].map((i) => i < n))
   return made.map((m, i) => {
-    const start = randomStart(7000 + round * 4 + i, FILE.speed * (fast ? 2 : 1))
+    const start = randomStart(7000 + round * 4 + i, speedLimit(wide))
     const truth = simulate(start, frames)
     return { start, made: m, truth, frames: m ? imagine(start, frames) : truth }
   })

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { VideoWorldBlindLab, LENGTHS } from "./VideoWorldBlindLab"
-import { FILE, deal, gap, imagine, randomStart, simulate } from "./video-model"
+import { FILE, deal, gap, speedLimit, imagine, randomStart, simulate } from "./video-model"
 
 afterEach(cleanup)
 
@@ -11,6 +11,19 @@ const errors = (speed: number, f: number) =>
   median(Array.from({ length: 200 }, (_, i) => { const s = randomStart(i, speed); return gap(imagine(s, f + 1)[f], simulate(s, f + 1)[f]) }))
 
 describe("video world", () => {
+  it("includes t=0 and reaches each offline endpoint", () => {
+    expect(LENGTHS.map((l) => l.frames)).toEqual([21, 41, 101])
+    expect(LENGTHS.map((l) => (l.frames - 1) * FILE.dt)).toEqual([1, 2, 5])
+  })
+
+  it("the wider sample includes starts inside and outside the training range", () => {
+    expect([speedLimit(false), speedLimit(true)]).toEqual([0.8, 1.6])
+    const starts = Array.from({ length: 20 }, (_, i) => deal(i, 21, true)).flat()
+    const inside = starts.filter(({ start }) => Math.max(Math.abs(start.vx), Math.abs(start.vy)) <= FILE.speed)
+    expect(inside.length).toBeGreaterThan(0)
+    expect(inside.length).toBeLessThan(starts.length)
+  })
+
   it("recorded medians", () => {
     expect([FILE.inside.f2, FILE.inside.f20, FILE.inside.f100]).toEqual([0.0002, 0.068, 0.3514])
     expect(FILE.faster.f20).toBe(0.2322)
@@ -38,11 +51,12 @@ describe("video world", () => {
   it("play a round at every length and speed", () => {
     const { container } = render(<VideoWorldBlindLab />)
     for (const l of LENGTHS)
-      for (const speed of ["快一倍", "训练时见过的"]) {
+      for (const speed of ["范围加倍", "训练范围"]) {
         fireEvent.click(screen.getByRole("button", { name: l.name }))
         fireEvent.click(screen.getByRole("button", { name: speed }))
         for (let i = 0; i < 4; i++) fireEvent.click(container.querySelectorAll(`[data-card="${i}"] button`)[0])
         fireEvent.click(screen.getByRole("button", { name: "揭晓" }))
+        expect(screen.getByRole("img", { name: `片段甲：第 ${l.frames} 帧` })).toBeTruthy()
         expect(container.innerHTML).not.toContain("NaN")
         fireEvent.click(screen.getByRole("button", { name: "换一局" }))
       }

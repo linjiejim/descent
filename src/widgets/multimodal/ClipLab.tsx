@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "jim-learn/kit/lib"
 import { Button, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Source, trace } from "@/lab"
-import { BATCHES, matrix, model, round } from "./clip-model"
+import { BATCHES, matches, matrix, model, round } from "./clip-model"
 import { caption, coverage } from "./shapes-set"
 import { Picture } from "./Picture"
 
@@ -18,7 +18,7 @@ export function ClipLab() {
   const [open, setOpen] = React.useState(false)
   const { pictures, captions } = React.useMemo(() => round(n), [n])
   const m = React.useMemo(() => (open ? matrix(pictures, captions, batch) : null), [open, pictures, captions, batch])
-  const truth = pictures.map((s) => captions.indexOf(caption(s)))
+  const truth = matches(pictures, captions)
   const mine = guess.filter((g, i) => g === truth[i]).length
   const its = m ? m.pick.filter((g, i) => g === truth[i]).length : 0
   const next = () => {
@@ -29,7 +29,7 @@ export function ClipLab() {
   return (
     <Lab
       title="给图配文字"
-      actions={<Source kind="live" detail="图和文字两个小编码器，只用「认出哪句配哪图」训练，脚本 scripts/data/multimodal/clip-train.py（种子 1，各训 2500 步）；相似度在浏览器里现算。" />}
+      actions={<Source kind="live" detail="图和文字两个小编码器，只用「认出哪句配哪图」训练，脚本 scripts/data/multimodal/clip-train.py（种子 1，各训 2500 步）；浏览器和离线评测都用 8 位像素。相似度和双向损失在浏览器里现算。" />}
       onReset={() => {
         setN(0)
         setBatch(32)
@@ -65,7 +65,7 @@ export function ClipLab() {
         {m && (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-small" data-matrix>
-              <caption className="mb-1 text-left text-caption text-muted-foreground">相似度矩阵：每行一张图，每列一句话，数是两个向量的夹角余弦，框出正确配对</caption>
+              <caption className="mb-1 text-left text-caption text-muted-foreground">每行一张图，每列一句话。数字是余弦相似度，底色越深，这行选它的概率越高。框线标出正确配对。</caption>
               <thead>
                 <tr>
                   <th scope="col" className="font-normal text-muted-foreground">
@@ -100,7 +100,7 @@ export function ClipLab() {
       <LabReadouts>
         <Readout label="你配对了" value={open && guess.some((g) => g !== null) ? `${mine} / 6` : "—"} />
         <Readout label="模型配对了" value={open ? `${its} / 6` : "—"} />
-        <Readout label="这一批的损失" value={m ? m.loss.toFixed(2) : "—"} sub="全靠猜是 1.79" />
+        <Readout label="这一批的双向平均损失" value={m ? m.loss.toFixed(2) : "—"} sub={`等概率猜是 ${Math.log(captions.length).toFixed(2)}`} />
         <Readout label="1000 张新图、48 句里选一" value={share(model(batch).test)} />
       </LabReadouts>
       <LabControls>
@@ -127,7 +127,7 @@ export function ClipLab() {
       <LabNote>
         {open
           ? `这一局模型配对了 ${its} 个。换一个「训练时一批几对」的模型，看同一局的矩阵。`
-          : "六张图两两只差一处（颜色、形状或个数）。六张都选好才能揭晓。"}
+          : "有一张是基准图。和它比，其余五张的描述各只改了颜色、形状或个数中的一项。六张都选好才能揭晓。"}
       </LabNote>
     </Lab>
   )

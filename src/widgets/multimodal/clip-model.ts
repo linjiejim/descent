@@ -48,7 +48,7 @@ export function textVector(text: string, batch: number): number[] {
 
 export const cosine = (a: number[], b: number[]) => a.reduce((s, v, i) => s + v * b[i], 0)
 
-/** Six pictures that are easy to confuse: each differs from the first in one thing only. */
+/** Five captions differ from the base in just one attribute. Shuffle both sets independently. */
 export function round(n: number): { pictures: Spec[]; captions: string[] } {
   const r = rng(500 + n)
   const base = specAt(TEST_FROM + 40 + 7 * n)
@@ -67,13 +67,15 @@ export function round(n: number): { pictures: Spec[]; captions: string[] } {
   return { pictures, captions: r.shuffle(pictures.map(caption)) }
 }
 
+export const matches = (pictures: Spec[], captions: string[]) => pictures.map((s) => captions.indexOf(caption(s)))
+
 export interface Matrix {
   /** Cosine similarity, picture row by caption column. */
   cos: number[][]
   /** Each row's softmax over the captions, at the model's learned temperature. */
   p: number[][]
   pick: number[]
-  /** Mean −ln p of the right caption over the rows. */
+  /** Mean cross-entropy in both directions, with independently shuffled captions. */
   loss: number
 }
 
@@ -81,8 +83,14 @@ export function matrix(pictures: Spec[], captions: string[], batch: number): Mat
   const imgs = pictures.map((s) => imageVector(s, batch))
   const txts = captions.map((t) => textVector(t, batch))
   const cos = imgs.map((i) => txts.map((t) => cosine(i, t)))
-  const p = cos.map((row) => softmax(row.map((v) => v * model(batch).scale)))
+  const scale = model(batch).scale
+  const logits = cos.map((row) => row.map((v) => v * scale))
+  const p = logits.map((row) => softmax(row))
+  const columns = captions.map((_, j) => softmax(logits.map((row) => row[j])))
   const pick = p.map((row) => row.indexOf(Math.max(...row)))
-  const loss = -pictures.reduce((s, spec, i) => s + Math.log(p[i][captions.indexOf(caption(spec))] + 1e-12), 0) / pictures.length
+  const total = matches(pictures, captions).reduce((sum, j, i) => {
+    return sum - Math.log(p[i][j]) - Math.log(columns[j][i])
+  }, 0)
+  const loss = total / (2 * pictures.length)
   return { cos, p, pick, loss }
 }

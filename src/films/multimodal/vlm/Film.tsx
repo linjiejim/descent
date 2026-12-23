@@ -1,6 +1,6 @@
 import * as React from "react"
 import { trace } from "@/lab/colors"
-import { PICTURES, answer, look } from "@/widgets/multimodal/vlm-model"
+import { PICTURES, answer, look, read } from "@/widgets/multimodal/vlm-model"
 import { coverage } from "@/widgets/multimodal/shapes-set"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, T, Term, chaptersOf, easeInOut, enter, lerp, span, type LessonFilmDef, type StageProps } from "../../kit"
@@ -25,7 +25,9 @@ const CHAPTERS = chaptersOf(script, timing)
 const SPEC = PICTURES[0]
 const COV = coverage(SPEC)
 const ASK = "几个？"
-const SAID = answer(look(SPEC), ASK).text
+const SEEN = look(SPEC)
+const SAID = answer(SEEN, ASK).text
+const TABLES = [SEEN.patches, SEEN.features, SEEN.projected, read(SEEN, ASK).input]
 const IMG = trace.data
 const TXT = trace.good
 
@@ -108,6 +110,9 @@ function Pipe({ t, b }: StageProps) {
       ))}
       <T x={19} y={51} size={2.6} color={MUTED} o={enter(t, b.front, 0.3) * out}>
         图在前
+      </T>
+      <T x={61} y={34} size={2.8} o={span(t, b.position, b.next, 0.3, 0.3)}>
+        每行加位置向量
       </T>
       <Line d="M41 43H49M47.5 41.6L49.2 43L47.5 44.4" p={(t - b.next + 0.4) / 0.4} o={out} />
       <Part x={60} y={43} w={19} h={8} label="语言模型" color={TXT} o={enter(t, b.next - 0.2, 0.3) * out} />
@@ -192,14 +197,14 @@ function Recap({ t, b }: StageProps) {
       <T x={15} y={45} size={3} weight={600} o={enter(t, b.qs, 0.3)}>
         {ASK}
       </T>
-      {["小块表", "编码器输出", "投影以后", "拼上问题"].map((w, i) => (
+      {["小块表", "编码器输出", "投影以后", "拼接后加位置"].map((w, i) => (
         <React.Fragment key={w}>
           <Part x={45} y={17 + i * 9} w={24} h={6.5} label={w} color={IMG} o={enter(t, b.qs + i * 0.15, 0.3)} />
           <T x={74} y={17 + i * 9} size={3.2} weight={600} o={enter(t, b.row + i * 0.12, 0.3)}>
-            {["16 行", "16 行", "16 行", "19 行"][i]}
+            {TABLES[i].length} 行
           </T>
           <T x={87} y={17 + i * 9} size={3.2} weight={600} o={enter(t, b.col + i * 0.12, 0.3)}>
-            {["108 列", "32 列", "48 列", "48 列"][i]}
+            {TABLES[i][0].length} 列
           </T>
         </React.Fragment>
       ))}

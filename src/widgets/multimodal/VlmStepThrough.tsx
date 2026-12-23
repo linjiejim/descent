@@ -39,6 +39,7 @@ export function VlmStepThrough() {
   const first = React.useMemo(() => read(seen, question), [seen, question])
   const said = React.useMemo(() => answer(seen, question), [seen, question])
   const L = Array.from(question).length
+  const rows = seen.projected.length
   const best = first.p
     .map((p, i) => ({ p, c: FILE.chars[i] }))
     .sort((a, b) => b.p - a.p)
@@ -64,10 +65,10 @@ export function VlmStepThrough() {
           像素：<Q q="px">24 × 24 × 3 = {seen.pixels.length} 个数</Q>
         </p>
       )
-    if (s === 1) return <Heat table={seen.patches} label="小块表：16 行 × 108 列" />
-    if (s === 2) return <Heat table={seen.features} label="图像编码器的输出：16 行 × 32 列" />
-    if (s === 3) return <Heat table={seen.projected} label="投影层之后：16 行 × 48 列" />
-    if (s === 4) return <Heat table={first.input} split={16} label={`拼在一起：16 个图像位置 + ${L} 个字 = ${16 + L} 行 × 48 列`} />
+    if (s === 1) return <Heat table={seen.patches} label={`小块表：${seen.patches.length} 行 × ${seen.patches[0].length} 列`} />
+    if (s === 2) return <Heat table={seen.features} label={`图像编码器的输出：${seen.features.length} 行 × ${seen.features[0].length} 列`} />
+    if (s === 3) return <Heat table={seen.projected} label={`投影层之后：${rows} 行 × ${seen.projected[0].length} 列`} />
+    if (s === 4) return <Heat table={first.input} split={rows} label={`加位置向量后：${rows} 个图像位置 + ${L} 个字 = ${first.input.length} 行 × ${first.input[0].length} 列`} />
     if (s === 5)
       return (
         <ul className="flex flex-col gap-1 text-small">
@@ -85,7 +86,7 @@ export function VlmStepThrough() {
       <ol className="flex flex-col gap-1 text-small">
         {said.steps.map((w, i) => (
           <li key={i} className="tabular">
-            第 {i + 1} 步：表有 {16 + L + i} 行，写出「{w.char}」，概率 {share(w.p)}
+            第 {i + 1} 步：表有 {first.input.length + i} 行，写出「{w.char}」，概率 {share(w.p)}
           </li>
         ))}
       </ol>
@@ -94,7 +95,7 @@ export function VlmStepThrough() {
   return (
     <Lab
       title="从像素到一句回答"
-      actions={<Source kind="live" detail={`图像编码器借自上一节（冻结），投影层和小语言模型共 ${FILE.params} 个参数，脚本 scripts/data/multimodal/vlm-train.py（种子 1，${FILE.steps} 步）；每张表都在浏览器里现算。`} />}
+      actions={<Source kind="live" detail={`图像编码器借自上一节（冻结），投影层和小语言模型共 ${FILE.params} 个参数，脚本 scripts/data/multimodal/vlm-train.py（种子 1，${FILE.steps} 步）；使用和离线评测相同的 8 位像素，每张表都在浏览器里现算。`} />}
       onReset={() => {
         setAt(0)
         setQ(0)
@@ -110,7 +111,7 @@ export function VlmStepThrough() {
           { title: "切块", note: "6 像素一块，16 块，每块 6×6×3 个数。" },
           { title: "图像编码器", note: "一个小 ViT，每块出一个 32 个数的向量。它的参数这里不再改。" },
           { title: "投影层", note: "一个线性变换，把 32 个数变成语言模型用的 48 个数。" },
-          { title: "拼上问题", note: "图像的 16 行在前，问题的字在后，横线上下。" },
+          { title: "拼上问题", note: "横线上方是图，下方是问题。拼好后每行都加上语言模型的位置向量，所以图像那几行的数也变了。" },
           { title: "下一个字", note: "语言模型照常给下一个字打分。" },
           { title: "写完回答", note: "写出的字接回去，再写下一个，直到句号。" },
         ]}
@@ -135,7 +136,7 @@ export function VlmStepThrough() {
         </div>
       </LabControls>
       <LabNote tone={blank ? "warn" : undefined}>
-        {blank ? `图抹白了，模型照样写出「${said.text}」。没有可看的东西，它也不会停下来。` : "走到最后一步看回答。同一张图换个问题，前四张表一个数都不变。"}
+        {blank ? `像素全变成了 0。这个模型每步都选概率最高的字，写出「${said.text}」。` : "走到最后一步看回答。同一张图换个问题，前四张表一个数都不变。"}
       </LabNote>
     </Lab>
   )

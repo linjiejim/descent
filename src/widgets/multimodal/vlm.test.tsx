@@ -28,10 +28,18 @@ describe("vlm", () => {
     for (const s of PICTURES) expect(answer(look(s), "是什么？").text).toBe(right(s)[3])
   })
 
+  it("blank pixels give fixed answers, separate from the swapped-image scores", () => {
+    const blank = look(null)
+    expect(blank.pixels.every((v) => v === 0)).toBe(true)
+    expect(QUESTIONS.map((q) => answer(blank, q).text)).toEqual(["一。", "红。", "方块。", "一个红色方块。"])
+  })
+
   it("shapes", () => {
     const seen = look(PICTURES[0])
     expect([seen.patches.length, seen.patches[0].length, seen.features[0].length, seen.projected[0].length]).toEqual([16, 108, 32, 48])
-    expect(read(seen, "几个？").input).toHaveLength(19)
+    const { input } = read(seen, "几个？")
+    expect(input).toHaveLength(19)
+    expect(input[0][0]).not.toBeCloseTo(seen.projected[0][0], 4)
   })
 
   it("every step, question and the blank picture", () => {

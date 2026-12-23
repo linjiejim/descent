@@ -1,7 +1,7 @@
 /** Writes the chapter's pictures for the training scripts: .cache/tmp/set.bin (uint8) and set.json.
  *  Run: node scripts/data/multimodal/export-set.ts */
 import { mkdirSync, writeFileSync } from "node:fs"
-import { TEST_FROM, TRAIN, pixels, specAt, type Spec } from "../../../src/widgets/multimodal/shapes-set.ts"
+import { TEST_FROM, TRAIN, pixelBytes, specAt, type Spec } from "../../../src/widgets/multimodal/shapes-set.ts"
 
 const root = new URL("../../../.cache/tmp/", import.meta.url)
 mkdirSync(root, { recursive: true })
@@ -14,7 +14,7 @@ const meta: Record<string, number[][]> = {}
 const bytes: number[] = []
 for (const [name, specs] of groups) {
   meta[name] = specs.map((s) => [s.color, s.shape, s.count, s.seed])
-  for (const s of specs) for (const v of pixels(s)) bytes.push(Math.round(v * 255))
+  for (const s of specs) for (const v of pixelBytes(s)) bytes.push(v)
 }
 writeFileSync(new URL("set.bin", root), Uint8Array.from(bytes))
 writeFileSync(new URL("set.json", root), JSON.stringify(meta))

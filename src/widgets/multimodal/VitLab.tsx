@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "jim-learn/kit/lib"
 import { Button, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, SliderField, Source } from "@/lab"
-import { PATCHES, PICTURES, answer, order, rearrange, record, tokenCount, truthQuarters, type Patch } from "./vit-model"
+import { PATCHES, PICTURES, answer, order, rearrange, record, tokenCount, patchSize, truthQuarters, type Answer, type Patch } from "./vit-model"
 import { COLORS, COUNTS, SHAPES, SIDE, caption, coverage } from "./shapes-set"
 import { HUES, Picture } from "./Picture"
 
@@ -10,6 +10,19 @@ import { HUES, Picture } from "./Picture"
 export const QUARTER = ["左上", "右上", "左下", "右下"]
 const where = (flags: boolean[]) => QUARTER.filter((_, i) => flags[i]).join("、") || "都没有"
 const share = (v: number) => `${Math.round(v * 1000) / 10}%`
+
+const corners = (a: Answer) => a.quarters.map((p) => p > 0.5)
+const probabilities = (a: Answer) => [...a.color.p, ...a.shape.p, ...a.count.p, ...a.quarters].map(share)
+
+function comparison(a: Answer, plain: Answer) {
+  const before = corners(plain)
+  const changed = a.color.pick !== plain.color.pick || a.shape.pick !== plain.shape.pick || a.count.pick !== plain.count.pick
+  if (changed || corners(a).some((v, i) => v !== before[i])) return "至少有一个回答变了。"
+  const probs = probabilities(plain)
+  return probabilities(a).some((v, i) => v !== probs[i])
+    ? "四个回答都没变，但有些概率变了。"
+    : "按显示精度，打乱前后概率和回答都一样。"
+}
 
 function Strip({ cov, color, patch }: { cov: number[]; color: number; patch: number }) {
   const n = SIDE / patch
@@ -40,8 +53,7 @@ export function VitLab() {
   const a = React.useMemo(() => answer(spec, patch, pos, seed), [spec, patch, pos, seed])
   const plain = React.useMemo(() => answer(spec, patch, pos, 0), [spec, patch, pos])
   const truth = truthQuarters(spec, patch, seed)
-  const said = a.quarters.map((p) => p > 0.5)
-  const same = JSON.stringify([a.color.pick, a.shape.pick, a.count.pick, a.quarters.map((p) => p.toFixed(3))]) === JSON.stringify([plain.color.pick, plain.shape.pick, plain.count.pick, plain.quarters.map((p) => p.toFixed(3))])
+  const said = corners(a)
   const rec = record(patch, pos)
   const rows = [
     { name: "颜色", says: `${COLORS[a.color.pick]}色`, p: a.color.p[a.color.pick], ok: a.color.pick === spec.color },
@@ -52,7 +64,7 @@ export function VitLab() {
   return (
     <Lab
       title="切块，喂给一个小 ViT"
-      actions={<Source kind="live" detail="8 个约 2 到 3 万参数的小 Vision Transformer，脚本 scripts/data/multimodal/vit-train.py 训好（种子 1），回答在浏览器里现算；1000 张图的成绩由同一脚本算出。画面去掉了模型看到的少量噪声。" />}
+      actions={<Source kind="live" detail="8 个约 2 到 3 万参数的小 Vision Transformer，脚本 scripts/data/multimodal/vit-train.py 训好（种子 1），单图回答在浏览器里现算，1000 张图的成绩来自离线评测。两边都用 8 位像素。画面去掉了模型看到的少量噪声。" />}
       onReset={() => {
         setAt(0)
         setPatch(4)
@@ -69,7 +81,7 @@ export function VitLab() {
             </div>
             <div className="min-w-0">
               <p className="mb-1.5 text-small">
-                切成 <span className="tabular font-medium text-foreground">{tokenCount(patch)}</span> 个 token，每个是 {patch}×{patch} 个像素、<span className="tabular">{patch * patch * 3}</span> 个数
+                切成 <span className="tabular font-medium text-foreground">{tokenCount(patch)}</span> 个 token，每个是 {patch}×{patch} 个像素、<span className="tabular">{patchSize(patch)}</span> 个数
               </p>
               <Strip cov={cov} color={spec.color} patch={patch} />
               <table className="mt-3 w-full text-small">
@@ -86,6 +98,9 @@ export function VitLab() {
                   ))}
                 </tbody>
               </table>
+              <p className="tabular mt-1 text-caption text-muted-foreground">
+                各角有图形的概率：{a.quarters.map((p, i) => `${QUARTER[i]} ${share(p)}`).join("，")}
+              </p>
             </div>
           </div>
         </div>
@@ -121,9 +136,7 @@ export function VitLab() {
       <LabNote tone={rows.every((r) => r.ok) ? undefined : "warn"}>
         {seed === 0
           ? `${pos ? "带" : "不带"}位置向量的这个模型，看到的是按原顺序排的 ${tokenCount(patch)} 个 token。`
-          : same
-            ? "小块换了地方，这个模型给出的数和打乱前一样。「对、错」按打乱后的图判，颜色、形状、个数仍按原图。"
-            : "小块换了地方，这个模型的回答跟着变了。「哪几个角」按打乱后的图判，颜色、形状、个数仍按原图。"}
+          : `${comparison(a, plain)}位置题看打乱后哪些角有碎片，颜色、形状和个数仍按原图判。`}
       </LabNote>
     </Lab>
   )

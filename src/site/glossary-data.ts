@@ -446,7 +446,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "ViT", en: "Vision Transformer", text: "把图像块当 token 序列、用 Transformer 编码器处理图像的模型。", lesson: "multimodal/vit" },
   // ---- end multimodal/vit ----
   // ---- 5.2 多模态（multimodal）· clip ----
-  { term: "对比学习", en: "Contrastive learning", text: "训练时让配对的两样东西向量靠近、错配的远离，从一批里认出正确配对。", lesson: "multimodal/clip" },
+  { term: "对比学习", en: "Contrastive learning", text: "通过比较来学。比如 CLIP 把图和文字一起训练，让配对的向量方向更接近，既用图选文字，也用文字选图。", lesson: "multimodal/clip" },
   { term: "零样本分类", en: "Zero-shot classification", text: "不为这个任务另外训练分类器，把类别写成文字，挑和输入最像的那个。", lesson: "multimodal/clip" },
   // ---- end multimodal/clip ----
   // ---- 5.2 多模态（multimodal）· vlm ----
@@ -454,7 +454,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "投影层", en: "Projection layer", text: "接在编码器和语言模型之间的变换，最简单是一个线性层，把向量换成语言模型的宽度。", lesson: "multimodal/vlm" },
   // ---- end multimodal/vlm ----
   // ---- 5.2 多模态（multimodal）· video-world ----
-  { term: "世界模型", en: "World model", text: "预测环境接下来会怎样（有时还按给定的动作）的模型。这个词的用法并不统一。", lesson: "multimodal/video-world" },
+  { term: "世界模型", en: "World model", text: "预测环境下一步状态的模型，有时还会用到动作。可以只预测压缩后的状态，不必画出画面。这个词的用法并不统一。", lesson: "multimodal/video-world" },
   // ---- end multimodal/video-world ----
   // ---- 7.3 Agent 的解剖（agent）· agent-context ----
   { term: "压缩", en: "Compaction", text: "把上下文里的旧内容改写成更短的摘要，用摘要接着往下做。没写进摘要的细节，后面就用不上。", lesson: "agent/agent-context" },

@@ -33,11 +33,22 @@ describe("clip", () => {
     }
   })
 
+  it("averages image-to-text and text-to-image loss with shuffled columns", () => {
+    const { pictures, captions } = round(3)
+    const m = matrix(pictures, captions, 8)
+    // Independently measured on the same 8-bit inputs, unequal in the two directions.
+    expect(m.loss).toBeCloseTo((0.17604834 + 0.07150594) / 2, 6)
+    expect(m.loss.toFixed(2)).toBe("0.12")
+    expect(matrix(pictures, pictures.map(caption), 8).loss).toBeCloseTo(m.loss, 10)
+  })
+
   it("a round has six different pictures and captions, and the big-batch model matches them", () => {
     let right = 0
     for (let n = 0; n < 10; n++) {
       const r = round(n)
       expect(new Set(r.captions).size).toBe(6)
+      const keys = ["color", "shape", "count"] as const
+      expect(r.pictures.some((base) => r.pictures.every((s) => keys.filter((k) => s[k] !== base[k]).length <= 1))).toBe(true)
       matrix(r.pictures, r.captions, 32).pick.forEach((p, i) => p === r.captions.indexOf(caption(r.pictures[i])) && right++)
     }
     expect(right).toBeGreaterThanOrEqual(58)

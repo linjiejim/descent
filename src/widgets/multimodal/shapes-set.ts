@@ -91,14 +91,19 @@ export function coverage(s: Spec): number[] {
   })
 }
 
-/** The model's input: SIDE×SIDE×3 numbers, the colour code times coverage plus a little noise. */
-export function pixels(s: Spec): number[] {
+/** Shared 8-bit input for export and browser inference: SIDE×SIDE×3 numbers, the colour code times coverage plus a little noise. */
+export function pixelBytes(s: Spec): number[] {
   const cov = coverage(s)
   const next = mulberry(s.seed * 104729 + 1)
   const out: number[] = []
-  for (const c of cov) for (let k = 0; k < 3; k++) out.push(Math.min(1, Math.max(0, c * CHANNELS[s.color][k] + (next() - 0.5) * 0.1)))
+  for (const c of cov) for (let k = 0; k < 3; k++) {
+    const value = c * CHANNELS[s.color][k] + (next() - 0.5) * 0.1
+    out.push(Math.round(255 * Math.min(1, Math.max(0, value))))
+  }
   return out
 }
+
+export const pixels = (s: Spec) => pixelBytes(s).map((v) => v / 255)
 
 /** The `i`-th picture of a seeded stream; `held` picks from the held-out combinations or from the others. */
 export function specAt(i: number, held = false): Spec {

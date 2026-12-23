@@ -14,5 +14,6 @@
 | 4 | Gemma 4 的 12B 款不用独立编码器，把图像块和 40 毫秒一段的原始音频直接投影到语言模型的向量空间；同系列其他款用冻结的视觉和音频编码器 | 定论（该报告，2026） | [G] 摘要、1 | 开：「projects raw 40ms audio chunks and image patches into the LLM embedding space, alleviating the need for separate encoders」 | 片、细究 |
 | 5 | Whisper 把音频重采样到 16 kHz，每 10 毫秒取 25 毫秒的窗算 80 个频带的对数梅尔谱，再进卷积层和 Transformer 编码器 | 定论 | [W] 2.2 | 开：「80-channel log-magnitude Mel spectrogram representation is computed on 25-millisecond windows with a stride of 10 milliseconds」 | 片、细究 |
 | 6 | 本课小模型：图像编码器借自 clip 一节并冻结；投影层和语言模型 43320 个参数，从头训；1000 张新图四个问题全答对，没进训练的组合也全对 | 实测（一个种子） | [算] | 推导（测试守着） | 实验 |
-| 7 | 把图换成另一张时，四个问题还「对」22%、23%、33%、2%，接近瞎猜 | 实测 | [算] | 推导 | 正文 |
-| 8 | 形状：16×108 → 16×32 → 16×48，拼上问题后 (16+字数)×48 | 数学 | `vlm-model.ts` | 推导（测试） | 实验、小测 |
+| 7 | 离线把图换成另一张测试图，四题碰对 22.3%、23.1%、33.0%、2.0%。网页抹白是全零输入，按最高概率逐字选，另算 | 实测 | [算] | 推导 | 正文 |
+| 8 | 形状：16×108 → 16×32 → 16×48，拼上问题并逐行加位置向量后 (16+字数)×48 | 数学 | `vlm-model.ts` | 推导（测试） | 实验、小测 |
+| 9 | 图像输入沿用 8 位像素。问答只考个数、颜色、形状及组合，无位置题和拒答样本 | 实验定义 | `shapes-set.ts`、`vlm-train.py` | 推导 | 小结、实验 |

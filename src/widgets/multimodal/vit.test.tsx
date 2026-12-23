@@ -45,6 +45,16 @@ describe("vit", () => {
       }
   })
 
+  it("distinguishes changed picks, changed probabilities and unchanged outputs", () => {
+    render(<VitLab />)
+    fireEvent.click(screen.getByRole("button", { name: "打乱小块" }))
+    expect(screen.getByText(/至少有一个回答变了/)).toBeTruthy()
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "2" } })
+    expect(screen.getByText(/四个回答都没变，但有些概率变了/)).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "不带" }))
+    expect(screen.getByText(/概率和回答都一样/)).toBeTruthy()
+  })
+
   it("every control to both ends", () => {
     const { container } = render(<VitLab />)
     for (const v of ["0", "3"]) {
