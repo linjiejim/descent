@@ -1,0 +1,305 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.6,
+ "tail": 1.8,
+ "chapters": [
+  {
+   "at": "hook",
+   "title": "条件：告诉它要什么",
+   "why": "把要求和噪声一起交给网络"
+  },
+  {
+   "at": "two",
+   "title": "猜两次，取差",
+   "why": "无分类器引导靠的就是这个差"
+  },
+  {
+   "at": "scale",
+   "title": "引导强度",
+   "why": "一个旋钮决定推多远"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "盲猜强度，再量代价"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "只会去噪还不够，你想指定画什么。",
+   "beats": {
+    "den": "去噪",
+    "ask": "指定"
+   }
+  },
+  {
+   "id": "cond",
+   "text": "办法是把要求也交给网络，这叫条件。",
+   "beats": {
+    "req": "要求",
+    "term": "条件"
+   }
+  },
+  {
+   "id": "how",
+   "text": "网络去噪的时候，就能看着要求来猜。",
+   "beats": {
+    "look": "看着要求"
+   }
+  },
+  {
+   "id": "train",
+   "text": "训练时，每张图连着它的数字一起给。",
+   "beats": {
+    "each": "每张图",
+    "num": "数字"
+   }
+  },
+  {
+   "id": "plug",
+   "text": "生成时说要四，它就按四的样子去噪。",
+   "caption": "生成时说要 4，它就按 4 的样子去噪。",
+   "beats": {
+    "four": "要四",
+    "like": "样子"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "weak",
+   "text": "可是只照条件走，有时还是不够像。",
+   "beats": {
+    "weakw": "不够像"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "drop",
+   "text": "训练时偶尔故意不给条件，让它也会瞎画。",
+   "beats": {
+    "skip": "不给条件",
+    "free": "瞎画"
+   }
+  },
+  {
+   "id": "two",
+   "text": "这样同一个网络，能给出两种猜测。",
+   "beats": {
+    "same": "同一个网络",
+    "twog": "两种猜测"
+   }
+  },
+  {
+   "id": "plain",
+   "text": "一种不看条件，猜噪声是多少。",
+   "beats": {
+    "pl": "不看条件"
+   }
+  },
+  {
+   "id": "with",
+   "text": "一种看着条件，也猜噪声是多少。",
+   "beats": {
+    "wc": "看着条件"
+   }
+  },
+  {
+   "id": "diff",
+   "text": "两个猜测的差，指出了条件往哪边拉。",
+   "beats": {
+    "gapw": "差",
+    "pull": "往哪边拉"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "mean",
+   "text": "两个猜测一样的地方，就是和要求无关的部分。",
+   "beats": {
+    "eq": "一样的地方"
+   }
+  },
+  {
+   "id": "mean2",
+   "text": "不一样的地方，才是要求带来的。",
+   "beats": {
+    "ne": "不一样"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "push",
+   "text": "从不看条件的猜测出发，沿这个差多走几倍。",
+   "beats": {
+    "from": "出发",
+    "times": "几倍"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "name",
+   "text": "这个办法叫无分类器引导。",
+   "beats": {
+    "cfg": "无分类器引导"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "scale",
+   "text": "走的倍数，叫引导强度。",
+   "beats": {
+    "sc": "引导强度"
+   }
+  },
+  {
+   "id": "zero",
+   "text": "强度是零，等于完全没听要求。",
+   "caption": "强度是 0，等于完全没听要求。",
+   "beats": {
+    "z": "零",
+    "ig": "没听"
+   }
+  },
+  {
+   "id": "one",
+   "text": "强度是一，就是老老实实按条件走。",
+   "caption": "强度是 1，就是老老实实按条件走。",
+   "beats": {
+    "o1": "一",
+    "hon": "按条件"
+   }
+  },
+  {
+   "id": "more",
+   "text": "大于一，就是比条件本身推得更远。",
+   "caption": "大于 1，就是比条件本身推得更远。",
+   "beats": {
+    "gt": "大于一",
+    "far": "更远"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "seed",
+   "text": "下面这几张，起点的噪声一样，只有强度不同。",
+   "beats": {
+    "sd": "起点的噪声"
+   },
+   "gapAfter": 1.4
+  },
+  {
+   "id": "cost",
+   "text": "推得更远要付什么代价，下面你自己量。",
+   "beats": {
+    "toll": "代价"
+   }
+  },
+  {
+   "id": "price",
+   "text": "引导生成时，每走一步网络要算两次。",
+   "caption": "引导生成时，每走一步网络要算 2 次。",
+   "beats": {
+    "per": "每走一步",
+    "dbl": "两次"
+   },
+   "gapAfter": 0.9
+  },
+  {
+   "id": "twice",
+   "text": "一次看要求，一次不看，两个都得算。",
+   "beats": {
+    "both2": "两个都"
+   }
+  },
+  {
+   "id": "both",
+   "text": "所以引导强度不是越大越好，要自己试。",
+   "beats": {
+    "not": "不是越大越好"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "you",
+   "text": "第一个实验，四批图打乱了顺序。",
+   "caption": "第一个实验，4 批图打乱了顺序。",
+   "beats": {
+    "first": "第一个实验",
+    "four4": "四批"
+   }
+  },
+  {
+   "id": "blind",
+   "text": "你来认哪一批用的是哪个强度。",
+   "beats": {
+    "which": "哪个强度"
+   }
+  },
+  {
+   "id": "second",
+   "text": "第二个实验，拧同一个旋钮看点云。",
+   "beats": {
+    "sec": "第二个实验",
+    "cloud": "点云"
+   }
+  },
+  {
+   "id": "watch",
+   "text": "盯住两个数：落在形状上多少，盖住多少。",
+   "beats": {
+    "onn": "落在形状上",
+    "cov": "盖住"
+   },
+   "gapAfter": 1.2
+  }
+ ],
+ "sfx": [
+  {
+   "at": "hook",
+   "sound": "thump"
+  },
+  {
+   "at": "term",
+   "sound": "glass"
+  },
+  {
+   "at": "skip",
+   "sound": "knock"
+  },
+  {
+   "at": "twog",
+   "sound": "air"
+  },
+  {
+   "at": "pull",
+   "sound": "glass"
+  },
+  {
+   "at": "times",
+   "sound": "glass"
+  },
+  {
+   "at": "cfg",
+   "sound": "glass"
+  },
+  {
+   "at": "sc",
+   "sound": "thump"
+  },
+  {
+   "at": "far",
+   "sound": "air"
+  },
+  {
+   "at": "dbl",
+   "sound": "knock"
+  },
+  {
+   "at": "which",
+   "sound": "glass"
+  }
+ ]
+}

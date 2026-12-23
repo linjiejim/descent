@@ -369,4 +369,18 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "奖励黑客", en: "Reward hacking", text: "智能体找到让分数很高、却不是设计者想要结果的做法。错在分数和目的不一致。", lesson: "rl/rl-landmarks" },
   { term: "RLHF", en: "Reinforcement learning from human feedback", text: "先用人对回答的比较训一个打分模型，再用强化学习让模型在这个分上变高。", lesson: "rl/rl-landmarks" },
   // ---- end rl/rl-landmarks ----
+  // ---- 5.1 扩散与生成模型（diffusion）· generative ----
+  { term: "生成模型", en: "Generative model", text: "学出数据的分布，再从中取样，造出像例子的新样本。", lesson: "diffusion/generative" },
+  { term: "潜变量", en: "Latent variable", text: "不直接出现在数据里、但模型用来生成数据的一组数。变分自编码器先抽潜变量，再解码成样本。", lesson: "diffusion/generative" },
+  // ---- end diffusion/generative ----
+  // ---- 5.1 扩散与生成模型（diffusion）· denoising ----
+  { term: "扩散模型", en: "Diffusion model", text: "训练时给数据逐步掺噪声，让网络学着猜噪声；生成时从纯噪声出发一步步去噪。", lesson: "diffusion/denoising" },
+  { term: "前向过程", en: "Forward process", text: "扩散里给数据掺噪声、直到只剩噪声的那条固定的路，不用学。", lesson: "diffusion/denoising" },
+  { term: "去噪", en: "Denoising", text: "从带噪的样本里估计并去掉噪声。扩散模型生成时反复做这一步。", lesson: "diffusion/denoising" },
+  // ---- end diffusion/denoising ----
+  // ---- 5.1 扩散与生成模型（diffusion）· guidance ----
+  { term: "条件生成", en: "Conditional generation", text: "生成时把要求（类别、文字）一起交给网络。", lesson: "diffusion/guidance" },
+  { term: "无分类器引导", en: "Classifier-free guidance, CFG", text: "同一个网络看条件和不看条件各猜一次，把两者的差放大。", lesson: "diffusion/guidance" },
+  { term: "引导强度", en: "Guidance scale", text: "放大那个差的倍数。越大越像要求，花样通常越少。", lesson: "diffusion/guidance" },
+  // ---- end diffusion/guidance ----
 ]

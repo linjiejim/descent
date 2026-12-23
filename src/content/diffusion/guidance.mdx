@@ -1,0 +1,75 @@
+import { GuidanceBlindLab } from "@/widgets/diffusion/GuidanceBlindLab"
+import { GuidanceCloudLab } from "@/widgets/diffusion/GuidanceCloudLab"
+import { GuideNum } from "@/widgets/diffusion/GuidanceNum"
+
+<Recall
+  from="diffusion/denoising"
+  question="去噪网络每一步猜的是什么？"
+  options={["掺进去的噪声", "图里画的数字叫什么", "下一个像素"]}
+  answer={0}
+  explain="看带噪的样本和噪声大小，猜掺了什么噪声。这一节给它多交一样东西：要求。"
+/>
+
+片子讲了**条件**和**无分类器引导**：同一个网络猜两次噪声，一次看要求、一次不看，把两者的差放大。放大的倍数叫**引导强度**。
+
+## 盲猜强度
+
+四批图要的是同一个数字，强度分别是 0、1、3、8。认一认，再交卷。
+
+<GuidanceBlindLab />
+
+对十个数字各生成 24 张，让分类器认：强度 0 时认成要的数字的有 <GuideNum k="hit0" />，强度 1 有 <GuideNum k="hit1" />，强度 3 有 <GuideNum k="hit3" />。0 到 1 那一下最显眼。
+
+## 代价
+
+<Predict
+  question="要「环」这个形状。引导强度从 3 拧到 8，会发生什么？"
+  options={["点贴得更紧，整个环也盖得更全", "环上有些地方没点了，点挤成几段", "几乎没变化"]}
+  answer={1}
+  explain="在这个小模型上，强度 8 时点挤向环的某几段，别的地方空出来。推得太远，样子变少了。"
+/>
+
+<GuidanceCloudLab />
+
+环被盖住的部分，强度 3 是 <GuideNum k="cov3" />，强度 8 是 <GuideNum k="cov8" />。引导换来的是「更像要求」，付出的是「花样变少」，拧过头还会跑样。
+
+<Deeper title="式子和出处">
+
+记网络不看条件的猜测为 $\epsilon_\varnothing$，看条件 $c$ 的为 $\epsilon_c$。本课用的是
+
+$$
+\hat\epsilon = \epsilon_\varnothing + g\,(\epsilon_c - \epsilon_\varnothing)
+$$
+
+$g$ 就是页面上的引导强度。Ho 和 Salimans 的论文把它写成 $(1+w)\,\epsilon_c - w\,\epsilon_\varnothing$，两种写法差在 $g = 1 + w$。他们报告：强度加大时，单张的逼真度上升，样本的多样性下降。训练时按一定概率把条件换成「空」，一个网络就同时学了两种猜测。
+
+「无分类器」是相对更早的做法说的：那种做法要另外训练一个分类器，用它的梯度来引导。
+
+</Deeper>
+
+## 一个常见的误解
+
+引导强度不是「画质」旋钮。它只决定往要求那边推多远，网络没学过的东西推不出来；强度过大时，样本可能变形、变单一。合适的值要看模型和任务，试过才知道。
+
+<Quiz
+  question="引导强度设为 0，生成结果会怎样？"
+  options={["什么都生成不出来，只剩噪声", "正常生成，但和要求无关", "严格照要求生成"]}
+  answer={1}
+  hints={["不看条件的猜测照样能去噪。", "", "强度 0 时看条件的那次猜测被乘上了 0。"]}
+  explain="式子里 g = 0 只剩不看条件的猜测。"
+/>
+
+<Quiz
+  question="带引导生成，走 20 步，网络大约要算几次？"
+  options={["20 次", "40 次", "1 次"]}
+  answer={1}
+  hints={["每步有两个猜测。", "", "扩散要一步步走。"]}
+  explain="每步看条件一次、不看一次。实际实现常把两次并成一批算，计算量还是两份。"
+/>
+
+## 小结
+
+- 条件是生成时给网络的要求。
+- 训练时偶尔去掉条件，同一个网络就能给出两种猜测。
+- 引导强度把两种猜测的差放大：0 不听，1 照条件，大于 1 推得更远。
+- 推得越远越像要求，花样越少，过头会跑样。

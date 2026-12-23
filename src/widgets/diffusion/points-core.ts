@@ -114,3 +114,39 @@ export function shapeDistance(points: Float32Array, shape: Shape): number {
   }
   return (on / n + near.reduce((s, d) => s + d, 0) / b.length) / 2
 }
+
+/**
+ * Guided sampling: eps = eps(no shape) + guidance · (eps(shape) − eps(no shape)). 0 ignores the shape asked for,
+ * 1 is plain conditional, above 1 pushes further.
+ */
+export function guidedPoints(shape: Shape, guidance: number, steps: number, n: number, seed: number): Float32Array {
+  const u = levels(steps, "even")
+  let x = startNoise(n, seed)
+  for (let i = 0; i < steps; i++) {
+    const plain = predictNoise(x, u[i], "none")
+    const cond = predictNoise(x, u[i], shape)
+    x = ddimStep(x, plain.map((v, k) => v + guidance * (cond[k] - v)), u[i], u[i + 1])
+  }
+  return x
+}
+
+/** How near to the shape a point has to be to count: two and a half times the data's own noise. */
+export const NEAR = 0.15
+
+/** Share of the points that sit on the shape, and share of the shape that has a point beside it. */
+export function onAndCovered(points: Float32Array, shape: Shape): { on: number; covered: number } {
+  const n = points.length / 2
+  const b = bones(shape)
+  const seen = new Set<number>()
+  let on = 0
+  for (let i = 0; i < n; i++) {
+    let best = Infinity
+    for (let k = 0; k < b.length; k++) {
+      const d = Math.hypot(points[2 * i] - b[k][0], points[2 * i + 1] - b[k][1])
+      if (d < best) best = d
+      if (d < NEAR) seen.add(k)
+    }
+    if (best < NEAR) on++
+  }
+  return { on: on / n, covered: seen.size / b.length }
+}

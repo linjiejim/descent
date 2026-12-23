@@ -16,7 +16,7 @@ function Board({ shape, marks, shown, onToggle }: { shape: GuessShape; marks: Re
     <div className="relative mx-auto w-full max-w-xl">
       <CloudPlot label={shown ? `40 个给过的点和 ${FRESH} 个新点` : "40 个给过的点"}>
         {Array.from({ length: COLS * ROWS }, (_, i) => (
-          <rect key={i} x={(i % COLS) * W + 0.5} y={Math.floor(i / COLS) * H + 0.5} width={W - 1} height={H - 1} fill={marks.has(i) ? trace.weights : "transparent"} opacity={0.28} />
+          <rect key={i} x={(i % COLS) * W + 0.5} y={Math.floor(i / COLS) * H + 0.5} width={W - 1} height={H - 1} fill={marks.has(i) ? trace.weights : "transparent"} fillOpacity={0.32} stroke="var(--border)" strokeWidth={1} />
         ))}
         {shown && fresh.map(([x, y], i) => <circle key={`f${i}`} cx={px(x)} cy={py(y)} r={2.4} fill={trace.good} opacity={0.75} />)}
         {seen.map(([x, y], i) => (
