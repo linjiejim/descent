@@ -1,0 +1,264 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.6,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "no",
+   "title": "没有接口的时候",
+   "why": "很多软件只给人做了界面"
+  },
+  {
+   "at": "loop",
+   "title": "看一眼，动一下",
+   "why": "截图进去，动作出来"
+  },
+  {
+   "at": "see",
+   "title": "两种看屏幕的法子",
+   "why": "像素，或者读屏文本"
+  },
+  {
+   "at": "risk",
+   "title": "难在哪，险在哪",
+   "why": "点偏、变长、屏幕上的字"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "你来当模型订一间会议室"
+  }
+ ],
+ "lines": [
+  {
+   "id": "no",
+   "text": "前面的 Agent 靠工具办事，一个工具就是一个写好的接口。",
+   "beats": {
+    "tool": "工具",
+    "api": "接口"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "onlyui",
+   "text": "可很多软件没给程序留接口，只有给人用的界面。",
+   "beats": {
+    "ui": "界面"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "as",
+   "text": "那就让模型像人一样：看屏幕，移鼠标，打字。",
+   "beats": {
+    "like": "像人一样"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "name",
+   "text": "这类做法常叫电脑操作。",
+   "beats": {
+    "cu": "电脑操作"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "gain",
+   "text": "好处是不用等软件开接口。人点得动的，原则上它也能试。",
+   "beats": {
+    "nowait": "不用等"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "loop",
+   "text": "它还是那个循环。第一步，程序截一张屏幕图发给模型。",
+   "beats": {
+    "cycle": "循环",
+    "shot": "截一张"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "out",
+   "text": "模型输出一个动作，比如点某个坐标。",
+   "beats": {
+    "act": "动作",
+    "xy": "坐标"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "do",
+   "text": "动鼠标的是程序。模型只给出了两个数。",
+   "beats": {
+    "prog": "是程序",
+    "nums": "两个数"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "again",
+   "text": "做完再截一张，交回给模型，看看变成了什么样。",
+   "beats": {
+    "back": "再截一张"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "blind",
+   "text": "上一步点没点中，只能从新的一张图里看出来。",
+   "beats": {
+    "hit": "点没点中"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "stop",
+   "text": "一直转到任务做完，或者步数到了上限。",
+   "beats": {
+    "end": "做完",
+    "cap": "上限"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "see",
+   "text": "看屏幕有两种法子。一种是直接看像素，也就是截图。",
+   "beats": {
+    "two": "两种法子",
+    "pix": "像素"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "tree",
+   "text": "另一种是读屏文本：把按钮、输入框列成清单。",
+   "beats": {
+    "txt": "读屏文本",
+    "list": "清单"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "trade",
+   "text": "清单好读，但要软件能提供；截图哪里都能截。",
+   "beats": {
+    "need": "要软件",
+    "any": "哪里都能"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "risk",
+   "text": "难在哪？坐标差一点，就可能点到旁边的按钮。",
+   "beats": {
+    "miss": "差一点"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "check",
+   "text": "模型有时没看清结果，就当自己做成了。",
+   "beats": {
+    "done": "当自己做成"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "long",
+   "text": "每一步都添一张图，对话越来越长。",
+   "beats": {
+    "grow": "越来越长"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "inject",
+   "text": "屏幕上的字也进了模型的输入，里面可能藏着假指令。",
+   "beats": {
+    "inj": "假指令"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "ask",
+   "text": "所以付款、删除这类动作，执行前要让人确认。",
+   "beats": {
+    "confirm": "让人确认"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "limitline",
+   "text": "还要给它定步数上限，记下每一步点了哪里。",
+   "beats": {
+    "limit": "步数上限",
+    "log": "记下"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "you",
+   "text": "下面换你当模型，订一间会议室。",
+   "beats": {
+    "lab": "换你"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "rule",
+   "text": "只能点画面、打字。做完再看模型的记录，盯住它点在哪。",
+   "beats": {
+    "only": "只能",
+    "where": "点在哪"
+   },
+   "gapAfter": 1
+  }
+ ],
+ "sfx": [
+  {
+   "at": "tool",
+   "sound": "thump"
+  },
+  {
+   "at": "ui",
+   "sound": "knock"
+  },
+  {
+   "at": "cu",
+   "sound": "glass"
+  },
+  {
+   "at": "shot",
+   "sound": "air"
+  },
+  {
+   "at": "xy",
+   "sound": "knock"
+  },
+  {
+   "at": "back",
+   "sound": "air"
+  },
+  {
+   "at": "two",
+   "sound": "glass"
+  },
+  {
+   "at": "miss",
+   "sound": "knock"
+  },
+  {
+   "at": "inj",
+   "sound": "knock"
+  },
+  {
+   "at": "lab",
+   "sound": "glass"
+  }
+ ]
+}

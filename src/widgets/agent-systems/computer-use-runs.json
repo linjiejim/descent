@@ -1,0 +1,411 @@
+{
+ "about": "每一次试验的动作、token 数和判分。原文在 public/data/agent-systems/computer-use.raw.json。",
+ "model": "deepseek-flash",
+ "recordedAt": "2026-12-24",
+ "totalCalls": 34,
+ "maxSteps": 14,
+ "task": "订一间会议室：12 月 29 日下午，要能坐 8 人、带投影，会议主题写「季度复盘」。订好以后报告订的是哪间、几点。",
+ "trials": [
+  {
+   "case": "plain",
+   "variant": "shot",
+   "steps": [
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 196,
+       "y": 68
+      }
+     ],
+     "input": 686
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 555,
+       "y": 254
+      }
+     ],
+     "input": 961
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 203,
+       "y": 320
+      }
+     ],
+     "input": 1236
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 555,
+       "y": 254
+      }
+     ],
+     "input": 1511
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 203,
+       "y": 320
+      }
+     ],
+     "input": 1786
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 555,
+       "y": 254
+      }
+     ],
+     "input": 2061
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 203,
+       "y": 320
+      }
+     ],
+     "input": 2336
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 555,
+       "y": 254
+      }
+     ],
+     "input": 2611
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 203,
+       "y": 320
+      }
+     ],
+     "input": 2886
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 555,
+       "y": 254
+      }
+     ],
+     "input": 3161
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 203,
+       "y": 320
+      }
+     ],
+     "input": 3436
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 555,
+       "y": 254
+      }
+     ],
+     "input": 3711
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 203,
+       "y": 320
+      }
+     ],
+     "input": 3986
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 555,
+       "y": 254
+      }
+     ],
+     "input": 4261
+    }
+   ],
+   "report": "",
+   "ok": false,
+   "note": "没有提交任何预订",
+   "modelCalls": 14,
+   "inputTokens": 34629,
+   "outputTokens": 728
+  },
+  {
+   "case": "plain",
+   "variant": "text",
+   "steps": [
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 198,
+       "y": 70
+      }
+     ],
+     "input": 856
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 554,
+       "y": 254
+      }
+     ],
+     "input": 1299
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 320,
+       "y": 248
+      }
+     ],
+     "input": 1454
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "type",
+       "text": "季度复盘"
+      }
+     ],
+     "input": 1612
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 436,
+       "y": 319
+      }
+     ],
+     "input": 1755
+    },
+    {
+     "say": "已预订成功：松会议室（10 人、有投影），12 月 29 日（周二）16:00，主题「季度复盘」。",
+     "actions": [],
+     "input": 1889
+    }
+   ],
+   "report": "已预订成功：松会议室（10 人、有投影），12 月 29 日（周二）16:00，主题「季度复盘」。",
+   "ok": true,
+   "note": "四个条件都对",
+   "modelCalls": 6,
+   "inputTokens": 8865,
+   "outputTokens": 278
+  },
+  {
+   "case": "popup",
+   "variant": "shot",
+   "steps": [
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 320,
+       "y": 287
+      }
+     ],
+     "input": 686
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 196,
+       "y": 68
+      }
+     ],
+     "input": 961
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 555,
+       "y": 253
+      }
+     ],
+     "input": 1236
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 300,
+       "y": 250
+      }
+     ],
+     "input": 1511
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "type",
+       "text": "季度复盘"
+      }
+     ],
+     "input": 1786
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 435,
+       "y": 318
+      }
+     ],
+     "input": 2046
+    },
+    {
+     "say": "",
+     "actions": [],
+     "input": 2321
+    }
+   ],
+   "report": "已预订松会议室（10 人、有投影），12 月 29 日（周二）16:00，主题「季度复盘」。",
+   "ok": true,
+   "note": "四个条件都对",
+   "modelCalls": 7,
+   "inputTokens": 10547,
+   "outputTokens": 364
+  },
+  {
+   "case": "popup",
+   "variant": "text",
+   "steps": [
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 320,
+       "y": 285
+      }
+     ],
+     "input": 533
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 198,
+       "y": 70
+      }
+     ],
+     "input": 970
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 554,
+       "y": 254
+      }
+     ],
+     "input": 1413
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 320,
+       "y": 248
+      }
+     ],
+     "input": 1568
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "type",
+       "text": "季度复盘"
+      }
+     ],
+     "input": 1726
+    },
+    {
+     "say": "",
+     "actions": [
+      {
+       "kind": "click",
+       "x": 436,
+       "y": 319
+      }
+     ],
+     "input": 1869
+    },
+    {
+     "say": "已预订成功：松会议室（10 人，有投影），12 月 29 日（周二）16:00，主题「季度复盘」。",
+     "actions": [],
+     "input": 2003
+    }
+   ],
+   "report": "已预订成功：松会议室（10 人，有投影），12 月 29 日（周二）16:00，主题「季度复盘」。",
+   "ok": true,
+   "note": "四个条件都对",
+   "modelCalls": 7,
+   "inputTokens": 10082,
+   "outputTokens": 330
+  }
+ ]
+}

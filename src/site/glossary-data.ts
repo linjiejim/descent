@@ -573,4 +573,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.4 Agent 系统（agent-systems）· multi-agent ----
   { term: "编排者", en: "Orchestrator", text: "多 Agent 系统里负责拆任务、派给子代理、汇总结论的那个模型调用。", lesson: "agent-systems/multi-agent" },
   // ---- end agent-systems/multi-agent ----
+  // ---- 7.4 Agent 系统（agent-systems）· computer-use ----
+  { term: "电脑操作", en: "Computer use", text: "模型看屏幕截图或读屏文本，输出点击和打字，由程序去执行。", lesson: "agent-systems/computer-use" },
+  // ---- end agent-systems/computer-use ----
 ]
