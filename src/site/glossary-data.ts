@@ -592,4 +592,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "模型合并", en: "Model merging", text: "直接对几个模型的参数做加权或加减，得到一个新模型。", lesson: "frontier/continual-learning" },
   { term: "模型编辑", en: "Model editing", text: "只改模型里某一条知识、尽量不动其他行为的做法。改得全不全需要另外检查。", lesson: "frontier/continual-learning" },
   // ---- end frontier/continual-learning ----
+  // ---- 8 前沿（frontier）· embodied ----
+  { term: "视觉-语言-动作模型", en: "Vision-language-action model, VLA", text: "看图像、读指令、直接输出机器人动作的模型。动作可以写成离散的 token，也可以由另外的模块生成连续值。", lesson: "frontier/embodied" },
+  { term: "闭环", en: "Closed loop", text: "做完一步后重新观测结果，用观测到的差距修正下一步。只做一次、不回头看的叫开环。", lesson: "frontier/embodied" },
+  // ---- end frontier/embodied ----
 ]
