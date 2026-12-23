@@ -58,7 +58,8 @@ describe("the reader's rounds", () => {
   it("plays to the end, and can skip", () => {
     const { container } = render(createElement(JudgeBlindLab))
     for (let i = 0; i < 12; i++) fireEvent.click(screen.getByText(PICK[1]))
-    expect(container.textContent).toContain("6 / 6")
+    expect(container.textContent).toContain("（含两次都判平）0 / 6 道")
+    expect(container.textContent).toContain("两次都选排在前面的6 道")
     expect(coinFirstTwice(6)).toBeCloseTo(1 / 4096, 12)
     expect(container.textContent).toContain("小于 1%")
     expect(container.textContent).not.toMatch(/NaN|undefined/)
