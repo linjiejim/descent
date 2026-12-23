@@ -7,7 +7,7 @@
  */
 import { recordSuite, type Ctx, type Suite } from "./suite.ts"
 import { evaluate, type ToolDef, type ToolOutput } from "./toy-tools.ts"
-import { CASES, COUPONS, ORDERS, SHIPPING, SYSTEM, VARIANTS } from "../../../src/widgets/agent/workflows-shop.ts"
+import { CASES, COUPONS, ORDERS, SHIPPING, SYSTEM, VARIANTS, gradeReply } from "../../../src/widgets/agent/workflows-shop.ts"
 
 const orderId = (s: string) => /DD-\d+/.exec(s)?.[0] ?? ""
 
@@ -80,9 +80,7 @@ export const suite: Suite = {
   cases: CASES.map(({ id, task }) => ({ id, task })),
   flow: (ctx, v, c) => flow(ctx, v.id, c.task),
   judge({ answer }, _v, c) {
-    const spec = CASES.find((x) => x.id === c.id)!
-    const ok = spec.pass.test(answer)
-    return { ok, note: ok ? `回复里有 ${spec.expect}` : `应当是 ${spec.expect}` }
+    return gradeReply(c.id, answer)
   },
 }
 

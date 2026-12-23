@@ -4,7 +4,7 @@ import { TooltipProvider } from "jim-learn/kit/ui"
 import { describe, expect, it } from "vitest"
 import raw from "../../../public/data/agent/tool-design.raw.json"
 import { ToolDesignLab } from "./ToolDesignLab"
-import { CASES, RUNS, firstPick, totals } from "./tool-design-core"
+import { CASES, RUNS, firstInputs, firstPick, totals } from "./tool-design-core"
 import { kindOf, toolsOf } from "./tool-design-shop"
 
 describe("tool design", () => {
@@ -12,7 +12,16 @@ describe("tool design", () => {
     expect(RUNS.totalCalls).toBe(44)
     for (const run of raw.runs) {
       const sent = (run.stages[0].run.calls[0].request as any).tools.map((t: any) => t.function.description)
+      expect(sent).toHaveLength(5)
       expect(sent).toEqual(toolsOf(run.variant.startsWith("vague") ? "vague" : "clear").map((t) => t.description))
+    }
+  })
+  it("counts the whole first request separately for each question", () => {
+    for (const size of ["long", "short"] as const) {
+      const inputs = CASES.map((c) => firstInputs(c.id, size))
+      expect(inputs.map((x) => x.vague)).toEqual([495, 497, 496, 506, 498])
+      expect(inputs.map((x) => x.clear)).toEqual([612, 614, 613, 623, 615])
+      expect(inputs.every((x) => x.extra === 117)).toBe(true)
     }
   })
   it("totals", () => {
@@ -28,8 +37,11 @@ describe("tool design", () => {
   it("plays a round", () => {
     render(<TooltipProvider><ToolDesignLab /></TooltipProvider>)
     fireEvent.click(screen.getByRole("button", { name: "直接看记录" }))
-    expect(document.body.textContent).toContain("3 次调用用完")
+    expect(document.body.textContent).toContain("3 次模型调用用完")
     expect(document.body.innerHTML).not.toMatch(/NaN|undefined/)
+    expect(document.body.textContent).toContain("参数：id（编号）")
+    fireEvent.click(screen.getByRole("button", { name: "清楚" }))
+    expect(document.body.textContent).toContain("参数：product_name（商品名称，例如 正山小种 100g）")
     cleanup()
   })
 })

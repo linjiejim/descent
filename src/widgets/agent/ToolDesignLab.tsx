@@ -3,7 +3,7 @@ import { Lab, LabNote, Source, formatCount } from "@/lab"
 import { Button } from "jim-learn/kit/ui"
 import { cn } from "jim-learn/kit/lib"
 import { CASES, RUNS, TABLE, trialOf, type Size, type Style } from "./tool-design-core"
-import { kindOf, toolsOf } from "./tool-design-shop"
+import { kindOf, parameterLabel, toolsOf } from "./tool-design-shop"
 
 export const LAB_TITLE = "看着清单挑工具"
 
@@ -49,9 +49,9 @@ export function ToolDesignLab() {
   const modelFirst = trial.steps[0]?.calls[0]?.name ?? "没调工具"
 
   return (
-    <Lab title={LAB_TITLE} hint="你当一回模型：只看清单，挑一个工具，再和记录对。换说明、换返回值再来。" actions={<Source kind="recorded" detail={DETAIL} />}>
+    <Lab title={LAB_TITLE} hint="你当一回模型：只看清单，挑一个工具，再和记录对。换清单、换返回值再来。" actions={<Source kind="recorded" detail={DETAIL} />}>
       <div className="flex flex-col gap-2 px-4 py-3">
-        <Toggle label="名字和说明" value={style} options={[["vague", "含糊"], ["clear", "清楚"]]} onChange={setStyle} />
+        <Toggle label="名字、说明和参数" value={style} options={[["vague", "含糊"], ["clear", "清楚"]]} onChange={setStyle} />
         <Toggle label="返回值" value={size} options={[["long", "整条记录"], ["short", "只给要紧的"]]} onChange={setSize} />
         <Toggle label="问题" value={caseId} options={CASES.map((x, i) => [x.id, `问题 ${i + 1}`])} onChange={setCase} />
       </div>
@@ -68,6 +68,7 @@ export function ToolDesignLab() {
               >
                 <code className="text-small [overflow-wrap:anywhere]">{t.name}</code>
                 <span className="text-caption text-muted-foreground">{t.description}</span>
+                <span className="text-caption text-muted-foreground [overflow-wrap:anywhere]">{parameterLabel(t)}</span>
               </button>
             </li>
           ))}
@@ -82,25 +83,25 @@ export function ToolDesignLab() {
         <div className="flex flex-col gap-2 px-4 py-3" aria-live="polite">
           <LabNote tone={kindOf(modelFirst) === caseId ? undefined : "warn"}>
             {pick !== "skip" && <>你挑的是 <code>{pick}</code>{kindOf(pick) === caseId ? "，查的正是要的东西。" : "，这个工具查的是别的东西。"}</>}
-            记录里模型第一次调的是 <code>{modelFirst}</code>
+            记录里模型先请求调用 <code>{modelFirst}</code>
             {kindOf(modelFirst) === caseId ? "，挑对了。" : "，挑错了。"}
           </LabNote>
-          <ol className="flex flex-col gap-1" aria-label="记录里的调用">
+          <ol className="flex flex-col gap-1" aria-label="记录里的模型调用">
             {trial.steps.map((s, i) => (
               <li key={i} className="rounded-md border px-2.5 py-1.5">
                 <p className="text-caption text-muted-foreground tabular">
-                  第 {i + 1} 次调用 · 输入 {formatCount(s.input)} token
+                  第 {i + 1} 次模型调用 · 输入 {formatCount(s.input)} token
                 </p>
                 {s.calls.map((call, j) => (
                   <div key={j} className="text-small">
-                    调 <code>{call.name}</code>
+                    请求调用 <code>{call.name}</code>
                     {"output" in call && call.output !== undefined ? (
                       <details>
                         <summary className="cursor-pointer text-caption text-muted-foreground">返回了 {call.output.length} 个字符</summary>
                         <p className="text-caption [overflow-wrap:anywhere]">{call.output}</p>
                       </details>
                     ) : (
-                      <span className="text-caption text-muted-foreground">　（次数用完，程序没有执行）</span>
+                      <span className="text-caption text-muted-foreground">　（模型调用次数用完，程序没有执行）</span>
                     )}
                   </div>
                 ))}
@@ -108,8 +109,8 @@ export function ToolDesignLab() {
               </li>
             ))}
           </ol>
-          {!trial.answer && <p className="text-small">3 次调用用完，还没有回答。</p>}
-          <p className="tabular text-small">这一问合计：调用 {trial.modelCalls} 次，输入 {formatCount(trial.inputTokens)} token。</p>
+          {!trial.answer && <p className="text-small">{trial.modelCalls} 次模型调用用完，还没有回答。</p>}
+          <p className="tabular text-small">这一问合计：调用模型 {trial.modelCalls} 次，输入 {formatCount(trial.inputTokens)} token。</p>
         </div>
       ) : null}
       {seen && (
@@ -118,10 +119,10 @@ export function ToolDesignLab() {
             <table>
               <thead>
                 <tr>
-                  <th>5 个问题合计</th>
+                  <th>{CASES.length} 个问题合计</th>
                   <th>第一次挑对</th>
                   <th>答出来</th>
-                  <th>调用</th>
+                  <th>模型调用次数</th>
                   <th>输入 token</th>
                 </tr>
               </thead>

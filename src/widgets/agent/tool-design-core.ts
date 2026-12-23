@@ -23,4 +23,10 @@ export function totals(variant: string) {
 }
 
 export const TABLE = VARIANTS.map((v) => ({ ...v, ...totals(v.id) }))
+export function firstInputs(caseId: string, size: Size) {
+  const vague = trialOf("vague", size, caseId).steps[0].input
+  const clear = trialOf("clear", size, caseId).steps[0].input
+  return { vague, clear, extra: clear - vague }
+}
+
 export { CASES }

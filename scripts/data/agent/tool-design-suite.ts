@@ -1,5 +1,5 @@
 /*
- * agent/tool-design: the same six-function shop, described two ways (vague names and one-word descriptions, or
+ * agent/tool-design: the same five-function shop, described two ways (vague names and one-word descriptions, or
  * clear ones) and returning two ways (the whole internal record, or only what a person would read). Same five
  * questions for each of the four combinations, once each, at most 3 calls per question. All data is made up.
  *

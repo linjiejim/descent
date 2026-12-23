@@ -12,6 +12,15 @@ describe("protocols", () => {
   it("MCP messages never reach the model", () => {
     for (const s of mcp.steps) if (s.from === "server" || s.to === "server") expect([s.from, s.to]).not.toContain("model")
   })
+  it("requests an immediate response before polling the working task", () => {
+    const send = JSON.parse(a2a.steps[2].wire.split("\n\n")[1])
+    const { task } = JSON.parse(a2a.steps[3].wire).result
+    const poll = JSON.parse(a2a.steps[4].wire.split("\n\n")[1])
+    expect(send.method).toBe("SendMessage")
+    expect(send.params.configuration.returnImmediately).toBe(true)
+    expect(task.status.state).toBe("TASK_STATE_WORKING")
+    expect(poll).toMatchObject({ method: "GetTask", params: { id: task.id } })
+  })
   it("step counts and versions", () => {
     expect(TRACKS.map((t) => t.steps.length)).toEqual([5, 6, 6])
     expect(mcp.steps[0].wire).toContain("MCP-Protocol-Version: 2026-07-28")

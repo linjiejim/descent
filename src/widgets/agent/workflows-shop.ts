@@ -17,13 +17,21 @@ export const COUPONS: Record<string, unknown> = {
   },
 }
 
-export const SHIPPING: Record<string, unknown> = { "DD-30117": { order_id: "DD-30117", now: "杭州转运中心", eta: "12 月 26 日" } }
+const parcel = { order_id: "DD-30117", now: "杭州转运中心", eta: "12 月 26 日" }
+export const SHIPPING: Record<string, unknown> = { [parcel.order_id]: parcel }
+const arrival = parcel.eta.replaceAll(" ", "\\s*")
 
 export const CASES = [
   { id: "one-jar", short: "退一罐茶", task: "订单 DD-20481 里我要退一罐茶，能退我多少钱？", expect: "116.62 元", pass: /116\.62/ },
   { id: "threshold", short: "退盖碗", task: "订单 DD-30555 我只想退掉那个盖碗，能退多少钱？", expect: "26 元", pass: /(?<![\d.])26(\.00)?\s*元/ },
-  { id: "where", short: "问物流", task: "订单 DD-30117 到哪了？什么时候能到？", expect: "在杭州转运中心", pass: /杭州/ },
+  { id: "where", short: "问物流", task: "订单 DD-30117 到哪了？什么时候能到？", expect: `在${parcel.now}，预计 ${parcel.eta}到达`, pass: new RegExp(`^(?=.*${parcel.now})(?=.*(?<!\\d)${arrival})`, "s") },
 ] as const
+
+export function gradeReply(caseId: string, answer: string) {
+  const spec = CASES.find((c) => c.id === caseId)!
+  const ok = spec.pass.test(answer)
+  return { ok, note: (ok ? "答对，参考答案是 " : "应当是 ") + spec.expect }
+}
 
 export const VARIANTS = [
   { id: "chain", label: "提示链", description: "固定三步：读出订单号和要退什么，算金额，写回复。中间由程序查订单和规则。" },

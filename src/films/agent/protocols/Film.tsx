@@ -48,7 +48,10 @@ function Middle({ t, b }: StageProps) {
           [b.differ, "各家字段名不完全一样"],
           [b.mname, "MCP：程序和工具服务之间"],
           [b.once, "订单服务接一次，多个程序用"],
+          [b.decide, "发给模型什么，由程序决定"],
           [b.aname, "A2A：Agent 和 Agent 之间"],
+          [b.direct, "可以直接回复，也可以开任务"],
+          [b.immediate, "这次要求立即返回，稍后查进度"],
         ]}
       />
       <Box x={15} y={30} w={20} h={12} o={out * during(t, b.fname)} title="模型" color={phase === "fc" ? HI : MUTED} />
@@ -66,8 +69,8 @@ function Middle({ t, b }: StageProps) {
       <Box x={47} y={47} w={30} h={6} o={during(t, b.invoke - 0.1, b.aname - 0.5)} lines={[t > b.result ? "结果" : "调用请求"]} />
       {/* A2A */}
       <Arrow from={[58, 34]} to={[66.5, 41]} o={out * during(t, b.give)} dashed color={HI} />
-      <Box x={33} y={49} w={38} h={6} o={during(t, b.state - 0.2, b.fin - 0.3)} lines={["任务 1：进行中"]} />
-      <Box x={33} y={49} w={38} h={6} o={during(t, b.fin - 0.1, b.play - 0.8)} lines={[t > b.hidden ? "怎么做的：看不见" : "任务 1：完成，附结果"]} />
+      <Box x={33} y={49} w={38} h={6} o={during(t, b.state - 0.2, b.fin - 0.3)} lines={["任务进行中，返回编号"]} />
+      <Box x={33} y={49} w={38} h={6} o={during(t, b.fin - 0.1, b.play - 0.8)} lines={[t > b.hidden ? "怎么做的：看不见" : "任务完成，附结果"]} />
     </>
   )
 }

@@ -395,11 +395,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "一致性模型", en: "Consistency model", text: "学着从路上任一处直接给出终点，可以一步生成。", lesson: "diffusion/flow-matching" },
   // ---- end diffusion/flow-matching ----
   // ---- 7.3 Agent 的解剖（agent）· tool-design ----
-  { term: "工具结果", en: "Tool result", text: "程序执行工具后放回对话的文字。下一次调用时模型要读它，之后每一轮都占输入。", lesson: "agent/tool-design" },
+  { term: "工具结果", en: "Tool result", text: "程序执行工具后交回模型的内容。后续请求只要还带着它，它就继续占输入。", lesson: "agent/tool-design" },
   // ---- end agent/tool-design ----
   // ---- 7.3 Agent 的解剖（agent）· protocols ----
-  { term: "MCP", en: "Model Context Protocol", text: "程序和工具服务之间的一套协议：问有哪些工具、发调用、拿结果。模型看到的仍是工具定义和工具结果。", lesson: "agent/protocols" },
-  { term: "A2A", en: "Agent2Agent Protocol", text: "两个 Agent 之间的协议：对方公布自己会做什么，你交给它一个任务，按任务编号查状态、取结果。", lesson: "agent/protocols" },
+  { term: "MCP", en: "Model Context Protocol", text: "程序和工具服务之间的一套协议：问有哪些工具、发调用、拿结果。发给模型什么由程序决定。", lesson: "agent/protocols" },
+  { term: "A2A", en: "Agent2Agent Protocol", text: "两个 Agent 之间的协议：对方可以直接回复，也可以建立一个能查进度、取结果的任务。", lesson: "agent/protocols" },
   // ---- end agent/protocols ----
   // ---- 7.3 Agent 的解剖（agent）· workflows ----
   { term: "工作流", en: "Workflow", text: "模型调用和工具按代码里预先写好的路径走。和它相对的是 Agent：下一步由模型的输出决定。", lesson: "agent/workflows" },

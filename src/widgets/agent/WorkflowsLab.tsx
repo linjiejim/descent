@@ -70,7 +70,7 @@ export function WorkflowsLab() {
             {t.steps.map((s, i) => (
               <li key={i} className="rounded-md border px-2.5 py-1.5">
                 <p className="text-caption text-muted-foreground">
-                  第 {i + 1} 次调用 · {s.stage}
+                  第 {i + 1} 次模型调用 · {s.stage}
                 </p>
                 {s.calls.map((call, j) => (
                   <p key={j} className="text-small [overflow-wrap:anywhere]">
@@ -109,7 +109,7 @@ export function WorkflowsLab() {
                 <tr>
                   <th>做法（三条消息合计）</th>
                   <th>答对</th>
-                  <th>调用</th>
+                  <th>模型调用次数</th>
                   <th>输入 token</th>
                 </tr>
               </thead>

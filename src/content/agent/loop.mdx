@@ -27,7 +27,7 @@ import { LoopCallsTable, LoopStat, LoopTokenTable } from "@/widgets/agent/loop-d
 
 <LoopReplay />
 
-一共 <LoopStat id="toolsCalls" /> 次调用：
+一共 <LoopStat id="toolsCalls" /> 次模型调用：
 
 <LoopCallsTable />
 
@@ -63,7 +63,7 @@ import { LoopCallsTable, LoopStat, LoopTokenTable } from "@/widgets/agent/loop-d
   explain="三次运行用的是同一个模型、同一个问题。给不给工具、执行不执行工具调用、什么时候叫停，都是外面的程序决定的。"
 />
 
-## 每一轮都重发整段对话
+## 这次每轮都重发整段对话
 
 切回「有工具」，看每次调用的输入 token：
 
@@ -109,4 +109,4 @@ import { LoopCallsTable, LoopStat, LoopTokenTable } from "@/widgets/agent/loop-d
 - 模型自己不执行任何东西：它输出一个工具调用，由模型之外的程序执行，结果再放回对话。
 - Agent 就是把「调模型 → 执行工具 → 放回结果 → 再调模型」放进循环，直到模型不再要工具，或者程序叫停。
 - 同一个模型，给不给工具、什么时候叫停，由外面的程序决定；Agent 不是一种新模型。
-- 模型每次只能用上这一次输入里的内容；用无状态的接口时，程序每轮重发整段对话，输入一轮比一轮长。
+- 模型每次只能用上这一次输入里的内容；这次程序每轮重发整段对话，输入一轮比一轮长。

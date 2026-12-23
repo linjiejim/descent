@@ -124,7 +124,7 @@
       "beats": {
         "mname": "MCP"
       },
-      "caption": "第二层叫模型上下文协议（Model Context Protocol），简称 MCP。"
+      "caption": "第二层叫模型上下文协议，简称 MCP。"
     },
     {
       "id": "split",
@@ -171,7 +171,7 @@
       "beats": {
         "aname": "A2A"
       },
-      "caption": "第三层在两个 Agent 之间，常见的是 A2A（Agent2Agent）。"
+      "caption": "第三层在两个 Agent 之间，常用 A2A（Agent2Agent）。"
     },
     {
       "id": "card",
@@ -182,16 +182,18 @@
     },
     {
       "id": "task",
-      "text": "你交给它一件事，它回一个任务编号和状态。",
+      "text": "你交给它一件事，对方可以直接回复。也可以开个任务，先回任务编号和状态。",
       "beats": {
         "give": "交给它",
+        "direct": "直接回复",
         "state": "任务编号"
       }
     },
     {
       "id": "done",
-      "text": "做完了，结果附在任务上。里面怎么做的，你看不见。",
+      "text": "这次要求立即返回，之后可以再查进度。做完了，结果附在任务上。里面怎么做的，你看不见。",
       "beats": {
+        "immediate": "立即返回",
         "fin": "做完了",
         "hidden": "看不见"
       }

@@ -100,7 +100,7 @@ export const TRACKS: Track[] = [
         from: "program",
         to: "model",
         title: "照旧发给模型",
-        note: "程序把清单翻成模型接口的工具定义。模型这一步和函数调用一样。",
+        note: "发给模型什么由程序决定。这次程序沿用原来的工具定义，所以请求没变。",
         wire: j({ messages: [{ role: "user", content: "查一下订单 DD-20481" }], tools: [{ type: "function", function: { name: "get_order", description: "按订单号查订单", parameters: PARAMS } }] }),
       },
       {
@@ -150,14 +150,14 @@ export const TRACKS: Track[] = [
         from: "program",
         to: "agent",
         title: "SendMessage：交给它一件事",
-        note: "发过去的是一句话，不是函数参数。",
-        wire: "A2A-Version: 1.0\n\n" + j({ jsonrpc: "2.0", id: 1, method: "SendMessage", params: { message: { role: "ROLE_USER", messageId: "msg-1", parts: [{ text: "查一下订单 DD-20481" }] } } }),
+        note: "发过去的是一句话。这里还要求立即返回，不等任务办完。",
+        wire: "A2A-Version: 1.0\n\n" + j({ jsonrpc: "2.0", id: 1, method: "SendMessage", params: { message: { role: "ROLE_USER", messageId: "msg-1", parts: [{ text: "查一下订单 DD-20481" }] }, configuration: { returnImmediately: true } } }),
       },
       {
         from: "agent",
         to: "program",
         title: "开了一个任务",
-        note: "对方怎么办到，你看不见；你拿到任务编号和状态。",
+        note: "对方可以直接回复。这次它开了任务，先返回编号和状态。",
         wire: j({ jsonrpc: "2.0", id: 1, result: { task: { id: "task-1", contextId: "ctx-1", status: { state: "TASK_STATE_WORKING" } } } }),
       },
       {

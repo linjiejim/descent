@@ -48,7 +48,7 @@ function Flows({ t, b }: StageProps) {
   const para = during(t, b.pname - 0.2, b.jname - 0.7)
   return (
     <>
-      <Heads t={t} until={b.jname} list={[[b.cname, "提示链：一步接一步"], [b.seeonly, "每一步只看得到交给它的东西"], [b.rname, "路由：先分类，再走专门的路"], [b.pname, "并行：同时做，再合起来"]]} />
+      <Heads t={t} until={b.jname} list={[[b.cname, "提示链：一步接一步"], [b.seeonly, "每一步只看得到交给它的东西"], [b.lost, "资料传到了，也要看用对没有"], [b.rname, "路由：先分类，再走专门的路"], [b.pname, "并行：同时做，再合起来"]]} />
       {["读出要办什么", "算金额", "写回复"].map((s, i) => (
         <div key={s}>
           <Box x={20 + i * 30} y={30} w={22} h={10} o={chain * during(t, b.steps + i * 0.25)} title={s} color={t > b.seeonly && i === 1 ? HI : MUTED} />
@@ -74,7 +74,7 @@ function Judge({ t, b }: StageProps) {
   const o = during(t, b.jname - 0.4, b.loop - 0.7)
   return (
     <>
-      <Heads t={t} until={b.loop} list={[[b.jname, "评估者-优化者：一个写，一个审"], [b.onbasis, "审的人靠给他看的依据"]]} />
+      <Heads t={t} until={b.loop} list={[[b.jname, "评估者-优化者：一个写，一个审"], [b.onbasis, "审的人靠给他看的依据"], [b.partial, "能看出缺资料，也未必能核实答案"]]} />
       <Box x={24} y={27} w={22} h={11} o={o * during(t, b.writer - 0.2)} title="写稿" />
       <Box x={72} y={27} w={22} h={11} o={o * during(t, b.checker - 0.2)} title="审稿" color={t > b.onbasis ? HI : MUTED} />
       <Arrow from={[36, 25]} to={[60, 25]} o={o * during(t, b.checker)} />
@@ -91,14 +91,14 @@ function Agent({ t, b }: StageProps) {
   const o = during(t, b.loop - 0.4, b.five - 0.8)
   return (
     <>
-      <Heads t={t} until={b.five} list={[[b.loop, "Agent 循环：模型自己挑工具"], [b.other, "没料到的情况，可以换条路"], [b.more, "代价：调用多、输入长、错会叠加"], [b.easy, "先用最简单的做法，测出更好才加"]]} />
+      <Heads t={t} until={b.five} list={[[b.loop, "Agent 循环：模型自己挑工具"], [b.other, "没料到的情况，可以换条路"], [b.more, "调用次数和输入量更难预料"], [b.easy, "先用最简单的做法，测出更好才加"]]} />
       <Box x={25} y={30} w={20} h={12} o={o} title="模型" />
       <Box x={70} y={22} w={26} h={8} o={o * during(t, b.tools - 0.2)} dashed title="查订单" />
       <Box x={70} y={32} w={26} h={8} o={o * during(t, b.tools)} dashed title="查物流" color={t > b.other ? HI : MUTED} />
       <Box x={70} y={42} w={26} h={8} o={o * during(t, b.tools + 0.2)} dashed title="计算" />
       <Arrow from={[35.5, 27]} to={[56, 23]} o={o * during(t, b.tools)} />
       <Arrow from={[35.5, 31]} to={[56, 32]} o={o * during(t, b.other)} color={HI} />
-      <Box x={30} y={48} w={34} h={6} o={o * during(t, b.more - 0.1, b.easy - 0.3)} lines={["每多一轮，都重发一遍"]} color={HI} />
+      <Box x={30} y={48} w={34} h={6} o={o * during(t, b.more - 0.1, b.easy - 0.3)} lines={["成本和错误可能累积"]} color={HI} />
       <Box x={38} y={52} w={52} h={5} o={o * during(t, b.measure - 0.3)} lines={["单次调用 → 工作流 → Agent"]} color={HI} />
     </>
   )

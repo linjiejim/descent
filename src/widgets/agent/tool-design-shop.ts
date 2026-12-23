@@ -1,9 +1,8 @@
 /*
- * The six-function tea shop of agent/tool-design: two ways of naming and describing its tools, two ways of returning
+ * The five-function tea shop of agent/tool-design: two ways of naming and describing its tools, two ways of returning
  * its data, five questions. The recorder (scripts/data/agent/tool-design-suite.ts) sends exactly these; the lab
  * shows them. All names, orders and numbers are made up.
  */
-import type { ToolDef } from "../../../scripts/data/agent/toy-tools.ts"
 
 export const SYSTEM = "你是一家茶叶网店的客服助手。需要数据时用工具查，查到就用一两句话回答。"
 
@@ -26,12 +25,17 @@ export const NAMES: Record<"vague" | "clear", Record<Kind, { name: string; descr
   },
 }
 
-export const toolsOf = (style: "vague" | "clear"): ToolDef[] =>
+export const toolsOf = (style: "vague" | "clear") =>
   Object.values(NAMES[style]).map((t) => ({
     name: t.name,
     description: t.description,
     inputSchema: { type: "object", properties: { [t.param]: { type: "string", description: t.paramDescription } }, required: [t.param] },
   }))
+
+export function parameterLabel(tool: ReturnType<typeof toolsOf>[number]) {
+  const [[name, field]] = Object.entries(tool.inputSchema.properties)
+  return `参数：${name}（${field.description}）`
+}
 
 /** Internal fields nobody asked for, padding the long returns the way a raw database row would. */
 const INTERNAL = {

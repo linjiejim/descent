@@ -218,7 +218,7 @@ export function LoopCallsTable() {
       <table>
         <thead>
           <tr>
-            <th>调用</th>
+            <th>模型调用</th>
             <th>模型输出了什么</th>
             <th>程序接着做了什么</th>
           </tr>
@@ -253,7 +253,7 @@ export function LoopTokenTable() {
       <table>
         <thead>
           <tr>
-            <th>调用</th>
+            <th>模型调用</th>
             <th>输入 token（接口报的）</th>
             <th>比上一次多</th>
             <th>多出来的是</th>

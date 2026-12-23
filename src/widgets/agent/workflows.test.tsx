@@ -2,10 +2,23 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TooltipProvider } from "jim-learn/kit/ui"
 import { describe, expect, it } from "vitest"
+import { gradeReply } from "./workflows-shop"
 import { WorkflowsLab } from "./WorkflowsLab"
 import { DIAGNOSIS, RUNS, suspects, totals } from "./workflows-core"
 
 describe("workflows", () => {
+  it("requires both the transfer centre and the arrival date", () => {
+    expect(gradeReply("where", "在杭州转运中心").ok).toBe(false)
+    expect(gradeReply("where", "预计 12 月 26 日送达").ok).toBe(false)
+    expect(gradeReply("where", "在杭州，预计12月26日到").ok).toBe(false)
+    expect(gradeReply("where", "预计12月26日到。\n目前在杭州转运中心").ok).toBe(true)
+  })
+  it("locates the tea matching failure after extraction", () => {
+    const run = RUNS.trials.find((t) => t.variant === "chain" && t.case === "one-jar")!
+    expect(JSON.parse(run.steps[0].text)).toEqual({ order_id: "DD-20481", item: "一罐茶" })
+    expect(run.steps[1].text).toMatch(/一罐茶.*对应哪件商品/)
+    expect(DIAGNOSIS["chain/one-jar"].at).toBe(run.steps[1].stage)
+  })
   it("totals over the three messages", () => {
     expect(RUNS.totalCalls).toBe(40)
     expect(totals("chain")).toEqual({ right: 1, n: 3, calls: 9, input: 1122 })

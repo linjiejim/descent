@@ -1,3 +1,5 @@
+import { firstInputs, totals, trialOf } from "@/widgets/agent/tool-design-core"
+import { toolsOf } from "@/widgets/agent/tool-design-shop"
 import { ToolDesignLab } from "@/widgets/agent/ToolDesignLab"
 
 <Recall
@@ -8,28 +10,30 @@ import { ToolDesignLab } from "@/widgets/agent/ToolDesignLab"
   explain="模型只输出文字，其中可以是一个工具调用；执行的是程序，结果再放回对话。"
 />
 
-片子讲了工具的名字、说明和返回值都是模型读到的文字。下面是同一家茶叶店的六个工具，写了两套说明、两种返回值，每种组合都让模型真跑过。
+片子讲了工具的名字、说明和返回值都是模型读到的文字。下面是同一家茶叶店的 {toolsOf("vague").length} 个工具，备了两套清单、两种返回值，每种组合都让模型真跑过。
 
 ## 只看清单，你挑哪个
 
 先别看记录。读清单，像模型那样挑一个，再对答案。默认是「含糊」那套，从问题 5 开始。
 
 <Predict
-  question="把名字和说明改清楚，每个工具定义都变长了。5 个问题合计的输入 token 会怎样？"
-  options={["变多，因为定义变长了", "变少，因为少调了几次", "一个 token 也不变"]}
+  question="把名字、说明和参数写清楚，每个工具定义都变长了。5 个问题合计的输入 token 会怎样？"
+  options={["变多，因为定义变长了", "变少，因为少调了几次模型", "一个 token 也不变"]}
   answer={1}
-  explain="这次记录里清楚的那套合计更少：返回整条记录时从 10222 降到 7904，只给要紧的从 6941 降到 6588。第 1 次调用确实更贵，省下来的是后面几次多余的调用。只跑了一次，换个任务结果可能相反。"
+  explain={<>这次每问首轮多读了 {firstInputs("shipping", "long").extra} 个 token，但五问合计少调了 {totals("vague-long").calls - totals("clear-long").calls} 次模型。返回整条记录时，总输入从 {totals("vague-long").input} 降到 {totals("clear-long").input}，只给要紧的从 {totals("vague-short").input} 降到 {totals("clear-short").input}。换个任务结果可能不同。</>}
 />
 
 <ToolDesignLab />
 
-含糊的那套里，退款和库存两问第一次都挑错了。退款那问第二轮才查到；库存那问 3 次调用用完也没答出来。清楚的那套，5 问第一次都挑对。
+含糊的那套里，退款和库存两问第一次都挑错了。退款那问第二轮才查到。库存那问用完 {trialOf("vague", "long", "stock").modelCalls} 次模型调用也没答出来。换成清楚的清单，五问第一次都挑对，库存那问调用模型 {trialOf("clear", "long", "stock").modelCalls} 次就答出来了。
 
-同一套清单下，整条记录和只给要紧的，答出的题数一样多；整条记录里那些内部字段白白跟着每一轮重发。
+同一套清单下，整条记录和只给要紧的，答出的题数一样多。这里程序保留完整对话，内部字段也跟着一轮轮重发。
 
 <Deeper title="定义长一点，账怎么算">
 
-每个问题的第 1 次调用：含糊的清单输入 495 个 token，清楚的 612 个，多出来的 117 个是更长的名字和说明。之后每挑错一次，就要多发一整轮对话。库存那问在含糊清单上调了 3 次，清楚清单上只要 2 次。
+拿物流那问来说，第一次调用模型，含糊清单的整个请求输入 {firstInputs("shipping", "long").vague} 个 token，清楚清单的输入 {firstInputs("shipping", "long").clear} 个。这里还算上了系统提示和顾客的问题。五问长短不同，换成清楚的名字、说明和参数定义，每问首轮都多了 {firstInputs("shipping", "long").extra} 个输入 token。
+
+一次模型调用可以提出多个工具调用。看含糊清单下库存那问的最后一轮，次数用完了，程序就不再执行工具。
 
 记录里的工具是玩具：不管传什么参数，每个工具都返回自己那份固定数据，所以只能看出「挑了哪个工具」，看不出参数填得对不对。
 
@@ -44,11 +48,11 @@ import { ToolDesignLab } from "@/widgets/agent/ToolDesignLab"
 />
 
 <Quiz
-  question="工具返回了一整行数据库记录，里面有内部编号和校验和。为什么值得删掉？"
-  options={["模型读不懂数字，会报错", "它们会进入对话，之后每一轮都占输入", "返回值只给程序看，删不删无所谓"]}
+  question="在这个保留完整对话的循环里，工具返回的记录里有用不上的内部编号和校验和。为什么值得删掉这两项？"
+  options={["模型读不懂数字，会报错", "它们之后每轮都占输入", "返回值只给程序看，删不删无所谓"]}
   answer={1}
-  hints={["模型能处理这些字符，问题是它们占地方、混信息。", "", "返回值会放回对话，模型下一次调用要读它。"]}
-  explain="工具结果是下一次输入的一部分，循环里每一轮都重发。"
+  hints={["模型能处理这些字符，问题是它们占地方、混信息。", "", "这里程序把返回值也发给模型。"]}
+  explain="这个循环每轮重发完整对话，所以工具结果从下一轮开始就占输入。"
 />
 
 ## 哪里会错
@@ -60,5 +64,5 @@ import { ToolDesignLab } from "@/widgets/agent/ToolDesignLab"
 ## 小结
 
 - 工具的名字、说明和参数说明随请求发给模型，是它挑工具时读的依据。
-- 返回值放回对话，之后每一轮都占输入。
+- 后续请求只要还带着工具结果，它就继续占输入。
 - 改清单和返回值以后，用同一批问题重跑一遍对比。
