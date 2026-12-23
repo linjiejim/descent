@@ -1,0 +1,52 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.8,
+  "chapters": [
+    { "at": "hook", "title": "有些动作列不完", "why": "角度和力气是连续的数，没法一格一格记" },
+    { "at": "dist", "title": "直接调策略", "why": "策略带一点随机，旋钮就是它的中心" },
+    { "at": "rule", "title": "好就靠近，差就远离", "why": "按这一次得分的高低挪旋钮" },
+    { "at": "base", "title": "跟什么比：基线", "why": "同样的得分，减去平时水平才知道好坏" },
+    { "at": "do", "title": "接下来动手做什么", "why": "先自己拧旋钮投 30 球，再看很多个种子" }
+  ],
+  "lines": [
+    { "id": "hook", "text": "上一节记一张表，每个格子、每个方向各一个数。", "beats": { "table": "一张表" } },
+    { "id": "throw", "text": "可投篮呢？出手角度和速度可以是任意的数，格子根本列不完。", "beats": { "shoot": "投篮", "any": "任意的数", "endless": "列不完" } },
+    { "id": "cut", "text": "硬把角度和速度切成格子也行，可切得细了，每一格就几乎试不到。", "beats": { "slice": "切成格子", "rare": "几乎试不到" } },
+    { "id": "direct", "text": "换个思路：不记每个动作值多少，直接调那个决定怎么做的策略。", "beats": { "nomem": "不记", "policy": "策略" }, "gapAfter": 0.9 },
+
+    { "id": "dist", "text": "这里的策略很简单：两个旋钮定中心，每次出手在中心附近带一点随机。", "beats": { "knobs": "两个旋钮", "center": "中心", "jitter": "随机" } },
+    { "id": "try", "text": "随机很有用：它让你试到中心旁边的动作，看看哪边更好。", "beats": { "side": "旁边的动作" } },
+    { "id": "spreadfix", "text": "这点随机的大小是定好的，我们调的只是中心的位置。", "beats": { "fixed": "定好的", "onlyc": "中心的位置" } },
+    { "id": "score", "text": "每投一球得一个分，球过圈心附近分高，偏得远分低。", "beats": { "shot": "投一球", "high": "分高", "low": "分低" }, "gapAfter": 0.9 },
+    { "id": "luck", "text": "同一组旋钮投两次，得分也可能不一样，所以一球说明不了多少。", "beats": { "twice": "投两次", "one": "一球" } },
+
+    { "id": "rule", "text": "然后挪中心：这一球得分比平时好，就往这一球靠近。", "beats": { "move": "挪中心", "good": "靠近" } },
+    { "id": "rule2", "text": "比平时差，就往反方向挪。挪多远，看差了多少。", "beats": { "bad": "比平时差", "away": "反方向", "much": "差了多少" } },
+    { "id": "small", "text": "每次只挪一小步。很多球攒起来，中心才慢慢挪到得分高的地方。", "beats": { "little": "一小步", "gather": "攒起来" } },
+    { "id": "name", "text": "这个办法叫REINFORCE，属于策略梯度方法。", "caption": "这个办法叫 REINFORCE，属于策略梯度方法。", "beats": { "rf": "REINFORCE", "pg": "策略梯度" }, "gapAfter": 0.9 },
+
+    { "id": "base", "text": "那个平时水平叫基线。这里就用之前所有球的平均分。", "beats": { "baseline": "基线", "avg": "平均分" } },
+    { "id": "why0", "text": "为什么要它？得零点六分算好算坏，得看你平时能得多少。", "caption": "为什么要它？得 0.6 分算好算坏，得看你平时能得多少。", "beats": { "six": "零点六", "usual": "平时" } },
+    { "id": "why", "text": "理论上，减掉一个和这次动作无关的数，平均来说挪的方向不变。", "beats": { "same": "方向不变" } },
+    { "id": "var", "text": "但每一步挪得更有分寸，整体抖动能小很多。", "beats": { "shake": "抖动" }, "gapAfter": 0.9 },
+
+    { "id": "do", "text": "下面你拧旋钮投三十球，算法用同样的手抖也投三十球。", "caption": "下面你拧旋钮投 30 球，算法用同样的手抖也投 30 球。", "beats": { "you": "你拧旋钮", "same2": "同样的手抖" } },
+    { "id": "goal2", "text": "目标很简单：三十球下来，总分越高越好。", "caption": "目标很简单：30 球下来，总分越高越好。", "beats": { "total": "总分" } },
+    { "id": "watch", "text": "再看很多个种子。盯住两样：旋钮最后停在哪，种子之间差多大。", "beats": { "many": "很多个种子", "where": "停在哪", "spread": "差多大" } }
+  ],
+  "sfx": [
+    { "at": "hook", "offset": -0.5, "kind": "thump", "send": 0.3 },
+    { "at": "endless", "kind": "knock", "f": 180 },
+    { "at": "policy", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "knobs", "kind": "air", "dur": 0.8, "f0": 300, "f1": 2000, "send": 0.5 },
+    { "at": "shot", "kind": "knock", "f": 200 },
+    { "at": "good", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "away", "kind": "glass", "f": 587, "send": 0.5 },
+    { "at": "pg", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "baseline", "kind": "glass", "f": 740, "send": 0.5 },
+    { "at": "spread", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "send": 0.6 }
+  ]
+}
