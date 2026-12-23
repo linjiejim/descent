@@ -12,9 +12,9 @@ import timing from "./timing.json"
 /*
  * 流匹配与少步采样, five chapters. Noise on the left, a ring on the right, and the lines between them.
  *
- * 1 慢在步数        a real 30-step diffusion run of the ring, one tick per network call.
+ * 1 慢在步数        a real 30-step diffusion run of the moons, one tick per network call.
  * 2 直线路径        noise cloud → ring data; straight lines join random pairs; one point on a line with its arrow → 流匹配.
- * 3 为什么弯        two lines cross, one arrow each, their average; then the real learned routes (tracePath, 30 steps).
+ * 3 为什么弯        two lines cross, one arrow each, their average; then the real learned routes on the moons, whose bends show (tracePath, 30 steps).
  * 4 少步办法        the reflowed routes (straight); small schematics for 蒸馏 and 一致性模型.
  * 5 动手            the experiment title.
  * Where one straight step lands (the prediction) is never shown. Times come only from beats.
@@ -22,9 +22,9 @@ import timing from "./timing.json"
 
 const CHAPTERS = chaptersOf(script, timing)
 const MUTED = "var(--muted-foreground)"
-export const DIFF = walk("diffusion", "ring", 30)
-export const STRAIGHT = walk("straight", "ring", 30)
-export const REFLOW = walk("reflow", "ring", 30)
+export const DIFF = walk("diffusion", "moons", 30)
+export const STRAIGHT = walk("straight", "moons", 30)
+export const REFLOW = walk("reflow", "moons", 30)
 const NOISE = startNoise(200, 1)
 const DATA = realPoints("ring", 200, 3)
 
@@ -47,8 +47,8 @@ function One({ t, b }: StageProps) {
       {head(t, b.bendy - 0.3, b.line - 0.4, "扩散的路一般是弯的（细线）")}
       <Svg>
         <g opacity={o}>
-          <path d={tracePath(DIFF.frames, 44, 30, 12, f)} stroke={trace.weights} strokeWidth={0.2} opacity={enter(t, b.road - 0.2, 0.4)} />
-          <Dots points={DIFF.frames[f]} cx={44} cy={30} scale={12} r={0.45} />
+          <path d={tracePath(DIFF.frames, 44, 31, 9.5, f)} stroke={trace.weights} strokeWidth={0.2} opacity={enter(t, b.road - 0.2, 0.4)} />
+          <Dots points={DIFF.frames[f]} cx={44} cy={31} scale={9.5} r={0.45} />
           {Array.from({ length: 30 }, (_, i) => (
             <rect key={i} x={76 + (i % 5) * 3.4} y={20 + Math.floor(i / 5) * 3.4} width={2.6} height={2.6} stroke="none" fill={i < f ? trace.loss : "var(--muted)"} />
           ))}
@@ -94,7 +94,7 @@ function Two({ t, b }: StageProps) {
             <Dots points={NOISE} cx={LX} cy={CY} scale={K * 0.8} r={0.35} color={MUTED} opacity={enter(t, b.z - 0.2, 0.4)} />
             <Dots points={DATA} cx={RX} cy={CY} scale={K} r={0.35} opacity={enter(t, b.x - 0.2, 0.4)} />
           </g>
-          {t > b.go - 0.3 && <Dots points={STRAIGHT.frames[Math.round(moving * 30)]} cx={50} cy={CY} scale={12} r={0.45} />}
+          {t > b.go - 0.3 && <Dots points={STRAIGHT.frames[Math.round(moving * 30)]} cx={50} cy={CY} scale={9.5} r={0.45} />}
         </g>
       </Svg>
       <T x={LX} y={52} size={2.6} color={MUTED} o={o * enter(t, b.z - 0.2, 0.3) * (1 - enter(t, b.go - 0.3, 0.3))}>
@@ -126,9 +126,9 @@ function Three({ t, b }: StageProps) {
           <path d={`M${P}h10m-2 -1.4l2 1.4l-2 1.4`} stroke={trace.weights} strokeWidth={0.9} opacity={enter(t, b.mean - 0.2, 0.3)} />
         </g>
         <g opacity={o * real}>
-          <path d={tracePath(STRAIGHT.frames, 50, 31, 14)} stroke={trace.weights} strokeWidth={0.3} />
-          <Dots points={STRAIGHT.frames[0].subarray(0, 2 * TRACED)} cx={50} cy={31} scale={14} r={0.5} color={MUTED} />
-          <Dots points={STRAIGHT.end} cx={50} cy={31} scale={14} r={0.4} />
+          <path d={tracePath(STRAIGHT.frames, 50, 32, 10)} stroke={trace.weights} strokeWidth={0.3} />
+          <Dots points={STRAIGHT.frames[0].subarray(0, 2 * TRACED)} cx={50} cy={32} scale={10} r={0.5} color={MUTED} />
+          <Dots points={STRAIGHT.end} cx={50} cy={32} scale={10} r={0.4} />
         </g>
       </Svg>
       <T x={65} y={33.5} size={2.6} anchor="start" color={trace.weights} o={o * (1 - real) * enter(t, b.mean - 0.1, 0.3)}>
@@ -156,9 +156,9 @@ function Four({ t, b }: StageProps) {
       {head(t, b.save - 0.2, b.drop - 0.5, "步数少了省时间，画质要单独看")}
       <Svg>
         <g opacity={routes}>
-          <path d={tracePath(STRAIGHT.frames, 50, 31, 14)} stroke={trace.weights} strokeWidth={0.3} opacity={1 - straighter} />
-          <path d={tracePath(REFLOW.frames, 50, 31, 14)} stroke={trace.good} strokeWidth={0.3} opacity={straighter} />
-          <Dots points={REFLOW.end} cx={50} cy={31} scale={14} r={0.4} opacity={straighter} />
+          <path d={tracePath(STRAIGHT.frames, 50, 32, 10)} stroke={trace.weights} strokeWidth={0.3} opacity={1 - straighter} />
+          <path d={tracePath(REFLOW.frames, 50, 32, 10)} stroke={trace.good} strokeWidth={0.3} opacity={straighter} />
+          <Dots points={REFLOW.end} cx={50} cy={32} scale={10} r={0.4} opacity={straighter} />
         </g>
         <g opacity={others}>
           <path d={[0, 1, 2, 3].map((i) => hop(32 + i * 6)).join("")} stroke={MUTED} />

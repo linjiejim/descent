@@ -72,7 +72,7 @@ function One({ t, b }: StageProps) {
       <T x={lerp(16, 37, slide)} y={19.5} size={4} weight={600} color={trace.data} o={o * enter(t, b.req - 0.1, 0.3)}>
         4
       </T>
-      <Term x={20} y={15} size={3.4} word="条件" gloss="生成时给的要求" o={during(t, b.term - 0.1, b.each - 0.3)} />
+      <Term x={17} y={28} size={3.4} word="条件" gloss="生成时给的要求" o={during(t, b.term - 0.1, b.each - 0.3)} />
       {[1, 4, 7, 2].map((d, i) => (
         <T key={d} x={50 - (4 * 13 + 9) / 2 + i * 16 + 6.5} y={47} size={2.8} color={trace.data} o={o * pairs * enter(t, b.num - 0.2, 0.3)}>
           条件 {d}
@@ -83,9 +83,9 @@ function One({ t, b }: StageProps) {
 }
 
 // the arrow schematic: a noisy point at P, the two guesses end at U and C
-const P = [24, 40] as const
-const U = [42, 31] as const
-const C = [50, 38] as const
+const P = [22, 37] as const
+const U = [42, 23] as const
+const C = [50, 28] as const
 const at = (w: number) => [U[0] + w * (C[0] - U[0]), U[1] + w * (C[1] - U[1])] as const
 
 function Arrow({ to, color, o, from = P }: { from?: readonly [number, number]; to: readonly [number, number]; color: string; o: number }) {
@@ -114,13 +114,13 @@ function Two({ t, b }: StageProps) {
         <Arrow from={U} to={at(w)} color={trace.weights} o={o * enter(t, b.from, 0.3)} />
         <Arrow to={at(w)} color={trace.good} o={o * enter(t, b.times, 0.4)} />
       </Svg>
-      <T x={P[0]} y={45} size={2.6} o={o}>
+      <T x={P[0]} y={42} size={2.6} o={o}>
         带噪的样本
       </T>
-      <T x={U[0]} y={27} size={2.6} color={MUTED} o={o * enter(t, b.pl - 0.2, 0.3)}>
+      <T x={U[0]} y={19} size={2.6} color={MUTED} o={o * enter(t, b.pl - 0.2, 0.3)}>
         不看条件的猜测
       </T>
-      <T x={C[0] - 1} y={43} size={2.6} color={trace.data} o={o * enter(t, b.wc - 0.2, 0.3)}>
+      <T x={C[0] + 1.5} y={28} size={2.6} anchor="start" color={trace.data} o={o * enter(t, b.wc - 0.2, 0.3)}>
         看条件的猜测
       </T>
       <T x={at(w)[0] + 2} y={at(w)[1]} size={2.6} anchor="start" color={trace.good} o={o * enter(t, b.times + 0.2, 0.3)} className="tabular">

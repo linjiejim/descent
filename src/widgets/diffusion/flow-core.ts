@@ -13,16 +13,18 @@ export function walk(path: Path, shape: Shape, steps: number) {
   return { frames, end: frames[steps], distance: shapeDistance(frames[steps], shape) }
 }
 
-/** How much longer a traced point's route is than the straight line between its two ends, averaged: 1 is straight. */
+/** How much longer a traced point's route is than the straight line between its two ends, over all of them: 1 is straight. */
 export function bend(frames: Float32Array[]): number {
   let sum = 0
+  let chord = 0
   for (let p = 0; p < TRACED; p++) {
     let len = 0
     for (let i = 1; i < frames.length; i++) len += Math.hypot(frames[i][2 * p] - frames[i - 1][2 * p], frames[i][2 * p + 1] - frames[i - 1][2 * p + 1])
     const last = frames[frames.length - 1]
-    sum += len / Math.max(1e-6, Math.hypot(last[2 * p] - frames[0][2 * p], last[2 * p + 1] - frames[0][2 * p + 1]))
+    sum += len
+    chord += Math.hypot(last[2 * p] - frames[0][2 * p], last[2 * p + 1] - frames[0][2 * p + 1])
   }
-  return sum / TRACED
+  return sum / chord
 }
 
 export function tracePath(frames: Float32Array[], cx: number, cy: number, scale: number, upTo = frames.length - 1): string {

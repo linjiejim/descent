@@ -89,7 +89,7 @@ function Two({ t, b }: StageProps) {
       <Term x={50} y={6} size={3.8} word="自编码器" gloss="编码器 + 解码器" o={during(t, b.term - 0.2, b.like - 0.3)} />
       {head(t, b.like - 0.1, b.blur - 0.2, "训练目标：解回来的图像原图")}
       {head(t, b.blur - 0.1, b.lat - 0.3, "压得狠，解回来会糊一些")}
-      <Term x={50} y={6} size={3.8} word="潜空间" gloss="中间这串数所在的地方" o={during(t, b.lat - 0.2, b.eight - 0.3)} />
+      <Term x={50} y={6} size={3.8} word="潜空间" gloss="中间这串数所在的地方" o={during(t, b.lat - 0.2, b.eight - 0.6)} />
       {head(t, b.eight - 0.2, b.words - 0.3, "一个真实系统的形状（Stable Diffusion）")}
       <Svg>
         <g opacity={o * (1 - sd)}>

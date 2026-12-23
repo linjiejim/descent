@@ -27,11 +27,11 @@ const MUTED = "var(--muted-foreground)"
 const DATA = realPoints("ring", 200, 3)
 const NOISE = startNoise(200, 3)
 export const FILM_RUN = run("ring", 20, "even")
-const DIGITS = pixelFrames(STEPS, 8, 2)
+const DIGITS = pixelFrames(STEPS, 8, 7)
 
 const CX = 50
 const CY = 31
-const S = 13
+const S = 9.5
 
 /** The one point of chapter 2: clean, the noise mixed into it, what the net reads off the noisy point. */
 export const ONE = (() => {
@@ -94,7 +94,10 @@ function One({ t, b }: StageProps) {
   )
 }
 
-const px = (p: [number, number]) => [CX + p[0] * S, CY - p[1] * S] as const
+/** Chapter 2 looks closely at one stretch of the ring. */
+const ZOOM = 27
+const px = (p: [number, number]) => [44 + (p[0] - 0.89) * ZOOM, 33 - (p[1] - 0.65) * ZOOM] as const
+const ARC = Array.from({ length: 24 }, (_, i) => onShape("ring", (i - 3) / 120)).flatMap((p) => [...px(p)])
 
 function Arrow({ from, to, color, o }: { from: readonly [number, number]; to: readonly [number, number]; color: string; o: number }) {
   const a = Math.atan2(to[1] - from[1], to[0] - from[0])
@@ -123,7 +126,7 @@ function Two({ t, b }: StageProps) {
       {head(t, b.q - 0.1, b.start - 0.3, "知道噪声，就能算回干净点")}
       <Svg>
         <g opacity={o}>
-          <Dots points={Array.from({ length: 100 }, (_, i) => onShape("ring", i / 100)).flat()} cx={CX} cy={CY} scale={S} r={0.2} color={MUTED} />
+          <path d={ARC.reduce((d, v, i) => d + (i % 2 ? `${v.toFixed(2)}h0` : `M${v.toFixed(2)} `), "")} stroke={MUTED} strokeWidth={0.7} strokeLinecap="round" />
           <circle cx={real[0]} cy={real[1]} r={1} fill={trace.data} stroke="none" opacity={enter(t, b.clean - 0.2, 0.3)} />
           <circle cx={clean[0]} cy={clean[1]} r={0.5} fill={MUTED} stroke="none" opacity={during(t, b.mix - 0.2, b.q)} />
           <Arrow from={clean} to={noisy} color={trace.error} o={during(t, b.mix, b.calc)} />
@@ -131,10 +134,10 @@ function Two({ t, b }: StageProps) {
           <Arrow from={clean} to={guessTip} color={trace.weights} o={during(t, b.gs, b.calc)} />
         </g>
       </Svg>
-      <T x={real[0] + 2} y={real[1] - 2} size={2.6} anchor="start" o={o * enter(t, b.clean - 0.1, 0.3)}>
+      <T x={real[0] - 2} y={real[1] - 2.6} size={2.6} anchor="end" o={o * enter(t, b.clean - 0.1, 0.3)}>
         干净点
       </T>
-      <T x={noisy[0] - 1} y={noisy[1] + 3} size={2.6} anchor="end" color={trace.error} o={during(t, b.mix + 0.2, b.calc)}>
+      <T x={noisy[0] + 2.5} y={noisy[1]} size={2.6} anchor="start" color={trace.error} o={during(t, b.mix + 0.2, b.calc)}>
         带噪的点
       </T>
       <T x={8} y={46} size={2.6} anchor="start" color={trace.error} o={during(t, b.know - 0.2, b.calc)}>

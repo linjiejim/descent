@@ -8,7 +8,7 @@ export const STEPS = 30
 export const COUNT = 8
 
 export function DenoiseDigitsLab() {
-  const [seed, setSeed] = React.useState(2)
+  const [seed, setSeed] = React.useState(7)
   const [at, setAt] = React.useState(0)
   const [view, setView] = React.useState<"noisy" | "guess">("noisy")
   const run = React.useMemo(() => pixelFrames(STEPS, COUNT, seed), [seed])

@@ -171,7 +171,7 @@ function Routes({ t, b }: StageProps) {
           <path d={`M${PX[2] + 10.4} 26.5h-3.4m1 -.9l-1 .9l1 .9`} stroke={trace.error} opacity={enter(t, b.judge + 0.5, 0.3)} />
         </g>
         <g opacity={panel(3)}>
-          <Dots points={SEEN.flatMap((p, k) => [lerp(noise[k][0], p[0], clean), lerp(noise[k][1], p[1], clean)])} cx={PX[3] + 8.75} cy={25} scale={4} r={0.45} />
+          <Dots points={SEEN.flatMap((p, k) => [lerp(noise[k][0], p[0], clean), lerp(noise[k][1], p[1], clean)])} cx={PX[3] + 8.75} cy={27} scale={3.2} r={0.4} />
         </g>
       </Svg>
       {names.map((n, i) => (
@@ -200,7 +200,8 @@ function Routes({ t, b }: StageProps) {
   )
 }
 
-const PAINT = [13, 14, 27, 40, 41, 54, 55, 68, 81, 94]
+/** The cells the demonstration paints: the ones along the curve. */
+const PAINT = fair.map((v, i) => (v > 0.45 ? i : -1)).filter((i) => i >= 0)
 
 function Play({ t, b }: StageProps) {
   if (t < b.role - 0.5) return null
