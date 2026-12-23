@@ -570,4 +570,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 7.5 安全、成本与上线（ship）· review-ai ----
   { term: "编造出处", en: "Fabricated citation", text: "模型给出看着像真的、实际查不到的引文或来源。", lesson: "ship/review-ai" },
   // ---- end ship/review-ai ----
+  // ---- 7.4 Agent 系统（agent-systems）· multi-agent ----
+  { term: "编排者", en: "Orchestrator", text: "多 Agent 系统里负责拆任务、派给子代理、汇总结论的那个模型调用。", lesson: "agent-systems/multi-agent" },
+  // ---- end agent-systems/multi-agent ----
 ]

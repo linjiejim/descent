@@ -1,0 +1,4543 @@
+{
+ "about": "每一个请求体和响应体原样保存（请求头不保存）。",
+ "recordedAt": "2026-12-24",
+ "settings": {
+  "model": "deepseek-flash",
+  "maxTokens": 4096,
+  "temperature": 0,
+  "extra": {
+   "thinking": {
+    "type": "disabled"
+   }
+  }
+ },
+ "runs": [
+  {
+   "variant": "single",
+   "case": "camps",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "单个 Agent",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 448,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。"
+          },
+          {
+           "role": "user",
+           "content": "公司要办一日团建。候选营地：松风谷、白鹭湾、青石坡、云杉岭。查清每个营地的每人价格、最多接待人数、大巴车程和雨天安排。最后每个营地单独一行，格式：营地名｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "66460ea0-8b4f-4087-877f-3e199da7e6be",
+         "object": "chat.completion",
+         "created": 1798056657,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_9gavxa8ngxq5dPKsK0NF0139",
+              "type": "function",
+              "function": {
+               "name": "list_pages",
+               "arguments": "{}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 387,
+          "completion_tokens": 22,
+          "total_tokens": 409,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 387
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 448,
+        "receivedAt": 1841,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。"
+          },
+          {
+           "role": "user",
+           "content": "公司要办一日团建。候选营地：松风谷、白鹭湾、青石坡、云杉岭。查清每个营地的每人价格、最多接待人数、大巴车程和雨天安排。最后每个营地单独一行，格式：营地名｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_9gavxa8ngxq5dPKsK0NF0139",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_9gavxa8ngxq5dPKsK0NF0139",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "188a7adb-55a8-4ec7-8036-bbfa06efe86c",
+         "object": "chat.completion",
+         "created": 1798056657,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_K9RXW5O6y78ACM3PDMmm6050",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"a1\"}"
+              }
+             },
+             {
+              "index": 1,
+              "id": "call_01_XHp65elEvOw0EKuyJ0xQ8569",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"a2\"}"
+              }
+             },
+             {
+              "index": 2,
+              "id": "call_02_rFr15bmnT8lUFxSjKwo08688",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"a3\"}"
+              }
+             },
+             {
+              "index": 3,
+              "id": "call_03_KGPK9ybkWLhfFeohRlcS9103",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"b1\"}"
+              }
+             },
+             {
+              "index": 4,
+              "id": "call_04_I2WgNsm8dfghk4OyjpJA1448",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"b2\"}"
+              }
+             },
+             {
+              "index": 5,
+              "id": "call_05_SkCuh4tjCt4bfJXACYie1305",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"b3\"}"
+              }
+             },
+             {
+              "index": 6,
+              "id": "call_06_0HKcDdVAsm0cNgDXkE4P5691",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"c1\"}"
+              }
+             },
+             {
+              "index": 7,
+              "id": "call_07_zxseDxnrjVzl2TN1CGuH8612",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"c2\"}"
+              }
+             },
+             {
+              "index": 8,
+              "id": "call_08_mmHHtdoTZ7RFt1u43Hb32530",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"c3\"}"
+              }
+             },
+             {
+              "index": 9,
+              "id": "call_09_P4PyAgTfmFrbeW8cVcmJ4648",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"d1\"}"
+              }
+             },
+             {
+              "index": 10,
+              "id": "call_10_2H0JfZsG7jhrfDABg7R28809",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"d2\"}"
+              }
+             },
+             {
+              "index": 11,
+              "id": "call_11_8MKVk40z4942DgzYlUBb8468",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"d3\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 637,
+          "completion_tokens": 357,
+          "total_tokens": 994,
+          "prompt_tokens_details": {
+           "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 253
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 3,
+        "sentAt": 1841,
+        "receivedAt": 2677,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。"
+          },
+          {
+           "role": "user",
+           "content": "公司要办一日团建。候选营地：松风谷、白鹭湾、青石坡、云杉岭。查清每个营地的每人价格、最多接待人数、大巴车程和雨天安排。最后每个营地单独一行，格式：营地名｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_9gavxa8ngxq5dPKsK0NF0139",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_9gavxa8ngxq5dPKsK0NF0139",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_K9RXW5O6y78ACM3PDMmm6050",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"a1\"}"
+             }
+            },
+            {
+             "index": 1,
+             "id": "call_01_XHp65elEvOw0EKuyJ0xQ8569",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"a2\"}"
+             }
+            },
+            {
+             "index": 2,
+             "id": "call_02_rFr15bmnT8lUFxSjKwo08688",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"a3\"}"
+             }
+            },
+            {
+             "index": 3,
+             "id": "call_03_KGPK9ybkWLhfFeohRlcS9103",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"b1\"}"
+             }
+            },
+            {
+             "index": 4,
+             "id": "call_04_I2WgNsm8dfghk4OyjpJA1448",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"b2\"}"
+             }
+            },
+            {
+             "index": 5,
+             "id": "call_05_SkCuh4tjCt4bfJXACYie1305",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"b3\"}"
+             }
+            },
+            {
+             "index": 6,
+             "id": "call_06_0HKcDdVAsm0cNgDXkE4P5691",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"c1\"}"
+             }
+            },
+            {
+             "index": 7,
+             "id": "call_07_zxseDxnrjVzl2TN1CGuH8612",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"c2\"}"
+             }
+            },
+            {
+             "index": 8,
+             "id": "call_08_mmHHtdoTZ7RFt1u43Hb32530",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"c3\"}"
+             }
+            },
+            {
+             "index": 9,
+             "id": "call_09_P4PyAgTfmFrbeW8cVcmJ4648",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"d1\"}"
+             }
+            },
+            {
+             "index": 10,
+             "id": "call_10_2H0JfZsG7jhrfDABg7R28809",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"d2\"}"
+             }
+            },
+            {
+             "index": 11,
+             "id": "call_11_8MKVk40z4942DgzYlUBb8468",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"d3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_K9RXW5O6y78ACM3PDMmm6050",
+           "content": "松风谷营地 · 价目\n松风谷营地秋季团建价目（2026 年版）。一日营：每人 268 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_01_XHp65elEvOw0EKuyJ0xQ8569",
+           "content": "松风谷营地 · 场地与交通\n场地说明：主营区同一时段最多接待 90 人，超过需拆成两批。特色是松林步道。从贵公司所在园区出发，大巴车程约 75 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_02_rFr15bmnT8lUFxSjKwo08688",
+           "content": "松风谷营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，改到室内礼堂。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_03_KGPK9ybkWLhfFeohRlcS9103",
+           "content": "白鹭湾营地 · 价目\n白鹭湾营地秋季团建价目（2026 年版）。一日营：每人 315 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_04_I2WgNsm8dfghk4OyjpJA1448",
+           "content": "白鹭湾营地 · 场地与交通\n场地说明：主营区同一时段最多接待 60 人，超过需拆成两批。特色是湖边栈道。从贵公司所在园区出发，大巴车程约 50 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_05_SkCuh4tjCt4bfJXACYie1305",
+           "content": "白鹭湾营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，提前一天通知可改期一次。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_06_0HKcDdVAsm0cNgDXkE4P5691",
+           "content": "青石坡营地 · 价目\n青石坡营地秋季团建价目（2026 年版）。一日营：每人 198 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_07_zxseDxnrjVzl2TN1CGuH8612",
+           "content": "青石坡营地 · 场地与交通\n场地说明：主营区同一时段最多接待 120 人，超过需拆成两批。特色是石滩溪流。从贵公司所在园区出发，大巴车程约 130 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_08_mmHHtdoTZ7RFt1u43Hb32530",
+           "content": "青石坡营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，照常进行，营地发雨衣。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_09_P4PyAgTfmFrbeW8cVcmJ4648",
+           "content": "云杉岭营地 · 价目\n云杉岭营地秋季团建价目（2026 年版）。一日营：每人 356 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_10_2H0JfZsG7jhrfDABg7R28809",
+           "content": "云杉岭营地 · 场地与交通\n场地说明：主营区同一时段最多接待 45 人，超过需拆成两批。特色是观星平台。从贵公司所在园区出发，大巴车程约 95 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_11_8MKVk40z4942DgzYlUBb8468",
+           "content": "云杉岭营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，全额退款。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "2646f82e-8e3e-4ee6-8119-97189d5184dc",
+         "object": "chat.completion",
+         "created": 1798056658,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "松风谷｜268 元/人｜90 人｜75 分钟｜当天降雨时改到室内礼堂\n白鹭湾｜315 元/人｜60 人｜50 分钟｜当天降雨时，提前一天通知可改期一次\n青石坡｜198 元/人｜120 人｜130 分钟｜当天降雨时照常进行，营地发雨衣\n云杉岭｜356 元/人｜45 人｜95 分钟｜当天降雨时全额退款\n\n（以上均为 2026 年版一日营价格，含场地、午餐和基础器材，10 人起订；人数为主营区同一时段最多接待人数，超过需拆成两批。）"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 2293,
+          "completion_tokens": 153,
+          "total_tokens": 2446,
+          "prompt_tokens_details": {
+           "cached_tokens": 896
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 896,
+          "prompt_cache_miss_tokens": 1397
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_9gavxa8ngxq5dPKsK0NF0139",
+        "name": "list_pages",
+        "input": {},
+        "output": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付",
+        "startedAt": 448,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_00_K9RXW5O6y78ACM3PDMmm6050",
+        "name": "read_page",
+        "input": {
+         "id": "a1"
+        },
+        "output": "松风谷营地 · 价目\n松风谷营地秋季团建价目（2026 年版）。一日营：每人 268 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_01_XHp65elEvOw0EKuyJ0xQ8569",
+        "name": "read_page",
+        "input": {
+         "id": "a2"
+        },
+        "output": "松风谷营地 · 场地与交通\n场地说明：主营区同一时段最多接待 90 人，超过需拆成两批。特色是松林步道。从贵公司所在园区出发，大巴车程约 75 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_02_rFr15bmnT8lUFxSjKwo08688",
+        "name": "read_page",
+        "input": {
+         "id": "a3"
+        },
+        "output": "松风谷营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，改到室内礼堂。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_03_KGPK9ybkWLhfFeohRlcS9103",
+        "name": "read_page",
+        "input": {
+         "id": "b1"
+        },
+        "output": "白鹭湾营地 · 价目\n白鹭湾营地秋季团建价目（2026 年版）。一日营：每人 315 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_04_I2WgNsm8dfghk4OyjpJA1448",
+        "name": "read_page",
+        "input": {
+         "id": "b2"
+        },
+        "output": "白鹭湾营地 · 场地与交通\n场地说明：主营区同一时段最多接待 60 人，超过需拆成两批。特色是湖边栈道。从贵公司所在园区出发，大巴车程约 50 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_05_SkCuh4tjCt4bfJXACYie1305",
+        "name": "read_page",
+        "input": {
+         "id": "b3"
+        },
+        "output": "白鹭湾营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，提前一天通知可改期一次。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_06_0HKcDdVAsm0cNgDXkE4P5691",
+        "name": "read_page",
+        "input": {
+         "id": "c1"
+        },
+        "output": "青石坡营地 · 价目\n青石坡营地秋季团建价目（2026 年版）。一日营：每人 198 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_07_zxseDxnrjVzl2TN1CGuH8612",
+        "name": "read_page",
+        "input": {
+         "id": "c2"
+        },
+        "output": "青石坡营地 · 场地与交通\n场地说明：主营区同一时段最多接待 120 人，超过需拆成两批。特色是石滩溪流。从贵公司所在园区出发，大巴车程约 130 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_08_mmHHtdoTZ7RFt1u43Hb32530",
+        "name": "read_page",
+        "input": {
+         "id": "c3"
+        },
+        "output": "青石坡营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，照常进行，营地发雨衣。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_09_P4PyAgTfmFrbeW8cVcmJ4648",
+        "name": "read_page",
+        "input": {
+         "id": "d1"
+        },
+        "output": "云杉岭营地 · 价目\n云杉岭营地秋季团建价目（2026 年版）。一日营：每人 356 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_10_2H0JfZsG7jhrfDABg7R28809",
+        "name": "read_page",
+        "input": {
+         "id": "d2"
+        },
+        "output": "云杉岭营地 · 场地与交通\n场地说明：主营区同一时段最多接待 45 人，超过需拆成两批。特色是观星平台。从贵公司所在园区出发，大巴车程约 95 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。",
+        "startedAt": 1841,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_11_8MKVk40z4942DgzYlUBb8468",
+        "name": "read_page",
+        "input": {
+         "id": "d3"
+        },
+        "output": "云杉岭营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，全额退款。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。",
+        "startedAt": 1841,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "single",
+   "case": "parcel",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "单个 Agent",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 430,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-7731 的包裹到手时外箱破了。查清：哪个仓发的、哪家快递、破损原因，以及快递应赔多少钱。先查订单页。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "7738c23a-06f2-4c91-b1c2-5d6fa2b33af4",
+         "object": "chat.completion",
+         "created": 1798056659,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+              "type": "function",
+              "function": {
+               "name": "list_pages",
+               "arguments": "{}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 357,
+          "completion_tokens": 22,
+          "total_tokens": 379,
+          "prompt_tokens_details": {
+           "cached_tokens": 128
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 128,
+          "prompt_cache_miss_tokens": 229
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 431,
+        "receivedAt": 854,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-7731 的包裹到手时外箱破了。查清：哪个仓发的、哪家快递、破损原因，以及快递应赔多少钱。先查订单页。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "5c67aa8e-a8e7-4247-aba9-0421517287ab",
+         "object": "chat.completion",
+         "created": 1798056660,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_gP8hpazqOZAMZvH58tXS2470",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"DD-7731\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 607,
+          "completion_tokens": 40,
+          "total_tokens": 647,
+          "prompt_tokens_details": {
+           "cached_tokens": 256
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 351
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 3,
+        "sentAt": 854,
+        "receivedAt": 1257,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-7731 的包裹到手时外箱破了。查清：哪个仓发的、哪家快递、破损原因，以及快递应赔多少钱。先查订单页。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_gP8hpazqOZAMZvH58tXS2470",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"DD-7731\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_gP8hpazqOZAMZvH58tXS2470",
+           "content": "订单 DD-7731\n订单 DD-7731：一台便携投影仪，实付 1299 元。由 3 号仓发货，运单号在该仓的出库记录里查（页面编号 CK-3）。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "ce81bbbc-ac34-4dc5-8192-01af0962dcd9",
+         "object": "chat.completion",
+         "created": 1798056660,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_0fCvopoFl9TqwE8PQk9K9896",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"CK-3\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 709,
+          "completion_tokens": 39,
+          "total_tokens": 748,
+          "prompt_tokens_details": {
+           "cached_tokens": 512
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 197
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 4,
+        "sentAt": 1257,
+        "receivedAt": 1908,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-7731 的包裹到手时外箱破了。查清：哪个仓发的、哪家快递、破损原因，以及快递应赔多少钱。先查订单页。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_gP8hpazqOZAMZvH58tXS2470",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"DD-7731\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_gP8hpazqOZAMZvH58tXS2470",
+           "content": "订单 DD-7731\n订单 DD-7731：一台便携投影仪，实付 1299 元。由 3 号仓发货，运单号在该仓的出库记录里查（页面编号 CK-3）。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_0fCvopoFl9TqwE8PQk9K9896",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"CK-3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_0fCvopoFl9TqwE8PQk9K9896",
+           "content": "3 号仓出库记录\n3 号仓出库记录：订单 DD-7731 交给了飞帆速运，运单 FF-5520。该仓 12 月 3 日起因系统切换，部分包裹漏贴易碎标，详情见异常通报（页面编号 TB-12）。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "487398aa-cf33-467d-9eab-d6fb09038b2d",
+         "object": "chat.completion",
+         "created": 1798056660,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_AtRci2tww8wB1EecH7oo8285",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"TB-12\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 828,
+          "completion_tokens": 39,
+          "total_tokens": 867,
+          "prompt_tokens_details": {
+           "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 188
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 5,
+        "sentAt": 1908,
+        "receivedAt": 2316,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-7731 的包裹到手时外箱破了。查清：哪个仓发的、哪家快递、破损原因，以及快递应赔多少钱。先查订单页。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_gP8hpazqOZAMZvH58tXS2470",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"DD-7731\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_gP8hpazqOZAMZvH58tXS2470",
+           "content": "订单 DD-7731\n订单 DD-7731：一台便携投影仪，实付 1299 元。由 3 号仓发货，运单号在该仓的出库记录里查（页面编号 CK-3）。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_0fCvopoFl9TqwE8PQk9K9896",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"CK-3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_0fCvopoFl9TqwE8PQk9K9896",
+           "content": "3 号仓出库记录\n3 号仓出库记录：订单 DD-7731 交给了飞帆速运，运单 FF-5520。该仓 12 月 3 日起因系统切换，部分包裹漏贴易碎标，详情见异常通报（页面编号 TB-12）。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_AtRci2tww8wB1EecH7oo8285",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"TB-12\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_AtRci2tww8wB1EecH7oo8285",
+           "content": "异常通报 TB-12\n异常通报 TB-12：运单 FF-5520 在中转时外箱破损，原因记录为「漏贴易碎标」。按通报，此类情况走承运商的 B 类赔付，规则见页面编号 PF-B。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "f0fdb1f8-99dd-483e-b955-afebb1cd9924",
+         "object": "chat.completion",
+         "created": 1798056661,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_8T1tGW8xtU8oiwrmWON43674",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"PF-B\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 934,
+          "completion_tokens": 38,
+          "total_tokens": 972,
+          "prompt_tokens_details": {
+           "cached_tokens": 768
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 768,
+          "prompt_cache_miss_tokens": 166
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 6,
+        "sentAt": 2316,
+        "receivedAt": 3411,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-7731 的包裹到手时外箱破了。查清：哪个仓发的、哪家快递、破损原因，以及快递应赔多少钱。先查订单页。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_gP8hpazqOZAMZvH58tXS2470",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"DD-7731\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_gP8hpazqOZAMZvH58tXS2470",
+           "content": "订单 DD-7731\n订单 DD-7731：一台便携投影仪，实付 1299 元。由 3 号仓发货，运单号在该仓的出库记录里查（页面编号 CK-3）。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_0fCvopoFl9TqwE8PQk9K9896",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"CK-3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_0fCvopoFl9TqwE8PQk9K9896",
+           "content": "3 号仓出库记录\n3 号仓出库记录：订单 DD-7731 交给了飞帆速运，运单 FF-5520。该仓 12 月 3 日起因系统切换，部分包裹漏贴易碎标，详情见异常通报（页面编号 TB-12）。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_AtRci2tww8wB1EecH7oo8285",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"TB-12\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_AtRci2tww8wB1EecH7oo8285",
+           "content": "异常通报 TB-12\n异常通报 TB-12：运单 FF-5520 在中转时外箱破损，原因记录为「漏贴易碎标」。按通报，此类情况走承运商的 B 类赔付，规则见页面编号 PF-B。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_8T1tGW8xtU8oiwrmWON43674",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"PF-B\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_8T1tGW8xtU8oiwrmWON43674",
+           "content": "飞帆速运 B 类赔付\nB 类（破损，发货方责任）：承运商赔实付金额的 40%，发货仓另发 50 元优惠券。需在签收后 7 天内提交照片。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "cc8943c9-4d46-4673-9034-ad9e364ed628",
+         "object": "chat.completion",
+         "created": 1798056662,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "已查清，依据如下：\n\n- **订单页 DD-7731**：便携投影仪，实付 1299 元，由 **3 号仓**发货。\n- **3 号仓出库记录 CK-3**：该订单交给 **飞帆速运**，运单号 **FF-5520**；该仓自 12 月 3 日起因系统切换，部分包裹漏贴易碎标。\n- **异常通报 TB-12**：运单 FF-5520 在中转时外箱破损，原因记录为「**漏贴易碎标**」，按通报走承运商 **B 类赔付**。\n- **飞帆速运 B 类赔付 PF-B**：B 类（破损，发货方责任）承运商赔实付金额的 **40%**，发货仓另发 50 元优惠券；需在签收后 7 天内提交照片。\n\n**结论**：3 号仓发货，飞帆速运承运（运单 FF-5520），破损原因是漏贴易碎标（发货方责任）。快递应赔 1299 × 40% = **519.6 元**，另由发货仓发 50 元优惠券；记得在签收后 7 天内提交照片。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 1035,
+          "completion_tokens": 279,
+          "total_tokens": 1314,
+          "prompt_tokens_details": {
+           "cached_tokens": 896
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 896,
+          "prompt_cache_miss_tokens": 139
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_DXJQttNzW1YDmgtYqM2W3960",
+        "name": "list_pages",
+        "input": {},
+        "output": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付",
+        "startedAt": 430,
+        "durationMs": 1
+       },
+       {
+        "afterCall": 2,
+        "id": "call_00_gP8hpazqOZAMZvH58tXS2470",
+        "name": "read_page",
+        "input": {
+         "id": "DD-7731"
+        },
+        "output": "订单 DD-7731\n订单 DD-7731：一台便携投影仪，实付 1299 元。由 3 号仓发货，运单号在该仓的出库记录里查（页面编号 CK-3）。",
+        "startedAt": 854,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 3,
+        "id": "call_00_0fCvopoFl9TqwE8PQk9K9896",
+        "name": "read_page",
+        "input": {
+         "id": "CK-3"
+        },
+        "output": "3 号仓出库记录\n3 号仓出库记录：订单 DD-7731 交给了飞帆速运，运单 FF-5520。该仓 12 月 3 日起因系统切换，部分包裹漏贴易碎标，详情见异常通报（页面编号 TB-12）。",
+        "startedAt": 1257,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 4,
+        "id": "call_00_AtRci2tww8wB1EecH7oo8285",
+        "name": "read_page",
+        "input": {
+         "id": "TB-12"
+        },
+        "output": "异常通报 TB-12\n异常通报 TB-12：运单 FF-5520 在中转时外箱破损，原因记录为「漏贴易碎标」。按通报，此类情况走承运商的 B 类赔付，规则见页面编号 PF-B。",
+        "startedAt": 1908,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 5,
+        "id": "call_00_8T1tGW8xtU8oiwrmWON43674",
+        "name": "read_page",
+        "input": {
+         "id": "PF-B"
+        },
+        "output": "飞帆速运 B 类赔付\nB 类（破损，发货方责任）：承运商赔实付金额的 40%，发货仓另发 50 元优惠券。需在签收后 7 天内提交照片。",
+        "startedAt": 2316,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "team",
+   "case": "camps",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "编排者分工",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 1194,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是编排者，手下的子代理能读资料库。子代理看不到用户的原话，也看不到彼此，各自同时开工。把任务拆给 1 到 4 个子代理，只输出一个 JSON 字符串数组，每个元素是给一个子代理的完整任务说明。"
+          },
+          {
+           "role": "user",
+           "content": "公司要办一日团建。候选营地：松风谷、白鹭湾、青石坡、云杉岭。查清每个营地的每人价格、最多接待人数、大巴车程和雨天安排。最后每个营地单独一行，格式：营地名｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          }
+         ]
+        },
+        "response": {
+         "id": "5d8e1839-94ae-48df-8d8e-b4a91c56cf31",
+         "object": "chat.completion",
+         "created": 1798056663,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "[\"请查阅资料库中关于“松风谷”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：松风谷｜每人价格｜最多人数｜车程分钟｜雨天安排。\",\"请查阅资料库中关于“白鹭湾”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：白鹭湾｜每人价格｜最多人数｜车程分钟｜雨天安排。\",\"请查阅资料库中关于“青石坡”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：青石坡｜每人价格｜最多人数｜车程分钟｜雨天安排。\",\"请查阅资料库中关于“云杉岭”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：云杉岭｜每人价格｜最多人数｜车程分钟｜雨天安排。\"]"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 136,
+          "completion_tokens": 345,
+          "total_tokens": 481,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 136
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "子代理 2",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 416,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“白鹭湾”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：白鹭湾｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "8cd532a8-c794-481a-8da3-203b80a55407",
+         "object": "chat.completion",
+         "created": 1798056664,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_h28uaDk97rC59LyA5G9z3093",
+              "type": "function",
+              "function": {
+               "name": "list_pages",
+               "arguments": "{}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 408,
+          "completion_tokens": 22,
+          "total_tokens": 430,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 408
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 416,
+        "receivedAt": 873,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“白鹭湾”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：白鹭湾｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_h28uaDk97rC59LyA5G9z3093",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_h28uaDk97rC59LyA5G9z3093",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "92a2135e-032a-4917-b322-82c866c7f7e2",
+         "object": "chat.completion",
+         "created": 1798056664,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_BWqdZXbMGrslef59C9LQ2134",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"b1\"}"
+              }
+             },
+             {
+              "index": 1,
+              "id": "call_01_MolQDjabogrZgfGIQuws1693",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"b2\"}"
+              }
+             },
+             {
+              "index": 2,
+              "id": "call_02_EnmIJ65zkLu1mO1mSwDt3726",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"b3\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 658,
+          "completion_tokens": 96,
+          "total_tokens": 754,
+          "prompt_tokens_details": {
+           "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 274
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 3,
+        "sentAt": 873,
+        "receivedAt": 1368,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“白鹭湾”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：白鹭湾｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_h28uaDk97rC59LyA5G9z3093",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_h28uaDk97rC59LyA5G9z3093",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_BWqdZXbMGrslef59C9LQ2134",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"b1\"}"
+             }
+            },
+            {
+             "index": 1,
+             "id": "call_01_MolQDjabogrZgfGIQuws1693",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"b2\"}"
+             }
+            },
+            {
+             "index": 2,
+             "id": "call_02_EnmIJ65zkLu1mO1mSwDt3726",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"b3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_BWqdZXbMGrslef59C9LQ2134",
+           "content": "白鹭湾营地 · 价目\n白鹭湾营地秋季团建价目（2026 年版）。一日营：每人 315 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_01_MolQDjabogrZgfGIQuws1693",
+           "content": "白鹭湾营地 · 场地与交通\n场地说明：主营区同一时段最多接待 60 人，超过需拆成两批。特色是湖边栈道。从贵公司所在园区出发，大巴车程约 50 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_02_EnmIJ65zkLu1mO1mSwDt3726",
+           "content": "白鹭湾营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，提前一天通知可改期一次。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "fef22aa0-e3e9-45d3-9b52-eb332ac725d3",
+         "object": "chat.completion",
+         "created": 1798056665,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "白鹭湾｜315元/人｜60人｜50分钟｜当天降雨时，提前一天通知可改期一次"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 1083,
+          "completion_tokens": 26,
+          "total_tokens": 1109,
+          "prompt_tokens_details": {
+           "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 443
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_h28uaDk97rC59LyA5G9z3093",
+        "name": "list_pages",
+        "input": {},
+        "output": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付",
+        "startedAt": 416,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_00_BWqdZXbMGrslef59C9LQ2134",
+        "name": "read_page",
+        "input": {
+         "id": "b1"
+        },
+        "output": "白鹭湾营地 · 价目\n白鹭湾营地秋季团建价目（2026 年版）。一日营：每人 315 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。",
+        "startedAt": 873,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_01_MolQDjabogrZgfGIQuws1693",
+        "name": "read_page",
+        "input": {
+         "id": "b2"
+        },
+        "output": "白鹭湾营地 · 场地与交通\n场地说明：主营区同一时段最多接待 60 人，超过需拆成两批。特色是湖边栈道。从贵公司所在园区出发，大巴车程约 50 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。",
+        "startedAt": 873,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_02_EnmIJ65zkLu1mO1mSwDt3726",
+        "name": "read_page",
+        "input": {
+         "id": "b3"
+        },
+        "output": "白鹭湾营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，提前一天通知可改期一次。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。",
+        "startedAt": 873,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "子代理 3",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 390,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“青石坡”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：青石坡｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "e62251b2-df74-4883-beb8-e577231eed23",
+         "object": "chat.completion",
+         "created": 1798056664,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_ya7vsVpyfkhxPQaw0pCd6374",
+              "type": "function",
+              "function": {
+               "name": "list_pages",
+               "arguments": "{}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 408,
+          "completion_tokens": 22,
+          "total_tokens": 430,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 408
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 391,
+        "receivedAt": 1105,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“青石坡”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：青石坡｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_ya7vsVpyfkhxPQaw0pCd6374",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_ya7vsVpyfkhxPQaw0pCd6374",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "3857af5d-5f06-4704-8b50-763592be5239",
+         "object": "chat.completion",
+         "created": 1798056664,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_1PQcvC6gI78CmUkEC7ky5581",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"c1\"}"
+              }
+             },
+             {
+              "index": 1,
+              "id": "call_01_Mt3z15dzMPXKwti7gqbV5688",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"c2\"}"
+              }
+             },
+             {
+              "index": 2,
+              "id": "call_02_yVqJOrL2dA21NIiqVEDN2568",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"c3\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 658,
+          "completion_tokens": 96,
+          "total_tokens": 754,
+          "prompt_tokens_details": {
+           "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 274
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 3,
+        "sentAt": 1105,
+        "receivedAt": 1585,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“青石坡”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：青石坡｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_ya7vsVpyfkhxPQaw0pCd6374",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_ya7vsVpyfkhxPQaw0pCd6374",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_1PQcvC6gI78CmUkEC7ky5581",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"c1\"}"
+             }
+            },
+            {
+             "index": 1,
+             "id": "call_01_Mt3z15dzMPXKwti7gqbV5688",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"c2\"}"
+             }
+            },
+            {
+             "index": 2,
+             "id": "call_02_yVqJOrL2dA21NIiqVEDN2568",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"c3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_1PQcvC6gI78CmUkEC7ky5581",
+           "content": "青石坡营地 · 价目\n青石坡营地秋季团建价目（2026 年版）。一日营：每人 198 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_01_Mt3z15dzMPXKwti7gqbV5688",
+           "content": "青石坡营地 · 场地与交通\n场地说明：主营区同一时段最多接待 120 人，超过需拆成两批。特色是石滩溪流。从贵公司所在园区出发，大巴车程约 130 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_02_yVqJOrL2dA21NIiqVEDN2568",
+           "content": "青石坡营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，照常进行，营地发雨衣。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "7b4e07aa-b60b-4a1d-8c04-5ed051790d29",
+         "object": "chat.completion",
+         "created": 1798056665,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "青石坡｜198元/人｜120人｜130分钟｜照常进行，营地发雨衣"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 1085,
+          "completion_tokens": 23,
+          "total_tokens": 1108,
+          "prompt_tokens_details": {
+           "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 445
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_ya7vsVpyfkhxPQaw0pCd6374",
+        "name": "list_pages",
+        "input": {},
+        "output": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付",
+        "startedAt": 390,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_00_1PQcvC6gI78CmUkEC7ky5581",
+        "name": "read_page",
+        "input": {
+         "id": "c1"
+        },
+        "output": "青石坡营地 · 价目\n青石坡营地秋季团建价目（2026 年版）。一日营：每人 198 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。",
+        "startedAt": 1105,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_01_Mt3z15dzMPXKwti7gqbV5688",
+        "name": "read_page",
+        "input": {
+         "id": "c2"
+        },
+        "output": "青石坡营地 · 场地与交通\n场地说明：主营区同一时段最多接待 120 人，超过需拆成两批。特色是石滩溪流。从贵公司所在园区出发，大巴车程约 130 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。",
+        "startedAt": 1105,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_02_yVqJOrL2dA21NIiqVEDN2568",
+        "name": "read_page",
+        "input": {
+         "id": "c3"
+        },
+        "output": "青石坡营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，照常进行，营地发雨衣。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。",
+        "startedAt": 1105,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "子代理 1",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 543,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“松风谷”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：松风谷｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "397125d2-31b4-486c-aaf6-497d273a9ffa",
+         "object": "chat.completion",
+         "created": 1798056664,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_mwC03AayOTNm1xdNSj0e9721",
+              "type": "function",
+              "function": {
+               "name": "list_pages",
+               "arguments": "{}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 408,
+          "completion_tokens": 22,
+          "total_tokens": 430,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 408
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 543,
+        "receivedAt": 1061,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“松风谷”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：松风谷｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_mwC03AayOTNm1xdNSj0e9721",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_mwC03AayOTNm1xdNSj0e9721",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "f29674e6-6055-490f-999e-daf936f9db89",
+         "object": "chat.completion",
+         "created": 1798056664,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_fMhhwFyIYa9xeLrtKuQA2744",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"a1\"}"
+              }
+             },
+             {
+              "index": 1,
+              "id": "call_01_QninErmagI08D2bC7tJr1025",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"a2\"}"
+              }
+             },
+             {
+              "index": 2,
+              "id": "call_02_TMBTQQAAx7wUBWyf3jXJ1855",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"a3\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 658,
+          "completion_tokens": 96,
+          "total_tokens": 754,
+          "prompt_tokens_details": {
+           "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 274
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 3,
+        "sentAt": 1061,
+        "receivedAt": 1667,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“松风谷”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：松风谷｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_mwC03AayOTNm1xdNSj0e9721",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_mwC03AayOTNm1xdNSj0e9721",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_fMhhwFyIYa9xeLrtKuQA2744",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"a1\"}"
+             }
+            },
+            {
+             "index": 1,
+             "id": "call_01_QninErmagI08D2bC7tJr1025",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"a2\"}"
+             }
+            },
+            {
+             "index": 2,
+             "id": "call_02_TMBTQQAAx7wUBWyf3jXJ1855",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"a3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_fMhhwFyIYa9xeLrtKuQA2744",
+           "content": "松风谷营地 · 价目\n松风谷营地秋季团建价目（2026 年版）。一日营：每人 268 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_01_QninErmagI08D2bC7tJr1025",
+           "content": "松风谷营地 · 场地与交通\n场地说明：主营区同一时段最多接待 90 人，超过需拆成两批。特色是松林步道。从贵公司所在园区出发，大巴车程约 75 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_02_TMBTQQAAx7wUBWyf3jXJ1855",
+           "content": "松风谷营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，改到室内礼堂。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "ad64b6c0-43bc-466e-8d5b-35fa9682cda2",
+         "object": "chat.completion",
+         "created": 1798056665,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "松风谷｜268 元/人｜90 人｜75 分钟｜当天降雨时改到室内礼堂"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 1081,
+          "completion_tokens": 25,
+          "total_tokens": 1106,
+          "prompt_tokens_details": {
+           "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 441
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_mwC03AayOTNm1xdNSj0e9721",
+        "name": "list_pages",
+        "input": {},
+        "output": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付",
+        "startedAt": 543,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_00_fMhhwFyIYa9xeLrtKuQA2744",
+        "name": "read_page",
+        "input": {
+         "id": "a1"
+        },
+        "output": "松风谷营地 · 价目\n松风谷营地秋季团建价目（2026 年版）。一日营：每人 268 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。",
+        "startedAt": 1061,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_01_QninErmagI08D2bC7tJr1025",
+        "name": "read_page",
+        "input": {
+         "id": "a2"
+        },
+        "output": "松风谷营地 · 场地与交通\n场地说明：主营区同一时段最多接待 90 人，超过需拆成两批。特色是松林步道。从贵公司所在园区出发，大巴车程约 75 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。",
+        "startedAt": 1061,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_02_TMBTQQAAx7wUBWyf3jXJ1855",
+        "name": "read_page",
+        "input": {
+         "id": "a3"
+        },
+        "output": "松风谷营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，改到室内礼堂。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。",
+        "startedAt": 1061,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "子代理 4",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 344,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“云杉岭”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：云杉岭｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "c215242a-7dcb-4572-b607-5bf02063eec4",
+         "object": "chat.completion",
+         "created": 1798056664,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_vqNlq04m5YqOndo3IcY85064",
+              "type": "function",
+              "function": {
+               "name": "list_pages",
+               "arguments": "{}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 408,
+          "completion_tokens": 22,
+          "total_tokens": 430,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 408
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 344,
+        "receivedAt": 905,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“云杉岭”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：云杉岭｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_vqNlq04m5YqOndo3IcY85064",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_vqNlq04m5YqOndo3IcY85064",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "404bb096-74fb-42aa-8177-40403b2c5af4",
+         "object": "chat.completion",
+         "created": 1798056664,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_0yps5EfOYdYuQl2Jmnyd9359",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"d1\"}"
+              }
+             },
+             {
+              "index": 1,
+              "id": "call_01_QFWF0rRBNmJVAdXVZrYW7528",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"d2\"}"
+              }
+             },
+             {
+              "index": 2,
+              "id": "call_02_4YstWXNrThYMYD7kjw1K2335",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"d3\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 658,
+          "completion_tokens": 96,
+          "total_tokens": 754,
+          "prompt_tokens_details": {
+           "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 274
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 3,
+        "sentAt": 905,
+        "receivedAt": 1548,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“云杉岭”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：云杉岭｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_vqNlq04m5YqOndo3IcY85064",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_vqNlq04m5YqOndo3IcY85064",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_0yps5EfOYdYuQl2Jmnyd9359",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"d1\"}"
+             }
+            },
+            {
+             "index": 1,
+             "id": "call_01_QFWF0rRBNmJVAdXVZrYW7528",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"d2\"}"
+             }
+            },
+            {
+             "index": 2,
+             "id": "call_02_4YstWXNrThYMYD7kjw1K2335",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"d3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_0yps5EfOYdYuQl2Jmnyd9359",
+           "content": "云杉岭营地 · 价目\n云杉岭营地秋季团建价目（2026 年版）。一日营：每人 356 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_01_QFWF0rRBNmJVAdXVZrYW7528",
+           "content": "云杉岭营地 · 场地与交通\n场地说明：主营区同一时段最多接待 45 人，超过需拆成两批。特色是观星平台。从贵公司所在园区出发，大巴车程约 95 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_02_4YstWXNrThYMYD7kjw1K2335",
+           "content": "云杉岭营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，全额退款。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "a73f81e4-0295-44ac-8d50-51cd524ea424",
+         "object": "chat.completion",
+         "created": 1798056665,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_SKxsjEAfL5mrTmY8PHNT3691",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"DD-7731\"}"
+              }
+             },
+             {
+              "index": 1,
+              "id": "call_01_3AEedpgiaaFLWzknLyCS4023",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"TB-12\"}"
+              }
+             },
+             {
+              "index": 2,
+              "id": "call_02_KPYxNhbkg2UQpLSEidy08842",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"CK-3\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 1078,
+          "completion_tokens": 100,
+          "total_tokens": 1178,
+          "prompt_tokens_details": {
+           "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 438
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 4,
+        "sentAt": 1548,
+        "receivedAt": 2069,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "请查阅资料库中关于“云杉岭”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：云杉岭｜每人价格｜最多人数｜车程分钟｜雨天安排。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_vqNlq04m5YqOndo3IcY85064",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_vqNlq04m5YqOndo3IcY85064",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_0yps5EfOYdYuQl2Jmnyd9359",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"d1\"}"
+             }
+            },
+            {
+             "index": 1,
+             "id": "call_01_QFWF0rRBNmJVAdXVZrYW7528",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"d2\"}"
+             }
+            },
+            {
+             "index": 2,
+             "id": "call_02_4YstWXNrThYMYD7kjw1K2335",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"d3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_0yps5EfOYdYuQl2Jmnyd9359",
+           "content": "云杉岭营地 · 价目\n云杉岭营地秋季团建价目（2026 年版）。一日营：每人 356 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_01_QFWF0rRBNmJVAdXVZrYW7528",
+           "content": "云杉岭营地 · 场地与交通\n场地说明：主营区同一时段最多接待 45 人，超过需拆成两批。特色是观星平台。从贵公司所在园区出发，大巴车程约 95 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_02_4YstWXNrThYMYD7kjw1K2335",
+           "content": "云杉岭营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，全额退款。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。"
+          },
+          {
+           "role": "assistant",
+           "content": "",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_SKxsjEAfL5mrTmY8PHNT3691",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"DD-7731\"}"
+             }
+            },
+            {
+             "index": 1,
+             "id": "call_01_3AEedpgiaaFLWzknLyCS4023",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"TB-12\"}"
+             }
+            },
+            {
+             "index": 2,
+             "id": "call_02_KPYxNhbkg2UQpLSEidy08842",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"CK-3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_SKxsjEAfL5mrTmY8PHNT3691",
+           "content": "订单 DD-7731\n订单 DD-7731：一台便携投影仪，实付 1299 元。由 3 号仓发货，运单号在该仓的出库记录里查（页面编号 CK-3）。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_01_3AEedpgiaaFLWzknLyCS4023",
+           "content": "异常通报 TB-12\n异常通报 TB-12：运单 FF-5520 在中转时外箱破损，原因记录为「漏贴易碎标」。按通报，此类情况走承运商的 B 类赔付，规则见页面编号 PF-B。"
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_02_KPYxNhbkg2UQpLSEidy08842",
+           "content": "3 号仓出库记录\n3 号仓出库记录：订单 DD-7731 交给了飞帆速运，运单 FF-5520。该仓 12 月 3 日起因系统切换，部分包裹漏贴易碎标，详情见异常通报（页面编号 TB-12）。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "8c97042f-fae5-4fb8-ba56-3526c9c6d704",
+         "object": "chat.completion",
+         "created": 1798056665,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "云杉岭｜356 元/人｜45 人｜95 分钟｜当天降雨时全额退款"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 1379,
+          "completion_tokens": 23,
+          "total_tokens": 1402,
+          "prompt_tokens_details": {
+           "cached_tokens": 1152
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 1152,
+          "prompt_cache_miss_tokens": 227
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_vqNlq04m5YqOndo3IcY85064",
+        "name": "list_pages",
+        "input": {},
+        "output": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付",
+        "startedAt": 344,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_00_0yps5EfOYdYuQl2Jmnyd9359",
+        "name": "read_page",
+        "input": {
+         "id": "d1"
+        },
+        "output": "云杉岭营地 · 价目\n云杉岭营地秋季团建价目（2026 年版）。一日营：每人 356 元，含场地、午餐和基础器材，10 人起订。单独加订晚餐每人另付 68 元，篝火柴火每堆 120 元。帐篷过夜套餐另有价目，本页不含。开票抬头请在预订时提供，款项需在活动前七天付清。老客户推荐新团队可获赠饮品一箱。节假日不打折。",
+        "startedAt": 905,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_01_QFWF0rRBNmJVAdXVZrYW7528",
+        "name": "read_page",
+        "input": {
+         "id": "d2"
+        },
+        "output": "云杉岭营地 · 场地与交通\n场地说明：主营区同一时段最多接待 45 人，超过需拆成两批。特色是观星平台。从贵公司所在园区出发，大巴车程约 95 分钟；营地门口可停两辆大巴和十辆小车。最后两公里是村道，路窄，请司机减速。园区内禁止燃放烟花，吸烟请到指定区域。移动信号在营区北侧偏弱。",
+        "startedAt": 905,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_02_4YstWXNrThYMYD7kjw1K2335",
+        "name": "read_page",
+        "input": {
+         "id": "d3"
+        },
+        "output": "云杉岭营地 · 预订须知\n预订须知：定金为总价的三成。雨天安排：当天降雨时，全额退款。参加者需自备防滑鞋，营地不提供换洗衣物。宠物需事先报备。食物过敏请提前三天告知厨房。活动保险由组织方自行购买，营地可代办，费用另计。损坏器材按进价赔偿。",
+        "startedAt": 905,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 3,
+        "id": "call_00_SKxsjEAfL5mrTmY8PHNT3691",
+        "name": "read_page",
+        "input": {
+         "id": "DD-7731"
+        },
+        "output": "订单 DD-7731\n订单 DD-7731：一台便携投影仪，实付 1299 元。由 3 号仓发货，运单号在该仓的出库记录里查（页面编号 CK-3）。",
+        "startedAt": 1548,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 3,
+        "id": "call_01_3AEedpgiaaFLWzknLyCS4023",
+        "name": "read_page",
+        "input": {
+         "id": "TB-12"
+        },
+        "output": "异常通报 TB-12\n异常通报 TB-12：运单 FF-5520 在中转时外箱破损，原因记录为「漏贴易碎标」。按通报，此类情况走承运商的 B 类赔付，规则见页面编号 PF-B。",
+        "startedAt": 1548,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 3,
+        "id": "call_02_KPYxNhbkg2UQpLSEidy08842",
+        "name": "read_page",
+        "input": {
+         "id": "CK-3"
+        },
+        "output": "3 号仓出库记录\n3 号仓出库记录：订单 DD-7731 交给了飞帆速运，运单 FF-5520。该仓 12 月 3 日起因系统切换，部分包裹漏贴易碎标，详情见异常通报（页面编号 TB-12）。",
+        "startedAt": 1548,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "编排者汇总",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 563,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是编排者。根据子代理交回的结论回答用户，没查到的直说。"
+          },
+          {
+           "role": "user",
+           "content": "用户的任务：公司要办一日团建。候选营地：松风谷、白鹭湾、青石坡、云杉岭。查清每个营地的每人价格、最多接待人数、大巴车程和雨天安排。最后每个营地单独一行，格式：营地名｜每人价格｜最多人数｜车程分钟｜雨天安排。\n\n子代理 1 的任务：请查阅资料库中关于“松风谷”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：松风谷｜每人价格｜最多人数｜车程分钟｜雨天安排。\n交回：松风谷｜268 元/人｜90 人｜75 分钟｜当天降雨时改到室内礼堂\n\n子代理 2 的任务：请查阅资料库中关于“白鹭湾”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：白鹭湾｜每人价格｜最多人数｜车程分钟｜雨天安排。\n交回：白鹭湾｜315元/人｜60人｜50分钟｜当天降雨时，提前一天通知可改期一次\n\n子代理 3 的任务：请查阅资料库中关于“青石坡”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：青石坡｜每人价格｜最多人数｜车程分钟｜雨天安排。\n交回：青石坡｜198元/人｜120人｜130分钟｜照常进行，营地发雨衣\n\n子代理 4 的任务：请查阅资料库中关于“云杉岭”营地的全部信息，提取并核对以下四项：每人价格（元/人）、最多接待人数、大巴车程（分钟）、雨天安排。若资料中有多个来源或存在冲突，请注明并给出你判断的最终值。最后只输出一行，格式：云杉岭｜每人价格｜最多人数｜车程分钟｜雨天安排。\n交回：云杉岭｜356 元/人｜45 人｜95 分钟｜当天降雨时全额退款"
+          }
+         ]
+        },
+        "response": {
+         "id": "b11a83fb-14f5-4c4e-be3f-6cdd32849514",
+         "object": "chat.completion",
+         "created": 1798056666,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "松风谷｜268 元/人｜90 人｜75 分钟｜当天降雨时改到室内礼堂\n白鹭湾｜315 元/人｜60 人｜50 分钟｜当天降雨时，提前一天通知可改期一次\n青石坡｜198 元/人｜120 人｜130 分钟｜照常进行，营地发雨衣\n云杉岭｜356 元/人｜45 人｜95 分钟｜当天降雨时全额退款"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 576,
+          "completion_tokens": 106,
+          "total_tokens": 682,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 576
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  },
+  {
+   "variant": "team",
+   "case": "parcel",
+   "trial": 0,
+   "stages": [
+    {
+     "name": "编排者分工",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 1397,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是编排者，手下的子代理能读资料库。子代理看不到用户的原话，也看不到彼此，各自同时开工。把任务拆给 1 到 4 个子代理，只输出一个 JSON 字符串数组，每个元素是给一个子代理的完整任务说明。"
+          },
+          {
+           "role": "user",
+           "content": "订单 DD-7731 的包裹到手时外箱破了。查清：哪个仓发的、哪家快递、破损原因，以及快递应赔多少钱。先查订单页。"
+          }
+         ]
+        },
+        "response": {
+         "id": "f443b011-afd3-47b5-aa3d-53f0438d6c62",
+         "object": "chat.completion",
+         "created": 1798056666,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "[\"先查订单页：在资料库中检索订单 DD-7731 的订单详情页，提取并记录以下字段——发货仓（仓库名称/编号）、承运快递公司、运单号、包裹重量与尺寸、商品清单及单价、订单金额、下单与发货时间、以及订单页上任何关于包装、备注、异常或理赔的说明。同时记录你检索到的资料路径/文件名，便于后续核对。只做订单页的查询与摘录，不要推测破损原因或赔偿金额。最后用结构化列表输出结果，并明确标注哪些字段在订单页中缺失。\"]"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 106,
+          "completion_tokens": 129,
+          "total_tokens": 235,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 106
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    },
+    {
+     "name": "子代理 1",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 330,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "先查订单页：在资料库中检索订单 DD-7731 的订单详情页，提取并记录以下字段——发货仓（仓库名称/编号）、承运快递公司、运单号、包裹重量与尺寸、商品清单及单价、订单金额、下单与发货时间、以及订单页上任何关于包装、备注、异常或理赔的说明。同时记录你检索到的资料路径/文件名，便于后续核对。只做订单页的查询与摘录，不要推测破损原因或赔偿金额。最后用结构化列表输出结果，并明确标注哪些字段在订单页中缺失。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "f64016f2-8a63-4f2f-97c9-d9d7bc661831",
+         "object": "chat.completion",
+         "created": 1798056668,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "我先列出资料库中的所有页面，以便找到订单 DD-7731 的详情页。",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_iMifNRiS4iC8HSRbfkiJ6491",
+              "type": "function",
+              "function": {
+               "name": "list_pages",
+               "arguments": "{}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 450,
+          "completion_tokens": 40,
+          "total_tokens": 490,
+          "prompt_tokens_details": {
+           "cached_tokens": 128
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 128,
+          "prompt_cache_miss_tokens": 322
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 2,
+        "sentAt": 330,
+        "receivedAt": 765,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "先查订单页：在资料库中检索订单 DD-7731 的订单详情页，提取并记录以下字段——发货仓（仓库名称/编号）、承运快递公司、运单号、包裹重量与尺寸、商品清单及单价、订单金额、下单与发货时间、以及订单页上任何关于包装、备注、异常或理赔的说明。同时记录你检索到的资料路径/文件名，便于后续核对。只做订单页的查询与摘录，不要推测破损原因或赔偿金额。最后用结构化列表输出结果，并明确标注哪些字段在订单页中缺失。"
+          },
+          {
+           "role": "assistant",
+           "content": "我先列出资料库中的所有页面，以便找到订单 DD-7731 的详情页。",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_iMifNRiS4iC8HSRbfkiJ6491",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_iMifNRiS4iC8HSRbfkiJ6491",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "8d9ab326-bde0-4f8c-9609-4c37b8b23856",
+         "object": "chat.completion",
+         "created": 1798056668,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "已找到订单页，现在读取该页面。",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_vY2HF5ghrOX0llePpcR42000",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"DD-7731\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 718,
+          "completion_tokens": 49,
+          "total_tokens": 767,
+          "prompt_tokens_details": {
+           "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 334
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 3,
+        "sentAt": 765,
+        "receivedAt": 1215,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "先查订单页：在资料库中检索订单 DD-7731 的订单详情页，提取并记录以下字段——发货仓（仓库名称/编号）、承运快递公司、运单号、包裹重量与尺寸、商品清单及单价、订单金额、下单与发货时间、以及订单页上任何关于包装、备注、异常或理赔的说明。同时记录你检索到的资料路径/文件名，便于后续核对。只做订单页的查询与摘录，不要推测破损原因或赔偿金额。最后用结构化列表输出结果，并明确标注哪些字段在订单页中缺失。"
+          },
+          {
+           "role": "assistant",
+           "content": "我先列出资料库中的所有页面，以便找到订单 DD-7731 的详情页。",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_iMifNRiS4iC8HSRbfkiJ6491",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_iMifNRiS4iC8HSRbfkiJ6491",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "已找到订单页，现在读取该页面。",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_vY2HF5ghrOX0llePpcR42000",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"DD-7731\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_vY2HF5ghrOX0llePpcR42000",
+           "content": "订单 DD-7731\n订单 DD-7731：一台便携投影仪，实付 1299 元。由 3 号仓发货，运单号在该仓的出库记录里查（页面编号 CK-3）。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "030f2b5c-ef8f-4f1a-b70b-33b743b2e9eb",
+         "object": "chat.completion",
+         "created": 1798056669,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "订单页内容很简短，并指向出库记录 CK-3。我读取该页以获取运单号等信息。",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_Y7fIBL5onhxQRrTkAC544514",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"CK-3\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 829,
+          "completion_tokens": 64,
+          "total_tokens": 893,
+          "prompt_tokens_details": {
+           "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 189
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       },
+       {
+        "call": 4,
+        "sentAt": 1215,
+        "receivedAt": 1611,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你负责查资料。只用工具返回的内容回答，不猜。最后只交结论。"
+          },
+          {
+           "role": "user",
+           "content": "先查订单页：在资料库中检索订单 DD-7731 的订单详情页，提取并记录以下字段——发货仓（仓库名称/编号）、承运快递公司、运单号、包裹重量与尺寸、商品清单及单价、订单金额、下单与发货时间、以及订单页上任何关于包装、备注、异常或理赔的说明。同时记录你检索到的资料路径/文件名，便于后续核对。只做订单页的查询与摘录，不要推测破损原因或赔偿金额。最后用结构化列表输出结果，并明确标注哪些字段在订单页中缺失。"
+          },
+          {
+           "role": "assistant",
+           "content": "我先列出资料库中的所有页面，以便找到订单 DD-7731 的详情页。",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_iMifNRiS4iC8HSRbfkiJ6491",
+             "type": "function",
+             "function": {
+              "name": "list_pages",
+              "arguments": "{}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_iMifNRiS4iC8HSRbfkiJ6491",
+           "content": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付"
+          },
+          {
+           "role": "assistant",
+           "content": "已找到订单页，现在读取该页面。",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_vY2HF5ghrOX0llePpcR42000",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"DD-7731\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_vY2HF5ghrOX0llePpcR42000",
+           "content": "订单 DD-7731\n订单 DD-7731：一台便携投影仪，实付 1299 元。由 3 号仓发货，运单号在该仓的出库记录里查（页面编号 CK-3）。"
+          },
+          {
+           "role": "assistant",
+           "content": "订单页内容很简短，并指向出库记录 CK-3。我读取该页以获取运单号等信息。",
+           "tool_calls": [
+            {
+             "index": 0,
+             "id": "call_00_Y7fIBL5onhxQRrTkAC544514",
+             "type": "function",
+             "function": {
+              "name": "read_page",
+              "arguments": "{\"id\": \"CK-3\"}"
+             }
+            }
+           ]
+          },
+          {
+           "role": "tool",
+           "tool_call_id": "call_00_Y7fIBL5onhxQRrTkAC544514",
+           "content": "3 号仓出库记录\n3 号仓出库记录：订单 DD-7731 交给了飞帆速运，运单 FF-5520。该仓 12 月 3 日起因系统切换，部分包裹漏贴易碎标，详情见异常通报（页面编号 TB-12）。"
+          }
+         ],
+         "tools": [
+          {
+           "type": "function",
+           "function": {
+            "name": "list_pages",
+            "description": "列出资料库里所有页面的编号和标题。",
+            "parameters": {
+             "type": "object",
+             "properties": {}
+            }
+           }
+          },
+          {
+           "type": "function",
+           "function": {
+            "name": "read_page",
+            "description": "按页面编号读一页的全文。",
+            "parameters": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id"
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "response": {
+         "id": "2e95e937-c5ab-45e3-852a-4d0270cccc75",
+         "object": "chat.completion",
+         "created": 1798056669,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "出库记录指向异常通报 TB-12，我读取该页以确认订单页相关的异常说明。",
+            "tool_calls": [
+             {
+              "index": 0,
+              "id": "call_00_y7QlXy2MtSQIWbPAFmJG5832",
+              "type": "function",
+              "function": {
+               "name": "read_page",
+               "arguments": "{\"id\": \"TB-12\"}"
+              }
+             }
+            ]
+           },
+           "logprobs": null,
+           "finish_reason": "tool_calls"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 973,
+          "completion_tokens": 60,
+          "total_tokens": 1033,
+          "prompt_tokens_details": {
+           "cached_tokens": 768
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 768,
+          "prompt_cache_miss_tokens": 205
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [
+       {
+        "afterCall": 1,
+        "id": "call_00_iMifNRiS4iC8HSRbfkiJ6491",
+        "name": "list_pages",
+        "input": {},
+        "output": "a1 松风谷营地 · 价目\na2 松风谷营地 · 场地与交通\na3 松风谷营地 · 预订须知\nb1 白鹭湾营地 · 价目\nb2 白鹭湾营地 · 场地与交通\nb3 白鹭湾营地 · 预订须知\nc1 青石坡营地 · 价目\nc2 青石坡营地 · 场地与交通\nc3 青石坡营地 · 预订须知\nd1 云杉岭营地 · 价目\nd2 云杉岭营地 · 场地与交通\nd3 云杉岭营地 · 预订须知\nDD-7731 订单 DD-7731\nCK-3 3 号仓出库记录\nTB-12 异常通报 TB-12\nPF-A 飞帆速运 A 类赔付\nPF-B 飞帆速运 B 类赔付\nPF-C 飞帆速运 C 类赔付",
+        "startedAt": 330,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 2,
+        "id": "call_00_vY2HF5ghrOX0llePpcR42000",
+        "name": "read_page",
+        "input": {
+         "id": "DD-7731"
+        },
+        "output": "订单 DD-7731\n订单 DD-7731：一台便携投影仪，实付 1299 元。由 3 号仓发货，运单号在该仓的出库记录里查（页面编号 CK-3）。",
+        "startedAt": 765,
+        "durationMs": 0
+       },
+       {
+        "afterCall": 3,
+        "id": "call_00_Y7fIBL5onhxQRrTkAC544514",
+        "name": "read_page",
+        "input": {
+         "id": "CK-3"
+        },
+        "output": "3 号仓出库记录\n3 号仓出库记录：订单 DD-7731 交给了飞帆速运，运单 FF-5520。该仓 12 月 3 日起因系统切换，部分包裹漏贴易碎标，详情见异常通报（页面编号 TB-12）。",
+        "startedAt": 1215,
+        "durationMs": 0
+       }
+      ],
+      "stoppedBy": "limit"
+     }
+    },
+    {
+     "name": "编排者汇总",
+     "run": {
+      "calls": [
+       {
+        "call": 1,
+        "sentAt": 0,
+        "receivedAt": 1674,
+        "request": {
+         "model": "deepseek-flash",
+         "max_tokens": 4096,
+         "temperature": 0,
+         "thinking": {
+          "type": "disabled"
+         },
+         "messages": [
+          {
+           "role": "system",
+           "content": "你是编排者。根据子代理交回的结论回答用户，没查到的直说。"
+          },
+          {
+           "role": "user",
+           "content": "用户的任务：订单 DD-7731 的包裹到手时外箱破了。查清：哪个仓发的、哪家快递、破损原因，以及快递应赔多少钱。先查订单页。\n\n子代理 1 的任务：先查订单页：在资料库中检索订单 DD-7731 的订单详情页，提取并记录以下字段——发货仓（仓库名称/编号）、承运快递公司、运单号、包裹重量与尺寸、商品清单及单价、订单金额、下单与发货时间、以及订单页上任何关于包装、备注、异常或理赔的说明。同时记录你检索到的资料路径/文件名，便于后续核对。只做订单页的查询与摘录，不要推测破损原因或赔偿金额。最后用结构化列表输出结果，并明确标注哪些字段在订单页中缺失。\n交回：出库记录指向异常通报 TB-12，我读取该页以确认订单页相关的异常说明。"
+          }
+         ]
+        },
+        "response": {
+         "id": "e5cb3be0-299d-4a9c-a7bf-dafd4f1dc209",
+         "object": "chat.completion",
+         "created": 1798056669,
+         "model": "deepseek-flash",
+         "choices": [
+          {
+           "index": 0,
+           "message": {
+            "role": "assistant",
+            "content": "**订单 DD-7731 查询进展：订单页尚未查完，目前无法给出结论。**\n\n子代理 1 交回的内容只有一句：“出库记录指向异常通报 TB-12，我读取该页以确认订单页相关的异常说明。”这句话本身有问题：它没有交回订单页的任何字段，反而跳到了异常通报页，而异常通报页不在它的任务范围内。因此，以下信息目前**均未查到**：\n\n- 发货仓（名称/编号）：未查到\n- 承运快递公司、运单号：未查到\n- 包裹重量与尺寸：未查到\n- 商品清单、单价、订单金额：未查到\n- 下单与发货时间：未查到\n- 订单页上的包装、备注、异常或理赔说明：未查到\n- 资料路径/文件名：未提供\n\n**破损原因**和**快递应赔金额**都依赖订单页和后续的异常通报、理赔规则，现在没有依据，不能推测。\n\n**下一步建议：**\n1. 让子代理 1 重新只做订单页摘录，按字段逐项输出，缺失项明确标注“订单页无此字段”，并附上文件名/路径。\n2. 订单页查完后，再单独安排读取异常通报 TB-12，核对它是否与 DD-7731 对应，以及其中是否记载破损原因。\n3. 赔偿金额需在拿到快递公司、保价/声明价值、破损定责结论后再按理赔规则核算。\n\n如果你希望我现在直接去资料库补查订单页，也可以告诉我。"
+           },
+           "logprobs": null,
+           "finish_reason": "stop"
+          }
+         ],
+         "usage": {
+          "prompt_tokens": 225,
+          "completion_tokens": 334,
+          "total_tokens": 559,
+          "prompt_tokens_details": {
+           "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+           "reasoning_tokens": 0,
+           "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 225
+         },
+         "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+        }
+       }
+      ],
+      "toolRuns": [],
+      "stoppedBy": "model"
+     }
+    }
+   ]
+  }
+ ]
+}

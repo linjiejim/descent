@@ -1,0 +1,259 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.5,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "one",
+   "title": "一段对话装所有事",
+   "why": "读过的东西一直占着输入"
+  },
+  {
+   "at": "lead",
+   "title": "编排者和子代理",
+   "why": "拆开、派活、汇总"
+  },
+  {
+   "at": "gain",
+   "title": "换来了什么",
+   "why": "并行和干净的上下文"
+  },
+  {
+   "at": "price",
+   "title": "代价和不适合",
+   "why": "多花 token，交接会丢东西"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "先押三样，再开记录"
+  }
+ ],
+ "lines": [
+  {
+   "id": "one",
+   "text": "一个 Agent 查资料，读过的每一页，都留在同一段对话里。",
+   "beats": {
+    "agent": "Agent",
+    "pages": "每一页"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "grow",
+   "text": "之后每调用一次模型，这些内容只要还带着，就又算一遍输入。",
+   "beats": {
+    "again": "又算一遍"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "long",
+   "text": "对话越长，每一次调用要读的就越多，和手头这一步无关的旧内容也一直在。",
+   "beats": {
+    "old": "旧内容"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "ask",
+   "text": "任务大了，能不能分给几个人做？",
+   "beats": {
+    "split": "分给几个人"
+   }
+  },
+  {
+   "id": "lead",
+   "text": "常见的一种做法是：一个编排者，带几个子代理。",
+   "beats": {
+    "orch": "编排者",
+    "subs": "子代理"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "brief",
+   "text": "编排者先把任务拆开，给每个子代理写一段说明。",
+   "beats": {
+    "cut": "拆开",
+    "note": "说明"
+   },
+   "gapAfter": 0.6
+  },
+  {
+   "id": "blind",
+   "text": "在这种做法里，子代理看不到原话，只看得到这段说明。",
+   "beats": {
+    "only": "只看得到"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "back",
+   "text": "它们各自调用工具去查，最后只把结论交回来。",
+   "beats": {
+    "tool": "调用工具",
+    "concl": "结论"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "merge",
+   "text": "编排者把几份结论汇总，再回答你。",
+   "beats": {
+    "sum": "汇总"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "whole",
+   "text": "拆几份、派给谁，通常由编排者在运行时决定，事先写不死。",
+   "beats": {
+    "run": "运行时"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "gain",
+   "text": "这样能换来两样东西。",
+   "beats": {
+    "two": "两样"
+   }
+  },
+  {
+   "id": "para",
+   "text": "第一，几个子代理可以同时开工。",
+   "beats": {
+    "same": "同时开工"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "slow",
+   "text": "不过整趟要等最慢的那个做完，前后还有分工和汇总两步。",
+   "beats": {
+    "wait": "最慢"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "clean",
+   "text": "第二，查资料的长内容，留在各自的对话里。",
+   "beats": {
+    "own": "各自的对话"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "price",
+   "text": "代价是什么？通常是更多的 token。",
+   "beats": {
+    "more": "更多的"
+   }
+  },
+  {
+   "id": "fifteen",
+   "text": "Anthropic 说，在他们的数据里，多 Agent 大约用到聊天的十五倍。",
+   "caption": "Anthropic 说，在他们的数据里，多 Agent 大约用到聊天的 15 倍。",
+   "beats": {
+    "x15": "十五倍"
+   },
+   "gapAfter": 1.2
+  },
+  {
+   "id": "lost",
+   "text": "交接也会丢东西：说明写得含糊，就可能重复或漏掉。",
+   "beats": {
+    "drop": "丢东西",
+    "dup": "重复或漏掉"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "chain",
+   "text": "还有些任务一环扣一环，后一步要等前一步的结果。",
+   "beats": {
+    "link": "一环扣一环"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "nofit",
+   "text": "依赖这么多的事，目前不太适合分头做。",
+   "beats": {
+    "no": "不太适合"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "simple",
+   "text": "所以先问一句：单个 Agent 够不够？量过不够，再拆。",
+   "beats": {
+    "enough": "够不够"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "you",
+   "text": "下面有两个任务，每个都用两种做法跑过。",
+   "beats": {
+    "lab": "两个任务"
+   },
+   "gapAfter": 0.6
+  },
+  {
+   "id": "watch",
+   "text": "先押谁更费输入、谁先做完、谁答得全，再开记录。",
+   "beats": {
+    "bet1": "费输入",
+    "bet2": "先做完",
+    "bet3": "答得全"
+   },
+   "gapAfter": 1
+  }
+ ],
+ "sfx": [
+  {
+   "at": "agent",
+   "sound": "thump"
+  },
+  {
+   "at": "again",
+   "sound": "knock"
+  },
+  {
+   "at": "orch",
+   "sound": "glass"
+  },
+  {
+   "at": "cut",
+   "sound": "air"
+  },
+  {
+   "at": "concl",
+   "sound": "air"
+  },
+  {
+   "at": "two",
+   "sound": "glass"
+  },
+  {
+   "at": "x15",
+   "sound": "knock"
+  },
+  {
+   "at": "link",
+   "sound": "air"
+  },
+  {
+   "at": "no",
+   "sound": "knock"
+  },
+  {
+   "at": "lab",
+   "sound": "glass"
+  }
+ ]
+}
