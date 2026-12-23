@@ -1,0 +1,254 @@
+{
+ "voice": "Chinese (Mandarin)_Sincere_Adult",
+ "speed": 1.0,
+ "lead": 0.9,
+ "gap": 0.6,
+ "tail": 1.6,
+ "chapters": [
+  {
+   "at": "hours",
+   "title": "任务一长会怎样",
+   "why": "一段输入装不下全部经过"
+  },
+  {
+   "at": "drift",
+   "title": "跑偏是一步步来的",
+   "why": "忘了条件，或忘了进度"
+  },
+  {
+   "at": "file",
+   "title": "写到对话外面",
+   "why": "进度文件和清单"
+  },
+  {
+   "at": "point",
+   "title": "检查点和验证",
+   "why": "能退回去，也能查出来"
+  },
+  {
+   "at": "you",
+   "title": "接下来动手做什么",
+   "why": "在一份记录里找出第一个错步"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hours",
+   "text": "有些任务要做很久，几百步、几个小时。",
+   "beats": {
+    "steps": "几百步"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "full",
+   "text": "可模型每次调用，只能用上这次输入里的内容。",
+   "beats": {
+    "only": "只能用上"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "grows",
+   "text": "每做一步，对话里就多一段调用和返回。",
+   "beats": {
+    "each": "每做一步"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "cutit",
+   "text": "对话长到装不下时，程序要丢掉、或压缩一部分旧内容。",
+   "beats": {
+    "drop": "丢掉",
+    "comp": "压缩"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "drift",
+   "text": "丢掉的那部分里，可能正好有一条要紧的话。",
+   "beats": {
+    "key": "要紧的话"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "cond",
+   "text": "比如中途补充的一个条件。之后的每一步，都不再照它做。",
+   "beats": {
+    "extra": "一个条件",
+    "after": "每一步"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "prog",
+   "text": "或者丢了进度：哪些做过了，它看不出来。",
+   "beats": {
+    "lost": "丢了进度"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "claim",
+   "text": "而最后的报告，照样可能写着全部完成。",
+   "beats": {
+    "done": "全部完成"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "note",
+   "text": "这几种错有个共同点：它不会自己报警。",
+   "beats": {
+    "silent": "不会自己报警"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "file",
+   "text": "一个办法是把要紧的东西，写到对话外面的文件里。",
+   "beats": {
+    "outside": "对话外面"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "shift",
+   "text": "就像交班时写的那张单子，接手的人照着干。",
+   "beats": {
+    "handoff": "交班"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "what",
+   "text": "记下中途的新要求、做完了哪些、下一步做什么。",
+   "beats": {
+    "req": "新要求",
+    "fin": "做完了",
+    "next": "下一步"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "read",
+   "text": "每次调用时，程序把这份进度文件带上。",
+   "beats": {
+    "pfile": "进度文件"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "limit",
+   "text": "但文件要靠模型写得对。写漏了，一样会错。",
+   "beats": {
+    "miss": "写漏了"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "point",
+   "text": "第二样东西是检查点：做一段，存一份状态。",
+   "beats": {
+    "cp": "检查点",
+    "snap": "存一份"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "back",
+   "text": "发现错了，从出错之前那一份接着来。",
+   "beats": {
+    "rewind": "出错之前"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "irr",
+   "text": "不过发出去的邮件、付掉的钱，存档也收不回来。",
+   "beats": {
+    "mail": "收不回来"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "verify",
+   "text": "第三样是验证：拿结果对照要求，一项项查。",
+   "beats": {
+    "check": "验证",
+    "items": "一项项"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "tests",
+   "text": "能让程序查的，就让程序查，别只听它说做完了。",
+   "beats": {
+    "auto": "程序查"
+   },
+   "gapAfter": 1
+  },
+  {
+   "id": "you",
+   "text": "下面是一份中途跑偏的记录。",
+   "beats": {
+    "lab": "一份"
+   },
+   "gapAfter": 0.8
+  },
+  {
+   "id": "find",
+   "text": "拖时间轴，有限次地查看输入，指认第一个做错的步。",
+   "beats": {
+    "drag": "时间轴",
+    "peek": "有限次",
+    "pick": "指认"
+   },
+   "gapAfter": 1
+  }
+ ],
+ "sfx": [
+  {
+   "at": "steps",
+   "sound": "thump"
+  },
+  {
+   "at": "drop",
+   "sound": "air"
+  },
+  {
+   "at": "key",
+   "sound": "knock"
+  },
+  {
+   "at": "lost",
+   "sound": "knock"
+  },
+  {
+   "at": "done",
+   "sound": "knock"
+  },
+  {
+   "at": "outside",
+   "sound": "glass"
+  },
+  {
+   "at": "cp",
+   "sound": "glass"
+  },
+  {
+   "at": "rewind",
+   "sound": "air"
+  },
+  {
+   "at": "check",
+   "sound": "glass"
+  },
+  {
+   "at": "lab",
+   "sound": "glass"
+  }
+ ]
+}
