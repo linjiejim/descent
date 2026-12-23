@@ -1,16 +1,16 @@
 import * as React from "react"
 import { Lab, LabControls, LabReadouts, Readout, SliderField, Source } from "@/lab"
-import { DATA, kept, stepCost } from "./beyond-attention-core"
+import { DATA, MILLION, kept, stepCost } from "./beyond-attention-core"
 
 /* frontier/beyond-attention: the same two models, the text grown far past what they were trained on: bookkeeping only. */
-const LENGTHS = [64, 256, 1024, 4096, 16384, 65536, 262144, 1048576]
+const LENGTHS = [64, 256, 1024, 4096, 16384, 65536, 262144, MILLION, 1048576]
 const num = (x: number) => x.toLocaleString("zh-CN")
 
 export function BeyondAttentionCostLab() {
   const [i, setI] = React.useState(0)
   const L = LENGTHS[i]
   return (
-    <Lab title="前文变长，账怎么涨" actions={<Source kind="live" detail={`按上面小模型的尺寸算：${DATA.layers} 层、宽 ${DATA.width}。只数混合信息这一步，线性层和 MLP 不算。没有在这么长的输入上跑过模型。`} />}>
+    <Lab title="前文变长，账怎么涨" actions={<Source kind="live" detail={`按上面小模型的尺寸算：${DATA.layers} 层、宽 ${DATA.width}。只数混合信息这一步的乘加。单独加法、除法、特征变换、投影和 MLP 都不计。没有在这么长的输入上跑过模型。`} />}>
       <LabReadouts>
         <Readout label="全看：要存的数" value={num(kept("soft", L))} />
         <Readout label="线性（大状态）：要存的数" value={num(kept("linear16", L))} />

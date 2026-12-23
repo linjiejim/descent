@@ -22,8 +22,8 @@
     { "id": "who3", "text": "每一步都可能由人做，也可能交给模型或程序。", "beats": { "anyone": "每一步" }, "gapAfter": 0.9 },
     { "id": "check", "text": "这五步里，有一步很特别：判对错。", "beats": { "special": "很特别" } },
     { "id": "auto", "text": "有些答案，跑一个程序就知道行不行。", "beats": { "program": "跑一个程序", "yes": "行不行" } },
-    { "id": "lean", "text": "比如数学证明写成严格的符号，程序能逐步检查。", "beats": { "proof": "数学证明", "stepcheck": "逐步检查" } },
-    { "id": "formal", "text": "这种能让程序检查的写法，叫形式语言。", "beats": { "formalw": "形式语言" } },
+    { "id": "lean", "text": "比如用 Lean 写数学证明，配套的程序能逐步检查推理。", "beats": { "proof": "数学证明", "stepcheck": "逐步检查" } },
+    { "id": "formal", "text": "按严格规则组合符号的语言，叫形式语言。", "beats": { "formalw": "形式语言" } },
     { "id": "many", "text": "有了这样的检查，模型错了也不要紧，可以一轮一轮地试。", "beats": { "wrong": "错了", "tries": "一轮一轮" } },
     { "id": "hard", "text": "可一种材料到底做没做出来，没有这么干脆的裁判。", "beats": { "material": "材料", "nojudge": "裁判" } },
     { "id": "measure", "text": "要靠实验去测，测量本身也可能看错。", "beats": { "test": "实验去测", "miss": "看错" } },
@@ -35,7 +35,7 @@
     { "id": "use", "text": "这三件事，读别的研究结论时也用得上。", "beats": { "any": "用得上" }, "gapAfter": 0.9 },
     { "id": "do", "text": "下面有五张卡，都是发表过的成果。", "beats": { "cards": "五张卡" } },
     { "id": "choose", "text": "每一步由你来选：人，模型，还是写好的程序和机器。", "beats": { "person": "人", "model": "模型", "machine": "程序" } },
-    { "id": "watch", "text": "然后揭晓。盯住一样：哪几步每次都离不开人。", "beats": { "reveal": "揭晓", "watchw": "盯住" } }
+    { "id": "watch", "text": "然后揭晓。盯住一样：这五例里哪几步都是人做的。", "beats": { "reveal": "揭晓", "watchw": "盯住" } }
   ],
   "sfx": [
     { "at": "hook", "offset": -0.5, "kind": "thump", "send": 0.3 },

@@ -15,6 +15,7 @@ export const KINDS: { kind: Kind; name: string }[] = [
   { kind: "linear16", name: "线性注意力，大状态" },
   { kind: "linear4", name: "线性注意力，小状态" },
 ]
+export const MILLION = 1_000_000
 export const NS = DATA.ns
 export const CHANCE = 1 / DATA.values
 
@@ -38,5 +39,5 @@ export function stepCost(kind: Kind, length: number): number {
   const { layers, heads, width } = DATA
   if (kind === "soft") return layers * 2 * (length + 1) * width // score each position, then add up its value
   const r = DATA.keyDims[kind], d = width / heads
-  return layers * heads * 2 * (r * d + r) // add the new pair into the table, then read the table
+  return layers * heads * (2 * r * d + r) // update S, read S and z. Updating z uses only additions.
 }

@@ -91,7 +91,7 @@ function Judge({ t, b }: StageProps) {
       <T x={64} y={24} size={3.2} o={auto * enter(t, b.program)}>检查程序</T>
       <T x={64} y={36} size={3} color={trace.good} o={auto * enter(t, b.yes)}>行 / 不行</T>
       <T x={24} y={36} size={2.6} color={MUTED} o={auto * enter(t, b.proof)}>证明</T>
-      <Term x={50} y={45} word="形式语言" gloss="能让程序逐步检查的写法" o={auto * enter(t, b.formalw) * (1 - enter(t, b.wrong - 0.3, 0.3))} />
+      <Term x={50} y={45} word="形式语言" gloss="按严格规则组合符号的语言" o={auto * enter(t, b.formalw) * (1 - enter(t, b.wrong - 0.3, 0.3))} />
       <T x={50} y={47} size={3.4} o={auto * enter(t, b.wrong)}>错了就丢掉，一轮轮再试</T>
       <T x={28} y={25} size={3} o={hard}>材料做出来没有</T>
       <T x={28} y={36} size={2.8} color={trace.error} o={hard * enter(t, b.nojudge)}>没有干脆的裁判</T>
@@ -141,7 +141,7 @@ function Closing({ t, b }: StageProps) {
       {["人", "模型", "程序或机器"].map((s, i) => (
         <T key={s} x={[30, 50, 70][i]} y={29} size={2.8} o={enter(t, [b.person, b.model, b.machine][i])}>{s}</T>
       ))}
-      <T x={50} y={40} size={3} o={enter(t, b.watchw)}>盯住：哪几步每次都离不开人</T>
+      <T x={50} y={40} size={3} o={enter(t, b.watchw)}>盯住：这五例里哪几步都是人做的</T>
     </>
   )
 }

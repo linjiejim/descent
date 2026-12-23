@@ -1,6 +1,6 @@
 import * as React from "react"
 import { trace } from "@/lab/colors"
-import { DATA as RUNS, kept } from "@/widgets/frontier/beyond-attention-core"
+import { DATA as RUNS, MILLION, kept } from "@/widgets/frontier/beyond-attention-core"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, T, Term, chaptersOf, easeInOut, enter, lerp, type LessonFilmDef, type StageProps } from "../../kit"
 import { Box, FG, Line, MUTED, Part, SUNK, fade } from "../../transformer/chapter-parts"
@@ -13,7 +13,7 @@ const CHAPTERS = chaptersOf(script, timing)
 /*
  * 注意力之外, five chapters.
  * 1 全看的账: a row of positions, the last one reaching back to all; the cache strip under it; the count for a
- *   million positions; three other ways, open question.  → the row of positions stays: chapter 2.
+ *   million positions; two alternatives, open question.  → the row of positions stays: chapter 2.
  * 2 并进一张表: the positions drop into one table of fixed size; a query reads it.  → the table stays: chapter 3.
  * 3 状态与混合: a state passed along step by step; an input-dependent gate; layers mixed 3 to 1.
  * 4 同时填很多位置: a row of masked cells, filled in three rounds (a drawing, not a model's output).
@@ -56,13 +56,13 @@ function One({ t, b }: StageProps) {
         每个位置的键和值都留着
       </T>
       <T x={50} y={43} size={4.4} weight={600} o={enter(t, b.huge - 0.3, 0.3) * out * second}>
-        100 万个位置：{num(kept("soft", 1048576))} 个数
+        {MILLION / 10_000} 万个位置：{num(kept("soft", MILLION))} 个数
       </T>
       <T x={50} y={49} size={2.6} color={MUTED} o={enter(t, b.huge, 0.3) * out * second}>
         按本节小模型的尺寸算（{RUNS.layers} 层、宽 {RUNS.width}）
       </T>
-      {["线性注意力", "状态空间模型", "扩散语言模型"].map((n, i) => (
-        <Part key={n} x={22 + i * 28} y={26} w={24} h={9} label={n} color={DATA} o={enter(t, b.ways + i * 0.2, 0.3) * out} />
+      {["线性注意力", "状态空间模型"].map((n, i) => (
+        <Part key={n} x={36 + i * 28} y={26} w={24} h={9} label={n} color={DATA} o={enter(t, b.ways + i * 0.2, 0.3) * out} />
       ))}
       <T x={50} y={42} size={3.4} weight={600} o={enter(t, b.unsure, 0.3) * out}>
         能不能取代全看：还没有定论
@@ -101,7 +101,7 @@ function Two({ t, b }: StageProps) {
         前文多长都是它
       </T>
       <T x={20} y={48} size={3.2} weight={600} o={enter(t, b.mixup, 0.3) * out}>
-        叠在一起，取出来会串
+        叠在一起，取出来可能会串
       </T>
     </>
   )
@@ -153,7 +153,7 @@ function Four({ t, b }: StageProps) {
   const shown = (r: number) => (r === 1 ? t > b.guess + 0.6 : r === 2 ? t > b.stay : t > b.full2 - 0.4)
   return (
     <>
-      <Term x={50} y={14} word="扩散语言模型" o={enter(t, b.diff, 0.3) * out} size={3.8} />
+      <Term x={50} y={14} word="扩散语言模型" gloss="改生成次序，仍可用全看注意力" o={enter(t, b.diff, 0.3) * out} size={3.8} />
       {round.slice(0, n).map((r, i) => (
         <React.Fragment key={i}>
           <Box x={14 + i * 8} y={29} w={6.4} h={7} o={enter(t, b.mask + i * 0.05 - 0.3, 0.3) * out} fill={shown(r) ? DATA : SUNK} stroke={DATA} />
@@ -166,13 +166,13 @@ function Four({ t, b }: StageProps) {
         遮住的位置一起猜，有把握的才留下
       </T>
       <T x={50} y={46} size={2.6} color={MUTED} o={enter(t, b.mask, 0.3) * fade(t, b.cache - 0.3) * out}>
-        示意图，不是哪个模型的输出
+        以 LLaDA 为例，填空过程示意
       </T>
       <T x={50} y={43} size={3.6} weight={600} o={enter(t, b.cache, 0.3) * out}>
-        逐字生成用的 KV 缓存：用不上
+        原版 LLaDA 用不上常规 KV 缓存
       </T>
       <T x={50} y={49} size={2.6} color={MUTED} o={enter(t, b.cache, 0.3) * out}>
-        LLaDA 论文（2025）写明的局限
+        论文中有些任务仍能更快
       </T>
     </>
   )

@@ -46,7 +46,7 @@ function One({ t, b }: StageProps) {
       <Part x={72} y={20} w={32} h={7} label="你：我叫小林" color={ATT} o={enter(t, b.chat, 0.3) * fade(t, b.new - 0.3) * out} />
       <Part x={72} y={29} w={32} h={7} label="模型：好的，小林" color={MUTED} o={enter(t, b.here - 0.4, 0.3) * fade(t, b.new - 0.3) * out} />
       <T x={72} y={39} size={2.8} o={enter(t, b.here, 0.3) * fade(t, b.new - 0.3) * out}>
-        这段话在眼前，才记得
+        这次靠上下文记住
       </T>
       <Part x={72} y={24} w={32} h={7} label="新对话：我叫什么？" color={ATT} o={second * out} />
       <T x={72} y={36} size={2.8} weight={600} o={enter(t, b.nothing, 0.3) * out}>
@@ -71,7 +71,7 @@ function Two({ t, b }: StageProps) {
         同一套参数
       </T>
       <T x={50} y={45} size={2.8} o={enter(t, b.only, 0.3) * fade(t, b.forget - 0.3) * out}>
-        只按眼前的错误挪参数
+        这一批只算新任务的错误
       </T>
       <Term x={50} y={45} word="灾难性遗忘" gloss="学了新的，旧的一下子丢掉" o={enter(t, b.forget, 0.3) * out} size={3.8} />
     </>
@@ -130,7 +130,7 @@ function Four({ t, b }: StageProps) {
         +
       </T>
       <T x={50} y={42} size={2.8} o={enter(t, b.add, 0.3) * merge * out}>
-        在参数上做加减
+        同一模型分别微调，按比例加减
       </T>
       <Term x={50} y={13} word="模型编辑" gloss="只想改一条事实" o={enter(t, b.editw, 0.3) * out} size={3.8} />
       <Part x={30} y={30} w={30} h={8} label="原话：改对了" color={ATT} o={enter(t, b.editw + 0.3, 0.3) * out} />

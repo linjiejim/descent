@@ -109,7 +109,7 @@ function Three({ t, b }: StageProps) {
       </T>
       <Part x={72} y={22} w={14} h={7} label="看" color={DATA} o={enter(t, b.closed - 0.5, 0.3) * out} />
       <Part x={62} y={36} w={14} h={7} label="做" color={DATA} o={enter(t, b.closed - 0.3, 0.3) * out} />
-      <Part x={82} y={36} w={14} h={7} label="改" color={DATA} o={enter(t, b.closed - 0.1, 0.3) * out} />
+      <Part x={82} y={36} w={14} h={7} label="改指令" color={DATA} o={enter(t, b.closed - 0.1, 0.3) * out} />
       <Line d="M79 23Q87 25 84 32M75 37H70M60 32Q58 25 65 23" p={enter(t, b.closed, 0.8)} o={out} />
       <Term x={72} y={45} word="闭环" o={enter(t, b.closed, 0.3) * out} size={3.8} />
       <T x={50} y={52} size={2.8} weight={600} o={enter(t, b.which, 0.3) * out}>

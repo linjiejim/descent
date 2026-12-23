@@ -17,6 +17,8 @@ describe("frontier/ai-for-research", () => {
     expect(tally(0)).toEqual([5, 0, 0])
     expect(tally(1)[PERSON]).toBe(0)
     expect(tally(1)[MODEL]).toBeGreaterThan(0)
+    expect(tally(2)).toEqual([1, 0, 2])
+    expect(tally(4)).toEqual([2, 0, 1])
     expect(tally(3)[MACHINE]).toBe(2)
     expect(tally(3)[PERSON]).toBeGreaterThan(0)
   })

@@ -580,12 +580,12 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "常驻 Agent", en: "Always-on agent", text: "一直在运行、除了人发话也能被事件叫起来干活的 Agent。", lesson: "agent-systems/super-agent" },
   // ---- end agent-systems/super-agent ----
   // ---- 7.4 Agent 系统（agent-systems）· agent-evals ----
-  { term: "时间跨度", en: "Time horizon", text: "先定一个成功率（如 50%），看 AI 在这个成功率下能完成多长的任务。任务长短用熟练的人做完要花的时间衡量。", lesson: "agent-systems/agent-evals" },
+  { term: "时间跨度", en: "Time horizon", text: "用熟练的人做任务要花的时间表示任务长短。先定成功率（如 50%），再用整批结果估计 AI 独立完成任务达到这个成功率时对应的人类用时。", lesson: "agent-systems/agent-evals" },
   // ---- end agent-systems/agent-evals ----
   // ---- 8 前沿（frontier）· beyond-attention ----
   { term: "线性注意力", en: "Linear attention", text: "改掉打分方式，让前文可以累进一个固定大小的状态，长度变长时状态不变大。", lesson: "frontier/beyond-attention" },
   { term: "状态空间模型", en: "State space model", text: "逐步更新一个固定大小的状态、再从状态算输出的序列模型。Mamba 是其中一种。", lesson: "frontier/beyond-attention" },
-  { term: "扩散语言模型", en: "Diffusion language model", text: "从整段遮住的文字出发，分多步同时填多个位置的语言模型。", lesson: "frontier/beyond-attention" },
+  { term: "扩散语言模型", en: "Diffusion language model", text: "从噪声或被遮住的文字出发，分多步生成文字的语言模型。LLaDA 用反复填空的办法。", lesson: "frontier/beyond-attention" },
   // ---- end frontier/beyond-attention ----
   // ---- 8 前沿（frontier）· continual-learning ----
   { term: "灾难性遗忘", en: "Catastrophic forgetting", text: "接着用新任务的数据训练时，原来会的任务表现突然大幅下降。", lesson: "frontier/continual-learning" },
@@ -597,7 +597,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "闭环", en: "Closed loop", text: "做完一步后重新观测结果，用观测到的差距修正下一步。只做一次、不回头看的叫开环。", lesson: "frontier/embodied" },
   // ---- end frontier/embodied ----
   // ---- 8.1 前沿（frontier）· ai-for-research ----
-  { term: "形式语言", en: "Formal language", text: "把命题和证明写成严格符号、能让程序逐步检查的语言，数学里常用 Lean。", lesson: "frontier/ai-for-research" },
+  { term: "形式语言", en: "Formal language", text: "按严格规则组合符号的语言。Lean 另有程序检查证明里的推理。", lesson: "frontier/ai-for-research" },
   { term: "同行评审", en: "Peer review", text: "请同领域的研究者审稿打分，决定收不收。", lesson: "frontier/ai-for-research" },
   // ---- end frontier/ai-for-research ----
   // ---- 8.1 前沿（frontier）· agi-asi ----

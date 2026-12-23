@@ -113,7 +113,7 @@ export function AiForResearchLab() {
       </LabStage>
       <LabReadouts>
         <Readout label="揭晓了几张" value={`${shown.length} / ${CASES.length}`} />
-        <Readout label="选了的步里和论文一致" value={`${right} / ${picked}`} />
+        <Readout label="已选步骤中，和本课归法一致" value={`${right} / ${picked}`} />
       </LabReadouts>
       <LabNote>
         {all

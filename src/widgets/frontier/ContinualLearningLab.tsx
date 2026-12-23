@@ -49,8 +49,8 @@ export function ContinualLearningLab() {
             接着学完乙
           </Button>
         </div>
-        <div role="group" aria-label="学乙时每批混几个旧点" className="flex flex-wrap items-center gap-1.5">
-          <span className="text-small">每批 {BATCH} 个里旧点</span>
+        <div role="group" aria-label="学乙时每批抽几次旧点" className="flex flex-wrap items-center gap-1.5">
+          <span className="text-small">每批 {BATCH} 个，旧点抽几次</span>
           {OLD_SHARES.map((n) => (
             <Button key={n} size="sm" variant={old === n ? "primary" : "secondary"} aria-pressed={old === n} onClick={() => { setOld(n); setAfter("b") }}>
               {n}
@@ -70,7 +70,7 @@ export function ContinualLearningLab() {
         </Button>
       </LabControls>
       <LabNote tone={after === "b" && result.afterB.a < result.afterA.a - 0.1 ? "warn" : "neutral"}>
-        {after === "a" ? "现在网络只见过甲。按「接着学完乙」，盯住左半边的蓝色。" : old === 0 ? "学乙时一个旧点都没混进去，左半边的圆没有东西在守着。" : `学乙时每批混了 ${old} 个旧点，来自留下的 ${kept} 个。`}
+        {after === "a" ? "现在网络只见过甲。按「接着学完乙」，盯住左半边的蓝色。" : old === 0 ? "学乙时没混旧点，这一批只算乙的错误。" : `学乙时每批复习甲 ${old} 次，从留下的 ${kept} 个点里随机抽，允许重复。`}
       </LabNote>
     </Lab>
   )

@@ -16,6 +16,13 @@ describe("frontier/agi-asi", () => {
     expect(agrees([1], CARDS[2])).toBe(false)
   })
 
+  it("counts both task length and independence for METR", () => {
+    const horizon = CARDS.find((card) => card.id === "horizon")!
+    expect(agrees([0, 2], horizon)).toBe(true)
+    expect(agrees([2, 0], horizon)).toBe(true)
+    expect(agrees([0], horizon)).toBe(false)
+  })
+
   it("does not name the source before the reveal, and plays to the end", () => {
     const { container } = render(
       <TooltipProvider>

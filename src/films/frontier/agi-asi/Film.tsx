@@ -43,7 +43,7 @@ function Words({ t, b }: StageProps) {
       <Term x={50} y={14} word="AGI" gloss="通用人工智能" o={on * enter(t, b.agi) * (1 - enter(t, b.super - 0.3, 0.3))} size={6} />
       <T x={50} y={28} size={3.4} o={on * enter(t, b.arrive) * (1 - enter(t, b.abbr - 0.2, 0.3))}>到了没有？</T>
       <T x={46} y={48} size={2.8} color={trace.data} o={on * enter(t, b.many)}>很多事都能做</T>
-      <T x={18} y={48} size={2.8} color={MUTED} o={on * enter(t, b.single)}>只做一件事</T>
+      <T x={18} y={48} size={2.8} color={MUTED} o={on * enter(t, b.single)}>只擅长少数任务</T>
       <Term x={76} y={24} word="ASI" gloss="超级智能" o={on * enter(t, b.super)} size={5} />
       <Term x={46} y={24} word="AGI" gloss="通用人工智能" o={on * enter(t, b.super)} size={5} />
       <T x={76} y={48} size={2.8} color={trace.weights} o={on * enter(t, b.beyond)}>几乎各方面远超人</T>
