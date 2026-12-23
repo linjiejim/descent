@@ -331,4 +331,16 @@ export const GLOSSARY: GlossaryEntry[] = [
   // ---- 4.1 预训练（pretraining）· in-context ----
   { term: "上下文学习", en: "In-context learning", text: "把任务说明和几个例子写进这一次的输入，模型照着做，参数一个不改。为什么能做到还在研究。", lesson: "pretraining/in-context" },
   // ---- end pretraining/in-context ----
+  // ---- 3.3 拼成 Transformer（transformer）· three-shapes ----
+  { term: "交叉注意力", en: "Cross-attention", text: "编码加解码结构里解码器的一个子层：查询来自解码器，键和值来自编码器的输出，所以每个解码器位置都能读整段输入。", lesson: "transformer/three-shapes" },
+  // ---- end transformer/three-shapes ----
+  // ---- 3.3 拼成 Transformer（transformer）· modern-llm ----
+  { term: "RMSNorm", en: "Root mean square layer normalization", text: "一种归一化：不减平均值，只按各数的均方根缩放，再乘学出来的倍数。", lesson: "transformer/modern-llm" },
+  { term: "SwiGLU", en: "Swish-gated linear unit", text: "一种带门的 MLP：一路过 Swish 激活，和另一路逐个相乘，再收回原来的宽度。", lesson: "transformer/modern-llm" },
+  { term: "专家混合", en: "Mixture of experts, MoE", text: "把 MLP 换成好几个专家网络，路由器给每个 token 挑少数几个来算。参数很多，单个 token 只用到一部分。", lesson: "transformer/modern-llm" },
+  // ---- end transformer/modern-llm ----
+  // ---- 3.3 拼成 Transformer（transformer）· efficient-attention ----
+  { term: "分组查询注意力", en: "Grouped-query attention, GQA", text: "把查询头分组，每组共用一套键和值。缓存按组数缩小。", lesson: "transformer/efficient-attention" },
+  { term: "滑动窗口注意力", en: "Sliding window attention", text: "每个位置只读最近的若干个位置。更远的信息要靠叠层一段段传过来。", lesson: "transformer/efficient-attention" },
+  // ---- end transformer/efficient-attention ----
 ]

@@ -1,0 +1,52 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "chapters": [
+    { "at": "open", "title": "骨架没换", "why": "还是 block 叠 block，换的是零件" },
+    { "at": "norm", "title": "归一化", "why": "RMSNorm 少做一步减平均" },
+    { "at": "act", "title": "MLP 加一道门", "why": "SwiGLU 让一路数控制另一路" },
+    { "at": "pos", "title": "位置", "why": "RoPE 把位置放进查询和键" },
+    { "at": "moe", "title": "专家混合", "why": "一个 token 只走几个专家" },
+    { "at": "recap", "title": "往下动手", "why": "换零件，看小模型上的结果" }
+  ],
+  "lines": [
+    { "id": "open", "text": "现在的大模型，还是一层层 block 叠起来的。", "beats": { "still": "block" } },
+    { "id": "swap", "text": "和早先的 GPT 比，常见的变化是几个零件换了做法。", "beats": { "parts": "几个零件" }, "gapAfter": 0.8 },
+    { "id": "four4", "text": "这节课看四处：归一化、激活、位置，还有专家混合。", "caption": "这节课看 4 处：归一化、激活、位置，还有专家混合。", "beats": { "f4": "四处" }, "gapAfter": 0.8 },
+    { "id": "norm", "text": "先看归一化。层归一化要减平均值，再按波动缩放。", "beats": { "ln": "层归一化", "sub": "减平均值" } },
+    { "id": "rms", "text": "RMSNorm 不减平均值，只按数的整体大小缩放。", "beats": { "rmsw": "RMSNorm", "size": "整体大小" } },
+    { "id": "rmswhy", "text": "提出它的论文说，算得更简单。", "beats": { "simple": "更简单" }, "gapAfter": 0.8 },
+    { "id": "act", "text": "再看 MLP。原来是放宽、过激活函数、收回来。", "beats": { "mlp": "MLP", "three": "收回来" } },
+    { "id": "gate", "text": "SwiGLU 多开一路，这一路的数当门，逐个乘在另一路上。", "beats": { "sw": "SwiGLU", "door": "当门", "times": "逐个乘" } },
+    { "id": "thin", "text": "多了一个矩阵，所以中间做窄一些，让参数个数差不多。", "beats": { "third": "多了一个矩阵", "narrow": "做窄" } },
+    { "id": "nowhy", "text": "它为什么常常更好，提出它的作者直说没有解释。", "beats": { "no": "没有解释" }, "gapAfter": 1.0 },
+    { "id": "pos", "text": "位置呢，早先的 GPT 有一张学出来的位置表。", "beats": { "table": "位置表" } },
+    { "id": "rope", "text": "RoPE 不要这张表，按位置把查询和键旋转一个角度。", "beats": { "ropew": "RoPE", "turn": "旋转" } },
+    { "id": "rel", "text": "两者做点积时，位置的影响只剩相隔多远。", "beats": { "gap2": "相隔多远" }, "gapAfter": 0.8 },
+    { "id": "moe", "text": "还有专家混合：把一个 MLP 换成好几个，叫专家。", "beats": { "moew": "专家混合", "many": "好几个" } },
+    { "id": "router", "text": "一个小的路由器给每个 token 挑几个，只走挑中的。", "beats": { "route": "路由器", "pick": "挑几个" } },
+    { "id": "more", "text": "专家多，能装下的参数就多，单个 token 只经过一小部分。", "beats": { "hold": "装下", "part": "一小部分" } },
+    { "id": "count", "text": "盯住两个数：模型一共多少参数，每个 token 实际用到多少。", "caption": "盯住 2 个数：模型一共多少参数，每个 token 实际用到多少。", "beats": { "total": "一共", "used": "实际用到" } },
+    { "id": "gqa", "text": "注意力那边常见的是分组共享键值，下一节细讲。", "beats": { "gqaw": "分组共享键值", "nextl": "下一节" }, "gapAfter": 1.0 },
+    { "id": "recap", "text": "下面是一个换零件台。四处零件，每处都能换。", "caption": "下面是一个换零件台。4 处零件，每处都能换。", "beats": { "bench": "换零件台", "four": "四处" } },
+    { "id": "runs", "text": "每种搭法都是同一个小模型、同一份唐诗，用三个随机种子训过。", "caption": "每种搭法都是同一个小模型、同一份唐诗，用 3 个随机种子训过。", "beats": { "same": "同一个小模型", "seeds": "三个随机种子" } },
+    { "id": "small", "text": "它很小，这里看到的高低，不能直接搬到大模型上。", "beats": { "tiny": "很小", "nocarry": "不能" } },
+    { "id": "bet", "text": "先押一下换了会怎样，再去换。", "beats": { "betw": "押" } }
+  ],
+  "sfx": [
+    { "at": "open", "kind": "thump", "offset": -0.5, "send": 0.3 },
+    { "at": "parts", "kind": "knock", "f": 200 },
+    { "at": "rmsw", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "sw", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "times", "kind": "knock", "f": 220 },
+    { "at": "ropew", "kind": "glass", "f": 880, "send": 0.5 },
+    { "at": "turn", "kind": "air", "dur": 0.6, "f0": 300, "f1": 2000, "send": 0.4 },
+    { "at": "moew", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "pick", "kind": "knock", "f": 180 },
+    { "at": "bench", "kind": "air", "dur": 0.6, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "betw", "kind": "glass", "f": 784, "send": 0.5 }
+  ]
+}
