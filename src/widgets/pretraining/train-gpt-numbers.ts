@@ -3,7 +3,7 @@
  * lesson does not load the whole record to show one of them. train-gpt-numbers.json is written by
  * scripts/data/pretraining/train-gpt-numbers.ts; a test recomputes it from the files.
  */
-import { corpusStats, measure } from "./train-gpt-core.ts"
+import { LOSS_WINDOW, corpusStats, measure, trainLossAt } from "./train-gpt-core.ts"
 import type { LongFile, RunFile } from "./train-gpt-store.ts"
 
 export interface SeedRow {
@@ -31,14 +31,17 @@ export function numbersFrom(text: string, run: RunFile, long: LongFile, seeds: S
     heldCouplets: stats.heldLines.length,
     chars: Array.from(text).length,
     chance: r4(Math.log(run.vocab)),
+    // what the model wrote from 「春」 before training and at the last stop, as it came out
     first: run.probes[0].writes[0],
-    example: stats.heldLines[0],
+    after: run.probes[run.probes.length - 1].writes[0],
+    // a training couplet: the film shows it, so it must not be one the blind test can deal
+    example: stats.trainLines[0],
     realPair: r4(real.pair),
     realCommon: r4(real.common),
     stops: run.probes.map((p) => ({ step: p.step, val: r4(p.valLoss), ok: p.ok, common: r4(p.common), comma: p.comma, stop: p.stop, pair: r4(p.pair) })),
-    train: Array.from({ length: Math.ceil(run.losses.length / 100) }, (_, i) => {
-      const part = run.losses.slice(i * 100, (i + 1) * 100)
-      return { step: i * 100 + part.length, loss: r4(part.reduce((a, b) => a + b, 0) / part.length) }
+    train: Array.from({ length: Math.floor(run.losses.length / LOSS_WINDOW) }, (_, i) => {
+      const step = (i + 1) * LOSS_WINDOW
+      return { step, loss: r4(trainLossAt(run.losses, step)!) }
     }),
     long: { steps: long.steps, trainLoss: r4(long.trainLoss), valLoss: r4(long.valLoss), copies: long.copies, copies800: long.copies800, held: long.held },
     seeds: seeds.map((s) => ({ seed: s.seed, step: s.step, ok: s.ok, common: s.common, mark: r4((s.comma + s.stop) / 2), pair: s.pair, valLoss: r4(s.valLoss), passes: s.passes })),

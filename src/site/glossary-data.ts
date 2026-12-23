@@ -272,7 +272,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "字节", en: "Byte", text: "一个字节能表示 256 种值。按 UTF-8 编码，一个字符占 1 到 4 个字节，常用汉字占 3 个。", lesson: "tokens/tokenization" },
   // ---- end tokens/tokenization ----
   // ---- 4.1 预训练（pretraining）· train-gpt ----
-  { term: "停靠点", en: "Checkpoint", text: "训练里停下来看一眼模型的那些步数。本课在第 0、25、50……3200 步看：让模型写一批联句，量四项读数，算验证损失。工程里的 checkpoint 多指存下来的一份权重。", lesson: "pretraining/train-gpt" },
+  { term: "停靠点", en: "Checkpoint", text: "训练里停下来看一眼模型的那些步数。本课在第 0、25、50……3200 步看：让模型试写一批联句，量四项读数，算验证损失。工程里的 checkpoint 是训练状态的快照，可以只含权重；要接着训时，常连优化器状态一起存。", lesson: "pretraining/train-gpt" },
   { term: "合格联句", en: "Well-formed couplet", text: "本课的一把尺子：五个字、逗号、五个字、句号，然后换行。只量形状，不量意思通不通。", lesson: "pretraining/train-gpt" },
   // ---- end pretraining/train-gpt ----
 ]

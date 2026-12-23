@@ -1,14 +1,20 @@
 import n from "./train-gpt-numbers.json"
-import { loss2, pct } from "./train-gpt-core.ts"
+import { MODEL, TRAIN, loss2, pct } from "./train-gpt-core.ts"
 
 /*
  * The numbers of the recorded run as the text quotes them, so the page and the record cannot drift apart:
  * <TgNum k="vocab" />. Keys are listed in TG.
  */
 const stop = (step: number) => n.stops.find((s) => s.step === step)!
-const mark = (step: number) => (stop(step).comma + stop(step).stop) / 2
 const last = n.stops[n.stops.length - 1]
 const lowest = n.stops.reduce((a, b) => (b.val < a.val ? b : a))
+
+/** The first stop at which a reading reaches nine tenths of what real lines read (real lines have every mark in place). */
+export const FIRST = {
+  common: n.stops.find((s) => s.common >= 0.9 * n.realCommon)!,
+  mark: n.stops.find((s) => (s.comma + s.stop) / 2 >= 0.9)!,
+  pair: n.stops.find((s) => s.pair >= 0.9 * n.realPair)!,
+}
 
 export const TG = {
   couplets: String(n.couplets),
@@ -19,21 +25,22 @@ export const TG = {
   params: String(n.params),
   chance: loss2(n.chance),
   val0: loss2(n.stops[0].val),
-  common25: pct(stop(25).common),
+  commonStep: String(FIRST.common.step),
+  commonThere: pct(FIRST.common.common),
   realCommon: pct(n.realCommon),
-  mark25: pct(mark(25)),
-  mark200: pct(mark(200)),
+  markThere: pct((FIRST.mark.comma + FIRST.mark.stop) / 2),
+  pairStep: String(FIRST.pair.step),
+  pairThere: pct(FIRST.pair.pair),
+  realPair: pct(n.realPair),
   ok300: pct(stop(300).ok),
   ok1200: pct(stop(1200).ok),
   ok3200: pct(last.ok),
-  pair400: pct(stop(400).pair),
-  pair1600: pct(stop(1600).pair),
-  pair3200: pct(last.pair),
-  realPair: pct(n.realPair),
   bestVal: loss2(lowest.val),
   bestStep: String(lowest.step),
   val3200: loss2(last.val),
   train3200: loss2(n.train[n.train.length - 1].loss),
+  readTokens: `${((TRAIN.batchSize * MODEL.blockSize * last.step) / 1e4).toFixed(1)} 万`,
+  lastStep: String(last.step),
   longSteps: String(n.long.steps),
   longVal: loss2(n.long.valLoss),
   longTrain: loss2(n.long.trainLoss),

@@ -3,12 +3,13 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { GPTTrainer, CharTokenizer } from "@/engine"
 import { buildCouplets } from "../../../scripts/data/pretraining/train-gpt-corpus.ts"
-import { COUPLET, GOAL_OK, GOAL_VAL, MODEL, OPENINGS, SEED, TRAIN, CHECKPOINTS, REPORT_EVERY, corpusStats, measure, passes, probe, writeCouplets } from "./train-gpt-core.ts"
+import { COUPLET, GOAL_OK, GOAL_VAL, MODEL, OPENINGS, SEED, TRAIN, CHECKPOINTS, REPORT_EVERY, corpusStats, coupletOf, measure, passes, probe, trainLossAt, writeCouplets } from "./train-gpt-core.ts"
 import { makeRound, score } from "./train-gpt-blind.ts"
 import { packModel, unpackModel } from "./train-gpt-pack.ts"
 import { numbersFrom } from "./train-gpt-numbers.ts"
 import numbers from "./train-gpt-numbers.json"
-import { TG } from "./TrainGptNum.tsx"
+import { FIRST, TG } from "./TrainGptNum.tsx"
+import { MAX_WRITTEN, poemLines, readOpening, writePoem } from "./train-gpt-poem.ts"
 
 const DIR = path.resolve(__dirname, "../../../public/data/pretraining/train-gpt")
 const read = (f: string) => fs.readFileSync(path.join(DIR, f), "utf8")
@@ -53,17 +54,31 @@ describe("pretraining/train-gpt", () => {
     expect(numbersFrom(text, run, long, seeds)).toEqual(numbers)
   })
 
-  it("the order the text quotes holds in the record: common characters, then marks and shape, pairs last", () => {
+  it("合格 means the whole line: twelve characters in shape and then a newline, wherever it is counted", () => {
+    expect(coupletOf("一二三四五，六七八九十。\n")).toBe("一二三四五，六七八九十。")
+    expect(coupletOf("一二三四五，六七八九十。春")).toBeNull()
+    expect(measure(stats, ["一二三四五，六七八九十。春"]).ok).toBe(0)
+  })
+
+  it("the order the text quotes holds in the record: nine tenths of the real reading, common characters first, pairs last", () => {
+    expect([FIRST.common.step, FIRST.mark.step, FIRST.pair.step]).toEqual([25, 1600, 1600])
     const at = (step: number) => numbers.stops.find((s) => s.step === step)!
-    expect(at(25).common).toBeGreaterThanOrEqual(numbers.realCommon)
-    expect((at(25).comma + at(25).stop) / 2).toBeLessThan(0.2)
-    expect(at(25).pair).toBeLessThan(numbers.realPair / 2)
     expect(at(300).ok).toBeGreaterThanOrEqual(GOAL_OK)
-    expect(at(400).pair).toBeLessThan(numbers.realPair / 2)
-    expect(at(1600).pair).toBeGreaterThan(numbers.realPair * 0.9)
     expect(at(1200).ok).toBeLessThan(at(800).ok)
   })
 
+  it("the training loss is the mean of the 25 steps before the stop, the same in the page and the film", () => {
+    expect(trainLossAt(run.losses, 0)).toBeNull()
+    expect(numbers.train[0].step).toBe(25)
+    const last = numbers.train.at(-1)!
+    expect(last.step).toBe(3200)
+    expect(last.loss).toBeCloseTo(trainLossAt(run.losses, 3200)!, 4)
+  })
+
+  it("the film's example couplet is a training couplet, so the blind test never deals it", () => {
+    expect(stats.trainLines).toContain(numbers.example)
+    expect(stats.heldLines).not.toContain(numbers.example)
+  })
   it("and on six seeds: common characters are there at 25 steps while the marks are not", () => {
     const at = (step: number) => seeds.filter((s: { step: number }) => s.step === step)
     expect(at(25)).toHaveLength(6)
@@ -85,6 +100,7 @@ describe("pretraining/train-gpt", () => {
     expect(long.valLoss).toBeGreaterThan(Math.min(...run.probes.map((p: { valLoss: number }) => p.valLoss)) + 0.3)
     expect(long.trainLoss).toBeLessThan(3)
     expect(long.copies.whole).toBe(0)
+    expect(long.copies.halves).toBe(long.copies.good * 2)
     expect(TG.longWhole).toBe("0")
   })
 
@@ -119,5 +135,31 @@ describe("pretraining/train-gpt", () => {
     expect(items.every((i) => COUPLET.test(i.text))).toBe(true)
     expect(score(items, items.map((i) => i.where)).right).toBe(6)
     expect(score(items, items.map(() => "real" as const))).toEqual({ right: 2, total: 6, realDoubted: 0, fooled: 4 })
+  })
+
+  it("writes two couplets from an opening, the same for the same seed, without touching what it drew", () => {
+    const t = trainer()
+    const tok = t.tokenizer
+    const record = JSON.parse(read("model.json"))
+    const model = unpackModel(record.model)
+    const poem = writePoem(model, tok, "春", 1)
+    expect(poem).toEqual(writePoem(model, tok, "春", 1))
+    expect(poem).not.toEqual(writePoem(model, tok, "春", 2))
+    expect(poem.text.startsWith("春")).toBe(true)
+    expect(poem.ended).toBe(true)
+    expect(poemLines(poem.text).flat().join("")).toBe(poem.text.replaceAll("\n", ""))
+    // the step-0 model of the same seed has not learned to change lines
+    const before = writePoem(t.model, tok, "春", 1)
+    expect(Array.from(before.text).length).toBeLessThanOrEqual(1 + MAX_WRITTEN)
+    expect(coupletOf(before.text.slice(0, 13))).toBeNull()
+  })
+
+  it("says which characters an opening may not have", () => {
+    const tok = trainer().tokenizer
+    expect(readOpening(tok, "明月").problem).toBeNull()
+    expect(readOpening(tok, "").problem).toContain("1 到 5")
+    expect(readOpening(tok, "春春春春春春").problem).toContain("最多 5")
+    expect(readOpening(tok, "龘").problem).toContain("「龘」")
+    expect(readOpening(tok, "春，").problem).toContain("「，」")
   })
 })

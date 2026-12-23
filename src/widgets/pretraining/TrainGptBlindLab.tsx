@@ -24,21 +24,24 @@ export function TrainGptBlindLab() {
   const [shown, setShown] = React.useState(false)
 
   const stand = run.data?.probes.find((p) => p.step === STAND_IN_STEP)
-  const source =
-    session && session.couplets.length >= PER_SOURCE
-      ? { couplets: session.couplets, step: session.step, label: `你刚训到第 ${session.step} 步的模型` }
-      : saved && saved.couplets.length >= PER_SOURCE
-        ? { couplets: saved.couplets, step: saved.step, label: `你存下的模型（第 ${saved.step} 步）` }
-        : stand
-          ? { couplets: stand.couplets, step: stand.step, label: `记录里第 ${stand.step} 步的模型（上面还没训出合格的联句）` }
-          : null
+  const enough = (c?: { couplets: unknown[] } | null) => !!c && c.couplets.length >= PER_SOURCE
+  const source = enough(session)
+    ? { couplets: session!.couplets, label: `你刚训到第 ${session!.step} 步的模型` }
+    : enough(saved)
+      ? { couplets: saved!.couplets, label: `你存下的模型（第 ${saved!.step} 步）` }
+      : stand
+        ? { couplets: stand.couplets, label: `记录里第 ${stand.step} 步的模型` }
+        : null
+  const short = !!session && !enough(session)
   const held = React.useMemo(() => (corpus.data ? corpusStats(corpus.data).heldLines : []), [corpus.data])
-  // the round is fixed once dealt: training on while judging must not swap the couplets under the reader
-  const key = `${round}:${source ? "ready" : ""}:${long.data ? 1 : 0}:${held.length}`
-  const deal = React.useRef<{ key: string; items: ReturnType<typeof makeRound>; label: string } | null>(null)
+  // Until the first answer the couplets follow the newest source; from then on the round is fixed, so training on
+  // while judging does not swap them under the reader.
+  const locked = shown || guesses.some(Boolean)
+  const key = source ? `${source.label}:${source.couplets.map((c) => c.text).join("")}` : ""
+  const deal = React.useRef<{ round: number; key: string; items: ReturnType<typeof makeRound>; label: string } | null>(null)
   const ready = source && long.data && held.length
-  if (ready && deal.current?.key !== key) deal.current = { key, items: makeRound(round, source.couplets, long.data!.couplets, held), label: source.label }
-  const items = ready ? deal.current!.items : []
+  if (ready && (deal.current?.round !== round || (!locked && deal.current.key !== key))) deal.current = { round, key, items: makeRound(round, source.couplets, long.data!.couplets, held), label: source.label }
+  const items = ready && deal.current ? deal.current.items : []
   const result = shown ? score(items, guesses) : null
   const answered = items.length > 0 && items.every((_, i) => guesses[i])
 
@@ -75,7 +78,7 @@ export function TrainGptBlindLab() {
                   <span className="text-small text-muted-foreground" data-answer={it.where}>
                     {guesses[i] === it.where ? "判对了。" : ""}
                     实际是：{name(it.where)}
-                    {it.copied ? "（和训练集里某一联一字不差，是抄的）" : ""}
+                    {it.copied ? "（和训练集里某一联一字不差）" : ""}
                   </span>
                 )}
               </li>
@@ -96,11 +99,15 @@ export function TrainGptBlindLab() {
           </Button>
         </ControlField>
       </LabControls>
-      {items.length > 0 && !shown && <LabNote>小模型的两联来自{deal.current!.label}。六联都判过才能交卷。</LabNote>}
+      {items.length > 0 && !shown && (
+        <LabNote>
+          小模型的两联来自{deal.current!.label}。{short && "你刚训的模型合格联句还不到两联，够了以后换一题，就换成它写的。"}六联都判过才能交卷。
+        </LabNote>
+      )}
       {result && (
         <LabNote>
           {guesses.some(Boolean) ? `六联里判对 ${result.right} 联。模型写的四联里，你当成原句的有 ${result.fooled} 联；原句两联里，你当成模型写的有 ${result.realDoubted} 联。` : "这一局没有下判断。"}
-          格式三方都一样，能分辨的只剩字和词搭得通不通。
+          格式三方都一样。字和词搭得通不通，是一个可以用的判断角度。
         </LabNote>
       )}
       {result && c && (

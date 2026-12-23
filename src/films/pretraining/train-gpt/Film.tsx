@@ -10,21 +10,21 @@ import timing from "./timing.json"
 /*
  * 亲手训练一个小 GPT, six chapters. One thing carries the film: the model's writing, first as noise, then the four
  * rulers that measure it, then the two loss lines, then the same numbers beside a real large model. Every number on
- * screen is read from train-gpt-numbers.json (the recorded run). The film never says which of the four things is
- * learned first: that is the reader's bet, under the film.
+ * screen is read from train-gpt-numbers.json (the recorded run). The film never says which of the things is learned
+ * first: that is the reader's bet, under the film.
  *
  * 1 从一堆乱码开始   the step-0 writing types in → the missing marks are flagged → the writing shrinks to the top and the
- *   parameter cells fill the middle (same model) → cells give way to the objective (读 → 猜下一个字 → 预训练) → the noise
- *   sits above a real couplet: the road between them.
- * 2 一步训练做什么   the real couplet stays and grows into the corpus (1015) → its slots 5，5。↵ light one by one →
- *   the slots break into tokens (303) → a window of 24 characters, arrows to the next one → the loss bar and the nudge
- *   → the chance line: 1 in 303 each, loss 5.7.
+ *   parameter cells fill the middle (same model) → cells give way to the objective (读 → 猜下一个 token → 预训练) → the
+ *   noise sits above what the same model wrote at step 3200 (labelled): the road between them.
+ * 2 一步训练做什么   a training couplet → its slots 5，5。↵ light one by one → tokens (303) → a window of 24 tokens, an
+ *   arrow from each input to its target down and right → the loss bar (示意) and the update → the chance line.
  * 3 怎么知道学到了什么  the loss value lifts into the corner of a time line → 13 stops drawn on it → one stop opens
- *   into 50 couplets (dots) → the four rulers listed one by one beside them → shuffled with a question mark.
- * 4 学会还是背下来    the dots split: 913 to practise, 101 held out → the held ones turn into the dashed line's name →
- *   the two real loss lines draw from the same axes (training falls, held-out turns up) → 过拟合.
- * 5 和大模型差在哪    two columns: ours and Llama 3 (paper, 2024), rows arrive with the voice; then 记号 ≠ 字.
- * 6 接下来动手做什么   the lab in miniature: the button, the time line, the two goals, the card; then the blind test.
+ *   into 50 tries (dots) → the four rulers listed one by one → 合格联句 steps back, the other three get a question mark.
+ * 4 换成没练过的呢    the two questions → the squares split: 913 to practise, 101 held out → the two real loss lines
+ *   draw from the same axes (training falls, held-out turns up) → 过拟合.
+ * 5 和大模型差在哪    two columns: ours and Llama 3 (paper, 2024), headings first, rows with the voice.
+ * 6 接下来动手做什么   the lab in miniature: the button, the time line, the two goals, the card; then the blind test
+ *   (one example of six); then the two sheets of 「写一首」, empty: the outputs are the reader's to see.
  *
  * Times come only from beats (b.*).
  */
@@ -47,6 +47,7 @@ export const FILM_NUMBERS = {
   batch: TRAIN.batchSize,
   block: MODEL.blockSize,
   chance: n.chance,
+  read: TRAIN.batchSize * MODEL.blockSize * CHECKPOINTS[CHECKPOINTS.length - 1],
   stops: CHECKPOINTS.length,
   samples: PROBE_SAMPLES,
   firstHasMarks: /[，。]/.test(n.first),
@@ -87,11 +88,12 @@ function ChapterOne({ t, b, still }: StageProps) {
   const cells = span(t, b.random, b.pre - 0.2, 0.4, 0.3)
   const obj = span(t, b.pre, b.ask - 0.2, 0.4, 0.3)
   const road = span(t, b.ask, b.data + 0.2, 0.4, 0.3)
+  const after = chars(n.after)
   const y = lerp(27, 13, up)
   return (
     <>
       <T x={50} y={lerp(17, 8, up)} size={2.6} color={MUTED} o={enter(t, b.made - 0.6)}>
-        刚造出来的小模型，接着「春」往下写（真实输出，第 0 步）
+        小模型接着「春」往下写（真实输出，第 0 步）
       </T>
       <T x={50} y={27} size={9} weight={600} o={enter(t, 0.6) * (1 - enter(t, b.go - 0.3, 0.3))}>
         春
@@ -119,7 +121,7 @@ function ChapterOne({ t, b, still }: StageProps) {
             {n.params} 个参数
           </T>
           <T x={50} y={46.5} size={2.6} color={MUTED} o={enter(t, b.rand) * cells}>
-            现在都是随机数或初始值
+            部分随机初始化，部分设为固定值
           </T>
         </>
       )}
@@ -132,9 +134,9 @@ function ChapterOne({ t, b, still }: StageProps) {
             <path d="M34 32H44M42 30.5L44 32L42 33.5" fill="none" stroke={MUTED} strokeWidth={0.35} opacity={enter(t, b.guess) * obj} />
           </Svg>
           <T x={57} y={32} size={3.6} o={enter(t, b.guess) * obj}>
-            猜下一个字
+            猜下一个 token
           </T>
-          <Term x={50} y={42} word="预训练" gloss="只练猜下一个字" o={enter(t, b.term) * obj} />
+          <Term x={50} y={42} word="预训练" gloss="只练猜下一个 token" o={enter(t, b.term) * obj} />
         </>
       )}
       {road > 0.01 && (
@@ -145,11 +147,14 @@ function ChapterOne({ t, b, still }: StageProps) {
           <T x={50} y={29.5} size={2.6} anchor="start" color={MUTED} o={enter(t, b.what) * road}>
             {"　"}中间要经过什么
           </T>
-          <T x={50} y={41} size={3.6} weight={600} o={enter(t, b.what + 0.4) * road}>
-            {n.example}
+          <T x={50} y={40} size={3.2} o={enter(t, b.what + 0.4) * road}>
+            {after.slice(0, 18).join("")}
           </T>
-          <T x={50} y={46} size={2.4} color={MUTED} o={enter(t, b.what + 0.4) * road}>
-            这是《全唐诗》里的一联原句
+          <T x={50} y={44.4} size={3.2} o={enter(t, b.what + 0.4) * road}>
+            {after.slice(18).join("")}
+          </T>
+          <T x={50} y={49.5} size={2.4} color={MUTED} o={enter(t, b.what + 0.4) * road}>
+            同一个小模型训到第 {CHECKPOINTS[CHECKPOINTS.length - 1]} 步后接着「春」写的（真实输出）
           </T>
         </>
       )}
@@ -165,7 +170,7 @@ function ChapterTwo({ t, b }: StageProps) {
   const train = span(t, b.step, b.chance - 0.2, 0.4, 0.3)
   const chance = span(t, b.chance, b.stop + 0.2, 0.4, 0.3)
   const lit = t >= b.newline ? 12 : t >= b.dot ? 11 : t >= b.comma ? 5 : -1
-  // the window the model reads: the example couplet and the start of it again, 24 characters
+  // the first 12 of a window the model reads: the example couplet of the training text
   const win = chars(`${line}${line}`).slice(0, 12).join("")
   const losses = span(t, b.lossW, b.chance - 0.2)
   return (
@@ -173,7 +178,7 @@ function ChapterTwo({ t, b }: StageProps) {
       {corpus > 0.01 && (
         <>
           <T x={50} y={11} size={2.8} color={MUTED} o={enter(t, b.small) * corpus}>
-            教材：只用常见字写成的联句
+            语料：只用常见字写成的联句
           </T>
           <T x={50} y={18} size={5.6} weight={600} o={enter(t, b.count) * corpus} scale={lerp(0.9, 1, spring(t, b.count))} className="tabular">
             {n.couplets} 联
@@ -188,46 +193,56 @@ function ChapterTwo({ t, b }: StageProps) {
           <T x={x0 + 12.5 * w} y={35} size={2.6} color={MUTED} o={enter(t, b.newline) * corpus}>
             换行
           </T>
-          <Term x={50} y={44} word="一个记号" gloss="这里一个字就是一个记号，也叫 token" o={enter(t, b.token) * corpus} size={3.6} />
-          <T x={50} y={52} size={3.6} weight={600} o={enter(t, b.n303) * corpus} className="tabular">
-            记号一共 {n.vocab} 个
+          <Term x={50} y={43} word="一个 token" gloss="这里一个字（或标点、换行）就是一个" o={enter(t, b.token) * corpus} size={3.6} />
+          <T x={50} y={51} size={3.6} weight={600} o={enter(t, b.n303) * corpus} className="tabular">
+            一共 {n.vocab} 种 token
           </T>
         </>
       )}
       {train > 0.01 && (
         <>
-          <T x={50} y={11} size={2.8} color={MUTED} o={enter(t, b.draw) * train}>
-            训练一步：抽 {TRAIN.batchSize} 段，每段 {MODEL.blockSize} 个字
+          <T x={50} y={10} size={2.8} color={MUTED} o={enter(t, b.draw) * train}>
+            训练一步：抽 {TRAIN.batchSize} 段，每段 {MODEL.blockSize} 个 token（这里画 12 个）
           </T>
           <Boxes x={20} y={18} w={5} text={win} o={train} upTo={typed(t, b.draw, 0.8, 12)} />
           <Boxes x={25} y={27} w={5} text={chars(`${line}${line}`).slice(1, 13).join("")} color={GOOD} o={enter(t, b.each) * train} upTo={typed(t, b.each, 1.6, 12)} />
+          <Svg>
+            <g opacity={train}>
+              {Array.from({ length: typed(t, b.each, 1.6, 12) }, (_, i) => (
+                <path key={i} d={`M${23.3 + i * 5} 20.8L${26.3 + i * 5} 24.2M${24.9 + i * 5} 23.8L${26.3 + i * 5} 24.2L${26.2 + i * 5} 22.8`} fill="none" stroke={MUTED} strokeWidth={0.22} />
+              ))}
+            </g>
+          </Svg>
           <T x={16} y={18} size={2.4} anchor="end" color={MUTED} o={train}>
             读到
           </T>
           <T x={21} y={27} size={2.4} anchor="end" color={MUTED} o={enter(t, b.each) * train}>
             要猜
           </T>
+          <T x={50} y={35} size={2.6} color={MUTED} o={losses}>
+            给正确 token 的概率越低，损失越大
+          </T>
           <Svg>
             <g opacity={losses}>
-              <path d="M30 42H70" stroke="var(--border)" strokeWidth={1.6} />
-              <path d={`M30 42H${lerp(68, 52, easeInOut(enter(t, b.nudge, 1)))}`} stroke={trace.loss} strokeWidth={1.6} />
+              <path d="M30 41H70" stroke="var(--border)" strokeWidth={1.6} />
+              <path d={`M30 41H${lerp(68, 52, easeInOut(enter(t, b.nudge, 1)))}`} stroke={trace.loss} strokeWidth={1.6} />
             </g>
           </Svg>
-          <T x={28} y={42} size={3} anchor="end" o={losses}>
+          <T x={28} y={41} size={3} anchor="end" o={losses}>
             损失
           </T>
-          <T x={50} y={36.5} size={2.6} color={MUTED} o={losses}>
-            猜得越离谱，这个数越大
+          <T x={72} y={41} size={2.4} anchor="start" color={FAINT} o={losses}>
+            示意
           </T>
-          <T x={50} y={49} size={3} o={enter(t, b.grad) * losses}>
-            按梯度，把 {n.params} 个参数各挪一点
+          <T x={50} y={48.5} size={3} o={enter(t, b.grad) * losses}>
+            按梯度更新参数，目标是降低损失
           </T>
         </>
       )}
       {chance > 0.01 && (
         <>
           <T x={50} y={10} size={2.8} color={MUTED} o={chance}>
-            还没训练时，下一个字是谁都差不多
+            还没训练时，下一个 token 是谁都差不多
           </T>
           <Svg>
             <g opacity={enter(t, b.guessing) * chance}>
@@ -238,7 +253,7 @@ function ChapterTwo({ t, b }: StageProps) {
             </g>
           </Svg>
           <T x={50} y={34} size={2.4} color={FAINT} o={enter(t, b.guessing) * chance}>
-            示意：{n.vocab} 个记号各分到约 1/{n.vocab} 的机会
+            示意：{n.vocab} 种 token 各分到约 1/{n.vocab} 的机会
           </T>
           <T x={50} y={44} size={5.6} weight={600} o={enter(t, b.l57) * chance} scale={lerp(0.9, 1, spring(t, b.l57))} className="tabular">
             损失约 {n.chance.toFixed(1)}
@@ -250,8 +265,8 @@ function ChapterTwo({ t, b }: StageProps) {
 }
 
 const RULERS = [
-  { name: "常见字", how: "写出的字，多少是常用的 50 个" },
-  { name: "标点在位", how: "逗号句号落在第 6、12 个字" },
+  { name: "常见字", how: "写出的字，多少是训练中最常用的 50 个" },
+  { name: "标点在位", how: "逗号句号落在第 6、12 位" },
   { name: "合格联句", how: "五字，逗号，五字，句号，换行" },
   { name: "搭配见过", how: "相邻两个字，练习里出现过" },
 ]
@@ -298,16 +313,19 @@ function ChapterThree({ t, b }: StageProps) {
               ))}
             </g>
           </Svg>
-          <T x={15.7} y={52} size={2.6} color={MUTED} o={enter(t, b.fifty) * open} className="tabular">
-            写 {PROBE_SAMPLES} 联
+          <T x={15.7} y={51} size={2.6} color={MUTED} o={enter(t, b.fifty) * open} className="tabular">
+            试写 {PROBE_SAMPLES} 次
           </T>
           {RULERS.map((r, i) => (
-            <Term key={r.name} x={32} y={24 + i * 7.6} word={r.name} gloss={r.how} o={enter(t, at[i]) * open} anchor="start" size={3.2} color={[trace.second, trace.weights, trace.good, trace.data][i]} />
+            <Term key={r.name} x={32} y={23 + i * 7.6} word={r.name} gloss={r.how} o={enter(t, at[i]) * open * (i === 2 ? 1 - 0.6 * q : 1)} anchor="start" size={3.2} color={[trace.second, trace.weights, trace.good, trace.data][i]} />
           ))}
-          <T x={82} y={34} size={5.6} weight={600} o={q * open} scale={lerp(0.8, 1, spring(t, b.orderQ))}>
-            先后？
+          <T x={84} y={33} size={5.6} weight={600} o={q * open} scale={lerp(0.8, 1, spring(t, b.orderQ))}>
+            顺序？
           </T>
-          <T x={82} y={42} size={2.6} color={MUTED} o={enter(t, b.bet) * open}>
+          <T x={84} y={40} size={2.4} color={MUTED} o={q * open}>
+            合格联句除外
+          </T>
+          <T x={84} y={45} size={2.6} color={MUTED} o={enter(t, b.bet) * open}>
             看完片子先押一个
           </T>
         </>
@@ -320,10 +338,11 @@ const LOSS = { x0: 14, x1: 61, yb: 44, yt: 13, lo: 2.5, hi: 6 }
 const lx = (s: number) => LOSS.x0 + ((LOSS.x1 - LOSS.x0) * s) / 3200
 const ly = (v: number) => LOSS.yb - ((LOSS.yb - LOSS.yt) * (Math.min(LOSS.hi, Math.max(LOSS.lo, v)) - LOSS.lo)) / (LOSS.hi - LOSS.lo)
 
-function ChapterFour({ t, b }: StageProps) {
+function ChapterFour({ t, b, still }: StageProps) {
   const split = span(t, b.held, b.val - 0.2, 0.4, 0.3)
   const curves = span(t, b.val, b.big + 0.2, 0.4, 0.3)
-  const trainPts = [{ step: 0, loss: n.chance }, ...n.train]
+  // the page's own reading: means of 25 steps, so the line starts at step 25
+  const trainPts = n.train
   const valPts = n.stops.map((s) => ({ step: s.step, loss: s.val }))
   const p = easeInOut(enter(t, b.val + 0.3, b.up - b.val))
   const upTo = (pts: { step: number; loss: number }[]) =>
@@ -337,26 +356,29 @@ function ChapterFour({ t, b }: StageProps) {
     <>
       {split > 0.01 && (
         <>
-          <T x={30} y={14} size={3.6} o={enter(t, b.learn) * split}>
-            学到了写法？
+          <T x={29} y={12} size={3.4} o={enter(t, b.learn) * split}>
+            新联句猜得怎样？
           </T>
-          <T x={70} y={14} size={3.6} o={enter(t, b.memo) * split}>
-            还是背下来了？
+          <T x={71} y={12} size={3.4} o={enter(t, b.memo) * split}>
+            输出有没有原样重合？
           </T>
           <Svg>
             {Array.from({ length: 100 }, (_, i) => {
               const out = i >= 90
-              const moved = out ? easeInOut(enter(t, b.keep, 0.8)) : 0
-              return <rect key={i} x={20 + (i % 10) * 3.4 + moved * 40} y={21 + Math.floor(i / 10) * 2.4 - (out ? moved * 9 : 0)} width={2.8} height={1.8} rx={0.3} fill={out && t >= b.keep ? trace.second : "var(--muted-foreground)"} opacity={0.75 * split} />
+              const moved = out ? (still ? (t >= b.keep ? 1 : 0) : easeInOut(enter(t, b.keep, 0.8))) : 0
+              return <rect key={i} x={20 + (i % 10) * 3.4 + moved * 40} y={18 + Math.floor(i / 10) * 2.4 - (out ? moved * 9 : 0)} width={2.8} height={1.8} rx={0.3} fill={out && t >= b.keep ? trace.second : "var(--muted-foreground)"} opacity={0.75 * split} />
             })}
           </Svg>
-          <T x={37} y={50} size={3} o={enter(t, b.keep) * split} className="tabular">
+          <T x={37} y={46} size={3} o={enter(t, b.keep) * split} className="tabular">
             练 {n.trainCouplets} 联
           </T>
-          <T x={76} y={43} size={3} color={trace.second} o={enter(t, b.exam) * split} className="tabular">
+          <T x={76} y={38} size={3} color={trace.second} o={enter(t, b.exam) * split} className="tabular">
             留着考 {n.heldCouplets} 联
           </T>
-          <T x={50} y={54} size={2.4} color={FAINT} o={enter(t, b.keep) * split}>
+          <T x={76} y={43} size={2.4} color={MUTED} o={enter(t, b.exam) * split}>
+            另有 1 联正好被切开
+          </T>
+          <T x={50} y={51} size={2.4} color={FAINT} o={enter(t, b.keep) * split}>
             示意：一个方块约代表十联
           </T>
         </>
@@ -381,15 +403,15 @@ function ChapterFour({ t, b }: StageProps) {
           <T x={LOSS.x1} y={LOSS.yb + 3} size={2.4} color={FAINT} o={curves} className="tabular">
             3200 步
           </T>
-          <Term x={81} y={17} word="验证损失" gloss="在没练过的联句上算" o={enter(t, b.valW) * curves} size={3.4} color={trace.second} />
-          <T x={81} y={29} size={3} color={trace.loss} o={enter(t, b.low) * curves} className="tabular">
-            练过的：{loss2(n.train[n.train.length - 1].loss)}
+          <Term x={81} y={15} word="验证损失" gloss="在留出的文本上算" o={enter(t, b.valW) * curves} size={3.4} color={trace.second} />
+          <T x={81} y={24} size={3} color={trace.loss} o={enter(t, b.low) * curves} className="tabular">
+            训练损失：{loss2(n.train[n.train.length - 1].loss)}
           </T>
-          <T x={81} y={35} size={3} color={trace.second} o={enter(t, b.up) * curves} className="tabular">
-            没练过的：{loss2(low)} → {loss2(last.val)}
+          <T x={81} y={30} size={3} color={trace.second} o={enter(t, b.up) * curves} className="tabular">
+            验证：{loss2(low)} → {loss2(last.val)}
           </T>
-          <Term x={81} y={43} word="过拟合" gloss="练过的越好，新的反而变差" o={enter(t, b.overW) * curves} size={3.4} />
-          <T x={40} y={51} size={2.4} color={MUTED} o={curves}>
+          <Term x={81} y={37} word="过拟合" gloss="训练降、验证持续升是信号" o={enter(t, b.overW) * curves} size={3.4} />
+          <T x={37} y={50.5} size={2.4} color={MUTED} o={curves}>
             这一次训练的两条线
           </T>
         </>
@@ -399,42 +421,49 @@ function ChapterFour({ t, b }: StageProps) {
 }
 
 const ROWS = [
-  { k: "目标", us: "猜下一个字", them: "猜下一个记号", at: "same" },
+  { k: "目标", us: "猜下一个 token", them: "猜下一个 token", at: "same" },
   { k: "参数", us: `${(n.params / 1e4).toFixed(1)} 万`, them: "4050 亿", at: "params2" },
-  { k: "读过的记号", us: `教材 ${(n.chars / 1e4).toFixed(1)} 万个`, them: "15.6 万亿个", at: "read2" },
-  { k: "记号表", us: `${n.vocab} 个`, them: "12.8 万个", at: "table" },
+  { k: "训练读入", us: `约 ${((TRAIN.batchSize * MODEL.blockSize * CHECKPOINTS[CHECKPOINTS.length - 1]) / 1e4).toFixed(1)} 万 token`, them: "15.6 万亿 token", at: "read2" },
+  { k: "词表", us: `${n.vocab} 种`, them: "12.8 万种", at: "table" },
 ]
 
 function ChapterFive({ t, b }: StageProps) {
   const o = span(t, b.big, b.lab + 0.2, 0.4, 0.3)
   return (
     <>
-      <T x={46} y={10} size={2.8} weight={600} o={enter(t, b.big) * o}>
+      <T x={44} y={10} size={2.8} weight={600} o={enter(t, b.big) * o}>
         这节课的小模型
       </T>
-      <T x={76} y={10} size={2.8} weight={600} o={enter(t, b.scale) * o}>
+      <T x={76} y={10} size={2.8} weight={600} o={enter(t, b.big) * o}>
         Llama 3 最大的一个
       </T>
-      <T x={76} y={14} size={2.4} color={MUTED} o={enter(t, b.params2) * o}>
+      <T x={76} y={14} size={2.4} color={MUTED} o={enter(t, b.scale) * o}>
         数字来自 2024 年的论文
       </T>
-      {ROWS.map((r, i) => (
-        <div key={r.k}>
-          <T x={10} y={20 + i * 7} size={2.6} anchor="start" color={MUTED} o={enter(t, b[r.at] - 0.2) * o}>
-            {r.k}
-          </T>
-          <T x={46} y={20 + i * 7} size={3.2} o={enter(t, b[r.at]) * o} className="tabular">
-            {r.us}
-          </T>
-          <T x={76} y={20 + i * 7} size={3.2} weight={600} o={enter(t, b[r.at] + 0.2) * o} className="tabular">
-            {r.them}
-          </T>
-        </div>
-      ))}
-      <T x={50} y={47} size={2.8} o={enter(t, b.piece) * o}>
-        大模型的记号多是一小段文字，不一定是一个字
+      {ROWS.map((r, i) => {
+        // our own reading of the text comes with its own sentence, after the paper's numbers
+        const ours = r.at === "read2" ? b.oursRead : b[r.at]
+        return (
+          <div key={r.k}>
+            <T x={8} y={20 + i * 7.3} size={2.6} anchor="start" color={MUTED} o={enter(t, b[r.at] - 0.2) * o}>
+              {r.k}
+            </T>
+            <T x={44} y={20 + i * 7.3} size={3} o={enter(t, ours) * o} className="tabular">
+              {r.us}
+            </T>
+            <T x={76} y={20 + i * 7.3} size={3} weight={600} o={enter(t, b[r.at] + 0.2) * o} className="tabular">
+              {r.them}
+            </T>
+          </div>
+        )
+      })}
+      <T x={44} y={38.3} size={2.4} color={FAINT} o={enter(t, b.oursRead) * o}>
+        3200 步累计，含重复
       </T>
-      <T x={50} y={52.5} size={3.2} weight={600} color={BAD} o={enter(t, b.rule) * o}>
+      <T x={50} y={47} size={2.8} o={enter(t, b.piece) * o}>
+        Llama 3 的 token 和汉字不一定一一对应
+      </T>
+      <T x={50} y={52} size={3.2} weight={600} color={BAD} o={enter(t, b.rule) * o}>
         小模型上看到的现象，不是大模型的通则
       </T>
     </>
@@ -455,10 +484,11 @@ function Chip({ x, y, w, text, o, on }: { x: number; y: number; w: number; text:
   )
 }
 
-function ChapterSix({ t, b }: StageProps) {
+function ChapterSix({ t, b, still }: StageProps) {
   const lab = span(t, b.lab, b.blind - 0.2, 0.4, 0.3)
-  const blind = enter(t, b.blind, 0.4)
-  const drag = easeInOut(enter(t, b.slider + 0.4, 1.4))
+  const blind = span(t, b.blind, b.compose - 0.2, 0.4, 0.3)
+  const poem = enter(t, b.compose, 0.4)
+  const drag = still ? (t >= b.slider + 0.4 ? 1 : 0) : easeInOut(enter(t, b.slider + 0.4, 1.4))
   const sx = 20 + 60 * (1 - 0.7 * drag)
   return (
     <>
@@ -488,19 +518,51 @@ function ChapterSix({ t, b }: StageProps) {
       )}
       {blind > 0.01 && (
         <>
-          <T x={50} y={11} size={3.6} weight={600} o={blind}>
+          <T x={50} y={10} size={3.6} weight={600} o={blind}>
             哪几句是原诗
           </T>
-          {[0, 1, 2].map((i) => (
-            <T key={i} x={25} y={21 + i * 8} size={3.2} o={enter(t, b.blindName + i * 0.3) * blind}>
-              ？？？？？，？？？？？。
+          <T x={50} y={21} size={3.6} o={enter(t, b.blindName) * blind}>
+            ？？？？？，？？？？？。
+          </T>
+          {["刚训的小模型", "训得更久的", "唐诗原句"].map((name, i) => (
+            <Chip key={name} x={[25, 50, 75][i]} y={31} w={22} text={name} o={enter(t, b.mix + i * 0.25) * blind} />
+          ))}
+          <T x={50} y={41} size={2.6} color={MUTED} o={enter(t, b.mix + 0.6) * blind}>
+            共 6 联，这里只示意 1 联
+          </T>
+          <T x={50} y={48} size={2.8} color={MUTED} o={enter(t, b.mix + 1) * blind}>
+            三个来源混在一起，你来认
+          </T>
+        </>
+      )}
+      {poem > 0.01 && (
+        <>
+          <T x={50} y={10} size={3.6} weight={600} o={poem}>
+            用你的模型写一首
+          </T>
+          <Chip x={50} y={18} w={24} text="开头：你来给" o={enter(t, b.give) * poem} on />
+          <Svg>
+            <g opacity={enter(t, b.give) * poem}>
+              <rect x={14} y={24} width={32} height={22} rx={1.4} fill="none" stroke="var(--border)" strokeWidth={0.25} />
+              <rect x={54} y={24} width={32} height={22} rx={1.4} fill="none" stroke={FG} strokeWidth={0.35} />
+            </g>
+          </Svg>
+          <T x={30} y={28} size={2.4} color={MUTED} o={enter(t, b.give) * poem}>
+            第 0 步
+          </T>
+          <T x={70} y={28} size={2.4} color={MUTED} o={enter(t, b.give) * poem}>
+            你训的模型
+          </T>
+          {[0, 1, 2, 3].map((i) => (
+            <T key={i} x={70} y={33 + i * 3.6} size={2.6} o={enter(t, b.give + 0.3 + i * 0.2) * poem}>
+              ？？？？？{i % 2 ? "。" : "，"}
             </T>
           ))}
-          {["刚训的小模型", "训得更久的", "唐诗原句"].map((name, i) => (
-            <Chip key={name} x={[58, 74, 89][i]} y={21} w={14} text={name} o={enter(t, b.mix + i * 0.25) * blind} />
-          ))}
-          <T x={50} y={50} size={2.8} color={MUTED} o={enter(t, b.mix + 1) * blind}>
-            三个来源混在一起，你来认
+          <T x={30} y={38} size={3} color={MUTED} o={enter(t, b.give + 0.3) * poem}>
+            ？
+          </T>
+          <T x={50} y={51} size={2.6} color={MUTED} o={enter(t, b.give + 1) * poem}>
+            同一个开头，并排看
           </T>
         </>
       )}
@@ -527,7 +589,7 @@ export const film: LessonFilmDef = {
   title: "亲手训练一个小 GPT",
   audio,
   timing,
-  poster: timing.beats.what + 1.5,
+  poster: timing.beats.go + 2.5,
   Stage,
   chapters: CHAPTERS,
 }

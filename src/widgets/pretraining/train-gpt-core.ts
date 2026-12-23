@@ -11,6 +11,7 @@ import { noGrad } from "../../engine/tensor.ts"
 export const CORPUS_URL = "/data/pretraining/train-gpt/couplets.txt"
 export const RUN_URL = "/data/pretraining/train-gpt/run.json"
 export const LONG_URL = "/data/pretraining/train-gpt/long.json"
+export const MODEL_URL = "/data/pretraining/train-gpt/model.json"
 
 export const MODEL = { nLayer: 2, nHead: 4, nEmbd: 32, blockSize: 24 }
 export const TRAIN = { batchSize: 8, lr: 0.01 }
@@ -87,6 +88,23 @@ export interface Shares {
   pair: number
 }
 
+/**
+ * The couplet in one written text (13 tokens: twelve and a newline), or null when the text is not 合格.
+ * Every place that decides 合格 goes through here, so the share, the examples and the copy counts agree.
+ */
+export function coupletOf(text: string): string | null {
+  const cs = Array.from(text)
+  const line = cs.slice(0, 12).join("")
+  return COUPLET.test(line) && (cs.length === 12 || cs[12] === "\n") ? line : null
+}
+
+/** Mean training loss of the 25 steps that end at `step`: the one reading of 训练损失 on the page and in the film. */
+export const LOSS_WINDOW = 25
+export function trainLossAt(losses: readonly number[], step: number): number | null {
+  const part = losses.slice(Math.max(0, step - LOSS_WINDOW), step)
+  return step > 0 && part.length ? part.reduce((a, b) => a + b, 0) / part.length : null
+}
+
 /** The measurements on a list of written texts (13 characters each: a couplet and its newline, if all goes well). */
 export function measure(stats: CorpusStats, texts: readonly string[]): Shares {
   let ok = 0
@@ -98,7 +116,7 @@ export function measure(stats: CorpusStats, texts: readonly string[]): Shares {
   let seen = 0
   for (const s of texts) {
     const cs = Array.from(s)
-    if (COUPLET.test(cs.slice(0, 12).join("")) && (cs.length === 12 || cs[12] === "\n")) ok++
+    if (coupletOf(s) !== null) ok++
     if (cs[5] === "，") comma++
     if (cs[11] === "。") stop++
     for (const seg of s.split(/[，。\n]/)) {
@@ -153,7 +171,7 @@ export interface Probe extends Shares {
 
 export function probe(model: GPT, tok: CharTokenizer, stats: CorpusStats, step: number, valLoss: number): Probe {
   const texts = writeCouplets(model, tok, PROBE_SAMPLES, PROBE_SEED)
-  const good = [...new Set(texts.map((t) => Array.from(t).slice(0, 12).join("")).filter((t) => COUPLET.test(t)))]
+  const good = [...new Set(texts.map(coupletOf).filter((t) => t !== null))]
   return {
     step,
     valLoss,

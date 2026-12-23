@@ -5,12 +5,15 @@
 //               (the film and the text quote it; 「直接看一份训好的记录」 shows it)
 //   long.json   the same model, data and seed trained to LONG_STEPS: 「训得更久」 of the blind test, with how much of
 //               what it writes is copied from the training couplets (and the same count for the model at 800 steps)
+//   model.json  the weights at step 3200, packed as the page packs the reader's (「用你的模型写一首」 falls back to it)
 //   (other seeds: train-gpt-seeds.ts)
 // Everything is seeded; rerunning gives the same files on the same machine and Node version.
 import fs from "node:fs"
 import path from "node:path"
 import { GPTTrainer } from "../../../src/engine/train.ts"
-import { CHECKPOINTS, MAX_STEPS, MODEL, OPENINGS, SEED, TRAIN, VAL_BATCHES, corpusStats, probe, writeCouplets, COUPLET, type CorpusStats } from "../../../src/widgets/pretraining/train-gpt-core.ts"
+import { CHECKPOINTS, MAX_STEPS, MODEL, OPENINGS, SEED, TRAIN, VAL_BATCHES, corpusStats, probe, writeCouplets, coupletOf, type CorpusStats } from "../../../src/widgets/pretraining/train-gpt-core.ts"
+
+import { packModel } from "../../../src/widgets/pretraining/train-gpt-pack.ts"
 
 const DIR = path.resolve(import.meta.dirname, "../../../public/data/pretraining/train-gpt")
 const text = fs.readFileSync(path.join(DIR, "couplets.txt"), "utf8")
@@ -23,8 +26,7 @@ const save = (name: string, v: unknown) => fs.writeFileSync(path.join(DIR, name)
 
 /** Of COPY_SAMPLES written couplets: how many are 合格, how many of those are a training couplet word for word, and how many five-character halves are a training half line. */
 function copies(t: GPTTrainer, stats: CorpusStats) {
-  const lines = writeCouplets(t.model, t.tokenizer, COPY_SAMPLES, 11).map((s) => Array.from(s).slice(0, 12).join(""))
-  const good = lines.filter((l) => COUPLET.test(l))
+  const good = writeCouplets(t.model, t.tokenizer, COPY_SAMPLES, 11).map(coupletOf).filter((l) => l !== null)
   const halves = good.flatMap((l) => l.split(/[，。]/).filter(Boolean))
   return { samples: COPY_SAMPLES, good: good.length, whole: good.filter((l) => stats.whole.has(l)).length, halves: halves.length, halfCopied: halves.filter((h) => stats.halves.has(h)).length, list: good }
 }
@@ -50,6 +52,8 @@ for (let s = 0; s <= LONG_STEPS; s++) {
     console.error(s, ((Date.now() - t0) / 1000).toFixed(0) + "s", curve.at(-1)!.train.toFixed(3), curve.at(-1)!.val.toFixed(3))
   }
   if (s === 800) at800 = copies(t, stats)
+  // the weights 「用你的模型写一首」 uses for a reader who has no model of their own; base64, so not rounded
+  if (s === MAX_STEPS) fs.writeFileSync(path.join(DIR, "model.json"), JSON.stringify({ seed: SEED, step: s, model: packModel(t.model, t.tokenizer.chars) }) + "\n")
   if (s === MAX_STEPS) save("run.json", { seed: SEED, params: t.model.numParams(), vocab: t.tokenizer.vocabSize, couplets: stats.lines.length, trainCouplets: stats.trainLines.length, heldCouplets: stats.heldLines.length, chars: Array.from(text).length, losses, probes, openings: OPENINGS, held: probeHeld() })
 }
 /** The measurements on the held-out couplets themselves: the ruler's reading for real lines. */

@@ -6,9 +6,9 @@ import { pct, type Probe } from "./train-gpt-core.ts"
 
 /** The four things measured, in the order the model picks them up. */
 export const SKILLS = [
-  { id: "common", label: "常见字", color: trace.second, read: (p: Probe) => p.common, hint: "写出的字里，属于训练联句最常用的 50 个字的比例" },
-  { id: "mark", label: "标点在位", color: trace.weights, read: (p: Probe) => (p.comma + p.stop) / 2, hint: "第 6 个字是「，」、第 12 个字是「。」的比例（两者平均）" },
-  { id: "ok", label: "合格联句", color: trace.good, read: (p: Probe) => p.ok, hint: "恰好是五个字、「，」、五个字、「。」，然后换行" },
+  { id: "common", label: "常见字", color: trace.second, read: (p: Probe) => p.common, hint: "写出的字里，属于训练中最常用的 50 个字的比例" },
+  { id: "mark", label: "标点在位", color: trace.weights, read: (p: Probe) => (p.comma + p.stop) / 2, hint: "试写 50 次，第 6 位是「，」、第 12 位是「。」，在 100 个位置里对了多少" },
+  { id: "ok", label: "合格联句", color: trace.good, read: (p: Probe) => p.ok, hint: "试写里恰好是五个字、「，」、五个字、「。」，然后换行的比例" },
   { id: "pair", label: "搭配见过", color: trace.data, read: (p: Probe) => p.pair, hint: "半句里相邻的两个字，在训练联句里出现过的比例" },
 ] as const
 
