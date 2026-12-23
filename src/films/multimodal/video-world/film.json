@@ -1,0 +1,294 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.9,
+  "tail": 1.6,
+  "chapters": [
+    {
+      "at": "open",
+      "title": "视频是一串图",
+      "why": "难在前后要接得上"
+    },
+    {
+      "at": "next",
+      "title": "往下猜",
+      "why": "看过去，给出下一步"
+    },
+    {
+      "at": "drift",
+      "title": "越接越偏",
+      "why": "自己的输出又当输入"
+    },
+    {
+      "at": "debate",
+      "title": "学到规律了吗",
+      "why": "这件事还在争论"
+    },
+    {
+      "at": "recap",
+      "title": "往下动手",
+      "why": "猜哪几段是模型编的"
+    }
+  ],
+  "lines": [
+    {
+      "id": "open",
+      "text": "一段视频，是一张接一张的图。",
+      "beats": {
+        "frames": "一张接一张"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "hard",
+      "text": "难的是前后要接得上：球不能忽然换个地方。",
+      "beats": {
+        "join": "接得上",
+        "ball": "球"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "more",
+      "text": "只把每张画得好看，还不够。",
+      "beats": {
+        "pretty": "好看"
+      },
+      "gapAfter": 0.9
+    },
+    {
+      "id": "st",
+      "text": "有的做法把视频切成时间加空间的小块，当作 token。",
+      "beats": {
+        "cube": "小块",
+        "tk": "token"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "sora",
+      "text": "二〇二四年的 Sora 就是这样做的。",
+      "caption": "2024 年的 Sora 就是这样做的。",
+      "beats": {
+        "sr": "Sora"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "next",
+      "text": "换个角度看：给定过去，猜接下来会怎样。",
+      "beats": {
+        "past": "过去",
+        "fut": "接下来"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "wm",
+      "text": "能猜环境下一步的模型，常被叫做世界模型。",
+      "beats": {
+        "wname": "世界模型"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "act",
+      "text": "有的还能接收动作：按一下，画面跟着变。",
+      "beats": {
+        "press": "动作"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "genie",
+      "text": "二〇二四年的 Genie，是从没标动作的网络视频里学的。",
+      "caption": "2024 年的 Genie，是从没标动作的网络视频里学的。",
+      "beats": {
+        "gn": "Genie",
+        "nolabel": "没标动作"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "cond",
+      "text": "这时它猜的是：做了这个动作，会看到什么。",
+      "beats": {
+        "then": "会看到什么"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "drift",
+      "text": "往后生成很长一段时，有个麻烦。",
+      "beats": {
+        "long": "很长"
+      }
+    },
+    {
+      "id": "feed",
+      "text": "模型刚猜出的一步，马上被当成新的过去。",
+      "beats": {
+        "back": "当成"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "off1",
+      "text": "一步差一点点，下一步就从偏了的地方接着走。",
+      "beats": {
+        "bit": "一点点",
+        "astray": "偏了的地方"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "stack",
+      "text": "看起来每一步都顺，合起来可能早就走样了。",
+      "beats": {
+        "smooth": "都顺",
+        "gone": "走样"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "nofix",
+      "text": "生成时没有真的画面来纠正它。",
+      "beats": {
+        "nofix1": "纠正"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "debate",
+      "text": "那它到底学到世界怎么运动没有？这件事还在争论。",
+      "beats": {
+        "q": "到底",
+        "open2": "争论"
+      },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "pro",
+      "text": "做 Sora 的团队认为，这条路有希望通向世界模拟器。",
+      "beats": {
+        "hope": "有希望"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "con",
+      "text": "同一份报告也承认，玻璃碎裂这类物理它做不准。",
+      "beats": {
+        "glass": "玻璃碎裂"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "kang",
+      "text": "另一组研究者用简单的运动视频做实验。",
+      "beats": {
+        "sim": "运动视频"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "inout",
+      "text": "和训练相似的情形很准，超出范围就错。",
+      "beats": {
+        "same": "很准",
+        "beyond": "超出范围"
+      }
+    },
+    {
+      "id": "case",
+      "text": "他们认为模型更像在照着最近的例子办。",
+      "beats": {
+        "near": "最近的例子"
+      },
+      "gapAfter": 1.0
+    },
+    {
+      "id": "recap",
+      "text": "下面是几段小球弹跳，有真算的，有小模型编的。",
+      "beats": {
+        "clips": "几段",
+        "mix": "编的"
+      },
+      "gapAfter": 1.2
+    },
+    {
+      "id": "watch",
+      "text": "先猜哪段是编的，再换长一点的片段看看。",
+      "beats": {
+        "guess": "先猜",
+        "longer": "长一点"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "at": "open",
+      "kind": "thump",
+      "offset": -0.5,
+      "send": 0.3
+    },
+    {
+      "at": "ball",
+      "kind": "knock",
+      "f": 240
+    },
+    {
+      "at": "cube",
+      "kind": "knock",
+      "f": 200
+    },
+    {
+      "at": "wname",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    },
+    {
+      "at": "press",
+      "kind": "knock",
+      "f": 260
+    },
+    {
+      "at": "back",
+      "kind": "air",
+      "dur": 0.6,
+      "f0": 300,
+      "f1": 2000,
+      "send": 0.4
+    },
+    {
+      "at": "astray",
+      "kind": "knock",
+      "f": 180
+    },
+    {
+      "at": "gone",
+      "kind": "knock",
+      "f": 160
+    },
+    {
+      "at": "open2",
+      "kind": "glass",
+      "f": 784,
+      "send": 0.5
+    },
+    {
+      "at": "glass",
+      "kind": "glass",
+      "f": 880,
+      "send": 0.5
+    },
+    {
+      "at": "mix",
+      "kind": "glass",
+      "f": 659,
+      "send": 0.5
+    }
+  ]
+}

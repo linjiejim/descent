@@ -453,4 +453,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "多模态大模型", en: "Multimodal / vision-language model", text: "除了文字，还能把图像、声音等变成向量、一起送进语言模型处理的模型。", lesson: "multimodal/vlm" },
   { term: "投影层", en: "Projection layer", text: "接在编码器和语言模型之间的变换，最简单是一个线性层，把向量换成语言模型的宽度。", lesson: "multimodal/vlm" },
   // ---- end multimodal/vlm ----
+  // ---- 5.2 多模态（multimodal）· video-world ----
+  { term: "世界模型", en: "World model", text: "预测环境接下来会怎样（有时还按给定的动作）的模型。这个词的用法并不统一。", lesson: "multimodal/video-world" },
+  // ---- end multimodal/video-world ----
 ]
