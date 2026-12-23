@@ -628,19 +628,19 @@ function ChapterFour({ t, b, still }: StageProps) {
       <T x={chX(FAR) + 1.4} y={chY(A_SMALL.grad[FAR]) + 2.8} size={2.4} color={MUTED} anchor="start" o={o * enter(t, b.farSmall, 0.4) * smallO * (1 - kept)}>
         隔 30 步
       </T>
-      <T x={chX(12)} y={chY(10 ** -2.6)} size={2.4} color={BACK} weight={600} anchor="start" o={o * enter(t, b.small, 0.4) * smallO}>
+      <T x={chX(12)} y={chY(10 ** -2.6)} size={2.4} color={BACK} weight={600} anchor="start" o={o * enter(t, b.small, 0.4) * smallO} className="film-halo">
         g = 0.9
       </T>
-      <T x={chX(2)} y={chY(10 ** 0.9)} size={2.4} color={BACK} weight={600} anchor="start" o={o * enter(t, b.gBig, 0.4) * bigO}>
+      <T x={chX(2)} y={chY(10 ** 0.9)} size={2.4} color={BACK} weight={600} anchor="start" o={o * enter(t, b.gBig, 0.4) * bigO} className="film-halo">
         g = 1.5
       </T>
-      <T x={chX(2)} y={chY(10 ** -4.0)} size={2.4} anchor="start" color={KEPT} weight={600} o={o * kept}>
+      <T x={chX(2)} y={chY(10 ** -4.0)} size={2.4} anchor="start" color={KEPT} weight={600} o={o * kept} className="film-halo">
         痕迹（g = 0.9）
       </T>
-      <T x={chX(2)} y={chY(10 ** -4.0) + 2.8} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.diff, 0.4)}>
+      <T x={chX(2)} y={chY(10 ** -4.0) + 2.8} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.diff, 0.4)} className="film-halo">
         第一个字换掉后，状态的差别
       </T>
-      <T x={chX(33)} y={chY(10 ** -1.4)} size={2.8} weight={600} color={FG} o={o * enter(t, b.gone, 0.4)}>
+      <T x={chX(33)} y={chY(10 ** -1.4)} size={2.8} weight={600} color={FG} o={o * enter(t, b.gone, 0.4)} className="film-halo">
         隔得远，看不出来
       </T>
       <Term x={chX(17)} y={chY(10 ** -4.4)} word="梯度消失" size={3.6} color={FG} o={o * during(t, b.vanishWord, b.big + 0.2, 0.4, 0.4)} scale={lerp(1.15, 1, spring(t, b.vanishWord))} />

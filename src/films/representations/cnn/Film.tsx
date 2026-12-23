@@ -669,7 +669,7 @@ function ChapterFive({ t, b, still }: Scene) {
       </T>
       {/* the paper's line, attributed */}
       <Svg>
-        <rect x={24} y={13} width={52} height={22} rx={1} fill={BG} stroke={BORDER} strokeWidth={0.2} opacity={paper} />
+        <rect x={21} y={13} width={58} height={22} rx={1} fill={BG} stroke={BORDER} strokeWidth={0.2} opacity={paper} />
       </Svg>
       <T x={50} y={17.6} size={2.6} weight={600} color={MUTED} o={paper}>
         讲 LeNet 的论文（LeCun 等，1998）

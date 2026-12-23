@@ -138,8 +138,8 @@ function Grid({ t, b }: StageProps) {
       <T x={15} y={46} size={2.6} color={MUTED} o={span(t, b.others, b.row - 0.3, 0.3, 0.3)}>
         错配就是别人的话
       </T>
-      <Line d="M41 17.7H86M84 16.4L86.3 17.7L84 19" p={(t - b.row + 0.2) / 0.6} color={DATA} sw={0.6} o={fade(t, b.cl) * out} />
-      <Line d="M46 14V47M44.7 45L46 47.3L47.3 45" p={(t - b.col + 0.2) / 0.6} color={GOOD} sw={0.6} o={fade(t, b.cl) * out} />
+      <Line d="M41 17.7H86M84 16.4L86.3 17.7L84 19" p={(t - b.row + 0.2) / 0.6} color={DATA} sw={0.6} o={0.45 * fade(t, b.cl) * out} />
+      <Line d="M46 14V47M44.7 45L46 47.3L47.3 45" p={(t - b.col + 0.2) / 0.6} color={GOOD} sw={0.6} o={0.45 * fade(t, b.cl) * out} />
       <Term x={15} y={26} word="对比学习" gloss="认出正确配对" size={3.8} o={enter(t, b.cl, 0.3) * out} />
       <T x={15} y={40} size={3} weight={600} o={enter(t, b.clipw, 0.3) * out}>
         CLIP（2021）

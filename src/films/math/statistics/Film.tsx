@@ -498,7 +498,7 @@ function HillScene({ t, b, still, ax }: Scene) {
         <path d={`M${fx(X(ax, TRUE_P))} ${AXIS_Y}V${t < b.range ? 11.5 : 7.5}`} stroke={TRUTH_C} strokeWidth={0.2} strokeDasharray="0.7 0.5" opacity={truthO} />
         <path d={`M${fx(X(ax, EXAM0.est))} ${AXIS_Y + 0.4}l-0.9 1.6h1.8z`} stroke="none" fill={THIS_C} opacity={Math.min(1, thisO) * (1 - enter(t, b.range + 0.1, 0.4))} />
       </Svg>
-      <T x={X(ax, TRUE_P)} y={9.6} size={2.6} o={truthO * (1 - enter(t, b.range - 0.3, 0.3))} className="tabular">
+      <T x={X(ax, TRUE_P)} y={9.6} size={2.6} o={truthO * (1 - enter(t, b.range - 0.3, 0.3))} className="tabular film-halo">
         真实正确率 {pct(TRUE_P)}
       </T>
       <T x={76} y={14} size={2.8} color={MUTED} o={during(t, b.thousand + 0.2, b.howFar - 0.2)} className="tabular">
@@ -508,10 +508,10 @@ function HillScene({ t, b, still, ax }: Scene) {
         一座山
       </T>
       <Term x={20} y={18} word="标准误" gloss="估计一般散开多少" color={SE_C} size={4} o={during(t, b.seWord, b.more - 0.4)} scale={lerp(1.15, 1, spring(t, b.seWord))} />
-      <T x={X(ax, TRUE_P)} y={14.5} size={2.4} color={SE_C} o={during(t, b.howFar, b.formula) * (1 - wide)} className="tabular">
+      <T x={X(ax, TRUE_P)} y={14.5} size={2.4} color={SE_C} o={during(t, b.howFar, b.formula) * (1 - wide)} className="tabular film-halo">
         {pct(TRUE_P)}两边各 1 个标准误
       </T>
-      <T x={X(ax, TRUE_P)} y={14.5} size={2.6} weight={600} o={during(t, b.mid95 - 0.1, b.range - 0.4)} className="tabular">
+      <T x={X(ax, TRUE_P)} y={14.5} size={2.6} weight={600} o={during(t, b.mid95 - 0.1, b.range - 0.4)} className="tabular film-halo">
         中间约 95%
       </T>
       <Formula t={t} b={b} />
@@ -687,7 +687,7 @@ function StackScene({ t, b, still, ax }: Scene) {
         {FILM_NUMBERS.exam0.hi}
       </T>
       <Term x={73} y={15} word="95% 置信区间" gloss="近似画法：估计 ± 1.96 个估算的标准误" color={THIS_C} size={4} o={during(t, b.ciWord, b.method)} scale={lerp(1.15, 1, spring(t, b.ciWord))} />
-      <T x={X(ax, TRUE_P)} y={STACK_TOP - 3.2} size={2.6} o={t > b.range + 0.4 ? truthO : 0} className="tabular">
+      <T x={X(ax, TRUE_P)} y={STACK_TOP - 3.2} size={2.6} o={t > b.range + 0.4 ? truthO : 0} className="tabular film-halo">
         真实正确率 {pct(TRUE_P)}
       </T>
       <T x={X(ax, TRUE_P)} y={5.8} size={3} weight={600} o={unknown}>

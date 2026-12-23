@@ -14,7 +14,8 @@
     "films": "jim-learn-films",
     "facts:stale": "node scripts/facts-stale.ts",
     "films:draft": "node scripts/films/draft.ts",
-    "films:sheets": "node scripts/films/sheets.ts"
+    "films:sheets": "node scripts/films/sheets.ts",
+    "films:lines": "node scripts/films/lines.ts"
   },
   "private": true,
   "type": "module",

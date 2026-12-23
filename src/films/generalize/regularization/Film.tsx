@@ -334,7 +334,7 @@ function ChartAxes({ f, o }: { f: Frame; o: number }) {
       <T x={(f.x0 + f.x1) / 2} y={f.yb + 5.4} size={2.4} color={MUTED} o={o}>
         特征数（横竖都是 10 倍一格）
       </T>
-      <T x={f.x0 + 1} y={cy(f, NOISE_VAR) + 1.7} size={2.4} anchor="start" color={FAINT} o={o * (f.x1 - f.x0 > 36 ? 1 : 0)}>
+      <T x={f.x0 + 1} y={cy(f, NOISE_VAR) + 1.7} size={2.4} anchor="start" color={FAINT} o={o * (f.x1 - f.x0 > 36 ? 1 : 0)} className="film-halo">
         噪声方差 {fErr(NOISE_VAR)}
       </T>
     </>
@@ -717,7 +717,7 @@ function Chart({ t, b, still, f, o }: SceneProps) {
       <T x={cx(f, 1.3)} y={cy(f, 1.6)} size={2.6} anchor="start" color={BIAS} o={o * bias * (1 - enter(t, b.uShape + 0.6, 0.6))}>
         偏差²
       </T>
-      <T x={cx(f, 1.3)} y={cy(f, 0.0035) - 1.6} size={2.6} anchor="start" color={VAR} o={o * vari * (1 - enter(t, b.uShape + 0.6, 0.6))}>
+      <T x={cx(f, 1.3)} y={cy(f, 0.0035) - 1.6} size={2.6} anchor="start" color={VAR} o={o * vari * (1 - enter(t, b.uShape + 0.6, 0.6))} className="film-halo">
         方差
       </T>
       <T x={cx(f, 16)} y={cy(f, 0.0035) - 1.6} size={2.4} anchor="start" color={BIAS} o={o * during(t, b.biasDown + 0.5, b.uShape + 0.6)}>
@@ -838,7 +838,7 @@ function ChapterThree({ t, b, still, f, o }: SceneProps) {
       <T x={63} y={33} size={2.8} anchor="start" color={BIAS} o={readout} className="tabular">
         偏差² {fErr(e.bias2)}
       </T>
-      <T x={63} y={37.5} size={2.8} anchor="start" color={VAR} o={readout} className="tabular">
+      <T x={63} y={37.5} size={2.8} anchor="start" color={VAR} o={readout} className="tabular film-halo">
         方差 {fErr(e.variance)}
       </T>
       <T x={63} y={43} size={2.6} anchor="start" color={MISS} o={scene * during(t, b.tooBig, b.dd)}>

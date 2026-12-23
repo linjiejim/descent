@@ -908,7 +908,7 @@ function ChapterFour({ t, b, still }: StageProps) {
         <path d={curve(TOY_CHART, (x) => lerp(toyLinear(x), toyRelu(x), flatP), TOY_CHART.dx[0], TOY_CHART.dx[1], 200)} stroke={NET_C} strokeWidth={0.65} fill="none" opacity={solidO} />
         <circle cx={cx(TOY_CHART, TOY_KINK)} cy={cy(TOY_CHART, TOY_FLAT)} r={1 + 0.8 * pulse(t, b.at, 1)} fill="none" stroke={GATE_C} strokeWidth={0.35} opacity={atO} />
       </Svg>
-      <T x={cx(TOY_CHART, TOY_KINK) - 5} y={cy(TOY_CHART, TOY_FLAT) + 5.2} size={2.8} color={GATE_C} o={atO} className="tabular">
+      <T x={cx(TOY_CHART, TOY_KINK) - 5} y={cy(TOY_CHART, TOY_FLAT) + 5.2} size={2.8} color={GATE_C} o={atO} className="tabular film-halo">
         x = {mn(TOY_KINK)}
       </T>
       <T x={cx(TOY_CHART, -1.5)} y={cy(TOY_CHART, TOY_FLAT) - 2.4} size={2.8} color={NET_C} o={enter(t, b.flatW, 0.4) * toyO} className="tabular">

@@ -176,7 +176,7 @@ function Ruler({ U, o, unit, probs }: { U: number; o: number; unit: string; prob
       {ticks
         .filter((k) => k <= 4)
         .map((k) => (
-          <T key={`p${k}`} x={RX0 + U * k} y={RULER_Y - 3.2} size={2.4} color={MUTED} o={o * probs * clamp01((U - 7) / 3)} className="tabular">
+          <T key={`p${k}`} x={RX0 + U * k} y={RULER_Y - 3.2} size={2.4} color={MUTED} o={o * probs * clamp01((U - 7) / 3)} className="tabular film-halo">
             {fr(k)}
           </T>
         ))}

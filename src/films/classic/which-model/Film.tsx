@@ -608,7 +608,7 @@ function RenewWords({ t, b, still, o }: { t: number; b: Beats; still: boolean; o
             <T x={x} y={y + 3.6} size={2.4} color={MUTED} o={n * asLeaf} className="tabular">
               {rows.length} 人
             </T>
-            <T x={x} y={y} size={2.6} weight={600} color={TREES_C} o={treeO * enter(t, b.cut, 0.4) * (1 - enter(t, b.many - 0.2, 0.4))}>
+            <T x={x} y={y} size={2.6} weight={600} color={TREES_C} o={treeO * enter(t, b.cut, 0.4) * (1 - enter(t, b.many - 0.2, 0.4))} className="film-halo">
               {nodeText(cut.col, cut.thr)}
             </T>
             {(["是", "否"] as const).map((w, m) => (
@@ -745,10 +745,10 @@ function SalesWords({ t, b, o }: { t: number; b: Beats; o: number }) {
       <T x={SP.x0 + 1} y={spy(SP.max) - 0.6} size={2.4} anchor="start" color={MUTED} o={o * (1 - enter(t, b.trained - 0.4, 0.4)) * enter(t, b.days20 - 0.2, 0.4)}>
         每个点是训练的一天
       </T>
-      <T x={SP.x0 + 1} y={spy(SP.max) - 0.6} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.trained - 0.1, 0.4)}>
+      <T x={SP.x0 + 1} y={spy(SP.max) - 0.6} size={2.4} anchor="start" color={MUTED} o={o * enter(t, b.trained - 0.1, 0.4)} className="film-halo">
         神经网络预测几杯
       </T>
-      <T x={54} y={spy(SP.max) - 0.6} size={2.4} anchor="end" color={MUTED} o={prediction}>
+      <T x={54} y={spy(SP.max) - 0.6} size={2.4} anchor="end" color={MUTED} o={prediction} className="film-halo">
         虚线：预测 = 实际
       </T>
       <T x={SP.x0} y={52} size={2.4} anchor="start" weight={600} color={NET_C} o={prediction}>

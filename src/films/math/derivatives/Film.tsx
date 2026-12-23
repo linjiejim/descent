@@ -699,7 +699,7 @@ function ChapterFour({ t, b, v }: Scene) {
       <T x={s.sx(OTHER_BOTTOM)} y={s.sy(OTHER.f(OTHER_BOTTOM)) + 3.4} size={2.4} weight={600} color={MUTED} o={rings} className="tabular">
         谷底在 {fx(OTHER_BOTTOM)}
       </T>
-      <T x={s.sx(0)} y={s.sy(0) - 3.2} size={2.4} weight={600} color={CURVE_C} o={rings} className="tabular">
+      <T x={s.sx(0)} y={s.sy(0) - 3.2} size={2.4} weight={600} color={CURVE_C} o={rings} className="tabular film-halo">
         谷底在 0
       </T>
       <T x={RC} y={14} size={2.8} weight={600} o={during(t, b.onlyNear - 0.3, b.local - 0.3)}>

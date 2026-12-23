@@ -374,13 +374,13 @@ function ChapterOne({ t, b }: StageProps) {
   const flash = pulse(t, b.memo, 0.8)
   return (
     <>
-      <T x={COL} y={11} size={2.6} color={TRAIN_C} weight={500} o={enter(t, b.trainLoss - 0.1, 0.4) * out}>
+      <T x={COL} y={11} size={2.6} color={TRAIN_C} weight={500} o={enter(t, b.trainLoss - 0.1, 0.4) * out} className="film-halo">
         训练损失
       </T>
       <T x={COL} y={16.5} size={5} weight={600} color={TRAIN_C} o={enter(t, b.zero, 0.3) * out} scale={spring(t, b.zero) * (1 + 0.12 * flash)}>
         <span className="tabular">{FILM_NUMBERS.memorizedTrain}</span>
       </T>
-      <T x={COL} y={24} size={2.6} color={TEST_C} weight={500} o={enter(t, b.testLoss - 0.1, 0.4) * out}>
+      <T x={COL} y={24} size={2.6} color={TEST_C} weight={500} o={enter(t, b.testLoss - 0.1, 0.4) * out} className="film-halo">
         新数据上的损失
       </T>
       <T x={COL} y={29.5} size={5} weight={600} color={TEST_C} o={enter(t, b.big, 0.3) * out} scale={spring(t, b.big) * (1 + 0.12 * flash)}>
@@ -534,7 +534,7 @@ function ChartFrame({ t, b, o, steps }: { t: number; b: Beats; o: number; steps:
       <T x={CH.x0 + 1} y={CH.y1 - 1.6} size={2.4} anchor="start" color={FAINT} o={o * enter(t, b.atZero - 0.3, 0.3) * deg}>
         0 画在底边
       </T>
-      <T x={CH.x0 + 1} y={CH.y1 - 1.6} size={2.4} anchor="start" color={FAINT} o={o * steps}>
+      <T x={CH.x0 + 1} y={CH.y1 - 1.6} size={2.4} anchor="start" color={FAINT} o={o * steps} className="film-halo">
         低于 0.0001 画在底边
       </T>
       <T x={CH.x0} y={CH.y1 + 5.2} size={2.4} anchor="start" color={MUTED} o={o * (1 - steps) * enter(t, b.sweep, 0.4)}>
@@ -629,13 +629,13 @@ function ChapterFour({ t, b, still, B, degree }: StageProps & { B: Box; degree: 
         {FILM_NUMBERS.times} 倍
       </T>
       {/* legend */}
-      <T x={CH.x0 + 1} y={CH.y0 + 1.6} size={2.4} anchor="start" color={TRAIN_C} o={chartO * enter(t, b.sweep, 0.4)}>
+      <T x={CH.x0 + 1} y={CH.y0 + 1.6} size={2.4} anchor="start" color={TRAIN_C} o={chartO * enter(t, b.sweep, 0.4)} className="film-halo">
         训练损失
       </T>
-      <T x={CH.x0 + 1} y={CH.y0 + 4.6} size={2.4} anchor="start" color={TEST_C} o={chartO * enter(t, b.testU - 0.3, 0.4) * (1 - enter(t, b.holdOut, 0.4))}>
+      <T x={CH.x0 + 1} y={CH.y0 + 4.6} size={2.4} anchor="start" color={TEST_C} o={chartO * enter(t, b.testU - 0.3, 0.4) * (1 - enter(t, b.holdOut, 0.4))} className="film-halo">
         新数据上的损失
       </T>
-      <T x={CH.x0 + 1} y={CH.y0 + 4.6} size={2.4} anchor="start" color={TEST_C} o={chartO * enter(t, b.holdOut + 0.2, 0.4)}>
+      <T x={CH.x0 + 1} y={CH.y0 + 4.6} size={2.4} anchor="start" color={TEST_C} o={chartO * enter(t, b.holdOut + 0.2, 0.4)} className="film-halo">
         留出来的 {NEW_X.length} 个新点上的损失
       </T>
       {/* labels on the run */}

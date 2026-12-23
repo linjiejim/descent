@@ -628,7 +628,7 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={CU.x - CU.w / 2} y={CU.relu - 5} size={2.5} anchor="start" color={GRAD} o={textO} className="tabular">
         g₂ 从上面收到 {FILM_NUMBERS.g2}
       </T>
-      <T x={88} y={7.2} size={2.4} anchor="start" color={MUTED} o={graphO}>
+      <T x={88} y={7.2} size={2.4} anchor="start" color={MUTED} o={graphO} className="film-halo">
         ReLU
       </T>
       <T x={CU.x + 1.4} y={(CU.relu + CU.sum) / 2} size={2.4} anchor="start" color={GRAD} o={during(t, b.pass + 0.6, b.fork - 0.3)} className="tabular">

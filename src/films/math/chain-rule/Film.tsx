@@ -414,7 +414,7 @@ function ChapterOne({ t, b, still }: Scene) {
         往这边挪一点，函数值变小
       </T>
       <Knob x={50} y={47.6} r={3.6} a={turn * 2.4} o={hookKnob} color={FG} />
-      <T x={30} y={51} size={2.4} color={MUTED} o={during(t, b.height + 0.5, b.top - 0.4)}>
+      <T x={30} y={51} size={2.4} color={MUTED} o={during(t, b.height + 0.5, b.top - 0.4)} className="film-halo">
         站在 甲 = {num(A)}、乙 = {num(B)}
       </T>
       {/* 成千上万个旋钮, 一层套一层 */}

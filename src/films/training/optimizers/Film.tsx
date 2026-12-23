@@ -298,7 +298,7 @@ function ChartAxes({ c, o, title, barLabel }: { c: Chart; o: number; title: Reac
       <T x={c.x0} y={c.y0 - 3} size={2.4} anchor="start" color={MUTED} o={o}>
         {title}
       </T>
-      <T x={c.x0 + 1} y={cy(c, BAR - LMIN) - 1.8} size={2.4} anchor="start" color={MUTED} o={o}>
+      <T x={c.x0 + 1} y={cy(c, BAR - LMIN) - 1.8} size={2.4} anchor="start" color={MUTED} o={o} className="film-halo">
         {barLabel ?? "目标线"}
       </T>
       <T x={c.x1} y={c.y1 + 2.4} size={2.4} anchor="end" color={MUTED} o={o}>

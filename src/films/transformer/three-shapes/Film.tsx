@@ -142,7 +142,7 @@ function ChapterThree({ t, b }: StageProps) {
       <T x={86} y={26} size={2.6} color={MUTED} o={enter(t, b.one, 0.3) * out}>
         接着写答案
       </T>
-      <T x={68} y={40} size={2.8} o={enter(t, b.cmask, 0.3) * out}>
+      <T x={68} y={41.4} size={2.8} o={enter(t, b.cmask, 0.3) * out}>
         因果掩码：右边挡掉{t > b.guess ? "，看不到要猜的字" : ""}
       </T>
       <T x={68} y={46} size={3.2} weight={600} o={enter(t, b.gptW, 0.3) * out}>

@@ -829,10 +829,10 @@ function ChapterFour({ t, b, still }: SceneProps) {
           <path d={accRun} stroke={ACC_C} strokeWidth={0.5} fill="none" />
         </g>
       </Svg>
-      <T x={SW.x0} y={SW.accTop - 3} size={3} anchor="start" weight={600} color={ACC_C} o={sweepO} className="tabular">
+      <T x={SW.x0} y={SW.accTop - 3} size={3} anchor="start" weight={600} color={ACC_C} o={sweepO} className="tabular film-halo">
         分对的点：{now.correct}/{N}
       </T>
-      <T x={SW.x0} y={SW.ceTop - 3} size={3} anchor="start" weight={600} color={LOSS_C} o={sweepO} className="tabular">
+      <T x={SW.x0} y={SW.ceTop - 3} size={3} anchor="start" weight={600} color={LOSS_C} o={sweepO} className="tabular film-halo">
         交叉熵：{now.loss.toFixed(3)}
       </T>
       <T x={(SW.x0 + SW.x1) / 2} y={SW.ceBot + 3} size={2.6} color={MUTED} o={sweepO}>

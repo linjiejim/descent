@@ -848,7 +848,7 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={AC.x0 + 16} y={48} size={2.6} anchor="start" color={TEST_C} weight={600} o={chartO}>
         — 没见过的测试点
       </T>
-      <T x={acx(D4)} y={acy(te[D4 - 1]) + 4} size={3.2} weight={600} color={TEST_C} o={chartO * enter(t, b.p85, 0.3)} className="tabular" scale={pop(t, b.p85)}>
+      <T x={acx(D4)} y={acy(te[D4 - 1]) + 4} size={3.2} weight={600} color={TEST_C} o={chartO * enter(t, b.p85, 0.3)} className="tabular film-halo" scale={pop(t, b.p85)}>
         {fAccWhole(te[D4 - 1])}
       </T>
       <T x={acx(D4)} y={AC.y0 + 2.6} size={2.4} color={MUTED} o={chartO * enter(t, b.d4, 0.3)} className="tabular">
@@ -857,7 +857,7 @@ function ChapterThree({ t, b, still }: StageProps) {
       <T x={acx(PURE)} y={acy(tr[PURE - 1]) - 3} size={3} weight={600} color={TRAIN_C} o={chartO * enter(t, b.allRight, 0.3)} className="tabular">
         {fAccWhole(tr[PURE - 1])}
       </T>
-      <T x={acx(PURE)} y={acy(te[PURE - 1]) + 4} size={3.2} weight={600} color={TEST_C} o={chartO * enter(t, b.p82, 0.3)} className="tabular" scale={pop(t, b.p82)}>
+      <T x={acx(PURE)} y={acy(te[PURE - 1]) + 4} size={3.2} weight={600} color={TEST_C} o={chartO * enter(t, b.p82, 0.3)} className="tabular film-halo" scale={pop(t, b.p82)}>
         {fAccWhole(te[PURE - 1])}
       </T>
       <T x={acx(PURE)} y={AC.y0 + 2.6} size={2.4} color={MUTED} o={chartO * enter(t, b.d10, 0.3)} className="tabular">

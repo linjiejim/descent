@@ -83,7 +83,7 @@ function Loop({ t, b }: StageProps) {
       </Svg>
       <T x={agent} y={29} size={3.6 * k + 0.4} o={on * enter(t, b.agent)}>智能体</T>
       <T x={env} y={29} size={3.6 * k + 0.4} o={on * enter(t, b.env)}>环境</T>
-      <T x={cx} y={29 - 16.5 * k} size={2.8} color={trace.data} o={on * enter(t, b.act)}>动作</T>
+      <T x={cx} y={29 - 14.4 * k - 2.5} size={2.8} color={trace.data} o={on * enter(t, b.act)}>动作</T>
       <T x={cx} y={29 + 17 * k} size={3} color={trace.good} weight={600} o={back * enter(t, b.rw)} scale={spring(t, b.rw)}>奖励（一个数）</T>
       <T x={50} y={52} size={3} o={span(t, b.total - 0.4, b.notsaid - 0.3)}>目标：奖励加起来尽量多</T>
       <T x={50} y={52} size={3} o={span(t, b.which - 0.2, b.later - 0.4)}>不说「该做哪个」，只说「刚才这个值多少分」</T>

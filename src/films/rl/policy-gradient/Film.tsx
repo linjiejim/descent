@@ -113,7 +113,8 @@ function Plane({ t, b }: StageProps) {
       <T x={12} y={37} size={2.6} color={trace.error} o={names * span(t, b.low, b.rule - 0.2)}>偏得远：低</T>
       <T x={12} y={26} size={3} color={trace.good} o={names * span(t, b.good, b.bad - 0.2)}>比平时好：靠近</T>
       <T x={12} y={26} size={3} color={trace.error} o={names * enter(t, b.away)}>比平时差：远离</T>
-      <T x={12} y={33} size={2.6} color={MUTED} o={names * enter(t, b.much)}>示意方向，真实的步子更小</T>
+      <T x={12} y={32} size={2.6} color={MUTED} o={names * enter(t, b.much)}>示意方向，</T>
+      <T x={12} y={35.4} size={2.6} color={MUTED} o={names * enter(t, b.much)}>真实的步子更小</T>
       <Term x={87} y={28} word="REINFORCE" gloss="一种策略梯度方法" o={on * enter(t, b.rf - 0.1)} size={3.6} />
     </>
   )

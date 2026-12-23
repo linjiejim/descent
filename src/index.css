@@ -1,3 +1,17 @@
 @import "tailwindcss";
 /* jim-uiux theme and the course styles every course shares (lesson prose, the lab slider, edge fades): jim-learn/kit */
 @import "jim-learn/kit/styles.css";
+
+/* Film words that a curve, an axis or an arrow runs behind: a rim in the stage's own colour keeps them legible.
+   `npm run films:lines` finds the ones that need it. */
+.film-halo {
+  text-shadow:
+    0.1em 0 var(--sunken),
+    -0.1em 0 var(--sunken),
+    0 0.1em var(--sunken),
+    0 -0.1em var(--sunken),
+    0.08em 0.08em var(--sunken),
+    -0.08em 0.08em var(--sunken),
+    0.08em -0.08em var(--sunken),
+    -0.08em -0.08em var(--sunken);
+}

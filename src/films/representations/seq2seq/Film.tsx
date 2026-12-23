@@ -304,7 +304,7 @@ function Chart({ t, b, o }: { t: number; b: Beats; o: number }) {
       <T x={CH_X0} y={CH_Y0 - 4.6} size={2.4} anchor="start" color={MUTED} o={lab}>
         逐字抄对的比例
       </T>
-      <T x={CH_X1} y={chy(GOOD) + 2} size={2.4} anchor="end" color={MUTED} o={lab}>
+      <T x={CH_X1} y={chy(GOOD) + 2} size={2.4} anchor="end" color={MUTED} o={lab} className="film-halo">
         逐字过关线 95%
       </T>
       <T x={CH_X0 + 1} y={chy(CHANCE) - 1.8} size={2.4} anchor="start" color={BAD_C} o={lab * enter(t, b.guessing, 0.4) * (1 - enter(t, b.fix, 0.4))}>
@@ -326,7 +326,7 @@ function Chart({ t, b, o }: { t: number; b: Beats; o: number }) {
       <T x={chx(12)} y={chy(0.62)} size={4} weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.allRight, 0.3) * (1 - enter(t, b.cost - 0.2, 0.4))} scale={lerp(1.15, 1, spring(t, b.allRight))} className="tabular">
         100%
       </T>
-      <T x={CH_X1} y={chy(0.62) - 3.6} size={2.4} anchor="end" weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.allRight, 0.3) * (1 - enter(t, b.cost - 0.2, 0.4))}>
+      <T x={CH_X1} y={chy(0.62) - 3.6} size={2.4} anchor="end" weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.allRight, 0.3) * (1 - enter(t, b.cost - 0.2, 0.4))} className="film-halo">
         本次测试 2000/2000 条整串全对
       </T>
       <T x={CH_X1} y={CH_Y0 - 2.4} size={2.4} anchor="end" weight={600} color={MODE_COLOR.attn} o={lab * enter(t, b.sixteenAgain + 1, 0.4)}>

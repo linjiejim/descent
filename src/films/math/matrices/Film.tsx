@@ -446,10 +446,10 @@ function AxisLabels({ t, b, map, a1, a2, o }: { t: number; b: Beats; map: Map2; 
       <T x={x2} y={y2} size={2.4} weight={600} color={C2} anchor={k2} o={o * (1 - swung2) * (1 - lateNames)} className="tabular">
         (0, 1)
       </T>
-      <T x={x1} y={y1} size={2.4} weight={600} color={C1} anchor={k1} o={o * Math.max(swung1, lateNames) * (1 - during(t, b.pt - 0.2, b.gridMoves + 0.2, 0.3, 0.3))}>
+      <T x={x1} y={y1} size={2.4} weight={600} color={C1} anchor={k1} o={o * Math.max(swung1, lateNames) * (1 - during(t, b.pt - 0.2, b.gridMoves + 0.2, 0.3, 0.3))} className="film-halo">
         第一列
       </T>
-      <T x={x2} y={y2} size={2.4} weight={600} color={C2} anchor={k2} o={o * Math.max(swung2, lateNames)}>
+      <T x={x2} y={y2} size={2.4} weight={600} color={C2} anchor={k2} o={o * Math.max(swung2, lateNames)} className="film-halo">
         第二列
       </T>
     </>

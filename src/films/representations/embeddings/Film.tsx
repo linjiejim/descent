@@ -473,7 +473,7 @@ function ChapterThree({ t, b, still, o }: Scene) {
         <T x={lx(5)} y={ly(0) - 3.4} size={3.4} weight={600} color={GOOD_C} o={zero}>
           没有降到 0
         </T>
-        <T x={50} y={8.6} size={2.8} color={MUTED} o={chart}>
+        <T x={50} y={8.6} size={2.8} color={MUTED} o={chart} className="film-halo">
           起点：训练前第一批；其后：每轮训练中各批损失的平均
         </T>
       </Scene>
@@ -589,7 +589,7 @@ function ChapterFour({ t, b, still, o }: Scene) {
               <Arrow x1={x} y1={47} x2={tip(a[0])[0]} y2={tip(a[0])[1]} color={DATA_C} o={op} width={0.5} h={1.8} />
               <Arrow x1={x} y1={47} x2={tip(a[1])[0]} y2={tip(a[1])[1]} color={SECOND_C} o={op} width={0.5} h={1.8} />
             </Svg>
-            <T x={x} y={37} size={3.4} weight={600} o={op} className="tabular">
+            <T x={x} y={35.4} size={3.4} weight={600} o={op} className="tabular film-halo">
               {label}
             </T>
           </React.Fragment>
@@ -738,7 +738,7 @@ function ChapterFive({ t, b, still, o }: Scene) {
   const label = (k: "jia" | "yi" | "bing" | "ding", plain: string) => (ex > 0.5 ? EXAMPLE[k] : plain)
   const big = (c: string) => (c.length > 1 ? 3.6 : 4.8)
   const tag = (x: number, y: number, plain: string, k: "jia" | "yi" | "bing" | "ding", color: string, o1: number) => (
-    <T x={x} y={y} size={big(label(k, plain))} weight={600} color={color} o={o1}>
+    <T x={x} y={y} size={big(label(k, plain))} weight={600} color={color} o={o1} className="film-halo">
       {label(k, plain)}
     </T>
   )
@@ -787,13 +787,13 @@ function ChapterFive({ t, b, still, o }: Scene) {
         <T x={DING[0] + 3.4} y={DING[1] - 3} size={4.8} weight={600} color={MUTED} o={q + dot * (1 - pick)}>
           ？
         </T>
-        <T x={ANSWER_DOT[0] - 4.2} y={ANSWER_DOT[1] + 0.4} size={big(label("ding", "丁"))} weight={600} color={GOOD_C} o={pick} scale={1 + 0.1 * near}>
+        <T x={ANSWER_DOT[0] - 4.2} y={ANSWER_DOT[1] + 0.4} size={big(label("ding", "丁"))} weight={600} color={GOOD_C} o={pick} scale={1 + 0.1 * near} className="film-halo">
           {label("ding", "丁")}
         </T>
-        <T x={(P.jia[0] + P.yi[0]) / 2 + 3.6} y={(P.jia[1] + P.yi[1]) / 2 + 4.4} size={2.8} color={NEAR_C} o={first * (1 - shift) * (1 - glide)}>
+        <T x={(P.jia[0] + P.yi[0]) / 2 + 3.6} y={(P.jia[1] + P.yi[1]) / 2 + 4.4} size={2.8} color={NEAR_C} o={first * (1 - shift) * (1 - glide)} className="film-halo">
           甲对乙
         </T>
-        <T x={(P.jia[0] + P.yi[0]) / 2 + 4.6} y={(P.jia[1] + P.yi[1]) / 2 + 4.4} size={2.8} color={NEAR_C} o={shift * (1 - glide)}>
+        <T x={(P.jia[0] + P.yi[0]) / 2 + 4.6} y={(P.jia[1] + P.yi[1]) / 2 + 4.4} size={2.8} color={NEAR_C} o={shift * (1 - glide)} className="film-halo">
           一段位移
         </T>
         <T x={ox + UNIT_R * Math.cos(0.45) + 8} y={oy - UNIT_R * Math.sin(0.45)} size={2.4} color={FAINT} o={enter(t, b.unit, 0.5)}>

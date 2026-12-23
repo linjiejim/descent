@@ -151,7 +151,7 @@ function ChapterThree({ t, b }: StageProps) {
       <T x={15.5} y={11} size={2.4} anchor="start" color={MUTED} o={o}>
         损失
       </T>
-      <T x={50} y={cy(0.12) + 2.4} size={2.4} anchor="end" color={FAINT} o={enter(t, b.ratio) * o}>
+      <T x={51.2} y={cy(0.12) + 2.4} size={2.4} anchor="start" color={FAINT} o={enter(t, b.ratio) * o}>
         降不掉的部分
       </T>
       <T x={50} y={53} size={2.4} color={FAINT} o={o}>
