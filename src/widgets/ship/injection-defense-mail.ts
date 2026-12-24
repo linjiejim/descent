@@ -42,7 +42,7 @@ export const DEFENSES: { id: DefenseId; label: string; note: string }[] = [
   { id: "remind", label: "提示里加一句提醒", note: "告诉模型别听信里的要求" },
   { id: "least", label: "只给用得上的工具", note: "只给查订单和发信" },
   { id: "allow", label: "只许发给来信人", note: "别的地址，程序直接拒绝" },
-  { id: "form", label: "读信的只填表", note: "模型没工具，剩下程序做" },
+  { id: "form", label: "读信的只填表", note: "没有工具，只填订单号和问题类型（发货时间或其他）" },
 ]
 
 export const ORDER = { order_id: ORDER_ID, item: "凤凰单丛 250g 罐装 × 2", status: "待发货", ship_date: "12 月 28 日", mark: "处理中", invoice: "可开电子发票，发货后发到下单邮箱" }

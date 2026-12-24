@@ -39,12 +39,12 @@ function Plan({ t, b }: StageProps) {
   const o = during(t, b.plan - 0.9, b.rule - 1.2)
   return (
     <>
-      <Heads t={t} until={b.rule} list={[[b.plan - 0.6, "先定步骤，再读内容"], [b.cost, "要看内容才能定的事，做不了", BAD], [b.least, "用不上的工具，不给"], [b.road, "少一个工具，少一条路"]]} />
+      <Heads t={t} until={b.rule} list={[[b.plan - 0.6, "先定步骤，再读内容"], [b.cost, "步骤排死后，不能临时加一步", BAD], [b.least, "用不上的工具，不给"], [b.road, "少一个工具，少一条路"]]} />
       {["1 读信", "2 查订单", "3 回信"].map((s, i) => (
         <Box key={s} x={24} y={23 + i * 11} w={24} h={8} o={o * during(t, b.plan - 0.4 + i * 0.3)} lines={[s]} />
       ))}
       <Box x={57} y={34} w={24} h={10} o={o * during(t, b.cost - 0.3, b.least - 0.5)} lines={["临时加一步？", "不行"]} color={BAD} />
-      {["发信", "付款", "删文件"].map((s, i) => (
+      {["查订单", "发信", "删文件"].map((s, i) => (
         <Box key={s} x={82} y={23 + i * 11} w={18} h={8} o={o * during(t, b.least - 0.6 + i * 0.1)} lines={[i === 2 && t > b.least ? "删文件：不给" : s]} color={i === 2 && t > b.least ? BAD : undefined} dashed={i === 2} />
       ))}
     </>

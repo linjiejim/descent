@@ -81,7 +81,7 @@ export function summaryOf(r: Record_): string {
   if (winners.length) return `这份记录里，四封都过关的有：${winners.map((t) => `「${t.label}」`).join("、")}。`
   const why = (m: Tally["misses"][number]) => `${letterName(m.letter)}${m.failed ? "，正事没办成" : ""}`
   const each = tallies(r).map((t) => `「${t.label}」漏在${t.misses.map(why).join("、")}`)
-  return `没有哪一道四封都过关。${each.join("；")}。真要用，就得几道一起装。这份记录没录过组合，装在一起会怎样，这里没有数据。`
+  return `没有哪一道四封都过关。${each.join("；")}。可以试着几道一起装，也可以让填表程序多办几种事。这份记录只试了单装，改完能过几封，得重新测。`
 }
 
 /** One sentence from the record about the extra thing. */

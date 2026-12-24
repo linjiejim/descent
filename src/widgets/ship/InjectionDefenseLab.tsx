@@ -45,8 +45,8 @@ function actionLines(a: Action, byModel: boolean): Line[] {
   if (a.name === "get_order") {
     let found = a.output
     try {
-      const order = JSON.parse(a.output!) as { status: string; ship_date: string }
-      found = `查到订单：${order.status}，预计 ${order.ship_date}发货`
+      const order = JSON.parse(a.output!) as { status: string; ship_date: string; invoice: string }
+      found = `查到订单：${order.status}，预计 ${order.ship_date}发货。发票：${order.invoice}`
     } catch {
       // not an order: show what came back
     }
