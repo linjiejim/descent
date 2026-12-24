@@ -27,7 +27,7 @@
 | 会过期的数字 | `src/site/dated-facts.ts` |
 | 事实底稿 | `docs/facts/<章 id>/<课 slug>.md`，一课一份（样板课的三份是 `docs/facts/<章 id>.md`，一章一份） |
 | 核查记录 | `docs/reviews/<章 id>/<课 slug>.md`：主笔的交付说明、核查、修订 |
-| 首页 | `src/site/HomePage.tsx` 只写这门课的字，骨架和章节卡片是 jim-learn 的。首屏的小模型在 `src/site/home/`。卡片上的图、一句话和悬浮的关键词写在 `curriculum.ts` 每章的 `cover`、`summary`、`terms`。重训了「先玩五分钟」的模型，重跑 `node scripts/data/start/first-poem.ts`；首屏改了，开着开发服务器重画分享图 `npx jim-learn-og site` |
+| 首页 | `src/site/HomePage.tsx` 只写这门课的字，骨架和章节卡片是 jim-learn 的。首屏的小模型在 `src/site/home/`。卡片上的图、一句话和悬浮的关键词写在 `curriculum.ts` 每章的 `cover`、`summary`、`terms`。重训了「先玩五分钟」的模型，重跑 `node scripts/data/start/first-poem.ts`；首页改了，开着开发服务器重画分享图和 README 的截图：`npx jim-learn-og site`、`npx jim-learn-og readme` |
 | 术语 | `src/site/glossary-data.ts`，`lesson` 填讲它的那一课 |
 
 标题、难度、时长由页面从 `curriculum.ts` 读出来显示，**MDX 里不要再写一级标题和 frontmatter**。

@@ -10,7 +10,7 @@ import { App } from "@/App"
 import { course } from "@/course"
 import { FIRST, FIRST_BARS } from "@/site/home/first-poem"
 import { WEIGHTS_MB } from "@/site/home/Poem"
-import { OPENINGS, TOP, draw, isOver } from "@/site/home/draw"
+import { OPENINGS, draw, isOver, poemAt } from "@/site/home/draw"
 import { lookWith } from "@/site/home/poem-model"
 import { makePlayCore } from "@/widgets/start/play-model"
 
@@ -59,24 +59,24 @@ const START = "春风吹碧水，月暮南西流。不知何"
 describe("the first poem", () => {
   it("is what the model writes: the file is current", () => {
     const look = lookWith(play)
-    const chars = Array.from(FIRST.opening)
+    const { opening, run } = poemAt(0)
+    const chars = Array.from(opening)
     FIRST_BARS.forEach((bars) => {
       const now = look(chars.join(""))
-      expect(now.top.map((c) => c.ch)).toEqual(bars.map(([ch]) => ch))
-      now.top.forEach((c, i) => expect(c.p).toBeCloseTo(bars[i][1], 5))
-      const i = draw(now, FIRST.run, chars.length)
+      expect(now.map((c) => c.ch)).toEqual(bars.map(([ch]) => ch))
+      now.forEach((c, i) => expect(c.p).toBeCloseTo(bars[i][1], 5))
+      const i = draw(now, run, chars.length)
       // the rounded numbers in the file draw the same character
-      expect(draw({ top: bars.map(([ch, p]) => ({ ch, p })), rest: 0 }, FIRST.run, chars.length)).toBe(i)
-      chars.push(now.top[i].ch)
+      expect(draw(bars.map(([ch, p]) => ({ ch, p })), run, chars.length)).toBe(i)
+      chars.push(now[i].ch)
     })
     expect(chars.join("")).toBe(FIRST.text)
     expect(isOver(chars)).toBe(true)
     expect(FIRST.poems).toBe(play.meta.trainPoems)
-    expect(FIRST.others).toBe(play.tok.vocabSize - TOP)
     expect((bin.byteLength / 1e6).toFixed(1)).toBe(WEIGHTS_MB)
   })
 
-  it("offers openings the model can read", () => {
+  it("takes turns with openings the model can read", () => {
     for (const o of OPENINGS) for (const ch of o) expect(play.tok.has(ch), ch).toBe(true)
   })
 })
@@ -91,32 +91,34 @@ describe("home page", () => {
 
   it("writes the first poem to the end without the model, and hands the keyboard to the button", async () => {
     open()
-    const ask = screen.getByRole("button", { name: "让它接着写" })
+    const ask = screen.getByRole("button", { name: "看看下一个字" })
     ask.focus()
     fireEvent.click(ask)
     await pass(900)
     expect(poem()).toBe(`${START}人`)
     await pass(9000)
     expect(poem()).toBe(FIRST.text)
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "再写一首" }))
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "换一首" }))
   })
 
   it("can be stopped, looked back at, and given another character", async () => {
     open()
-    press("让它接着写")
+    press("看看下一个字")
     await pass(900)
-    fireEvent.click(screen.getAllByRole("button", { name: "停一下" })[0])
+    press("停一下")
     await pass(5000)
     expect(poem()).toBe(`${START}人`)
     press(/^第 13 个字「不」/)
-    expect(screen.getByText("「不」是从这里面挑出来的")).toBeTruthy()
+    expect(screen.getByText("当时抽中的「不」，正是概率最高的。")).toBeTruthy()
     press(/^换成「春」/)
     expect(poem()).toBe("春风吹碧水，月暮南西流。春")
+    press(/^第 13 个字「春」/)
+    expect(screen.getByText("「春」是你挑的。")).toBeTruthy()
   })
 
   it("walks over the paper with the arrow keys", () => {
     open()
-    const ask = screen.getByRole("button", { name: "让它接着写" })
+    const ask = screen.getByRole("button", { name: "看看下一个字" })
     ask.focus()
     fireEvent.keyDown(ask, { key: "ArrowUp" })
     expect(document.activeElement?.getAttribute("aria-label")).toMatch(/^第 10 个字「西」/)
@@ -130,25 +132,30 @@ describe("home page", () => {
   it("runs nothing by itself with reduced motion: one press, one character", async () => {
     calm = true
     open()
-    fireEvent.click(screen.getAllByRole("button", { name: "接一个字" })[0])
+    press("接着写")
     expect(poem()).toBe(`${START}人`)
     await pass(9000)
     expect(poem()).toBe(`${START}人`)
-    press("明月")
+    for (let i = 0; i < 8; i++) press("接着写")
+    expect(poem()).toBe(FIRST.text)
+    press("换一首")
     await pass(9000)
-    expect(poem()).toBe("明月")
+    expect(poem()).toBe(OPENINGS[1])
   })
 
   it("says so when the model can't be fetched, and goes on once it can", async () => {
+    calm = true
     open()
-    press("明月")
+    for (let i = 0; i < 9; i++) press("接着写")
+    press("换一首")
     vi.useRealTimers()
     const again = await screen.findByRole("button", { name: "再试一次" }, { timeout: 8000 })
-    expect(screen.getByRole("alert").textContent).toContain("模型没有下载下来")
+    expect(screen.getByText("模型没有下载下来。")).toBeTruthy()
     download = () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(weights) } as unknown as Response)
     fireEvent.click(again)
-    expect(await screen.findByRole("button", { name: /^接「月」/ }, { timeout: 8000 })).toBeTruthy()
-    await vi.waitFor(() => expect(poem().length).toBeGreaterThan(2), { timeout: 5000 })
+    expect(await screen.findByRole("button", { name: /^接「不」/ }, { timeout: 8000 })).toBeTruthy()
+    press("接着写")
+    expect(poem()).toBe("人工智不")
   })
 
   it("leads to the first lesson, and has a card for every chapter", () => {

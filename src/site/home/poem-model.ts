@@ -8,10 +8,7 @@ import { TOP, type Look } from "./draw.ts"
 
 /** What comes after `text`, computed here and now. A step takes 2 ms on a laptop. */
 export function lookWith(play: PlayCore): (text: string) => Look {
-  return (text) => {
-    const top = topCandidates(play, nextProbs(play, play.tok.encode(text)), TOP).map(({ ch, p }) => ({ ch, p }))
-    return { top, rest: Math.max(0, 1 - top.reduce((sum, c) => sum + c.p, 0)) }
-  }
+  return (text) => topCandidates(play, nextProbs(play, play.tok.encode(text)), TOP).map(({ ch, p }) => ({ ch, p }))
 }
 
 export const loadLook = () => loadPlayCore().then(lookWith)

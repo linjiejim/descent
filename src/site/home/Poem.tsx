@@ -1,16 +1,15 @@
 import * as React from "react"
-import { Pause, Play, RotateCcw } from "lucide-react"
 import { cn, useDelayedFlag } from "jim-learn/kit/lib"
 import { Button } from "jim-learn/kit/ui"
 import { trace } from "@/lab/colors"
-import { Source } from "@/lab/Source"
 import { FIRST, FIRST_BARS } from "./first-poem"
-import { COLS, END, OPENINGS, SQUARES, TOP, draw, isOver, type Look } from "./draw"
+import { COLS, END, SQUARES, TOP, draw, isOver, poemAt, type Look } from "./draw"
 
 /*
- * The home page's model: a poem on squared paper, and beside it the bars of what could come next. The question mark
- * is the next square; pressing it lets the model write on, one character at a time. Any character it wrote can be
- * pressed to go back to the moment it was drawn, and another bar taken instead.
+ * The home page's model: a poem on squared paper, beside it the bars of what could come next, under them one sentence
+ * and one button. The question mark is the next square; pressing it, or the button, lets the model write on, one
+ * character at a time. Any character it wrote can be pressed to go back to the moment it was drawn, and another bar
+ * taken instead.
  *
  * It opens halfway through a poem, so the paper says what this is before anyone has read a word. That poem and its
  * bars come with the page (first-poem.ts); everything after it is computed by the model, fetched once the page is up.
@@ -25,12 +24,8 @@ interface Written {
 /** How much of the first poem is there at the start: two lines, and a third that could go several ways. */
 const SHOWN = Array.from("春风吹碧水，月暮南西流。不知何").length
 
-const FIRST_LOOKS = new Map<string, Look>(
-  FIRST_BARS.map((bars, i) => {
-    const top = bars.map(([ch, p]) => ({ ch, p }))
-    return [Array.from(FIRST.text).slice(0, FIRST.opening.length + i).join(""), { top, rest: 1 - top.reduce((sum, c) => sum + c.p, 0) }]
-  }),
-)
+const GIVEN = Array.from(poemAt(0).opening).length
+const FIRST_LOOKS = new Map<string, Look>(FIRST_BARS.map((bars, i) => [Array.from(FIRST.text).slice(0, GIVEN + i).join(""), bars.map(([ch, p]) => ({ ch, p }))]))
 
 /** Milliseconds: the bars stand still to be read (longer for the first two), then the drawn character crosses over. */
 const READ = 200
@@ -41,10 +36,11 @@ const CROSS = 320
 export const WEIGHTS_MB = "1.4"
 
 const pct = (p: number) => (p > 0 && p < 0.0005 ? "<0.1%" : `${(p * 100).toFixed(1)}%`)
+const said = (ch: string) => (ch === END ? "结束" : ch)
 
 const CALM = "(prefers-reduced-motion: reduce)"
 const media = () => (typeof window.matchMedia === "function" ? window.matchMedia(CALM) : null)
-/** Whether the reader asked for less motion: then nothing runs by itself, and the question mark writes one character. */
+/** Whether the reader asked for less motion: then nothing runs by itself, and a press writes one character. */
 function useCalm() {
   return React.useSyncExternalStore(
     (changed) => {
@@ -92,16 +88,19 @@ function useModel(needed: boolean): [Model, retry: () => void] {
 }
 
 export function Poem() {
-  const [opening, setOpening] = React.useState(FIRST.opening)
-  const [run, setRun] = React.useState(FIRST.run)
+  /** Which poem this is, from 0. */
+  const [n, setN] = React.useState(0)
+  const { opening, run } = poemAt(n)
   const [written, setWritten] = React.useState<Written[]>(() =>
     Array.from(FIRST.text)
-      .slice(FIRST.opening.length, SHOWN)
+      .slice(GIVEN, SHOWN)
       .map((ch) => ({ ch, mine: false })),
   )
   /** The square being looked back at; null while the question is what comes next. */
   const [back, setBack] = React.useState<number | null>(null)
   const [playing, setPlaying] = React.useState(false)
+  /** Nothing has been pressed yet. */
+  const [fresh, setFresh] = React.useState(true)
   /** The bar that was just drawn, while its character crosses over. */
   const [drawn, setDrawn] = React.useState<number | null>(null)
   const calm = useCalm()
@@ -126,7 +125,8 @@ export function Poem() {
   }, [look])
   const failed = !look && model.status === "failed"
   const slow = useDelayedFlag(!look && !failed)
-  const lit = square < chars.length ? (look?.top.findIndex((c) => c.ch === chars[square]) ?? -1) : (drawn ?? -1)
+  const mine = square < chars.length && written[square - given.length]?.mine
+  const lit = square < chars.length ? (look?.findIndex((c) => c.ch === chars[square]) ?? -1) : (drawn ?? -1)
 
   const stage = React.useRef<HTMLDivElement>(null)
   const paper = React.useRef<HTMLDivElement>(null)
@@ -138,8 +138,8 @@ export function Poem() {
 
   /** Put a character in `at`; whatever stood there and after it goes. */
   const put = React.useCallback(
-    (ch: string, at: number, mine: boolean) => {
-      setWritten((w) => [...w.slice(0, at - Array.from(opening).length), { ch, mine }])
+    (ch: string, at: number, byReader: boolean) => {
+      setWritten((w) => [...w.slice(0, at - Array.from(opening).length), { ch, mine: byReader }])
       setBack(null)
       setDrawn(null)
     },
@@ -153,11 +153,11 @@ export function Poem() {
     let crossing: Animation | undefined
     const a = setTimeout(() => {
       setDrawn(i)
-      crossing = cross(traveller.current, stage.current, bars.current?.children[i]?.firstElementChild, paper.current?.querySelector("[data-next]"), look.top[i].ch)
+      crossing = cross(traveller.current, stage.current, bars.current?.children[i]?.firstElementChild, paper.current?.querySelector("[data-next]"), look[i].ch)
     }, read)
     const b = setTimeout(() => {
       pace.current++
-      put(look.top[i].ch, chars.length, false)
+      put(look[i].ch, chars.length, false)
     }, read + CROSS)
     return () => {
       clearTimeout(a)
@@ -173,32 +173,33 @@ export function Poem() {
     if (document.activeElement === document.body) control.current?.focus({ preventScroll: true })
   }, [over])
 
-  const begin = (text: string) => {
-    setOpening(text)
-    setWritten([])
-    setRun((r) => r + 1)
-    setBack(null)
-    pace.current = 0
-    setPlaying(!calm)
-  }
   const go = () => {
-    if (over) return begin(opening)
+    if (failed) return retry()
+    setFresh(false)
+    pace.current = 0
+    if (over) {
+      setN(n + 1)
+      setWritten([])
+      setBack(null)
+      return setPlaying(!calm)
+    }
     if (playing) return setPlaying(false)
     // from a moment looked back at, first come back to the end
-    if (back !== null) setBack(null)
-    pace.current = 0
+    setBack(null)
     if (!calm) return setPlaying(true)
     const now = lookAt(chars.join(""))
-    if (now) put(now.top[draw(now, run, chars.length)].ch, chars.length, false)
+    if (now) put(now[draw(now, run, chars.length)].ch, chars.length, false)
   }
   const pick = (i: number) => {
     if (!look) return
+    setFresh(false)
     setPlaying(false)
-    put(look.top[i].ch, square, true)
+    put(look[i].ch, square, true)
   }
-  const visit = (n: number) => {
+  const visit = (to: number) => {
+    setFresh(false)
     setPlaying(false)
-    setBack(n === chars.length ? null : n)
+    setBack(to === chars.length ? null : to)
   }
   /** The paper is one stop for Tab; the arrows walk over what the model wrote. */
   const walk = (e: React.KeyboardEvent) => {
@@ -210,145 +211,108 @@ export function Poem() {
     paper.current?.querySelector<HTMLElement>(`[data-square="${to}"]`)?.focus()
   }
 
-  const goLabel = over ? "再写一首" : playing && !failed ? "停一下" : calm ? "接一个字" : "接着写"
-  const place = (n: number) => ({ gridColumn: (n % COLS) + 1, gridRow: Math.floor(n / COLS) + 1 })
+  const says = failed
+    ? "模型没有下载下来。"
+    : !look
+      ? slow && `正在下载模型，${WEIGHTS_MB} MB。`
+      : back !== null
+        ? mine
+          ? `「${chars[back]}」是你挑的。`
+          : lit === 0
+            ? `当时抽中的「${chars[back]}」，正是概率最高的。`
+            : `当时概率最高的是「${said(look[0].ch)}」，抽中的是「${chars[back]}」。`
+        : over
+          ? "写完了。点诗里一个字，看它当时还有哪些选择。"
+          : fresh
+            ? `用 ${FIRST.poems} 首唐诗训练出来的小模型，给下一个字算了概率。`
+            : "每个字，都从最可能的五个里按概率抽一个。"
+  const place = (at: number) => ({ gridColumn: (at % COLS) + 1, gridRow: Math.floor(at / COLS) + 1 })
 
   return (
-    <div className="@container">
-      <div ref={stage} className="relative mx-auto grid max-w-md gap-x-12 gap-y-5 rounded-lg bg-sunken p-4 @2xl:max-w-none @2xl:grid-cols-[21rem_minmax(0,1fr)] @2xl:p-8">
-        <figure className="min-w-0">
-          <figcaption className="flex h-7 items-center text-small text-muted-foreground">
-            一个小模型，用 <span className="tabular mx-1">{FIRST.poems}</span> 首唐诗训练出来
-          </figcaption>
-          <div ref={paper} role="group" aria-label={`它写的诗：${chars.filter((c) => c !== END).join("")}`} onKeyDown={walk} className="mx-auto mt-2 grid w-full max-w-72 grid-cols-6 gap-y-1.5 @2xl:max-w-none">
-            {Array.from({ length: SQUARES }, (_, n) => (
-              <div key={n} style={place(n)} className={cn("aspect-square border-y border-l bg-background", n % COLS === COLS - 1 && "border-r")} />
-            ))}
-            {chars.map((ch, n) =>
-              ch === END ? null : n < given.length ? (
-                <span key={n} style={place(n)} className="grid place-items-center text-title-lg @2xl:text-display">
-                  {ch}
-                </span>
-              ) : (
-                <button
-                  key={n}
-                  type="button"
-                  data-square={n}
-                  style={{ ...place(n), color: written[n - given.length].mine ? trace.fourth : trace.data }}
-                  tabIndex={n === back || (over && back === null && n === lastDrawn) ? 0 : -1}
-                  aria-pressed={n === back}
-                  aria-label={`第 ${n + 1} 个字「${ch}」，看它是怎么挑出来的`}
-                  onClick={() => visit(n === back ? chars.length : n)}
-                  className={cn("grid cursor-pointer place-items-center text-title-lg font-medium transition-colors duration-(--duration-fast) hover:bg-accent @2xl:text-display", n === back && "z-[1] ring-2 ring-current ring-inset")}
-                >
-                  {ch}
-                </button>
-              ),
-            )}
-            {!over && (
-              <button
-                key="next"
-                type="button"
-                data-next
-                disabled={failed}
-                data-square={chars.length}
-                style={{ ...place(chars.length), background: trace.data }}
-                tabIndex={back === null ? 0 : -1}
-                aria-label={playing ? "停一下" : calm ? "接一个字" : "让它接着写"}
-                onClick={go}
-                className={cn("z-[1] grid cursor-pointer place-items-center text-title-lg font-semibold text-background transition-opacity duration-(--duration-fast) hover:opacity-85 disabled:cursor-default @2xl:text-display", (playing || failed || back !== null) && "opacity-35")}
-              >
-                ?
-              </button>
-            )}
-          </div>
-        </figure>
-
-        <div className="min-w-0">
-          <div className="flex h-7 items-center justify-between gap-2 text-small text-muted-foreground">
-            <p aria-live="polite">{back !== null ? `「${chars[back]}」是从这里面挑出来的` : over ? "写完了。点一个字，看它是怎么挑出来的" : "下一个字的概率"}</p>
-            <Source kind="live" detail={DETAIL} className="-mr-1.5" />
-          </div>
-          <div className="relative mt-2">
-            <div ref={bars} role="group" aria-label="下一个字的概率" className={cn("flex flex-col", !look && "invisible")}>
-              {Array.from({ length: TOP }, (_, i) => {
-                const c = look?.top[i]
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    disabled={!c}
-                    onClick={() => pick(i)}
-                    aria-label={c ? `${square < chars.length ? "换成" : "接"}「${c.ch === END ? "结束" : c.ch}」，概率 ${pct(c.p)}` : "还没算出来"}
-                    className={cn(
-                      "group grid h-(--control-sm) grid-cols-[2rem_minmax(0,1fr)_3.25rem] items-center gap-2 rounded-md text-left transition-[opacity,background-color] duration-(--duration-fast) enabled:cursor-pointer enabled:hover:bg-accent @2xl:h-10",
-                      lit >= 0 && lit !== i && "opacity-40",
-                    )}
-                  >
-                    <span className={cn("text-center font-medium", c?.ch === END ? "text-caption" : "text-title")} style={{ color: lit === i ? (square < chars.length && written[square - given.length]?.mine ? trace.fourth : trace.data) : undefined }}>
-                      {c ? (c.ch === END ? "结束" : c.ch) : ""}
-                    </span>
-                    <Bar p={c?.p ?? 0} color={trace.data} />
-                    <span className="tabular pr-1 text-right text-small">{c ? pct(c.p) : ""}</span>
-                  </button>
-                )
-              })}
-            </div>
-            <div className={cn("grid h-(--control-sm) grid-cols-[2rem_minmax(0,1fr)_3.25rem] items-center gap-2 text-muted-foreground transition-opacity duration-(--duration-fast) @2xl:h-10", lit >= 0 && "opacity-40", !look && "invisible")}>
-              <span className="whitespace-nowrap text-center text-caption" title={`另外 ${FIRST.others} 个字`}>
-                其余
+    <div className="@container text-center">
+      <div ref={stage} className="relative mx-auto grid max-w-md items-center gap-x-12 gap-y-4 rounded-lg border bg-sunken p-4 @2xl:max-w-none @2xl:grid-cols-[21rem_minmax(0,1fr)] @2xl:p-8">
+        <div ref={paper} role="group" aria-label={`它写的诗：${chars.filter((c) => c !== END).join("")}`} onKeyDown={walk} className="mx-auto grid w-full max-w-72 grid-cols-6 gap-y-1.5 @2xl:max-w-none">
+          {Array.from({ length: SQUARES }, (_, at) => (
+            <div key={at} style={place(at)} className={cn("aspect-square border-y border-l bg-background", at % COLS === COLS - 1 && "border-r")} />
+          ))}
+          {chars.map((ch, at) =>
+            ch === END ? null : at < given.length ? (
+              <span key={at} style={place(at)} className="grid place-items-center text-title-lg @2xl:text-display">
+                {ch}
               </span>
-              <Bar p={look?.rest ?? 0} color="var(--input)" />
-              <span className="tabular pr-1 text-right text-small">{look ? pct(look.rest) : ""}</span>
-            </div>
-            {!look && (
-              <div className="absolute inset-0 grid place-content-center justify-items-center gap-3 text-small text-muted-foreground">
-                {failed ? (
-                  <>
-                    <p role="alert">模型没有下载下来。</p>
-                    <Button size="sm" onClick={retry}>
-                      再试一次
-                    </Button>
-                  </>
-                ) : (
-                  <p role="status">{slow && `正在下载模型，${WEIGHTS_MB} MB`}</p>
-                )}
-              </div>
-            )}
-          </div>
+            ) : (
+              <button
+                key={at}
+                type="button"
+                data-square={at}
+                style={{ ...place(at), color: written[at - given.length].mine ? trace.fourth : trace.data }}
+                tabIndex={at === back || (over && back === null && at === lastDrawn) ? 0 : -1}
+                aria-pressed={at === back}
+                aria-label={`第 ${at + 1} 个字「${ch}」，看它当时还有哪些选择`}
+                onClick={() => visit(at === back ? chars.length : at)}
+                className={cn("grid cursor-pointer place-items-center text-title-lg font-medium transition-colors duration-(--duration-fast) hover:bg-accent @2xl:text-display", at === back && "z-[1] ring-2 ring-current ring-inset")}
+              >
+                {ch}
+              </button>
+            ),
+          )}
+          {!over && (
+            <button
+              key="next"
+              type="button"
+              data-next
+              disabled={failed}
+              data-square={chars.length}
+              style={{ ...place(chars.length), background: trace.data }}
+              tabIndex={back === null ? 0 : -1}
+              aria-label={playing ? "先停在这个字" : "看看下一个字"}
+              onClick={go}
+              className={cn("z-[1] grid cursor-pointer place-items-center text-title-lg font-semibold text-background transition-opacity duration-(--duration-fast) hover:opacity-85 disabled:cursor-default @2xl:text-display", (playing || failed || back !== null) && "opacity-35")}
+            >
+              ?
+            </button>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 @2xl:col-span-2 @2xl:-mt-1">
-          <span className="mr-1 text-small text-muted-foreground">换个开头</span>
-          {OPENINGS.map((text) => (
-            <Button key={text} size="sm" variant="ghost" aria-pressed={text === opening} onClick={() => begin(text)} className={cn(text === opening && "bg-accent")}>
-              {text}
-            </Button>
-          ))}
-          <Button ref={control} size="sm" disabled={failed} onClick={go} className="ml-auto min-w-24">
-            {over ? <RotateCcw /> : playing && !failed ? <Pause /> : <Play />}
-            {goLabel}
-          </Button>
+        <div ref={bars} role="group" aria-label="下一个字的概率" className={cn("flex min-w-0 flex-col", !look && "invisible")}>
+          {Array.from({ length: TOP }, (_, i) => {
+            const c = look?.[i]
+            return (
+              <button
+                key={i}
+                type="button"
+                disabled={!c}
+                onClick={() => pick(i)}
+                aria-label={c ? `${square < chars.length ? "换成" : "接"}「${said(c.ch)}」，概率 ${pct(c.p)}` : "还没算出来"}
+                className={cn(
+                  "grid h-(--control-sm) grid-cols-[2rem_minmax(0,1fr)_3.25rem] items-center gap-2 rounded-md transition-[opacity,background-color] duration-(--duration-fast) enabled:cursor-pointer enabled:hover:bg-accent @2xl:h-12",
+                  lit >= 0 && lit !== i && "opacity-40",
+                )}
+              >
+                <span className={cn("font-medium", c?.ch === END ? "text-caption" : "text-title @2xl:text-title-lg")} style={{ color: lit === i ? (mine ? trace.fourth : trace.data) : undefined }}>
+                  {c && said(c.ch)}
+                </span>
+                {/* one scale for every moment: a full bar is 100% */}
+                <span aria-hidden className="relative h-4 rounded-xs bg-muted @2xl:h-5">
+                  <span className="absolute inset-y-0 left-0 rounded-xs transition-[width] duration-(--duration-base) motion-reduce:transition-none" style={{ width: c ? `max(2px, ${c.p * 100}%)` : 0, background: trace.data }} />
+                </span>
+                <span className="tabular pr-1 text-right text-small">{c && pct(c.p)}</span>
+              </button>
+            )
+          })}
         </div>
 
         <span ref={traveller} aria-hidden className="pointer-events-none absolute left-0 top-0 z-[2] text-title-lg font-medium opacity-0 @2xl:text-display" style={{ color: trace.data }} />
       </div>
+
+      {/* two lines on a phone, whatever it says, so the button stays where it is */}
+      <p aria-live="polite" className="tabular mt-6 min-h-13 text-balance text-reading sm:min-h-7">
+        {says}
+      </p>
+      <Button ref={control} size="lg" onClick={go} className="mt-4 min-w-32">
+        {failed ? "再试一次" : over ? "换一首" : playing ? "停一下" : "接着写"}
+      </Button>
     </div>
-  )
-}
-
-const DETAIL = (
-  <>
-    模型是离线训练好的，读的是 {FIRST.poems} 首四句、每句五个字的唐诗（scripts/data/start/train-play.ts）。每接一个字，概率都重算一遍，再从前五个字里按概率抽一个。打开时的这一首是提前算好的，和现场算的一样。
-  </>
-)
-
-/** One probability on the scale all of them share: a full bar is 100%. */
-function Bar({ p, color }: { p: number; color: string }) {
-  return (
-    <span aria-hidden className="relative h-4 rounded-xs bg-muted">
-      <span className="absolute inset-y-0 left-0 rounded-xs transition-[width] duration-(--duration-base) motion-reduce:transition-none" style={{ width: p > 0 ? `max(2px, ${p * 100}%)` : 0, background: color }} />
-    </span>
   )
 }
 
