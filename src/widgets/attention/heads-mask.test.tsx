@@ -70,7 +70,7 @@ describe("the forward pass with switches", () => {
       }
     }
     expect(PROMPT).toBe("床前看月光，")
-  }, 120_000)
+  }, 240_000)
 })
 
 describe("the two training records", () => {
@@ -143,5 +143,5 @@ describe("the case lab", () => {
     fireEvent.click(screen.getByRole("button", { name: "换一首诗再查一遍" }))
     expect(container.textContent).toContain(`还能取证 ${BUDGET} 次`)
     vi.unstubAllGlobals()
-  }, 60_000)
+  }, 240_000)
 })

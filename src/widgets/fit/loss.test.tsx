@@ -36,6 +36,7 @@ import {
   judgeText,
   lossesOf,
   makeBlind,
+  mapText,
   makeRound,
   moveText,
   roundSeed,
@@ -119,7 +120,7 @@ describe("the bottoms", () => {
   it("the lowest losses are above zero: the points are not on one line", () => {
     expect(MIN_SQUARE).toBeGreaterThan(0.05)
     expect(lossValue("minSquare")).toBe("0.05942")
-    expect(lossValue("minSquare3")).toBe("0.059")
+    expect(MIN_SQUARE.toFixed(3)).toBe("0.059")
     expect(lossValue("minAbs3")).toBe("0.187")
   })
 
@@ -244,6 +245,22 @@ describe("rounds of 两条线，谁错得少", () => {
     }
   })
 
+  it("with no far point, the reason is not the squaring when absolute values rule the same way", () => {
+    const even = ROUNDS.filter((x) => !x.far)
+    const same = even.filter((r) => winnerOf(lossesOf("abs", r)) === winnerOf(lossesOf("square", r)))
+    expect(same.length / even.length).toBeGreaterThan(0.95)
+    for (const r of same) {
+      const v = lossesOf("abs", r)
+      const win = winnerOf(v)
+      expect(whyText(r)).toContain(`${NAMES[1 - win]}平均 ${shownPair(v)[1 - win]}，${NAMES[win]}只有 ${shownPair(v)[win]}`)
+      // the plain mean also lets a real loser off: said only when it is shown as 0.000
+      const s = lossesOf("signed", r)
+      const lose = 1 - winnerOf(lossesOf("square", r))
+      if (judgeText(r, "signed").includes("也一样")) expect(f3(Math.abs(s[lose]))).toBe("0.000")
+    }
+    expect(same.some((r) => judgeText(r, "signed").includes("也一样"))).toBe(true)
+  })
+
   it("the why-sentence's areas add up to the difference in mean squared error", () => {
     for (const r of ROUNDS.filter((x) => x.far).slice(0, 200)) {
       const nums = whyText(r).match(/\d+\.\d\d/g)!.map(Number)
@@ -261,18 +278,18 @@ describe("two losses that agree to many places", () => {
 })
 
 describe("rounds of 蒙着眼", () => {
-  it("round 1 is the course's twelve points from start A", () => {
+  it("round 1 is not the course's twelve points: the film has already said their bottom", () => {
     const r = makeBlind(1)
-    expect(r.xs).toBe(XS)
-    expect(r.ys).toBe(YS)
-    expect(r.start).toEqual(START)
-    expect(fLoss(blindLoss(r, r.start))).toBe("5.023")
-    expect(fLoss(r.min)).toBe("0.05942")
+    expect(r.ys).not.toEqual(YS)
+    expect(fLoss(blindLoss(r, r.start))).toBe("8.51")
+    expect(r.min.toFixed(3)).toBe("0.028")
+    expect(Math.abs(r.min - MIN_SQUARE)).toBeGreaterThan(0.02)
   })
 
-  it("later rounds: the bottom is well inside the knobs and the start is at least 20 times it", () => {
-    for (let n = 2; n <= 300; n++) {
+  it("every round: the bottom is well inside the knobs, a notch can reach it, and the start is at least 20 times it", () => {
+    for (let n = 1; n <= 300; n++) {
       const r = makeBlind(n)
+      expect(atBottom(r, { w: Math.round(r.best.w * 100) / 100, b: Math.round(r.best.b * 100) / 100 })).toBe(true)
       expect(r.best.w).toBeGreaterThanOrEqual(W_RANGE.min + 0.5)
       expect(r.best.w).toBeLessThanOrEqual(W_RANGE.max - 0.5)
       expect(r.best.b).toBeGreaterThanOrEqual(B_RANGE.min + 0.5)
@@ -283,17 +300,22 @@ describe("rounds of 蒙着眼", () => {
 
   it("the verdict counts changes of hand and tells the ratio", () => {
     const r = makeBlind(1)
-    const path: Line[] = [r.start, { w: 0, b: 3.5 }, { w: 1, b: 3.5 }, { w: 1, b: 1 }, { w: 1.2, b: 1 }]
+    const b0 = r.start.b
+    const path: Line[] = [r.start, { w: 0, b: b0 }, { w: 1, b: b0 }, { w: 1, b: 1 }, { w: 1.2, b: 1 }]
     const said = blindText(r, path)
-    expect(said.verdict).toContain("换了 2 次手")
+    expect(said.verdict).toContain("你在 w 和 b 之间换了 2 次")
     expect(said.verdict).toContain(fLoss(blindLoss(r, path[4])))
     expect(said.verdict).toContain(`${(blindLoss(r, path[4]) / r.min).toFixed(1)} 倍`)
     expect(said.why).toContain("山谷是斜的")
     expect(blindText(r, [r.start]).verdict).toContain("还没拧")
-    expect(blindText(r, [r.start, { w: 1, b: 3.5 }]).verdict).toContain("只拧了 w")
+    expect(blindText(r, [r.start, { w: 1, b: b0 }]).verdict).toContain("只拧了 w")
     const low = { w: Math.round(r.best.w * 100) / 100, b: Math.round(r.best.b * 100) / 100 }
     expect(atBottom(r, low)).toBe(true)
     expect(blindText(r, [r.start, low]).verdict).toContain("已经很接近谷底了")
+    // with the map in view: where the point is now; nothing to add when the blind try was already there
+    expect(mapText(r, r.start, false)).toContain(fLoss(blindLoss(r, r.start)))
+    expect(mapText(r, low, true)).toContain("找到谷底了")
+    expect(mapText(r, low, false)).toBe("")
   })
 })
 
@@ -404,23 +426,32 @@ describe("蒙着眼: the component", () => {
     expect(container.querySelectorAll("[data-point], [data-line], [data-contour], [data-cross], [data-square]")).toHaveLength(0)
     expect(container.querySelectorAll("svg[role=img]")).toHaveLength(0)
     expect(container.querySelectorAll("input[type=range]")).toHaveLength(2)
-    expect(container.querySelector("[data-loss]")!.textContent).toBe("5.023")
-    expect(container.textContent).not.toContain("0.059")
+    const r = makeBlind(1)
+    expect(container.querySelector("[data-loss]")!.textContent).toBe(fLoss(blindLoss(r, r.start)))
+    expect(container.textContent).not.toContain(fLoss(r.min))
   })
 
   it("turning changes the number and keeps the lowest; the reveal shows both pictures and the next round hides them", () => {
     const { container } = render(<BlindLossLab />)
     const [w, b] = container.querySelectorAll<HTMLInputElement>("input[type=range]")
-    fireEvent.change(w, { target: { value: "0" } })
+    fireEvent.change(w, { target: { value: "1.2" } })
     const low = container.querySelector("[data-loss]")!.textContent!
-    expect(low).toBe(fLoss(meanSqError(0, START.b)))
+    const r = makeBlind(1)
+    expect(low).toBe(fLoss(blindLoss(r, { w: 1.2, b: r.start.b })))
     fireEvent.change(b, { target: { value: "4.5" } })
     expect(container.textContent).toContain(`你到过的最低：${low}`)
     fireEvent.click(screen.getByRole("button", { name: "我觉得到底了，揭晓" }))
     expect(container.querySelectorAll("[data-point]")).toHaveLength(N)
     expect(container.querySelector("[data-trail]")).toBeTruthy()
     expect(container.querySelector("[data-cross]")).toBeTruthy()
-    expect(container.textContent).toContain("换了 1 次手")
+    expect(container.textContent).toContain("之间换了 1 次")
+    // the knobs still turn, now on the map; what was said about the blind part stays
+    const [w2, b2] = container.querySelectorAll<HTMLInputElement>("input[type=range]")
+    expect(container.querySelector("[data-map-said]")!.textContent).toContain("把点挪到叉上")
+    fireEvent.change(w2, { target: { value: r.best.w.toFixed(2) } })
+    fireEvent.change(b2, { target: { value: r.best.b.toFixed(2) } })
+    expect(container.querySelector("[data-map-said]")!.textContent).toContain("找到谷底了")
+    expect(container.textContent).toContain("之间换了 1 次")
     expect(container.innerHTML).not.toMatch(/NaN|undefined|Infinity/)
     fireEvent.click(screen.getByRole("button", { name: "下一局" }))
     expect(container.querySelectorAll("[data-point], [data-contour]")).toHaveLength(0)

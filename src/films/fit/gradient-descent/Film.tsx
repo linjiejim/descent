@@ -531,7 +531,7 @@ function ChapterOne({ t, b, still, L }: SceneProps) {
           {k.label}
         </T>
       ))}
-      <T x={xy(view, [0, 0, 0])[0] + 3.2} y={xy(view, [0, 0, 0])[1] - 2.6} size={2.6} anchor="start" weight={600} o={during(t, b.bottom - 0.1, b.many + 0.2)}>
+      <T x={xy(view, [0, 0, 0])[0] + 3.2} y={xy(view, [0, 0, 0])[1] - 2.6} size={2.6} anchor="start" weight={600} o={during(t, b.bottom - 0.1, b.many + 0.2)} className="film-halo">
         谷底
       </T>
       <T x={74} y={43} size={2.6} color={MUTED} o={during(t, b.millions + 0.3, b.blind)}>
@@ -674,10 +674,10 @@ function ChapterTwo({ t, b, still, L }: SceneProps) {
       <T x={74} y={16.5} size={2.6} o={during(t, b.noBottom, b.rule)}>
         里面没有谷底在哪的信息
       </T>
-      <T x={bx + 2.4} y={by + 2.6} size={2.6} anchor="start" weight={600} o={during(t, b.noBottom + 0.2, b.around) * topO}>
+      <T x={bx + 2.4} y={by + 2.6} size={2.6} anchor="start" weight={600} o={during(t, b.noBottom + 0.2, b.around) * topO} className="film-halo">
         谷底
       </T>
-      <T x={ax + arcR + 1.2} y={ay + 4.6} size={2.6} anchor="start" weight={600} o={missO}>
+      <T x={ax + arcR + 1.2} y={ay + 4.6} size={2.6} anchor="start" weight={600} o={missO} className="film-halo">
         不正对着
       </T>
     </>
@@ -1110,7 +1110,7 @@ function ChapterSix({ t, b, L }: Omit<SceneProps, "still">) {
   const goals = [
     { at: b.g1, head: "让损失快点降下来", text: `从 A 出发，${GOALS.quick.steps} 步以内降到 ${fLoss(GOALS.quick.loss)} 以下` },
     { at: b.g2, head: "让它发散", text: `连走 ${GOALS.diverge.rising} 步，每一步损失都在变大` },
-    { at: b.g3, head: "把步数压到最少", text: `从 A 出发，同一个学习率，${GOALS.fast.steps} 步以内降到 ${fLoss(GOALS.fast.loss)} 以下` },
+    { at: b.g3, head: "把步数压到最少", text: `同一个学习率，${GOALS.fast.steps} 步以内降到 ${fLoss(GOALS.fast.loss)} 以下` },
   ]
   return (
     <>

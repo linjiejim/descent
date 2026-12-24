@@ -47,7 +47,7 @@ describe("损失 film: the numbers on screen are the lesson's", () => {
 
   it("the bottom's mean squared error is 0.059, the experiment's 0.05942 to three decimals", () => {
     expect(FILM_NUMBERS.bottom).toBe("0.059")
-    expect(lossValue("minSquare3")).toBe("0.059")
+    expect(MIN_SQUARE.toFixed(3)).toBe("0.059")
     expect(lossValue("minSquare")).toBe("0.05942")
     expect(line("notzero").caption).toContain("0.059")
     expect(line("notzero").text).toContain("零点零五九")

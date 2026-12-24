@@ -15,8 +15,6 @@ function values(): Record<string, string> {
   cache = {
     n: String(N),
     minSquare: fLoss(MIN_SQUARE),
-    /** the film says it to three decimals */
-    minSquare3: MIN_SQUARE.toFixed(3),
     bestW: f3(BEST.w),
     bestB: f3(BEST.b),
     minAbs3: MIN_ABS.toFixed(3),

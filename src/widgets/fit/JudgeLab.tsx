@@ -4,7 +4,7 @@ import { f3 } from "./format"
 import { METHODS, METHOD_ORDER, meanError, type Method } from "./loss"
 import { LINE_COLORS, PointsPlot, type Drawn } from "./loss-draw"
 import { clearScore, countRound, useJudgeScore } from "./loss-judge-store"
-import { NAMES, judgeText, lossesOf, makeRound, moveText, roundSeed, shownPair, thirdLine, verdictText, whyText, winnerOf, ysAt, type Round, type Side } from "./loss-rounds"
+import { NAMES, judgeText, lossesOf, makeRound, moveText, roundSeed, shiftText, shownPair, thirdLine, verdictText, whyText, winnerOf, ysAt, type Round, type Side } from "./loss-rounds"
 
 /*
  * 「两条线，谁错得少」: two lines on twelve points; the reader says which one mean squared error will call less wrong,
@@ -164,7 +164,7 @@ export function JudgeLab() {
               min={0}
               max={round.far.max}
               step={0.1}
-              format={(v) => `偏了 ${v.toFixed(1)}`}
+              format={(v) => shiftText(round, v)}
               onChange={(v) => {
                 setOffset(Math.round(v * 10) / 10)
                 setLast("move")

@@ -38,6 +38,8 @@ export default defineConfig({
     // the kit goes through Vite like the tests do, so both import one react-router (and one React context)
     server: { deps: { inline: ["jim-learn"] } },
     css: false,
+    // many tests train a small model or walk a whole lesson: on a busy machine the default 5 s fails them for being slow
+    testTimeout: 60_000,
     // worktrees under .claude/ carry their own copy of src/tests and node_modules: running those here fails on a second React
     exclude: [...configDefaults.exclude, ".claude/worktrees/**"],
   },

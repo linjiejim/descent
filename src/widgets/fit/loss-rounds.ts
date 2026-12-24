@@ -8,9 +8,8 @@
  * line hugs the other eleven, the other gives way to the far point, sometimes by too much.
  */
 import { rng, type Rng } from "@/engine"
-import { XS, YS } from "./descent"
 import { f3, fLoss } from "./format"
-import { B_RANGE, METHODS, START, W_RANGE, bestSquare, errorsAt, lossOf, meanSqError, type Line, type Method } from "./loss"
+import { B_RANGE, METHODS, W_RANGE, bestSquare, errorsAt, lossOf, meanSqError, type Line, type Method } from "./loss"
 
 const round1 = (v: number) => Math.round(v * 10) / 10
 const round2 = (v: number) => Math.round(v * 100) / 100
@@ -191,15 +190,27 @@ export function whyText(round: Round): string {
       return `${w}向远点让了一步：远点那个正方形比${l}的小 ${f2(at[lose] - at[win])}，另外 11 个加起来只大了 ${f2(rest[win] - rest[lose])}，省的比赔的多。`
     return `${l}向远点让过了头：远点那个正方形比${w}的小 ${f2(at[win] - at[lose])}，另外 11 个加起来却大了 ${f2(rest[lose] - rest[win])}，赔的比省的多。`
   }
+  // no far point: squaring is not what decides, the loser's absolute errors are larger too (all but a few seeds)
+  const abs = lossesOf("abs", round)
+  if (winnerOf(abs) === win) {
+    const shown = shownPair(abs)
+    return `这一局没有离群的点。12 个误差只看大小，${l}平均 ${shown[lose]}，${w}只有 ${shown[win]}：换绝对值来判，也是${w}赢。`
+  }
   const worst = round.lines.map((line) => Math.max(...errorsAt(line.w, line.b, round.ys, round.xs).map(Math.abs)))
   if (worst[lose] > worst[win]) return `${l}最大的误差有 ${f2(worst[lose])}，${w}最大的只有 ${f2(worst[win])}。平方以后，大的误差更吃亏。`
   return `${l}没有特别大的误差，可 12 个正方形加起来是 ${f2(sum(squares[lose]))}，比${w}的 ${f2(sum(squares[win]))} 大。`
 }
 
-/** The plain mean's verdict: the obviously wrong third line scores zero. */
+/**
+ * The plain mean's verdict: the obviously wrong third line scores zero. When the line that is off at both ends has the
+ * larger squared error and still averages to about zero, that is the same thing again, so it is said too.
+ */
 function signedText(round: Round, ys: readonly number[]): string {
   const c = thirdLine(round, ys)
-  return `直接平均给丙打 ${f3(lossOf("signed", c.w, c.b, ys, round.xs))}：丙明显不对，可它的误差正负抵消了。丙的均方误差是 ${f3(meanSqError(c.w, c.b, ys, round.xs))}。`
+  const said = `直接平均给丙打 ${f3(lossOf("signed", c.w, c.b, ys, round.xs))}：丙明显不对，可它的误差正负抵消了。丙的均方误差是 ${f3(meanSqError(c.w, c.b, ys, round.xs))}。`
+  const lose = (1 - winnerOf(lossesOf("square", round, ys))) as Side
+  const size = lossesOf("signed", round, ys).map(Math.abs)
+  return size[lose] < 0.0005 && size[1 - lose] > 0.05 ? `${said}${NAMES[lose]}也一样：直接平均是 0.000，均方误差却是两条线里大的那个。` : said
 }
 
 /** What a judge says after the reader switches to it. */
@@ -226,6 +237,9 @@ export function sameGap(round: Round, offset: number): number | null {
 
 const moreOrLess = (d: number) => `两条线各${d > 0 ? "多" : "少"}了 ${f3(Math.abs(d))}，差距没变`
 
+/** Where the far point is, counted from where it was before the round moved it away. */
+export const shiftText = (round: Round, offset: number) => (offset < 0.05 ? "没挪开" : `往${round.far!.dir > 0 ? "上" : "下"}挪了 ${offset.toFixed(1)}`)
+
 /** What moving the far point does, for the judge in use. */
 export function moveText(round: Round, method: Method, offset: number): string {
   const ys = ysAt(round, offset)
@@ -233,10 +247,10 @@ export function moveText(round: Round, method: Method, offset: number): string {
   const v = lossesOf(method, round, ys)
   const win = winnerOf(v)
   const turned = win !== winnerOf(lossesOf(method, round))
-  const head = `远点偏到 ${offset.toFixed(1)}：${METHODS[method].name}${turned ? "改判" : "还是判"}${NAMES[win]}（${both(v)}）。`
+  const head = `远点${shiftText(round, offset)}：${METHODS[method].name}${turned ? "改判" : "还是判"}${NAMES[win]}（${both(v)}）。`
   const d = sameGap(round, offset)
   if (d === null || Math.abs(d) < 5e-4) return head
-  return method === "abs" ? `${head}和挪之前比，${moreOrLess(d)}。` : `${head}换成平均绝对误差算，${moreOrLess(d)}。`
+  return method === "abs" ? `${head}和刚揭晓时比，${moreOrLess(d)}。` : `${head}换成平均绝对误差算，${moreOrLess(d)}。`
 }
 
 // ---------- 蒙着眼，把损失拧低 ----------
@@ -258,10 +272,9 @@ const blindOf = (xs: readonly number[], ys: readonly number[], start: Line): Bli
 /** The knobs must reach well past the bottom. */
 const inside = (v: number, r: { min: number; max: number }) => v >= r.min + 0.5 && v <= r.max - 0.5
 
-/** Round 1 is the course's own twelve points from start A; later rounds draw new points (sloping up) and a start. */
+/** Every round draws new points (sloping up) and a start. None are the course's own twelve: the film gives their bottom away. */
 export function makeBlind(n: number): Blind {
-  if (n <= 1) return blindOf(XS, YS, START)
-  const r = rng(7000 + n)
+  const r = rng(7001 + n)
   for (let tries = 0; tries < 200; tries++) {
     const w = r.uniform(0.6, 2.2)
     const b = 3 - 1.5 * w + r.uniform(-0.4, 0.4)
@@ -289,8 +302,7 @@ export const atBottom = (round: Blind, l: Line) => blindLoss(round, l) < round.m
 export const times = (v: number) => (v >= 10 ? String(Math.round(v)) : v.toFixed(1))
 
 /**
- * The verdict and the why, after the reveal. `trail` is every (w, b) the knobs passed through, from the start;
- * a "change of hand" is moving one knob after the other.
+ * The verdict and the why, at the reveal. `trail` is every (w, b) the knobs passed through blind, from the start.
  */
 export function blindText(round: Blind, trail: readonly Line[]): { verdict: string; why: string } {
   const last = trail[trail.length - 1]
@@ -302,7 +314,7 @@ export function blindText(round: Blind, trail: readonly Line[]): { verdict: stri
   const loss = blindLoss(round, last)
   const start = blindLoss(round, round.start)
   if (!knobs.length) return { verdict: `还没拧就揭晓了：起点的损失是 ${fLoss(start)}，谷底是 ${fLoss(round.min)}，差 ${times(start / round.min)} 倍。`, why: "" }
-  const did = knobs.length === 1 ? `你只拧了 ${knobs[0]}，` : `你换了 ${knobs.length - 1} 次手，`
+  const did = knobs.length === 1 ? `你只拧了 ${knobs[0]}，` : `你在 w 和 b 之间换了 ${knobs.length - 1} 次，`
   const verdict = atBottom(round, last)
     ? `已经很接近谷底了。${did}把损失从 ${fLoss(start)} 拧到 ${fLoss(loss)}，离最低值 ${fLoss(round.min)} 不到 0.005。`
     : `${did}把损失从 ${fLoss(start)} 拧到 ${fLoss(loss)}。谷底是 ${fLoss(round.min)}，你还在它的 ${times(loss / round.min)} 倍。`
@@ -311,4 +323,11 @@ export function blindText(round: Blind, trail: readonly Line[]): { verdict: stri
       ? "地形图上你的路是一条直线：另一个旋钮没动过。"
       : "地形图上你的路只有横和竖。山谷是斜的：拧过一个旋钮，另一个最好的位置就跟着变。"
   return { verdict, why }
+}
+
+/** After the reveal the knobs still turn, now with the map in view. Nothing to say when the blind try already got there. */
+export function mapText(round: Blind, at: Line, moved: boolean): string {
+  const loss = fLoss(blindLoss(round, at))
+  if (!atBottom(round, at)) return `看着地形图接着拧，把点挪到叉上。现在的损失：${loss}`
+  return moved ? `找到谷底了，损失 ${loss}。看得见地形，就知道该往哪边拧。` : ""
 }

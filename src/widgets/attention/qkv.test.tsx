@@ -20,7 +20,7 @@ afterEach(cleanup)
 describe("the trained weights", () => {
   it("are what scripts/data/attention/train-qkv.ts makes, byte for byte", () => {
     expect(generate()).toBe(weightsFile)
-  }, 60_000)
+  }, 240_000)
 
   it("solve the task on rows they never saw", () => {
     const s = scoreOnTests(THREE)

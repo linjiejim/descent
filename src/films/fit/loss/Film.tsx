@@ -805,7 +805,7 @@ function ChapterFour({ t, b, still, now }: SceneProps) {
       <T x={75} y={51} size={2.6} weight={600} o={during(t, b.inner, b.bottomWord)}>
         越往里，损失越小
       </T>
-      <T x={bx + 2} y={by - 2.4} size={2.6} anchor="start" weight={600} o={during(t, b.bottomWord, b.outlier - 0.3)}>
+      <T x={bx + 2} y={by - 2.4} size={2.6} anchor="start" weight={600} o={during(t, b.bottomWord, b.outlier - 0.3)} className="film-halo">
         谷底
       </T>
       <T x={(f.x0 + f.x1) / 2} y={11} size={2.8} weight={600} color={LINE_C} o={during(t, b.bestLine, b.outlier - 0.3)}>
