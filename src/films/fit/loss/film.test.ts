@@ -5,9 +5,9 @@
  */
 import { describe, expect, it } from "vitest"
 import { BEST, N } from "@/widgets/fit/descent"
-import { FLAT, LOSS_GOALS, MIN_SQUARE, OUTLIER, filmOutlier, meanError, meanSqError } from "@/widgets/fit/loss"
+import { FLAT, MIN_SQUARE, filmOutlier, meanError, meanSqError } from "@/widgets/fit/loss"
 import { lossValue } from "@/widgets/fit/LossNumbers"
-import { FILM_NUMBERS, film } from "./Film"
+import { CARD_WAY, FILM_NUMBERS, film } from "./Film"
 import script from "./film.json"
 
 const line = (id: string) => {
@@ -67,25 +67,29 @@ describe("损失 film: the numbers on screen are the lesson's", () => {
     for (const x of [0, 1.5, 3.2]) expect(o.pulled.w * x + o.pulled.b).toBeGreaterThan(BEST.w * x + BEST.b)
   })
 
-  it("the film's far point is not the experiment's, and moves the other way: the prediction stays unanswered", () => {
-    expect(FILM_NUMBERS.outlier.index).not.toBe(OUTLIER.index)
+  it("the narration leaves the experiments' answers to the reader", () => {
     expect(FILM_NUMBERS.outlier.rise).toBeGreaterThan(0)
-    // the narration says nothing about where the absolute-error line goes when the point moves
-    for (const l of script.lines) expect(l.text).not.toMatch(/停住|停下|不再动|一动不动|拉不动/)
+    // nothing about where the absolute-error line goes when a point moves, or which of two lines a judge picks
+    for (const l of script.lines) expect(l.text).not.toMatch(/停住|停下|不再动|一动不动|拉不动|改判/)
+    // the closing card's path stops well short of the bottom
+    const last = CARD_WAY[CARD_WAY.length - 1]
+    expect(meanSqError(last.w, last.b)).toBeGreaterThan(3 * MIN_SQUARE)
+    for (let i = 1; i < CARD_WAY.length; i++) expect(meanSqError(CARD_WAY[i].w, CARD_WAY[i].b)).toBeLessThan(meanSqError(CARD_WAY[i - 1].w, CARD_WAY[i - 1].b))
   })
 
-  it("the closing card names the experiment's goals with its numbers", () => {
-    expect(LOSS_GOALS.rough).toBe(0.5)
-    expect(lossValue("bottomBar")).toBe("0.0644")
-    expect(line("todo1").text).toContain("换成直接平均")
-    expect(line("todo2").text).toContain("最右边的点往下挪远")
+  it("the closing card and the narration name the page's two experiments and their controls", () => {
+    expect(line("todo1").text).toContain("两条线")
+    expect(line("todo1").text).toContain("错得少")
+    expect(line("todo1").text).toContain("换个裁判")
+    expect(line("todo1").text).toContain("把远点挪一挪")
+    expect(line("todo2").text).toContain("两个旋钮和一个损失")
   })
 
   it("what to watch is named per experiment, and 点 means a data point throughout", () => {
     const w = line("watch").text
-    expect(w).toContain("第一个盯住损失的读数")
-    expect(w).toContain("你在地形图上的位置")
-    expect(w).toContain("第二个盯住两条直线的斜率")
+    expect(w).toContain("第一个盯住每条线上最大的那个正方形")
+    expect(w).toContain("第二个盯住损失的读数")
+    expect(w).toContain("走过的路")
     // the map's dot is never called 点 in the narration: only the data's points are
     for (const l of script.lines) expect(l.text).not.toMatch(/地形图上(的|那个)?点/)
   })

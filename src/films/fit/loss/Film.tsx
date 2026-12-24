@@ -2,7 +2,7 @@ import * as React from "react"
 import { trace } from "@/lab/colors"
 import { BEST, LANDSCAPE, N, XS, YS } from "@/widgets/fit/descent"
 import { f3, fLoss } from "@/widgets/fit/format"
-import { FILM_OUTLIER, FLAT, LOSS_GOALS, MIN_SQUARE, START, Y_MEAN, errorsAt, filmOutlier, meanError, meanSqError, type Line } from "@/widgets/fit/loss"
+import { FILM_OUTLIER, FLAT, MIN_SQUARE, START, Y_MEAN, errorsAt, filmOutlier, meanError, meanSqError, type Line } from "@/widgets/fit/loss"
 import { LEVELS, MAP_FRAME, clipSegment } from "@/widgets/fit/plots"
 import { LessonFilm } from "../../LessonFilm"
 import { ChapterMark, Draw, Svg, T, Term, Wire, chaptersOf, clamp01, easeInOut, enter, lerp, lerpView, project, pulse, spring, type LessonFilmDef, type StageProps, type Vec3, type View3 } from "../../kit"
@@ -37,8 +37,8 @@ import timing from "./timing.json"
  *   pulled up (the old one stays dashed) → back to the old line, the same with absolute values (1.3 倍) → 选哪种损失
  *   = 什么样的错更要紧.
  * 6 接下来动手做什么          the closing card (fade): the two experiments by their titles on the page, each with
- *   its goals and what to watch, left; the map right with the dot of your line turning its way, knob by knob, to
- *   the bottom, and its mean squared error under it.
+ *   what to do and what to watch, left; right, two lines with their biggest squares, then the map with a few turns
+ *   that stop short of the bottom.
  *
  * Every number on screen comes from @/widgets/fit/loss and descent, the lesson's own data and experiments;
  * film.test.ts checks the ones the narration says. Times come only from beats (b.*).
@@ -911,76 +911,115 @@ function ChapterFive({ t, b, still, now }: SceneProps) {
 }
 
 // ── 6 接下来动手做什么 ───────────────────────────────────────────────────────
-/** A way to the bottom one knob at a time, as the first experiment is played. */
-const WAY: Line[] = [LA, { w: 1.3, b: 3.5 }, { w: 1.3, b: 0.9 }, { w: 1.45, b: 0.9 }, { w: 1.45, b: 0.62 }, { w: BEST.w, b: BEST.b }]
+/** The first experiment in small: two lines on the data, each with a square on its biggest error. Not one of its rounds. */
+const CARD_LINES: { name: string; l: Line; color: string }[] = [
+  { name: "甲", l: LC, color: trace.second },
+  { name: "乙", l: { w: 2, b: 0.2 }, color: trace.fourth },
+]
+const D_CARD: Frame = { x0: 57, x1: 95, yb: 49, yt: 9 }
+/** The second experiment in small: a few turns, one knob at a time, that stop well short of the bottom. */
+export const CARD_WAY: Line[] = [LA, { w: 0.2, b: 3.5 }, { w: 0.2, b: 2.4 }, { w: 0.8, b: 2.4 }, { w: 0.8, b: 1.7 }]
 function wayAt(p: number): Line {
-  const n = WAY.length - 1
+  const n = CARD_WAY.length - 1
   const x = clamp01(p) * n
   const i = Math.min(n - 1, Math.floor(x))
-  return lerpLine(WAY[i], WAY[i + 1], x - i)
+  return lerpLine(CARD_WAY[i], CARD_WAY[i + 1], x - i)
+}
+
+function CardRound({ t, b, o }: { t: number; b: Beats; o: number }) {
+  if (o <= 0.002) return null
+  const f = D_CARD
+  const sx = sxOf(f)
+  const sy = syOf(f)
+  const grown = enter(t, b.reveal, 0.6)
+  return (
+    <>
+      <Svg>
+        <g opacity={o}>
+          <path d={`M${f.x0} ${f.yt}L${f.x0} ${f.yb}L${f.x1} ${f.yb}`} fill="none" stroke="var(--border)" strokeWidth={0.2} />
+          {CARD_LINES.map(({ name, l, color }) => {
+            const e = errorsAt(l.w, l.b)
+            const k = e.reduce((m, v, i) => (Math.abs(v) > Math.abs(e[m]) ? i : m), 0)
+            const side = Math.abs(e[k]) * kyOf(f) * grown
+            const top = e[k] > 0 ? sy(YS[k]) - side : sy(YS[k])
+            const left = sx(XS[k]) + side > f.x1 ? sx(XS[k]) - side : sx(XS[k])
+            return (
+              <g key={name}>
+                {side > 0.05 && <rect x={left} y={top} width={side} height={side} fill={color} fillOpacity={0.18} stroke={color} strokeWidth={0.3 + 0.35 * pulse(t, b.watchSq, 1.2)} />}
+                <path d={linePath(f, l)} stroke={color} strokeWidth={0.4} fill="none" />
+              </g>
+            )
+          })}
+          {XS.map((x, i) => (
+            <Dot key={i} x={sx(x)} y={sy(YS[i])} r={0.7} color={DATA} />
+          ))}
+        </g>
+      </Svg>
+      {CARD_LINES.map(({ name, l, color }) => (
+        <T key={name} x={f.x1 + 1.8} y={sy(l.w * DX[1] + l.b)} size={2.6} weight={600} color={color} o={o}>
+          {name}
+        </T>
+      ))}
+    </>
+  )
 }
 
 function ChapterSix({ t, b, still }: StageProps) {
   if (t < b.todo1 - 0.5) return null
   const card = enter(t, b.todo1 + 0.3, 0.6)
-  const p = move(t, b.exp1, b.findBottom - b.exp1 + 0.4, still)
+  const second = enter(t, b.exp2 - 0.2, 0.6)
+  const p = move(t, b.howLow - 0.4, 3, still)
   const at = wayAt(p)
   const v = TOP
   const [dx, dy] = xy(v, world(at.w, at.b))
   const steps = Math.max(1, Math.round(p * 60))
   const trail = Array.from({ length: steps + 1 }, (_, i) => wayAt((i / steps) * p)).map((l) => world(l.w, l.b))
   const [bx, by] = xy(v, [0, 0, 0])
-  const goals = [
-    { at: b.exp1 + 0.6, text: `把均方误差拧到 ${fLoss(LOSS_GOALS.rough)} 以下` },
-    { at: b.findBottom, text: `拧到谷底：均方误差低于 ${fLoss(LOSS_GOALS.bottom)}` },
-    { at: b.switchSigned, text: "换成「直接平均」，找一条往下斜的直线，" },
-    { at: b.downZero, text: `让误差直接平均落在 ±${LOSS_GOALS.zero} 以内` },
+  const rows: { at: number; y: number; text: React.ReactNode }[] = [
+    { at: b.betFirst, y: 14.5, text: "图上两条线，先押哪条错得少" },
+    { at: b.reveal, y: 18.5, text: "再揭晓；换个裁判，把远点挪一挪" },
+    { at: b.hidden, y: 37, text: "图藏起来：两个旋钮，一个损失" },
+    { at: b.howLow, y: 41, text: "看你能把它拧多低" },
   ]
   return (
     <>
+      <CardRound t={t} b={b} o={card * (1 - second)} />
       <Svg>
-        <g opacity={card}>
+        <g opacity={card * second}>
           {RING_PIECES.map((ps, k) => ps.map((pp, j) => <path key={`${k}-${j}`} d={pathOf(v, pp)} stroke={SQ} strokeWidth={0.2} opacity={0.6} />))}
           <Cross x={bx} y={by} s={0.9} width={0.4} />
-          <path d={pathOf(v, trail)} stroke={LINE_C} strokeWidth={0.35} opacity={0.8} />
-          <Dot x={dx} y={dy} r={1 + 0.5 * pulse(t, b.watchDot, 1.2)} color={LINE_C} />
+          <path d={pathOf(v, trail)} stroke={LINE_C} strokeWidth={0.35 + 0.3 * pulse(t, b.watchPath, 1.2)} fill="none" opacity={0.8} />
+          <Dot x={dx} y={dy} r={1 + 0.5 * pulse(t, b.watchPath, 1.2)} color={LINE_C} />
         </g>
       </Svg>
-      <MapFrame v={v} o={card} top={1} />
-      <T x={75} y={51.5} size={2.8} weight={600} color={SQ} o={card * enter(t, b.exp1, 0.4)} className="tabular" scale={1 + 0.25 * pulse(t, b.watchNum, 1.2)}>
-        均方误差 {fLoss(meanSqError(at.w, at.b))}
+      <MapFrame v={v} o={card * second} top={1} />
+      <T x={75} y={51.5} size={2.8} weight={600} color={SQ} o={card * second} className="tabular" scale={1 + 0.25 * pulse(t, b.watchNum, 1.2)}>
+        损失 {fLoss(meanSqError(at.w, at.b))}
       </T>
-      <T x={5} y={9.5} size={2.8} anchor="start" weight={600} o={card * enter(t, b.exp1 - 0.2, 0.4)}>
-        <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
-          1
-        </span>
-        拧两个旋钮，找谷底
-      </T>
-      {goals.map((g, i) => (
-        <T key={i} x={8.6} y={14 + i * 4} size={2.4} anchor="start" color={MUTED} o={card * enter(t, g.at, 0.4)} className="tabular">
-          {g.text}
+      {[
+        { n: 1, title: "两条线，谁错得少", y: 9.5, at: b.exp1 },
+        { n: 2, title: "蒙着眼，把损失拧低", y: 32, at: b.exp2 },
+      ].map((h) => (
+        <T key={h.n} x={5} y={h.y} size={2.8} anchor="start" weight={600} o={card * enter(t, h.at - 0.2, 0.4)}>
+          <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
+            {h.n}
+          </span>
+          {h.title}
         </T>
       ))}
-      <T x={8.6} y={30.5} size={2.4} anchor="start" weight={600} o={card * enter(t, b.watchNum - 0.2, 0.4)}>
+      {rows.map((r) => (
+        <T key={r.y} x={8.6} y={r.y} size={2.4} anchor="start" color={MUTED} o={card * enter(t, r.at - 0.2, 0.4)}>
+          {r.text}
+        </T>
+      ))}
+      <T x={8.6} y={23} size={2.4} anchor="start" weight={600} o={card * enter(t, b.watchSq - 0.2, 0.4)}>
+        盯住：<span style={{ color: SQ }}>最大的那个正方形</span>
+      </T>
+      <T x={8.6} y={45.5} size={2.4} anchor="start" weight={600} o={card * enter(t, b.watchNum - 0.2, 0.4)}>
         盯住：<span style={{ color: SQ }}>损失的读数</span>
-        <span style={{ opacity: enter(t, b.watchDot - 0.1, 0.4) }}>
-          ，<span style={{ color: LINE_C }}>你在地形图上的位置</span>
+        <span style={{ opacity: enter(t, b.watchPath - 0.1, 0.4) }}>
+          ，和<span style={{ color: LINE_C }}>走过的路</span>
         </span>
-      </T>
-      <T x={5} y={37} size={2.8} anchor="start" weight={600} o={card * enter(t, b.exp2 - 0.2, 0.4)}>
-        <span className="tabular" style={{ color: MUTED, marginRight: "0.6em" }}>
-          2
-        </span>
-        一个离得很远的点
-      </T>
-      <T x={8.6} y={41.5} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.dragDown - 0.3, 0.4)}>
-        把最右边的点往下挪远，
-      </T>
-      <T x={8.6} y={45.5} size={2.4} anchor="start" color={MUTED} o={card * enter(t, b.howMove - 0.3, 0.4)}>
-        看两种损失下，最好的直线各怎么动
-      </T>
-      <T x={8.6} y={49.5} size={2.4} anchor="start" weight={600} o={card * enter(t, b.watchSlope - 0.2, 0.4)}>
-        盯住：两条直线的斜率
       </T>
     </>
   )

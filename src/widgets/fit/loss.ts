@@ -1,40 +1,39 @@
 /*
  * The numbers behind 「损失」 (fit/loss): the same twelve points as 梯度下降 (descent.ts), a line ŷ = w·x + b, and
- * three ways to turn its twelve errors (ŷᵢ − yᵢ) into one number: their plain mean, the mean of their absolute
+ * three ways to turn its errors (ŷᵢ − yᵢ) into one number: their plain mean, the mean of their absolute
  * values, the mean of their squares. The last is 均方误差 (mean squared error), the loss the next lesson descends.
  *
  * Everything is double-precision arithmetic on the data, done where it is shown; tests (loss.test.tsx) check the
  * mean squared error against the engine's `mse`, the best lines against brute-force searches, and every number the
- * text and the film quote. Nothing is typed in by hand except the setup: the slider ranges, the goals' margins,
- * which point the second experiment moves and by how much.
+ * text and the film quote. The rounds of the two experiments are made in loss-rounds.ts.
  */
 import { BEST, LANDSCAPE, N, STARTS, XS, YS, lossAt } from "./descent"
 import { MAP_FRAME } from "./plots"
 
-// ---------- three ways to make one number of twelve errors ----------
+// ---------- three ways to make one number of the errors ----------
 
 export type Method = "signed" | "abs" | "square"
 
 export const METHODS: Record<Method, { label: string; name: string }> = {
-  signed: { label: "直接平均", name: "误差直接平均" },
+  signed: { label: "直接平均", name: "直接平均" },
   abs: { label: "绝对值平均", name: "平均绝对误差" },
   square: { label: "平方平均", name: "均方误差" },
 }
-export const METHOD_ORDER: Method[] = ["signed", "abs", "square"]
+export const METHOD_ORDER: Method[] = ["square", "abs", "signed"]
 
 /** ŷᵢ − yᵢ for every point: positive where the line is above the point. */
-export function errorsAt(w: number, b: number, ys: readonly number[] = YS): number[] {
-  return XS.map((x, i) => w * x + b - ys[i])
+export function errorsAt(w: number, b: number, ys: readonly number[] = YS, xs: readonly number[] = XS): number[] {
+  return xs.map((x, i) => w * x + b - ys[i])
 }
 
 const mean = (a: readonly number[]) => a.reduce((s, v) => s + v, 0) / a.length
 
-export const meanError = (w: number, b: number, ys: readonly number[] = YS) => mean(errorsAt(w, b, ys))
-export const meanAbsError = (w: number, b: number, ys: readonly number[] = YS) => mean(errorsAt(w, b, ys).map(Math.abs))
-export const meanSqError = (w: number, b: number, ys: readonly number[] = YS) => mean(errorsAt(w, b, ys).map((e) => e * e))
+export const meanError = (w: number, b: number, ys: readonly number[] = YS, xs: readonly number[] = XS) => mean(errorsAt(w, b, ys, xs))
+export const meanAbsError = (w: number, b: number, ys: readonly number[] = YS, xs: readonly number[] = XS) => mean(errorsAt(w, b, ys, xs).map(Math.abs))
+export const meanSqError = (w: number, b: number, ys: readonly number[] = YS, xs: readonly number[] = XS) => mean(errorsAt(w, b, ys, xs).map((e) => e * e))
 
-export function lossOf(method: Method, w: number, b: number, ys: readonly number[] = YS): number {
-  return method === "signed" ? meanError(w, b, ys) : method === "abs" ? meanAbsError(w, b, ys) : meanSqError(w, b, ys)
+export function lossOf(method: Method, w: number, b: number, ys: readonly number[] = YS, xs: readonly number[] = XS): number {
+  return method === "signed" ? meanError(w, b, ys, xs) : method === "abs" ? meanAbsError(w, b, ys, xs) : meanSqError(w, b, ys, xs)
 }
 
 export const X_MEAN = mean(XS)
@@ -48,16 +47,17 @@ export interface Line {
 }
 
 /** Least squares in closed form: w = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)², b = ȳ − w·x̄ (推导 in docs/facts/fit/loss.md). */
-export function bestSquare(ys: readonly number[] = YS): Line {
+export function bestSquare(ys: readonly number[] = YS, xs: readonly number[] = XS): Line {
+  const xBar = mean(xs)
   const yBar = mean(ys)
   let sxy = 0
   let sxx = 0
-  for (let i = 0; i < N; i++) {
-    sxy += (XS[i] - X_MEAN) * (ys[i] - yBar)
-    sxx += (XS[i] - X_MEAN) ** 2
+  for (let i = 0; i < xs.length; i++) {
+    sxy += (xs[i] - xBar) * (ys[i] - yBar)
+    sxx += (xs[i] - xBar) ** 2
   }
   const w = sxy / sxx
-  return { w, b: yBar - w * X_MEAN }
+  return { w, b: yBar - w * xBar }
 }
 
 export interface AbsFit extends Line {
@@ -90,22 +90,7 @@ export const MIN_ABS = BEST_ABS.loss
 /** The mean error of the best squared-error line: zero (its ∂L/∂b is zero), up to rounding. */
 export const BEST_MEAN_ERROR = meanError(BEST.w, BEST.b)
 
-/** How close the best squared-error line comes to any point: it passes through none of them. */
-export const NEAREST = Math.min(...errorsAt(BEST.w, BEST.b).map(Math.abs))
-
-/** The best a line through two of the points can do on mean squared error: worse than the bottom. */
-export const THROUGH_TWO = (() => {
-  let best = { loss: Infinity, through: [0, 1] as [number, number] }
-  for (let i = 0; i < N; i++)
-    for (let j = i + 1; j < N; j++) {
-      const w = (YS[j] - YS[i]) / (XS[j] - XS[i])
-      const loss = meanSqError(w, YS[i] - w * XS[i])
-      if (loss < best.loss) best = { loss, through: [i, j] }
-    }
-  return best
-})()
-
-// ---------- the first experiment: two knobs ----------
+// ---------- the knobs ----------
 
 /** The knobs span the loss map (the same frame as 梯度下降's), two decimals a notch. */
 export const W_RANGE = { min: MAP_FRAME.x[0], max: MAP_FRAME.x[1], step: 0.01 } as const
@@ -117,80 +102,14 @@ export const START = { w: STARTS.A.w, b: STARTS.A.b } as const
 export const FLAT = { w: 0, b: Y_MEAN } as const
 
 export const LOSS_GOALS = {
-  /** a first bar on the mean squared error */
-  rough: 0.5,
-  /** the bottom: within 0.005 of the lowest mean squared error, to three significant figures */
+  /** the bottom: within 0.005 of the lowest mean squared error, to three significant figures (sgd.ts uses it) */
   bottom: Number((MIN_SQUARE + 0.005).toPrecision(3)),
-  /** a line sloping down (w < 0) whose errors still average to within ±zero */
-  zero: 0.01,
 } as const
 
-/** The goals, judged in one place from (w, b). */
-export function judgeKnobs(w: number, b: number) {
-  const sq = meanSqError(w, b)
-  const signed = meanError(w, b)
-  return {
-    rough: sq < LOSS_GOALS.rough,
-    bottom: sq < LOSS_GOALS.bottom,
-    zero: w < 0 && Math.abs(signed) < LOSS_GOALS.zero,
-    sq,
-    signed,
-  }
-}
-
-/** The values a knob takes: min + k·step, rounded to the step's two decimals (as the slider produces them). */
-export function knobValues(r: { min: number; max: number; step: number }): number[] {
-  const out: number[] = []
-  const n = Math.round((r.max - r.min) / r.step)
-  for (let k = 0; k <= n; k++) out.push(Math.round((r.min + k * r.step) * 100) / 100)
-  return out
-}
-
-// ---------- the second experiment: one point moved far ----------
-
-/** The rightmost point, dragged down by up to 5 (y from 4.93 to −0.07): far outside the noise (0.35). */
-export const OUTLIER = { index: N - 1, max: 5, step: 0.1 } as const
-
-export function droppedYs(drop: number): number[] {
-  const ys = YS.slice()
-  ys[OUTLIER.index] -= drop
-  return ys
-}
-
-export function outlierFits(drop: number): { square: Line; abs: AbsFit } {
-  const ys = droppedYs(drop)
-  return { square: bestSquare(ys), abs: bestAbs(ys) }
-}
-
-/** The drops the slider produces: 0, 0.1 … 5. */
-export const DROPS = Array.from({ length: Math.round(OUTLIER.max / OUTLIER.step) + 1 }, (_, k) => Math.round(k * OUTLIER.step * 10) / 10)
+// ---------- the film's outlier ----------
 
 /**
- * Where the absolute-error line stops moving: once the point is below the line it ends up on, the point's term in
- * the loss is (line − y), whose dependence on y is a constant, so the best (w, b) no longer depends on how far down
- * it is. That line is the one at the slider's far end; the point crosses it at this drop.
- */
-export const ABS_FINAL = outlierFits(OUTLIER.max).abs
-export const ABS_SETTLES = YS[OUTLIER.index] - (ABS_FINAL.w * XS[OUTLIER.index] + ABS_FINAL.b)
-export const SQUARE_FINAL = outlierFits(OUTLIER.max).square
-
-/**
- * Before it stops, the absolute-error line turns faster than the squared-error one. At the start it passes through
- * the moved point and one other (the pivot); until the drop reaches ABS_SETTLES it keeps passing through both, so
- * it turns about the pivot: its slope falls by 1 / (x_moved − x_pivot) per unit of drop. The squared-error slope
- * falls by (x_moved − x̄) / Σ(x − x̄)² per unit (推导 G). The tests check both against every slider value.
- */
-export const ABS_PIVOT = BEST_ABS.through[0] === OUTLIER.index ? BEST_ABS.through[1] : BEST_ABS.through[0]
-export const ABS_RATE = 1 / (XS[OUTLIER.index] - XS[ABS_PIVOT])
-export const SQUARE_RATE = (XS[OUTLIER.index] - X_MEAN) / XS.reduce((s, x) => s + (x - X_MEAN) ** 2, 0)
-/** The point the turning line reaches at ABS_SETTLES, the other one the final line passes through. */
-export const ABS_MEETS = ABS_FINAL.through[0] === ABS_PIVOT ? ABS_FINAL.through[1] : ABS_FINAL.through[0]
-
-// ---------- the film's outlier: a different point, moved up ----------
-
-/**
- * The film shows a far point with another point and direction than the experiment (point 6 up by 3), so it shows
- * the rule without answering the prediction. Its share: against the best line before it moved, the moved point's
+ * The film's far point: point 6 moved up by 3. Its share: against the best line before it moved, the moved point's
  * squared error and the other eleven's together; the same for absolute errors.
  */
 export const FILM_OUTLIER = { index: 5, rise: 3 } as const
