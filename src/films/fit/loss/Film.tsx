@@ -25,7 +25,7 @@ import timing from "./timing.json"
  *   flat at the points' mean height, the bars follow it, the mean line slides to 0 (明显不对 / 正好是零, knock) →
  *   去掉正负号: the down bars flip up (绝对值), 或者平方.
  * 3 均方误差                  carried by the line, which turns back, and the squares growing on its errors
- *   squares on every error → 均方误差 (Term) → one square: 边长 = 误差, 面积 = 误差的平方 → the squares fly right into
+ *   squares on every error → 均方误差 (Term) → one square: 边长 = 误差的绝对值, 面积 = 误差的平方 → the squares fly right into
  *   a row and merge into their average (the number) → ① 不会小于零 → ② 大的更贵: a 1-square and a 2-square, four
  *   1-squares slide into the 2-square → 平均绝对误差 (Term): the two squares flatten into bars of 1 and 2.
  * 4 损失地形                  carried by the scatter, which shrinks left, and the line's dot on the map
@@ -295,7 +295,9 @@ function Scatter({ t, b, still, now }: SceneProps) {
             const side = Math.abs(errors[i]) * ky * k
             const y0 = sy(ys[i])
             const y1 = y0 - Math.sign(errors[i]) * side
-            const r = cutRect(f, sx(x), y0, sx(x) + side, y1)
+            // a square that would run past the right edge is drawn to the left of its point, never cut
+            const left = sx(x) + side > f.x1 ? sx(x) - side : sx(x)
+            const r = cutRect(f, left, y0, left + side, y1)
             const out = i === FILM_OUTLIER.index && t > b.outlier
             const named = t < b.func && i === hiSq ? pulse(t, b.areaWord, 1.4) : 0
             return r ? <rect key={i} {...r} fill={out ? OUT_C : SQ} fillOpacity={0.12 + 0.3 * named} stroke={out ? OUT_C : SQ} strokeWidth={0.18 + 0.2 * named} opacity={0.9} /> : null
@@ -532,7 +534,7 @@ function ChapterThree({ t, b, still }: SceneProps) {
         {t >= b.avgArea - 0.1 &&
           sides.map((s, i) => {
             const p = flyP(i)
-            const fromX = sx(XS[i])
+            const fromX = sx(XS[i]) + s > f.x1 ? sx(XS[i]) - s : sx(XS[i])
             const fromY = sy(YS[i]) - (errs[i] > 0 ? s : 0) // the square's top on the scatter
             const toX = lerp(rowX[i], 75 - avgSide / 2, merge)
             const side = lerp(lerp(s, s * k, p), avgSide, merge)
@@ -559,7 +561,7 @@ function ChapterThree({ t, b, still }: SceneProps) {
       </Svg>
       <Term x={75} y={12} word="均方误差" gloss="误差平方的平均" color={SQ} o={during(t, b.mseWord, b.effect1 - 0.3)} scale={lerp(1.15, 1, spring(t, b.mseWord))} />
       <T x={hx - 1.2} y={hy - 1} size={2.4} anchor="end" o={during(t, b.sideLen, b.avgArea - 0.2)}>
-        边长 = 误差
+        边长 = 误差的绝对值
       </T>
       <T x={hx - 1.2} y={hy + 2.6} size={2.4} anchor="end" color={SQ} weight={600} o={during(t, b.areaWord, b.avgArea - 0.2)}>
         面积 = 误差的平方
@@ -796,6 +798,10 @@ function ChapterFour({ t, b, still, now }: SceneProps) {
         加粗的等高线上，均方误差都是 {FILM_NUMBERS.same}
       </T>
       <Term x={(f.x0 + f.x1) / 2} y={9} word="损失地形" gloss="每组旋钮位置的损失，画成一张图" color={SQ} o={during(t, b.terrainWord, b.reach)} scale={lerp(1.15, 1, spring(t, b.terrainWord))} />
+      {/* the height is log-compressed (see lift), so say so while it is a surface */}
+      <T x={75} y={54.6} size={2} color={MUTED} o={tilt}>
+        为看清谷底，画面压低了高处
+      </T>
       <T x={75} y={51} size={2.6} weight={600} o={during(t, b.inner, b.bottomWord)}>
         越往里，损失越小
       </T>

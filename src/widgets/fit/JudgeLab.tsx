@@ -4,7 +4,7 @@ import { f3 } from "./format"
 import { METHODS, METHOD_ORDER, meanError, type Method } from "./loss"
 import { LINE_COLORS, PointsPlot, type Drawn } from "./loss-draw"
 import { clearScore, countRound, useJudgeScore } from "./loss-judge-store"
-import { NAMES, isTie, judgeText, lossesOf, makeRound, moveText, roundSeed, shownPair, thirdLine, verdictText, whyText, winnerOf, ysAt, type Round, type Side } from "./loss-rounds"
+import { NAMES, judgeText, lossesOf, makeRound, moveText, roundSeed, shownPair, thirdLine, verdictText, whyText, winnerOf, ysAt, type Round, type Side } from "./loss-rounds"
 
 /*
  * 「两条线，谁错得少」: two lines on twelve points; the reader says which one mean squared error will call less wrong,
@@ -21,7 +21,7 @@ const METHOD_OPTIONS = METHOD_ORDER.map((m) => ({ value: m, label: METHODS[m].la
 function Bars({ round, method, ys }: { round: Round; method: Method; ys: readonly number[] }) {
   const values = lossesOf(method, round, ys)
   const shown = shownPair(values)
-  const win = method === "signed" || isTie(values) ? null : winnerOf(values)
+  const win = method === "signed" ? null : winnerOf(values)
   const rows: { name: string; color: string; value: number; text: string; win: boolean }[] = NAMES.map((name, i) => ({ name, color: LINE_COLORS[i] as string, value: values[i], text: method === "signed" ? f3(values[i]) : shown[i], win: win === i }))
   if (method === "signed") {
     const c = thirdLine(round, ys)
@@ -46,7 +46,7 @@ function Bars({ round, method, ys }: { round: Round; method: Method; ys: readonl
                 style={{ width: `${(Math.abs(r.value) / most) * 100}%`, background: r.color }}
               />
             </span>
-            <span className="tabular w-14 shrink-0 text-right">{r.text}</span>
+            <span className="tabular min-w-14 shrink-0 text-right">{r.text}</span>
             <span className="w-12 shrink-0 text-caption font-medium">{r.win ? "错得少" : ""}</span>
           </dd>
         </div>

@@ -31,7 +31,6 @@ import {
   NAMES,
   ROUND_Y,
   atBottom,
-  isTie,
   blindLoss,
   blindText,
   judgeText,
@@ -54,7 +53,8 @@ import { ASK, JudgeLab } from "./JudgeLab"
 import { BlindLossLab } from "./BlindLossLab"
 import { JUDGE_KEY } from "./loss-judge-store"
 import { lossValue } from "./LossNumbers"
-import { MAP_FRAME } from "./plots"
+import { DATA_FRAME, MAP_FRAME, scales } from "./plots"
+import { PointsPlot } from "./loss-draw"
 
 const close = (a: number, b: number, tol = 1e-9) => expect(Math.abs(a - b)).toBeLessThanOrEqual(tol * Math.max(1, Math.abs(b)))
 
@@ -225,12 +225,11 @@ describe("rounds of 两条线，谁错得少", () => {
           const v = lossesOf(method, r, ysAt(r, o))
           const text = moveText(r, method, o)
           expect(text).toContain(`（甲 ${shownPair(v)[0]}，乙 ${shownPair(v)[1]}）`)
-          if (isTie(v)) expect(text).toContain("打平")
-          else {
-            expect(shownPair(v)[0]).not.toBe(shownPair(v)[1])
-            expect(text).toContain(`判${NAMES[winnerOf(v)]}（`)
-            expect(text.includes("改判")).toBe(winnerOf(v) !== winnerOf(lossesOf(method, r)))
-          }
+          expect(shownPair(v)[0]).not.toBe(shownPair(v)[1])
+          // the side shown smaller is the side ruled for
+          expect(Number(shownPair(v)[winnerOf(v)])).toBeLessThan(Number(shownPair(v)[1 - winnerOf(v)]))
+          expect(text).toContain(`判${NAMES[winnerOf(v)]}（`)
+          expect(text.includes("改判")).toBe(winnerOf(v) !== winnerOf(lossesOf(method, r)))
           // "the gap is unchanged" only when the point is on the same side of both lines
           const sides = r.lines.map((l) => Math.sign(errorsAt(l.w, l.b, ysAt(r, o), r.xs)[r.far!.k]))
           if (text.includes("差距没变")) {
@@ -251,6 +250,13 @@ describe("rounds of 两条线，谁错得少", () => {
       const v = lossesOf("square", r)
       expect(Math.abs(Math.abs(nums[0] - nums[1]) - N * Math.abs(v[0] - v[1]))).toBeLessThan(0.02)
     }
+  })
+})
+
+describe("two losses that agree to many places", () => {
+  it("get two more digits at a time, and still a winner", () => {
+    expect(shownPair([0.3674960361, 0.367452837])).toEqual(["0.367496", "0.367453"])
+    expect(winnerOf([0.3674960361, 0.367452837])).toBe(1)
   })
 })
 
@@ -287,7 +293,7 @@ describe("rounds of 蒙着眼", () => {
     expect(blindText(r, [r.start, { w: 1, b: 3.5 }]).verdict).toContain("只拧了 w")
     const low = { w: Math.round(r.best.w * 100) / 100, b: Math.round(r.best.b * 100) / 100 }
     expect(atBottom(r, low)).toBe(true)
-    expect(blindText(r, [r.start, low]).verdict).toContain("到谷底了")
+    expect(blindText(r, [r.start, low]).verdict).toContain("已经很接近谷底了")
   })
 })
 
@@ -366,6 +372,27 @@ describe("两条线，谁错得少: the component", () => {
     const { container } = render(<JudgeLab />)
     fireEvent.click(screen.getByRole("button", { name: "甲" }))
     expect(container.textContent).toContain("1 局")
+  })
+})
+
+describe("a prediction outside the picture", () => {
+  afterEach(cleanup)
+
+  it("is an arrow to the edge and a note, never a shortened square", () => {
+    const frame = DATA_FRAME
+    const line = { w: 4, b: 1 }
+    const { container } = render(<PointsPlot xs={XS} ys={YS} frame={frame} lines={[]} errors={{ line, color: "red", as: "square" }} label="x" />)
+    const { sy } = scales(frame)
+    const errs = errorsAt(line.w, line.b)
+    const out = errs.filter((e, i) => YS[i] + e > frame.y[1] || YS[i] + e < frame.y[0]).length
+    expect(out).toBeGreaterThan(0)
+    expect(container.querySelectorAll("[data-off]")).toHaveLength(out)
+    for (const r of container.querySelectorAll("[data-square]")) {
+      const i = Number(r.getAttribute("data-square"))
+      close(Number(r.getAttribute("height")), Math.abs(sy(YS[i] + errs[i]) - sy(YS[i])), 1e-9)
+      expect(r.getAttribute("width")).toBe(r.getAttribute("height"))
+    }
+    expect(container.textContent).toContain("损失按完整误差计算")
   })
 })
 

@@ -54,7 +54,9 @@ export function PointsPlot({ xs, ys, lines, errors, frame = ROUND_FRAME, label }
   const errs = errors ? errorsAt(errors.line.w, errors.line.b, ys, xs) : []
   const largest = errs.reduce((k, e, i) => (Math.abs(e) > Math.abs(errs[k]) ? i : k), 0)
   const yOf = (v: number) => Math.max(top, Math.min(bottom, sy(v)))
-  return (
+  // a prediction outside the picture cannot be drawn to size: an arrow to the edge says so instead
+  const off = errs.map((e, i) => ys[i] + e > frame.y[1] || ys[i] + e < frame.y[0])
+  const plot = (
     <svg viewBox={`0 0 ${frame.W} ${frame.H}`} className="block h-auto w-full" role="img" aria-label={label}>
       <defs>
         <clipPath id={clip}>
@@ -76,8 +78,9 @@ export function PointsPlot({ xs, ys, lines, errors, frame = ROUND_FRAME, label }
       {errors?.as === "square" &&
         xs.map((x, i) => {
           // one side is the error itself, so the area grows with the error squared; the biggest one is outlined thick
-          const from = yOf(ys[i])
-          const to = yOf(ys[i] + errs[i])
+          if (off[i]) return null
+          const from = sy(ys[i])
+          const to = sy(ys[i] + errs[i])
           const side = Math.abs(to - from)
           if (side < 0.3) return null
           const flip = sx(x) + side > right
@@ -104,11 +107,24 @@ export function PointsPlot({ xs, ys, lines, errors, frame = ROUND_FRAME, label }
           )
         })}
       <g clipPath={`url(#${clip})`}>
-        {errors?.as === "segment" && xs.map((x, i) => <path key={i} data-error={i} d={clippedPath([[sx(x), sy(ys[i])], [sx(x), sy(ys[i] + errs[i])]], box)} stroke={errors.color} strokeWidth={i === largest ? 4 : 2.25} />)}
+        {errors?.as === "segment" && xs.map((x, i) => off[i] ? null : <path key={i} data-error={i} d={clippedPath([[sx(x), sy(ys[i])], [sx(x), sy(ys[i] + errs[i])]], box)} stroke={errors.color} strokeWidth={i === largest ? 4 : 2.25} />)}
         {lines.map((l, i) => (
           <path key={i} data-line={l.name ?? "best"} d={clippedPath([[sx(frame.x[0]), sy(l.w * frame.x[0] + l.b)], [sx(frame.x[1]), sy(l.w * frame.x[1] + l.b)]], box)} fill="none" stroke={l.color} strokeWidth={2} strokeDasharray={l.dashed ? "5 4" : undefined} />
         ))}
       </g>
+      {errors &&
+        xs.map((x, i) => {
+          if (!off[i]) return null
+          const up = errs[i] > 0
+          const end = up ? top : bottom
+          const back = up ? end + 7 : end - 7
+          return (
+            <g key={i} data-off={i}>
+              <path d={`M${sx(x)} ${yOf(ys[i])}L${sx(x)} ${back}`} stroke={errors.color} strokeWidth={2.25} />
+              <path d={`M${sx(x)} ${end}L${sx(x) - 4} ${back}L${sx(x) + 4} ${back}Z`} fill={errors.color} />
+            </g>
+          )
+        })}
       {xs.map((x, i) => (
         <circle key={i} data-point={i} cx={sx(x)} cy={yOf(ys[i])} r={3.5} fill={trace.data} />
       ))}
@@ -118,6 +134,12 @@ export function PointsPlot({ xs, ys, lines, errors, frame = ROUND_FRAME, label }
         </text>
       ))}
     </svg>
+  )
+  return (
+    <>
+      {plot}
+      {errors && off.some(Boolean) && <p className="m-0 text-caption text-muted-foreground">箭头表示预测超出图外，损失按完整误差计算</p>}
+    </>
   )
 }
 

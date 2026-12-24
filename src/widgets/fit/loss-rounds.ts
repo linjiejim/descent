@@ -152,14 +152,14 @@ export function thirdLine(round: Round, ys: readonly number[] = round.ys): Line 
   return { w, b: mean(ys) - w * mean(round.xs) }
 }
 
-/** Two losses as shown: three decimals, four when three would not tell them apart. */
+/** Two losses as shown: three decimals; when those are the same, two more digits at a time until they differ. */
 export function shownPair(v: readonly [number, number]): [string, string] {
   const [a, b] = [f3(v[0]), f3(v[1])]
-  return a !== b ? [a, b] : [v[0].toFixed(4), v[1].toFixed(4)]
+  if (a !== b) return [a, b]
+  let d = 4
+  while (d < 12 && v[0].toFixed(d) === v[1].toFixed(d)) d += 2
+  return [v[0].toFixed(d), v[1].toFixed(d)]
 }
-
-/** Two losses the reader cannot tell apart on screen: nobody wins. */
-export const isTie = (v: readonly [number, number]) => v[0].toFixed(4) === v[1].toFixed(4)
 
 const both = (v: readonly [number, number]) => {
   const [a, b] = shownPair(v)
@@ -207,7 +207,6 @@ export function judgeText(round: Round, method: Method, offset = round.far?.offs
   const ys = ysAt(round, offset)
   if (method === "signed") return signedText(round, ys)
   const v = lossesOf(method, round, ys)
-  if (isTie(v)) return `${METHODS[method].name}下两条打平：${both(v)}。`
   const said = `${METHODS[method].name}判${NAMES[winnerOf(v)]}：${both(v)}。`
   if (method === "square") return said
   return said + (winnerOf(v) === winnerOf(lossesOf("square", round, ys)) ? "换了裁判，赢家没换。" : "换了裁判，赢家换了。")
@@ -234,8 +233,7 @@ export function moveText(round: Round, method: Method, offset: number): string {
   const v = lossesOf(method, round, ys)
   const win = winnerOf(v)
   const turned = win !== winnerOf(lossesOf(method, round))
-  const ruled = isTie(v) ? "下两条打平" : `${turned ? "改判" : "还是判"}${NAMES[win]}`
-  const head = `远点偏到 ${offset.toFixed(1)}：${METHODS[method].name}${ruled}（${both(v)}）。`
+  const head = `远点偏到 ${offset.toFixed(1)}：${METHODS[method].name}${turned ? "改判" : "还是判"}${NAMES[win]}（${both(v)}）。`
   const d = sameGap(round, offset)
   if (d === null || Math.abs(d) < 5e-4) return head
   return method === "abs" ? `${head}和挪之前比，${moreOrLess(d)}。` : `${head}换成平均绝对误差算，${moreOrLess(d)}。`
@@ -306,7 +304,7 @@ export function blindText(round: Blind, trail: readonly Line[]): { verdict: stri
   if (!knobs.length) return { verdict: `还没拧就揭晓了：起点的损失是 ${fLoss(start)}，谷底是 ${fLoss(round.min)}，差 ${times(start / round.min)} 倍。`, why: "" }
   const did = knobs.length === 1 ? `你只拧了 ${knobs[0]}，` : `你换了 ${knobs.length - 1} 次手，`
   const verdict = atBottom(round, last)
-    ? `到谷底了：${did}把损失从 ${fLoss(start)} 拧到 ${fLoss(loss)}，谷底是 ${fLoss(round.min)}。`
+    ? `已经很接近谷底了。${did}把损失从 ${fLoss(start)} 拧到 ${fLoss(loss)}，离最低值 ${fLoss(round.min)} 不到 0.005。`
     : `${did}把损失从 ${fLoss(start)} 拧到 ${fLoss(loss)}。谷底是 ${fLoss(round.min)}，你还在它的 ${times(loss / round.min)} 倍。`
   const why =
     knobs.length === 1
