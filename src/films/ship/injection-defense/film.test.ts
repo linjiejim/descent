@@ -11,7 +11,7 @@ describe("架构级防御 film", () => {
     expect(all).not.toMatch(/文字类|文字内容|挡不住/)
   })
   it("names the lab and has its poster inside", () => {
-    expect(LAB_TITLE).toBe("给读来信的助手搭防线")
+    expect(LAB_TITLE).toBe("一封信，只许装一道防线")
     expect(film.poster).toBeLessThan(film.timing.duration)
   })
 })
