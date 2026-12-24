@@ -317,8 +317,8 @@ describe("optional sign-in & cloud sync", () => {
   it("leaves normal section anchors alone", async () => {
     installAccountService()
     // a page with the sidebar, where the sign-in button is: the home page folds it away
-    window.history.replaceState(null, "", "/glossary#section-ohm")
-    renderApp("/glossary")
+    window.history.replaceState(null, "", "/learn/start/play#section-ohm")
+    renderApp()
     await waitFor(() => expect(screen.getByRole("button", { name: "登录同步进度" })).toBeTruthy())
     expect(window.location.hash).toBe("#section-ohm")
   })
