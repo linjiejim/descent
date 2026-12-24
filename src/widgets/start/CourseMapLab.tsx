@@ -4,8 +4,8 @@ import { Link } from "react-router"
 import { useLocalePath, useOptionalCourse } from "jim-learn/kit"
 import { catVar, cn } from "jim-learn/kit/lib"
 import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Segmented, Source, SwitchField, trace, useMyModel } from "@/lab"
-import { lessonPath, STAGES, type Level, type LessonRef } from "@/curriculum/curriculum"
-import { MAP, MY_MODEL_ON_MAP, START_CHAPTER, chapterRef, chapterStats, downstream, farthest, mapChapter, stageName, upstream, usesOf, type MapChapter } from "./map"
+import { lessonPath, type Level, type LessonRef } from "@/curriculum/curriculum"
+import { MAP, MY_MODEL_ON_MAP, STAGES, START_CHAPTER, chapterRef, chapterStats, downstream, farthest, mapChapter, stageName, upstream, usesOf, type MapChapter } from "./map"
 
 /*
  * 「点一章，看它用到前面哪几章」: the whole course as a map, one row per stage, one button per chapter, one dot per

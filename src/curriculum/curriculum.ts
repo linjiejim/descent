@@ -1,4 +1,4 @@
-import { Blocks, Bot, Eye, Gamepad2, Gauge, Image, Layers, Library, Microscope, Network, Play, Rocket, Ruler, Search, Shapes, ShieldCheck, Sigma, Sparkles, Telescope, TrendingDown, Trees, Type, Users, Wrench, Zap } from "lucide-react"
+import { Blocks, Bot, Eye, FlaskConical, Gamepad2, Gauge, Image, Layers, Library, Microscope, Network, Play, Rocket, Ruler, Search, Shapes, ShieldCheck, Sigma, Sparkles, Telescope, TrendingDown, Trees, Type, Users, Wrench, Zap } from "lucide-react"
 import { defineCurriculum, type Stage } from "jim-learn/kit/config"
 
 export type { Chapter, Level, LessonMeta, LessonRef, Stage } from "jim-learn/kit/config"
@@ -405,7 +405,26 @@ export const STAGES: Stage[] = [
       },
     ],
   },
+  {
+    id: "advanced-stage",
+    title: "进阶专题（选读）",
+    summary: "学完主线再来：每节把一个问题挖深一层，互相独立，挑感兴趣的看。",
+    chapters: [
+      {
+        id: "advanced",
+        title: "进阶专题",
+        summary: "主线里一句带过、值得亲手试一遍的问题。",
+        icon: FlaskConical,
+        lessons: [
+          { slug: "grokking", title: "顿悟", summary: "模型早就背熟了练习题，没见过的题还是乱答；接着训下去，它突然会了。", level: "进阶", minutes: 10, keywords: ["顿悟", "grokking", "延迟泛化", "权重衰减", "模加法"] },
+        ],
+      },
+    ],
+  },
 ]
+
+/** The optional stage after the course proper: listed on the site, not counted in the course's 120 lessons or on its map. */
+export const OPTIONAL_STAGE = "advanced-stage"
 
 export const curriculum = defineCurriculum(STAGES)
 

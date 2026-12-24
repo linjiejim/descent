@@ -5,12 +5,12 @@
 import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
-import { CHAPTERS, LESSONS, STAGES } from "@/curriculum/curriculum"
+import { CHAPTERS as ALL_CHAPTERS, LESSONS as ALL_LESSONS, OPTIONAL_STAGE } from "@/curriculum/curriculum"
 import { MY_MODEL_KEY, MY_MODEL_STAGES } from "@/lab"
 import { CHECK_NUMBERS, H_ANGLES, H_BAND, H_PAIRS, MATH_CHECK, lessonOf } from "./math-check"
 import { CourseMapLab, LAB_TITLE, note, stateOf } from "./CourseMapLab"
 import { MathCheck, NOT_SURE, verdict } from "./MathCheck"
-import { LEVEL_DROPS, MAP, MY_MODEL_ON_MAP, PREDICT_CHAPTER, SHAPE, START_CHAPTER, USES, chapterStats, downstream, farthest, hours, mapChapter, upstream } from "./map"
+import { LESSONS, LEVEL_DROPS, MAP, MY_MODEL_ON_MAP, PREDICT_CHAPTER, SHAPE, STAGES, START_CHAPTER, USES, chapterStats, downstream, farthest, hours, mapChapter, upstream } from "./map"
 import { mapNumbers } from "./MapNumbers"
 
 afterEach(() => {
@@ -18,7 +18,14 @@ afterEach(() => {
   localStorage.clear()
 })
 
+const CHAPTERS = ALL_CHAPTERS.filter((c) => ALL_LESSONS.some((l) => l.chapter.id === c.id && l.stage.id !== OPTIONAL_STAGE))
+
 describe("the map is the catalogue", () => {
+  it("leaves out only the optional stage, which comes last", () => {
+    expect(ALL_LESSONS.slice(0, LESSONS.length)).toEqual(LESSONS)
+    expect(ALL_LESSONS.slice(LESSONS.length).every((l) => l.stage.id === OPTIONAL_STAGE)).toBe(true)
+  })
+
   it("has every chapter once, in course order, numbered the way the outline numbers them", () => {
     expect(MAP.map((c) => c.chapter.id)).toEqual(CHAPTERS.map((c) => c.id))
     expect(MAP.flatMap((c) => c.lessons.map((l) => l.key))).toEqual(LESSONS.map((l) => l.key))

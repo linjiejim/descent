@@ -1,5 +1,5 @@
 import { MY_MODEL_STAGES } from "@/lab/MyModel"
-import { LESSONS, STAGES, type Chapter, type LessonRef, type Stage } from "@/curriculum/curriculum"
+import { LESSONS as ALL_LESSONS, OPTIONAL_STAGE, STAGES as ALL_STAGES, type Chapter, type LessonRef, type Stage } from "@/curriculum/curriculum"
 
 /*
  * The course map of start/map, read from the catalogue (src/curriculum/curriculum.ts): stages, chapters, lessons,
@@ -9,6 +9,10 @@ import { LESSONS, STAGES, type Chapter, type LessonRef, type Stage } from "@/cur
  * for every edge. The experiment, the text and the film all take their numbers from here; map.test.tsx checks them,
  * and checks the rule the lesson teaches: every chapter a chapter uses comes before it.
  */
+
+/** The course proper, without the optional stage after it: what the map shows and counts. */
+export const STAGES = ALL_STAGES.filter((s) => s.id !== OPTIONAL_STAGE)
+export const LESSONS = ALL_LESSONS.filter((l) => l.stage.id !== OPTIONAL_STAGE)
 
 /** The two stages that are not numbered: the prologue and the maths that can be skipped. */
 export const PROLOGUE = "prologue"
