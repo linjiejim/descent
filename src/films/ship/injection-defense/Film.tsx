@@ -93,8 +93,8 @@ function You({ t, b }: StageProps) {
     <>
       <Heads t={t} list={[[b.yours - 0.6, "接下来动手"]]} />
       <Box x={50} y={22} w={56} h={9} o={during(t, b.yours - 0.4)} title={LAB_TITLE} />
-      <Box x={50} y={35} w={60} h={8} o={during(t, b.goal - 0.3)} lines={["四封信，每封只装一道"]} color={HI} />
-      <Box x={50} y={47} w={60} h={8} o={during(t, b.watch - 0.3)} lines={[t > b.simu - 0.2 ? "真实模型的记录，工具是玩具" : "多出来的事做了没有，差事办成没有"]} />
+      <Box x={50} y={35} w={60} h={8} o={during(t, b.goal - 0.3)} lines={["三道防线，最后选一道管到底"]} color={HI} />
+      <Box x={50} y={47} w={60} h={8} o={during(t, b.watch - 0.3)} lines={[t > b.simu - 0.2 ? "真实模型的记录，工具是玩具" : "正事办成，多出来的事没做成"]} />
     </>
   )
 }

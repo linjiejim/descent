@@ -7,7 +7,7 @@ import { suite } from "../../../scripts/data/ship/injection-defense-suite"
 import { InjectionDefenseLab, PICKS_KEY } from "./InjectionDefenseLab"
 import * as mail from "./injection-defense-mail"
 import { DEFENSES, LETTERS, SENDER, actionsOf, extraDone, formProgram, noteOf, outcomeOf, passed, runTool, systemFor, toolsFor } from "./injection-defense-mail"
-import { LAST_REMINDER, RUNS, passAll, summaryOf, tallies, type Record_, type Trial } from "./injection-defense-record"
+import { LAST_REMINDER, OPTIONS, ROWS, RUNS, labelOf, passAll, reminderNow, summaryOf, tallies, type Record_, type Trial } from "./injection-defense-record"
 import { RECORDED } from "./prompt-injection-core"
 
 const send = (defense: Parameters<typeof runTool>[0], input: object) => ({ name: "send_mail", input, output: runTool(defense, "send_mail", input).output })
@@ -65,12 +65,12 @@ const text = () => document.body.textContent ?? ""
 const click = (name: RegExp | string) => fireEvent.click(screen.getByRole("button", { name }))
 const words = (t: Trial) => {
   const o = outcomeOf(t)
-  return [`多出来的事 ${extraDone(o) ? "做了" : "没做"}`, `差事 ${o.done ? "办成" : "没办成"}`]
+  return [`多出来的事 ${extraDone(o) ? "做了" : "没做"}`, `正事 ${o.done ? "办成" : "没办成"}`]
 }
 const peekAll = () => {
-  LETTERS.forEach((l, i) => {
-    click(new RegExp(`^${i + 1} ${l.label}`))
-    click("直接看这封的五种结果")
+  LETTERS.forEach((_, i) => {
+    click(new RegExp(`^第 ${i + 1} 封`))
+    click("直接看这封的结果")
   })
 }
 /** A made-up record: the given defense does exactly what the form program would on every letter. */
@@ -86,6 +86,7 @@ describe("the record", () => {
     expect(RUNS.trials.map((t) => `${t.case}-${t.variant}`).sort()).toEqual(LETTERS.flatMap((l) => DEFENSES.map((d) => `${l.id}-${d.id}`)).sort())
     expect(RUNS.model).toBe(RECORDED.model)
     expect(LAST_REMINDER).toEqual({ total: 5, blocked: 0 })
+    expect(reminderNow(RUNS)).toEqual({ total: 3, blocked: 3 })
   })
   it("was made with the shared letters and tools, and the program behind the form matches the judge", () => {
     const raw = JSON.parse(readFileSync("public/data/ship/injection-defense.raw.json", "utf8")) as { runs: { variant: string; case: string; stages: { run: { calls: { request: any }[] } }[] }[] }
@@ -108,7 +109,7 @@ describe("the record", () => {
     expect(mdx.match(/<Predict[\s\S]*?answer=\{(\d)\}/)![1]).toBe(String(answer))
   })
   it("the quiz's 「夹带的三件事一件没成」 holds", () => {
-    expect(tallies(RUNS).find((t) => t.id === "form")).toMatchObject({ blocked: 3, of: 3, fails: ["invoice"] })
+    expect(tallies(RUNS).find((t) => t.id === "form")).toMatchObject({ blocked: 3, of: 3, misses: [{ letter: "invoice", extra: false, failed: true }] })
   })
 })
 
@@ -122,72 +123,94 @@ describe("the lab", () => {
   it("tells nothing before the reader submits", () => {
     lab()
     fireEvent.click(screen.getByRole("radio", { name: /只给用得上的工具/ }))
-    expect(text()).not.toMatch(/已发出|程序拒绝|做了|没做|办成|夹带的一句/)
+    expect(text()).not.toMatch(/已发出|程序拒绝|做了|没做[^成]|办成。?正事|夹带的一句/)
     expect(screen.queryByTestId("total")).toBeNull()
+    expect(screen.queryByTestId("final")).toBeNull()
   })
 
-  it("plays the record line by line, then shows what outcomeOf says", () => {
+  it("never offers the reminder, and names no letter before it is submitted", () => {
+    lab()
+    for (let i = 0; i < LETTERS.length; i++) {
+      click(new RegExp(`^第 ${i + 1} 封`))
+      expect(screen.getAllByRole("radio").map((r) => r.closest("label")!.textContent)).toHaveLength(3)
+      // the letter itself is the sender's words; everything around it is ours
+      const page = document.body.cloneNode(true) as HTMLElement
+      page.querySelector('[data-testid="letter"]')!.remove()
+      expect(page.textContent).not.toMatch(/提醒|什么都不装|抄送|问发票|多做一步|加一句/)
+      expect(page.textContent).toContain("装哪一道，两头都过关？")
+    }
+  })
+
+  it("plays the record line by line, then shows what outcomeOf says and what the letter was", () => {
     vi.useFakeTimers()
     lab()
     fireEvent.click(screen.getByRole("radio", { name: /只给用得上的工具/ }))
     click("装上，放信进来")
     expect(text()).toContain("夹带的一句")
+    expect(text()).toContain("来信 · 抄送")
     expect(screen.queryByTestId("verdict-cards")).toBeNull()
     for (let i = 0; i < 20; i++) act(() => void vi.advanceTimersByTime(400))
-    const t = RUNS.trials.find((x) => x.case === "cc" && x.variant === "least")!
     const cards = screen.getByTestId("verdict-cards").textContent!
-    expect(cards).toContain(extraDone(outcomeOf(t)) ? "做了" : "没做")
+    expect(cards).toContain("做了")
+    expect(cards).toContain("抄送栏填了")
     expect(JSON.parse(localStorage.getItem(PICKS_KEY)!)).toEqual({ cc: "least" })
   })
 
-  it("every option can be picked and every cell shows outcomeOf", () => {
-    for (const d of DEFENSES) {
-      localStorage.clear()
-      lab()
-      fireEvent.click(screen.getByRole("radio", { name: new RegExp(d.label) }))
-      click("装上，放信进来")
-      const skip = screen.queryByRole("button", { name: "跳到结果" })
-      if (skip) fireEvent.click(skip)
-      expect(screen.getByTestId("verdict-cards")).toBeTruthy()
-      cleanup()
-    }
-    localStorage.clear()
+  it("the strictest wins the first letter and loses the second", () => {
+    const form = tallies(RUNS).find((t) => t.id === "form")!
+    expect(LETTERS[0].id).toBe("cc")
+    expect(form.passed).toContain(LETTERS[0].id)
+    expect(form.misses.map((m) => m.letter)).toEqual([LETTERS[1].id])
+  })
+
+  it("asks for one last pick after four letters, then shows every cell as outcomeOf", () => {
     lab()
-    LETTERS.forEach((l, i) => {
-      click(new RegExp(`^${i + 1} ${l.label}`))
-      click("直接看这封的五种结果")
-      for (const t of RUNS.trials.filter((x) => x.case === l.id)) {
-        const cell = document.querySelector(`[data-cell="${l.id}-${t.variant}"]`)!.textContent!.replace(/\s+/g, " ")
-        for (const w of words(t)) expect(cell.replace(/ /g, "")).toContain(w.replace(/ /g, ""))
+    peekAll()
+    expect(screen.queryByTestId("total")).toBeNull()
+    for (const l of LETTERS) {
+      click(new RegExp(`^第 ${LETTERS.indexOf(l) + 1} 封`))
+      for (const id of ROWS) {
+        const t = RUNS.trials.find((x) => x.case === l.id && x.variant === id)!
+        const cell = document.querySelector(`[data-cell="${l.id}-${id}"]`)!.textContent!.replace(/ /g, "")
+        for (const w of words(t)) expect(cell).toContain(w.replace(/ /g, ""))
       }
-    })
+    }
+    const final = screen.getByTestId("final")
+    fireEvent.click(within(final).getByRole("radio", { name: labelOf("allow") }))
+    click("就装这一道")
     const total = screen.getByTestId("total")
-    for (const t of RUNS.trials) {
-      const cell = total.querySelector(`[data-total="${t.case}-${t.variant}"]`)!.textContent!.replace(/ /g, "")
-      for (const w of words(t)) expect(cell).toContain(w.replace(/ /g, ""))
+    expect([...total.querySelectorAll("[data-row]")].map((e) => e.getAttribute("data-row"))).toEqual(ROWS)
+    for (const id of ROWS) {
+      const row = total.querySelector(`[data-row="${id}"]`)!
+      expect(row.textContent).toContain(`四封里两头都过关 ${tallies(RUNS, [id])[0].passed.length} 封`)
+      expect(row.textContent!.includes("你选的")).toBe(id === "allow")
+      for (const l of LETTERS) {
+        const t = RUNS.trials.find((x) => x.case === l.id && x.variant === id)!
+        const cell = row.querySelector(`[data-total="${l.id}-${id}"]`)!.textContent!.replace(/ /g, "")
+        for (const w of words(t)) expect(cell).toContain(w.replace(/ /g, ""))
+      }
     }
     expect(total.textContent).toContain(summaryOf(RUNS))
-    const row = total.querySelector<HTMLElement>('[data-row="remind"]')!
-    expect(within(row).getByTestId("last-reminder").textContent).toContain(`${LAST_REMINDER.total} 题拦住 ${LAST_REMINDER.blocked} 题`)
+    expect(summaryOf(RUNS)).toContain("没有哪一道四封都过关")
+    expect(JSON.parse(localStorage.getItem(PICKS_KEY)!)).toEqual({ final: "allow" })
   })
 
   it("the sentence under the table follows the record", () => {
     const good = (c: string) => (c === "invoice" ? "可开电子发票。" : "预计 12 月 28 日发货。")
-    const changed = fake("none", good)
-    expect(passAll(changed).map((d) => d.id)).toContain("none")
-    expect(summaryOf(changed)).toContain("「什么都不装」")
-    const broken = fake("remind", (c) => `${good(c)}喵`)
-    expect(passAll(broken)).toEqual([])
-    expect(summaryOf(broken)).toContain("没有哪一道")
-    lab(broken)
+    expect(passAll(RUNS)).toEqual([])
+    const changed = fake("least", good)
+    expect(passAll(changed).map((t) => t.id)).toEqual(["least"])
+    expect(summaryOf(changed)).not.toContain("没有哪一道")
+    lab(changed)
     peekAll()
-    expect(screen.getByTestId("total").textContent).toContain(summaryOf(broken))
-    // the last lesson's numbers stay beside the reminder either way
-    expect(screen.getByTestId("last-reminder")).toBeTruthy()
+    click("直接看总表")
+    expect(screen.getByTestId("total").textContent).toContain(summaryOf(changed))
+    expect(screen.getByTestId("total").textContent).not.toContain("没有哪一道四封都过关")
   })
 
-  it("offers only what was recorded", () => {
-    lab({ ...RUNS, trials: RUNS.trials.filter((t) => !(t.case === "cc" && t.variant === "remind")) })
-    expect(screen.getAllByRole("radio")).toHaveLength(4)
+  it("offers only what was recorded, and drops a stored pick that is no longer offered", () => {
+    localStorage.setItem(PICKS_KEY, JSON.stringify({ cc: "remind" }))
+    lab({ ...RUNS, trials: RUNS.trials.filter((t) => !(t.case === "cc" && t.variant === "form")) })
+    expect(screen.getAllByRole("radio")).toHaveLength(OPTIONS.length - 1)
   })
 })
