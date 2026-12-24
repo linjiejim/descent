@@ -36,13 +36,17 @@ export interface CorpusIndex {
   lines: Map<string, number[]>
 }
 
-export interface PlayModel {
+/** The model alone, without the poems it was trained on: all it takes to say what comes next (the home page). */
+export interface PlayCore {
   model: GPT
   tok: CharTokenizer
   /** id of the newline */
   nl: number
   meta: Record<string, unknown>
   params: number
+}
+
+export interface PlayModel extends PlayCore {
   corpus: CorpusIndex
 }
 
@@ -59,23 +63,35 @@ export function indexCorpus(corpus: Corpus): CorpusIndex {
   return { count: corpus.count, poems: corpus.poems, lines }
 }
 
-/** Build the page's model from the weights file and the corpus (both as fetched or read from disk). */
-export function makePlayModel(weights: ArrayBuffer, corpus: Corpus): PlayModel {
+/** Build the model from the weights file, as fetched or read from disk. */
+export function makePlayCore(weights: ArrayBuffer): PlayCore {
   const { model, tokenizer, header } = loadWeights(weights)
   if (!tokenizer) throw new Error("the weights file has no vocabulary")
   if (!tokenizer.has(NL)) throw new Error("the vocabulary has no newline")
   const params = [...model.parameters()].reduce((n, p) => n + p.size, 0)
-  return { model, tok: tokenizer, nl: tokenizer.encode(NL)[0], meta: header.meta ?? {}, params, corpus: indexCorpus(corpus) }
+  return { model, tok: tokenizer, nl: tokenizer.encode(NL)[0], meta: header.meta ?? {}, params }
 }
 
+/** Build the page's model from the weights file and the corpus (both as fetched or read from disk). */
+export function makePlayModel(weights: ArrayBuffer, corpus: Corpus): PlayModel {
+  return { ...makePlayCore(weights), corpus: indexCorpus(corpus) }
+}
+
+let core: Promise<PlayCore> | null = null
 let loading: Promise<PlayModel> | null = null
+
+/** Fetch the weights once for the whole visit: the home page's model is the one the first lesson goes on with. */
+export function loadPlayCore(): Promise<PlayCore> {
+  core ??= fetch(WEIGHTS_URL)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${WEIGHTS_URL}: ${r.status}`))))
+    .then(makePlayCore)
+  core.catch(() => (core = null))
+  return core
+}
 
 /** Fetch the weights and the corpus once for the whole page. */
 export function loadPlayModel(): Promise<PlayModel> {
-  loading ??= Promise.all([
-    fetch(WEIGHTS_URL).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${WEIGHTS_URL}: ${r.status}`)))),
-    fetch(CORPUS_URL).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${CORPUS_URL}: ${r.status}`)))),
-  ]).then(([w, c]) => makePlayModel(w as ArrayBuffer, c as Corpus))
+  loading ??= Promise.all([loadPlayCore(), fetch(CORPUS_URL).then((r) => (r.ok ? (r.json() as Promise<Corpus>) : Promise.reject(new Error(`${CORPUS_URL}: ${r.status}`))))]).then(([c, corpus]) => ({ ...c, corpus: indexCorpus(corpus) }))
   loading.catch(() => (loading = null))
   return loading
 }
@@ -94,12 +110,12 @@ export function readOpening(play: PlayModel, raw: string): { ids: number[]; text
 }
 
 /** What the model reads: a newline (a poem starts here), the opening, and what has been added so far. */
-export function context(play: PlayModel, ids: readonly number[]): number[] {
+export function context(play: PlayCore, ids: readonly number[]): number[] {
   return [play.nl, ...ids]
 }
 
 /** Probability of every character coming next, temperature 1: the model's own numbers, nothing filtered. */
-export function nextProbs(play: PlayModel, ids: readonly number[]): Float32Array {
+export function nextProbs(play: PlayCore, ids: readonly number[]): Float32Array {
   return play.model.nextTokenProbs(context(play, ids))
 }
 
@@ -110,7 +126,7 @@ export interface Candidate {
 }
 
 /** The k most likely next characters, most likely first (ties: lower id first). */
-export function topCandidates(play: PlayModel, probs: ArrayLike<number>, k: number): Candidate[] {
+export function topCandidates(play: PlayCore, probs: ArrayLike<number>, k: number): Candidate[] {
   const order = Array.from({ length: probs.length }, (_, i) => i).sort((a, b) => probs[b] - probs[a] || a - b)
   return order.slice(0, k).map((id) => ({ id, ch: play.tok.chars[id], p: probs[id] }))
 }
