@@ -18,6 +18,7 @@
 | --- | --- |
 | 课程正文 | `src/content/<章 id>/<课 slug>.mdx` |
 | 开篇讲解片 | `src/films/<章 id>/<课 slug>/`：`film.json`（旁白、分章）、`Film.tsx`（画面）、生成的 `audio.mp3` 和 `timing.json`，见下文「开篇讲解片」 |
+| 章节页的示意图 | `src/art/<章 id>.tsx`，一章一个文件，见下文「示意图」 |
 | 这一章的交互组件 | `src/widgets/<章 id>/<组件名>.tsx`，一个组件一个文件，具名导出 |
 | 课程目录（标题、摘要、难度、时长、关键词） | `src/curriculum/curriculum.ts`，标题和 slug 以 OUTLINE.md 为准 |
 | 小模型引擎 | `src/engine/`，见下文「引擎」 |
@@ -571,6 +572,17 @@ npm run films frames fit/gradient-descent -- --dark
 改过旁白就重新出联系表：哪怕只改一句，后面所有的时间都会挪，原来不在取样点上的过渡帧可能正好落在取样点上。
 
 逐帧看一遍：每一帧和它下面那行字幕说的是同一件事；没有空画面；没有压字出框；每个换场有东西接着走；浅色深色都看。`src/tests/films.test.tsx` 另外检查：`timing.json` 和 `film.json` 一致、每一帧没有 `NaN`、时长 1:45–4:30、4–6 章、点知识点能跳到那一章、每节写好的课都有片子。
+
+## 示意图
+
+每节课在章节页上是一张卡片，配一张图，画在 `src/art/<章 id>.tsx`，按课的 slug 登记。漏画了 `src/tests/art.test.ts` 会报。
+
+放哪、怎么画、用哪些零件，各门课一样，见 jim-learn 的[示意图](https://github.com/linjiejim/jim-learn/blob/main/docs/kit.md#示意图)。零件从 `jim-learn/kit/art` 引；这门课自己的在 `src/art/parts/`。这门课另外几条：
+
+- 数据蓝、损失橙、错误红、正确绿、权重紫，和正文一样（`src/lab/colors.ts`）；斜率和梯度一律琥珀，注意力权重一律蓝。
+- token、矩阵和热力格、柱状分布、网络、数据点、等高线、像素图用 `src/art/parts/` 里的。
+- 曲线按正文的公式画，数字用正文、课里实验和事实底稿里的，不为了好看编一个。模型算出来的结果抄成常量，注释写明从哪来；重训了模型，这些图要重新取数。
+- 从具体文件引东西，不从 `@/lab` 引，也不把模型权重带进来，不然章节页会一起下载。
 
 ## 设计守则（有自动检查）
 
