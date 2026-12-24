@@ -151,10 +151,9 @@ describe("home page", () => {
     await vi.waitFor(() => expect(poem().length).toBeGreaterThan(2), { timeout: 5000 })
   })
 
-  it("leads to the first lesson, and lists every chapter and lesson", () => {
+  it("leads to the first lesson, and has a card for every chapter", () => {
     open()
     expect(screen.getByRole("link", { name: /开始第一课/ }).getAttribute("href")).toBe("/learn/start/play")
     for (const c of course.curriculum.CHAPTERS) expect(document.querySelector(`main a[href="/learn/${c.id}"]`)?.textContent, c.id).toContain(c.title)
-    for (const l of course.curriculum.LESSONS) expect(document.querySelector("main")!.textContent).toContain(l.lesson.title)
   })
 })

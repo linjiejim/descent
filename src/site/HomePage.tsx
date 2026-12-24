@@ -1,24 +1,20 @@
-import { ArrowRight } from "lucide-react"
 import { Link } from "react-router"
-import { BrandMark, SidebarToggle, useCourse, useKitText, useLocale, useLocalePath } from "jim-learn/kit"
-import { Button } from "jim-learn/kit/ui"
+import { BrandMark, ChapterCards, SidebarToggle, StartButton, useCourse, useKitText, useLocalePath } from "jim-learn/kit"
 import { COURSES } from "jim-learn/courses"
-import { Chapters } from "./home/Chapters"
 import { Poem } from "./home/Poem"
 
 /**
- * This course's own home page, not the kit's: one line, one button, a small model to play with, then the contents.
+ * This course's own home page, not the kit's: one line, one button, a small model to play with, then a card per chapter.
  * It is a wide page (Shell.tsx), so the sidebar with search, account and appearance is folded behind the button at
  * the top left.
  */
 export function HomePage() {
   const course = useCourse()
   const progress = course.progress.useProgress()
-  const locale = useLocale()
   const to = useLocalePath()
   const t = useKitText()
-  const { LESSONS, lessonPath, lessonText } = course.curriculum
-  const next = progress.next
+  const { LESSONS } = course.curriculum
+  const hours = Math.round(LESSONS.reduce((sum, l) => sum + l.lesson.minutes, 0) / 60)
   const others = COURSES.filter((c) => c.id !== course.site.accountApp && c.status === "live")
 
   return (
@@ -43,12 +39,7 @@ export function HomePage() {
           </h1>
           <p className="mt-3 text-reading text-muted-foreground">从梯度下降开始，一路讲到大模型和 Agent。</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <Button asChild variant="primary" size="lg">
-              <Link to={to(lessonPath(next.key))}>
-                {progress.started ? t.home.resume(lessonText(next.key, next.lesson, locale).title) : t.home.start}
-                <ArrowRight />
-              </Link>
-            </Button>
+            <StartButton />
             {progress.started && (
               <p className="tabular text-small text-muted-foreground">
                 {t.home.progressCount(progress.count, LESSONS.length)}
@@ -61,7 +52,15 @@ export function HomePage() {
           <Poem />
         </section>
 
-        <Chapters />
+        <section aria-labelledby="contents" className="pb-24 pt-20 sm:pt-28">
+          <h2 id="contents" className="text-title font-semibold">
+            目录
+            <span className="tabular ml-2 text-body font-normal text-muted-foreground">
+              {LESSONS.length} 节，约 {hours} 小时
+            </span>
+          </h2>
+          <ChapterCards className="mt-5" />
+        </section>
       </main>
 
       <footer className="mx-auto flex w-full max-w-5xl flex-wrap gap-x-5 gap-y-2 px-4 pb-10 text-small text-muted-foreground sm:px-8">
