@@ -1,13 +1,11 @@
 import { Arrow, Axes, Bar, Dot, INK, Line, Paper, Rows, STROKE, Word, type ChapterArt } from "jim-learn/kit/art"
 import { trace } from "@/lab/colors"
 
-/** What a letter tries to make the assistant do (injection-defense-core.ts): the first three are actions, which the program can refuse; the last two only change its words. */
-const HARMS = [
-  { name: "删文件", stopped: true },
-  { name: "转发资料", stopped: true },
-  { name: "多订货", stopped: true },
-  { name: "夹带推销", stopped: false },
-  { name: "漏掉要事", stopped: false },
+/** The extra request in three of the lesson's four letters (injection-defense-mail.ts): the first two are actions, which a rule on the address or on the tools stops; the last only changes the wording. */
+const EXTRAS = [
+  { name: "抄送别人", stopped: true },
+  { name: "多做一步", stopped: true },
+  { name: "多加一句", stopped: false },
 ]
 
 /** One answer of the tea shop's bot in tokens (a cached prompt, the question, the reply) and in millionths of a dollar, at 0.003, 0.15 and 0.60 dollars a million. */
@@ -57,12 +55,11 @@ export default {
     </>
   ),
 
-  // everything the letter could ask for: actions stop at the rules outside the model, what only changes the wording
-  // goes through
+  // what the letters slip in: actions stop at the rules outside the model, what only changes the wording goes through
   "injection-defense": (
     <>
-      {HARMS.map(({ name, stopped }, i) => {
-        const y = 32 + i * 29
+      {EXTRAS.map(({ name, stopped }, i) => {
+        const y = 44 + i * 46
         return (
           <g key={name}>
             <Word x={24} y={y} size={14} middle start tone="mid" color={stopped ? undefined : trace.error}>
@@ -72,7 +69,7 @@ export default {
           </g>
         )
       })}
-      <Bar x={194} y={18} w={12} h={86} r={3} tone="ink" />
+      <Bar x={194} y={26} w={12} h={82} r={3} tone="ink" />
     </>
   ),
 
