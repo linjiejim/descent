@@ -1,6 +1,11 @@
 import { Shell as CourseShell } from "jim-learn/kit"
 
-/** The kit's shell. This course has no pages of its own yet; 首页 and 术语表 are the kit's. */
+/**
+ * The kit's shell. The home page takes the whole width with the sidebar folded away, and has its own top bar with the
+ * button that brings it back.
+ */
+const wide = (path: string) => (path === "/" ? { topBar: false } : false)
+
 export function Shell() {
-  return <CourseShell />
+  return <CourseShell wide={wide} />
 }

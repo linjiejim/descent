@@ -25,6 +25,8 @@ export const STAGES: Stage[] = [
         title: "从这里开始",
         summary: "先玩一个只会接下一个字的小模型，再看全课怎么走。",
         icon: Play,
+        cover: "map",
+        terms: ["语言模型", "概率", "参数", "按概率抽", "全课地图"],
         lessons: [
           { slug: "play", title: "先玩五分钟", summary: "不讲原理，先玩一个只会接下一个字的小模型，建立第一印象。", level: "入门", minutes: 5, keywords: ["体验", "next token", "下一个字", "语言模型", "language model", "唐诗"] },
           { slug: "map", title: "全课地图", summary: "从一条直线到 Agent，全课分成哪几段，每一段为什么排在那里。", level: "入门", minutes: 10, keywords: ["地图", "大纲", "roadmap", "学习路线", "outline", "数学自测", "我的模型"] },
@@ -40,8 +42,10 @@ export const STAGES: Stage[] = [
       {
         id: "math",
         title: "数学补给",
-        summary: "向量、矩阵、导数、概率、对数、统计和高维空间：后面用到的数学，在这里一节补一个。",
+        summary: "后面要用的向量、导数、概率和高维直觉，哪里不会补哪里，一节补一个。",
         icon: Sigma,
+        cover: "matrices",
+        terms: ["向量", "导数", "矩阵", "概率", "交叉熵", "置信区间", "余弦相似度"],
         lessons: [
           { slug: "vectors", title: "向量与点积", summary: "两个向量有多像，怎么算成一个数：点积、长度和余弦相似度。", level: "入门", minutes: 10, keywords: ["向量", "vector", "点积", "dot product", "余弦相似度", "cosine similarity", "投影", "projection"] },
           { slug: "matrices", title: "矩阵", summary: "矩阵怎么一次变换一整批向量，两步变换怎么合成一个矩阵。", level: "入门", minutes: 10, keywords: ["矩阵", "matrix", "矩阵乘法", "matrix multiplication", "线性变换", "linear transformation", "转置", "transpose"] },
@@ -63,8 +67,10 @@ export const STAGES: Stage[] = [
       {
         id: "fit",
         title: "模型、损失与梯度下降",
-        summary: "把「学习」拆成三样东西：带旋钮的函数、衡量错误的数、往错误变小的方向拧旋钮。",
+        summary: "把「学习」拆成三样：带旋钮的函数、衡量错误的数、让错误变小的拧法。",
         icon: TrendingDown,
+        cover: "gradient-descent",
+        terms: ["梯度下降", "损失", "学习率", "参数", "小批量", "均方误差"],
         lessons: [
           { slug: "model", title: "模型就是带旋钮的函数", summary: "模型是一个带参数的函数，学习改的是参数的值。", level: "入门", minutes: 10, keywords: ["模型", "model", "参数", "parameter", "线性回归", "linear regression", "函数", "function", "权重", "weight", "偏置", "bias"] },
           { slug: "loss", title: "损失", summary: "把「错了多少」变成一个数，训练才有一个可以追的目标。", level: "入门", minutes: 10, keywords: ["损失", "loss", "均方误差", "MSE", "损失函数", "loss function", "平均绝对误差", "MAE", "离群点", "outlier", "损失地形", "loss landscape", "最小二乘"] },
@@ -77,6 +83,8 @@ export const STAGES: Stage[] = [
         title: "分类与泛化",
         summary: "从输出数字到输出类别，再到分清「背下来」和「学会了」。",
         icon: ShieldCheck,
+        cover: "overfitting",
+        terms: ["过拟合", "泛化", "决策边界", "softmax", "正则化", "双下降"],
         lessons: [
           { slug: "classification", title: "从数字到类别", summary: "用 softmax 把分数变成概率，再用交叉熵衡量分类得准不准。", level: "基础", minutes: 10, keywords: ["分类", "classification", "softmax", "交叉熵", "cross-entropy", "逻辑回归", "准确率", "accuracy", "校准", "calibration", "logit"] },
           { slug: "decision-boundary", title: "决策边界与特征", summary: "一条直线分不开时，换一种特征表示就可能分开。", level: "基础", minutes: 10, keywords: ["决策边界", "decision boundary", "特征", "feature", "线性可分", "linearly separable", "特征工程", "feature engineering", "多项式特征", "polynomial features"] },
@@ -90,6 +98,7 @@ export const STAGES: Stage[] = [
         title: "不一定要神经网络",
         summary: "树、聚类和降维：认识神经网络之外的几类方法，知道什么时候该用哪一类。",
         icon: Trees,
+        terms: ["决策树", "聚类", "随机森林", "k-means", "降维", "主成分分析"],
         lessons: [
           { slug: "trees", title: "决策树与集成", summary: "表格数据上树模型为什么常常更好，集成又怎么让它更稳。", level: "基础", minutes: 10, keywords: ["决策树", "decision tree", "随机森林", "random forest", "梯度提升", "gradient boosting", "基尼不纯度", "Gini impurity", "集成", "ensemble", "表格数据", "tabular data", "自助采样", "bootstrap"] },
           { slug: "unsupervised", title: "没有标签也能学", summary: "没有标签时，k-means 把离得近的点分成组，主成分分析找方差最大的方向，把数据压成几个数。", level: "基础", minutes: 10, keywords: ["无监督", "unsupervised", "聚类", "clustering", "k-means", "降维", "主成分分析", "PCA", "dimensionality reduction"] },
@@ -108,6 +117,7 @@ export const STAGES: Stage[] = [
         title: "从神经元到网络",
         summary: "一个神经元算什么，为什么必须有非线性，宽度和深度各带来什么。",
         icon: Network,
+        terms: ["神经元", "激活函数", "ReLU", "加权求和", "宽度", "深度"],
         lessons: [
           { slug: "neuron", title: "一个神经元在算什么", summary: "神经元先做加权求和，再过一道门（激活函数）；用这节课的几种门，一个神经元只能用一条直线分出两边。", level: "入门", minutes: 10, keywords: ["神经元", "neuron", "激活函数", "activation function", "加权求和", "weighted sum", "偏置", "bias", "异或", "XOR"] },
           { slug: "nonlinearity", title: "为什么要非线性", summary: "没有激活函数，多层线性层叠起来只等于一层；层间加一道 ReLU，边界才能弯。", level: "基础", minutes: 10, keywords: ["非线性", "nonlinearity", "ReLU", "sigmoid", "tanh", "线性变换", "激活函数", "线性层", "万能近似定理", "universal approximation"] },
@@ -119,6 +129,8 @@ export const STAGES: Stage[] = [
         title: "把网络训练起来",
         summary: "自动求导、反向传播、优化器，以及深层网络难训的原因和排查办法。",
         icon: Gauge,
+        cover: "backprop",
+        terms: ["反向传播", "计算图", "Adam", "残差连接", "梯度消失", "归一化"],
         lessons: [
           { slug: "autograd", title: "计算图", summary: "前向时把计算记成一张图，再反向走一遍，就得到每个参数的导数。", level: "基础", minutes: 10, keywords: ["计算图", "computational graph", "自动求导", "autograd", "automatic differentiation", "局部导数", "local gradient", "反向模式", "reverse mode"] },
           { slug: "backprop", title: "反向传播", summary: "输出错了，沿计算图倒着走一遍，算出每个参数该负多大责任。", level: "进阶", minutes: 10, keywords: ["反向传播", "backpropagation", "backprop", "链式法则", "chain rule", "梯度", "偏导", "梯度检验", "gradient check"] },
@@ -132,6 +144,7 @@ export const STAGES: Stage[] = [
         title: "学到的表示",
         summary: "网络内部的数字是什么意思：词向量、卷积、循环网络，以及注意力的由来。",
         icon: Shapes,
+        terms: ["字向量", "卷积", "循环网络", "特征图", "隐状态", "瓶颈"],
         lessons: [
           { slug: "embeddings", title: "把意思变成坐标", summary: "字向量怎么从身边的字里学出来，向量加减在这份唐诗字向量上灵不灵。", level: "基础", minutes: 10, keywords: ["词向量", "word embedding", "word2vec", "嵌入", "embedding", "语义空间", "字向量", "skip-gram", "类比题", "余弦相似度"] },
           { slug: "cnn", title: "卷积", summary: "图像用共享的小卷积核扫描：参数少，图挪了，特征图也跟着挪。", level: "基础", minutes: 10, keywords: ["卷积", "convolution", "CNN", "卷积核", "kernel", "池化", "权重共享", "weight sharing", "最大池化", "max pooling"] },
@@ -151,6 +164,7 @@ export const STAGES: Stage[] = [
         title: "把文字变成数字",
         summary: "分词、向量表和位置信息：一段文字进入模型之前要经过的三步。",
         icon: Type,
+        terms: ["token", "分词", "词表", "向量表", "位置编码", "旋转编码"],
         lessons: [
           { slug: "tokenization", title: "分词", summary: "文字先切成 token 再进模型；词表是从语料里反复合并最常见的相邻对学出来的。", level: "入门", minutes: 10, keywords: ["分词", "tokenization", "token", "BPE", "词表", "vocabulary", "字节对编码", "UTF-8", "数字母"] },
           { slug: "embedding-table", title: "向量表", summary: "编号只是行号；那一行数字是训练出来的参数，出口打分还可以再用一次。", level: "基础", minutes: 10, keywords: ["向量表", "embedding table", "嵌入矩阵", "embedding matrix", "查表", "lookup", "one-hot", "权重共享"] },
@@ -160,8 +174,9 @@ export const STAGES: Stage[] = [
       {
         id: "attention",
         title: "注意力",
-        summary: "每个位置按内容去别处取信息：查询、键、值怎么算，多头和掩码做什么，代价在哪。",
+        summary: "每个位置按内容去别处取信息：查询、键、值怎么算，代价在哪。",
         icon: Eye,
+        terms: ["注意力权重", "多头", "查询", "键", "值", "因果掩码"],
         lessons: [
           { slug: "attention-idea", title: "按内容取信息", summary: "当一回注意力：打分、权重、加权平均，权重跟着内容走。", level: "基础", minutes: 10, keywords: ["注意力", "attention", "注意力权重", "attention weights", "加权平均", "softmax", "自注意力", "点积注意力"] },
           { slug: "qkv", title: "查询、键、值", summary: "查询、键、值三套矩阵各自算什么，一步步算出注意力的输出。", level: "进阶", minutes: 10, keywords: ["查询", "query", "键", "key", "值", "value"] },
@@ -174,6 +189,7 @@ export const STAGES: Stage[] = [
         title: "拼成 Transformer",
         summary: "把注意力和前馈网络拼成 block，叠成 GPT，再数一数参数和计算量。",
         icon: Blocks,
+        terms: ["残差流", "专家混合", "block", "MLP", "归一化", "滑动窗口"],
         lessons: [
           { slug: "block", title: "一个 block", summary: "拆开一个 block：残差流、注意力、MLP 和归一化各管什么，怎样配合。", level: "进阶", minutes: 10, keywords: ["Transformer block", "残差流", "residual stream", "MLP", "前馈网络", "layer norm"] },
           { slug: "three-shapes", title: "三种形态", summary: "只编码、只解码、编码加解码三种结构，各适合哪类任务。", level: "基础", minutes: 10, keywords: ["编码器", "encoder", "解码器", "decoder", "BERT", "GPT"] },
@@ -194,6 +210,8 @@ export const STAGES: Stage[] = [
         title: "预训练",
         summary: "目标、数据、规模：只靠预测下一个 token，模型为什么能学到这么多。",
         icon: Library,
+        cover: "train-gpt",
+        terms: ["下一个 token", "上下文学习", "去重", "配比", "算力", "规模"],
         lessons: [
           { slug: "next-token", title: "训练目标", summary: "只靠预测下一个 token 这一个目标训练，模型为什么能学到这么多东西。", level: "基础", minutes: 10, keywords: ["下一个 token", "next-token prediction", "语言建模", "language modeling", "自监督", "self-supervised"] },
           { slug: "train-gpt", title: "亲手训练一个小 GPT", summary: "亲手训练一个小 GPT，看输出怎样从乱码一步步变成像样的诗。", level: "进阶", minutes: 10, keywords: ["训练", "training", "小 GPT", "nanoGPT", "五言诗", "loss 曲线", "过拟合", "检查点"] },
@@ -205,8 +223,9 @@ export const STAGES: Stage[] = [
       {
         id: "inference",
         title: "生成与推理",
-        summary: "模型怎么一个 token 一个 token 地输出，为什么会编造，又为什么部署起来很贵。",
+        summary: "模型怎么一个 token 一个 token 地输出，为什么会编造，部署为什么贵。",
         icon: Zap,
+        terms: ["温度", "幻觉", "KV 缓存", "量化", "top-p", "投机解码", "吞吐"],
         lessons: [
           { slug: "sampling", title: "采样", summary: "温度、top-k 和 top-p 各自改动的是下一个 token 概率分布的哪个部分。", level: "基础", minutes: 10, keywords: ["采样", "sampling", "温度", "temperature", "top-k", "top-p"] },
           { slug: "hallucination", title: "幻觉从哪来", summary: "模型按概率续写，没有查证这一步，所以会流畅地编出不存在的内容。", level: "基础", minutes: 10, keywords: ["幻觉", "hallucination", "编造", "校准", "calibration", "事实性"] },
@@ -221,6 +240,8 @@ export const STAGES: Stage[] = [
         title: "强化学习",
         summary: "没有标准答案、只有奖励时怎么学：从查表的 Q 学习到直接调策略。",
         icon: Gamepad2,
+        cover: "q-learning",
+        terms: ["奖励", "策略", "Q 学习", "价值", "策略梯度", "试错"],
         lessons: [
           { slug: "reward", title: "没有标准答案怎么学", summary: "智能体靠试错和奖励学习，奖励、策略和价值是三个基本概念。", level: "基础", minutes: 10, keywords: ["强化学习", "reinforcement learning", "奖励", "reward", "策略", "policy"] },
           { slug: "q-learning", title: "Q 学习", summary: "用一张表记下每个状态下每个动作的价值，反复更新直到会走迷宫。", level: "基础", minutes: 10, keywords: ["Q 学习", "Q-learning", "Q 表", "状态", "state", "动作", "探索率", "折扣"] },
@@ -233,6 +254,8 @@ export const STAGES: Stage[] = [
         title: "后训练",
         summary: "从续写机到助手：指令微调、偏好对齐、高效微调、蒸馏、推理模型和行为规范。",
         icon: Wrench,
+        cover: "preference",
+        terms: ["指令微调", "RLHF", "LoRA", "DPO", "蒸馏", "推理模型", "聊天模板"],
         lessons: [
           { slug: "sft", title: "指令微调", summary: "用聊天模板和有监督微调，把只会续写的模型变成会回答的助手。", level: "基础", minutes: 10, keywords: ["指令微调", "instruction tuning", "有监督微调", "SFT", "聊天模板", "chat template"] },
           { slug: "lora", title: "高效微调", summary: "只训练一小组附加参数，能做到什么，代价是什么。", level: "进阶", minutes: 10, keywords: ["LoRA", "低秩适配", "low-rank adaptation", "参数高效微调", "PEFT", "微调"] },
@@ -255,6 +278,8 @@ export const STAGES: Stage[] = [
         title: "扩散与生成模型",
         summary: "从噪声一步步去噪得到图像：去噪的训练、提示引导、文生图系统和少步采样。",
         icon: Sparkles,
+        cover: "denoising",
+        terms: ["去噪", "潜空间", "引导强度", "流匹配", "文生图", "步数"],
         lessons: [
           { slug: "generative", title: "生成是什么", summary: "学出数据的分布再从中取样，这件事有几条不同的路线。", level: "基础", minutes: 10, keywords: ["生成模型", "generative model", "分布", "distribution", "GAN", "VAE"] },
           { slug: "denoising", title: "学会去噪", summary: "训练网络预测并去掉噪声，反复去噪就能把一团噪声变成图。", level: "进阶", minutes: 10, keywords: ["扩散模型", "diffusion model", "去噪", "denoising", "前向过程", "反向过程"] },
@@ -266,8 +291,10 @@ export const STAGES: Stage[] = [
       {
         id: "multimodal",
         title: "多模态",
-        summary: "图像和语音怎么变成 token，图文怎么放进同一个空间，视频生成又学到了什么。",
+        summary: "图像和语音怎么变成 token，图文怎么对齐，视频生成又学到了什么。",
         icon: Image,
+        cover: "clip",
+        terms: ["CLIP", "图像块", "对比学习", "世界模型", "编码器"],
         lessons: [
           { slug: "vit", title: "图像变成 token", summary: "把图像切成小块，每一块当作一个 token，就能交给 Transformer 处理。", level: "基础", minutes: 10, keywords: ["ViT", "Vision Transformer", "图像块", "patch", "图像 token", "视觉编码器"] },
           { slug: "clip", title: "对齐图文", summary: "对比学习让匹配的图和文字在同一个空间里靠得更近。", level: "基础", minutes: 10, keywords: ["CLIP", "对比学习", "contrastive learning", "图文对齐", "共享空间", "零样本分类"] },
@@ -287,6 +314,7 @@ export const STAGES: Stage[] = [
         title: "可解释性",
         summary: "探针、叠加、稀疏自编码器和回路：模型内部能读出什么，解释到什么程度为止。",
         icon: Microscope,
+        terms: ["探针", "回路", "叠加", "稀疏自编码器", "归因图", "logit lens"],
         lessons: [
           { slug: "probing", title: "模型里存了什么", summary: "探针和 logit lens 能从中间层读出哪些信息，又读不出哪些。", level: "进阶", minutes: 10, keywords: ["探针", "probing", "logit lens", "中间层", "激活", "activation"] },
           { slug: "superposition", title: "特征与叠加", summary: "特征比神经元多的时候，多个特征怎样叠在同一组神经元上。", level: "进阶", minutes: 10, keywords: ["叠加", "superposition", "特征", "feature", "多义神经元", "polysemantic neuron"] },
@@ -297,8 +325,9 @@ export const STAGES: Stage[] = [
       {
         id: "evals",
         title: "评测",
-        summary: "榜单分数的误差有多大，基准怎么失效，生成质量怎么评，自己的应用怎么搭评测。",
+        summary: "榜单分数的误差有多大，基准怎么失效，自己的应用怎么搭评测。",
         icon: Ruler,
+        terms: ["基准", "误差", "污染", "成对比较", "裁判", "饱和"],
         lessons: [
           { slug: "noise", title: "榜单差 1 分是不是噪声", summary: "一个分数带着多大的误差，差 1 分算不算真的差距。", level: "基础", minutes: 10, keywords: ["噪声", "noise", "置信区间", "confidence interval", "标准误", "standard error"] },
           { slug: "benchmarks", title: "基准怎么坏掉", summary: "数据污染、分数饱和和被针对性优化，都会让基准失去意义。", level: "基础", minutes: 10, keywords: ["基准", "benchmark", "数据污染", "contamination", "饱和", "saturation"] },
@@ -316,8 +345,9 @@ export const STAGES: Stage[] = [
       {
         id: "context",
         title: "提示与上下文",
-        summary: "模型每次能看到什么，提示为什么有效，缓存怎么省钱，上下文该放什么，长了为什么会变差。",
+        summary: "模型每次能看到什么，提示为什么有效，上下文长了为什么会变差。",
         icon: Layers,
+        terms: ["上下文窗口", "提示缓存", "示例", "前缀", "角色", "上下文工程"],
         lessons: [
           { slug: "window", title: "上下文窗口", summary: "模型每次调用能看到的全部内容，都得装进这个有长度上限的窗口。", level: "入门", minutes: 10, keywords: ["上下文窗口", "context window", "token 上限", "输入", "输出", "无状态"] },
           { slug: "prompting", title: "提示怎么起作用", summary: "示例、格式要求和角色，哪样真的改变了模型的输出，怎么测出来。", level: "基础", minutes: 10, keywords: ["提示词", "prompt", "提示工程", "prompt engineering", "少样本", "few-shot"] },
@@ -331,6 +361,7 @@ export const STAGES: Stage[] = [
         title: "检索",
         summary: "按意思找东西，查完再答，让模型自己去查，出错时分清是没查到还是没用上。",
         icon: Search,
+        terms: ["RAG", "向量检索", "召回", "重排", "切块", "长上下文"],
         lessons: [
           { slug: "vector-search", title: "向量检索", summary: "把文本变成向量，再按向量的距离找出意思最近的内容。", level: "基础", minutes: 10, keywords: ["向量检索", "vector search", "最近邻", "nearest neighbor", "ANN", "向量数据库"] },
           { slug: "rag", title: "先查再答", summary: "RAG 的四个步骤：切块、召回、重排、生成，每一步各做什么。", level: "基础", minutes: 10, keywords: ["RAG", "检索增强生成", "retrieval-augmented generation", "切块", "chunking", "重排序"] },
@@ -342,8 +373,9 @@ export const STAGES: Stage[] = [
       {
         id: "agent",
         title: "Agent 的解剖",
-        summary: "循环里的模型加上工具、协议、规划、记忆、驾驭层和权限：一个 Agent 由哪些部分组成。",
+        summary: "把模型放进循环，配上工具、协议、记忆和权限：拆开看一个 Agent。",
         icon: Bot,
+        terms: ["工具调用", "循环", "MCP", "驾驭层", "沙箱", "审批"],
         lessons: [
           { slug: "loop", title: "Agent 是循环里的模型", summary: "把模型放进循环：它输出工具调用，程序执行并把结果放回，聊天就变成了行动。", level: "基础", minutes: 10, keywords: ["Agent", "智能体", "Agent 循环", "agent loop", "工具调用", "tool use"] },
           { slug: "tool-design", title: "工具设计", summary: "工具的名字、描述和返回值都会进入上下文，本身就是写给模型的提示。", level: "进阶", minutes: 10, keywords: ["工具设计", "tool design", "工具描述", "tool description", "函数调用", "function calling"] },
@@ -359,8 +391,10 @@ export const STAGES: Stage[] = [
       {
         id: "agent-systems",
         title: "Agent 系统",
-        summary: "多个 Agent 分工、会用电脑的 Agent、长时间自主运行，以及怎么评它们、它们怎么出事。",
+        summary: "多个 Agent 分工、自己用电脑、长时间运行：怎么评，又怎么出事。",
         icon: Users,
+        cover: "computer-use",
+        terms: ["子代理", "编排者", "检查点", "时间跨度", "截图", "成功率"],
         lessons: [
           { slug: "multi-agent", title: "多 Agent", summary: "编排者把任务分给多个子代理，多花的 token 换来了什么。", level: "进阶", minutes: 10, keywords: ["多 Agent", "multi-agent", "编排者", "orchestrator", "子代理", "subagent"] },
           { slug: "computer-use", title: "会用电脑的 Agent", summary: "模型看屏幕截图并输出点击和输入，操作一台电脑。", level: "进阶", minutes: 10, keywords: ["电脑操作", "computer use", "截图", "screenshot", "浏览器自动化", "browser automation"] },
@@ -375,6 +409,7 @@ export const STAGES: Stage[] = [
         title: "安全、成本与上线",
         summary: "提示注入、成本和延迟的账、AI 安全，以及拿到 AI 的产出后先查什么。",
         icon: Rocket,
+        terms: ["提示注入", "对齐", "缓存", "路由", "隔离", "延迟"],
         lessons: [
           { slug: "prompt-injection", title: "提示注入", summary: "模型分不清指令和数据，所以这类攻击很难被彻底防住。", level: "进阶", minutes: 10, keywords: ["提示注入", "prompt injection", "间接注入", "indirect injection", "越狱", "jailbreak"] },
           { slug: "injection-defense", title: "架构级防御", summary: "既然提示注入防不干净，系统要按这个前提来设计权限和数据流。", level: "进阶", minutes: 10, keywords: ["注入防御", "injection defense", "权限分离", "数据隔离", "致命三要素", "lethal trifecta"] },
@@ -393,8 +428,10 @@ export const STAGES: Stage[] = [
       {
         id: "frontier",
         title: "前沿",
-        summary: "AGI 与 ASI、AI 做科研、持续学习、具身智能和 Transformer 之外的架构。",
+        summary: "AGI 与 ASI、AI 做科研、具身智能，还有 Transformer 之外的架构。",
         icon: Telescope,
+        cover: "embodied",
+        terms: ["AGI", "具身智能", "持续学习", "状态空间模型", "遗忘", "线性注意力"],
         lessons: [
           { slug: "beyond-attention", title: "注意力之外", summary: "线性注意力、混合架构、状态空间模型和扩散语言模型各在争什么。", level: "进阶", minutes: 10, keywords: ["线性注意力", "linear attention", "混合架构", "状态空间模型", "Mamba", "扩散语言模型"] },
           { slug: "continual-learning", title: "持续学习与记忆", summary: "模型能不能边用边学：遗忘、合并与编辑各是怎么回事。", level: "进阶", minutes: 10, keywords: ["持续学习", "continual learning", "灾难性遗忘", "catastrophic forgetting", "模型编辑", "model editing"] },
