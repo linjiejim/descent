@@ -12,7 +12,7 @@ export const SITE = {
   origin: "https://descent.linjiejim.com",
   title: "Descent · AI 原理",
   description: "从梯度下降到 Agent：亲手训练一个小语言模型，再把它拆开看。",
-  /** 1200 × 630, made by `node scripts/og-home.mjs` */
+  /** 1200 × 630, made by `npx jim-learn-og site` */
   image: "/og.png",
   /** Prefix for localStorage / sessionStorage keys ("descent:done"), so courses on one origin never mix. */
   storageKey: "descent",

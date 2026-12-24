@@ -318,7 +318,7 @@ export function Poem() {
           </div>
         </div>
 
-        <div data-controls className="flex flex-wrap items-center gap-x-1 gap-y-2 @2xl:col-span-2 @2xl:-mt-1">
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 @2xl:col-span-2 @2xl:-mt-1">
           <span className="mr-1 text-small text-muted-foreground">换个开头</span>
           {OPENINGS.map((text) => (
             <Button key={text} size="sm" variant="ghost" aria-pressed={text === opening} onClick={() => begin(text)} className={cn(text === opening && "bg-accent")}>
