@@ -147,7 +147,7 @@ export const STAGES: Stage[] = [
         terms: ["字向量", "卷积", "循环网络", "特征图", "隐状态", "瓶颈"],
         lessons: [
           { slug: "embeddings", title: "把意思变成坐标", summary: "字向量怎么从身边的字里学出来，向量加减在这份唐诗字向量上灵不灵。", level: "基础", minutes: 11, keywords: ["词向量", "word embedding", "word2vec", "嵌入", "embedding", "语义空间", "字向量", "skip-gram", "类比题", "余弦相似度"] },
-          { slug: "cnn", title: "卷积", summary: "图像用共享的小卷积核扫描：参数少，图挪了，特征图也跟着挪。", level: "基础", minutes: 10, keywords: ["卷积", "convolution", "CNN", "卷积核", "kernel", "池化", "权重共享", "weight sharing", "最大池化", "max pooling"] },
+          { slug: "cnn", title: "卷积", summary: "图像用共享的小卷积核扫描：参数少，图挪了，特征图也跟着挪。", level: "基础", minutes: 11, keywords: ["卷积", "convolution", "CNN", "卷积核", "kernel", "池化", "权重共享", "weight sharing", "最大池化", "max pooling"] },
           { slug: "rnn", title: "循环网络", summary: "一边读一边更新状态，读得越长，早先的信息越容易丢。", level: "基础", minutes: 9, keywords: ["循环网络", "RNN", "隐状态", "hidden state", "LSTM", "梯度消失", "沿时间展开", "BPTT", "梯度爆炸"] },
           { slug: "seq2seq", title: "瓶颈与注意力的由来", summary: "只把编码器最后的隐状态交给解码器，长句可能卡在这个瓶颈；Bahdanau 等人让解码器每一步回看原文。", level: "基础", minutes: 9, keywords: ["seq2seq", "编码器-解码器", "encoder-decoder", "信息瓶颈", "bottleneck", "注意力", "隐状态", "Bahdanau"] },
         ],

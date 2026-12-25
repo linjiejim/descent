@@ -25,7 +25,7 @@ import { HALF_ANSWER, UnsupNum, guessFormat } from "@/widgets/classic/UnsupNumbe
 
 <KMeansLab />
 
-先把「走到第几步」拖回 0，一步一步往后：损失不会升。再换起点：k = 3 时，第 <UnsupNum k="badStart" /> 个起点停在 <UnsupNum k="badLoss" />，别的都停在 <UnsupNum k="best3" />。最后拖 k：十个起点里最低的损失，k 每加 1 都在降。
+先把「走到第几步」拖回 0，一步一步往后：损失不会升。再把数据换回「三团」、k 设成 3，换起点：第 <UnsupNum k="badStart" /> 个起点停在 <UnsupNum k="badLoss" />，别的都停在 <UnsupNum k="best3" />。最后拖 k：十个起点里最低的损失，k 每加 1 都在降。
 
 <Deeper title="两步为什么都不会让损失变大，它为什么一定会停">
 

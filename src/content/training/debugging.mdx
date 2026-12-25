@@ -60,7 +60,7 @@ import { DbgNum } from "@/widgets/training/DebugNum"
   options={["网络训得很好，验证损失涨是噪声", "过拟合", "学习率太小，应该调大"]}
   answer={1}
   hints={["连着多次回升，就不像一次噪声。", "", "学习率太小时，两条线到最后都还在往下。"]}
-  explain="可以取回验证损失最低的那一版，或者加数据。"
+  explain="验证损失几次没改善就停训，取回最低的那一版，叫提前停止。加数据也是一条路。"
 />
 
 ## 救一个网络
@@ -69,7 +69,7 @@ import { DbgNum } from "@/widgets/training/DebugNum"
 
 <RescueWithCard />
 
-办法不止一种：步数改成 200（也就是**提前停止**），是 <DbgNum k="fixStepsVal" />；学习率改成 0.002，是 <DbgNum k="fixLrVal" />；每个隐藏层改成 4 个，是 <DbgNum k="fixSmallVal" />，没达标。
+办法不止一种：步数改成 200，早点停，是 <DbgNum k="fixStepsVal" />；学习率改成 0.002，是 <DbgNum k="fixLrVal" />；每个隐藏层改成 4 个，是 <DbgNum k="fixSmallVal" />，没达标。
 
 <Quiz
   question="一个二分类网络，两类各占一半。刚初始化，平均交叉熵就是 2.3，比 0.693 高得多。接下来先做什么？"

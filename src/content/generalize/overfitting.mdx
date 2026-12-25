@@ -14,7 +14,7 @@ import { OverfitNum } from "@/widgets/generalize/OverfitNumbers"
 
 ## 背下来，还是学会了
 
-实验里有 <OverfitNum k="n" /> 个训练点（实心）和 <OverfitNum k="nNew" /> 个新点（空心），沿同一条波浪线生成，各自带噪声。你选阶数，系数由最小二乘直接解出来。先押一个结果。
+实验里有 <OverfitNum k="n" /> 个训练点（实心）和 <OverfitNum k="nNew" /> 个新点（空心），沿同一条波浪线生成，各自带噪声。你选阶数，让训练损失最小的那组系数会直接解出来。先押一个结果。
 
 <Predict
   question={<>11 阶、<OverfitNum k="n" /> 个训练点时，训练损失是 0，新数据上的损失是 <OverfitNum k="memTest" />。把训练点加到 <OverfitNum k="nMax" /> 个，还用 11 阶，会怎样？</>}

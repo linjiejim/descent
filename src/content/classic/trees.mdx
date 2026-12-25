@@ -14,7 +14,7 @@ import { TreesNum } from "@/widgets/classic/TreesNumbers"
 
 ## 一棵树，还是一片森林
 
-这份**表格数据**有两列特征 x₁、x₂。每个点有 10% 的概率被随机翻过类别，翻没翻看位置猜不出来。图里的虚线 <TreesNum k="ceiling" /> 是用原规则去判能得的分。
+这份**表格数据**有两列特征 x₁、x₂。类别先照一条固定的规则定，再让每个点有 10% 的概率翻掉，翻没翻看位置猜不出来。图里的虚线 <TreesNum k="ceiling" />，是照原规则去判能得的分。
 
 选「一棵树」，拖**深度**（最多问几次），看**叶子**变碎时两条曲线怎么走。再切到「梯度提升」，深度拖到 <TreesNum k="boostDepth" />，比一比 <TreesNum k="boostFew" /> 棵和 <TreesNum k="boostMany" /> 棵。先押一个结果。
 
