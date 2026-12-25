@@ -11,6 +11,7 @@
  * A lesson's prose is at most MAX_PROSE Chinese characters (proseLength in lab-rules.ts says what counts): the
  * film at the top tells the lesson, the page is for doing, and what a first read can do without goes in <Deeper>.
  */
+import { existsSync, readFileSync } from "node:fs"
 import type * as React from "react"
 import { describe, expect, it } from "vitest"
 import { cleanup } from "@testing-library/react"
@@ -44,6 +45,16 @@ describe("lessons", () => {
       cleanup()
     })
   }
+
+  // Markdown and $…$ are not parsed inside a component's attributes: they would show as typed
+  it("keeps Markdown links and formulas out of the questions' attributes", () => {
+    const bad = LESSONS.map((l) => `src/content/${l.key}.mdx`).filter((f) => existsSync(f)).flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(/^<(?:Quiz|Recall|Predict|Guess)\b[\s\S]*?^\/>/gm)].flatMap(([q]) =>
+        q.split("\n").filter((line) => /\$(?!\{)|\]\(\/|\*\*/.test(line)).map((line) => `${file}: ${line.trim().slice(0, 80)}`),
+      ),
+    )
+    expect(bad).toEqual([])
+  })
 
   it("has no content file outside the curriculum", () => {
     const known = new Set(LESSONS.map((l) => `/src/content/${l.key}.mdx`))

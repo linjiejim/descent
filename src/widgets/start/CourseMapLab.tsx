@@ -11,7 +11,7 @@ import { MAP, MY_MODEL_ON_MAP, START_CHAPTER, chapterRef, chapterStats, downstre
  * 「点一章，看它用到前面哪几章」: the whole course as a map, one row per stage, one button per chapter, one dot per
  * lesson, all read from the catalogue (map.ts). The reader picks a chapter; the chapters it builds on light up,
  * directly or (switch) all the way back. Whichever chapter is picked, everything lit sits before it: the rule the
- * course is ordered by. A dot's colour is its lesson's level; 「我的模型」's six stops are ringed, and the reader's own
+ * course is ordered by. A dot fills up with its lesson's level; 「我的模型」's six stops are ringed, and the reader's own
  * saved models are ticked.
  *
  * Numbers: the stages, chapters, lessons, minutes and levels are the catalogue's; which chapter uses which is this
@@ -24,7 +24,19 @@ export const ALL_BACK_LABEL = "顺着往回找"
 export const USE_C = trace.data
 const USE_FILL = catVar("blue", true)
 export const MINE_C = trace.weights
-export const LEVEL_C: Record<Level, string> = { 入门: trace.good, 基础: trace.second, 进阶: trace.loss }
+/** How much of a lesson's dot is filled: empty, half, full. A shape, not a colour, so it reads in both themes. */
+const LEVEL_FILL: Record<Level, number> = { 入门: 0, 基础: 0.5, 进阶: 1 }
+
+function Dot({ x, y, level }: { x: number; y: number; level: Level }) {
+  const r = 3.25
+  const fill = LEVEL_FILL[level]
+  return (
+    <>
+      <circle cx={x} cy={y} r={r} fill={fill === 1 ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.25} />
+      {fill === 0.5 && <path d={`M${x} ${y - r}A${r} ${r} 0 0 0 ${x} ${y + r}Z`} fill="currentColor" />}
+    </>
+  )
+}
 
 const MINE_BY_KEY = new Map(MY_MODEL_ON_MAP.map((s) => [s.ref.key, s]))
 
@@ -62,7 +74,7 @@ function Dots({ lessons, saved }: { lessons: LessonRef[]; saved: Set<string> }) 
         return (
           <g key={l.key}>
             {mine && <circle cx={x} cy={7} r={6} fill="none" stroke={MINE_C} strokeWidth={1.5} strokeDasharray={saved.has(mine.id) ? undefined : "2 2"} />}
-            <circle cx={x} cy={7} r={3.5} fill={LEVEL_C[l.lesson.level]} />
+            <Dot x={x} y={7} level={l.lesson.level} />
           </g>
         )
       })}
@@ -101,10 +113,10 @@ const ChapterButton = React.memo(function ChapterButton({ c, state, saved, onPic
 function Legend() {
   return (
     <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted-foreground">
-      {(Object.keys(LEVEL_C) as Level[]).map((lv) => (
+      {(Object.keys(LEVEL_FILL) as Level[]).map((lv) => (
         <span key={lv}>
           <svg width={12} height={12} aria-hidden className="inline-block align-[-1px]">
-            <circle cx={6} cy={6} r={3.5} fill={LEVEL_C[lv]} />
+            <Dot x={6} y={6} level={lv} />
           </svg>{" "}
           {lv}
         </span>
