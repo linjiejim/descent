@@ -42,7 +42,7 @@ import { ServeNum } from "@/widgets/inference/ServingNum"
 
 连续批要系统支持每一步换人，还要给每个请求单独管缓存，实现复杂得多。
 
-吞吐高不代表每个人都快。只盯吞吐，可能让先来的人多等。
+吞吐高不代表每个人都快。只盯吞吐，可能让先来的人多等。机器用到几成就开始排长队，见系统设计课的[《利用率与等待》](https://headroom.linjiejim.com/learn/queueing/utilization)。
 
 <Quiz
   question="静态批处理里，一批四个请求有三个十个字就写完了，第四个要写一百个字。前三个什么时候能交付完整结果、腾出位置？"

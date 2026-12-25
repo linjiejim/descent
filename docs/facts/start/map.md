@@ -28,7 +28,7 @@
 | # | 断言 | 出处 | 核实 | 用在 |
 | --- | --- | --- | --- | --- |
 | A1 | 全课 120 节、25 章；开头是序章和数学补给（可跳过），后面是八个阶段 | OUTLINE「规模」表（合计 25 章、120 节；预备 1 章 8 节、序章 1 章 2 节、八个阶段）；目录 `STAGES` 由 `map.ts` 数出来（`SHAPE`，测试断言 120、25、8） | 开 | 旁白 `shape`，正文、小结 |
-| A2 | 大多数节十分钟左右 | 目录里 120 节中 110 节写 10 分钟（序章两节 5 分钟、数学补给八节 8 分钟）；`SHAPE.tenMinutes`，测试断言过半 | 开 | 旁白 `each` |
+| A2 | 大多数节在十分钟以内 | 目录的 `minutes`（`scripts/minutes.ts` 按片长、字数和实验个数估）；`SHAPE.withinTen` 数出 120 节里 83 节不超过 10 分钟，测试断言过六成 | 开 | 旁白 `each`，画面 |
 | A3 | 一节课：先看一段片子，再动手做实验，有小测 | AUTHORING「一节课的合同」：片子讲一遍 → 正文动手 → 细究；至少 2 道 `<Quiz>`。`start/play` 不放片子（AUTHORING「开篇讲解片」），所以旁白说「大多数节」 | 开 | 旁白 `each` |
 | A4 | 主线自下而上：数学预备（可跳过）→ 机器怎么学 → 神经网络 → Transformer → 炼成大模型 → 语言之外 → 看懂与衡量 → 把模型用起来 → 前沿 | OUTLINE「这门课站在哪」的「主线」一条 | 开 | 片子全片、实验的地图 |
 | A5 | 第一阶段讲：模型（带旋钮的函数）、损失、梯度下降；分类、过拟合；不用神经网络的方法 | OUTLINE 1.1、1.2、1.3 三章的课表 | 开 | 旁白 `one`、`loss`、`gdl`、`more` |
@@ -39,13 +39,13 @@
 | A10 | 第六阶段「看懂与衡量」：打开模型看它怎么算，再衡量它好不好 | 目录第六阶段的摘要「打开模型内部看它怎么算，再用靠得住的方法衡量它好不好」 | 开 | 旁白 `six` |
 | A11 | 第七阶段「把模型用起来」：上下文、检索、Agent（还有 Agent 系统、上线） | OUTLINE 7.1–7.5；目录第七阶段的摘要「怎么给模型搭上下文、接工具、做评测」 | 开 | 旁白 `seven` |
 | A12 | 第八阶段「前沿」：还在变的方向，每节带截至日期，定期增删 | OUTLINE 八：「每节带「截至日期」，定期增删」 | 开 | 旁白 `eight` |
-| A13 | 「我的模型」计划分六站（**规划，不是已验**）：一条线（`fit/sgd`）→ 分类器（`generalize/train-val-test`）→ 小网络（`training/debugging`）→ Transformer（`transformer/efficient-attention`）→ 小 GPT（`pretraining/train-gpt`）→ 微调一次（`post-training/sft`）；都排在前四个阶段。这六节课文现在都还没写，片子、正文、实验里都说「计划中的保存点」 | MyModel 的 `MY_MODEL_STAGES`；OUTLINE「「我的模型」的成长」一行；所在阶段由 `map.ts` 从目录查出（测试断言 learn、learn、nn、transformer-stage、llm、llm） | 开（目录和 OUTLINE） | 旁白 `mine`–`where`，实验，正文 |
+| A13 | 「我的模型」分六站：一条线（`fit/sgd`）→ 分类器（`generalize/train-val-test`）→ 小网络（`training/debugging`）→ Transformer（`transformer/efficient-attention`）→ 小 GPT（`pretraining/train-gpt`）→ 微调一次（`post-training/sft`）；都排在前四个阶段。实验里叫「六个保存点」 | MyModel 的 `MY_MODEL_STAGES`；OUTLINE「「我的模型」的成长」一行；所在阶段由 `map.ts` 从目录查出（测试断言 learn、learn、nn、transformer-stage、llm、llm） | 开（目录和 OUTLINE） | 旁白 `mine`–`where`，实验，正文 |
 | A14 | 「我的模型」存在这个浏览器里（`localStorage` 的 `descent:my-model`）；一站存下以后，卡片和地图上都显示已存 | MyModel 文件头注释：「it stays in this browser (localStorage "descent:my-model")」 | 开 | 旁白 `mine`、`where`，实验图例 |
-| A15 | 每一站要存的是读者那一次训练的记录；能不能把上一站的参数接着用，由各站的实验决定，这一课不承诺（**规划**：六节课文还没写，AUTHORING 的这句话是对作者的要求，不证明已经做到） | AUTHORING「一节课的合同」：「存的数要是读者这次训练出来的，`ready` 由实验的真实数值判定」；`MyModelSave.state` 是可选字段 | 规划，课文未写 | 旁白 `mine`（只说「每站存一份记录」） |
+| A15 | 每一站要存的是读者那一次训练的记录；能不能把上一站的参数接着用，由各站的实验决定，这一课不承诺 | AUTHORING「一节课的合同」：「存的数要是读者这次训练出来的，`ready` 由实验的真实数值判定」；`MyModelSave.state` 是可选字段 | 开 | 旁白 `mine`（只说「每站存一份记录」） |
 | A16 | 数学补给可以跳过：入口 8 道自测题，一题对应一节，哪题不会就学哪一节；正文用到这些概念的地方都链回来 | OUTLINE「预备」：「入口是 8 道自测题，一题对应一节。正文里用到这些概念的地方都链回来」；「不设选修……只有数学预备可以跳过」；AUTHORING：「用到数学预备的概念，第一次出现处链到 `/learn/math/<slug>`」 | 开 | 旁白 `math`，正文、自测、小测 3 |
 | A17 | 「不设选修」：除数学补给外每一章都是核心章 | OUTLINE「这门课站在哪」 | 开 | 正文（「其余的先跳过」只说数学补给） |
-| A18 | 课文未上线的课，标题和「回答的问题」可以随写随调；slug 上线后不改 | OUTLINE 开头：「slug 一旦有课文上线就不再改；标题和「回答的问题」可以随写随调」 | 开 | 「哪里会错」 |
-| A19 | 没写的课在目录里显示「编写中」 | OUTLINE「分批」：「没写的课在目录里显示「编写中」」；kit 的 `Course.written`：「A lesson without it is listed as「编写中」」 | 开 | 实验（小圆点、课表） |
+| A18 | 第八阶段「前沿」会定期增删 | OUTLINE 八：「每节带「截至日期」，定期增删」 | 开 | 「哪里会错」 |
+| A19 | 短路线 36 节：序章 2、提示与上下文 5、检索 5、Agent 9、Agent 系统 6、上线 5、评测 4；从《上下文窗口》到《审 AI 的产出》在目录里挨着 | `short-route.ts` 从目录数出，测试断言 36 节和两处要跳转的地方 | 开 | 短路线 |
 | A20 | 难度标签沿着课程顺序上下起伏，比如第一阶段最后一节《什么时候不需要深度学习》标「基础」，第二阶段第一节《一个神经元在算什么》标「入门」 | 目录的 `level`；`LEVEL_DROPS` 数出 21 处「后一节比前一节标得低」，测试断言这一处在里面 | 开 | 「哪里会错」、小测 2 的提示 |
 
 ## B. 技术断言

@@ -232,7 +232,7 @@ export const STAGES: Stage[] = [
           { slug: "kv-cache", title: "推理为什么贵", summary: "逐 token 生成时每一步都要重算前文，KV 缓存省掉重复计算，代价是占内存。", level: "进阶", minutes: 6, keywords: ["KV 缓存", "KV cache", "推理", "inference", "显存带宽", "memory bandwidth"] },
           { slug: "quantization", title: "量化", summary: "用更少的比特存权重，模型变小变快，精度会掉多少。", level: "进阶", minutes: 8, keywords: ["量化", "quantization", "INT8", "INT4", "精度", "precision"] },
           { slug: "speculative", title: "投机解码", summary: "用便宜的办法先猜几个 token，再由大模型一次核对，速度从哪里来。", level: "进阶", minutes: 9, keywords: ["投机解码", "speculative decoding", "草稿模型", "draft model", "接受率", "acceptance rate"] },
-          { slug: "serving", title: "从权重到服务", summary: "批处理、吞吐和延迟之间怎么取舍，才能把权重变成可用的服务。", level: "进阶", minutes: 6, keywords: ["推理服务", "serving", "批处理", "batching", "吞吐", "throughput"] },
+          { slug: "serving", title: "从权重到服务", summary: "批处理、吞吐和延迟之间怎么取舍，才能把权重变成可用的服务。", level: "进阶", minutes: 7, keywords: ["推理服务", "serving", "批处理", "batching", "吞吐", "throughput"] },
         ],
       },
       {
