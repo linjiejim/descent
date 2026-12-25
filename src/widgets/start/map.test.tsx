@@ -2,14 +2,19 @@
  * start/map: the map is the catalogue's, the rule the lesson teaches holds for every chapter, the numbers the text,
  * the self-test and the film quote are the computed ones, and the two widgets survive every control.
  */
+import { readFileSync } from "node:fs"
 import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
+import { CourseProvider } from "jim-learn/kit"
+import { course } from "@/course"
 import { CHAPTERS, LESSONS, STAGES } from "@/curriculum/curriculum"
 import { MY_MODEL_KEY, MY_MODEL_STAGES } from "@/lab"
 import { CHECK_NUMBERS, H_ANGLES, H_BAND, H_PAIRS, MATH_CHECK, lessonOf } from "./math-check"
 import { CourseMapLab, LAB_TITLE, note, stateOf } from "./CourseMapLab"
 import { MathCheck, NOT_SURE, verdict } from "./MathCheck"
+import { SHORT_ROUTE_HASH, ShortRoute, nextOnRoute } from "./ShortRoute"
+import { SHORT_ROUTE, SHORT_ROUTE_IDS, SHORT_ROUTE_JUMPS, SHORT_ROUTE_LESSONS } from "./short-route"
 import { LEVEL_DROPS, MAP, MY_MODEL_ON_MAP, PREDICT_CHAPTER, SHAPE, START_CHAPTER, USES, chapterStats, downstream, farthest, hours, mapChapter, upstream } from "./map"
 import { mapNumbers } from "./MapNumbers"
 
@@ -253,5 +258,51 @@ describe("the text's claim about the first stage", () => {
     const v = mapNumbers()
     expect(v.reachFirst).toBe(v.afterFirst)
     expect(Number(v.afterFirst)).toBe(MAP.filter((c) => c.number !== "" && !c.number.startsWith("1.")).length)
+  })
+})
+
+describe("the short route", () => {
+  it("is 36 lessons, whole chapters, and says so where the text and the home page do", () => {
+    expect(SHORT_ROUTE_LESSONS).toHaveLength(36)
+    expect(SHORT_ROUTE.map((c) => c.chapter.id)).toEqual([...SHORT_ROUTE_IDS])
+    expect(mapNumbers().shortLessons).toBe("36")
+    const home = readFileSync("src/site/HomePage.tsx", "utf8")
+    expect(home).toContain("36 节的短路线")
+    expect(home).toContain(`/learn/start/map#${SHORT_ROUTE_HASH}`)
+    expect(readFileSync("src/content/start/map.mdx", "utf8")).toContain(`(#${SHORT_ROUTE_HASH})`)
+  })
+
+  it("leaves the course's own 「下一节」 only after this page and after 《审 AI 的产出》, as the text says", () => {
+    expect(SHORT_ROUTE_JUMPS.map((l) => l.key)).toEqual(["start/map", "ship/review-ai"])
+    expect(SHORT_ROUTE_LESSONS[2].lesson.title).toBe("上下文窗口")
+  })
+
+  it("names real lessons in the list of words to look up", () => {
+    const text = readFileSync("src/content/start/map.mdx", "utf8")
+    const rows = text.slice(text.indexOf("| 在哪碰到 |")).split("\n").slice(2).filter((l) => l.startsWith("| "))
+    expect(rows).toHaveLength(6)
+    const onRoute = new Set(SHORT_ROUTE_LESSONS.map((l) => l.lesson.title))
+    for (const row of rows) {
+      expect(onRoute.has(row.split("|")[1].trim()), row).toBe(true)
+      for (const [, title, key] of row.matchAll(/\[([^\]]+)\]\(\/learn\/([^)]+)\)/g)) {
+        expect(LESSONS.find((l) => l.key === key)?.lesson.title, key).toBe(title)
+        expect(SHORT_ROUTE_LESSONS.some((l) => l.key === key), key).toBe(false)
+      }
+    }
+  })
+
+  it("sends the reader to the first lesson not done yet, and to none when all are", () => {
+    expect(nextOnRoute(() => false)?.key).toBe("start/play")
+    expect(nextOnRoute((k) => k.startsWith("start/") || k === "context/window")?.key).toBe("context/prompting")
+    expect(nextOnRoute(() => true)).toBeUndefined()
+    render(
+      <CourseProvider course={course}>
+        <MemoryRouter>
+          <ShortRoute />
+        </MemoryRouter>
+      </CourseProvider>,
+    )
+    expect(screen.getAllByRole("listitem")).toHaveLength(SHORT_ROUTE.length)
+    expect(screen.getByRole("link", { name: /^去《/ }).getAttribute("href")).toBe("/learn/start/play")
   })
 })

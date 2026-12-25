@@ -3,7 +3,7 @@ import { VsNum } from "@/widgets/retrieval/VectorSearchNum"
 
 <Recall
   from="representations/embeddings"
-  question="两个字的字向量余弦相似度很高，这说明什么？"
+  question="字向量把每个字写成一串数，两串数方向越近，余弦相似度越高。训练好以后，两个字的余弦相似度很高，这说明什么？"
   options={["两个字的意思一定相同", "这次训练把两个字表示得很近", "两个字的笔画相近"]}
   answer={1}
   explain="向量是照身边出现的字改出来的。近不等于同义：那一课里和「东」最近的是「西」。"

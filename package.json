@@ -13,6 +13,7 @@
     "og": "jim-learn-og cards",
     "films": "jim-learn-films",
     "facts:stale": "node scripts/facts-stale.ts",
+    "minutes": "node scripts/minutes.ts",
     "films:draft": "node scripts/films/draft.ts",
     "films:sheets": "node scripts/films/sheets.ts",
     "films:lines": "node scripts/films/lines.ts"

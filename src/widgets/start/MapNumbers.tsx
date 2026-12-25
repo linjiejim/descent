@@ -1,4 +1,5 @@
 import { LEVEL_DROPS, MAP, PREDICT_CHAPTER, SHAPE, chapterRef, farthest, mapChapter, upstream } from "./map"
+import { SHORT_ROUTE_LESSONS } from "./short-route"
 
 /*
  * Words and numbers the start/map text quotes, from the same map the experiment draws, so the prose cannot drift
@@ -26,6 +27,7 @@ export function mapNumbers(): Record<string, string> {
     chapters: String(SHAPE.chapters),
     stages: String(SHAPE.stages),
     mathLessons: String(SHAPE.mathLessons),
+    shortLessons: String(SHORT_ROUTE_LESSONS.length),
     agentTitle: mapChapter(PREDICT_CHAPTER).chapter.title,
     agentDirect: quoted(upstream(PREDICT_CHAPTER, false)),
     agentAll: String(upstream(PREDICT_CHAPTER, true).length),

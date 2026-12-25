@@ -18,6 +18,7 @@ import { cleanup } from "@testing-library/react"
 import { checkLesson, renderLesson } from "jim-learn/kit/testing"
 import { LESSONS } from "@/curriculum/curriculum"
 import { course } from "@/course"
+import { experiments } from "../../scripts/minutes"
 import { PLACEHOLDERS, checkLabSources, checkReferences, proseLength } from "./lab-rules"
 
 const modules = import.meta.glob<{ default: React.ComponentType }>("/src/content/*/*.mdx")
@@ -42,6 +43,8 @@ describe("lessons", () => {
       // checked on every lesson, placeholders too: a placeholder without experiments passes vacuously
       expect(checkLabSources(container), "each experiment has exactly one <Source>").toEqual([])
       expect(checkReferences(container)).toEqual([])
+      // scripts/minutes.ts counts experiments from the source: the page must show as many
+      expect(container.querySelectorAll("[data-lab], [data-math-check]").length, "experiments, as scripts/minutes.ts counts them").toBe(experiments(readFileSync(`src/content/${key}.mdx`, "utf8")).length)
       cleanup()
     })
   }

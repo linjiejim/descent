@@ -1,6 +1,7 @@
 import { CourseMapLab } from "@/widgets/start/CourseMapLab"
 import { MathCheck } from "@/widgets/start/MathCheck"
 import { MapNum } from "@/widgets/start/MapNumbers"
+import { ShortRoute } from "@/widgets/start/ShortRoute"
 
 <Recall
   from="start/play"
@@ -10,7 +11,7 @@ import { MapNum } from "@/widgets/start/MapNumbers"
   explain="每一步只接一个字，再带着变长的前文接下一个。"
 />
 
-片子把全课的路线走了一遍。下面先在地图上点几章，再做八道数学自测，决定要不要补数学。
+片子把全课的路线走了一遍。下面先在地图上点几章，再做八道数学自测，决定要不要补数学。不想学训练原理、只想把 AI 用好的，直接看[短路线](#short-route)。
 
 ## 一章用到前面哪几章
 
@@ -36,6 +37,25 @@ import { MapNum } from "@/widgets/start/MapNumbers"
 这些线是按大纲整理的，不是算出来的。地图只画主要的几条，没学过某一章，也不等于后面一句都读不懂。
 
 </Deeper>
+
+## 只想把 AI 用好：短路线
+
+这 <MapNum k="shortLessons" /> 节讲怎么给模型搭上下文、接资料、接工具，怎么防它出错。它是一条建议的走法，别的课照样是正课。
+
+<ShortRoute />
+
+从《上下文窗口》起，一路点每节底部的「下一节」，就能走到《审 AI 的产出》。再回到这里，进最后一章《评测》。细究可以都不看。
+
+路上会碰到几个没学过的词。先照下面这样理解，不耽误往下走；想弄明白，再点过去补。
+
+| 在哪碰到 | 词 | 先这样理解 | 想补就看 |
+| --- | --- | --- | --- |
+| 上下文窗口 | token | 模型读写文字的最小一段，可能是一个字，也可能是几个字 | [分词](/learn/tokens/tokenization) |
+| 提示缓存 | 开头算过的结果 | 模型处理输入时算出的中间数，前面没变就能接着用 | [推理为什么贵](/learn/inference/kv-cache) |
+| 向量检索 | 向量、余弦相似度 | 一段话换成一串数；两串数方向越近，余弦相似度越高 | [向量与点积](/learn/math/vectors)、[把意思变成坐标](/learn/representations/embeddings) |
+| 微调、RAG 还是长上下文 | 微调 | 拿自己的样本接着训练，改的是模型的参数 | [指令微调](/learn/post-training/sft) |
+| AI 安全 | 奖励黑客 | 钻打分的空子拿高分，事情没真做好 | [从下棋到大模型](/learn/rl/rl-landmarks) |
+| 榜单差 1 分是不是噪声 | 标准误、置信区间 | 换一批题，分数一般会晃多少 | [抽样与估计](/learn/math/statistics) |
 
 ## 要不要补数学
 

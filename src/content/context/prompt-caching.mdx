@@ -3,10 +3,10 @@ import { PromptCachingLab } from "@/widgets/context/PromptCachingLab"
 
 <Recall
   from="inference/kv-cache"
-  question="逐个生成 token 时，为什么前面位置的键和值可以存下来接着用？"
+  question="模型逐个写 token，前面位置算过的中间结果（键和值）可以存下来接着用。为什么？"
   options={["因为后面的内容影响不到前面的位置", "因为模型权重在生成时会更新", "因为回答是一次算完的"]}
   answer={0}
-  explain="因果注意力下，一个位置只看得见自己和之前的内容。"
+  explain="一个位置只看得见自己和之前的内容，这叫因果注意力。后面再接什么，前面算好的都不变。"
 />
 
 片子讲了**提示缓存**：两次输入从头起连续相同的 token 叫共同前缀。其中符合缓存规则的部分才可能复用。下面是一家茶叶店的客服请求，三块内容由你排先后。
