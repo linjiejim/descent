@@ -1,7 +1,7 @@
 import * as React from "react"
 import { ArrowRight, Check, RotateCcw, Sigma, X } from "lucide-react"
 import { Link } from "react-router"
-import { useLocalePath, useOptionalCourse } from "jim-learn/kit"
+import { useLocalePath } from "jim-learn/kit"
 import { cn } from "jim-learn/kit/lib"
 import { Button } from "@/lab"
 import { lessonPath } from "@/curriculum/curriculum"
@@ -20,15 +20,13 @@ export const NOT_SURE = "不会，先补这一节"
 
 function LessonLink({ slug }: { slug: string }) {
   const localePath = useLocalePath()
-  const course = useOptionalCourse()
   const l = lessonOf(slug)
-  const written = course?.isWritten(l.key) ?? false
   return (
     <Link
       to={localePath(lessonPath(l.key))}
       className="inline-flex items-center gap-0.5 text-muted-foreground underline decoration-input underline-offset-4 hover:text-foreground hover:decoration-foreground"
     >
-      《{l.lesson.title}》{written ? "" : "（编写中）"}
+      《{l.lesson.title}》
       <ArrowRight aria-hidden className="size-3.5" />
     </Link>
   )
@@ -157,7 +155,7 @@ export function MathCheck() {
         ) : (
           <>
             <p className="tabular m-0">
-              第一次就选对 {v.right} / {MATH_CHECK.length} 题。先补这 {v.missed.length} 节（还没写好的先记下）；其余的如果说得出为什么选这个，可以先跳过：
+              第一次就选对 {v.right} / {MATH_CHECK.length} 题。先补这 {v.missed.length} 节；其余的如果说得出为什么选这个，可以先跳过：
             </p>
             <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
               {v.missed.map((slug) => (

@@ -2,83 +2,82 @@ import { NextCharLab } from "@/widgets/start/NextCharLab"
 import { TenTimesLab } from "@/widgets/start/TenTimesLab"
 import { PlayNum } from "@/widgets/start/PlayNumbers"
 
-这一页不讲原理，先玩。下面这个小模型是用诗训练出来的：《全唐诗》里四句、每句五个字的诗，诗集一共 <PlayNum k="poems" /> 首，训练用了 <PlayNum k="trainPoems" /> 首，调的是模型里的 <PlayNum k="params" /> 个数（后面叫它们参数）。你开个头，它往下接。
+这一页不讲原理，先玩。下面这个小模型读过《全唐诗》里的 <PlayNum k="trainPoems" /> 首五言四句诗，训练时调的是模型里的 <PlayNum k="params" /> 个数（后面叫它们**参数**）。你开个头，它往下接。
 
 ## 给它开个头
 
-这个小模型只做一件事：看着前面的字，给下一个字算[概率](/learn/math/probability)：它能接的 <PlayNum k="vocab" /> 个字（含「，」「。」和换行），每个分到一份，加起来是 100%。下面用柱子表示这些概率。这样给下一个字算概率的模型，是一种**语言模型**。
+它只做一件事：看着前面的字，给下一个字算[概率](/learn/math/probability)。它能接的 <PlayNum k="vocab" /> 个字（含标点和换行）各分到一份，加起来是 100%。这样的模型是一种**语言模型**。
 
 <Predict
-  question={<>诗集的 <PlayNum k="poems" /> 首诗里，「<PlayNum k="novelOpening" />」两个字一次也没有连着出现过。用「<PlayNum k="novelOpening" />」开头，它会怎样？</>}
-  options={["接不下去：读过的诗里找不到这个开头", "换成读过的诗里最像的开头，接出那首原诗", "照样给下一个字算概率，一个字一个字往下接"]}
+  question={<>诗集里，「<PlayNum k="novelOpening" />」两个字一次也没有连着出现过。用它开头，模型会怎样？</>}
+  options={["接不下去：读过的诗里找不到这个开头", "换成最像的开头，接出那首原诗", "照样一个字一个字往下接"]}
   answer={2}
-  explain={<>它照样给下一个字算概率：「<PlayNum k="novelOpening" />」后面排第一的是「<PlayNum k="novelTop" />」，<PlayNum k="novelTopP" />。它接字的时候不去诗集里找，每一步只拿前面的字算一遍概率。在下面点「<PlayNum k="novelOpening" />」试试。</>}
+  explain={<>「<PlayNum k="novelOpening" />」后面排第一的是「<PlayNum k="novelTop" />」，<PlayNum k="novelTopP" />。它接字时不去诗集里找，只拿前面的字算一遍概率。</>}
 />
 
 <NextCharLab />
 
 玩的时候盯住三样：
 
-- **柱子。** 排第一的字常常也只有百分之几，剩下的分给了几千个字。打开时「<PlayNum k="startOpening" />」后面排第一的「<PlayNum k="startTop1" />」只有 <PlayNum k="startTop1P" />。
-- **每接一个字，柱子重算一遍。** 它一步只接一个字，接上后再用新的前文算下一个。
-- **标点。** 接字时没有「五个字一句」的规则。不填开头接 <PlayNum k="habitPoems" /> 首，前五个字都是汉字的 <PlayNum k="commaN5" /> 首，第五个字后面「，」的概率平均 <PlayNum k="commaAfter5" />；前三个字都是汉字的 <PlayNum k="commaN3" /> 首，第三个字后面平均 <PlayNum k="commaAfter3" />。
+- **柱子。** 排第一的字常常也只有百分之几。打开时「<PlayNum k="startOpening" />」后面排第一的「<PlayNum k="startTop1" />」只有 <PlayNum k="startTop1P" />。
+- **每接一个字，柱子重算一遍。** 前文变了，概率就跟着变。
+- **标点。** 没有人写过「五个字一句」的规则。可它开头连写五个汉字以后，「，」的概率平均有 <PlayNum k="commaAfter5" />；只写了三个时，平均是 <PlayNum k="commaAfter3" />。
 
 <Quiz
   question={<>选「挑最高的」，它从「<PlayNum k="startOpening" />」接出「<PlayNum k="startGreedyLine1" />」。这一句是怎么出来的？</>}
-  options={["先定好整句，再一个字一个字显示出来", "每一步只算下一个字的概率，挑一个接上，再看着变长的前文算下一个", "从读过的诗里找出一句最像的，整句搬过来"]}
+  options={["先定好整句，再一个字一个字显示出来", "每一步只算下一个字的概率，挑一个接上，再算下一个", "从读过的诗里找出一句最像的，整句搬过来"]}
   answer={1}
-  hints={[<>先点开头「<PlayNum k="startOpening" />」，再点「吹」的柱子。重新点开头，再点「风」的柱子。比较两次点完后的柱子：前文变了，概率就重新算。</>, "", <>要是整句从诗集里搬来，这一句诗集里就该有。实际上诗集里<PlayNum k="startGreedyLine1Found" />。</>]}
-  explain="它每一步只算一件事：前面这些字后面，每个字接上的概率。挑一个接上，前文就长了一个字，再算下一个。一句话就是这样一个字一个字长出来的。"
+  hints={["换个字点上去看看：前文变了，后面的柱子就重新算。", "", <>要是整句搬来，诗集里就该有。实际上诗集里<PlayNum k="startGreedyLine1Found" />。</>]}
+  explain="挑一个接上，前文就长了一个字，再算下一个。一句话就是这样长出来的。"
 />
 
 ## 同一个开头，接十次
 
-「按概率抽」每次抽到的字可能不同；前面差一个字，后面的概率就跟着变。下面拿同一个开头接十次，每写完一句，就去诗集里原样找一遍。
+下面拿同一个开头接十次，每写完一句，就去诗集里原样找一遍。
 
 <TenTimesLab />
 
 保持「<PlayNum k="tenOpening" />」和「按概率抽」，等第 1 批接完：这十首有 <PlayNum k="tenDistinct" /> 种写法；写完的 <PlayNum k="tenLines" /> 句，<PlayNum k="tenFoundSay" />。再切到「挑最高的」，十首一模一样。
 
 <Quiz
-  question="同事说：「这个模型是把三千多首诗存在里面，你一开头，它就去找最像的那句，整句搬过来。」按「春风」「按概率抽」、第 1 批接完来看，哪个现象最能说明他说得不对？"
-  options={["它接出的字，都是诗里出现过的字", "它会在第五个字后面加逗号", "写完的句子拿去和诗集逐句核对，一句也找不到原样的"]}
+  question="同事说：「这个模型是把诗存在里面，你一开头，它就把最像的那句整句搬过来。」上面哪个现象最能说明他说得不对？"
+  options={["它接出的字，都是诗里出现过的字", "它会在第五个字后面加逗号", "写完的句子和诗集逐句核对，一句也找不到原样的"]}
   answer={2}
-  hints={["存诗和学规律，都只会用到读过的字。这个现象分不出谁对。", "照抄诗集，也会在第五个字后面加逗号。这个现象也分不出谁对。", ""]}
-  explain={<>照他的说法，写出的每一句都该能在诗集里原样找到。实验里写完的 <PlayNum k="tenLines" /> 句，<PlayNum k="tenFoundSay" />。不过这只排除了「整句搬来」；模型偶尔写出和诗集一样的句子也有可能。它怎么算的，看实验一：每一步只拿前文算概率、挑一个字。</>}
+  hints={["存诗和学规律都会这样，分不出谁对。", "照抄诗集也会这样，分不出谁对。", ""]}
+  explain="照他的说法，每一句都该能在诗集里原样找到。不过这只排除了「句句照搬」，模型偶尔写出和诗集一样的句子也有可能。"
 />
 
 <Quiz
   question="用「按概率抽」从同一个开头接了两次，结果不一样。为什么？"
-  options={["它边用边学：每接一次，参数就改了一点", "它每一步按概率抽一个字；两次抽到的不同，后面的前文就不同了。参数一个没变", "它两次读的诗不一样"]}
+  options={["它边用边学：每接一次，参数就改了一点", "每一步都是抽签，抽到的字不同，后面的前文就不同", "它两次读的诗不一样"]}
   answer={1}
-  hints={["这页一直用同一份参数。切到「挑最高的」，同一个开头每次都接出一样的结果。", "", "接字只用训练好的参数。每写完一句，页面才拿它和诗集核对。"]}
-  explain="页面上的参数是训练好的，不再改动。「按概率抽」每一步都是一次抽签，排第一的字也不一定被抽中；一个字不同，前文就不同，后面的概率也跟着变。"
+  hints={["参数一个没变。切到「挑最高的」，每次都接出一样的结果。", "", "接字只用训练好的参数，不再读诗。"]}
+  explain="排第一的字也不一定被抽中。一个字不同，后面的概率也跟着变。"
 />
 
 ## 这个小模型会错在哪
 
 - **有时读起来不顺。** 比如「<PlayNum k="startOpening" />」挑最高的，第二句是「<PlayNum k="startGreedyLine2" />」。
-- **格式会出错。** 不给开头让它写 <PlayNum k="habitPoems" /> 首，<PlayNum k="habitQuatrains" /> 首是完整的四句、每句五个字。
-- **「挑最高的」容易打转。** 从「<PlayNum k="startOpening" />」接一首试试，同几个字翻来覆去。
-- **只能接诗里出现过的字。** 别的字它读不进去，页面会把它们从开头里去掉。
+- **格式会出错。** 不给开头让它写 <PlayNum k="habitPoems" /> 首，只有 <PlayNum k="habitQuatrains" /> 首是完整的四句、每句五个字。
+- **「挑最高的」容易打转。** 接一首试试，同几个字翻来覆去。
+- **只能接诗里出现过的字。** 别的字它读不进去。
 
 <Deeper title="这个模型的底细">
 
-- **结构**：<PlayNum k="layers" /> 层的 Transformer，宽 <PlayNum k="width" />（每个位置用 <PlayNum k="width" /> 个数表示）。每层有 <PlayNum k="heads" /> 个注意力头，每个头各算一套位置之间的权重。模型一共 <PlayNum k="paramsExact" /> 个参数。GPT-2 最小的一版是 12 层、宽 768（论文的表 2）。这些部件在《[一个 block](/learn/transformer/block)》一课拆开讲。
-- **字表**：<PlayNum k="vocab" /> 个，<PlayNum k="han" /> 个汉字，加上 <PlayNum k="otherChars" />。一个字符就是一个 token。训练时每首诗后面跟一个换行；页面在你的开头前预先放一个换行，表示「一首诗从这里开始」。接出换行就收尾；含开头在内达到 <PlayNum k="maxPoem" /> 个字，页面也会停下。它最多往前看 <PlayNum k="block" /> 个字。
-- **训练**：诗集打乱顺序后，<PlayNum k="trainPoems" /> 首用来算梯度、更新参数，<PlayNum k="valPoems" /> 首不参与更新，留着评估；字表来自全部 <PlayNum k="poems" /> 首。每一步随机取 <PlayNum k="batch" /> 段、每段 <PlayNum k="block" /> 个字，让它预测每个位置的下一个字：它给正确的字的概率越高，[损失](/learn/fit/loss)越低，再按损失把参数挪一点。留着的诗上的损失，每 50 步用固定抽到的 16 批估一次：第 <PlayNum k="steps" /> 步最低（<PlayNum k="valLoss" />，开始时 <PlayNum k="initialLoss" />），留下的就是这一步的参数。再往后，训练批次的平均损失继续降，留着的诗上的各次估计都没再低过它（见《[过拟合](/learn/generalize/overfitting)》）。
-- **数据**：chinese-poetry 仓库里的《全唐诗》，繁体转成简体，只按字数和标点挑出四句、每句五字的诗（数据文件叫它五言绝句，没有检查平仄）。同一首诗收录了不止一次的只留第一次，所以页面上的出处是这份语料里先出现的那首，作者、题目可能和课本不一样；同一句在几首诗里都有时，页面只列其中一条。
-- 训练脚本是 `scripts/data/start/train-play.ts`，种子 1，用课程自己的引擎在 Node 里训练。页面上的概率都在你的浏览器里当场算。
+- **结构**：<PlayNum k="layers" /> 层的 Transformer，每个位置用 <PlayNum k="width" /> 个数表示，每层 <PlayNum k="heads" /> 个注意力头，一共 <PlayNum k="paramsExact" /> 个参数。这些部件在《[一个 block](/learn/transformer/block)》拆开讲。
+- **字表**：<PlayNum k="vocab" /> 个，一个字符就是一个 token。每首诗后面跟一个换行，接出换行就收尾。它最多往前看 <PlayNum k="block" /> 个字。
+- **训练**：另有 <PlayNum k="valPoems" /> 首诗不参与训练，留着评估。每一步随机取 <PlayNum k="batch" /> 段诗，让它预测每个位置的下一个字，给正确的字的概率越高，[损失](/learn/fit/loss)越低。留着的诗上的损失，每 50 步用固定抽到的 16 批估一次，第 <PlayNum k="steps" /> 步最低（从 <PlayNum k="initialLoss" /> 降到 <PlayNum k="valLoss" />），页面用的就是这一步的参数。
+- **数据**：chinese-poetry 仓库里的《全唐诗》，转成简体，只按字数和标点挑，没有检查平仄。作者、题目可能和课本不一样。
 
 </Deeper>
 
 ## 往后学什么
 
-后面要讲的大语言模型，生成文字也是这样一步接一个，只是每一步接一个 token（不一定是一个字，见《[分词](/learn/tokens/tokenization)》）。下一节是《[全课地图](/learn/start/map)》。第一阶段从《[模型就是带旋钮的函数](/learn/fit/model)》开始：你从一条直线开始养自己的模型，一路养成会写五言诗的小 GPT（《[亲手训练一个小 GPT](/learn/pretraining/train-gpt)》）。
+后面要讲的大语言模型，生成文字也是这样一步接一个，只是接的是 token，不一定是一个字（见《[分词](/learn/tokens/tokenization)》）。第一阶段起，你会从一条直线开始养自己的模型，一路养成会写五言诗的[小 GPT](/learn/pretraining/train-gpt)。
 
 ## 小结
 
 - 这个小模型只做一件事：看着前文，给每个字算一个接在后面的概率。
-- 它一步只接一个字：挑一个接上，再看着变长的前文算下一个。
+- 它一步只接一个字，再看着变长的前文算下一个。
 - 「挑最高的」每次一样，「按概率抽」每次可能不同；参数一个没变。
-- 它接字时不查诗集，「手机」开头照样能接。写完的句子才拿去和诗集核对。
+- 它接字时不查诗集，没见过的开头照样能接。

@@ -71,8 +71,8 @@ export const SHAPE = {
   /** Numbered stages, without the prologue and the maths. */
   stages: MAIN_STAGES.length,
   mathLessons: mapChapter("math").lessons.length,
-  /** How many lessons the catalogue gives 10 minutes. */
-  tenMinutes: LESSONS.filter((l) => l.lesson.minutes === 10).length,
+  /** How many lessons the catalogue gives 10 minutes or less. */
+  withinTen: LESSONS.filter((l) => l.lesson.minutes <= 10).length,
   minutes: LESSONS.reduce((s, l) => s + l.lesson.minutes, 0),
 }
 
@@ -156,12 +156,11 @@ export function farthest(id: string): MapChapter | null {
 }
 
 /** What a set of chapters holds, as the experiment reads it out. */
-export function chapterStats(ids: string[], isWritten: (key: string) => boolean) {
+export function chapterStats(ids: string[]) {
   const lessons = ids.flatMap((id) => mapChapter(id).lessons)
   return {
     chapters: ids.length,
     lessons: lessons.length,
-    written: lessons.filter((l) => isWritten(l.key)).length,
     minutes: lessons.reduce((s, l) => s + l.lesson.minutes, 0),
     stages: [...new Set(ids.map((id) => mapChapter(id).stage.id))],
   }

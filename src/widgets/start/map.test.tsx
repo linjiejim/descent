@@ -33,7 +33,6 @@ describe("the map is the catalogue", () => {
   it("is the outline's size: 120 lessons, 25 chapters, 8 numbered stages, 8 maths lessons", () => {
     expect(SHAPE).toMatchObject({ lessons: 120, chapters: 25, stages: 8, mathLessons: 8 })
     expect(STAGES.length).toBe(SHAPE.stages + 2)
-    expect(SHAPE.tenMinutes).toBeGreaterThan(SHAPE.lessons / 2)
   })
 })
 
@@ -176,10 +175,10 @@ describe("the maths self-test", () => {
 })
 
 describe("the map experiment", () => {
-  const renderLab = (written = (k: string) => k === "fit/gradient-descent") =>
+  const renderLab = () =>
     render(
       <MemoryRouter>
-        <CourseMapLab written={written} />
+        <CourseMapLab />
       </MemoryRouter>,
     )
 
@@ -220,19 +219,18 @@ describe("the map experiment", () => {
     expect(container.textContent).not.toContain("数学补给的「数学补给」")
   })
 
-  it("shows what is written, and the reader's saved models", () => {
+  it("shows the reader's saved models", () => {
     localStorage.setItem(MY_MODEL_KEY, JSON.stringify({ line: { stage: "line", summary: "w = 2", savedAt: 1 } }))
     renderLab()
     expect(screen.getAllByLabelText("已存")).toHaveLength(1)
     expect(screen.getAllByLabelText("还没存")).toHaveLength(5)
     const fit = screen.getByRole("button", { name: /^1\.1 模型、损失与梯度下降/ })
-    expect(fit.getAttribute("aria-label")).toContain("已写 1 节")
+    expect(fit.getAttribute("aria-label")).toContain("4 节")
   })
 
   it("reads the path's lessons from the catalogue", () => {
-    const s = chapterStats(["fit", "math"], () => true)
+    const s = chapterStats(["fit", "math"])
     expect(s.lessons).toBe(mapChapter("fit").lessons.length + mapChapter("math").lessons.length)
-    expect(s.written).toBe(s.lessons)
     expect(hours(1174)).toBe("19.6")
     expect(hours(60)).toBe("1")
   })

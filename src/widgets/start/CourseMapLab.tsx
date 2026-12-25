@@ -1,21 +1,21 @@
 import * as React from "react"
 import { ArrowRight, Check, Circle, Sprout } from "lucide-react"
 import { Link } from "react-router"
-import { useLocalePath, useOptionalCourse } from "jim-learn/kit"
+import { useLocalePath } from "jim-learn/kit"
 import { catVar, cn } from "jim-learn/kit/lib"
-import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Segmented, Source, SwitchField, trace, useMyModel } from "@/lab"
+import { Lab, LabControls, LabNote, LabReadouts, LabStage, Readout, Source, SwitchField, trace, useMyModel } from "@/lab"
 import { lessonPath, STAGES, type Level, type LessonRef } from "@/curriculum/curriculum"
-import { MAP, MY_MODEL_ON_MAP, START_CHAPTER, chapterRef, chapterStats, downstream, farthest, mapChapter, stageName, upstream, usesOf, type MapChapter } from "./map"
+import { MAP, MY_MODEL_ON_MAP, START_CHAPTER, chapterRef, chapterStats, downstream, farthest, hours, mapChapter, stageName, upstream, usesOf, type MapChapter } from "./map"
 
 /*
  * 「点一章，看它用到前面哪几章」: the whole course as a map, one row per stage, one button per chapter, one dot per
  * lesson, all read from the catalogue (map.ts). The reader picks a chapter; the chapters it builds on light up,
  * directly or (switch) all the way back. Whichever chapter is picked, everything lit sits before it: the rule the
- * course is ordered by. The dots say whether a lesson is written yet (the catalogue and the lesson files, live) or
- * its level; 「我的模型」's six stops are ringed, and the reader's own saved models are ticked.
+ * course is ordered by. A dot's colour is its lesson's level; 「我的模型」's six stops are ringed, and the reader's own
+ * saved models are ticked.
  *
- * Numbers: the stages, chapters, lessons, minutes, levels and what is written are the catalogue's; which chapter
- * uses which is this lesson's reading of the outline, hand-made, so the experiment is marked 示意.
+ * Numbers: the stages, chapters, lessons, minutes and levels are the catalogue's; which chapter uses which is this
+ * lesson's reading of the outline, hand-made, so the experiment is marked 示意.
  */
 
 export const LAB_TITLE = "点一章，看它用到前面哪几章"
@@ -25,12 +25,6 @@ export const USE_C = trace.data
 const USE_FILL = catVar("blue", true)
 export const MINE_C = trace.weights
 export const LEVEL_C: Record<Level, string> = { 入门: trace.good, 基础: trace.second, 进阶: trace.loss }
-
-type DotMode = "written" | "level"
-const DOT_MODES: { value: DotMode; label: string }[] = [
-  { value: "written", label: "写好没有" },
-  { value: "level", label: "难度" },
-]
 
 const MINE_BY_KEY = new Map(MY_MODEL_ON_MAP.map((s) => [s.ref.key, s]))
 
@@ -59,19 +53,16 @@ export function note(picked: string, allBack: boolean): string {
   return `顺着往回找，${name}一共连到 ${all.length} 章，最早到${chapterRef(far)}，全都排在它前面。${later}`
 }
 
-function Dots({ lessons, mode, isWritten, saved }: { lessons: LessonRef[]; mode: DotMode; isWritten: (k: string) => boolean; saved: Set<string> }) {
+function Dots({ lessons, saved }: { lessons: LessonRef[]; saved: Set<string> }) {
   return (
     <svg width={lessons.length * 11 + 2} height={14} className="block shrink-0 overflow-visible" aria-hidden>
       {lessons.map((l, i) => {
         const x = 7 + i * 11
         const mine = MINE_BY_KEY.get(l.key)
-        const written = isWritten(l.key)
-        const color = mode === "level" ? LEVEL_C[l.lesson.level] : "currentColor"
-        const filled = mode === "level" || written
         return (
           <g key={l.key}>
             {mine && <circle cx={x} cy={7} r={6} fill="none" stroke={MINE_C} strokeWidth={1.5} strokeDasharray={saved.has(mine.id) ? undefined : "2 2"} />}
-            <circle cx={x} cy={7} r={3.25} fill={filled ? color : "none"} stroke={color} strokeWidth={1.25} />
+            <circle cx={x} cy={7} r={3.5} fill={LEVEL_C[l.lesson.level]} />
           </g>
         )
       })}
@@ -79,14 +70,13 @@ function Dots({ lessons, mode, isWritten, saved }: { lessons: LessonRef[]; mode:
   )
 }
 
-const ChapterButton = React.memo(function ChapterButton({ c, state, mode, isWritten, saved, onPick }: { c: MapChapter; state: ChapterState; mode: DotMode; isWritten: (k: string) => boolean; saved: Set<string>; onPick: (id: string) => void }) {
-  const written = c.lessons.filter((l) => isWritten(l.key)).length
+const ChapterButton = React.memo(function ChapterButton({ c, state, saved, onPick }: { c: MapChapter; state: ChapterState; saved: Set<string>; onPick: (id: string) => void }) {
   const role = { picked: "选中的这一章", direct: "直接用到", back: "往回找连到", before: "排在前面", after: "排在后面" }[state]
   return (
     <button
       type="button"
       aria-pressed={state === "picked"}
-      aria-label={`${c.number ? `${c.number} ` : ""}${c.chapter.title}：${role}；${c.lessons.length} 节，已写 ${written} 节`}
+      aria-label={`${c.number ? `${c.number} ` : ""}${c.chapter.title}：${role}；${c.lessons.length} 节`}
       onClick={() => onPick(c.chapter.id)}
       data-chapter={c.chapter.id}
       data-state={state}
@@ -103,31 +93,22 @@ const ChapterButton = React.memo(function ChapterButton({ c, state, mode, isWrit
         {c.number && <span className="tabular text-caption text-faint-foreground">{c.number}</span>}
         <span>{c.chapter.title}</span>
       </span>
-      <Dots lessons={c.lessons} mode={mode} isWritten={isWritten} saved={saved} />
+      <Dots lessons={c.lessons} saved={saved} />
     </button>
   )
 })
 
-function Legend({ mode }: { mode: DotMode }) {
-  const dot = (fill: boolean, color = "currentColor") => (
-    <svg width={12} height={12} aria-hidden className="inline-block align-[-1px]">
-      <circle cx={6} cy={6} r={3.25} fill={fill ? color : "none"} stroke={color} strokeWidth={1.25} />
-    </svg>
-  )
+function Legend() {
   return (
     <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted-foreground">
-      {mode === "written" ? (
-        <>
-          <span>{dot(true)} 已写</span>
-          <span>{dot(false)} 编写中</span>
-        </>
-      ) : (
-        (Object.keys(LEVEL_C) as Level[]).map((lv) => (
-          <span key={lv}>
-            {dot(true, LEVEL_C[lv])} {lv}
-          </span>
-        ))
-      )}
+      {(Object.keys(LEVEL_C) as Level[]).map((lv) => (
+        <span key={lv}>
+          <svg width={12} height={12} aria-hidden className="inline-block align-[-1px]">
+            <circle cx={6} cy={6} r={3.5} fill={LEVEL_C[lv]} />
+          </svg>{" "}
+          {lv}
+        </span>
+      ))}
       <span>
         <svg width={14} height={14} aria-hidden className="inline-block align-[-2px]">
           <circle cx={7} cy={7} r={6} fill="none" stroke={MINE_C} strokeWidth={1.5} />
@@ -147,17 +128,16 @@ function Legend({ mode }: { mode: DotMode }) {
   )
 }
 
-function LessonLink({ l, isWritten }: { l: LessonRef; isWritten: (k: string) => boolean }) {
+function LessonLink({ l }: { l: LessonRef }) {
   const localePath = useLocalePath()
   const mine = MINE_BY_KEY.get(l.key)
-  const written = isWritten(l.key)
   return (
     <li className="flex flex-wrap items-baseline gap-x-2">
       <Link to={localePath(lessonPath(l.key))} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground">
         {l.lesson.title}
       </Link>
       <span className="tabular text-caption text-muted-foreground">
-        {l.lesson.level} · {l.lesson.minutes} 分钟 · {written ? "已写" : "编写中"}
+        {l.lesson.level} · {l.lesson.minutes} 分钟
       </span>
       {mine && (
         <span className="inline-flex items-center gap-1 text-caption" style={{ color: MINE_C }}>
@@ -169,7 +149,7 @@ function LessonLink({ l, isWritten }: { l: LessonRef; isWritten: (k: string) => 
   )
 }
 
-function Detail({ picked, isWritten }: { picked: string; isWritten: (k: string) => boolean }) {
+function Detail({ picked }: { picked: string }) {
   const c = mapChapter(picked)
   const direct = upstream(picked, false)
   return (
@@ -193,7 +173,7 @@ function Detail({ picked, isWritten }: { picked: string; isWritten: (k: string) 
       )}
       <ul className="m-0 flex list-none flex-col gap-1 p-0">
         {c.lessons.map((l) => (
-          <LessonLink key={l.key} l={l} isWritten={isWritten} />
+          <LessonLink key={l.key} l={l} />
         ))}
       </ul>
     </div>
@@ -206,7 +186,7 @@ function MyModelStrip({ saved }: { saved: Set<string> }) {
     <div className="flex flex-col gap-1.5 text-small" aria-label="我的模型的六站">
       <p className="m-0 flex items-center gap-1.5 font-medium text-foreground">
         <Sprout aria-hidden className="size-4" style={{ color: MINE_C }} />
-        我的模型：计划中的六个保存点
+        我的模型：六个保存点
       </p>
       <ol className="m-0 grid list-none grid-cols-1 gap-x-4 gap-y-1 p-0 @md:grid-cols-2">
         {MY_MODEL_ON_MAP.map((s) => (
@@ -225,23 +205,19 @@ function MyModelStrip({ saved }: { saved: Set<string> }) {
   )
 }
 
-export function CourseMapLab({ written }: { written?: (key: string) => boolean } = {}) {
-  const course = useOptionalCourse()
-  const isWritten = React.useMemo(() => written ?? course?.isWritten.bind(course) ?? (() => false), [written, course])
+export function CourseMapLab() {
   const [picked, setPicked] = React.useState(START_CHAPTER)
   const [allBack, setAllBack] = React.useState(false)
-  const [mode, setMode] = React.useState<DotMode>("written")
   const { saves } = useMyModel()
   const saved = React.useMemo(() => new Set(Object.keys(saves)), [saves])
 
   const direct = upstream(picked, false)
   const back = upstream(picked, true)
   const lit = allBack ? back : direct
-  const path = chapterStats([...lit, picked], isWritten)
+  const path = chapterStats([...lit, picked])
   const reset = () => {
     setPicked(START_CHAPTER)
     setAllBack(false)
-    setMode("written")
   }
 
   return (
@@ -252,7 +228,7 @@ export function CourseMapLab({ written }: { written?: (key: string) => boolean }
       actions={
         <Source
           kind="illustrative"
-          detail="阶段、章、节、难度、时长和写没写完，都从课程目录和课文文件读出来，不手打。「哪一章用到前面哪几章」是这节课按大纲整理的，不是算出来的，所以标示意；每一条的理由在事实底稿 docs/facts/start/map.md。"
+          detail="阶段、章、节、难度和时长都从课程目录读出来，不手打。「哪一章用到前面哪几章」是这节课按大纲整理的，不是算出来的，所以标示意；每一条的理由在事实底稿 docs/facts/start/map.md。"
         />
       }
     >
@@ -264,30 +240,27 @@ export function CourseMapLab({ written }: { written?: (key: string) => boolean }
                 <p className="m-0 shrink-0 text-caption font-medium text-muted-foreground @lg:w-28 @lg:pt-1.5">{stageName(stage)}</p>
                 <div className="flex min-w-0 flex-wrap gap-1.5">
                   {MAP.filter((c) => c.stage.id === stage.id).map((c) => (
-                    <ChapterButton key={c.chapter.id} c={c} state={stateOf(c.chapter.id, picked, allBack)} mode={mode} isWritten={isWritten} saved={saved} onPick={setPicked} />
+                    <ChapterButton key={c.chapter.id} c={c} state={stateOf(c.chapter.id, picked, allBack)} saved={saved} onPick={setPicked} />
                   ))}
                 </div>
               </div>
             ))}
           </div>
-          <Legend mode={mode} />
+          <Legend />
         </div>
       </LabStage>
-      <LabControls columns={2}>
+      <LabControls>
         <SwitchField label={ALL_BACK_LABEL} checked={allBack} onChange={setAllBack} hint="连间接用到的章也亮起来（虚线框）" />
-        <ControlField label="小圆点表示">
-          <Segmented aria-label="小圆点表示" value={mode} onValueChange={setMode} options={DOT_MODES} />
-        </ControlField>
       </LabControls>
       <LabReadouts>
         <Readout label="直接用到" value={`${direct.length} 章`} color={USE_C} />
         <Readout label="顺着往回找" value={`${back.length} 章`} color={USE_C} />
         <Readout label="后面直接用到它" value={`${downstream(picked).length} 章`} />
-        <Readout label="亮起来的连同这一章" value={`${path.lessons} 节，已写 ${path.written} 节`} />
+        <Readout label="亮起来的连同这一章" value={`${path.lessons} 节，约 ${hours(path.minutes)} 小时`} />
       </LabReadouts>
       <LabNote>{note(picked, allBack)}</LabNote>
       <div className="@container flex flex-col gap-5 px-4 py-3">
-        <Detail picked={picked} isWritten={isWritten} />
+        <Detail picked={picked} />
         <MyModelStrip saved={saved} />
       </div>
     </Lab>

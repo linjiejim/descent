@@ -24,7 +24,7 @@ import timing from "./timing.json"
  * 1 全课的地图
  *   the road draws itself, dot by dot, from 序章 to 前沿; tags at the line's lesson (一条直线) and Agent's chapter →
  *   120 节 · 25 章 · 8 个阶段 land one by one top right (the dots pulse, the chapters' outlines come in, the numerals
- *   一…八 pop over their stages) → the map dims under one lesson card: 10 分钟 (most of the 120, counted from the catalogue), 片子 → 实验 → 小测 →
+ *   一…八 pop over their stages) → the map dims under one lesson card: 10 分钟以内 (most of the 120, counted from the catalogue), 片子 → 实验 → 小测 →
  *   the card goes, the rule comes in under the map → 注意力 is picked; arrows go back to the four chapters it uses,
  *   one per stage, all of them earlier on the road.
  * 2 先学会「学」               carried by the map, which folds down into a strip along the bottom (every dot glides)
@@ -189,7 +189,7 @@ export const FILM_NUMBERS = {
   lessons: SHAPE.lessons,
   chapters: SHAPE.chapters,
   stages: SHAPE.stages,
-  tenMinutes: SHAPE.tenMinutes,
+  withinTen: SHAPE.withinTen,
   attentionUses: ATTN_USES,
   attentionUseStages: ATTN_USE_STAGES,
   attentionBack: ATTN_BACK,
@@ -432,11 +432,11 @@ function ChapterOne({ t, b }: StageProps) {
         <Box x={cardX} y={29} w={52} h={22} o={card} color={MUTED} width={0.3} />
       </Svg>
       <T x={cardX} y={22} size={3.2} weight={600} o={card}>
-        一节课：大多数 <span className="tabular">10</span> 分钟左右
+        一节课：大多在 <span className="tabular">10</span> 分钟以内
       </T>
       <T x={cardX} y={26.2} size={2.4} color={MUTED} o={card}>
         <span className="tabular">
-          目录里 {SHAPE.lessons} 节有 {SHAPE.tenMinutes} 节标 10 分钟
+          目录里 {SHAPE.lessons} 节有 {SHAPE.withinTen} 节不超过 10 分钟
         </span>
       </T>
       <Svg>
@@ -982,7 +982,7 @@ function ChapterFive({ t, b, still }: StageProps) {
       {/* 我的模型 comes in big in the middle, then steps up to the corner when its six stops come */}
       <Term x={lerp(50, 13, up)} y={lerp(24, 9.6, up)} word="我的模型" gloss={up < 0.5 ? "你每一站训练后存下的记录" : undefined} size={lerp(5.2, 3.4, up)} color={MINE_C} o={out * enter(t, b.mine + 0.1, 0.5)} />
       <T x={95} y={9.6} size={2.4} anchor="end" color={MUTED} o={out * enter(t, b.browser - 0.1, 0.4)}>
-        计划中的保存点，存在浏览器里
+        六个保存点，存在浏览器里
       </T>
       <Svg>
         {MY_MODEL_ON_MAP.map((s, i) => {
